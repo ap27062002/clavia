@@ -1,8 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-
 import type { AcceptButtonState } from '../logic/wordRecords'
 import type { AcceptResult } from '../session/useWordActions'
 
@@ -29,12 +27,13 @@ export default function AcceptChangesButton({
 
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <Button disabled={isBusy} onClick={() => void press()} size="xs" variant="outline">
-        {isBusy ? <Loader2 className="size-3 animate-spin" /> : null}
-        {state === 'accept' ? 'Accept their changes' : 'Undo accept'}
-      </Button>
+      {/* www AcceptChangesButton: the xs neutral outline Button, "Accept changes" or "Undo" */}
+      <button className="word-rv-outline-button" disabled={isBusy} onClick={() => void press()} type="button">
+        {isBusy ? <Loader2 aria-hidden className="animate-spin" /> : null}
+        {state === 'accept' ? 'Accept changes' : 'Undo'}
+      </button>
       {message ? (
-        <p className={message.isError ? 'text-xs text-destructive' : 'text-xs text-warning-subtle-foreground'} role="status">
+        <p className="word-rv-message" data-error={message.isError} role="status">
           {message.text}
         </p>
       ) : null}

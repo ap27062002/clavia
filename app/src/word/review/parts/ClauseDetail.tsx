@@ -30,16 +30,16 @@ export default function ClauseDetail({
   const hasReasoning = Boolean(summary || facts || (onAccept && acceptState))
 
   return (
-    <div className="flex flex-col gap-3 px-4 pt-1 pb-4">
+    <div className="word-rv-detail">
       {hasReasoning ? (
-        <div className="flex flex-col gap-2 ps-7">
-          {summary ? <p className="text-[13px] leading-[1.6] text-[var(--cv-text)]">{summary}</p> : null}
+        <div className="word-rv-reasoning">
+          {summary ? <p className="word-rv-summary">{summary}</p> : null}
           {facts ? (
-            <div className="flex gap-3 text-[13px]">
-              <span className="w-14 shrink-0 text-xs font-medium text-[var(--cv-text-faint)]">We need</span>
-              <div className="flex flex-col gap-1">
-                <p className="text-[var(--cv-text)]">{facts.requirement}</p>
-                {facts.concession ? <p className="text-[var(--cv-text-soft)]">{facts.concession}</p> : null}
+            <div className="word-rv-facts">
+              <span className="word-rv-facts-label">We need</span>
+              <div className="word-rv-facts-text">
+                <p>{facts.requirement}</p>
+                {facts.concession ? <p>{facts.concession}</p> : null}
               </div>
             </div>
           ) : null}
@@ -57,11 +57,7 @@ export default function ClauseDetail({
           {...actions}
         />
       ) : actions.onViewPlaybookClause ? (
-        <button
-          className="self-start ps-7 text-xs text-[var(--cv-text-soft)] no-underline transition-colors hover:text-[var(--cv-text)]"
-          onClick={actions.onViewPlaybookClause}
-          type="button"
-        >
+        <button className="word-rv-link" onClick={actions.onViewPlaybookClause} style={{ alignSelf: 'flex-start' }} type="button">
           View playbook clause
         </button>
       ) : null}

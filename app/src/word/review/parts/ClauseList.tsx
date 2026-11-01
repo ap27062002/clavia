@@ -1,8 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
-import { cn } from '@/lib/utils'
-
 import { toClauseSections } from '../logic/clauseSections'
 import type { ClausePosition, ReviewedClause } from '../types'
 import ClauseRow from './ClauseRow'
@@ -38,7 +36,6 @@ export default function ClauseList({
   scrollKey,
   isRunning,
   isFiltered,
-  isSearching = false,
   openClauseId,
   onOpen,
   onShowAll,
@@ -90,41 +87,32 @@ export default function ClauseList({
   }, [openClauseId, layoutKey])
 
   if (clauses.length === 0) {
-    if (isRunning && !isFiltered) {
-      return (
-        <div className="flex items-center gap-2 px-4 py-5 text-sm text-[var(--cv-text-soft)]">
-          <Loader2 className="size-3.5 animate-spin" />
-          Reviewing the document…
-        </div>
-      )
-    }
-    return isFiltered ? (
-      <Placeholder
-        action={{ label: 'Show all clauses', press: onShowAll }}
-        boxed
-        description={
-          isSearching
-            ? 'Nothing in this document matches the search. Show all clauses to see the rest.'
-            : 'Nothing in this document fits the filter. Show all clauses to see the rest.'
-        }
-        title={isSearching ? 'No clauses match this search' : 'No clauses with this status'}
-      />
-    ) : (
-      <Placeholder
-        description="This playbook has no clauses to show yet."
-        title="No clauses"
-      />
+    return (
+      <div className="word-rv-list" data-empty="true">
+        {isRunning && !isFiltered ? (
+          <div className="word-rv-analyzing" role="status">
+            <Loader2 aria-hidden className="animate-spin" />
+            Analyzing
+          </div>
+        ) : isFiltered ? (
+          <Placeholder
+            action={{ label: 'Show all clauses', press: onShowAll }}
+            description="Nothing in this document fits the filter. Show all clauses to see the rest."
+            title="No clauses with this status"
+          />
+        ) : (
+          <Placeholder
+            description="Nothing in this document was scored against this playbook."
+            title="No clauses reviewed"
+          />
+        )}
+      </div>
     )
   }
 
   return (
     <div
-      // while a run goes, room at the foot so the floating "Gathering Edits" pill never covers
-      // the last row (LB-258)
-      className={cn(
-        'min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]',
-        isRunning ? 'pb-16' : 'pb-6',
-      )}
+      className="word-rv-list"
       onScroll={(event) => {
         const top = event.currentTarget.scrollTop
         scrollMemory.set(scrollKey, top)
@@ -132,20 +120,14 @@ export default function ClauseList({
       }}
       ref={scrollerRef}
     >
-      {sections.map((section) => (
-        <section aria-label={section.label ?? 'Clauses'} key={section.id}>
-          {section.label ? (
-            <h3 className="px-4 pt-4 pb-1 text-xs font-medium text-[var(--cv-text-faint)]">{section.label}</h3>
-          ) : null}
+      {sections.map((section, sectionIndex) => (
+        <section aria-label={section.label ?? 'Clauses'} key={section.id} style={sectionIndex > 0 && !section.label ? { marginTop: 2 } : undefined}>
+          {section.label ? <h3 className="word-rv-section-label">{section.label}</h3> : null}
           {section.clauses.map((clause, index) => {
             const isOpen = openClauseId === clause.id && Boolean(clause.detail)
             const isLast = index === section.clauses.length - 1
             return (
-              <div
-                className={cn(!isLast && 'border-b border-[var(--cv-line-soft)]')}
-                id={rowAnchorId(clause.id)}
-                key={clause.id}
-              >
+              <div className="word-rv-item" data-divider={!isLast} id={rowAnchorId(clause.id)} key={clause.id}>
                 <ClauseRow
                   clause={clause}
                   isOpen={isOpen}

@@ -1,18 +1,15 @@
 import { ChevronRight, Loader2 } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
-
 import { POSITION_LABEL } from '../labels'
 import type { ReviewedClause } from '../types'
 import ClauseMark from './ClauseMark'
 
-const ROW_CLASS =
-  'flex min-h-10 w-full min-w-0 items-center gap-2.5 px-4 py-2 text-start transition-colors duration-150'
-
 /**
- * One clause in the list: its mark, its title and a chevron when it opens. A clause still waiting
- * for its verdict shows a small spinner. A clause with nothing to open but a playbook clause to
- * read opens that instead.
+ * One clause in the list, as www's ClauseRow draws it: its 18px mark, its title in text-sm
+ * regular, and a 12px chevron that turns as the row opens. A clause still waiting for its verdict
+ * shows a spinner in the mark's place and a shimmering title. A clause with nothing to open but a
+ * playbook clause to read ends in "View playbook clause" instead. Styles in review.css,
+ * `.word-rv-row*`.
  */
 export default function ClauseRow({
   clause,
@@ -35,16 +32,13 @@ export default function ClauseRow({
   const content = (
     <>
       {isAnalysing ? (
-        <span aria-label="Reviewing" className="flex size-[18px] shrink-0 items-center justify-center" role="img">
-          <Loader2 className="size-3 animate-spin text-[var(--cv-text-faint)]" />
+        <span aria-label="Analyzing" className="word-rv-spinner" role="img">
+          <Loader2 aria-hidden className="animate-spin" />
         </span>
       ) : (
         <ClauseMark label={POSITION_LABEL[clause.position]} position={clause.position} />
       )}
-      <span
-        className={cn('min-w-0 flex-1 truncate text-sm text-[var(--cv-text)]', isAnalysing && 'word-review-shimmer')}
-        title={clause.title}
-      >
+      <span className="word-rv-row-title" data-analyzing={isAnalysing} title={clause.title}>
         {clause.title}
       </span>
     </>
@@ -54,39 +48,41 @@ export default function ClauseRow({
     return (
       <button
         aria-expanded={isOpen}
-        className={cn(ROW_CLASS, 'hover:bg-[var(--cv-bg-sunk)]', isOpen && 'bg-[var(--cv-bg-sunk)]/60')}
+        className="word-rv-row"
         onClick={() => {
           onOpen(clause.id)
         }}
         type="button"
       >
         {content}
-        <ChevronRight
-          aria-hidden
-          className={cn(
-            'size-3.5 shrink-0 text-[var(--cv-text-faint)] transition-transform duration-200',
-            isOpen && 'rotate-90',
-          )}
-        />
+        <ChevronRight aria-hidden className="word-rv-chevron" data-open={isOpen} />
       </button>
     )
   }
 
   if (onViewPlaybookClause && !isAnalysing) {
     return (
-      <button
-        aria-label={`${clause.title}. Read the playbook clause`}
-        className={cn(ROW_CLASS, 'group hover:bg-[var(--cv-bg-sunk)]')}
-        onClick={onViewPlaybookClause}
-        type="button"
-      >
-        {content}
-        <span className="shrink-0 text-xs text-[var(--cv-gold)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-          View
-        </span>
-      </button>
+      <div className="word-rv-row" data-static="true">
+        <button
+          aria-label={`${clause.title}. Read the playbook clause`}
+          className="word-rv-row-press"
+          onClick={onViewPlaybookClause}
+          type="button"
+        >
+          {content}
+        </button>
+        <button className="word-rv-link" onClick={onViewPlaybookClause} tabIndex={-1} type="button">
+          View playbook clause
+        </button>
+      </div>
     )
   }
 
-  return <div className={cn(ROW_CLASS, 'cursor-default')}>{content}</div>
+  return (
+    <div className="word-rv-row" data-static="true">
+      {content}
+      {/* the empty end slot while a run scores the row, so the title keeps its width */}
+      {isAnalysing ? <span aria-hidden className="word-rv-row-slot" /> : null}
+    </div>
+  )
 }

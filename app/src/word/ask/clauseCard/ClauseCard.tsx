@@ -1,24 +1,24 @@
 // The Ask Clavia clause card: the clause, what is wrong with it, and three wordings to put in its
-// place, Strong to Light. Laid out as the ChargePoint add-in's Doc Suggestions card is (LB-256):
-// the clause name with a "● Strong ▾" strength chip on top, only the redline of the picked
-// wording in the body, and "Reasoning ›" (folded), Dismiss and a black "Apply ▾" pill below.
-// Everything the agent explained (findings, notes, what it does, watch for, next steps) is kept,
-// folded under Reasoning (`reasoningFor`). The styles are word.css's `.word-ask-card*`.
+// place, Strong to Light. Drawn as the ChargePoint add-in's Doc Suggestions card is, to the pixel
+// (www `packages/blocks/src/DocSuggestions`): a tinted head with the clause name and a strength
+// chip, the redline of the picked wording, the reasoning folded under the foot's "Reasoning ›",
+// and a tinted foot with Dismiss and a dark "Apply ▾" pill. Applied and dismissed collapse the card
+// to one settled row with Undo, as SettledRow does. Everything the agent explained (findings,
+// notes, what it does, watch for, next steps) is kept, folded under Reasoning (`reasoningFor`).
+// The styles are word.css's `.word-ask-card*` and `.word-cp-*`, with the values resolved from
+// www's theme tokens; the comments there name each source.
 //
 // THE WRITES ARE THE REVIEW'S. Apply and Undo go through the same Word engine calls the review's
 // SuggestionCard makes (`applyClause`, `undoApply`), and an apply that did not land is shown with
 // the review's own UnappliedCard, from the same code tables. Nothing about Word is decided here.
 
-import { Check, ChevronDown, ChevronRight, Loader2, Undo2, X } from 'lucide-react'
-import { type ReactNode, useRef, useState } from 'react'
+import { Check, ChevronDown, ChevronRight, ChevronUp, Loader2, Undo2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { applyClause } from '@/word/engine/apply/applyClause'
@@ -26,19 +26,13 @@ import { clearsRecord } from '@/word/engine/undo/messages'
 import { undoApply } from '@/word/engine/undo/undoApply'
 import { APPLY_MODE_LABEL, APPLY_MODES } from '@/word/review/labels'
 import { appliedIn } from '@/word/review/logic/wordRecords'
-import { RedlineSpans } from '@/word/review/parts/CardControls'
-import CommentComposer from '@/word/review/parts/CommentComposer'
-import type { ApplyMode } from '@/word/review/types'
+import type { ApplyMode, RedlineSpan } from '@/word/review/types'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage, unappliedIn } from '@/word/unapplied/unapplied'
 
 import { CARD_STRENGTH_LABEL, type CardOption, type CardStrength, type ClauseCardModel, reasoningFor } from './cardModel'
 import { readCard, updateCard, useCardState } from './cardStore'
 import { cardClauseId, engineClauseFor, optionRedline } from './clauseDiff'
-
-/** The review's card shell, so a card in the chat reads as the same thing as one in the review. */
-const CARD_CLASS =
-  'word-ask-card flex w-full flex-col gap-2.5 rounded-xl border border-[var(--cv-line)] bg-[var(--cv-surface)] p-3 text-left animate-in fade-in-0 duration-200'
 
 /** Why Apply is off outside Word, in the review's words for the same fact. */
 const NO_WORD_REASON = 'Open this pane in Word to apply the wording to the document.'
@@ -92,25 +86,9 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
 
   const isApplied = appliedIn(state.records).has(clauseId)
   const unapplied = unappliedIn(state.records, clauseId)
-  const title = <CardTitle card={card} />
 
   if (!isApplied && state.dismissed) {
-    return (
-      <div className={CARD_CLASS}>
-        {title}
-        <div className="flex items-center gap-1">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--cv-text-soft)]">
-            <X className="size-3.5" />
-            Suggestion dismissed
-          </span>
-          <span className="min-w-0 flex-1" />
-          <Button onClick={restore} size="xs" variant="ghost">
-            <Undo2 className="size-3" />
-            Undo
-          </Button>
-        </div>
-      </div>
-    )
+    return <SettledRow isApplied={false} onUndo={restore} title={card.subject} />
   }
 
   const unappliedState = unapplied ? applyCardStateFor(unapplied.code) : undefined
@@ -124,34 +102,22 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
         onRetry={canWrite && retryOption ? () => void apply(retryOption, lastMode.current) : undefined}
         onUndo={canWrite ? () => void undo() : undefined}
         state={unappliedState}
-        title={title}
+        title={<p className="word-ask-card-name">{card.subject}</p>}
       />
     )
   }
 
   if (isApplied) {
     return (
-      <div className={CARD_CLASS}>
-        {title}
-        <div className="flex items-center gap-1">
-          {state.pending ? (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--cv-text-soft)]" role="status">
-              <Loader2 className="size-3.5 animate-spin" />
-              Working in Word…
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-xs font-medium text-success animate-in fade-in-0 zoom-in-95 duration-200">
-              <Check className="size-3.5" />
-              {applied ? `${CARD_STRENGTH_LABEL[applied.strength]} applied` : 'Applied'}
-            </span>
-          )}
-          <span className="min-w-0 flex-1" />
-          <Button disabled={state.pending || !canWrite} onClick={() => void undo()} size="xs" variant="ghost">
-            <Undo2 className="size-3" />
-            Undo
-          </Button>
-        </div>
-        {state.undoError ? <p className="text-xs text-destructive" role="alert">{state.undoError}</p> : null}
+      <div className="flex w-full flex-col gap-1">
+        <SettledRow
+          canUndo={canWrite}
+          isApplied
+          isUndoing={state.pending}
+          onUndo={() => void undo()}
+          title={card.subject}
+        />
+        {state.undoError ? <p className="word-ask-card-error" role="alert">{state.undoError}</p> : null}
       </div>
     )
   }
@@ -179,12 +145,42 @@ function optionOf(card: ClauseCardModel, strength: CardStrength | undefined): Ca
   return strength ? card.options.find((option) => option.strength === strength) : undefined
 }
 
-/** The clause name, bold, with whatever the card puts on its right (the strength chip). */
-function CardTitle({ card, aside }: { card: ClauseCardModel; aside?: ReactNode }) {
+/**
+ * A card the reader has settled, collapsed to one line (www SettledRow): the glyph, the title,
+ * "Applied" or "Dismissed", and Undo against the right edge.
+ */
+function SettledRow({
+  title,
+  isApplied,
+  isUndoing = false,
+  canUndo = true,
+  onUndo,
+}: {
+  title: string
+  isApplied: boolean
+  isUndoing?: boolean
+  canUndo?: boolean
+  onUndo: () => void
+}) {
   return (
-    <div className="word-ask-card-head">
-      <p className="word-ask-card-name">{card.subject}</p>
-      {aside}
+    <div className="word-cp-settled" data-applied={isApplied}>
+      {isApplied ? (
+        <Check aria-hidden className="word-cp-settled-glyph" data-applied="true" />
+      ) : (
+        <X aria-hidden className="word-cp-settled-glyph" />
+      )}
+      <span className="word-cp-settled-title" title={title}>{title}</span>
+      <span className="word-cp-settled-word">{isApplied ? 'Applied' : 'Dismissed'}</span>
+      <span className="word-cp-settled-spacer" />
+      <button
+        aria-label="Undo"
+        className="word-cp-icon-button"
+        disabled={isUndoing || !canUndo}
+        onClick={onUndo}
+        type="button"
+      >
+        {isUndoing ? <Loader2 className="animate-spin" /> : <Undo2 />}
+      </button>
     </div>
   )
 }
@@ -213,78 +209,109 @@ function ProposalBody({
   const canApply = canWrite && Boolean(selected) && Boolean(card.originalText)
 
   return (
-    <div className={CARD_CLASS}>
-      <CardTitle
-        aside={
-          selected ? (
-            <StrengthChip disabled={isPending} onSelect={onSelect} options={card.options} selected={selected.strength} />
-          ) : null
-        }
-        card={card}
-      />
+    <div className="word-ask-card">
+      <div className="word-ask-card-head">
+        <p className="word-ask-card-name" title={card.subject}>{card.subject}</p>
+        {selected ? (
+          <StrengthChip disabled={isPending} onSelect={onSelect} options={card.options} selected={selected.strength} />
+        ) : null}
+      </div>
 
-      {selected ? (
-        <div className="flex flex-col gap-1.5" key={selected.strength}>
-          {selected.isDeletion ? (
-            <p className="text-xs font-medium text-[var(--pos-walkaway,#B4472F)]">Deletes the clause.</p>
-          ) : null}
-          <div className="word-ask-card-redline word-review-fade-in">
-            <RedlineSpans spans={optionRedline(card.originalText, selected)} />
+      <div className="word-ask-card-body word-cp-redline-in" key={selected?.strength ?? 'none'}>
+        {selected ? (
+          <>
+            {selected.isDeletion ? <p className="word-ask-card-note" data-tone="delete">Deletes the clause.</p> : null}
+            <p className="word-cp-redline">
+              {optionRedline(card.originalText, selected).map((span, index) => (
+                <RedlineText key={`${String(index)}-${span.text}`} span={span} />
+              ))}
+            </p>
+          </>
+        ) : (
+          <p className="word-ask-card-note">The agent sent no wording to apply.</p>
+        )}
+        {!canWrite ? <p className="word-ask-card-note">{NO_WORD_REASON}</p> : null}
+      </div>
+
+      {reasoning.length ? (
+        <div aria-hidden={!isReasoningOpen} className="word-cp-reveal" data-open={isReasoningOpen}>
+          <div>
+            <div className="word-cp-reasoning" id={`${card.messageId}-reasoning`}>
+              {reasoning.map((paragraph, index) => (
+                <p key={`${String(index)}-${paragraph}`}>{paragraph}</p>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : (
-        <p className="text-xs text-[var(--cv-text-soft)]">The agent sent no wording to apply.</p>
-      )}
-
-      {isReasoningOpen && reasoning.length ? (
-        <div className="word-ask-card-reasoning" id={`${card.messageId}-reasoning`}>
-          {reasoning.map((paragraph, index) => (
-            <p key={`${String(index)}-${paragraph}`}>{paragraph}</p>
-          ))}
         </div>
       ) : null}
 
       {isCommenting ? (
-        <CommentComposer
+        <AskCommentComposer
           onCancel={() => { setIsCommenting(false) }}
           onSubmit={async (text) => {
             const landed = await onApply('tracked', text)
             if (landed) setIsCommenting(false)
             return landed
           }}
-          submitLabel={APPLY_MODE_LABEL.comment}
         />
       ) : (
         <div className="word-ask-card-foot">
-          {reasoning.length ? (
-            <button
-              aria-controls={`${card.messageId}-reasoning`}
-              aria-expanded={isReasoningOpen}
-              className="word-ask-card-link"
-              onClick={() => { setIsReasoningOpen((open) => !open) }}
-              type="button"
-            >
-              Reasoning
-              <ChevronRight className="word-ask-card-reasoning-chevron size-3.5" data-open={isReasoningOpen} />
+          <div className="word-cp-foot-group">
+            {reasoning.length ? (
+              <button
+                aria-controls={`${card.messageId}-reasoning`}
+                aria-expanded={isReasoningOpen}
+                className="word-cp-soft-button"
+                data-shape="square"
+                onClick={() => { setIsReasoningOpen((open) => !open) }}
+                type="button"
+              >
+                Reasoning
+                {isReasoningOpen ? <ChevronUp aria-hidden /> : <ChevronRight aria-hidden />}
+              </button>
+            ) : null}
+          </div>
+          <div className="word-cp-foot-actions">
+            <button className="word-cp-soft-button" data-shape="pill" disabled={isPending} onClick={onDismiss} type="button">
+              Dismiss
             </button>
-          ) : null}
-          <span className="min-w-0 flex-1" />
-          <button className="word-ask-card-link" disabled={isPending} onClick={onDismiss} type="button">
-            Dismiss
-          </button>
-          <ApplyButton
-            disabled={!canApply || isPending}
-            isPending={isPending}
-            onApply={(mode) => {
-              if (mode === 'comment') setIsCommenting(true)
-              else void onApply(mode)
-            }}
-          />
+            <ApplyPill
+              disabled={!canApply || isPending}
+              isPending={isPending}
+              onApply={(mode) => {
+                if (mode === 'comment') setIsCommenting(true)
+                else void onApply(mode)
+              }}
+            />
+          </div>
         </div>
       )}
-
-      {!canWrite ? <p className="text-xs text-[var(--cv-text-faint)]">{NO_WORD_REASON}</p> : null}
     </div>
+  )
+}
+
+function RedlineText({ span }: { span: RedlineSpan }) {
+  if (span.change === 'deleted') return <del>{span.text}</del>
+  if (span.change === 'inserted') return <ins>{span.text}</ins>
+  return <span>{span.text}</span>
+}
+
+/**
+ * The strength's mark, as www PositionMark draws a position: a glyph in a tinted ring, 12px on the
+ * chip and 14px in the menu. Strong takes the starting position's green dot, Moderate the
+ * fallback's amber triangle, and Light the same ring in the neutral greys.
+ */
+export function StrengthMark({ strength, size = 'xs' }: { strength: CardStrength; size?: 'xs' | 'sm' }) {
+  return (
+    <span aria-hidden className="word-cp-mark" data-size={size} data-strength={strength}>
+      {strength === 'moderate' ? (
+        <svg className="word-cp-mark-triangle" viewBox="0 0 8 8">
+          <path d="M1 2h6L4 6.5z" fill="currentColor" />
+        </svg>
+      ) : (
+        <span className="word-cp-mark-dot" />
+      )}
+    </span>
   )
 }
 
@@ -300,40 +327,57 @@ function StrengthChip({
   disabled?: boolean
   onSelect: (strength: CardStrength) => void
 }) {
-  const label = (
-    <>
-      <span aria-hidden className="word-ask-card-dot" data-strength={selected} />
-      {CARD_STRENGTH_LABEL[selected]}
-    </>
-  )
-  if (options.length < 2) return <span className="word-ask-card-chip">{label}</span>
+  const [isOpen, setIsOpen] = useState(false)
+  if (options.length < 2) {
+    return (
+      <span className="word-cp-chip">
+        <StrengthMark strength={selected} />
+        <span className="word-cp-chip-label">{CARD_STRENGTH_LABEL[selected]}</span>
+      </span>
+    )
+  }
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={setIsOpen} open={isOpen}>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <button aria-label={`Wording strength: ${CARD_STRENGTH_LABEL[selected]}`} className="word-ask-card-chip" type="button">
-          {label}
-          <ChevronDown className="size-3" />
+        <button
+          aria-label={`Wording strength: ${CARD_STRENGTH_LABEL[selected]}`}
+          className="word-cp-chip"
+          data-open={isOpen}
+          type="button"
+        >
+          <StrengthMark strength={selected} />
+          <span className="word-cp-chip-label">{CARD_STRENGTH_LABEL[selected]}</span>
+          <ChevronDown aria-hidden className="word-cp-chip-chevron" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-32">
-        <DropdownMenuRadioGroup
-          onValueChange={(value) => { onSelect(value as CardStrength) }}
-          value={selected}
-        >
-          {options.map((option) => (
-            <DropdownMenuRadioItem className="text-[13px]" key={option.strength} value={option.strength}>
-              <span aria-hidden className="word-ask-card-dot" data-strength={option.strength} />
-              {CARD_STRENGTH_LABEL[option.strength]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+      <DropdownMenuContent align="end" className="word-cp-menu" sideOffset={6}>
+        {options.map((option) => {
+          const isActive = option.strength === selected
+          return (
+            <DropdownMenuItem
+              className="word-cp-menu-row"
+              data-active={isActive}
+              key={option.strength}
+              onSelect={() => { if (!isActive) onSelect(option.strength) }}
+            >
+              <span className="word-cp-menu-label" data-gap="md">
+                <StrengthMark size="sm" strength={option.strength} />
+                <span className="word-cp-menu-text">{CARD_STRENGTH_LABEL[option.strength]}</span>
+              </span>
+              {isActive ? <Check aria-hidden className="word-cp-menu-check" /> : null}
+            </DropdownMenuItem>
+          )
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-/** The black "Apply ▾" pill: the chevron opens the three ways to apply, tracked first. */
-function ApplyButton({
+/**
+ * Apply, as www's ApplyPill draws it: one dark pill, 26px tall, whose press opens the three ways to
+ * apply, tracked first.
+ */
+function ApplyPill({
   disabled,
   isPending,
   onApply,
@@ -345,19 +389,83 @@ function ApplyButton({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <button aria-label="Apply" className="word-ask-card-apply" type="button">
-          {isPending ? <Loader2 className="size-3 animate-spin" /> : null}
-          Apply
-          <ChevronDown className="size-3" />
+        <button aria-label="Apply" className="word-cp-apply" data-busy={isPending} type="button">
+          {isPending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          <span className="word-cp-apply-label">Apply</span>
+          <ChevronDown aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-48">
+      <DropdownMenuContent align="end" className="word-cp-menu" sideOffset={6}>
         {APPLY_MODES.map((mode) => (
-          <DropdownMenuItem className="text-[13px]" key={mode} onSelect={() => { onApply(mode) }}>
-            {APPLY_MODE_LABEL[mode]}
+          <DropdownMenuItem className="word-cp-menu-row" key={mode} onSelect={() => { onApply(mode) }}>
+            <span className="word-cp-menu-label">
+              <span className="word-cp-menu-text">{APPLY_MODE_LABEL[mode]}</span>
+            </span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/**
+ * The comment box under the card, as www's CommentComposer: a three-row field, Cancel and a dark
+ * Apply on the right. The draft is kept if the comment does not land, so nothing typed is lost.
+ */
+function AskCommentComposer({
+  onSubmit,
+  onCancel,
+}: {
+  /** Answers whether the comment landed. */
+  onSubmit: (text: string) => Promise<boolean>
+  onCancel: () => void
+}) {
+  const [draft, setDraft] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  const [error, setError] = useState<string>()
+  const boxRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    boxRef.current?.focus()
+  }, [])
+
+  const send = async () => {
+    const text = draft.trim()
+    if (!text || isSending) return
+    setIsSending(true)
+    setError(undefined)
+    const landed = await onSubmit(text).catch(() => false)
+    setIsSending(false)
+    if (!landed) setError('The comment was not added to the document. Try again.')
+  }
+
+  return (
+    <div className="word-cp-composer">
+      <textarea
+        aria-label="Comment"
+        className="word-cp-field"
+        disabled={isSending}
+        onChange={(event) => {
+          setDraft(event.target.value)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onCancel()
+          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void send()
+        }}
+        placeholder="Add a comment for this change"
+        ref={boxRef}
+        rows={3}
+        value={draft}
+      />
+      {error ? <p className="word-ask-card-error" role="alert">{error}</p> : null}
+      <div className="word-cp-composer-actions">
+        <button className="word-cp-ghost-button" disabled={isSending} onClick={onCancel} type="button">
+          Cancel
+        </button>
+        <button className="word-cp-solid-button" disabled={isSending || !draft.trim()} onClick={() => void send()} type="button">
+          {isSending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          Apply
+        </button>
+      </div>
+    </div>
   )
 }
