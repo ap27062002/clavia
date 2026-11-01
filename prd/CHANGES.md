@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-01: chg.2026-11-01.email-with-outlook-built — Email with Outlook is built: the dialog follows legal-email.create, Open in Outlook hands a draft with the approved versions to Outlook through Legal Email | Create, and a legal admin is told by the Admin app role.
 - 2026-11-01: chg.2026-11-01.open-in-word-through-sharepoint — Open in Word is built for legal through SharePoint; one new rule on the page re-reading while Word has the file, with 1 question for the PM.
 - 2026-11-01: chg.2026-11-01.web-review-redline — part-7-contracts opens with the web Review screen's redline (Accept, Reject, Accept all, Reject all, Edit, Restore original, Finish review): every control a target, every behaviour an open question, eight new questions with four one-way doors.
 - 2026-11-01: chg.2026-11-01.reads-go-through-gated-automations — LB-109: reads of the legal objects go through gated automations that test the signed-in person, then direct access is taken off every role but legal's (decided by Sujal Aggarwal).

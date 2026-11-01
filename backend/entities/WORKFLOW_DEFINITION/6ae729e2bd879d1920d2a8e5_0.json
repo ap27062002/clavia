@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae729e2bd879d1920d2a8e5",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae729e2bd879d1920d2a8e5",
+  "version": 0,
+  "cachedAt": "2026-11-01T13:46:59.730Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae729e2bd879d1920d2a8e5"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793534434186,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793534463344,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae729ff2d67f044dba62754",
+      "deploymentNotes": "First deploy: a draft's send (internetMessageId) and a sent email's replies (conversationId) onto the thread.",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "One email: a draft is looked for in the sender's mailbox by its internetMessageId and, once sent, becomes 'sent' with one 'emailed v<n> of <document>' line per attachment; a sent email's replies (same conversation, not from the sender) become one 'replied' line each, never twice.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "id": "next@n_settings@n_em",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_em",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_em",
+        "id": "next@n_em@n_plan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plan",
+        "id": "next@n_plan@n_go",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_go",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_go",
+        "id": "if@n_go@n_find",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_find",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_go",
+        "id": "next@n_go@n_stopSkip",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopSkip",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_find",
+        "id": "next@n_find@n_res",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_res",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_res",
+        "id": "next@n_res@n_any",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_any",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_any",
+        "id": "if@n_any@n_acts",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_acts",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_any",
+        "id": "next@n_any@n_save",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_acts",
+        "id": "next@n_acts@n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "id": "next@n_save@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6ae729e2bd879d1920d2a8e5",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793534463345,
+    "lcName": "legal email | check",
+    "modifiedTime": 1793534463345,
+    "name": "Legal Email | Check",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "emailId": {
+                "type": "string",
+                "title": "Email"
+              }
+            },
+            "required": [
+              "emailId"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_em",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_email",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.emailId }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The email",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_plan",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "go": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "conn": {
+                "type": "string"
+              },
+              "mailbox": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// what to look for: a draft's sent copy (same internetMessageId), or a sent email's replies (same conversation)\nMap em = row(binding.hasVariable('email') ? email : null)\nlong now = nowMs()\ndef esc = { String s -> s.replace(\"'\", \"''\") }\nlong age = now - ((num(em.createdAt) ?: now) as long)\nlong sentAge = now - ((num(em.sentAt) ?: now) as long)\nif (!em.id || !str(em.connectionId)) return [go: false, why: 'no such email']\nif (str(em.status) == 'draft') {\n    if (age > 30L * 86400000L) return [go: false, why: 'a draft older than 30 days is no longer watched']\n    if (!str(em.internetMessageId)) return [go: false, why: 'no message id to look for']\n    return [go: true, mode: 'sent', filter: \"internetMessageId eq '\" + esc(str(em.internetMessageId)) + \"'\", conn: str(em.connectionId), mailbox: str(em.mailbox)]\n}\nif (str(em.status) == 'sent') {\n    if (sentAge > 30L * 86400000L) return [go: false, why: 'replies are watched for 30 days after sending']\n    if (!str(em.conversationId)) return [go: false, why: 'no conversation to look in']\n    return [go: true, mode: 'replies', filter: \"conversationId eq '\" + esc(str(em.conversationId)) + \"'\", conn: str(em.connectionId), mailbox: str(em.mailbox)]\n}\nreturn [go: false, why: 'nothing to watch (' + str(em.status) + ')']",
+          "captureStdOutput": false,
+          "parameters": {
+            "email": "{{ n_em.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Sent yet, or replies?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_go",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_plan.outputs.result.go }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Anything to look for?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@n",
+        "id": "n_stopSkip",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "",
+            "action": "{{ n_plan.outputs.result.why }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_find",
+        "index": 7,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.email_outlook }}",
+          "runtimeConnections": {
+            "microsoft_outlook": "{{ n_plan.outputs.result.conn }}"
+          },
+          "synchronous": true,
+          "parameters": {
+            "op": "find",
+            "mailbox": "{{ n_plan.outputs.result.mailbox }}",
+            "filter": "{{ n_plan.outputs.result.filter }}",
+            "count": 25
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Look in Outlook",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_res",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "activities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "any": {
+                "type": "boolean"
+              },
+              "action": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "plan": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "found": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// what Outlook shows: the email went (its \"emailed\" lines, one per attachment), or people replied (one line each)\nMap em = row(binding.hasVariable('email') ? email : null)\nMap pl = asMap(binding.hasVariable('plan') ? plan : null)\nMap f = asMap(binding.hasVariable('found') ? found : null)\nlong now = nowMs()\ndef set = { String k, Object v -> [actionType: 'SET', fieldName: 'properties.' + k, setValue: v] }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\nif (f.ok != true) return [ok: false, error: str(f.error) ?: 'Outlook did not answer', updates: [set('lastCheckedAt', now)], activities: [], any: false, action: 'error']\nList ms = asList(f.messages).collect { asMap(it) }\nString mailbox = str(em.mailbox).toLowerCase()\nMap who = asMap(em.createdBy)\nList acts = []\nList ups = [set('lastCheckedAt', now)]\nString action = 'none'\nif (pl.mode == 'sent') {\n    Map s = ms.find { it.isDraft != true && str(it.internetMessageId) == str(em.internetMessageId) }\n    if (s) {\n        List to = asList(s.to).collect { asMap(it) }\n        String names = to ? (str(to[0].name) ?: str(to[0].email)) + (to.size() > 1 ? (' and ' + (to.size() - 1) + ' other' + (to.size() > 2 ? 's' : '')) : '') : 'them'\n        long at = isoMs(s.sentDateTime) ?: now\n        ups += [set('status', 'sent'), set('sentAt', at), set('sentTo', to), set('conversationId', str(s.conversationId) ?: str(em.conversationId)), set('outlookId', str(s.id))]\n        asList(em.attachments).each { Map a = asMap(it)\n            acts << [requestId: str(em.requestId), who: who, ev: 'email', via: 'outlook', at: at,\n                     what: 'emailed v' + a.version + ' of ' + str(a.title) + ' to ' + names,\n                     ref: [emailId: em.id, docId: str(a.docId), v: a.version, messageId: str(s.id)]] }\n        action = 'sent'\n    }\n} else {\n    Set seen = asList(em.replyIds).collect { str(it) } as Set\n    long since = (num(em.sentAt) ?: 0) as long\n    List rs = ms.findAll { it.isDraft != true && str(asMap(it.from).email) && str(asMap(it.from).email) != mailbox && !seen.contains(str(it.id))\n                           && isoMs(it.receivedDateTime) >= since }\n        .sort { isoMs(it.receivedDateTime) }\n    rs.each { Map m -> Map fr = asMap(m.from)\n        acts << [requestId: str(em.requestId), who: [name: str(fr.name) ?: str(fr.email), email: str(fr.email), external: true], ev: 'email', via: 'outlook',\n                 at: isoMs(m.receivedDateTime) ?: now, what: 'replied: ' + str(m.bodyPreview).take(400),\n                 ref: [emailId: em.id, messageId: str(m.id), subject: str(m.subject), hasAttachments: m.hasAttachments == true,\n                       docIds: asList(em.attachments).collect { str(asMap(it).docId) }.unique()]] }\n    if (rs) { ups << set('replyIds', (seen + rs.collect { str(it.id) }).toList()); action = 'replies' }\n}\nreturn [ok: true, error: '', updates: ups, activities: acts, any: acts.size() > 0, action: action, count: acts.size()]",
+          "captureStdOutput": false,
+          "parameters": {
+            "email": "{{ n_em.outputs }}",
+            "plan": "{{ n_plan.outputs.result }}",
+            "found": "{{ n_find.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "What Outlook shows",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_any",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_res.outputs.result.any }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Lines for the thread?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 4806,
+          "resourceName": "storage_by_unifyapps_bulk_create_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_any@n_go@_rr-1@y@y",
+        "id": "n_acts",
+        "index": 10,
+        "inputs": {
+          "object_type": "legal_activity",
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_res.outputs.result.activities }}",
+            "items": "{{ n_res.outputs.result.activities[0] }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "On the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_save",
+        "index": 11,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.emailId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_email",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": "{{ n_res.outputs.result.updates }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The email",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_stop",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_res.outputs.result.ok }}",
+            "error": "{{ n_res.outputs.result.error }}",
+            "action": "{{ n_res.outputs.result.action }}",
+            "count": "{{ n_res.outputs.result.count }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
