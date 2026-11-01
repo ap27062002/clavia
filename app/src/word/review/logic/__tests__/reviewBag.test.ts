@@ -1,47 +1,45 @@
 import { describe, expect, it } from 'vitest';
+import type { ReviewClauseRow } from '@/data/contracts';
 import { getReview } from '../reviewBag';
-import type { StoredReviewClause } from '../reviewRecord';
-import { toReviewClause } from '../reviewRecord';
-import type { PlaybookRow } from '../toPlaybookRows';
+import type { PlaybookRow } from '../livePlaybooks';
+import { toReviewClauseFromRow } from '../reviewClauseRows';
+import type { PlaybookClause } from '../../types';
 
 const chosenRow: PlaybookRow = {
   id: 'pb_1',
-  artifactId: 'art_1',
-  // the list names a clone after its artifact; the analysis, reading the record, writes 'SaaS'
+  // the name the reader picked in the list, not the one the review wrote down
   name: 'SaaS subscription agreement (copy)',
   description: 'SaaS terms',
-  sections: [{ id: 'cl-1', title: 'Termination' }],
 };
+
+const playbookClause = (id: string, title: string): PlaybookClause => ({
+  id,
+  title,
+  startingPosition: '',
+  notAcceptable: [],
+  fallbacks: [],
+});
 
 /** A playbook with more than the run has answered, which is what the pending rows are drawn from. */
-const threeClauseRow: PlaybookRow = {
-  ...chosenRow,
-  sections: [
-    { id: 'sec-1', title: 'Commercials', clauses: [{ id: 'cl-1', title: 'Venue' }] },
-    {
-      id: 'sec-2',
-      title: 'Exit',
-      clauses: [
-        { id: 'cl-2', title: 'Termination' },
-        { id: 'cl-3', title: 'Remedies' },
-      ],
-    },
-  ],
-};
+const threeClauses = [playbookClause('cl-1', 'Venue'), playbookClause('cl-2', 'Termination'), playbookClause('cl-3', 'Remedies')];
 
-const issue: StoredReviewClause = {
-  title: 'Termination',
-  clauseText: 'Either party may terminate on thirty days notice.',
-  position: 'unacceptable',
-  detail: {
-    summary: 'Thirty days is short of our position.',
-    suggestion: {
-      position: 'preferred',
-      redline: [{ text: 'Either party may terminate on' }, { text: 'thirty', change: 'deleted' }, { text: 'ninety', change: 'inserted' }, { text: 'days notice.' }],
-    },
-  },
-};
-const scored = [toReviewClause(issue)].flatMap((clause) => clause ?? []);
+const issue = {
+  id: 'e_rc_1',
+  clause_key: 'REQ-1-rc-1',
+  contract: 'REQ-1',
+  n: 1,
+  heading: 'Termination',
+  text: 'Either party may terminate on thirty days notice.',
+  status: 'walkaway',
+  summary: 'Thirty days is short of our position.',
+  segments: [
+    { kind: 'text', text: 'Either party may terminate on ' },
+    { kind: 'del', text: 'thirty' },
+    { kind: 'ins', text: 'ninety' },
+    { kind: 'text', text: ' days notice.' },
+  ],
+} satisfies ReviewClauseRow;
+const scored = [toReviewClauseFromRow(issue)].flatMap((clause) => clause ?? []);
 
 /*
  * Which of the two possible reviews the pane is handed.
@@ -51,15 +49,15 @@ const scored = [toReviewClause(issue)].flatMap((clause) => clause ?? []);
  */
 describe('the review the pane is fed', () => {
   it('is the clauses the run scored, under the name the reader chose', () => {
-    const bag = getReview({ clauses: scored, chosenRow, playbookId: 'pb_1' });
+    const bag = getReview({ clauses: scored, chosenRow, playbookClauses: [playbookClause('cl-1', 'Termination')], playbookId: 'pb_1' });
     expect(bag).toMatchObject({ playbookId: 'pb_1', playbookName: chosenRow.name });
     expect(bag).toHaveProperty('clauses', [expect.objectContaining({ title: 'Termination' })]);
   });
 
   it('falls back to the playbook itself before any clause has been scored', () => {
-    expect(getReview({ clauses: undefined, chosenRow: threeClauseRow, playbookId: 'pb_1' })).toEqual({
+    expect(getReview({ clauses: undefined, chosenRow, playbookClauses: threeClauses, playbookId: 'pb_1' })).toEqual({
       playbookId: 'pb_1',
-      playbookName: threeClauseRow.name,
+      playbookName: chosenRow.name,
       clauses: [
         { id: 'cl-1', title: 'Venue', position: 'unscored' },
         { id: 'cl-2', title: 'Termination', position: 'unscored' },
@@ -70,7 +68,7 @@ describe('the review the pane is fed', () => {
 
   // the bug: a re-run showed "Gathering edits" over a list of verdicts that were not being gathered
   it('shows the playbook, not the earlier review, while a re-run is in flight', () => {
-    expect(getReview({ clauses: [], chosenRow: threeClauseRow, playbookId: 'pb_1' })?.clauses).toEqual([
+    expect(getReview({ clauses: [], chosenRow, playbookClauses: threeClauses, playbookId: 'pb_1' })?.clauses).toEqual([
       expect.objectContaining({ title: 'Venue', position: 'unscored' }),
       expect.objectContaining({ title: 'Termination', position: 'unscored' }),
       expect.objectContaining({ title: 'Remedies', position: 'unscored' }),
@@ -86,7 +84,8 @@ describe('the review the pane is fed', () => {
   it('holds the whole playbook, in its own order, while the run is still answering', () => {
     const bag = getReview({
       clauses: scored,
-      chosenRow: threeClauseRow,
+      chosenRow,
+      playbookClauses: threeClauses,
       playbookId: 'pb_1',
     });
 
@@ -99,10 +98,11 @@ describe('the review the pane is fed', () => {
 
   // the run reads the document too, so it can name a provision the playbook does not list
   it('keeps a scored clause the playbook never listed, after the ones it did', () => {
-    const extra = toReviewClause({ title: 'Assignment', position: 'preferred' });
+    const extra = toReviewClauseFromRow({ ...issue, n: 2, heading: 'Assignment', status: 'preferred' });
     const bag = getReview({
       clauses: [...scored, ...(extra ? [extra] : [])],
-      chosenRow: threeClauseRow,
+      chosenRow,
+      playbookClauses: threeClauses,
       playbookId: 'pb_1',
     });
 
@@ -121,7 +121,7 @@ describe('the review the pane is fed', () => {
    * at which point every waiting row would disappear.
    */
   it('still holds the whole playbook with nothing saying a run is in flight', () => {
-    const bag = getReview({ clauses: scored, chosenRow: threeClauseRow, playbookId: 'pb_1' });
+    const bag = getReview({ clauses: scored, chosenRow, playbookClauses: threeClauses, playbookId: 'pb_1' });
 
     expect(bag).toHaveProperty('clauses', [
       expect.objectContaining({ title: 'Venue', position: 'unscored' }),
@@ -132,7 +132,7 @@ describe('the review the pane is fed', () => {
 
   it('has nothing to draw with no playbook chosen', () => {
     expect(
-      getReview({ clauses: [], chosenRow: undefined, playbookId: undefined }),
+      getReview({ clauses: [], chosenRow: undefined, playbookClauses: [], playbookId: undefined }),
     ).toBeUndefined();
   });
 });

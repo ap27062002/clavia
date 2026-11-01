@@ -1,7 +1,7 @@
 import type { PlaybookSummary, PositionCounts } from '../types'
 import { getPositionCounts } from './positionCounts'
 import type { ReviewClause } from './reviewClauses'
-import type { PlaybookRow } from './toPlaybookRows'
+import type { PlaybookRow } from './livePlaybooks'
 
 export type LibraryRow = PlaybookRow & {
   isReviewed?: true
@@ -14,7 +14,7 @@ export type LibraryRow = PlaybookRow & {
  * always agree.
  *
  * No playbook is marked recommended: the old analysis picked one when called with no playbook,
- * but "Playbook | Analyse document" needs one to run, so nothing makes that pick any more.
+ * but "LB | review.analyse_document" needs one to run, so nothing makes that pick any more.
  */
 export function toLibraryRows(
   rows: PlaybookRow[],
@@ -31,11 +31,11 @@ export function toLibraryRows(
 
 /** The few facts a library row prints. */
 export function toPlaybookSummary(row: LibraryRow): PlaybookSummary {
-  const description = typeof row.description === 'string' && row.description ? row.description : undefined
   return {
     id: row.id,
-    name: row.name ?? row.playbookName ?? '',
-    ...(description ? { description } : {}),
+    name: row.name,
+    ...(row.description ? { description: row.description } : {}),
+    ...(row.clauseCount !== undefined ? { clauseCount: row.clauseCount } : {}),
     ...(row.isReviewed ? { isReviewed: true } : {}),
     ...(row.positionCounts ? { positionCounts: row.positionCounts } : {}),
   }

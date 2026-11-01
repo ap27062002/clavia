@@ -1,6 +1,6 @@
 // "Gathering edits ••• N of total" while a run is going.
 //
-// "Playbook | Analyse document" answers once, at the end, with nothing on the way, so there is no
+// "LB | review.analyse_document" answers once, at the end, with nothing on the way, so there is no
 // real count of clauses done. N is an ESTIMATE from the time gone, as the ChargePoint add-in counts
 // it up on its side: the playbook's clauses spread evenly over a typical run. It stops one short of
 // the total, so it never claims the run is over before the real answer has arrived.
