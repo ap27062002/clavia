@@ -55,7 +55,8 @@ export default function RiskBar({
             aria-pressed={isActive}
             key={segment.position}
             className={cn(
-              'flex min-w-0 items-center justify-center rounded-md text-xs font-semibold text-white transition-[width,opacity] duration-300 ease-out hover:opacity-90',
+              // the count at the segment's right end, as the UnifyApps add-in has it (LB-246)
+              'flex min-w-0 items-center justify-end rounded-md pe-1.5 text-xs font-semibold text-white tabular-nums transition-[width,opacity] duration-300 ease-out hover:opacity-90',
               POSITION_FILL[segment.position],
               isDimmed && 'opacity-35',
             )}

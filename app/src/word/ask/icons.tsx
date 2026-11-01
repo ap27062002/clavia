@@ -27,3 +27,16 @@ export function MessagePlusSquareIcon(props: SVGProps<SVGSVGElement>) {
 export function XCloseIcon(props: SVGProps<SVGSVGElement>) {
   return <Outline d="M18 6 6 18M6 6l12 12" {...props} />
 }
+
+/**
+ * The Playbook tab's icon: an open book with both pages filled, as the UnifyApps add-in's tab bar
+ * draws it (LB-245). lucide's BookOpen is an outline; filling it paints the gutter as one blob.
+ */
+export function BookOpenSolidIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M11 7.6C11 5.61 9.39 4 7.4 4H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5.2c1.3 0 2.45.62 2.8 1.6z" />
+      <path d="M13 7.6C13 5.61 14.61 4 16.6 4H21a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5.2c-1.3 0-2.45.62-2.8 1.6z" />
+    </svg>
+  )
+}

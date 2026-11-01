@@ -47,7 +47,7 @@ function ReviewScreen() {
   const sheetClauseText = review?.clauses.find((clause) => clause.id === sheetClauseId)?.clauseText
 
   return (
-    <div className="cv-app flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
+    <div className="cv-app word-review flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
       {review ? (
         <ReviewBody
           key={session.reviewKey}
@@ -265,7 +265,7 @@ class ScreenErrorBoundary extends Component<{ children: ReactNode }, { failed: b
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <div className="cv-app flex h-full min-h-0 flex-col bg-[var(--cv-bg)]">
+      <div className="cv-app word-review flex h-full min-h-0 flex-col bg-[var(--cv-bg)]">
         <Placeholder
           action={{ label: 'Reload the pane', press: () => { this.setState({ failed: false }) } }}
           description="Something went wrong in the Playbook pane. Your document was not changed by this."
