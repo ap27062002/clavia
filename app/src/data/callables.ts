@@ -499,16 +499,14 @@ export const GET_CONNECTION_TOKEN = {
 // published version, into one OBJ_lb_contract (source 'word') and its review clauses, and
 // answers `{ contractId, contractKey }`.
 //
-// NOT GENERATED YET, and so the one hand-written binding here. The automation and its data
-// source are being built on orbit now, and their ids are filled in from the backend report:
-// paste the data source id into `WORD_ADD_IN_REVIEW_DOCUMENT_ID` and the automation id into
-// `WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID` (or regenerate this block with create_datasource
-// and drop the two constants). While the id is empty the pane never calls it: the run says
-// the review is not set up (`isAnalysisSetUp` in ./wordPlaybooks).
-export const WORD_ADD_IN_REVIEW_DOCUMENT_ID: string = ''
-export const WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID: string = ''
+// Data source "Word add-in | Review document" (e_6ae6c4b4b4f0d14b27d21717) on this app's global
+// page, calling "LB | review.analyse_document" (6ae6c2536c50a7193c1c20dc) on orbit. Written by
+// hand from the backend's read-back, not generated; regenerating it with create_datasource gives
+// the same block.
+export const WORD_ADD_IN_REVIEW_DOCUMENT_ID: string = 'e_6ae6c4b4b4f0d14b27d21717'
+export const WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID: string = '6ae6c2536c50a7193c1c20dc'
 
-// >>> callable (pending: "LB | review.analyse_document")
+// >>> callable "LB | review.analyse_document"
 export const WORD_ADD_IN_REVIEW_DOCUMENT = {
   id: WORD_ADD_IN_REVIEW_DOCUMENT_ID,
   context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},

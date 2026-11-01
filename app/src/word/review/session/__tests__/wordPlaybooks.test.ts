@@ -83,15 +83,27 @@ describe('the review and Edit with AI on this workspace', () => {
     await expect(review(input)).rejects.toThrow('could not check this document')
   })
 
-  it('never calls the review while its data source id is empty, as it ships until the backend reports it', async () => {
+  it('ships with the review data source set up', async () => {
     vi.resetModules()
     vi.doMock('@/data/callables', () => vi.importActual('@/data/callables'))
     const shipped = await import('@/data/wordPlaybooks')
     vi.doUnmock('@/data/callables')
 
-    expect(shipped.isAnalysisSetUp).toBe(false)
-    const { review } = shipped.usePlaybookReview()
-    await expect(review(input)).rejects.toBeInstanceOf(shipped.NotSetUpError)
+    expect(shipped.isAnalysisSetUp).toBe(true)
+  })
+
+  it('never calls the review while its data source id is empty', async () => {
+    vi.resetModules()
+    vi.doMock('@/data/callables', async () => {
+      const actual = await vi.importActual<typeof import('@/data/callables')>('@/data/callables')
+      return { ...actual, WORD_ADD_IN_REVIEW_DOCUMENT: { ...actual.WORD_ADD_IN_REVIEW_DOCUMENT, id: '' } }
+    })
+    const unset = await import('@/data/wordPlaybooks')
+    vi.doUnmock('@/data/callables')
+
+    expect(unset.isAnalysisSetUp).toBe(false)
+    const { review } = unset.usePlaybookReview()
+    await expect(review(input)).rejects.toBeInstanceOf(unset.NotSetUpError)
     expect(network.call).not.toHaveBeenCalled()
   })
 
