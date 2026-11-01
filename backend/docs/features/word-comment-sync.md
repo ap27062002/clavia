@@ -13,7 +13,7 @@ Word file and Clavia's `legal_comment` threads. Four automations on orbit
 |---|---|---|---|
 | Legal Document \| SharePoint | `6ae5fdc8bd879d1920878b09` | v3 (deployed 1 Nov 2026; was v1) | `open` uploads the document to `Clavia/<RQ> <title>/` and saves `legal_document.editorFile`; `sync` pulls (an outside edit, reclaimed as "Edited in Word" after the idle time) or pushes Clavia comments into the file; **new `push`** writes Clavia comments into the live file and nothing else |
 | Legal Document \| Word Comments | `6ae5dd923687116aedc93336` | v17 (deployed 1 Nov 2026; was v14) | `write` makes a .docx with the Clavia threads; `read` turns a .docx's comments into threads. **New input `live`**: only a read of the live file carries Word-side deletes and reopens into Clavia |
-| Legal Intake \| Change Comment | `6add009cf14ba609d4f88640` | v8 (deployed 1 Nov 2026; was v5) | every comment write; **now calls SharePoint `push`** after a write when the document has a live editor file |
+| Legal Intake \| Change Comment | `6add009cf14ba609d4f88640` | v11 (deployed 1 Nov 2026; was v5) | every comment write; **now calls SharePoint `push`** after a write when the document has a live editor file. v11: legal is the Legal or Admin app role (read with onError CONTINUE), not the member list |
 | Legal Intake \| Signing | `6addd56ffabd1f57db884308` | v5 (live v3) | unchanged: v5 is the same as v3. The v4 refusal was taken out (see Known limits) |
 | Legal Intake \| QA test records (test only) | `6ae34f098ca2527ac107ac01` | v5 (live v3) | new op `dropEditorFile`: deletes the SharePoint file of a document on a `QA ` request, so SharePoint `sync` (the real writer) marks `editorFile.gone`. It never writes the document row |
 

@@ -92,6 +92,12 @@ describe('adaptComment', () => {
     expect(c.mentions).toEqual([{ user_id: '116065', name: 'Priya Nair' }])
   })
 
+  // A thread read back from Word carries `author.external`: the pane tags it External.
+  it('marks a thread that came from Word, and no other', () => {
+    expect(adaptComment(row).external).toBeUndefined()
+    expect(adaptComment({ ...row, author: { name: 'Omar Haddad', external: true } }).external).toBe(true)
+  })
+
   // People are platform users (dec.2026-10-31.intake-people-are-platform-users): the author is
   // their stored name and platform user id, with no member row looked up.
   it('names the author by the legal row’s own name and platform user id', () => {

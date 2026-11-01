@@ -12,7 +12,9 @@ Replaces the app's generic storage reads of legal_* rows with automations that c
 
 ## The gate (same in all five)
 - Refuse when RUN.isAnonymousUser, or RUN.userId is missing, 0 or -1 ("Not signed in").
-- legal = standard_entities_fetch_users_roles(applicationId app-7d0745e1e831, user RUN.userId) contains the app's Legal role id 6ae6e7c2bb03e47586493e1f. userRoles holds role ids.
+- legal = standard_entities_fetch_users_roles(applicationId app-7d0745e1e831, user RUN.userId) holds the app's Legal role (6ae6e7c2bb03e47586493e1f) or an Admin role (66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd). userRoles holds role ids.
+- The roles read runs with onError CONTINUE, outside any try: a failed read counts as not legal and the caller still gets the submitter / deal team check. The Default role has no USER: VIEW, so the read fails for every requester who holds only Default.
+- userRoles is not a java.util.List in the Groovy sandbox; read it with `(v instanceof Collection || v instanceof Object[]) ? v.collect{…} : []`.
 - A non-legal caller reads a request only when String(RUN.userId) == submitter.userId or is in dealTeam[].userId.
 - Not found, not yours and removed all answer {success:false, message:"Request not found"}.
 - portalToken is never returned.
@@ -36,8 +38,17 @@ Replaces the app's generic storage reads of legal_* rows with automations that c
 | Legal Intake \| List Comments (gated) | e_6ae72f39b4f0d14b27e2e1be | LEGAL_INTAKE_LIST_COMMENTS_GATED |
 All use callables_call_automation, resourceVersion 3197, version "-1", synchronous true. Data sources cannot be linked to the solution.
 
+## Changes, 1 Nov 2026 (Word comments)
+| Automation | Version | Change |
+|---|---|---|
+| Get Request (gated) | v3 | Roles read moved out of the try with onError CONTINUE (was: every Default-only requester got "Could not check access"); Legal or Admin |
+| List Requests (gated) | v5 | The same |
+| List Activity (gated) | v2 | Legal or Admin; roles read safely (the old `asList` check never found the Legal role, so legal saw only requester lines) |
+| List Documents (gated) | v2 | The same |
+| List Comments (gated) | v4 | Legal or Admin; roles read safely; leaves out threads on a removed document (they come back when the document is restored) |
+
+Proven on orbit, 1 Nov 2026: as Admin (51870, not on RQ-1422) every read returns everything, `legal: true`; as LB Comments Requester (116459, Default role only, on RQ-1422's deal team) Get Request returns RQ-1422, List Requests returns only RQ-1422, List Comments returns only the thread that mentions them, List Activity only `internal == false` lines.
+
 ## Not yet proven
-- The legal path: nobody holds the Legal role yet.
 - Whether a role given through the Legal team comes back from fetch_users_roles.
-- The deal-team-only path and the comment mention filter (no test data yet).
 - Documents: everyone past the gate sees all documents; the app's requester view today shows only shared ones. PM to confirm.
