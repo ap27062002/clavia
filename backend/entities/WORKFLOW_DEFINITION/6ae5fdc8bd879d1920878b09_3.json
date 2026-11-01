@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
   "version": 3,
-  "cachedAt": "2026-11-01T11:08:46.193Z",
+  "cachedAt": "2026-11-01T11:21:37.164Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -16,15 +16,15 @@
     ],
     "createdTime": 1793457608111,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793517631166,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae6e83e662b51356c1988c6",
-      "deploymentNotes": "v2: one SharePoint file per document (legal_document.editorFile), legal only (member role admin or lawyer), with every comment thread; reused by everyone who opens it; read only while out for signature or signed. Sync takes Word's changes back after 10 idle minutes (new text = version 'Edited in Word'; comments via Word Comments read of the SharePoint file) and writes Clavia's comment changes into the file with Word Comments' own writer.",
+      "deployedAt": 1793531967862,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae7203f6c50a7193c8eabb6",
+      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "Open in Word through the workspace's SharePoint library (settings.sharepoint). op open (legal only): one file per document in <library>/<RQ-number> <request title>/, made once from the current version with every comment thread and reused by everyone who opens it; read only while out for signature or signed. op sync: once the file has been idle (default 10 minutes) Word's changes come back (new text is a version 'Edited in Word', comments become threads), and Clavia's comment changes are written into the file when Word has not changed it since.",
     "edges": [
@@ -580,9 +580,9 @@
     "id": "6ae5fdc8bd879d1920878b09",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793530477889,
+    "lastPlatformUpdateOn": 1793531967863,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1793530477889,
+    "modifiedTime": 1793531967863,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {

@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add009cf14ba609d4f88640",
   "version": 8,
-  "cachedAt": "2026-11-01T11:08:44.957Z",
+  "cachedAt": "2026-11-01T11:21:36.567Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182471894,
     "deleted": false,
-    "deployedVersion": 4,
+    "deployedVersion": 5,
     "deploymentState": {
-      "deployedAt": 1793514256608,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae6db10662b51356c189959",
-      "deploymentNotes": "Comment scoping (legal-brain PR 150): only legal (member role admin or lawyer) may start a thread or resolve/reopen/set status (others only on their own thread); anyone else may reply only to a thread that mentions them or that they wrote. No new thread on a deleted document.",
+      "deployedAt": 1793531979660,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae7204b3687116aed7482f0",
+      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
       "status": "DEPLOYED",
-      "version": 4,
-      "workflowVersion": 5
+      "version": 5,
+      "workflowVersion": 8
     },
     "description": "Starts a comment thread on words in a document version (op add), or replies to, resolves, reopens, edits or deletes one.",
     "edges": [
@@ -233,9 +233,9 @@
     "id": "6add009cf14ba609d4f88640",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793530356492,
+    "lastPlatformUpdateOn": 1793531979661,
     "lcName": "legal intake | change comment",
-    "modifiedTime": 1793530356492,
+    "modifiedTime": 1793531979661,
     "name": "Legal Intake | Change Comment",
     "nodes": [
       {

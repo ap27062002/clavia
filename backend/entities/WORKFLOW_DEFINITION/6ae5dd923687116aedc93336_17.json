@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5dd923687116aedc93336",
   "version": 17,
-  "cachedAt": "2026-11-01T11:08:45.596Z",
+  "cachedAt": "2026-11-01T11:21:36.552Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793449362637,
     "deleted": false,
-    "deployedVersion": 15,
+    "deployedVersion": 16,
     "deploymentState": {
-      "deployedAt": 1793517627717,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae6e83a659a54485da14ebf",
-      "deploymentNotes": "Write also answers the file it made (Open in Word puts that file in SharePoint); read can be pointed at another copy of the version (file), such as its SharePoint file.",
+      "deployedAt": 1793531958532,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae720353687116aed747fe5",
+      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
       "status": "DEPLOYED",
-      "version": 15,
-      "workflowVersion": 14
+      "version": 16,
+      "workflowVersion": 17
     },
     "description": "A version's Word comments and the request's comment threads. op read: the comments in the version's .docx become threads (matched by author, words and quoted text; deleted threads stay deleted; a thread's version never changes; a Word author is the Clavia member with that email, else external; live: a thread deleted or reopened in the live Word file is deleted or reopened here). op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see; the file's other comments stay.",
     "edges": [
@@ -428,9 +428,9 @@
     "id": "6ae5dd923687116aedc93336",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793530296629,
+    "lastPlatformUpdateOn": 1793531958533,
     "lcName": "legal document | word comments",
-    "modifiedTime": 1793530296629,
+    "modifiedTime": 1793531958533,
     "name": "Legal Document | Word Comments",
     "nodes": [
       {
