@@ -2075,9 +2075,9 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pbv-sheet-ghost.is-sec .pbv-ghost-n { min-width: 0; font-size: 19px; font-weight: 400; color: var(--text-faint); }
 .pbv-ghost-ct { flex: none; font-family: var(--font); font-size: 12px; color: var(--text-faint); }
 .pbv-cls.is-opening .pbv-cl-body { animation: pbvUnfold 360ms var(--ease-out) backwards; }
+/* a narrow panel (chat open beside it) keeps the clause list, as the enterprise chat does;
+   only the sheet's padding tightens */
 @container (max-width: 780px) {
-  .pbv, .pbv.is-idx-hidden { grid-template-columns: 0 minmax(0, 1fr); }
-  .pbv-idx-wrap, .pbv-show-idx, .pbv-resize { display: none !important; }
   .pbv-scroll, .pbv.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px; }
   .pbv-bar { padding-left: 22px; padding-right: 14px; top: -14px; }
   .pbv-body { padding: 24px 22px 32px; }
