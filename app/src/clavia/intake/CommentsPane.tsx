@@ -88,6 +88,7 @@ import {
   ENTITY,
   commentCounts,
   failureMessage,
+  isLegalUser,
   splitCommentsByVersion,
   toIso,
   useChangeComment,
@@ -897,7 +898,7 @@ export function CommentCard({
           {TICK10}
         </button>
       ) : (
-        <span className="wd-band-ck is-static" aria-label={done ? 'Done' : 'Not done'}>
+        <span className="wd-band-ck is-static" role="img" aria-label={done ? 'Done' : 'Not done'}>
           {TICK10}
         </span>
       )}
@@ -963,7 +964,7 @@ export function CommentCard({
             <StMark k={k} />
           </MenuButton>
         ) : (
-          <span className={`wd-st wd-tag wd-tag--ic is-${k}`} aria-label={COMMENT_STATUS_LABEL[comment.status]}>
+          <span className={`wd-st wd-tag wd-tag--ic is-${k}`} role="img" aria-label={COMMENT_STATUS_LABEL[comment.status]}>
             <StMark k={k} />
           </span>
         ))}
@@ -1388,8 +1389,6 @@ export function CommentsPane({
   anchorable,
   draft,
   onDraft,
-  legal = true,
-  meId,
   error,
 }: {
   documentId: string
@@ -1403,10 +1402,6 @@ export function CommentsPane({
   anchorable: boolean
   draft: CommentDraft | null
   onDraft: (draft: CommentDraft | null) => void
-  /** legal (the app's Legal or Admin role) may start, reply to and resolve any thread */
-  legal?: boolean
-  /** the signed-in platform user id, for the threads that mention them or that they wrote */
-  meId?: string
   /** the gated read refused or failed: the pane says so instead of "No comments yet" */
   error?: string
   /** kept for the request page; the pane closes from the document bar's Comments button, as in the prototype */
@@ -1420,6 +1415,12 @@ export function CommentsPane({
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
   const editGate = useOneAtATime()
+  // Who is reading, from the session: legal (the Legal or Admin role) may start, reply to and
+  // resolve any thread; anyone else only what mentions them or what they wrote. Until the
+  // session's roles are in, it is not known, so no copy meant for either side is shown.
+  const legal = isLegalUser(people.me.roleIds)
+  const rolesKnown = !people.me.loading
+  const meId = meOf(people)
   // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back
   const [deleting, setDeleting] = useState<CommentRow | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -1721,10 +1722,10 @@ export function CommentsPane({
         )}
         {draft && !draft.quote ? draftCard : null}
 
-        {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
         {/* the empty state steps aside while a first comment is being written */}
         {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
-        {!loading && !error && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
+        {!loading && !error && rolesKnown && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 

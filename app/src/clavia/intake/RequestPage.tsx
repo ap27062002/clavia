@@ -1195,7 +1195,7 @@ export default function RequestPage() {
   // than requiring it open first.
   // Only legal starts a thread (`only legal can start a comment thread`), so for anyone else
   // selecting words offers nothing.
-  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && legal)
+  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && (legal || signedIn.loading))
   // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
   // it was started on, and `op: 'add'` is always sent the version on screen — so carrying the
   // draft across would store a quote that is nowhere in the version it was filed against, and
@@ -2673,8 +2673,6 @@ export default function RequestPage() {
                   anchorable={anchorable}
                   draft={draft}
                   onDraft={setDraft}
-                  legal={legal}
-                  meId={signedIn.userId == null ? undefined : String(signedIn.userId)}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
                   onClose={() => {
                     setCmtPane(false)

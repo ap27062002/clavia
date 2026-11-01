@@ -186,8 +186,11 @@ export default function RequesterPortal() {
 
   // the real legal test, not the stand-in above: legal may act on any thread here too
   const isLegal = isLegalUser(me.roleIds)
-  const meId = me.userId == null ? undefined : String(me.userId)
-  const comments = commentRows ?? []
+  const meId = followerId(me)
+  // This view is what the person who asked sees. Legal is let in to preview it, and the gated
+  // read gives legal every thread — so legal is shown only the threads that would reach the
+  // person who asked (the ones that mention them or that they wrote), not legal's own.
+  const comments = (commentRows ?? []).filter((c) => !isLegal || mayReply(c, false, r?.submitter_user_id))
   const docName = (c: CommentRow) => {
     const d = docRows.find((x) => x.id === c.document)
     return d ? (d.title ?? d.document_key).replace(/\.docx?$/i, '') : 'A document no longer on the request'
