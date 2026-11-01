@@ -1,3 +1,22 @@
+/* The Playbook review's type and colour, as the UnifyApps add-in's Playbook tab has them (LB-246):
+   Inter on white, near-black text, the bright red / amber / green of its count bar and clause
+   marks, and grey links where Clavia's web app uses gold. Set on the review's root (the class is
+   doubled to outrank .cv-app's own values, which sit on the same element) and on <body> while the
+   review is open, so its menus and sheets, drawn outside it, match. Inter is loaded for the Word
+   pages only, in index.html. */
+.cv-app.word-review,
+body:has(.cv-app.word-review) {
+  --word-review-font: 'Inter', 'Geist', ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --pos-walkaway: #ef4444;
+  --pos-walkaway-bg: #fee2e2;
+  --pos-fallback: #f59e0b;
+  --pos-fallback-bg: #fef3c7;
+  --pos-preferred: #22a55b;
+  --pos-preferred-bg: #dcfce7;
+  --cv-gold: #6b6862;
+  font-family: var(--word-review-font);
+}
+
 /* Motion for the Playbook review pane. Short, and switched off for readers who ask for less. */
 
 /* A clause opening: the height grows from 0 without measuring, so nothing jumps. */

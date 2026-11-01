@@ -42,6 +42,11 @@
         var isLoginForWord = /\/login\/?$/.test(path) && /\/word(\/|$|\?)/.test(returnTo);
         if (!isWordPage && !isLoginForWord) return;
         window.__wordLoaderRan = true;
+        // Inter, the UnifyApps add-in's face for the Playbook tab (LB-246); the web app never needs it
+        var inter = document.createElement('link');
+        inter.rel = 'stylesheet';
+        inter.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
+        document.head.appendChild(inter);
         // /word/dev is the Word test page (dev builds only, src/word/dev): it puts a fake Word on
         // the page itself, so the real office.js must not load there, nor on its sign-in page.
         window.__wordDevPage = /\/word\/dev\/?$/.test(path) || /\/word\/dev(\/|$|\?)/.test(returnTo);
