@@ -377,10 +377,37 @@ dec.2026-10-29.nothing-is-masked-access-is-the-protection, and two of the three 
 have since had that built: `Legal Intake | Update Field` and `Legal Intake | Add Note` both resolve
 the acting member and refuse a stranger before they write anything
 (legal-activity.legal-intake-update-field.r.only-a-member-may-change,
-legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked). This one has not, and what
-should replace it is not settled either, which is why it is q.legal-request-update-draft-who-may
-below and not a finding. `f.requester-view-leaks-every-request` in `prd-work/findings.md` is the read
-half of the same hole and is still open.
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked). This one has not. Who should
+replace it is now settled — legal-request.legal-intake-update-draft.r.who-may, below — though the
+automation itself still tests nobody. `f.requester-view-leaks-every-request` in
+`prd-work/findings.md` is the read half of the same hole and is still open.
+
+#### legal-request.legal-intake-update-draft.r.who-may · Only the person who started the chat, or legal, may change a draft
+**The system shall** refuse to change a draft for anybody but the person whose chat it belongs to or legal — a lawyer or a legal admin — though the run that would enforce this tests no one yet.
+
+```rule
+id: legal-request.legal-intake-update-draft.r.who-may
+ears: ubiquitous
+uses: [legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.legal-intake-update-draft.x.a-stranger-may-not-change-the-draft]
+proofs: []
+sources:
+  - pm:answers.md:116 "the update field should only be visible to lawyer ( admin ) + assigness"
+```
+
+**Read loosely, the way this book already reads a near match elsewhere.** The PM's own words name
+an assignee, and a draft has none — nothing is assigned until it is submitted and becomes a request.
+The person who started the chat is the one role a draft actually has that plays the same part an
+assignee plays once a request exists, so that is who stands in its place here, the same way
+[legal-document.open-in-editor.r.who-may](../legal-document/open-in-editor.md)'s own answer already
+reads a spec's wording as loose rather than literal. This is decided without being built: `Legal
+Intake | Update Draft` checks none of it yet, the same unbuilt shape q.legal-activity-change-deal-team-who-may's
+own answer is in for the run beside it.
 
 #### legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat · The run pushes the draft to the chat as a canvas the chat can draw
 **When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas the chat can draw — a frame holding the app's own draft page for that row — carrying the draft's key, its title, its state, what changed this turn and what it still lacks, so the person sees the draft taking shape beside the thread.
@@ -626,6 +653,23 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.legal-intake-update-draft.x.a-stranger-may-not-change-the-draft
+rules: [legal-request.legal-intake-update-draft.r.who-may]
+case: who-may
+states: []
+given:
+  - Priya's draft is tied to her own chat and names her as its submitter
+  - Roger is in sales and has nothing to do with it; Ana is legal with no part on it at all
+when: each of the three tries to change the draft
+then:
+  - Priya may change it, because she started the chat it is tied to
+  - Ana may change it too, because she is legal
+  - Roger may not, and the book's own rule refuses him
+  - the automation itself tests none of this yet, so the refusal is the target this page owes, not what the code does today
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -682,8 +726,8 @@ recommended: one draft per chat is guaranteed by finding it again just before ma
 default_if_no_answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix
 door: two-way
 who: the agent team that owns the Legal Intake automations (LB-68)
-status: open
-answer: none
+status: answered
+answer: the PM defers this to the owning team — pm:answers.md:141 "developers' call". Neither of the other two options is taken; the recommended option stands as what the team builds against, not as something the book asserts is already true
 ```
 
 ```question
@@ -695,6 +739,6 @@ recommended: only the person who started the chat, through the assistant
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the second option, not the recommended one — pm:answers.md:116 "the update field should only be visible to lawyer ( admin ) + assigness". A draft has no assignee of its own yet, so this is read loosely: the person who started the chat stands in for the assignee a draft does not have, plus legal (a lawyer or a legal admin). Carried by legal-request.legal-intake-update-draft.r.who-may
 ```

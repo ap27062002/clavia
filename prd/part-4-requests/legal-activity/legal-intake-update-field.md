@@ -1270,6 +1270,7 @@ proof: none
 | legal-activity.legal-intake-update-field.k.who-may | who-may | legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change |
 | legal-activity.legal-intake-update-field.k.time | time | legal-activity.legal-intake-update-field.x.done-stays-done |
 | legal-activity.legal-intake-update-field.k.part-done | part-done | legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps |
+| legal-activity.legal-intake-update-field.k.call-fails | call-fails | legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps |
 | legal-activity.legal-intake-update-field.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open and is built as legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it and the followers check beside it |
 | legal-activity.legal-intake-update-field.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs: a second press while the call runs is dropped on the screen |
 
@@ -1306,8 +1307,8 @@ recommended: both write a line, so every change a request undergoes is on its th
 default_if_no_answer: both write a line, so every change a request undergoes is on its thread and the history has no holes in it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the recommended option — pm:answers.md:122 "yes, both should write a line". Both the main document and the obligations are to write an activity line like the other eighteen; neither does today
 ```
 
 ```question
@@ -1332,8 +1333,8 @@ recommended: the field change stands and the line is written again until it land
 default_if_no_answer: the field change stands and the line is written again until it lands, so the thread catches up
 door: two-way
 who: the agent team that owns the Legal Intake automations (LB-68), with the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the PM defers this to the owning team — pm:answers.md:121 "developers' call". Neither of the other two options is taken; the recommended option stands as what the team builds against, not as something the book asserts is already true
 ```
 
 ```question
@@ -1345,6 +1346,6 @@ recommended: the ladder is worked out again only while the request is still on i
 default_if_no_answer: the ladder is worked out again only while the request is still on its first rung, and after that it is frozen, so nobody's view of a request in flight changes under them
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:123 "will not change in mid negotiation or mid request". The ladder is worked out again only while the request is still on its first rung, and is frozen after that
 ```

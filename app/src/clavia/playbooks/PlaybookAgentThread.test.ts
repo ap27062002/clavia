@@ -66,4 +66,33 @@ describe('the agent playbook thread', () => {
     const out = toMessages([msg({ messageType: 'Fan', text: 'brief' }), canvas(3), msg({ messageType: 'Bot', text: 'Built it.' })], false, undefined, undefined)
     expect(out.some((m) => m.role === 'bot' && m.artifact)).toBe(false)
   })
+
+  it("shows the files a send carried on its message until the platform's copy has them", () => {
+    const files = [{ name: 'a.pdf', url: '/f/a', fileType: 'pdf' }]
+    const sentFiles = new Map([['\u200B', [{ files, at: 10 }]]])
+    const out = toMessages([msg({ messageType: 'Fan', text: '\u200B', isOptimistic: true, messageId: 'local-1' })], true, undefined, undefined, { sentFiles })
+    expect(out[0]).toMatchObject({ role: 'user', text: '', files })
+    const stored = toMessages([msg({ messageType: 'Fan', text: 'hi', createdTime: 20, attachments: [{ name: 'b.png', url: '/f/b' }] })], false, undefined, undefined, { sentFiles: new Map([['hi', [{ files, at: 10 }]]]) })
+    expect(stored[0]).toMatchObject({ files: [{ name: 'b.png', url: '/f/b' }] })
+  })
+
+  it('gives two sends with the same text each their own files', () => {
+    const one = [{ name: 'a.pdf', url: '/f/a', fileType: 'pdf' }]
+    const two = [{ name: 'b.pdf', url: '/f/b', fileType: 'pdf' }]
+    const sentFiles = new Map([['\u200B', [{ files: one, at: 100_000 }, { files: two, at: 200_000 }]]])
+    const out = toMessages(
+      [
+        msg({ messageType: 'Fan', text: 'older', createdTime: 50_000 }),
+        msg({ messageType: 'Fan', text: '\u200B', createdTime: 100_500, messageId: 'm1' }),
+        msg({ messageType: 'Fan', text: '\u200B', isOptimistic: true, messageId: 'local-2' }),
+      ],
+      true,
+      undefined,
+      undefined,
+      { sentFiles },
+    )
+    const users = out.filter((m) => m.role === 'user')
+    expect(users[1]).toMatchObject({ files: one })
+    expect(users[2]).toMatchObject({ files: two })
+  })
 })

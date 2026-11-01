@@ -1019,6 +1019,8 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.k.who-may | who-may | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger |
 | legal-intake-settings.legal-intake-create-request.k.time | time | legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days |
 | legal-intake-settings.legal-intake-create-request.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents |
+| legal-intake-settings.legal-intake-create-request.k.call-fails | call-fails | legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents |
+| legal-intake-settings.legal-intake-create-request.k.changed-while-open | changed-while-open | n/a: the request form reads and writes only `legal-intake-settings.f.next-number`, the counter it claims a number from. The other writer of this thing's fields, legal-template.open-in-editor, only ever writes `legal-intake-settings.f.template-library-folder`, which the form never reads or shows, so a session open on the form cannot go stale over a field it never held |
 | legal-intake-settings.legal-intake-create-request.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
@@ -1051,6 +1053,6 @@ recommended: the form sends its templates and files to this automation like the 
 default_if_no_answer: the form sends its templates and files to this automation like the agent does, so one run owns both the documents and the count
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:142 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```

@@ -68,8 +68,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [The template library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 0 |
+| [Legal template editor kinds](part-3-templates/kinds-legal-template-editor.md) | kind.legal-template-editor | kinds | draft | 0 | 0 | 0 |
 | [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
-| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 2 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 4 |
+| [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | draft | 3 | 0 | 1 |
+| [Open a template in Word or Google Docs](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 4 | 0 | 1 |
+| [Reclaim an editor session as a new template version](part-3-templates/legal-template/reclaim-as-version.md) | legal-template.reclaim-as-version | action | draft | 2 | 0 | 1 |
+| [Edit a template's wording, or approve it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 3 | 0 | 2 |
 
 ## part-4-requests
 
@@ -82,6 +87,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
 | [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
+| [Legal comment origin kinds](part-4-requests/kinds-legal-comment-origin.md) | kind.legal-comment-origin | kinds | draft | 0 | 0 | 1 |
+| [Legal document editor kinds](part-4-requests/kinds-legal-document-editor.md) | kind.legal-document-editor | kinds | draft | 0 | 0 | 0 |
 | [Legal document kinds](part-4-requests/kinds-legal-document-kind.md) | kind.legal-document-kind | kinds | draft | 0 | 0 | 0 |
 | [Who handles a legal request](part-4-requests/kinds-legal-request-handling.md) | kind.legal-request-handling | kinds | draft | 0 | 0 | 0 |
 | [Whose paper a legal request is on](part-4-requests/kinds-legal-request-paper.md) | kind.legal-request-paper | kinds | draft | 0 | 0 | 0 |
@@ -97,12 +104,18 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 8 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 8 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 7 | 0 | 10 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 6 | 0 | 0 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 11 | 1 | 11 |
+| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 5 | 0 | 2 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 5 | 0 | 2 |
+| [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 4 |
+| [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
+| [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 1 | 12 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
-| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 12 | 0 | 2 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
@@ -128,6 +141,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
+| [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 
 ## decisions
@@ -162,9 +176,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The routing-rule record is the rules, and the copy inside the settings window goes](decisions/dec.2026-10-30.the-routing-rule-record-is-the-rules.md) | dec.2026-10-30.the-routing-rule-record-is-the-rules | decision | agreed | 0 | 0 | 0 |
 | [The senior lead's answer overrides the PM's where they differ, and his ruling of 2026-10-30 left eleven recorded answers standing](decisions/dec.2026-10-30.the-senior-lead-is-the-final-word.md) | dec.2026-10-30.the-senior-lead-is-the-final-word | decision | agreed | 0 | 0 | 0 |
 | [A mention on an activity line is an id and a name together, declared that way and marked personal](decisions/dec.2026-10-31.a-mention-is-an-id-and-a-name.md) | dec.2026-10-31.a-mention-is-an-id-and-a-name | decision | agreed | 0 | 0 | 0 |
+| [Comments sync with Word and Google Docs, both directions, both editors](decisions/dec.2026-10-31.comment-word-sync-in-full.md) | dec.2026-10-31.comment-word-sync-in-full | decision | agreed | 0 | 0 | 0 |
+| [A document's editor file lives in a per-request SharePoint or Drive folder, and the comment sync hangs off it](decisions/dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder.md) | dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder | decision | agreed | 0 | 0 | 0 |
 | [Intake's people are platform users, and any signed-in user may act until roles exist](decisions/dec.2026-10-31.intake-people-are-platform-users.md) | dec.2026-10-31.intake-people-are-platform-users | decision | agreed | 0 | 0 | 0 |
+| [The stored legal_template object becomes the real template library, not the browser's own list](decisions/dec.2026-10-31.legal-template-is-the-library.md) | dec.2026-10-31.legal-template-is-the-library | decision | agreed | 0 | 0 | 0 |
 | [A playbook's owner and last editor are the signed-in platform users, with no member record and no fallback](decisions/dec.2026-10-31.playbook-owner-is-the-signed-in-user.md) | dec.2026-10-31.playbook-owner-is-the-signed-in-user | decision | agreed | 0 | 0 | 0 |
 | [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
+| [Who may read a request, kept deliberately simple — legal, the requester, and the deal team](decisions/dec.2026-10-31.simple-request-accessibility.md) | dec.2026-10-31.simple-request-accessibility | decision | agreed | 0 | 0 | 0 |
+| [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

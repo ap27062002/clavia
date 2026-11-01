@@ -131,8 +131,9 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
   }
 }
 
-/** A searched list marks the words that matched as `**word**`; the rows show the plain words. */
-export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)
+/** A searched list marks the words that matched as `**word**`; the rows show the plain words.
+ *  A chat started with files alone is named after its invisible stand-in text: none of it shows. */
+export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '').replace(/\u200B/g, '') : s)
 
 /** When a conversation last moved: its last message when the list says, else its last change. */
 export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime

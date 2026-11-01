@@ -61,7 +61,8 @@ export interface ChatArtifact {
 export interface UserMessage {
   role: 'user'
   text: string
-  files?: { name: string }[]
+  /** the files it carried, drawn above the bubble as the enterprise chat draws them */
+  files?: { name: string; url?: string; mimeType?: string; fileType?: string }[]
   /** the agent's id for it, when an agent answers: what Edit resends from */
   id?: string
   /** an answer to the agent's questions, read back as question and answer pairs */

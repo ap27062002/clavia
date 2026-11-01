@@ -2,6 +2,8 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
+import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
+import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -187,6 +189,66 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
+const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
+
+/**
+ * The files a message carried, above its bubble, as the enterprise chat's sent Media block
+ * (generateMediaBlock): pictures alone are 88px tiles, five at most with "+N" on the fifth;
+ * any other mix is 264px file cards two to a row, ten at most with "+N more" on the tenth.
+ * A click opens what the viewer can show, by itself, and downloads the rest.
+ */
+function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
+  const [open, setOpen] = useState<{ file: SentFile; kind: PreviewKind }>()
+  const { tiles, cols, upfront } = sentFilesLayout(files)
+  const shown = files.slice(0, upfront)
+  const more = files.length - upfront
+  const view = (f: SentFile) => {
+    const kind = previewKindOf(f)
+    if (kind && f.url) setOpen({ file: f, kind })
+    else void downloadSentFile(f)
+  }
+  return (
+    <>
+      <div className={tiles ? `msg-tiles${files.length === 4 ? ' is-four' : ''}` : `msg-files cols-${cols}`}>
+        {shown.map((f, i) => {
+          const last = more > 0 && i === upfront - 1
+          if (tiles)
+            return (
+              <button key={i} type="button" className="msg-tile" title={f.name} onClick={() => view(f)}>
+                <img src={f.url} alt={f.name} />
+                {last && <span className="msg-tile-more">+{more + 1}</span>}
+              </button>
+            )
+          if (last)
+            return (
+              <button key={i} type="button" className="msg-file msg-file-more" onClick={() => view(f)}>
+                +{more + 1} more
+              </button>
+            )
+          return (
+            <button key={i} type="button" className="msg-file" title={f.name} onClick={() => view(f)}>
+              {isShownImage(f) && f.url ? (
+                <img className="msg-file-thumb" src={f.url} alt="" />
+              ) : (
+                <img className="msg-file-glyph" src={fileGlyph(f.name, f.mimeType)} alt="" />
+              )}
+              <span className="msg-file-txt">
+                <span className="msg-file-name">{f.name}</span>
+                <span className="msg-file-sub">{fileTypeName(f.fileType ? `x.${f.fileType}` : f.name, f.mimeType)}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {open && (
+        <Suspense fallback={null}>
+          <MediaViewer file={open.file} kind={open.kind} onClose={() => setOpen(undefined)} />
+        </Suspense>
+      )}
+    </>
+  )
+}
+
 function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(m.text)
@@ -231,7 +293,8 @@ function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   return (
     <div className="msg msg-user">
       <div className="msg-col">
-        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : <div className="bubble">{m.text}</div>}
+        {m.files?.length ? <SentFiles files={m.files} /> : null}
+        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : m.text ? <div className="bubble">{m.text}</div> : null}
         <div className="msg-acts">
           <Act label="Copy" g="copy" onClick={() => copy(m.text)} />
           {agent ? (
@@ -393,6 +456,8 @@ export interface AgentControls {
   onStop: () => void
   /** drawn instead of the composer, such as the agent's questions */
   dock?: ReactNode
+  /** the agent answering here: the chat box's + menu is then the enterprise chat's */
+  agentId?: string
   onFeedback?: (messageId: string, reaction: 'like' | 'dislike' | 'reset') => void
   onEdit?: (messageId: string, text: string) => void
   older?: { has: boolean; load: () => Promise<void> }
@@ -419,7 +484,7 @@ export function ThreadView({
   /** a suggestion, or a card's follow-up, was picked */
   onAsk: (t: string) => void
   /** false, or a promise of false, puts the text back in the box: it was not sent */
-  onSend: (t: string) => boolean | void | Promise<boolean | void>
+  onSend: (t: string, extra?: ComposerExtra) => boolean | void | Promise<boolean | void>
   agent?: AgentControls
   /** the platform case behind the conversation, when there is one: the header acts on it */
   chatCase?: CaseControls
@@ -578,12 +643,13 @@ export function ThreadView({
               placeholder="Write a message…"
               generating={agent?.generating}
               onStop={agent?.onStop}
-              onSend={(t) => {
+              copilot={agent?.agentId ? { agentId: agent.agentId } : undefined}
+              onSend={(t, extra) => {
                 if (busy) {
                   toast('Clavia is still answering — send that once it lands.')
                   return false
                 }
-                return onSend(t)
+                return onSend(t, extra)
               }}
             />
           )}
