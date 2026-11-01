@@ -145,6 +145,13 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "only its author can change a reply"
 ```
 
+**`delete` also has a second way in, dormant until Word sync lands.** The automation's own delete
+branch lets whoever imported a Word-synced thread remove it too — `boolean importer = meId &&
+str(asMap(asMap(c.word).importedBy).userId) == meId` — but `legal-comment.f.origin` and the
+`word`/`importedBy` shape it reads are both `ours: no-code-yet`, so `c.word` is never set today and
+this branch can never fire in practice. It is recorded here so the day `word` sync is built, the
+delete rule's own "only its author" sentence does not quietly stop being the whole story.
+
 **This is the only thing the object guards, and the guard is narrow.** It covers four of the eight
 operations — edit, delete, editReply and deleteReply. Replying, resolving, reopening and setting the
 status are tested against nobody at all, so anyone who can call the automation with a comment id can
@@ -459,7 +466,7 @@ four operations `CommentsPane` does not call.
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-comment.history.activity-line | n/a: this book has no action of this thing for a history row to name, because nothing calls the one automation that writes here — see the note under the Actions table. That the line keeps the words and the name it copies is dec.2026-10-29.nothing-is-masked-access-is-the-protection, which names this row. The row below says what that automation would write, so that the record it promises is on paper before a caller arrives | one `legal_activity` line, of a kind from kind.legal-activity-ev — see legal-activity. It is written for starting a thread, replying, resolving and deleting, and for nothing else: an edit, a status set and a change to one reply leave no line at all | legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.version, legal-comment.f.document-id | yes: the line keeps the first 140 characters of the typed comment and the name of the first mentioned person in front of them, so both read back after the thread row itself is marked removed, and after the member row behind the name is gone | for ever, like the line it writes: nothing sweeps an activity line away and nothing in one is masked or erased — see legal-activity.keep.with-request and legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "writeActivity: what != ''" · be:entities/ENTITY_TYPE/legal_comment_3.json:401 "piiFields" |
+| legal-comment.history.activity-line | n/a: this book has no action of this thing for a history row to name, because nothing calls the one automation that writes here — see the note under the Actions table. That the line keeps the words and the name it copies is dec.2026-10-29.nothing-is-masked-access-is-the-protection, which names this row. The row below says what that automation would write, so that the record it promises is on paper before a caller arrives | one `legal_activity` line, of a kind from kind.legal-activity-ev — see legal-activity. It is written for starting a thread, replying, resolving, reopening and deleting, and for nothing else: an edit, a free-form status set and a change to one reply leave no line at all. **Corrected 2026-11-01**: this row previously left reopening out of the list; the automation's own `reopen` branch sets `what = 'reopened a comment on v' + c.version` exactly as `resolve` does, so it writes a line the same way | legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.version, legal-comment.f.document-id | yes: the line keeps the first 140 characters of the typed comment and the name of the first mentioned person in front of them, so both read back after the thread row itself is marked removed, and after the member row behind the name is gone | for ever, like the line it writes: nothing sweeps an activity line away and nothing in one is masked or erased — see legal-activity.keep.with-request and legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "case 'reopen': set('status', 'open'); what = 'reopened a comment on v' + c.version; break" · be:entities/ENTITY_TYPE/legal_comment_3.json:401 "piiFields" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
@@ -472,7 +479,7 @@ four operations `CommentsPane` does not call.
 | legal-comment.conflict.nothing-marks-a-comment-internal | the PM settled that a stakeholder and the person who asked read the requester-visible layer only and never see a comment or an internal note, so a comment is legal's own | the record has nothing that says so, and since 2026-10-30 it is further from saying so than before. `legal_activity` carries an `internal` flag and the screen withholds a line unless it is exactly false; `legal_comment` declares no flag of the kind on any of its sixteen fields. A flag would not be enough in any case: the PM made a mention grant sight of one comment, so what the read has to resolve is a person against a mention list, per comment, and no screen reads the object at all. legal-comment.history.activity-line then copies the first 140 characters of the comment and a mentioned person's name into an activity line whose own flag is left unset. **Since LB-163 the gap has a second half, and it is a different reader.** The review screen asks whether a note on a clause is Internal or For them, where "them" is the counterparty and not the person who asked — an audience no answer in the book has ever reached. `legal_activity.internal` is no help even as a model, because its "them" is the requester: the screen shows a line to them only when the flag is exactly false. So the object cannot say a comment is legal's own, and cannot say the one thing the review screen now asks either | settled as to what the product must do about the person who asked, and the record still cannot express it: the PM ruled on 2026-10-30 (pm:answers.md:71 "a mention is not only a notice: it is what grants a person sight of one comment"), carried by legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned. The row stays as the record of the distance between that rule and the store, which the rule's own three consequences set out. Unsettled, and asked for the first time by q.legal-comment-what-for-them-does: what a comment marked for the other side is, and whether it is stored at all | pm:answers.md:21 "never see a comment or an internal note" · be:entities/ENTITY_TYPE/legal_comment_3.json:15 "columnCounts" · be:entities/ENTITY_TYPE/legal_activity_1.json:146 "internal" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" |
 | legal-comment.conflict.assignee-means-three-things | `assignee` on this object is declared against the platform's own `USER` table and is marked not personal here, because it is an id and the name beside it has a field of its own | the same stored name on `legal_request` is a platform user id too but is marked personal there and names a question for its target, and on the superseded `OBJ_lb_request` it was a member row of `OBJ_lb_member`. So one stored name is a platform user on two objects and a member row on a third, with two different personal marks across them, which is read wrong by anybody joining them. What sits behind `assignee` should be one answer for all three | q.legal-comment-assignee-target | be:entities/ENTITY_TYPE/legal_comment_3.json:67 "USER" · be:entities/ENTITY_TYPE/legal_request_3.json:3 "legal_request" · be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:3 "OBJ_lb_request" |
 | legal-comment.conflict.no-screen-reaches-it | the backend has a whole object for comments, with sixteen fields, a status ladder, replies, mentions and an assignee, and one automation that performs eight operations on it | **this is no longer the distance it was: LB-162 gave the object a caller and a reader, and what is left is narrower, but it is not as narrow as "all eight".** The comments pane on the request page reads the object directly and calls the automation for four of its eight operations — `add`, `reply`, `resolve` and `reopen` — so the store, those four operations and the authority refusals `add`/`reply` carry are reached. `edit`, `delete`, `editReply` and `deleteReply` have no caller anywhere in the app today; see legal-comment.conflict.resolve-reopen-untested-edit-delete-are for what that leaves untested. What is still unreachable beyond that is everything the review side needs: a comment hangs on a `legal_document` and the `add` operation refuses without one, while a contract under review keeps its paper in `OBJ_lb_request_document`, so a note on a review clause cannot become a comment at all; and nothing on the object says who a comment is for, which is the gap legal-comment.conflict.nothing-marks-a-comment-internal records and q.legal-comment-what-for-them-does now asks about. The scope question this row was raised under is therefore answered by events rather than by a ruling: comments came in with dec.2026-10-30.intake-documents-back-in and were built | q.legal-comment-has-no-caller | fe:clavia/intake/RequestPage.tsx:2384 "<CommentsPane" · fe:clavia/intake/CommentsPane.tsx:1004 "await changeComment({ op: to, commentId: comment.id })" · fe:data/callables.ts:431 "callable 6add009cf14ba609d4f88640" · fe:data/intakeRecords.ts:1951 "object: requestRowId ? ENTITY.legalComment : ''," · fe:clavia/intake/RequestPage.tsx:570 "useRequestComments(r?.id)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "if (!doc.id) return [ok: false, error: 'no such document']" |
-| legal-comment.conflict.resolve-reopen-untested-edit-delete-are | `edit`, `delete`, `editReply` and `deleteReply` each refuse a caller who is not the thread's or reply's own author — `if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']`, and the same shape for the other three | `resolve`, `reopen` and the free-form `status` op test nothing at all: anybody who can call the automation can resolve, reopen or set the status of any thread, authored by anyone, on any request they can reach | not settled: a product question for whoever owns this screen, named in full as `f.comment-resolve-reopen-status-test-nobody` in `prd-work/findings.md` | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "case 'resolve': set('status', 'resolved')" |
+| legal-comment.conflict.resolve-reopen-untested-edit-delete-are | `edit`, `delete`, `editReply` and `deleteReply` each refuse a caller who is not the thread's or reply's own author — `if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']`, and the same shape for the other three (`delete` also lets whoever imported a Word-synced thread remove it, `boolean importer = meId && str(asMap(asMap(c.word).importedBy).userId) == meId`) | `resolve`, `reopen` and the free-form `status` op test nothing at all: anybody who can call the automation can resolve, reopen or set the status of any thread, authored by anyone, on any request they can reach. The prototype agrees: its own Reopen thread, Resolve thread and Delete thread menu items (`proto:src/modules-work.js:3592 "Reopen thread"`) check nobody either — not even Delete, which the real backend does gate to the author | not settled until now: a product question, asked as q.legal-comment-resolve-reopen-permissions, with `f.comment-resolve-reopen-status-test-nobody` in `prd-work/findings.md` as the evidence | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "case 'resolve': set('status', 'resolved')" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "boolean importer = meId && str(asMap(asMap(c.word).importedBy).userId) == meId" |
 
 ## 14. Open questions
 
@@ -609,4 +616,130 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: full two-way, both editors — dec.2026-10-31.comment-word-sync-in-full, pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out". The answer also brings WD-1 and WD-2 in, pm:answers.md:99 "because two-way comment sync has nothing to sync with until a document can actually be opened and edited in one of the two". Not written by this answer: the things, actions, kinds and roughly 25 rules the sync itself needs — see the decision page
+```
+
+**The eight questions below come from a 2026-11-01 walkthrough of the prototype's own Resolve,
+Reopen and Delete thread controls** (`prd-work/pm/request-2026-11-01-comment-resolve-reopen.md`),
+tested live on the Marcus Lee thread of RQ-1049. The prototype's own way is the recommended option
+on each, per this book's rule for a screens source, except where it conflicts with something the
+real backend already enforces.
+
+```question
+id: q.legal-comment-reopen-target-status
+blocks: [legal-comment.s.open, legal-comment.s.replied]
+ask: Reopening a resolved thread that already has replies moves it to Open, the same as reopening one with none — both the real backend (`case 'reopen': set('status', 'open')`) and the prototype (`wcSet(c, 'open')`) always reopen to Open. The walkthrough asks whether a thread with replies should reopen to Replied instead, so its icon says something happened, since Open shows no mark at all (`proto:src/modules-work.js:3602 "open is the default and shows nothing; Replied and Resolved show their mark"`).
+options: [keep reopening to Open always, the way both the prototype and the real backend already do it (recommended); reopen to Replied when the thread already has a reply, and to Open only when it has none]
+recommended: keep reopening to Open always, the way both the prototype and the real backend already do it
+default_if_no_answer: keep reopening to Open always, the way both the prototype and the real backend already do it
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "case 'reopen': set('status', 'open')"
+  - proto:src/modules-work.js:1874 "const was = c.status; c.status = status;"
+```
+
+```question
+id: q.legal-comment-resolve-reopen-record
+blocks: [legal-comment.history.activity-line]
+ask: Resolving or reopening a thread already writes one `legal_activity` line naming who did it and when — the real backend's `activity: [..., who: by, ..., at: now]`, and the prototype's own `add({ what: ... })` on the same call. Neither shows that inside the thread itself; the walkthrough asks for a minimum of a line such as "Resolved by Grace · 24 Oct" on the thread. Is the Activity-tab entry enough, or does the thread also need its own line?
+options: [add a line on the thread itself, echoing the who and when the activity line already carries, with no new stored field needed (recommended); the Activity tab is the record; the thread shows only its current status mark, as both builds do today]
+recommended: add a line on the thread itself, echoing the who and when the activity line already carries, with no new stored field needed
+default_if_no_answer: the Activity tab is the record; the thread shows only its current status mark, as both builds do today
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "activity: [requestId: str(c.requestId), who: by, ev: 'event', what: what, ref: [docId: str(c.documentId), v: c.version], at: now]"
+  - proto:src/modules-work.js:1875 "add({ what:"
+```
+
+```question
+id: q.legal-comment-resolve-reopen-notify
+blocks: [legal-comment.f.author, legal-comment.f.assignee]
+ask: Neither build sends anything when a thread is resolved or reopened — not an email, not a push, nothing: the real backend's returned `activity` row is a store write, not a message, and the prototype's `wcSet` only toasts the person who pressed the control. Should the thread's author, its assignee, or both be told?
+options: [nobody is told, the way both builds do it today (recommended); tell the assignee only, since they are the one holding the thread; tell the author only, since it was raised on their behalf; tell both]
+recommended: nobody is told, the way both builds do it today
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-resolve-reopen-permissions
+blocks: [legal-comment.conflict.resolve-reopen-untested-edit-delete-are]
+ask: `resolve`, `reopen` and the free-form `status` op test nobody — anybody who can call the automation can resolve, reopen or set the status of any thread on any request they can reach, authored by anyone. The prototype agrees for resolve and reopen, and goes further: its own Delete thread checks nobody either, where the real backend limits delete to the thread's own author. Who may resolve or reopen someone else's thread: anyone, only the author and assignee, or only the deal team? The counterparty most likely should not be able to.
+options: [only the thread's own author or its current assignee, the same narrower circle `edit` and `delete` already use on this object (recommended); the deal team as a whole, wider than author/assignee but narrower than everyone; anyone who can already reach the request, the way both builds do it today; leave it for devs]
+recommended: only the thread's own author or its current assignee, the same narrower circle edit and delete already use on this object
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "case 'resolve': set('status', 'resolved')"
+  - proto:src/modules-work.js:3592 "Reopen thread"
+```
+
+```question
+id: q.legal-comment-resolve-ties-to-assigned-task
+blocks: [legal-comment.f.assignee]
+ask: A thread may carry an assignee, the person who has it to answer. Neither build ties resolving a thread to any task record, because neither build has one: `legal_comment` names no task, and no task object names a comment. Should resolving a thread also tick off whatever task it is attached to, and the reverse?
+options: [no such link exists today and none is added; resolving and the assignee stay as they are (recommended); add the link, once a task record this app tracks separately from the comment exists to tie it to]
+recommended: no such link exists today and none is added; resolving and the assignee stay as they are
+default_if_no_answer: no such link exists today and none is added; resolving and the assignee stay as they are
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-delete-confirmation
+blocks: [legal-comment.r.a-deleted-thread-is-kept-and-hidden]
+ask: The prototype's own Delete thread asks nothing first; it removes the thread at once and offers Undo afterward in a toast, the same pattern Resolve and Reopen already use (`proto:src/modules-work.js:3596 "pbToast('Thread deleted'"`). The walkthrough asks whether Delete should confirm before it acts instead. Confirm first, or keep the Undo-after pattern the other two controls already use?
+options: [keep the Undo-after pattern, matching Resolve and Reopen, with no confirmation step (recommended); ask "Delete this thread?" before it acts, with no Undo needed once confirmed; both: confirm first, and still offer Undo after]
+recommended: keep the Undo-after pattern, matching Resolve and Reopen, with no confirmation step
+default_if_no_answer: keep the Undo-after pattern, matching Resolve and Reopen, with no confirmation step
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - proto:src/modules-work.js:3596 "pbToast('Thread deleted'"
+```
+
+```question
+id: q.legal-comment-highlight-on-resolve
+blocks: [legal-comment.s.resolved]
+ask: Resolving the focused thread clears its focus (`if (cmtFocus === c.id) cmtFocus = null;`), which is why the document's own highlight on its quoted words disappears at that moment — not because a resolved thread cannot be highlighted. Clicking a resolved thread from the list later re-focuses it and restores the same highlight (`markFocus` tests nothing about status). Is defocusing on resolve, with the highlight returning only when the thread is reopened by name from the list, the intended rule?
+options: [yes: defocus on resolve is intended, and clicking a resolved thread from the list already restores its highlight, so nothing changes (recommended); no: resolving should briefly flash the highlight once more before it clears, so the last thing seen is what was just settled]
+recommended: yes, defocus on resolve is intended, and clicking a resolved thread from the list already restores its highlight, so nothing changes
+default_if_no_answer: yes, defocus on resolve is intended, and clicking a resolved thread from the list already restores its highlight, so nothing changes
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - proto:src/modules-work.js:3593 "if (cmtFocus === c.id) cmtFocus = null;"
+  - proto:src/modules-work.js:3439 "if (window.CSS?.highlights) CSS.highlights.delete('rqp-wc');"
+```
+
+```question
+id: q.legal-comment-resolved-threads-hidden-by-default
+blocks: [legal-comment.s.resolved]
+ask: Resolved threads sit in "All statuses" alongside open ones by default — the prototype's own filter starts at `cmtF = 'all'` (`proto:src/modules-work.js:3395`), the same default the real app's `CommentsPane` draws. Should resolved threads be hidden unless filtered for, or grouped at the bottom, instead of mixed in?
+options: [keep "All statuses" as the default, the way both builds already draw it (recommended); hide resolved threads unless the Resolved filter is picked; keep them visible but always sort them to the bottom of the list]
+recommended: keep "All statuses" as the default, the way both builds already draw it
+default_if_no_answer: keep "All statuses" as the default, the way both builds already draw it
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+sources:
+  - proto:src/modules-work.js:3395 "cmtF = 'all'"
 ```
