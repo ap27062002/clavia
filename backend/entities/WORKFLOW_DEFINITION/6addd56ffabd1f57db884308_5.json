@@ -3,13 +3,12 @@
   "key": "WORKFLOW_DEFINITION:6addd56ffabd1f57db884308",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6addd56ffabd1f57db884308",
-  "version": 3,
-  "cachedAt": "2026-10-31T09:44:05.594Z",
-  "source": "solution-refresh",
+  "version": 5,
+  "cachedAt": "2026-11-01T11:08:45.005Z",
+  "source": "read",
   "ref": {
-    "id": "6addd56ffabd1f57db884308",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "kind": "automation",
+    "id": "6addd56ffabd1f57db884308"
   },
   "entity": {
     "appsUsed": [],
@@ -263,11 +262,11 @@
       }
     ],
     "id": "6addd56ffabd1f57db884308",
-    "lastModifiedBy": 109625,
-    "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793433404515,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793530270254,
     "lcName": "legal intake | signing",
-    "modifiedTime": 1793433404515,
+    "modifiedTime": 1793530270254,
     "name": "Legal Intake | Signing",
     "nodes": [
       {
@@ -1637,7 +1636,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 3,
+    "version": 5,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

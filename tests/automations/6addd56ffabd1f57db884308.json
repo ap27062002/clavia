@@ -1,0 +1,228 @@
+{
+  "automation": "6addd56ffabd1f57db884308",
+  "name": "Legal Intake | Signing",
+  "note": "Input shape read from the automation's own code (n_plan): requestId, op send, documents [{documentId, v}], signers [{name,email,side,level}]. No app caller yet. Provider defaults to clavia (in-app; no email node), signer address is qa-signer@example.com. Live session made by Legal Document | SharePoint op open on a document made by Legal Document | Add. Cleanup: Legal Intake | Delete Request, then the QA prefix cleanup, then reads proving the request and comments are gone. The reason wording is not fixed by the book: asserted by 'contains' on the document title, a person's name from openedBy, and the word open. Row g1-send-refused-while-open (send refused while a document has a live editor session) was removed on 2026-11-01: run_tests.py has no pending marker, and the refusal is blocked on PM: what closes an editor session (findings.md f.editor-session-close-is-undefined, LB-227). Signing stays at the deployed v3 behaviour; g2 and g3 are still-works rows that hold on v3 and must keep holding when the refusal is built.",
+  "rows": [
+    {
+      "id": "g2-send-no-documents-still-refused",
+      "rule": "legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open",
+      "ticket": "LB-226",
+      "why": "still works (v3 behaviour, kept for when the refusal is built): send with no documents is refused with the existing reason",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} g2 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6addd56ffabd1f57db884308",
+          "input": {
+            "requestId": "${rid}",
+            "op": "send",
+            "documents": [],
+            "signers": [
+              {
+                "name": "QA ${run} Signer",
+                "email": "qa-signer@example.com",
+                "side": "them",
+                "level": 0
+              }
+            ]
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "which documents"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} g2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3-send-no-session-still-works",
+      "rule": "legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open",
+      "ticket": "LB-226",
+      "why": "still works (v3 behaviour, kept for when the refusal is built): a document with NO editor file is sent as before: an envelope, the document locked and out for signature",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} g3 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6addd56ffabd1f57db884308",
+          "input": {
+            "requestId": "${rid}",
+            "op": "send",
+            "documents": [
+              {
+                "documentId": "${did}",
+                "v": 1
+              }
+            ],
+            "signers": [
+              {
+                "name": "QA ${run} Signer",
+                "email": "qa-signer@example.com",
+                "side": "them",
+                "level": 0
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "envelopeId": {
+              "exists": true
+            }
+          },
+          "save": {
+            "eid": "envelopeId"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "locked": true,
+            "signing.state": "out",
+            "signing.envelopeId": "${eid}"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} g3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    }
+  ]
+}

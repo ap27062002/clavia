@@ -1,0 +1,233 @@
+{
+  "automation": "6ae5fdc8bd879d1920878b09",
+  "name": "Legal Document | SharePoint",
+  "note": "Test data as in the Change Comment file (request via Create Request (gated), document via Legal Document | Add, session via op open). Cleanup via Legal Intake | Delete Request. The SharePoint file made by open cannot be removed by any automation (declared in each row's leaks). The sync-after-write rows that prove LB-226 sit in 6add009cf14ba609d4f88640.json. p1 (LB-226) was added after the SharePoint draft v2 was saved, so it was never run against v1: --mode deployed needs app/.env.local's test sign-in, which this worktree lacks. Its pre-fix failure is proved by code read only (v1's trigger lists ops open|sync; any other op falls into the sync path).",
+  "rows": [
+    {
+      "id": "s1-open-still-works",
+      "rule": "legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one",
+      "ticket": "LB-226",
+      "why": "still works: open puts the document up in SharePoint, records who has it open and answers the link; a sync right after has nothing to do",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} s1 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false,
+            "action": "uploaded",
+            "url": {
+              "contains": "sharepoint"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.provider": "sharepoint",
+            "editorFile.uniqueId": {
+              "exists": true
+            },
+            "editorFile.openedBy.0.name": {
+              "contains": "Vinay"
+            },
+            "editorFile.openedAt": {
+              "exists": true
+            },
+            "inSharePoint": true
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} s1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "p1-push-with-no-live-file-writes-nothing",
+      "rule": "legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one",
+      "ticket": "LB-226",
+      "why": "GAP: op push (the call Change Comment makes after a comment write) on a document that has no editor file answers ok with action none and makes no editor file; today push is not an op, so it falls into sync",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} p1 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "input": {
+            "op": "push",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "action": "none"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.uniqueId": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} p1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    }
+  ]
+}
