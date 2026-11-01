@@ -2,6 +2,7 @@
 // app.js menu()): it flips up when there is no room below, keeps inside the
 // window, and closes on an outside click or Escape.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { isOutsideMenu } from '@/clavia/chat/menuOutside'
 import { createPortal } from 'react-dom'
 
 /** Line glyphs on a 24 grid, from the reference's GLYPHS. */
@@ -96,6 +97,17 @@ export default function PopMenu({
     m.style.left = `${sub.row.right + 4 + w > innerWidth - 12 ? sub.row.left - w - 4 : sub.row.right + 4}px`
     m.style.top = `${Math.max(12, Math.min(sub.row.top - 5, innerHeight - h - 12))}px`
   }, [sub])
+
+  // A press anywhere outside closes it, read in the capture phase: the document click below
+  // never hears a click whose target stops it (a list row's ⋯ cell does, so opening another
+  // row's menu left this one open, LB-224). Its own opener is left to toggle it.
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (isOutsideMenu(e.target as Node | null, [el.current, subEl.current, anchor])) onClose()
+    }
+    document.addEventListener('pointerdown', away, true)
+    return () => document.removeEventListener('pointerdown', away, true)
+  }, [anchor, onClose])
 
   useLayoutEffect(() => {
     const m = el.current
