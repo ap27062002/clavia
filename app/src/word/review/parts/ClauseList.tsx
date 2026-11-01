@@ -38,6 +38,7 @@ export default function ClauseList({
   scrollKey,
   isRunning,
   isFiltered,
+  isSearching = false,
   openClauseId,
   onOpen,
   onShowAll,
@@ -51,6 +52,8 @@ export default function ClauseList({
   scrollKey: string
   isRunning: boolean
   isFiltered: boolean
+  /** The empty result comes from the search box, not only from the position filter. */
+  isSearching?: boolean
   openClauseId?: string
   onOpen: (clauseId: string) => void
   onShowAll: () => void
@@ -98,8 +101,13 @@ export default function ClauseList({
     return isFiltered ? (
       <Placeholder
         action={{ label: 'Show all clauses', press: onShowAll }}
-        description="No clause matches this search or filter."
-        title="No matching clauses"
+        boxed
+        description={
+          isSearching
+            ? 'Nothing in this document matches the search. Show all clauses to see the rest.'
+            : 'Nothing in this document fits the filter. Show all clauses to see the rest.'
+        }
+        title={isSearching ? 'No clauses match this search' : 'No clauses with this status'}
       />
     ) : (
       <Placeholder

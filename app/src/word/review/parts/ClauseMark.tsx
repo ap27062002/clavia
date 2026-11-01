@@ -2,27 +2,19 @@ import { cn } from '@/lib/utils'
 
 import type { ClausePosition } from '../types'
 
-const RING: Record<ClausePosition, string> = {
-  unacceptable: 'bg-[var(--pos-walkaway-bg,#F1E2DC)]',
-  fallback: 'bg-[var(--pos-fallback-bg,#F1E9D8)]',
-  preferred: 'bg-[var(--pos-preferred-bg,#E1EDE4)]',
-  missing: 'bg-[var(--cv-bg-sunk)]',
-  unscored: 'bg-[var(--cv-bg-sunk)]',
-  none: 'bg-[var(--cv-bg-sunk)]',
-}
-
+// The UnifyApps add-in draws each mark bare, with no tinted circle behind it (LB-255).
 function Glyph({ position }: { position: ClausePosition }) {
   switch (position) {
     case 'unacceptable':
       return (
-        <svg aria-hidden className="size-2 text-[var(--pos-walkaway,#B4472F)]" viewBox="0 0 8 8">
-          <path d="M4 1 7.5 7h-7z" fill="currentColor" />
+        <svg aria-hidden className="size-2.5 text-[var(--pos-walkaway,#B4472F)]" viewBox="0 0 10 10">
+          <path d="M5 1.2 9.2 8.6H.8z" fill="currentColor" />
         </svg>
       )
     case 'fallback':
       return (
-        <svg aria-hidden className="size-2 text-[var(--pos-fallback,#8A6B22)]" viewBox="0 0 8 8">
-          <path d="M4 7 .5 1h7z" fill="currentColor" />
+        <svg aria-hidden className="size-2.5 text-[var(--pos-fallback-mark,var(--pos-fallback,#8A6B22))]" viewBox="0 0 10 10">
+          <path d="M5 8.8 .8 1.4h8.4z" fill="currentColor" />
         </svg>
       )
     case 'preferred':
@@ -36,33 +28,27 @@ function Glyph({ position }: { position: ClausePosition }) {
     case 'unscored':
       return <span className="size-2 rounded-full border border-[var(--cv-text-faint)]" />
     case 'none':
-      return <span className="size-1.5 rounded-full bg-[var(--cv-text-faint)]" />
+      return <span className="size-2 rounded-full bg-[var(--cv-text-faint)]" />
   }
 }
 
-/** The small round mark that says where a clause landed. */
+/** The small mark that says where a clause landed. */
 export default function ClauseMark({
   position,
   label,
   size = 'md',
-  hideRing = false,
 }: {
   position: ClausePosition
   /** Read out by screen readers; without it the mark is hidden from them. */
   label?: string
   size?: 'sm' | 'md'
-  hideRing?: boolean
 }) {
   return (
     <span
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? 'img' : undefined}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full',
-        size === 'md' ? 'size-[18px]' : 'size-3.5',
-        !hideRing && RING[position],
-      )}
+      className={cn('inline-flex shrink-0 items-center justify-center', size === 'md' ? 'size-[18px]' : 'size-3.5')}
     >
       <Glyph position={position} />
     </span>
