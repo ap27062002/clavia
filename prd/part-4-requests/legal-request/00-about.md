@@ -786,6 +786,43 @@ then:
 proof: none
 ```
 
+#### legal-request.r.the-app-carries-the-prototypes-signing-surface · The app owes the prototype's whole signing surface, as section 10 of the Intake spec describes it
+**The system shall** give legal, in the app, everything the prototype's signing machinery does today — the Send dialog and its ways in, the envelope card with a row per signer and the one next thing to do (Approve, Remind or Sign now) on each row, reminders that can be undone, recording a decline with its reason, voiding a live envelope, and the signed-copy handling once everyone has signed — as section 10 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §10.1 to §10.7) describes the prototype's behaviour, which this rule points at rather than restates. The behaviour itself lives in the prototype from `proto:src/modules-work.js:2115 "(Approve, Remind, Sign) sits on the row"` onward: signer cards, the per-row actions, undoable reminders, the void.
+
+```rule
+id: legal-request.r.the-app-carries-the-prototypes-signing-surface
+ears: ubiquitous
+uses: [legal-request.f.envelopes, legal-request.f.signed-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-envelope-card-the-prototype-shows]
+proofs: []
+sources:
+  - pm:answers.md:189 "yes it has to reach and repo too"
+  - pm:answers.md:189 "all the signing features currently present"
+  - proto:src/modules-work.js:2115 "(Approve, Remind, Sign) sits on the row"
+```
+
+**None of it exists in the app.** Its entire signing surface today is one comment on a label helper — `fe:clavia/intake/RequestPage.tsx:200 "Out for signature or signed, Word gets"` — and no Send dialog, no envelope card and no Remind, Void or Sign-now control exists anywhere under the app's source. What makes that a gap rather than a cut is the PM's ruling of 2026-11-01 (q.legal-request-signing-surface-is-the-prototypes), whose "and repo too" names both builds, the platform-built app and this repo's app. `f.the-app-has-no-signing-surface` in `prd-work/findings.md` is the gap row. The send's own defect — the deployed run falling back to Clavia e-sign with no connection test — stays on legal-request.f.envelopes and `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`, and the deployed signing run's own page is still a not-written row on the document's page, so neither is restated here.
+
+```example
+id: legal-request.x.the-envelope-card-the-prototype-shows
+rules: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 is Out for signature, with one envelope out to two signer levels and nobody signed yet
+when: Grace, who holds it, opens RQ-1052 in the app
+then:
+  - the envelope card is on the page with a row per signer, the one next thing to do on each row and the rest in its row menu
+  - Remind on a waiting signer stamps the reminder and offers Undo, and the undo takes the stamp and its activity line back
+  - recording a decline and voiding the envelope are both reachable from the card, the way the prototype offers them
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -1000,4 +1037,17 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, answered explicitly — pm:answers.md:184 "each junior has a named senior — but will come later in the flow". The line is part of the model now and its build is deferred to later in the flow, so the code owes nothing for it yet. Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-request.r.a-junior-reports-to-one-named-senior
+```
+
+```question
+id: q.legal-request-signing-surface-is-the-prototypes
+blocks: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
+ask: The prototype has the full signing machinery — the Send dialog, an envelope card with a row per signer, Approve, Remind and Sign now on each row, undoable reminders, a decline with its reason, a void — and the app has none of it; its whole signing surface is one comment line on a label helper. Section 10 of the 2026-10-30 Intake spec describes the prototype's behaviour in full. Must the app reach the prototype's signing surface, all of it, or is some or all of it a sketch?
+options: [the prototype's full signing surface is the target, everything presently in it, for both builds; only the stored side is owed — the deployed signing run and the envelope list — and the screens are a later redesign; the signing surface waits for the Settings chapter to settle signing rules before any of it is a target]
+recommended: the prototype's full signing surface is the target, everything presently in it, for both builds
+default_if_no_answer: the prototype's full signing surface is the target, everything presently in it, for both builds
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in her own words — pm:answers.md:189 "yes it has to reach and repo too with all the signing features currently present". Asked in chat on 2026-11-01 against the fact that the repo app's signing surface is effectively nothing while the prototype has the full machinery; "and repo too" names both builds, the platform-built app and this repo's app, and this book documents the repo app, so the rule is written for it with the ruling noted as covering both. legal-request.r.the-app-carries-the-prototypes-signing-surface carries it, pointing at section 10 of the Intake spec rather than restating its tables, and the gap — none of it exists in the app — is f.the-app-has-no-signing-surface in prd-work/findings.md
 ```
