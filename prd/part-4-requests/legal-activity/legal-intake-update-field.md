@@ -55,7 +55,7 @@ the status, the owner, the kind of work, whose paper it starts from, the due dat
 urgent, and the side waited on. Who follows was an eighth until LB-90 (PR #120) took the Follow
 controls out, because following is being on the deal team and Change Deal Team writes that
 (`fe:clavia/intake/common.tsx:325 "export function useEditField()"`,
-`fe:data/intakeRecords.ts:1102 "export type DetailEdit = {"`). Twelve of the twenty still reach no
+`fe:data/intakeRecords.ts:1174 "export type DetailEdit = {"`). Twelve of the twenty still reach no
 screen, among them the title, the governing law, the obligations, the main document and the deleted
 flag; the deleted flag is reached by nothing on purpose, which is
 legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps. Two columns a reader may look
@@ -491,7 +491,7 @@ sources:
 **The warning is built, and it is the screen's rather than the run's.** The status menu works out
 whether the item chosen would send the request back and asks first when it would
 (`fe:clavia/intake/common.tsx:560 "if (movesBack(r, k)) setBack(k)"`,
-`fe:data/intakeRecords.ts:882 "export function movesBack("`), so nothing is written until the person
+`fe:data/intakeRecords.ts:945 "export function movesBack("`), so nothing is written until the person
 goes on. The run itself still allows a backwards move without comment, because it holds no order for
 its statuses; that is the right division, since a warning is something a person sees and an
 automation called from the agent has nobody to warn. What the menu asks about is a move to New from
@@ -789,7 +789,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "set('followers', f); act('changed who follows this', 'field')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "the followers changed under you since the page was read"
-  - fe:data/intakeRecords.ts:847 "which nothing on screen writes any more."
+  - fe:data/intakeRecords.ts:902 "which nothing on screen writes any more."
 ```
 
 **The run still takes the field, and nothing in the app sends it.** Until LB-90 (PR #120) the Follow
@@ -827,7 +827,7 @@ sources:
 The handle it wrote was the signed-in person's own platform user handle, from the session, read
 through the same accessor the Following view used. That accessor, `followerId`, is still the
 signed-in person's platform user id, and the "mine" and Following views both compare against it
-(`fe:data/intakeRecords.ts:833 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
+(`fe:data/intakeRecords.ts:888 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
 
