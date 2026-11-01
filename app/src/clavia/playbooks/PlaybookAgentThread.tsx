@@ -298,7 +298,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const sentFiles = useRef(new Map<string, { files: SentFile[]; at: number }>())
   /** The text a send goes with: files alone go with an invisible stand-in the SDK will take. */
   const outgoing = (t: string, params: { attachments?: unknown }) => {
-    const files = sentFilesOf({ attachments: params.attachments })
+    // as the platform will read them back: it stores a message's files last first
+    const files = sentFilesOf({ attachments: params.attachments }).reverse()
     const text = t.trim() || !files.length ? t : FILES_ONLY_TEXT
     if (files.length) sentFiles.current.set(text, { files, at: Date.now() })
     return text
@@ -479,7 +480,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const [reactions, setReactions] = useState<Record<string, 'like' | 'dislike' | undefined>>({})
   const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card, { reactions, sentFiles: sentFiles.current })
   // a create chat is named from what was asked, as the conversation is
-  const firstAsk = merged.find((m) => isUser(m))?.text ?? brief ?? ''
+  const firstAsk = shownText(merged.find((m) => isUser(m))?.text ?? brief ?? '')
   const title = isNew ? draftName(firstAsk) || 'New playbook' : name
   const thread: Thread = { id: pbThreadId(playbookKey), title, meta: 'now', messages }
   // what is typed on the sheet is saved first, and the agent is handed the playbook as it

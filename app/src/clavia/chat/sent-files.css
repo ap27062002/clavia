@@ -1,17 +1,35 @@
 /* A sent message's files, above its bubble, as the enterprise chat's sent Media block draws
-   them on the person's side: 264x48 cards (padding 8, gap 8, radius 12, a hairline border),
-   two to a row with 8px between, right-aligned with the bubble; a 28px picture or glyph, the
-   name and the type in 12/16. */
-.msg-user .msg-files { display: grid; grid-template-columns: 264px; justify-content: end; gap: 8px; margin-bottom: 8px; }
-.msg-user .msg-files.is-two { grid-template-columns: repeat(2, 264px); }
-@media (max-width: 640px) { .msg-user .msg-files.is-two { grid-template-columns: minmax(0, 264px); } }
-.msg-user .msg-file {
-  display: flex; align-items: center; gap: 8px; min-width: 0; max-width: none; height: 48px; padding: 8px; box-sizing: border-box;
-  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff; color: inherit; text-decoration: none;
+   them on the person's side (generateMediaBlock, Spacious/CompactMediaItem):
+   - pictures alone: 88px tiles (border #EDEBE8, radius 12, the picture inset with radius 6),
+     8px apart in a row that wraps, four as a 2x2; "+N" over the fifth when there are more;
+   - any other mix: 264x48 cards (padding 8, gap 8, radius 12, border #F2F0EE), two to a row
+     with 8px between, an odd last card under the right column; "+N more" on the tenth. */
+.msg-user .msg-tiles { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 8px; max-width: 100%; }
+.msg-user .msg-tiles.is-four { max-width: 184px; margin-left: auto; }
+.msg-tile {
+  position: relative; width: 88px; height: 88px; flex: none; padding: 0; overflow: clip; cursor: pointer;
+  border: 1px solid #EDEBE8; border-radius: 12px; background: #fff;
 }
-.msg-user .msg-file:hover { border-color: #EDEBE8; }
-.msg-file .msg-file-glyph, .msg-file .msg-file-thumb { width: 28px; height: 28px; flex: none; display: block; }
-.msg-file .msg-file-thumb { border-radius: 4px; object-fit: cover; }
+.msg-tile:hover { background: #F7F5F3; }
+.msg-tile img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 6px; }
+.msg-tile-more {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 6px;
+  background: #151414; opacity: .6; color: #fff; font-size: 24px; line-height: 32px; font-weight: 500;
+}
+
+.msg-user .msg-files { display: grid; justify-content: end; justify-items: end; gap: 8px; margin-bottom: 8px; width: auto; max-width: 100%; }
+.msg-user .msg-files.cols-1 { grid-template-columns: 264px; }
+.msg-user .msg-files.cols-2 { grid-template-columns: repeat(2, 264px); }
+.msg-user .msg-files.cols-2 > :last-child:nth-child(odd):not(:first-child) { grid-column-start: 2; }
+@media (max-width: 640px) { .msg-user .msg-files.cols-2 { grid-template-columns: minmax(0, 264px); } .msg-user .msg-files.cols-2 > :last-child { grid-column-start: auto; } }
+.msg-user .msg-file {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; max-width: none; height: 48px; padding: 8px; box-sizing: border-box;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.msg-user .msg-file:hover { background: #F7F5F3; }
+.msg-file .msg-file-glyph { width: 28px; height: 28px; flex: none; display: block; }
+.msg-file .msg-file-thumb { width: 30px; height: 30px; flex: none; display: block; border-radius: 4px; object-fit: cover; }
 .msg-file-txt { min-width: 0; display: flex; flex-direction: column; }
 .msg-file-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-file-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-user .msg-file.msg-file-more { justify-content: flex-start; min-height: 30px; padding: 6px; border-color: #EDEBE8; border-radius: 6px; font-size: 12px; line-height: 16px; color: #201F1E; }

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
-import { useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
+import { unmark, useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 export interface CaseControls {
@@ -69,7 +69,9 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
 
   return {
     caseId,
-    title: record?.subject,
+    // a chat started with files alone is named after their invisible stand-in, so it reads as
+    // none, as the enterprise chat's Untitled
+    title: record?.subject == null ? undefined : unmark(record.subject)?.trim() || 'Untitled',
     cost: record?.cost,
     pinned,
     togglePin: () => {

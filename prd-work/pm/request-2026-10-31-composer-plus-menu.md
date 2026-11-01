@@ -110,3 +110,22 @@ What changed, each read off the enterprise chat live and its www source:
   "CSV"; a folder reads "ZIP · 2 files · 1 skipped"; images first; 12px apart.
 - A sent message shows its files at once, above its bubble, two 264px cards to a row, as there.
   Files alone can be sent.
+
+2026-11-01, with screenshots of a picture sent alone in each app, word for word: "And in a
+attachment, like image attachment, in charge point appears as this in the chat, while in my case
+it appears completely different. Why this thing was missed, haven't I added you to ask you to
+match the complete behavior? Match for multiple media types. I want each and every behavior to be
+same."
+
+So a sent message's files follow the enterprise chat's sent Media block (www generateMediaBlock,
+Media, MediaViewer), read off its source and its live page:
+
+- Pictures alone are 88px tiles in a row that wraps, four as a 2x2, five at most with "+N" over
+  the fifth. Any other mix is 264x48 file cards, two to a row, an odd last card under the right
+  column, ten at most with "+N more" on the tenth. HEIC and TIFF count as files.
+- A click opens the file by itself in the media viewer: a blurred page, a dark bar with Download
+  and Close, the file at 90% of a dark stage. Pictures and videos are fitted; a PDF has its own
+  bar (zoom, pages, rotate); CSV, Word, PowerPoint and text or code files read in a white panel.
+  Excel, legacy Office, Markdown, HTML, XML, zips and audio download instead.
+- The files read back in the order the box showed them, pictures first.
+- A chat started with files alone is named Untitled until it is renamed.

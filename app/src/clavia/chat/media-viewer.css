@@ -1,0 +1,49 @@
+/* The enterprise chat's media viewer, read off its computed styles: a backdrop of
+   rgba(11,13,14,.25) blurred 8px; a dialog 20px from the top and bottom, at most 1160 wide,
+   radius 8; a 56px bar in #161B26 with 32px soft buttons; the file on a stage of
+   rgba(12,17,29,.75) at 90% of it; a 32x8 dot under it. */
+.mv-scrim {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
+  background: rgba(11, 13, 14, .25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.mv-dialog {
+  width: min(1160px, calc(100vw - 32px)); height: calc(100vh - 40px); display: flex; flex-direction: column;
+  border-radius: 8px; overflow: hidden; background: #FBFCFE; box-shadow: 0 20px 24px -4px rgba(16, 24, 40, .08), 0 8px 8px -4px rgba(16, 24, 40, .03);
+}
+.mv-head { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; background: #161B26; }
+.mv-title { flex: 1; min-width: 0; }
+.mv-acts { display: flex; gap: 8px; }
+.mv-acts button {
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 6px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: rgba(255, 255, 255, .98); cursor: pointer;
+}
+.mv-acts button:hover { background: rgba(255, 255, 255, .08); }
+.mv-acts button:focus-visible { outline: 2px solid rgba(255, 255, 255, .5); outline-offset: 1px; }
+.mv-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: rgba(12, 17, 29, .75); }
+.mv-dot { position: absolute; left: 50%; bottom: 8px; width: 32px; height: 8px; margin-left: -16px; border-radius: 9999px; background: #0C2011; }
+.mv-img { width: 90%; height: 90%; object-fit: contain; display: block; }
+.mv-panel { width: 90%; height: 90%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: #fff; border: 1px solid #EDEBE8; }
+
+/* the PDF's own toolbar (PDFViewer defaultToolbarProps: zoom, pages, rotate; no download) */
+.mv-pdf-bar {
+  height: 53px; flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px; box-sizing: border-box;
+  background: #F7F5F3; border-bottom: 1px solid #F2F0EE;
+}
+.mv-pdf-name { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 20px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-group { display: inline-flex; align-items: center; }
+.mv-group button {
+  width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; background: transparent;
+  color: #6A6662; cursor: pointer;
+}
+.mv-group button:first-child { border-radius: 6px 0 0 6px; }
+.mv-group button:last-child { border-radius: 0 6px 6px 0; }
+.mv-group button:hover:not(:disabled) { background: #EDEBE8; }
+.mv-group button:disabled { color: #8F8A85; cursor: default; }
+.mv-zoom { margin: 0; min-width: 30px; text-align: center; font-size: 12px; line-height: 16px; color: #201F1E; font-variant-numeric: tabular-nums; }
+.mv-pdf-pages { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.mv-pdf-pages .react-pdf__Document { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; min-height: 100%; box-sizing: border-box; }
+.mv-pdf-page { box-shadow: 0 1px 3px rgba(16, 24, 40, .1), 0 1px 2px rgba(16, 24, 40, .06); }
+.mv-state { height: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; }
+.mv-state-ic { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 12px; border: 1px solid #EDEBE8; border-radius: 10px; color: #201F1E; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+.mv-state-t { margin: 0; font-size: 15px; line-height: 24px; font-weight: 600; color: #201F1E; }
+.mv-state-d { margin: 0; font-size: 13px; line-height: 20px; color: #6A6662; }

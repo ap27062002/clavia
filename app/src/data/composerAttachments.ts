@@ -201,6 +201,52 @@ export function imagesFirst<F>(files: readonly F[], isImage: (f: F) => boolean):
 export const FILES_ONLY_TEXT = '\u200B'
 export const shownText = (text: string) => text.replace(/\u200B/g, '')
 
+// ─── a sent message's files (generateMediaBlock, Media, MediaViewer) ─────
+
+const extOfSent = (f: SentFile) => (f.fileType || f.name.split('.').pop() || '').toLowerCase().replace(/^\./, '')
+
+/** A picture the browser can draw; HEIC and TIFF are files, as there (isBrowserUnsupportedImage). */
+export function isShownImage(f: SentFile): boolean {
+  const ext = extOfSent(f)
+  const mime = (f.mimeType ?? '').toLowerCase()
+  if (/^(heic|heif|tiff?)$/.test(ext) || /image\/(heic|heif|tiff)/.test(mime)) return false
+  return mime.startsWith('image/') || /^(png|jpe?g|gif|webp|svg|avif|bmp)$/.test(ext)
+}
+
+const CODE_EXT = new Set(['txt', 'log', 'json', 'js', 'ts', 'tsx', 'jsx', 'py', 'java', 'go', 'rb', 'rs', 'yaml', 'yml', 'sh', 'sql', 'css'])
+
+export type PreviewKind = 'image' | 'video' | 'pdf' | 'csv' | 'docx' | 'pptx' | 'code'
+
+/**
+ * What the viewer opens a sent file as, or undefined when a click downloads it instead
+ * (getMediaPreviewKind with DocViewer's registry): pictures, videos, PDFs, CSVs, Word and
+ * PowerPoint, and plain-text and code files. Excel, legacy Office, Markdown, HTML, XML, zips and
+ * the rest download.
+ */
+export function previewKindOf(f: SentFile): PreviewKind | undefined {
+  const ext = extOfSent(f)
+  const mime = (f.mimeType ?? '').toLowerCase()
+  if (isShownImage(f)) return 'image'
+  if (mime.startsWith('video/') || /^(mp4|mov|webm|m4v)$/.test(ext)) return 'video'
+  if (ext === 'pdf' || mime === 'application/pdf') return 'pdf'
+  if (ext === 'csv' || mime === 'text/csv') return 'csv'
+  if (ext === 'docx') return 'docx'
+  if (ext === 'pptx') return 'pptx'
+  if (CODE_EXT.has(ext)) return 'code'
+  return undefined
+}
+
+/**
+ * How a person's sent files are laid out. Pictures alone are 88px tiles in a row that wraps,
+ * five at most with "+N" on the fifth, and four as a 2x2. Anything else is file cards, two to a
+ * row, an odd last card under the right column, ten at most with "+N more" on the tenth.
+ */
+export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; cols: number; upfront: number } {
+  const tiles = files.length > 0 && files.every(isShownImage)
+  if (tiles) return { tiles, cols: 0, upfront: 5 }
+  return { tiles, cols: Math.min(2, files.length), upfront: files.length === 4 ? 4 : 10 }
+}
+
 // ─── tools ────────────────────────────────────────────────────────────────
 
 export type ComposerTool = 'deepResearch'

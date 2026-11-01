@@ -2,7 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import { fileGlyph, fileTypeName, imagesFirst, isImageSent, type ComposerExtra } from '@/data/composerAttachments'
+import { fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -189,29 +189,64 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
+const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
+const downloadSent = (f: SentFile) => void import('@/clavia/chat/MediaViewer').then((m) => m.downloadSentFile(f))
+
 /**
- * The files a message carried, above its bubble, as the enterprise chat's sent Media block:
- * 264px cards two to a row, each a picture or the type's glyph, the name and the type —
- * images first. They show from the moment the message leaves.
+ * The files a message carried, above its bubble, as the enterprise chat's sent Media block
+ * (generateMediaBlock): pictures alone are 88px tiles, five at most with "+N" on the fifth;
+ * any other mix is 264px file cards two to a row, ten at most with "+N more" on the tenth.
+ * A click opens what the viewer can show, by itself, and downloads the rest.
  */
 function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
-  const shown = imagesFirst(files, isImageSent)
+  const [open, setOpen] = useState<{ file: SentFile; kind: PreviewKind }>()
+  const { tiles, cols, upfront } = sentFilesLayout(files)
+  const shown = files.slice(0, upfront)
+  const more = files.length - upfront
+  const view = (f: SentFile) => {
+    const kind = previewKindOf(f)
+    if (kind && f.url) setOpen({ file: f, kind })
+    else downloadSent(f)
+  }
   return (
-    <div className={`msg-files${shown.length > 1 ? ' is-two' : ''}`}>
-      {shown.map((f, i) => (
-        <a key={i} className="msg-file" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
-          {isImageSent(f) && f.url ? (
-            <img className="msg-file-thumb" src={f.url} alt="" />
-          ) : (
-            <img className="msg-file-glyph" src={fileGlyph(f.name, f.mimeType)} alt="" />
-          )}
-          <span className="msg-file-txt">
-            <span className="msg-file-name">{f.name}</span>
-            <span className="msg-file-sub">{fileTypeName(f.fileType ? `x.${f.fileType}` : f.name, f.mimeType)}</span>
-          </span>
-        </a>
-      ))}
-    </div>
+    <>
+      <div className={tiles ? `msg-tiles${files.length === 4 ? ' is-four' : ''}` : `msg-files cols-${cols}`}>
+        {shown.map((f, i) => {
+          const last = more > 0 && i === upfront - 1
+          if (tiles)
+            return (
+              <button key={i} type="button" className="msg-tile" title={f.name} onClick={() => view(f)}>
+                <img src={f.url} alt={f.name} />
+                {last && <span className="msg-tile-more">+{more + 1}</span>}
+              </button>
+            )
+          if (last)
+            return (
+              <button key={i} type="button" className="msg-file msg-file-more" onClick={() => view(f)}>
+                +{more + 1} more
+              </button>
+            )
+          return (
+            <button key={i} type="button" className="msg-file" title={f.name} onClick={() => view(f)}>
+              {isShownImage(f) && f.url ? (
+                <img className="msg-file-thumb" src={f.url} alt="" />
+              ) : (
+                <img className="msg-file-glyph" src={fileGlyph(f.name, f.mimeType)} alt="" />
+              )}
+              <span className="msg-file-txt">
+                <span className="msg-file-name">{f.name}</span>
+                <span className="msg-file-sub">{fileTypeName(f.fileType ? `x.${f.fileType}` : f.name, f.mimeType)}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {open && (
+        <Suspense fallback={null}>
+          <MediaViewer file={open.file} kind={open.kind} onClose={() => setOpen(undefined)} />
+        </Suspense>
+      )}
+    </>
   )
 }
 

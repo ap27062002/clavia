@@ -429,7 +429,9 @@ export default function Composer({
     }
     const extra: ComposerExtra | undefined = cp
       ? {
-          ...(files.attachments.length ? { attachments: files.attachments } : {}),
+          // the platform stores a message's files last first, so they go reversed to read back in
+          // the order the box shows them, pictures first, as the enterprise chat's do
+          ...(files.attachments.length ? { attachments: imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/')).reverse() } : {}),
           ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
         }
       : undefined
