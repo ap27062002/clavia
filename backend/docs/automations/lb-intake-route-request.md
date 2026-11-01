@@ -33,7 +33,7 @@ The date the person asked for (`neededBy`) is never undercut and never lost:
 
 | Automation | Id | Version | Change |
 |---|---|---|---|
-| Legal Intake \| Update Draft | `6adcfd7f230de622dde3affc` | v13 saved; **deploy pending** (deployed is v12) | A `neededBy` that lands on a non-working day or a holiday (from the intake settings) settles back to the working day before it. Decided by Vinay Khatri on 2026-11-01: needed-by is a deadline, so the earlier working day. |
+| Legal Intake \| Update Draft | `6adcfd7f230de622dde3affc` | v13, deployed | A `neededBy` that lands on a non-working day or a holiday (from the intake settings) settles back to the working day before it. Decided by Vinay Khatri on 2026-11-01: needed-by is a deadline, so the earlier working day. |
 | Legal Intake \| Update Field | `6adca4097922217b4163b717` | v8, deployed | Setting `due` by hand also writes `dueSource = manual`, the column's own word for a person by hand. |
 
 ## Evidence (orbit.uat, 1 Nov 2026)
