@@ -4824,6 +4824,8 @@ body[data-bare] .br-pane { display: none; }
 .pb-way-d { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
 .pb-ways--sm { width: auto; min-width: 176px; padding: 5px; }
 .pb-ways--sm .pb-way { align-items: center; gap: 9px; padding: 7px 12px 7px 9px; border-radius: 7px; }
+.pb-way.is-danger, .pb-way.is-danger .pb-way-ic { color: #B4483C; }
+.pb-way.is-danger:hover, .pb-way.is-danger:focus-visible { background: rgba(180, 72, 60, .08); }
 .pb-ways--sm .pb-way-ic, .pb-ways--sm .pb-way:hover .pb-way-ic, .pb-ways--sm .pb-way:focus-visible .pb-way-ic { width: 16px; height: 16px; border-radius: 0; background: none; }
 .pb-ways--sm .pb-way-ic svg { width: 15px; height: 15px; }
 .pb-ways--sm .pb-way-t { gap: 0; padding-top: 0; }

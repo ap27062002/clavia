@@ -106,6 +106,9 @@ function Cards({ rows }: { rows: CommentRow[] }) {
           onReply={() => {}}
           onResolve={() => {}}
           onReopen={() => {}}
+          onEdit={async () => true}
+          onEditReply={async () => true}
+          onDelete={() => {}}
         />
       ))}
     </div>
@@ -224,6 +227,37 @@ export const WholePane: StoryObj = {
       </div>
     )
   },
+}
+
+/** Yours and someone else's, side by side: only the author's ⋯ offers Edit and Delete thread,
+ *  and only the author's own reply offers Edit (never Delete — see commentWays.ts). */
+export const EditAndDelete: StoryObj = {
+  name: 'Edit and Delete — offered to the author only',
+  render: () => (
+    <Panel width={464}>
+      <Head />
+      <Cards
+        rows={[
+          row({
+            id: 'mine',
+            who: 'm1',
+            who_user_id: '101',
+            text: 'This survives termination for five years. We normally cap it at two.',
+            replies: [
+              { ...reply(1, 'm2', 'Two years is our standard.'), who_user_id: '102' },
+              { ...reply(2, 'm1', 'Then counter at three.'), who_user_id: '101' },
+            ] as never,
+          }),
+          row({
+            id: 'theirs',
+            who: 'm2',
+            who_user_id: '102',
+            text: 'Thirty days is fine for them but we need sixty to unwind the integration work.',
+          }),
+        ]}
+      />
+    </Panel>
+  ),
 }
 
 export const Replies: StoryObj = {

@@ -105,7 +105,9 @@ export const TICK = (
   </svg>
 )
 
-export type Way = { sec: string } | { key: string; name: string; desc?: string; icon: ReactNode; on?: boolean }
+export type Way =
+  | { sec: string }
+  | { key: string; name: string; desc?: string; icon: ReactNode; on?: boolean; /** red, for what removes something */ danger?: boolean }
 
 /** A few choices, each with an icon and a name, the current one ticked (pbWaysMenu). */
 export function WaysMenu({
@@ -139,7 +141,7 @@ export function WaysMenu({
         ) : (
           <button
             key={w.key}
-            className={`pb-way${w.on ? ' is-on' : ''}`}
+            className={`pb-way${w.on ? ' is-on' : ''}${w.danger ? ' is-danger' : ''}`}
             type="button"
             role="menuitem"
             data-way={w.key}
