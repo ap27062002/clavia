@@ -125,6 +125,7 @@ import {
   isLegalUser,
   useSignedInUser,
   liveEditorFile,
+  lastOpenedAt,
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
@@ -314,8 +315,15 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       locked: d.locked,
       editor: liveEditorFile(d.editorFile)
         ? {
-            since: d.editorFile.openedAt,
-            by: [...new Set((d.editorFile.openedBy ?? []).flatMap((p) => (p.name ? [p.name] : [])))],
+            since: lastOpenedAt(d.editorFile),
+            // who opened it since Word's text last came back
+            by: [
+              ...new Set(
+                (d.editorFile.openedBy ?? []).flatMap((p) =>
+                  p.name && (p.at ?? 0) > (d.editorFile?.reclaimedAt ?? 0) ? [p.name] : [],
+                ),
+              ),
+            ],
           }
         : undefined,
       versions: mine.length ? mine.map(asVersion) : [],
@@ -1500,7 +1508,7 @@ export default function RequestPage() {
           return
         }
         tab?.close()
-        if (result.error?.startsWith(SHAREPOINT_NOT_SET_UP)) {
+        if (result.code === SHAREPOINT_NOT_SET_UP) {
           toast.info('SharePoint is not set up for this workspace, so here is the Word file instead.')
           return await wordFile(d, v)
         }

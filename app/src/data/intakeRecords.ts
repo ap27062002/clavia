@@ -1538,8 +1538,22 @@ export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>
   return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
 }
 
-/** An editor file that is there: Word may be changing the document right now. */
-export const liveEditorFile = (f: LegalEditorFile | undefined): f is LegalEditorFile => !!f && f.gone !== true
+/** How long after the last open a file still counts as being edited, when Word's text has not come back. */
+export const EDITING_WINDOW_MS = 8 * 60 * 60_000
+
+/** When the file was last opened in Word: the newest `openedBy` entry, else `openedAt`. */
+export const lastOpenedAt = (f: LegalEditorFile): number =>
+  Math.max(f.openedAt ?? 0, ...(f.openedBy ?? []).map((p) => p.at ?? 0))
+
+/**
+ * An editor file someone is working in now: it is there, it was opened after Word's text last came
+ * back (`reclaimedAt`), and within `EDITING_WINDOW_MS`. A file read back and left alone is not.
+ */
+export const liveEditorFile = (f: LegalEditorFile | undefined, now = Date.now()): f is LegalEditorFile => {
+  if (!f || f.gone === true) return false
+  const opened = lastOpenedAt(f)
+  return opened > (f.reclaimedAt ?? 0) && now - opened < EDITING_WINDOW_MS
+}
 
 // The automation keeps a version's text as the markdown its file was read into; the pane
 // draws plain paragraphs, so the heading, emphasis and list marks are taken off here.

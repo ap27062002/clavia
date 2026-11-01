@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
 updatedAt: "2026-11-01T12:30:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 6, deployed (definitionVersion 6) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_6.json`.
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_7.json`.
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -19,17 +19,18 @@ The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713
 | in | `documentId` | string | the `legal_document` row id |
 | out | `ok`, `url`, `desktopUrl`, `readOnly: false`, `action` | | `action: "uploaded"` on the first open (the file is made from the current version with every thread), `"opened"` after; `url` opens Word for the web |
 | out | `ok`, `url`, `desktopUrl: ""`, `readOnly: true` | | out for signature or signed: a view link |
-| out | `ok: false`, `error: "Only legal can open a document in Word."` | | someone who is not legal |
+| out | `ok: false`, `code: "not-legal"`, `error: "Only legal can open a document in Word."` | | someone who is not legal; when no role could be read at all the error adds "If you are in legal, your role could not be read: try again." |
+| out | `ok: false`, `code: "no-sharepoint"`, `error: "SharePoint is not set up…"` | | the app saves the Word copy instead |
 | out | `ok: false`, `error: "SharePoint is not set up for this workspace (…)"` | | no `settings.sharepoint`: the app falls back to Download |
 | out | `ok: false`, `error` | | no such document, no version yet, or the file could not be made or put in SharePoint |
 
 Read only (`lockedOf`): the document is `locked`, or its current version has a `signedCopy` or is a PDF. The app draws the "Open in Word (read only)" label from the same test (`opensReadOnly` in `app/src/data/intakeRecords.ts`).
 
-Legal: a signed-in app user whose Legal Brain app role is Legal (`6ae6e7c2bb03e47586493e1f`) or Admin (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`). The node "Who is asking: their roles" (`standard_entities_fetch_users_roles`, on error CONTINUE) reads the caller's roles. Reading users needs USER VIEW, so the Legal role was granted USER VIEW on 2026-11-01 (Harshal Kotti's choice); Default Role was not. For anyone else the read fails, the run carries on with no roles, and that counts as not legal. The member record is no longer read. The app shows Open in Word from the same role ids (`isLegalUser` in `app/src/data/members.ts`).
+Legal: a signed-in app user whose Legal Brain app role is Legal (`6ae6e7c2bb03e47586493e1f`) or Admin (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`). The node "Who is asking: their roles" (`standard_entities_fetch_users_roles`, on error CONTINUE) reads the caller's roles, and only the role ids count (a role's name does not). Reading users needs USER VIEW, so the Legal role was granted USER VIEW on 2026-11-01 (Harshal Kotti's choice); Default Role was not. For anyone else the read fails, the run carries on with no roles, and that counts as not legal. The member record is no longer read. The app shows Open in Word from the same role ids (`isLegalUser` in `app/src/data/members.ts`).
 
-History: v4 read roles through the same node without the grant and failed for every app user ("User does not have any of the required permissions: [VIEW]", about 6 runs over about 2 minutes). v5 read `USER.roleIds`, which automations do not have, so it answered "Only legal" to everyone. v6 is the fix.
+History: v4 read roles through the same node without the grant and failed for every app user ("User does not have any of the required permissions: [VIEW]", about 6 runs over about 2 minutes). v5 read `USER.roleIds`, which automations do not have, so it answered "Only legal" to everyone. v6 is the fix. v7 (review): ids only, no role names; refusals carry `code`.
 
-The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The document records it in `legal_document.editorFile` (`folder`, `fileName`, `webUrl`, `viewUrl`, `desktopUrl`, `version`, `openedBy`, `openedAt`, `syncedAt`, `reclaimedAt`, `gone`). While it is there and not `gone`, the request page shows "Editing in Word since … by …" and re-reads the documents and comments on focus and once a minute.
+The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The document records it in `legal_document.editorFile` (`folder`, `fileName`, `webUrl`, `viewUrl`, `desktopUrl`, `version`, `openedBy`, `openedAt`, `syncedAt`, `reclaimedAt`, `gone`). While it is there and not `gone`, and someone opened it after Word's text last came back (`reclaimedAt`) and within 8 hours, the request page shows "Editing in Word since … by …" and re-reads the documents and comments on focus and once a minute.
 
 ## op sync (not called by the app)
 

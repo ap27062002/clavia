@@ -2,7 +2,7 @@
 // and when the document row says it is being edited in Word.
 import { describe, expect, it } from 'vitest'
 
-import { liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
+import { EDITING_WINDOW_MS, liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
 import { isLegalUser } from '@/data/members'
 
 describe('isLegalUser (r.who-may)', () => {
@@ -33,9 +33,15 @@ describe('opensReadOnly (r.a-locked-document-opens-read-only), as the server’s
 })
 
 describe('liveEditorFile', () => {
-  it('is a file that is there, not one deleted in SharePoint', () => {
-    expect(liveEditorFile({ webUrl: 'https://x', openedAt: 1 })).toBe(true)
-    expect(liveEditorFile({ webUrl: 'https://x', gone: true })).toBe(false)
-    expect(liveEditorFile(undefined)).toBe(false)
+  const now = 10 * 60 * 60_000
+  it('is a file that is there and was opened lately, not one deleted in SharePoint', () => {
+    expect(liveEditorFile({ webUrl: 'https://x', openedAt: now - 60_000 }, now)).toBe(true)
+    expect(liveEditorFile({ webUrl: 'https://x', openedAt: now - 60_000, gone: true }, now)).toBe(false)
+    expect(liveEditorFile(undefined, now)).toBe(false)
+  })
+  it('is not live once Word\'s text came back after the last open, or long after it', () => {
+    expect(liveEditorFile({ openedAt: now - 3_600_000, reclaimedAt: now - 60_000 }, now)).toBe(false)
+    expect(liveEditorFile({ openedAt: 1, openedBy: [{ at: now - 60_000 }], reclaimedAt: now - 3_600_000 }, now)).toBe(true)
+    expect(liveEditorFile({ openedAt: now - EDITING_WINDOW_MS - 1 }, now)).toBe(false)
   })
 })

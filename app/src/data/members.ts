@@ -141,7 +141,7 @@ export function useMemberIndex(): MemberIndex {
 
 /**
  * The Legal Brain app roles that count as legal for Open in Word: Legal, and the two Admin
- * roles. The same ids Legal Document | SharePoint (v4) checks the caller's app roles against.
+ * roles. The same ids Legal Document | SharePoint (v7) checks the caller's app roles against, by id only.
  */
 export const LEGAL_ROLE_IDS: ReadonlySet<string> = new Set([
   '6ae6e7c2bb03e47586493e1f', // Legal

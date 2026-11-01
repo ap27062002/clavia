@@ -1203,17 +1203,14 @@ export function useWordFile() {
 export interface OpenInWordResult {
   ok?: boolean
   error?: string
+  /** why it refused: `no-sharepoint` (fall back to Download) or `not-legal` */
+  code?: string
+  /** Word for the web; a view link while out for signature or signed */
   url?: string
-  /** the desktop Word app; empty on a read-only open */
-  desktopUrl?: string
-  /** out for signature or signed: `url` is a view link */
-  readOnly?: boolean
-  /** `uploaded` the first open, `opened` after */
-  action?: string
 }
 
-/** The start of the refusal that means "no SharePoint in this workspace": fall back to Download. */
-export const SHAREPOINT_NOT_SET_UP = 'SharePoint is not set up'
+/** The refusal that means "no SharePoint in this workspace": fall back to Download. */
+export const SHAREPOINT_NOT_SET_UP = 'no-sharepoint'
 
 /**
  * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made from the
