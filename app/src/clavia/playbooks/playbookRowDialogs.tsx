@@ -238,7 +238,15 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
       () => toast('Could not reach the clipboard.'),
     )
 
-  const title = `Share “${row?.name?.trim() || 'Untitled playbook'}”`
+  const name = row?.name?.trim() || 'Untitled playbook'
+  const title = `Share “${name}”`
+  // the name in its own span, so a long one ends in an ellipsis before the close button
+  // (the prototype's `Share <span>“name”</span>`); the whole name is its tooltip
+  const heading = (
+    <h2 className="sh-title">
+      Share <span title={name}>“{name}”</span>
+    </h2>
+  )
   const closeBtn = (close: () => void) => (
     <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" onClick={close}>
       {X_IC}
@@ -325,7 +333,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
               </button>
-              <h2 className="sh-title">{title}</h2>
+              {heading}
               <div className="sh-head-act">{closeBtn(close)}</div>
             </header>
             <div className="sh-body">
@@ -357,7 +365,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
         ) : (
           <>
             <header className="sh-head">
-              <h2 className="sh-title">{title}</h2>
+              {heading}
               <div className="sh-head-act">{closeBtn(close)}</div>
             </header>
             <div className="sh-body">
