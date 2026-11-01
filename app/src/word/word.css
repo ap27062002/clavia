@@ -276,6 +276,12 @@ html:has(.word-pane) body {
 .word-pane [data-block-id='sdkCopilotInputPanel'] {
   padding-top: 8px;
   padding-bottom: 12px;
+  /* the same 16px inset as the rest of the pane (header, greeting, clause cards), set here so
+     the composer never runs wider than the content column (LB-252). The SDK's own ps-xl / pe-xl
+     sit under :where() and an ancestry test, so they are not relied on. */
+  padding-inline: 16px;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 /* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
@@ -284,6 +290,11 @@ html:has(.word-pane) body {
    `border` and a theme border colour (border-secondary / border-tertiary) that is near-white
    here. Its rules sit under :where(), so these win on class count alone. */
 .word-pane .ua-copilot-input {
+  /* never wider than its panel (LB-252): w-full plus the border, or a long chip, must not push
+     it past the pane's inset */
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   border-width: 1px;
   border-style: solid;
   border-color: #edebe8;

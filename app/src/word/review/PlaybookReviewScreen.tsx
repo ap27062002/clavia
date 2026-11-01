@@ -18,7 +18,6 @@ import ReviewHead from './parts/ReviewHead'
 import RunStatusBar from './parts/RunStatusBar'
 import type { SuggestionActions } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
-import { useEstimatedProgress } from './session/useEstimatedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
 import type { ClausePosition, ContractReview, ReviewedClause } from './types'
 
@@ -47,7 +46,7 @@ function ReviewScreen() {
   const sheetClauseText = review?.clauses.find((clause) => clause.id === sheetClauseId)?.clauseText
 
   return (
-    <div className="cv-app word-review flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
+    <div className="cv-app word-review relative flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
       {review ? (
         <ReviewBody
           key={session.reviewKey}
@@ -125,9 +124,6 @@ function ReviewBody({
     [clauses],
   )
   const visible = useMemo(() => filterClauses(clauses, query, position), [clauses, query, position])
-  // the analysis sends nothing until it is done, so the count is an estimate from the clock; the
-  // total is the playbook's clauses, which is every row of the list while a run is going
-  const estimatedDone = useEstimatedProgress(session.runStartedAt, clauses.length)
   // the playbook was opened to read, not run: nothing is scored and nothing is running
   const isNotRunYet = !isRunning && clauses.length > 0 && others.unscored === clauses.length
 
@@ -250,7 +246,7 @@ function ReviewBody({
         />
       )}
 
-      {isRunning ? <RunStatusBar done={estimatedDone} total={clauses.length} /> : null}
+      {isRunning ? <RunStatusBar /> : null}
     </>
   )
 }
