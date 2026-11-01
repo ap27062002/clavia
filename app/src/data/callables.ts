@@ -576,3 +576,102 @@ export const WORD_ADD_IN_REFINE_CLAUSE = {
 },
   overridable: ["id", "clauseId", "provisionName", "clauseText", "updatedClauseText", "userQuery", "playbook_key"],
 } as const
+
+// >>> callable 6ae72a5f6c50a7193ca4b114
+export const LEGAL_INTAKE_LIST_REQUESTS_GATED = {
+  id: "e_6ae72f397a5baa53a9d6729a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae72a5f6c50a7193ca4b114",
+  storedInputs: {
+  "automationId": "6ae72a5f6c50a7193ca4b114",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "where": "{{where}}",
+    "sort": "{{sort}}",
+    "search": "{{search}}",
+    "offset": "{{offset}}",
+    "limit": "{{limit}}",
+    "count_only": "{{count_only}}"
+  },
+  "synchronous": true
+},
+  overridable: ["where", "sort", "search", "offset", "limit", "count_only"],
+} as const
+// <<< callable 6ae72a5f6c50a7193ca4b114
+
+// >>> callable 6ae72c41bd879d1920d323be
+export const LEGAL_INTAKE_GET_REQUEST_GATED = {
+  id: "e_6ae72f397a5baa53a9d6729f",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae72c41bd879d1920d323be",
+  storedInputs: {
+  "automationId": "6ae72c41bd879d1920d323be",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "request_key": "{{request_key}}",
+    "id": "{{id}}",
+    "draft_case_id": "{{draft_case_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["request_key", "id", "draft_case_id"],
+} as const
+// <<< callable 6ae72c41bd879d1920d323be
+
+// >>> callable 6ae7293a2d67f044dba61625
+export const LEGAL_INTAKE_LIST_ACTIVITY_GATED = {
+  id: "e_6ae72f39b4f0d14b27e2e1b6",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae7293a2d67f044dba61625",
+  storedInputs: {
+  "automationId": "6ae7293a2d67f044dba61625",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "request_id": "{{request_id}}",
+    "offset": "{{offset}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["request_id", "offset", "limit"],
+} as const
+// <<< callable 6ae7293a2d67f044dba61625
+
+// >>> callable 6ae7293d2d67f044dba6168a
+export const LEGAL_INTAKE_LIST_DOCUMENTS_GATED = {
+  id: "e_6ae72f397a5baa53a9d672a8",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae7293d2d67f044dba6168a",
+  storedInputs: {
+  "automationId": "6ae7293d2d67f044dba6168a",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "request_id": "{{request_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["request_id"],
+} as const
+// <<< callable 6ae7293d2d67f044dba6168a
+
+// >>> callable 6ae7293f2d67f044dba616d4
+export const LEGAL_INTAKE_LIST_COMMENTS_GATED = {
+  id: "e_6ae72f39b4f0d14b27e2e1be",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae7293f2d67f044dba616d4",
+  storedInputs: {
+  "automationId": "6ae7293f2d67f044dba616d4",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "request_id": "{{request_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["request_id"],
+} as const
+// <<< callable 6ae7293f2d67f044dba616d4
