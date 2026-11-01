@@ -1,0 +1,337 @@
+---
+id: obj-lb-contract-review-clause
+kind: thing
+title: Contract review clause
+part: part-7-contracts
+features: [feat.web-review-redline]
+stored_as: OBJ_lb_contract_review_clause
+parent: none
+held_by: []
+runs: no
+status: draft
+old_ids: []
+---
+
+# Contract review clause
+
+## 1. What it is
+One clause of one contract under review, read against the contract's playbook. A review has one row per clause, numbered in reading order. The row holds the clause's heading, where it lands against the playbook, the wordings on offer, and what a person decided about it.
+
+**This page is written for the web Review screen's redline only.** The Word add-in writes the same rows: its review is one contract with `source: 'word'` and its review clauses (fe:data/wordPlaybooks.ts:5 "OBJ_lb_contract (`source: 'word'`) with its OBJ_lb_contract_review_clause rows"), through `LB | review.analyse_document`, and it updates that contract on every run (fe:data/wordPlaybooks.ts:97 "The automation keeps one contract per (reader, source 'word', document, playbook) and updates"). The add-in's own pages are another session's and are not written here. Any change to the shape of this row is a question for the PM, never a decision on this page, because both surfaces would feel it.
+
+**What the web screen can redline today, and what it cannot.** The text Review shows is the newest counterparty version of the contract's documents (obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version), and that text is one block, not one piece per clause (obj-lb-contract-review-clause.r.the-version-text-is-one-block). A decision on a clause changes no text at all today (obj-lb-contract-review-clause.r.a-decision-changes-no-text). So every redline action on this page is a target with no code yet, and none of them can work on a contract whose versions hold no text: a `legal_document` version keeps the file and no text, under dec.2026-10-30.documents-are-docx-only, and turning a file into text needs the Doc API, which answers 404 (LB-76).
+
+## 2. Fields
+Only the fields the redline reads or writes. The store declares more; they belong to the review's grading, which is not written in this book.
+
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| obj-lb-contract-review-clause.f.clause-key | clause key | `clause_key` | text | yes | no | n/a: the row's own key, not a link | the row's handle, `<contract key>-rc-<n>` for a clause the review start made | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:58 "Clause key" |
+| obj-lb-contract-review-clause.f.contract | contract | `contract` | id | yes | no | obj-lb-contract-review-clause.l.contract | the key of the contract this clause is part of | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:65 "Contract" |
+| obj-lb-contract-review-clause.f.n | number | `n` | number | yes | no | n/a: a position, not a link | the clause's place in reading order | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:72 "Number" |
+| obj-lb-contract-review-clause.f.heading | heading | `heading` | text | yes | no | n/a: words, not a link | the clause's heading as the contract reads | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:77 "Heading" |
+| obj-lb-contract-review-clause.f.text | text | `text` | text | no | yes | n/a: words, not a link | the clause as it reads in their version. Empty on every row the review start makes, which writes the heading and no text | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:84 "Text" |
+| obj-lb-contract-review-clause.f.original | original | `original` | text | no | yes | n/a: words, not a link | our wording, before their edit | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:90 "Original" |
+| obj-lb-contract-review-clause.f.segments | tracked changes | `segments` | list | no | no | n/a: pieces of text, not links | their edit as tracked changes: a list of pieces, each `ins`, `del` or plain text | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:175 "Tracked changes" |
+| obj-lb-contract-review-clause.f.decision | decision | `decision` | choice: open, tracked, clean, comment, accepted, dismissed | no | no | n/a: a choice, not a link | what was done with the clause; `open` until someone acts on it | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:261 "Decision" |
+| obj-lb-contract-review-clause.f.decided-by | decided by | `decided_by` | id | no | yes | obj-lb-contract-review-clause.l.decided-by | the member row of the person who last decided | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:293 "Decided by" |
+| obj-lb-contract-review-clause.f.decided-at | decided | `decided_at` | date | no | no | n/a: a time, not a link | when the last decision was made, in epoch ms | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:302 "Decided" |
+| obj-lb-contract-review-clause.f.playbook-clause | playbook clause | `playbook_clause` | id | no | no | obj-lb-contract-review-clause.l.playbook-clause | the playbook clause it was graded against | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:253 "Playbook clause" |
+
+## 3. States
+None: the six values of the decision field are set by the decide-clause automation, whose page is a not-written row on [features.md](../../part-0-front/features.md). Whether a redline adds a state of its own (a clause with open suggestions, a clause edited) waits on q.obj-lb-contract-review-clause-where-redline-work-is-saved.
+
+## 4. Part-way states
+None: nothing on a review clause moves on its own. A person decides each clause.
+
+## 5. Part-way things that reach it
+None: no part-way state is reached through this row.
+
+## 6. Links it stores
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| obj-lb-contract-review-clause.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is a not-written row on features.md | `contract` | one | foreign key | id only | n/a: nothing in the app deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:67 "ENTITY_ID:OBJ_lb_contract" |
+| obj-lb-contract-review-clause.l.playbook-clause | n/a: a playbook clause, stored in `OBJ_lb_playbook_clause`, whose thing page belongs to part-2-playbooks and is not written | `playbook_clause` | one | foreign key | id only | n/a: the review grades against a pinned published version, and nothing in the redline reads this link | n/a: the redline never reads it | n/a: playbook clauses are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:255 "ENTITY_ID:OBJ_lb_playbook_clause" |
+| obj-lb-contract-review-clause.l.decided-by | n/a: a member row, stored in `OBJ_lb_member`, whose thing page belongs to Settings and is not written | `decided_by` | one | foreign key | id only | n/a: members are Settings records, and nothing in Contracts deletes one | n/a: members have no archive | n/a: members are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:295 "ENTITY_ID:OBJ_lb_member" |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Accept every open suggestion on the web Review screen](../../answers/obj-lb-contract-review-clause-accept-all.md), [Accept one suggested change on the web Review screen](../../answers/obj-lb-contract-review-clause-accept-suggestion.md), [Edit one clause's wording on the web Review screen](../../answers/obj-lb-contract-review-clause-edit-clause.md), [Reject every open suggestion on the web Review screen](../../answers/obj-lb-contract-review-clause-reject-all.md), [Reject one suggested change on the web Review screen](../../answers/obj-lb-contract-review-clause-reject-suggestion.md), [Restore a clause to the original wording on the web Review screen](../../answers/obj-lb-contract-review-clause-restore-original.md).
+
+**Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
+
+Nothing on another thing reaches it.
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| obj-lb-contract-review-clause.c.has-open-changes | has open changes | the clause holds at least one suggestion that nobody has accepted or rejected yet. Where a suggestion is kept waits on q.obj-lb-contract-review-clause-where-redline-work-is-saved | pm:request-2026-11-01-web-review-redline.md:18 "disabled while that clause has open changes" |
+
+## 9. Always-true rules
+
+#### obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version · Review shows the newest counterparty version that has text
+**The system shall** show, on the web Review screen, the text of the newest version of the contract's documents whose side is theirs and whose content is not empty, and **shall** fall back to the newest version of any side with text, so a contract on our paper still shows its words.
+
+```rule
+id: obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version
+ears: ubiquitous
+uses: [obj-lb-document-version.f.content, obj-lb-document-version.f.side]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-contract-review-clause.x.theirs-v3-is-shown]
+proofs: []
+sources:
+  - fe:data/contracts.ts:432 "return newest(withText.filter((v) => v.side === 'theirs')) ?? newest(withText)"
+  - fe:clavia/screens/ReviewScreen.tsx:2 "the text is its newest counterparty version"
+```
+
+#### obj-lb-contract-review-clause.r.the-version-text-is-one-block · The version's text is one block, not one piece per clause
+**While** a contract's text comes from a document version, **the system shall** draw that version's content as one block of HTML (headings and paragraphs, with `del` and `ins` marks for tracked changes), through a short list of allowed tags and never as raw HTML, and **shall not** tie any part of it to a review clause; only when no version has text does it draw the clauses one by one, from their own tracked changes or text.
+
+```rule
+id: obj-lb-contract-review-clause.r.the-version-text-is-one-block
+ears: state
+uses: [obj-lb-document-version.f.content, obj-lb-contract-review-clause.f.segments, obj-lb-contract-review-clause.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-contract-review-clause.x.theirs-v3-is-shown]
+proofs: []
+sources:
+  - fe:clavia/review/ContractPane.tsx:185 "The document's own text is one block, so a clause has no paragraph here to sit"
+  - fe:clavia/review/ContractPane.tsx:10 "Rendered through a short allow-list, never as raw HTML"
+  - fe:clavia/review/ContractPane.tsx:12 "With no version text, the review clauses themselves, by n"
+```
+
+This is the first thing a build of per-clause redline meets. Accept, Reject and Edit per clause need the text split by clause, and no code does that today. The review start writes each clause's heading and no text (be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:1502 "status: 'unscored', decision: 'open'"), so only seed rows hold `text` and `segments`. How the text is split is part of q.obj-lb-contract-review-clause-where-redline-work-is-saved.
+
+#### obj-lb-contract-review-clause.r.a-decision-changes-no-text · A decision on a clause changes no text today
+**When** a person applies or grades a clause on the web Review screen, **the system shall** set only the clause's status or decision, stamp who decided and when, recount the contract's review counts and write one activity line, and **shall not** change the clause's text, its tracked changes or any document version.
+
+```rule
+id: obj-lb-contract-review-clause.r.a-decision-changes-no-text
+ears: event
+uses: [obj-lb-contract-review-clause.f.decision, obj-lb-contract-review-clause.f.decided-by, obj-lb-contract-review-clause.f.decided-at]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-contract-review-clause.x.applied-as-tracked-changes-nothing]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:28 "Sets the status and/or decision on one or more review clauses of one contract"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:1084 "properties.decided_by"
+  - fe:clavia/screens/ReviewScreen.tsx:171 "Applied as a tracked change"
+```
+
+So "Applied as a tracked change" on today's screen is a label on the clause, not a change in the text. The redline actions below are the first that would change words.
+
+#### obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place · Redline work in progress is kept in one place
+**While** a review is being redlined on the web, **the system shall** keep the current text, the open suggestions and one history row per accept, reject and edit in one place, so a reload or a second reader sees the same state. Which place is not decided.
+
+```rule
+id: obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place
+ears: state
+uses: [obj-lb-contract-review-clause.f.text, obj-lb-contract-review-clause.f.segments, obj-lb-contract-review-clause.f.original]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
+examples: [obj-lb-contract-review-clause.x.reload-keeps-the-work]
+proofs: []
+sources:
+  - pm:request-2026-11-01-web-review-redline.md:19 "History of decisions."
+```
+
+#### obj-lb-contract-review-clause.r.who-may-redline · Who may accept, reject and edit
+**The system shall** let only the people the PM names accept, reject, edit and restore a clause, and **shall** check it on the server for every call. Who they are is not decided.
+
+```rule
+id: obj-lb-contract-review-clause.r.who-may-redline
+ears: ubiquitous
+uses: []
+cases: [who-may]
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-contract-review-clause-who-may-redline]
+examples: [obj-lb-contract-review-clause.x.no-member-no-decision]
+proofs: []
+sources:
+  - fe:clavia/screens/ReviewScreen.tsx:102 "You have no member record in this workspace"
+```
+
+Today every review write needs a member row: the decide-clause automation refuses a call with no member key (be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:435 "by_member_key is required."), and the screen says so. Intake dropped member rows for platform users under dec.2026-10-31.intake-people-are-platform-users, which lets any signed-in user act until roles exist, but that decision says contracts and reviews still use member rows.
+
+#### obj-lb-contract-review-clause.r.a-stale-redline-is-refused · Two people deciding one clause at once
+**If** a person accepts, rejects, edits or restores a clause that someone else changed after the screen loaded it, **the system shall** do what the PM decides. The recommended answer is to refuse the second write and reload that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere.
+
+```rule
+id: obj-lb-contract-review-clause.r.a-stale-redline-is-refused
+ears: unwanted
+uses: [obj-lb-contract-review-clause.f.decided-at]
+cases: [same-time]
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-contract-review-clause-two-people-same-clause]
+examples: [obj-lb-contract-review-clause.x.two-lawyers-one-clause]
+proofs: []
+sources:
+  - pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject."
+```
+
+```example
+id: obj-lb-contract-review-clause.x.theirs-v3-is-shown
+rules: [obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version, obj-lb-contract-review-clause.r.the-version-text-is-one-block]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - contract REQ-149 has one document with versions v1 (ours, with text), v2 (theirs, with text) and v3 (theirs, with text)
+when: a lawyer opens Review for REQ-149
+then:
+  - the contract pane shows the text of v3, with their deletions and insertions marked
+  - no clause heading in the side panel is tied to a paragraph of that text
+proof: none
+```
+
+```example
+id: obj-lb-contract-review-clause.x.applied-as-tracked-changes-nothing
+rules: [obj-lb-contract-review-clause.r.a-decision-changes-no-text]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - clause 4 of REQ-149, Limitation of liability, is open
+when: a lawyer picks Apply, As tracked change on clause 4
+then:
+  - clause 4's decision is tracked, with the lawyer and the time stamped on it
+  - the text of the contract pane does not change
+  - read back: reopening Review for REQ-149 shows the same version text as before
+proof: none
+```
+
+```example
+id: obj-lb-contract-review-clause.x.reload-keeps-the-work
+rules: [obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - a lawyer accepted two suggestions on clause 4 of REQ-149 and edited clause 6
+when: the lawyer reloads the Review screen
+then:
+  - clause 4 shows its two suggestions accepted and clause 6 shows the edit
+  - read back: History lists the two accepts and the edit, newest first
+proof: none
+```
+
+```example
+id: obj-lb-contract-review-clause.x.no-member-no-decision
+rules: [obj-lb-contract-review-clause.r.who-may-redline]
+case: who-may
+states: []
+given:
+  - Priya is signed in and no member row is marked as her
+when: Priya presses Accept on a suggestion in clause 4
+then:
+  - nothing is saved
+  - the screen tells her she has no member record in this workspace
+proof: none
+```
+
+```example
+id: obj-lb-contract-review-clause.x.two-lawyers-one-clause
+rules: [obj-lb-contract-review-clause.r.a-stale-redline-is-refused]
+case: same-time
+states: []
+given:
+  - Ana and Ben both have Review open on REQ-149
+  - Ana accepts the only suggestion on clause 4
+when: Ben, whose screen still shows that suggestion open, presses Reject on it
+then:
+  - under the recommended answer, Ben's reject is refused and clause 4 is reloaded on his screen, showing Ana's accept
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | n/a: the review start makes these rows, and its page is a not-written row on features.md | be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:1502 "status: 'unscored', decision: 'open'" |
+| update | n/a: grading and applying a clause is the decide-clause automation, a not-written row on features.md; the redline verbs are the domain rows below | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:28 "Sets the status and/or decision on one or more review clauses" |
+| delete | n/a: no action deletes a review clause | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+| archive | n/a: review clauses have no archive | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+| restore | obj-lb-contract-review-clause.restore-original | pm:request-2026-11-01-web-review-redline.md:20 "Restore original." |
+| move | n/a: a clause never moves to another contract | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+| copy | n/a: no action copies a review clause | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+| merge | n/a: review clauses are never merged | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+| accept | obj-lb-contract-review-clause.accept-suggestion | pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject." |
+| reject | obj-lb-contract-review-clause.reject-suggestion | pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject." |
+| accept all | obj-lb-contract-review-clause.accept-all | pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all." |
+| reject all | obj-lb-contract-review-clause.reject-all | pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all." |
+| edit | obj-lb-contract-review-clause.edit-clause | pm:request-2026-11-01-web-review-redline.md:18 "Edit per clause" |
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| obj-lb-contract-review-clause.history.redline-line | obj-lb-contract-review-clause.accept-suggestion, obj-lb-contract-review-clause.reject-suggestion, obj-lb-contract-review-clause.accept-all, obj-lb-contract-review-clause.reject-all, obj-lb-contract-review-clause.edit-clause, obj-lb-contract-review-clause.restore-original | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved): one history row per accept, reject, edit and restore, which the History list reads newest first. Today the decide-clause automation writes its one line to legal_activity, with the contract set and no clause key on it | obj-lb-contract-review-clause.f.heading | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:23 "activity row now written to legal_activity" |
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| obj-lb-contract-review-clause.keep.with-the-contract | A review clause is kept as long as its contract: nothing deletes one. How long the redline's history rows are kept, and whether a restore erases any of them, waits on q.obj-lb-contract-review-clause-where-redline-work-is-saved | n/a: no duty names review clauses | fe:clavia/screens/ReviewScreen.tsx:3 "Every change goes through an automation" |
+
+## 13. Conflicts
+None: no two sources disagree about this row. What it lacks is written as questions below.
+
+## 14. Open questions
+
+**Where the work is saved: what each surface does today.** The Word add-in (ChargePoint's way) never makes a version. It applies tracked or untracked edits to the open .docx through Word itself (fe:word/review/labels.ts:37 "Apply without tracking"), so Word's own save and version history is the only history of the words. The backend keeps only the analysis: the open document's text and tracked changes on one `chargepoint_document_text` row, which the analysis automation reads (be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json:1015 "chargepoint_document_text"). The web screen has no Word file to lean on: its text is the stored version's content (fe:data/contracts.ts:19 "full text as HTML blocks (h1/h2/p, with del/ins tracked changes)"), and a legal_document version keeps no text (fe:data/contracts.ts:20 "keeps no text on its versions, only the file").
+
+```question
+id: q.obj-lb-contract-review-clause-where-redline-work-is-saved
+blocks: [obj-lb-contract-review-clause.r.redline-work-is-kept-in-one-place, obj-lb-contract-review-clause.c.has-open-changes, obj-lb-contract-review-clause.history.redline-line, obj-lb-contract-review-clause.keep.with-the-contract, obj-lb-contract-review-clause.accept-suggestion.r.accept-takes-the-change, obj-lb-contract-review-clause.reject-suggestion.r.reject-drops-the-change, obj-lb-contract-review-clause.accept-all.r.accept-all-takes-every-open-change, obj-lb-contract-review-clause.reject-all.r.reject-all-drops-every-open-change, obj-lb-contract-review-clause.edit-clause.r.an-edit-changes-one-clause, obj-lb-contract-review-clause.restore-original.r.restore-puts-their-version-back, obj-lb-document-version.finish-review.r.finish-saves-a-new-version]
+ask: Where should the web Review screen save accepted, rejected and edited text while a review is in progress, and when a review is finished? The Word add-in never makes a version: it edits the open .docx through Word, and Word's own save is the only history; the backend keeps only the analysis. The web has no Word file, its text is one block of HTML on a document version, and no code splits it by clause yet. Whatever is picked, the Word add-in writes the same contract and review-clause rows, so a new field there changes its records too.
+options: [keep the working state on one record per review (each clause's current text, its open suggestions and its original), write one history row per accept, reject and edit, and on Finish review save a NEW document version with the reviewed text, as text only until the Doc API can make the .docx from it, never overwriting an earlier version (recommended); overwrite the counterparty version's text in place as each change is decided, with no new version, the way the Word add-in leaves Word's file as the only copy; keep the working state in the browser only, and save nothing until Finish review makes a new version]
+recommended: keep the working state on one record per review (each clause's current text, its open suggestions and its original), write one history row per accept, reject and edit, and on Finish review save a NEW document version with the reviewed text, as text only until the Doc API can make the .docx from it, never overwriting an earlier version
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-contract-review-clause-who-may-redline
+blocks: [obj-lb-contract-review-clause.r.who-may-redline]
+ask: Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Today every review write needs a member row. Intake moved to "any signed-in user may act until roles exist" (dec.2026-10-31.intake-people-are-platform-users), but that decision left contracts and reviews on member rows.
+options: [any signed-in user, as Intake does until roles exist (recommended); only the lawyer the contract or its request is assigned to; only lawyers and legal admins, which needs roles first]
+recommended: any signed-in user, as Intake does until roles exist
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-contract-review-clause-two-people-same-clause
+blocks: [obj-lb-contract-review-clause.r.a-stale-redline-is-refused]
+ask: Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen?
+options: [the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere (recommended); the last write wins; the first person to open a clause's editor holds it until they save or cancel]
+recommended: the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere
+default_if_no_answer: the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere
+door: two-way
+who: the PM team
+status: open
+answer: none
+```

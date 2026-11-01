@@ -124,6 +124,12 @@ Actions that reach people in this thing's part-way states:
 |---|---|---|---|---|---|
 | legal-request.l.templates | legal-request | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged |
 
+## obj-lb-contract-review-clause
+None.
+
+## obj-lb-document-version
+None.
+
 ## obj-lb-request
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
