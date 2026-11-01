@@ -16,6 +16,7 @@
 // alone. It learns what to do from its intake-drafting skill, and builds the draft with its
 // update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
@@ -28,6 +29,12 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
 import Composer from '@/clavia/chat/Composer'
+import CostButton from '@/clavia/chat/CostButton'
+import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
+import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
+import { ShareButton } from '@/clavia/chat/ShareChat'
+import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
+import { useCaseControls } from '@/clavia/chat/caseControls'
 import { STARTS } from '@/clavia/intake/requestDraft'
 import { FILES_ONLY_TEXT, type ComposerExtra } from '@/data/composerAttachments'
 import { useRereadCaseLists } from '@/data/chatCase'
@@ -121,22 +128,112 @@ function Opening({ onStart }: { onStart: () => void }) {
   )
 }
 
+/** Why the chat's menu items wait: nothing is saved until the first message. */
+const UNSAVED = 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.'
+
+/**
+ * The chat's header, as every other conversation's (the prototype's thread head): the name with
+ * its menu (Pin, Mark as unread, Rename, Add to project, Delete), the cost, Share, Comment and
+ * the More menu. Before the first message there is no saved chat yet, so the items that act on
+ * it are shown greyed with why, as on a new chat.
+ */
 function Head() {
+  const { chatId, isGenerating } = useCopilotStatus()
+  const navigate = useNavigate()
+  const caseId = chatId && chatId !== 'new' ? chatId : undefined
+  // a deleted or archived request chat leaves for Intake, where requests are listed
+  const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: () => navigate('/intake') })
   const draft = useChatDraft()
-  const title = draft?.view?.title ?? draft?.title ?? 'New request'
   const shut = useArtifactStore((s) => !s.open)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
+  const [renaming, setRenaming] = useState(false)
+  const [commenting, setCommenting] = useState(false)
+  const title = chatCase?.title ?? draft?.view?.title ?? draft?.title ?? 'New request'
+  const open = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+
+  const titleItems: MenuEntry[] = [
+    chatCase
+      ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
+      : { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: UNSAVED, run: () => {} },
+    { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
+    // as the enterprise chat's: Rename needs EDIT and Delete needs DELETE on the chat
+    ...(chatCase && !chatCase.can.canEdit
+      ? []
+      : [
+          chatCase
+            ? { label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }
+            : { label: 'Rename', icon: 'rename' as const, keyHint: 'R', disabled: true, why: UNSAVED, run: () => {} },
+        ]),
+    { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
+    ...(chatCase && !chatCase.can.canDelete
+      ? []
+      : [
+          { rule: true as const },
+          chatCase
+            ? { label: 'Delete', icon: 'trash' as const, keyHint: 'D', danger: true, run: chatCase.askDelete }
+            : { label: 'Delete', icon: 'trash' as const, keyHint: 'D', danger: true, disabled: true, why: UNSAVED, run: () => {} },
+        ]),
+  ]
+  const moreItems: MenuEntry[] = [
+    chatCase
+      ? { label: chatCase.pinned ? 'Unpin chat' : 'Pin chat', icon: 'pin', run: chatCase.togglePin }
+      : { label: 'Pin chat', icon: 'pin', disabled: true, why: UNSAVED, run: () => {} },
+    chatCase
+      ? { label: 'Archive', icon: 'archive', run: chatCase.archive }
+      : { label: 'Archive', icon: 'archive', disabled: true, why: UNSAVED, run: () => {} },
+    { rule: true },
+    { label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },
+  ]
+
   return (
-    <header className="thread-head">
-      <div className="thread-title">
-        <span className="thread-title-text">{title}</span>
-      </div>
-      {/* the panel's close leaves the chat; this brings the request back */}
-      {shut && (
-        <button className="icon-btn" type="button" aria-label="Show the request" title="Show the request" onClick={openRequest}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+    <>
+      <header className="thread-head">
+        <button
+          className="thread-title"
+          type="button"
+          aria-haspopup="menu"
+          onClick={(e) => {
+            e.stopPropagation()
+            open(e.currentTarget, titleItems)
+          }}
+        >
+          <span className="thread-title-text">{title}</span>
+          <span className="caret" aria-hidden="true" />
         </button>
-      )}
-    </header>
+        <div className="presence" />
+        <div className="thread-cost">
+          <CostButton total={chatCase?.cost ?? 0} />
+        </div>
+        <div className="thread-share">{chatCase ? <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} /> : null}</div>
+        {chatCase ? <CommentsButton open={commenting} onToggle={() => setCommenting((o) => !o)} /> : null}
+        <div className="thread-actions">
+          {/* the panel's close leaves the chat; this brings the request back */}
+          {shut && (
+            <button className="icon-btn icon-btn-canvas" type="button" aria-label="Show the request" title="Show the request" onClick={openRequest}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+            </button>
+          )}
+          <button
+            className="icon-btn icon-btn-canvas"
+            type="button"
+            aria-label="More actions"
+            aria-haspopup="menu"
+            onClick={(e) => {
+              e.stopPropagation()
+              open(e.currentTarget, moreItems)
+            }}
+          >
+            <MI g="dots" />
+          </button>
+        </div>
+      </header>
+      {menu && <PopMenu anchor={menu.anchor} items={menu.items} onClose={() => setMenu(null)} />}
+      {renaming && chatCase && <RenameChatDialog name={title} onClose={() => setRenaming(false)} onSave={(name) => chatCase.rename(name)} />}
+      {commenting && chatCase ? (
+        <ChatCommentsPanel caseId={chatCase.caseId} ownerId={chatCase.ownerId} canComment={chatCase.can.canComment} onClose={() => setCommenting(false)} />
+      ) : null}
+      {chatCase?.dialog}
+    </>
   )
 }
 
