@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
 import { rowMenuEntries } from '@/clavia/shared/rowMenuEntries'
 import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
+import { fitColumns } from '@/clavia/shared/fitColumns'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -168,25 +169,16 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       }
       table.classList.remove('is-measuring')
       const cs = getComputedStyle(head)
-      const avail = head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
-      let lead = 0
-      w.forEach((x, i) => {
-        if (i < n - 1 && x > w[lead]!) lead = i
-      })
-      const MIN = 24
-      const sum = w.reduce((a, b) => a + b, 0)
-      let gap = (avail - sum) / (n - 1)
-      const tight = gap < MIN
-      if (tight) {
-        gap = MIN
-        w[lead] = Math.max(160, w[lead]! - (sum + MIN * (n - 1) - avail))
-      }
-      // port: when the columns do not fit even with the lead cut to its floor, a
-      // minmax(0, …) lead resolves to 0 and its heading sits on the next one (Intake's
-      // Request over Type at ~1100px). Hold the floor and let the table scroll instead.
-      const leadTrack = (x: number) => (tight ? `${x}px` : `minmax(0, ${x}px)`)
-      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? leadTrack(x) : `${x}px`)).join(' '))
-      table.style.setProperty('--pb-gap', `${gap.toFixed(1)}px`)
+      // the room as laid out, to the fraction of a pixel (clientWidth rounds; see fitColumns)
+      const avail =
+        head.getBoundingClientRect().width -
+        parseFloat(cs.borderLeftWidth) -
+        parseFloat(cs.borderRightWidth) -
+        parseFloat(cs.paddingLeft) -
+        parseFloat(cs.paddingRight)
+      const { tracks, gap } = fitColumns(w, avail)
+      table.style.setProperty('--pb-fit', tracks.join(' '))
+      table.style.setProperty('--pb-gap', `${gap}px`)
       table.classList.add('is-fit')
 
       const page = table.closest<HTMLElement>('.pb')
