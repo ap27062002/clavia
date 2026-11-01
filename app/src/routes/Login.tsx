@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { isWordPane, signInWithDialog } from "@/word/office";
+import { resolveReturnTo } from "@/routes/returnTo";
 
 // Login route — a template translation of the UnifyApps "login" interface page.
 //
@@ -31,15 +32,10 @@ type IdentityProvider = NonNullable<
   NonNullable<ReturnType<typeof useIdentityProviders>["data"]>["objects"]
 >[number];
 
-// Kept RELATIVE on purpose. The hook decides what each flow actually sends — absolute for SSO,
-// relative for credentials, exactly as the platform's own login page does — and it validates this
-// path is same-origin before prefixing the app's origin. Handing it an absolute url would skip that
-// check. BASE_URL is '/c/<appId>/' when path-hosted, '/' at its own domain.
-function resolveReturnTo(): string {
-  const returnTo = new URLSearchParams(window.location.search).get("returnTo");
-  if (returnTo) return returnTo;
-  return import.meta.env.BASE_URL;
-}
+// Kept RELATIVE on purpose, and never a sign-in page (src/routes/returnTo.ts). The hook decides what
+// each flow actually sends — absolute for SSO, relative for credentials, exactly as the platform's own
+// login page does — and it validates this path is same-origin before prefixing the app's origin.
+const loginReturnTo = () => resolveReturnTo(window.location.search, window.location.origin, import.meta.env.BASE_URL);
 
 // The Word sign-in dialog opens this page as /login?idp=<provider>&returnTo=<base>word/signed-in.
 function wordDialogIdp(): string | null {
@@ -131,7 +127,7 @@ export default function Login() {
   // provider redirects back the platform replays that value as a Location header — where a relative
   // path resolves against the auth service and drops the user on <app>/auth/ instead of the app.
   const login = useIdentityProviderLogin();
-  const returnTo = React.useMemo(resolveReturnTo, []);
+  const returnTo = React.useMemo(loginReturnTo, []);
   const [dialogError, setDialogError] = React.useState<string>();
 
   const submitLogin = React.useCallback(
