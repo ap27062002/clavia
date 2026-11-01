@@ -1,13 +1,16 @@
-/* The enterprise chat's media viewer (BaseMediaViewer: a fullscreen ModalDialog, 100vw x 100vh,
-   no padding): a backdrop of rgba(11,13,14,.25) blurred 8px behind it; a 56px bar in #161B26
-   with 32px soft buttons; the file on a stage of rgba(12,17,29,.75) at 90% of it; a 32x8 dot
-   under it. (Measured in the builder's preview, which frames it smaller; the app shows it
-   fullscreen.) */
+/* The enterprise chat's media viewer, read off its computed styles: a backdrop of
+   rgba(11,13,14,.25) blurred 8px; a dialog 20px in from every edge, at most 1160 wide, radius 8;
+   a 56px bar in #161B26 with 32px soft buttons; the file on a stage of rgba(12,17,29,.75) at
+   90% of it; a 32x8 dot under it. */
 .mv-scrim {
   position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
   background: rgba(11, 13, 14, .25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.mv-dialog { width: 100vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: #FBFCFE; }
+.mv-dialog {
+  width: min(1160px, calc(100vw - 40px)); height: calc(100vh - 40px); display: flex; flex-direction: column;
+  border-radius: 8px; overflow: hidden; background: #FBFCFE;
+  box-shadow: 0 20px 24px -4px rgba(16, 24, 40, .08), 0 8px 8px -4px rgba(16, 24, 40, .03);
+}
 .mv-head { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; background: #161B26; }
 .mv-title { flex: 1; min-width: 0; }
 .mv-acts { display: flex; gap: 8px; }
