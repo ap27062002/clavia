@@ -1203,7 +1203,11 @@
   opacity: 0; transform: translateY(2px);
   transition: opacity .12s var(--ease), transform .12s var(--ease);
 }
+.tip[data-side="bottom"] { transform: translateY(-2px); }
 .tip[data-on="true"] { opacity: 1; transform: translateY(0); }
+/* the same bubble for the app's own Tooltip (shared/Tip.tsx): no arrow, the workspace's ink */
+[data-slot="tooltip-content"].cv-tip { max-width: 260px; white-space: nowrap; padding: 5px 9px; border-radius: 7px; background: var(--cv-text); color: var(--cv-surface); font-size: 11.8px; line-height: 1.3; letter-spacing: .002em; box-shadow: 0 8px 20px -10px rgba(20, 20, 19, .5); }
+[data-slot="tooltip-content"].cv-tip > span:last-child { display: none; }
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
   z-index: 200; max-width: 460px;

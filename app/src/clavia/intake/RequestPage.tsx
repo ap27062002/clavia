@@ -157,6 +157,7 @@ import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
+import { Tip } from '@/clavia/shared/Tip'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
 
@@ -2555,49 +2556,58 @@ export default function RequestPage() {
                 </button>
               </div>
               <div className="rqp-bar-r">
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
-                  <span>
-                    <S d={DOWN_D} w={1.3} size={15} />
-                  </span>
-                  <span className="rqp-tool-t">Download</span>
-                </button>
+                <Tip label="Download">
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
+                    <span>
+                      <S d={DOWN_D} w={1.3} size={15} />
+                    </span>
+                    <span className="rqp-tool-t">Download</span>
+                  </button>
+                </Tip>
                 {/* the request's assignee or a legal admin only (legal-email.create.r.who-may); Create refuses the rest */}
                 {canEmail(signedIn, r.assignee_user_id) && (
-                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => setEmailing(true)}>
-                    <img src={outlook} alt="" />
-                    <span className="rqp-tool-t">Email with Outlook</span>
-                  </button>
+                  <Tip label="Email with Outlook">
+                    <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" onClick={() => setEmailing(true)}>
+                      <img src={outlook} alt="" />
+                      <span className="rqp-tool-t">Email with Outlook</span>
+                    </button>
+                  </Tip>
                 )}
                 {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
                     to legal (Legal Document | SharePoint refuses the rest) */}
                 {legal && (
-                  <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
-                    <img src={word} alt="" />
-                    <span className="rqp-tool-t">{wordLabel(doc)}</span>
-                  </button>
+                  <Tip label={wordLabel(doc)}>
+                    <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
+                      <img src={word} alt="" />
+                      <span className="rqp-tool-t">{wordLabel(doc)}</span>
+                    </button>
+                  </Tip>
                 )}
                 {/* Comments beside the document (LB-162). The badge counts the threads on THIS
                     document that are not resolved — a replied thread is not finished, so it
                     counts too (`unresolvedComments`). */}
-                <button
-                  className="rqp-tool rqp-tool--icon rqp-cmt-btn"
-                  type="button"
-                  aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
-                  aria-pressed={cmtPane}
-                  title="Comments"
-                  onClick={() => setCmtPane((on) => !on)}
-                >
-                  <span>
-                    <S d={CMT_D} vb="0 0 24 24" w={1.6} size={16} />
-                  </span>
-                  <span className="rqp-tool-t">Comments</span>
-                  <span className="rqp-cmt-n" hidden={!openComments}>
-                    {openComments || ''}
-                  </span>
-                </button>
-                <button className="rqp-fold" type="button" aria-label="Hide the document" title="Hide Document" onClick={() => setDocHidden(true)}>
-                  <S d={CHEV_R} w={1.6} size={16} />
-                </button>
+                <Tip label="Comment">
+                  <button
+                    className="rqp-tool rqp-tool--icon rqp-cmt-btn"
+                    type="button"
+                    aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
+                    aria-pressed={cmtPane}
+                    onClick={() => setCmtPane((on) => !on)}
+                  >
+                    <span>
+                      <S d={CMT_D} vb="0 0 24 24" w={1.6} size={16} />
+                    </span>
+                    <span className="rqp-tool-t">Comments</span>
+                    <span className="rqp-cmt-n" hidden={!openComments}>
+                      {openComments || ''}
+                    </span>
+                  </button>
+                </Tip>
+                <Tip label="Hide Document">
+                  <button className="rqp-fold" type="button" aria-label="Hide the document" onClick={() => setDocHidden(true)}>
+                    <S d={CHEV_R} w={1.6} size={16} />
+                  </button>
+                </Tip>
               </div>
             </header>
             <div className="rqp-docbody">
