@@ -3,14 +3,13 @@
 // 2026-10-30. Values the old page bound to page state (`{{ }}`) are filled from React here
 // instead: the selection, the models, the placeholder.
 //
-// Needs the SDK with unify-apps/www#34336 (0.8.0): older SDKs have none of these props.
-// That is true of the RUNTIME only. 0.8.0 does not declare `addOns` or `composer` either, so
-// their types come from `CopilotExtras` below — `copilotExtras.tsx` records why.
+// Needs SDK 0.9.0 (unify-apps/www#34336). 0.8.0's provider took only its own 13 props and
+// dropped `composer` and `addOns` without a word: the selection chip never showed and the
+// composer stayed the one-line bar (LB-236).
 
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
-import type { CopilotExtras } from './copilotExtras'
 
-type Settings = Partial<CopilotProps & CopilotExtras>
+type Settings = Partial<CopilotProps>
 
 /** The old page's avatar: a dotted image when idle, a dotted animation while thinking. */
 const AVATAR = {
@@ -67,10 +66,29 @@ const RESPONSE_ACTIONS = {
   appearance: { justifyContent: 'flex-start' },
 }
 
+/** How long the selection chip's label may be, as on the old page. */
+const REFERENCE_NAME_LENGTH = 40
+
 /**
- * The add-ons that depend on what the person has selected in Word. The selection rides on the
- * message as a reference chip, shortened to 40 characters, as on the old page.
+ * The Word selection as the composer's reference chip: the text rides on the message, the chip
+ * shows the first 40 characters. On a small copilot a chip also makes the composer the roomy
+ * box (the chip on top, the text under it, the buttons on a row of their own).
+ *
+ * ALWAYS AN OBJECT, EVEN WITH NOTHING SELECTED. The copilot clears its chip only when it is
+ * given a reference with no value; given none at all it keeps the last one, so a chip for text
+ * no longer selected would ride on the next message.
  */
+export function wordSelectionReference(selection: string) {
+  const text = selection.trim()
+  return {
+    fieldKey: 'selection',
+    fieldValue: text,
+    name: text.length > REFERENCE_NAME_LENGTH ? `${text.slice(0, REFERENCE_NAME_LENGTH)}…` : text,
+    icon: 'AiText',
+  }
+}
+
+/** The add-ons that depend on what the person has selected in Word. */
 export function wordCopilotAddOns(selection: string) {
   return {
     agentAvatarDetails: {
@@ -80,16 +98,7 @@ export function wordCopilotAddOns(selection: string) {
       thinking: { type: 'LOTTIE', lottie: { type: 'URL', src: AVATAR.thinkingLottie } },
     },
     responseActions: RESPONSE_ACTIONS,
-    ...(selection
-      ? {
-          reference: {
-            fieldKey: 'selection',
-            fieldValue: selection,
-            name: selection.length > 40 ? `${selection.slice(0, 40)}…` : selection,
-            icon: 'AiText',
-          },
-        }
-      : {}),
+    reference: wordSelectionReference(selection),
   } as Settings['addOns']
 }
 

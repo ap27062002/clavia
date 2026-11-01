@@ -1,0 +1,46 @@
+// The Ask composer's selection chip (LB-236): what the copilot is given for the Word selection.
+import { describe, expect, it } from 'vitest'
+
+import { WORD_COPILOT_SETTINGS, wordCopilotAddOns, wordSelectionReference } from '../copilotSettings'
+
+describe('wordSelectionReference', () => {
+  it('shows a short selection whole, and sends it whole', () => {
+    expect(wordSelectionReference('Confidential Information')).toEqual({
+      fieldKey: 'selection',
+      fieldValue: 'Confidential Information',
+      name: 'Confidential Information',
+      icon: 'AiText',
+    })
+  })
+
+  it('cuts a long selection to 40 characters on the chip, but sends all of it', () => {
+    const text = 'Information disclosed orally must be identified as confidential at the time.'
+    const ref = wordSelectionReference(text)
+    expect(ref.name).toBe('Information disclosed orally must be ide…')
+    expect(ref.fieldValue).toBe(text)
+  })
+
+  it('trims the white space Word leaves around a selection', () => {
+    expect(wordSelectionReference('  clause 4.2 \n').fieldValue).toBe('clause 4.2')
+  })
+
+  // the copilot clears its chip only when given a reference with no value; given none at all
+  // it keeps the last chip, which would ride on the next message
+  it('is still a reference, with no value, when nothing is selected', () => {
+    expect(wordSelectionReference('')).toEqual({ fieldKey: 'selection', fieldValue: '', name: '', icon: 'AiText' })
+    expect(wordSelectionReference('   ').fieldValue).toBe('')
+  })
+})
+
+describe('wordCopilotAddOns', () => {
+  it('always carries the reference, selected or not', () => {
+    expect(wordCopilotAddOns('')?.reference).toMatchObject({ fieldValue: '', name: '' })
+    expect(wordCopilotAddOns('Term')?.reference).toMatchObject({ fieldValue: 'Term', name: 'Term' })
+  })
+})
+
+describe('WORD_COPILOT_SETTINGS', () => {
+  it('asks for the roomy composer', () => {
+    expect(WORD_COPILOT_SETTINGS.composer?.mode).toBe('comfortable')
+  })
+})

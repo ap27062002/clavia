@@ -1,31 +1,27 @@
-/* The Word pane's look, taken from the old add-in's theme (ua-enterprise-chat-theme, read off
-   its live page on 2026-10-30): a warm off-white page and near-black text. The copilot paints
-   with `bg-inherit`, so it picks the background up from here. */
+/* The Word pane's look: a white page, as the UnifyApps add-in has it (LB-235), and near-black
+   text. The copilot paints with `bg-inherit`, so it picks the background up from here. */
 .word-pane {
-  --word-pane-bg: #fbfaf9;
+  --word-pane-bg: #fff;
   --word-pane-text: rgb(32 31 30);
   background-color: var(--word-pane-bg);
   color: var(--word-pane-text);
 }
 
-/* The empty chat's welcome (LB-198), as the ChargePoint add-in draws it: the quill, "Ask Clavia"
-   in the serif display size (24/32), the subtitle under it, 8px apart. It is a layer over the
-   copilot's own empty state (see WordGreeting in ask/AskScreen.tsx): it fills the chat area down
-   to just above the composer, paints the pane's background so the SDK's agent card underneath
-   does not show, and takes no clicks. */
+/* The empty chat's welcome (LB-198, LB-235), as the UnifyApps add-in draws it: the quill, "Ask
+   Clavia" in the serif display size (24/32), the subtitle under it, 8px apart, centred in the
+   chat area above the composer. It sits in the copilot's own empty-screen slot (see WordGreeting
+   in ask/AskScreen.tsx), so it never covers the composer. */
 .word-pane .word-greeting {
-  position: absolute;
-  inset: 0 0 var(--word-composer-space, 88px) 0;
-  z-index: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
+  min-height: 100%;
   padding: 12px 16px 24px;
   text-align: center;
-  background-color: var(--word-pane-bg);
-  pointer-events: none;
 }
 .word-pane .word-greeting-icon {
   margin-bottom: 4px;
@@ -37,11 +33,13 @@
   font-weight: 400;
   color: var(--word-pane-text);
 }
+/* 12px, as wide as the pane allows: in a 350px pane it breaks after "redrafted", as the UnifyApps
+   add-in's does; 14px in 300px broke after "flagged and" (LB-235). */
 .word-pane .word-greeting-subtitle {
-  max-width: 300px;
+  max-width: 320px;
   font-family: Spectral, serif;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 18px;
   color: rgb(0 0 0 / 0.6);
 }
 
@@ -213,7 +211,7 @@
   --brand-bg-layer-border: #EDEBE8;
   --brand-bg-layer-filled: #F2F0EE;
   --carousel-card-gradient-tint: #F5F1E9;
-  --main-page-content-bg: #FBFAF9;
+  --main-page-content-bg: #fff;
   --palette-alpha-brand-05: #112d060d;
   --palette-alpha-brand-10: #112d061a;
   --palette-alpha-brand-100: #112d06;

@@ -8,27 +8,27 @@
 //
 // Every setting of the old no-code copilot (inline thoughts, named citations, the dotted avatar,
 // reply actions, the selection reference, model picker, skills) is in ./copilotSettings.ts. They
-// need the SDK from unify-apps/www#34336; the 0.7.0 SDK has none of those props.
+// need SDK 0.9.0 (unify-apps/www#34336). The 0.8.0 provider took only its own 13 props and dropped
+// `composer`, `addOns`, `slots` and `onCaseCreated` without a word, so none of these settings
+// reached the copilot (LB-236).
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import {
   CopilotChat,
   CopilotHistory,
+  CopilotProvider,
   useCopilotActions,
   useCopilotStatus,
 } from '@unifyapps/app-builder-sdk/copilot'
-// NOT `CopilotProvider` itself: this wrapper adds the four props the copilot runtime reads
-// and the published types omit. `copilotExtras.tsx` records the evidence for each.
-import { WordCopilotProvider } from './copilotExtras'
 import '@unifyapps/app-builder-sdk/copilot.css'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { ClaviaQuill } from '@/clavia/Quill'
 import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { watchWordSelection } from '@/word/office'
 import { useWordBridge } from '@/word/useWordBridge'
 import AskClauseCards from './clauseCard/AskClauseCards'
+import { WordGreeting } from './WordGreeting'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordComposerActions, wordCopilotAddOns } from './copilotSettings'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
@@ -94,7 +94,7 @@ export default function AskScreen() {
   }
 
   return (
-    <WordCopilotProvider
+    <CopilotProvider
       agentId={settings.agentId}
       chatId={startChatId}
       chatSource={CHAT_SOURCE}
@@ -108,6 +108,7 @@ export default function AskScreen() {
       {...WORD_COPILOT_SETTINGS}
       addOns={wordCopilotAddOns(selection)}
       composer={{ ...WORD_COPILOT_SETTINGS.composer, actions: wordComposerActions(settings.modelSelectorEnabled, settings.models) }}
+      slots={GREETING_SLOTS}
       // a new chat's id arrives here: the copilot's own `chatId` stays "new" after the first
       // message, so without this a reload or a tab switch lost the chat. Only saved, not put in
       // state: a prop change now would rebuild the copilot in the middle of its reply.
@@ -120,25 +121,22 @@ export default function AskScreen() {
       <AskLayout
         agentId={settings.agentId}
         createdChatId={createdChatId}
-        hadChat={Boolean(startChatId)}
         onChatChange={setHasChat}
         onNewChat={() => setCreatedChatId(undefined)}
       />
-    </WordCopilotProvider>
+    </CopilotProvider>
   )
 }
 
 function AskLayout({
   agentId,
   createdChatId,
-  hadChat,
   onChatChange,
   onNewChat,
 }: {
   agentId: string
   /** The id onCaseCreated gave a chat started here, which the copilot itself keeps calling "new". */
   createdChatId: string | undefined
-  hadChat: boolean
   onChatChange: (hasChat: boolean) => void
   onNewChat: () => void
 }) {
@@ -151,27 +149,18 @@ function AskLayout({
   const word = useWordBridge()
   const { newChat } = useCopilotActions()
   const [historyOpen, setHistoryOpen] = useState(false)
-  // Whether the chat has anything in it, for the greeting. Not `chatId` alone: the copilot keeps
-  // reporting "new" after the first message (see onCaseCreated), so a reply starting counts too.
-  const [started, setStarted] = useState(hadChat)
 
   useEffect(() => {
     saveChatId(chatId)
     onChatChange(Boolean(chatId))
-    if (chatId) setStarted(true)
     // picking a chat in the history drawer switches to it; the drawer's job is then done
     setHistoryOpen(false)
   }, [chatId, onChatChange])
-
-  useEffect(() => {
-    if (isGenerating) setStarted(true)
-  }, [isGenerating])
 
   const startNewChat = () => {
     newChat()
     saveChatId(undefined)
     onNewChat()
-    setStarted(false)
     setHistoryOpen(false)
   }
 
@@ -194,7 +183,6 @@ function AskLayout({
 
       <div className="relative min-h-0 flex-1" ref={chatRoot}>
         <CopilotChat />
-        {started ? null : <WordGreeting />}
       </div>
       {/* Ask Clavia's clause cards, which the copilot leaves an empty row for (see the file) */}
       <AskClauseCards
@@ -253,25 +241,8 @@ function SoftIconButton({
   )
 }
 
-/**
- * The empty chat's welcome, as the ChargePoint add-in shows it: the Clavia quill, "Ask Clavia"
- * in the serif, and the subtitle (LB-198).
- *
- * DRAWN OVER THE COPILOT, NOT IN ITS `agentDetails` SLOT. The SDK's slot takes only a no-code
- * block id (`slots.agentDetails.blockId`, in the copilot bundle's empty-state component); a React
- * element there is ignored and the SDK draws the agent's own avatar, name and description. So
- * this layer covers the copilot's empty state, stopping above the composer, until the first
- * message. It takes no clicks, so nothing under it is blocked.
- */
-function WordGreeting() {
-  return (
-    <div className="word-greeting" aria-live="polite">
-      <ClaviaQuill tone="paper" size={56} className="word-greeting-icon" />
-      <p className="word-greeting-title">{WORD_ASK_TEXT.title}</p>
-      <p className="word-greeting-subtitle">{WORD_ASK_TEXT.subtitle}</p>
-    </div>
-  )
-}
+/** Built once: the copilot rebuilds its page whenever `slots` is a new object. */
+const GREETING_SLOTS = { agentDetails: <WordGreeting /> }
 
 /**
  * The text selected in Word. It rides on the next message as the copilot's reference chip,
