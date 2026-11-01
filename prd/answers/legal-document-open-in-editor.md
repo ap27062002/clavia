@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Open in Word" on Request page (the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still calls the same text-blob download as screen.request-page.download, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder).
+- **Started from:** "Open in Word" on Request page (the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still runs the same download as screen.request-page.download, a Word copy and not Word itself, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder).
 - **Where the code starts it:** `screen.request-page.open-in-word`.
 - **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.
@@ -93,7 +93,7 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.request-page.open-in-word shows: "Open in Word", or "Open in Word (read only)" on a locked document. What really happens: not built yet: today it downloads a text blob under either label (rule [legal-document.open-in-editor.r.a-locked-document-opens-read-only](../part-4-requests/legal-document/open-in-editor.md)).
+- screen.request-page.open-in-word shows: "Open in Word", or "Open in Word (read only)" on a locked document. What really happens: not built yet: today it downloads a Word copy (legal-document.download) under either label (rule [legal-document.open-in-editor.r.a-locked-document-opens-read-only](../part-4-requests/legal-document/open-in-editor.md)).
 
 ## 9. Rules on other pages that decide part of this
 

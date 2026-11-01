@@ -118,6 +118,7 @@ import {
   useRefresh,
   useRefreshSummary,
   useRequest,
+  useWordFile,
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
@@ -183,6 +184,22 @@ const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+/** Saves a blob under `name` through a made-up link; a download needs no click, unlike a tab. */
+const saveBlob = (blob: Blob, name: string) => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+}
+/** Fetches a file with the person's own session and saves it under `name`. */
+const saveFile = async (url: string, name: string) => {
+  const res = await fetch(url, { credentials: 'include' })
+  if (!res.ok) throw new Error(`The file could not be fetched (${res.status}).`)
+  saveBlob(await res.blob(), name)
+}
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /* the counterparty's name leads a document's title; the rows say what it is */
 const shortTitle = (d: IntakeDocument, cp?: string | null) =>
@@ -598,6 +615,9 @@ export default function RequestPage() {
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
+  const { writeWordFile } = useWordFile()
+  // one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
+  const wordGate = useOneAtATime()
   // The document being renamed, with the anchor the popover hangs off. Held together because
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
@@ -1391,21 +1411,43 @@ export default function RequestPage() {
     navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
   }
 
-  const download = (d: IntakeDocument, v: LiveVersion) => {
-    // the stored file, when the version has one; its text otherwise
-    if (v.url) {
-      window.open(v.url, '_blank', 'noopener')
-      return
+  /**
+   * Download: the version as a Word file with the comments the person clicking may read
+   * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy, or
+   * a version with nothing to make a file from, answers `skipped` and is saved as stored.
+   *
+   * The file is fetched and saved under the document's own name: the link's own name carries
+   * the platform's asset prefix, and saving needs no tab, so nothing is left blank or blocked
+   * after the await.
+   */
+  const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
+    const n = d.versions.indexOf(v) + 1
+    const toastId = toast.loading('Making the Word file…')
+    try {
+      const result = await writeWordFile({ documentId: d.id, version: n })
+      if (result.ok && result.url) {
+        await saveFile(result.url, `${titleOf(d)} v${n}.docx`)
+        toast.success(`“${titleOf(d)} v${n}.docx” is downloading`, { id: toastId })
+        return
+      }
+      toast.dismiss(toastId)
+      if (result.ok && result.skipped) return await storedCopy(d, v)
+      toast.error(result.error || 'Could not make the Word file. Try again.')
+    } catch (failure) {
+      toast.dismiss(toastId)
+      toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
     }
-    const text = (v.blocks ?? []).map((b) => b.v).join('\n\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-    a.download = v.file ?? `${titleOf(d)}.txt`
-    document.body.append(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-    toast.success(`“${a.download}” is downloading`)
+  }
+  const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))
+
+  // the version as stored: its file when it has one, its text otherwise, and nothing at all
+  // rather than an empty file
+  const storedCopy = async (d: IntakeDocument, v: LiveVersion) => {
+    const name = v.file ?? `${titleOf(d)}.txt`
+    if (v.url) await saveFile(v.url, name)
+    else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), name)
+    else return void toast.info('This version has no file and no text, so there is nothing to download.')
+    toast.success(`“${name}” is downloading`)
   }
 
   /* ── Details: every field, in groups ── */
@@ -2351,7 +2393,7 @@ export default function RequestPage() {
                 </button>
               </div>
               <div className="rqp-bar-r">
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" onClick={() => download(doc, ver)}>
+                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
                   <span>
                     <S d={DOWN_D} w={1.3} size={15} />
                   </span>

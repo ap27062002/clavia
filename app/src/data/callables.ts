@@ -675,3 +675,24 @@ export const LEGAL_INTAKE_LIST_COMMENTS_GATED = {
   overridable: ["request_id"],
 } as const
 // <<< callable 6ae7293f2d67f044dba616d4
+
+// >>> callable 6ae5dd923687116aedc93336
+export const LEGAL_WORD_COMMENTS = {
+  id: "e_6ae70a8a417713780e482fc8",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae5dd923687116aedc93336",
+  storedInputs: {
+  "automationId": "6ae5dd923687116aedc93336",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "documentId": "{{documentId}}",
+    "version": "{{version}}",
+    "withComments": "{{withComments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "documentId", "version", "withComments"],
+} as const
+// <<< callable 6ae5dd923687116aedc93336

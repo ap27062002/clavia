@@ -51,6 +51,7 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:31 "{ to: '/request
 | screen.request-page.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.delete-document | Delete | [answers/legal-document-delete.md](../answers/legal-document-delete.md) |
+| screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | [answers/legal-document-download.md](../answers/legal-document-download.md) |
 | screen.request-page.email-review-open-in-outlook | Open in Outlook | [answers/legal-email-create.md](../answers/legal-email-create.md) |
 | screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
@@ -277,14 +278,14 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.request-page.doc-menu-item | <title>, and under it v<n> · <when> | the document list, one row per document with its file tile, the one on show ticked | no action: shows that document in the pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2254 "name: shortTitle(d, cpName)" |
 | screen.request-page.version-switcher | v<n> | the toolbar of the document pane | no action: opens the version list menu | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2130 "v{at + 1}" |
 | screen.request-page.version-menu-item | v<n>, <name> (· Latest on the newest), and under it <when> · <who> | the version list, newest first, the one on show ticked | no action: shows that version in the pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2270 ">v{i + 1}</span>" |
-| screen.request-page.download | Download (aria-label) | the toolbar of the document pane | no action: browser only, and no longer the plain stub this page once called it. It opens the version's stored file in a new tab when the version has one, and only when it has none does it join the stored paragraphs into a text/plain blob, click a made-up link and toast that the file is downloading. So a `.txt` arrives on a text-only version and not on every one | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2137 "Download" |
+| screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | the toolbar of the document pane | legal-document.download | actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder | fe:clavia/intake/RequestPage.tsx:2396 "disabled={wordGate.busy} onClick={() => download(doc, ver)}" |
 | screen.request-page.email-outlook | Email with Outlook (aria-label) | the toolbar of the document pane | no action: today a stub that toasts `Sending from Outlook comes with the connector, in a later phase.` and sends nothing. **Not built yet** (`ours: no-code-yet`): the target it owes is opening the Email with Outlook modal at its Compose step; the modal's own Review, Back, Open in Outlook, Cancel and backdrop controls are the next five rows, under dec.2026-11-01.email-with-outlook-is-the-spec | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2143 "Email with Outlook" |
 | screen.request-page.email-compose-review | Review | target, no code yet: the footer of the modal's Compose step, enabled only with ≥ 1 recipient and ≥ 1 attachment | no action: swaps the modal body to Review | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-review-back | Back | target, no code yet: the footer of the modal's Review step | no action: returns the modal to Compose with all edits intact | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-review-open-in-outlook | Open in Outlook | target, no code yet: the footer of the modal's Review step | legal-email.create | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-cancel | Cancel, or × / Esc | target, no code yet: the modal's own footer and chrome, on either step | no action: closes the modal and discards the draft; asks "Discard this email?" first when the subject or message has been edited by hand (G3's fix), otherwise closes at once | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-backdrop | the dimmed page behind the modal | target, no code yet: outside the modal's own chrome, on either step | no action: does nothing (G3's fix); only Cancel, × or Esc can close the modal | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:131 "Gaps and bugs in the prototype" |
-| screen.request-page.open-in-word | Open in Word | the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still calls the same text-blob download as screen.request-page.download, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder | legal-document.open-in-editor | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2149 "Open in Word</span>" |
+| screen.request-page.open-in-word | Open in Word | the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still runs the same download as screen.request-page.download, a Word copy and not Word itself, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder | legal-document.open-in-editor | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2149 "Open in Word</span>" |
 | screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | target, no code yet: the document pane, beside the "Editing in Word since …" band, while the editor connector's token has expired. Neither the band nor the control exists today | legal-document.reconnect-editor | actor.lawyer, actor.legal-admin | pm:request-2026-10-31-sharepoint.md:13 "make workflows to fetch comments from Word or send them there" |
 | screen.request-page.hide-document | Hide the document (aria-label) | the toolbar of the document pane | no action: hides the right-hand document pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2170 "Hide the document" |
 | screen.request-page.back-to-latest | Back to v<n> | the document pane, while an older version is shown | no action: returns the pane to the newest version | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2183 "Back to v{latestI + 1}" |
@@ -322,19 +323,16 @@ One control looks like product and is not: screen.request-page.email-outlook toa
 Its row above says `no action:`.
 
 screen.request-page.open-in-word is no longer read the same way, even though the code behind it has
-not changed: it still calls the download handler (fe:clavia/intake/RequestPage.tsx:2137 "onClick={() => download(doc, ver)}"),
-declared at fe:clavia/intake/RequestPage.tsx:1218 "const download = (d: IntakeDocument, v: LiveVersion) => {",
-so Word is still never opened and nothing comes back today. What changed on 2026-10-31 is that this
+not changed: it still runs the download handler (fe:clavia/intake/RequestPage.tsx:2592 "{ label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },"),
+which now makes a Word copy (legal-document.download), so Word is still never opened and nothing comes back today. What changed on 2026-10-31 is that this
 stopped being a permanent stub and became a target: [legal-document.open-in-editor](legal-document/open-in-editor.md)
 names what the control owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder.
 
 This page called four controls stubs before LB-72, and three of those four have stopped being
 pure stubs. screen.request-page.upload-document now really uploads and really writes, through
-`Legal Document \| Add`, and its row above says so. screen.request-page.download now opens the
-version's stored file when it has one (fe:clavia/intake/RequestPage.tsx:1221 "window.open(v.url, '_blank', 'noopener')"),
-and only falls back to joining the stored paragraphs into a plain-text blob
-(fe:clavia/intake/RequestPage.tsx:1226 "new Blob([text], { type: 'text/plain' })") when the version
-holds no file, so a `.txt` is what arrives on a text-only version and not on every one.
+`Legal Document \| Add`, and its row above says so. screen.request-page.download now runs
+[legal-document.download](legal-document/download.md): a Word copy made for the person who pressed it, with
+the comments they may read, and the stored file as it is for a signed copy or a PDF.
 
 screen.request-page.download and screen.request-page.open-in-word are the only Intake rows the
 reader's inventory already held, both marked browser only. Their ids here are the inventory's own.

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 91. Full grid (every action x every link of its thing, in or out): 260 pairs, 207 not answered anywhere. The full grid is only counted.
+Required pairs: 92. Full grid (every action x every link of its thing, in or out): 270 pairs, 216 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -50,6 +50,7 @@ Required pairs: 91. Full grid (every action x every link of its thing, in or out
 | legal-document.delete | legal-email.l.attachment-document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-request.l.main-document | touches | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
+| legal-document.download | legal-document.l.request | touches | keep legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
 | legal-document.open-in-editor | legal-document.l.request | touches | keep legal-document.open-in-editor.r.a-requests-folder-is-made-once |
 | legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
