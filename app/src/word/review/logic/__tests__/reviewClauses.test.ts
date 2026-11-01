@@ -3,7 +3,7 @@ import type { ReviewClause } from '../reviewClauses';
 import { chooseOption, rewordOption, toEngineClause, toReview } from '../reviewClauses';
 
 // The session's clauses as the pane draws them and the Word engine reads them. How a review record
-// becomes these clauses is in reviewRecord.test.ts.
+// becomes these clauses is in reviewClauseRows.test.ts.
 const assignment: ReviewClause = {
   id: 'clause-assignment',
   title: 'Assignment',

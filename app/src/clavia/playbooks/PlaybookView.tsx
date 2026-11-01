@@ -955,7 +955,7 @@ export default function PlaybookView({
             </div>
             {editable && (
               <div className="pbv-cl-acts">
-                {/* the clause object holds three fallbacks, so a fourth is not
+                {/* the clause object holds four fallbacks, so a fifth is not
                     offered — it would type fine and save nothing */}
                 {c.fallbacks.length < MAX_FALLBACKS && (
                   <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>

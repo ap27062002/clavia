@@ -1,50 +1,46 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest'
 
-import { findPlaybookClause, playbookClauses, readStoredPlaybook } from '../storedPlaybook'
+import type { Clause } from '@/clavia/data/playbooks'
 
-describe('reading a stored playbook', () => {
-  it('reads sections and their clauses, with every field defaulted', () => {
-    const playbook = readStoredPlaybook({
-      name: 'NDA',
-      sections: [{ id: 'sec_1', title: 'Basics', clauses: [{ id: 'cl_1', title: 'Term', fallbacks: ['One year', 3] }] }],
+import { findPlaybookClause, toPlaybookClause } from '../storedPlaybook'
+
+const clause = (over: Partial<Clause> = {}): Clause => ({
+  id: 'playbook-saas-liability',
+  topic: 'Limitation of liability',
+  section: 'Risk',
+  covers: '',
+  preferred: 'Twelve months of fees.',
+  walkaway: 'Uncapped liability.',
+  preferred_language: '',
+  walkaway_language: '',
+  fallbacks: [],
+  ...over,
+})
+
+describe("a Legal Brain playbook's clause, as View playbook clause shows it", () => {
+  it('carries its starting position, what it will not accept, and every fallback, all four', () => {
+    const fallbacks = ['One', 'Two', 'Three', 'Four'].map((text) => ({ text, language: '' }))
+    expect(toPlaybookClause(clause({ fallbacks }))).toEqual({
+      id: 'playbook-saas-liability',
+      title: 'Limitation of liability',
+      startingPosition: 'Twelve months of fees.',
+      notAcceptable: ['Uncapped liability.'],
+      fallbacks: ['One', 'Two', 'Three', 'Four'],
     })
-    expect(playbook).toEqual({
-      name: 'NDA',
-      sections: [
-        {
-          id: 'sec_1',
-          title: 'Basics',
-          clauses: [{ id: 'cl_1', title: 'Term', startingPosition: '', notAcceptable: [], fallbacks: ['One year'] }],
-        },
-      ],
+  })
+
+  it('leaves out a gap the editor keeps under a later fallback, and an empty not-acceptable', () => {
+    const fallbacks = [{ text: 'One', language: '' }, { text: ' ', language: 'drafted' }, { text: 'Three', language: '' }]
+    expect(toPlaybookClause(clause({ walkaway: ' ', fallbacks }))).toMatchObject({
+      notAcceptable: [],
+      fallbacks: ['One', 'Three'],
     })
   })
 
-  it('wraps an old flat rules list into one section', () => {
-    expect(playbookClauses({ name: 'Old', rules: [{ title: 'Venue' }] }).map((clause) => clause.id)).toEqual([
-      'sec_default_cl_0',
-    ])
-  })
-
-  it('reads an empty sections list as an empty playbook, even with old rules beside it', () => {
-    expect(playbookClauses({ sections: [], rules: [{ title: 'Venue' }] })).toEqual([])
-  })
-
-  it('gives a repeated id a new one, so two clauses never share an id', () => {
-    const ids = playbookClauses({
-      sections: [{ id: 's', clauses: [{ id: 'a', title: 'One' }, { id: 'a', title: 'Two' }] }],
-    }).map((clause) => clause.id)
-    expect(new Set(ids).size).toBe(2)
-  })
-
-  it('is nothing for a record of neither shape', () => {
-    expect(readStoredPlaybook({ name: 'x' })).toBeNull()
-    expect(readStoredPlaybook(null)).toBeNull()
-  })
-
-  it('finds a clause by title, case and spaces ignored', () => {
-    const row = { sections: [{ id: 's', clauses: [{ id: 'c', title: 'Governing Law' }] }] }
-    expect(findPlaybookClause(row, '  governing law ')?.id).toBe('c')
-    expect(findPlaybookClause(row, 'Venue')).toBeUndefined()
+  it('is found by title, case and spaces ignored', () => {
+    const clauses = [toPlaybookClause(clause())]
+    expect(findPlaybookClause(clauses, '  limitation OF liability ')?.id).toBe('playbook-saas-liability')
+    expect(findPlaybookClause(clauses, 'Termination')).toBeUndefined()
+    expect(findPlaybookClause(clauses, undefined)).toBeUndefined()
   })
 })
