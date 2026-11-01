@@ -70,3 +70,31 @@ We did not copy Main Role: it also manages users and teams. Instead, Default Rol
 Decided by Harshal Kotti in chat, 2026-10-31. Export: `backend/entities/ROLE_DEFINITION/`.
 
 The share calls also send the SDK's app headers (`app/src/data/appHeaders.ts`).
+
+## Comments on a chat (2026-10-31)
+
+The enterprise chat's Comments panel (title menu → Comment). Comments live in the platform's
+comments app (`comments_by_unifyapps`) on the chat's `service_hub_case`. A code app may not call
+that app directly (`forbidden datasource: not found`, and `create_data_sources` refuses code
+apps), so the app calls one callable automation:
+
+| entity | id | why |
+|---|---|---|
+| automation `LB \| chat.comments` | `6ae5f8112d67f044db3938c9` (v1, deployed) | `op` find / add / delete; reads the chat as the signed-in person first (VIEW to read, COMMENT to add, only the writer deletes) |
+| solution link | `solution_linked_assets` `e_6ae5f887417713780e1fbc77` | links the automation to Legal Brain |
+| data source `Chat comments` (global page, not linkable) | `e_6ae5f970b4f0d14b27a51ff6` | `callables_call_automation` binding `CHAT_COMMENTS` in `app/src/data/callables.ts` |
+
+Export: `backend/entities/WORKFLOW_DEFINITION/6ae5f8112d67f044db3938c9_1.json` (metadata and
+TypeScript; no raw nodes, see the automation doc). Doc: `backend/docs/automations/lb-chat-comments.md`.
+
+The server checks a callable's data source against the **published** app: a data source made
+after the live version answers `forbidden datasource: not found` until the app is published again.
+
+### What differs from ChargePoint
+
+- ChargePoint's comment box is a rich-text editor (bold, italic, strike, underline, lists,
+  images, attachments, emoji). Ours is plain text: the app has no editor library, and the
+  comments app stores whatever `content` it is given.
+- Replies to a comment are not offered.
+- Activity rows in the conversation and inbox notices on share come from the platform there;
+  this app has no inbox.

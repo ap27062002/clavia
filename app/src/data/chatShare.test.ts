@@ -12,6 +12,7 @@ import {
   buildPersonRemoval,
   buildPersonRoleChange,
   caseAccessOf,
+  capabilitiesOf,
   peopleGrants,
   roleMappingRequest,
   roleMappingsOf,
@@ -66,12 +67,24 @@ describe('reading the grants', () => {
     expect(shareFaceOf([hk2, link])).toBe('link')
   })
   it('reads the owner and SHARE off the case', () => {
-    expect(caseAccessOf({ response: { ownerUserId: 116306, currentUserPermissions: ['VIEW', 'SHARE'] } })).toEqual({
+    expect(caseAccessOf({ response: { ownerUserId: 116306, currentUserPermissions: ['VIEW', 'SHARE'] } })).toMatchObject({
       ownerId: '116306',
       canShare: true,
     })
     expect(caseAccessOf({ response: { currentUserPermissions: ['VIEW', 'COMMENT'] } }).canShare).toBe(false)
-    expect(caseAccessOf(undefined).canShare).toBe(false)
+    expect(caseAccessOf({ response: { currentUserPermissions: ['ALL'] } }).canShare).toBe(true)
+  })
+  it('gives every capability until the case is read, as the enterprise chat does', () => {
+    expect(caseAccessOf(undefined)).toMatchObject({ canSend: true, canComment: true, canEdit: true, canDelete: true, canShare: true })
+  })
+  it('lets a Commenter read and comment, and nothing else', () => {
+    expect(capabilitiesOf(['VIEW', 'COMMENT'])).toEqual({ canSend: false, canComment: true, canEdit: false, canDelete: false, canShare: false })
+  })
+  it('lets a Contributor send, comment and rename, but not delete or share', () => {
+    expect(capabilitiesOf(['VIEW', 'CREATE', 'EDIT', 'COMMENT'])).toEqual({ canSend: true, canComment: true, canEdit: true, canDelete: false, canShare: false })
+  })
+  it('lets ALL do everything', () => {
+    expect(capabilitiesOf(['ALL'])).toEqual({ canSend: true, canComment: true, canEdit: true, canDelete: true, canShare: true })
   })
 })
 

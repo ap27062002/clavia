@@ -68,12 +68,16 @@ export function userLabel(names: ReadonlyMap<string, string>, id: string | undef
   return names.get(v) ?? UNKNOWN_USER
 }
 
-/** `/api/lookup`'s answer, as id → email, for the users that have one. */
+/**
+ * `/api/lookup`'s answer, as id → the line under a person's name: their email, else their
+ * username, as the enterprise chat's share list and people picker both show it.
+ */
 export function userEmailsOf(answer: unknown): Map<string, string> {
   const emails = new Map<string, string>()
   for (const [id, row] of lookedUp(answer)) {
-    const email = (row as { contactDetails?: { email?: unknown } } | undefined)?.contactDetails?.email
-    if (typeof email === 'string' && email.trim()) emails.set(id, email.trim())
+    const r = row as { contactDetails?: { email?: unknown }; username?: unknown } | undefined
+    const line = [r?.contactDetails?.email, r?.username].find((v): v is string => typeof v === 'string' && !!v.trim())
+    if (line) emails.set(id, line.trim())
   }
   return emails
 }

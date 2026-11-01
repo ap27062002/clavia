@@ -475,6 +475,28 @@ export const LEGAL_REFRESH_SUMMARY = {
 } as const
 // <<< callable 6ae500e33687116aedcd57db
 
+// >>> callable 6ae5f8112d67f044db3938c9
+export const CHAT_COMMENTS = {
+  id: "e_6ae5f970b4f0d14b27a51ff6",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae5f8112d67f044db3938c9",
+  storedInputs: {
+  "automationId": "6ae5f8112d67f044db3938c9",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "case_id": "{{case_id}}",
+    "content": "{{content}}",
+    "user_id": "{{user_id}}",
+    "comment_id": "{{comment_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "case_id", "content", "user_id", "comment_id"],
+} as const
+// <<< callable 6ae5f8112d67f044db3938c9
+
 // >>> callable 689c68c6d37586cda44bb394
 export const GET_CONNECTION_TOKEN = {
   id: "e_6ae629ce417713780e367e94",

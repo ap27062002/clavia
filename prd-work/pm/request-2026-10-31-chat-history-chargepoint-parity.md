@@ -32,3 +32,11 @@ The enterprise chat's sidebar (`www` `packages/blocks/src/EnterpriseSearchNavSec
 - Roles: "Create all 3 (Recommended)": Admin (all + share), Contributor (view, edit, comment), Commenter (view, comment) on chats; Admin is the default, as on ChargePoint.
 - Link access: "Offer it (Recommended)": Restricted or Shared via link, as on ChargePoint, knowing a link share opens the chat to every user of the tenant.
 - Who shares: "Anyone with share right (Recommended)": the owner, plus anyone given the Admin role on that chat.
+
+## Later the same day: the share flow, all of it, as ChargePoint (said after PR 141 merged)
+
+> Okay, so I have merged the PR, but now I want you to go and completely compare my flow the legal brain flow with the charge point share flow and figure out all the differences that are still pending and also go on fixing them. And why do you need decision from me for them? Is it because of differences in roles and all, or what? Can't you yourself go and check all the roles on charge point since I've already logged in charge point for you?
+
+Read as: what a person the chat is shared with may do follows ChargePoint's enterprise chat
+exactly (its roles, its header, its Comments, what a link with no access does), and that choice
+is Harshal Kotti's, made here.
