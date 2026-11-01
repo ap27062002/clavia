@@ -40,6 +40,11 @@ describe('recipientsOf', () => {
     ])
   })
 
+  it('takes a deal-team address from the user list when the row keeps only a user id', () => {
+    const r = row({ deal_team: [{ name: 'Clavia UI Test', user_id: '116052' }] })
+    expect(recipientsOf(r, (id) => (id === '116052' ? 'ui@lumen.io' : undefined)).map((p) => p.email)).toEqual(['ui@lumen.io'])
+  })
+
   it('goes to the external contact by default, and to nobody when they have no address', () => {
     expect(defaultTo(recipientsOf(row({ contact: { email: 'o@a.com' }, deal_team: [{ email: 's@u.com' }] })))).toEqual(['o@a.com'])
     expect(defaultTo(recipientsOf(row({ contact: { name: 'Omar' }, deal_team: [{ email: 's@u.com' }] })))).toEqual([])

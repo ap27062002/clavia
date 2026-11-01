@@ -14,7 +14,7 @@ Book: `prd/part-4-requests/legal-email/` (legal-email.create, legal-email.mark-s
 | Legal Email \| What Changed | `6ae729e1659a54485df3983a` | `_1.json` | the app, when the dialog opens and on every tick or version change |
 | Legal Email \| Create | `6ae729e16db84f2d754854ee` | `_1.json` | the app, on Open in Outlook |
 | Legal Email \| Reply To Version | `6ae729e36db84f2d754854f6` | `_1.json` | the app, on "Add as new version" under a reply |
-| Legal Email \| Clean Copy | `6ae729e13687116aed75546c` | `_0.json` | Create: a Word file of the version with no comments |
+| Legal Email \| Clean Copy | `6ae729e13687116aed75546c` | `_1.json` | Create: a Word file of the version with no comments (also a .docx with no `word/_rels/document.xml.rels`) |
 | Legal Email \| Outlook | `6ae729e0bd879d1920d2a88d` | `_0.json` | Create, Check, Reply To Version: the Microsoft Graph calls |
 | Legal Email \| Check | `6ae729e2bd879d1920d2a8e5` | `_0.json` | Sync: writes "emailed" and "replied" lines |
 | Legal Email \| Sync | `6ae729e36db84f2d754854f0` | `_0.json` | a 2-minute schedule |

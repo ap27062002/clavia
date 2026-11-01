@@ -2739,6 +2739,7 @@ export default function RequestPage() {
       {emailing && doc && (
         <EmailWithOutlook
           r={r}
+          emailOf={(id) => people.byId.get(id)?.email}
           docs={docs}
           docId={doc.id}
           at={at}

@@ -59,27 +59,29 @@ export function defaultVersion(d: IntakeDocument, at?: number): number | undefin
 
 /**
  * The people the email can go to, each once: the counterparty's contact, then the deal team.
- * Picker only — no typed addresses. Someone with no email address is listed, so the picker can
- * say so; Create refuses them.
+ * Picker only — no typed addresses. A deal-team row keeps only a user id, so its address comes
+ * from the app's user list (`emailOf`). Someone with no email address is listed, so the picker
+ * can say so; Create refuses them.
  */
-export function recipientsOf(r: RequestRow): Recipient[] {
+export function recipientsOf(r: RequestRow, emailOf: (userId: string) => string | undefined = () => undefined): Recipient[] {
   const all: Recipient[] = [
     ...(r.contact?.email || r.contact?.name
       ? [{ email: r.contact.email ?? '', name: r.contact.name || r.contact.email || '', role: r.contact.role || 'Counterparty', kind: 'external' as const }]
       : []),
-    ...(r.deal_team ?? []).flatMap((p) =>
-      p.email || p.name
+    ...(r.deal_team ?? []).flatMap((p) => {
+      const email = p.email || (p.user_id ? emailOf(p.user_id) : undefined) || ''
+      return email || p.name
         ? [
             {
-              email: p.email ?? '',
+              email,
               name: p.name || p.email || '',
               userId: p.user_id,
               role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
               kind: 'deal-team' as const,
             },
           ]
-        : [],
-    ),
+        : []
+    }),
   ]
   const seen = new Set<string>()
   return all.flatMap((p) => {
@@ -177,6 +179,7 @@ const Logo = () => <img className="mx-em-ol" src={outlook} alt="" />
 
 export default function EmailWithOutlook({
   r,
+  emailOf,
   docs,
   docId,
   at,
@@ -189,6 +192,8 @@ export default function EmailWithOutlook({
   onClose,
 }: {
   r: RequestRow
+  /** a user's email address by user id, from the app's user list */
+  emailOf?: (userId: string) => string | undefined
   docs: IntakeDocument[]
   /** the document being read, and the version on screen: what goes, when approved */
   docId: string
@@ -203,7 +208,7 @@ export default function EmailWithOutlook({
   onDone: (toast: string) => void
   onClose: () => void
 }) {
-  const people = useMemo(() => recipientsOf(r), [r])
+  const people = useMemo(() => recipientsOf(r, emailOf), [r, emailOf])
   const [to, setTo] = useState<string[]>(() => defaultTo(people))
   // what goes: document id → version place, in the order they were ticked
   const [sel, setSel] = useState<Map<string, number>>(() => {
