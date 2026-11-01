@@ -1165,9 +1165,10 @@ export interface WordFileResult {
 }
 
 /**
- * Download (legal-brain PR 150 and the PM's answer on Download): the version as a Word file
- * carrying the comments the person clicking may read — every thread for legal, only theirs for
- * anyone else. Made at the moment of the click, so the link is never kept.
+ * Download (legal-document.download): the version as a Word file carrying the comments the
+ * person clicking may read — every thread for legal, only theirs for anyone else
+ * (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), on a document everyone on
+ * the request may read (legal-document.r.everyone-on-the-request-sees-every-document). Made at the moment of the click, so the link is never kept.
  *
  * The answer is returned whole, `ok: false` included, because the caller has a fallback to
  * choose (`skipped` opens the stored file) and the error to show.

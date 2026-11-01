@@ -65,6 +65,7 @@ import {
   type CommentDraft,
 } from '@/clavia/intake/CommentsPane'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import {
   AssigneeButton,
   Due,
@@ -184,22 +185,6 @@ const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
-/** Saves a blob under `name` through a made-up link; a download needs no click, unlike a tab. */
-const saveBlob = (blob: Blob, name: string) => {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-}
-/** Fetches a file with the person's own session and saves it under `name`. */
-const saveFile = async (url: string, name: string) => {
-  const res = await fetch(url, { credentials: 'include' })
-  if (!res.ok) throw new Error(`The file could not be fetched (${res.status}).`)
-  saveBlob(await res.blob(), name)
-}
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /* the counterparty's name leads a document's title; the rows say what it is */
 const shortTitle = (d: IntakeDocument, cp?: string | null) =>
@@ -247,7 +232,7 @@ interface Said {
 const SAID_KINDS = ['reply', 'note']
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
-type LiveVersion = DocVersion & { url?: string }
+type LiveVersion = DocVersion & { url?: string; position?: number }
 
 /**
  * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
@@ -299,6 +284,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
       url: v.file_url,
+      position: v.position,
       note: v.note,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
@@ -1421,13 +1407,15 @@ export default function RequestPage() {
    * after the await.
    */
   const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
+    // the number on screen names the file; the stored position is what the automation reads
     const n = d.versions.indexOf(v) + 1
+    const name = `${safeFileName(titleOf(d), 'Document')} v${n}.docx`
     const toastId = toast.loading('Making the Word file…')
     try {
-      const result = await writeWordFile({ documentId: d.id, version: n })
+      const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
       if (result.ok && result.url) {
-        await saveFile(result.url, `${titleOf(d)} v${n}.docx`)
-        toast.success(`“${titleOf(d)} v${n}.docx” is downloading`, { id: toastId })
+        if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
+        else toast.dismiss(toastId)
         return
       }
       toast.dismiss(toastId)
@@ -1439,15 +1427,23 @@ export default function RequestPage() {
     }
   }
   const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))
+  // Open in Word is not built yet: say so, then give the Word copy in its place
+  // (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download)
+  const openWord = (d: IntakeDocument, v: LiveVersion) => {
+    if (wordGate.busy) return
+    toast.info('Opening in Word is not ready yet, so here is the Word file instead.')
+    download(d, v)
+  }
 
-  // the version as stored: its file when it has one, its text otherwise, and nothing at all
-  // rather than an empty file
+  // the version as stored: its file when it has one (named by its own type), its text otherwise,
+  // and nothing at all rather than an empty file
   const storedCopy = async (d: IntakeDocument, v: LiveVersion) => {
-    const name = v.file ?? `${titleOf(d)}.txt`
-    if (v.url) await saveFile(v.url, name)
-    else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), name)
+    const base = safeFileName(v.file ?? titleOf(d), 'Document')
+    let name: string | null = base
+    if (v.url) name = await saveFromUrl(v.url, base)
+    else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), (name = `${base}.txt`))
     else return void toast.info('This version has no file and no text, so there is nothing to download.')
-    toast.success(`“${name}” is downloading`)
+    if (name) toast.success(`“${name}” is downloading`)
   }
 
   /* ── Details: every field, in groups ── */
@@ -2403,7 +2399,7 @@ export default function RequestPage() {
                   <img src={outlook} alt="" />
                   <span className="rqp-tool-t">Email with Outlook</span>
                 </button>
-                <button className="rqp-tool rqp-tool--word" type="button" onClick={() => download(doc, ver)}>
+                <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
                   <img src={word} alt="" />
                   <span className="rqp-tool-t">Open in Word</span>
                 </button>
@@ -2589,7 +2585,7 @@ export default function RequestPage() {
             const d = menu.d
             const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
             return [
-              { label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },
+              { label: 'Open in Word', img: word, disabled: !v, run: () => v && openWord(d, v) },
               {
                 label: 'Download',
                 icon: 'download' as const,
