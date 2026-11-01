@@ -119,7 +119,12 @@ export default function ClauseList({
 
   return (
     <div
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6 [scrollbar-gutter:stable]"
+      // while a run goes, room at the foot so the floating "Gathering Edits" pill never covers
+      // the last row (LB-258)
+      className={cn(
+        'min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]',
+        isRunning ? 'pb-16' : 'pb-6',
+      )}
       onScroll={(event) => {
         const top = event.currentTarget.scrollTop
         scrollMemory.set(scrollKey, top)

@@ -10,6 +10,10 @@ import { POSITION_FILL } from './ClauseMark'
  * again shows all. While a run is going and nothing is scored yet, a faint bar holds the space
  * with a zero for each position at its end, as the ChargePoint add-in shows it (LB-198), so
  * nothing jumps when the first verdict lands.
+ *
+ * Drawn as the team's Figma has it (LB-257): a 16px bar on a light grey track, each part its own
+ * fully rounded pill with a small gap between parts, no outer ring, and the count white at the
+ * part's right end. Parts share the width by flex-grow, so the gaps never push the bar wider.
  */
 export default function RiskBar({
   counts,
@@ -29,12 +33,12 @@ export default function RiskBar({
     return (
       <div
         aria-label="No clauses scored yet"
-        className="flex h-6 items-center justify-end gap-1 overflow-hidden rounded-lg bg-[var(--cv-bg-sunk)] p-0.5 ring-1 ring-[var(--cv-line)]"
+        className="flex h-4 items-center justify-end gap-1 overflow-hidden rounded-full bg-[#f2f0ee]"
       >
         {COUNTED_POSITIONS.map((position) => (
           <span
             key={position}
-            className={cn('flex h-full min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white', POSITION_FILL[position])}
+            className={cn('flex h-full min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold text-white', POSITION_FILL[position])}
           >
             0
           </span>
@@ -44,7 +48,7 @@ export default function RiskBar({
   }
 
   return (
-    <div className="flex h-6 gap-0.5 overflow-hidden rounded-lg p-0.5 ring-1 ring-[var(--cv-line)]">
+    <div className="flex h-4 gap-1 overflow-hidden rounded-full bg-[#f2f0ee]">
       {segments.map((segment) => {
         const label = POSITION_LABEL[segment.position]
         const isActive = activePosition === segment.position
@@ -56,14 +60,14 @@ export default function RiskBar({
             key={segment.position}
             className={cn(
               // the count at the segment's right end, as the UnifyApps add-in has it (LB-246)
-              'flex min-w-0 items-center justify-end rounded-md pe-1.5 text-xs font-semibold text-white tabular-nums transition-[width,opacity] duration-300 ease-out hover:opacity-90',
+              'flex min-w-0 basis-0 items-center justify-end rounded-full pe-2 text-[11px] leading-none font-semibold text-white tabular-nums transition-[flex-grow,opacity] duration-300 ease-out hover:opacity-90',
               POSITION_FILL[segment.position],
               isDimmed && 'opacity-35',
             )}
             onClick={() => {
               onSelect(isActive ? undefined : segment.position)
             }}
-            style={{ width: `${String(segment.widthPct)}%` }}
+            style={{ flexGrow: segment.widthPct }}
             type="button"
           >
             {segment.count}

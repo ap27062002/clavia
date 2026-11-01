@@ -47,7 +47,10 @@ export default function PlaybookRow({
       {playbook.positionCounts ? (
         <ReviewDots counts={playbook.positionCounts} />
       ) : playbook.description ? (
-        <span className="line-clamp-2 text-xs text-[var(--cv-text-soft)]">{playbook.description}</span>
+        // one line, cut with an ellipsis (LB-260); the whole text on hover
+        <span className="min-w-0 truncate text-xs text-[var(--cv-text-soft)]" title={playbook.description}>
+          {playbook.description}
+        </span>
       ) : null}
       {clauses ? <span className="text-[11px] text-[var(--cv-text-faint)]">{clauses}</span> : null}
     </span>
