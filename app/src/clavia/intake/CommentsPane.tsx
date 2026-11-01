@@ -69,10 +69,9 @@ import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia
 import { ClaviaQuill } from '@/clavia/Quill'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { isAuthor, replyWays, threadWays, type ThreadWayKey } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
-import { mentionableMembers } from './commentMentions'
 import { Words } from './mentionWords'
 import {
   insertMention,
@@ -89,13 +88,16 @@ import {
   ENTITY,
   commentCounts,
   failureMessage,
+  isLegalUser,
   splitCommentsByVersion,
   toIso,
   useChangeComment,
   useRefresh,
   type CommentRow,
   type CommentStatus,
-  type MemberIndex,
+  followerId,
+  personName,
+  type People,
 } from '@/data'
 
 /* ── the words a thread is about, marked in the document ───────────────────── */
@@ -388,30 +390,42 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** The date a card shows, without the time — `pbWhen(...).replace(/, \d\d:\d\d$/, '')`, as the prototype's head does. */
 const dayOf = (at: number | undefined) => (at ? pbWhen(toIso(at)).replace(/, \d\d:\d\d$/, '') : '')
 
-/** Who said it, in words: a member row's name, else the name the legal row carries. */
-const nameOf = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
-  (who ? index.byId.get(who)?.full_name : undefined) ?? label ?? 'Someone'
+/*
+ * WHO IS WHO. People here are PLATFORM USERS (dec.2026-10-31.intake-people-are-platform-users),
+ * the same `usePeople()` the request page's note box reads: `author.userId`, `assignee`,
+ * `mentions[].userId` and `replies[].author.userId` all hold a platform user id, and so does the
+ * session. Member rows (`OBJ_lb_member`) are not consulted — most carry no platform user id, so
+ * reading "me" off one left the signed-in person unrecognised and the @ list short.
+ */
+
+/** The signed-in person's platform user id, or `undefined` when the session names nobody. */
+const meOf = (people: People) => followerId(people.me)
+
+/** The signed-in person's own name, for their face. */
+const myName = (people: People) => people.me.name?.trim() || 'You'
+
+/** Who said it, in words: the name the legal row stored, else the app's user list. Never a raw id. */
+const nameOf = (people: People, userId: string | undefined, label: string | undefined) =>
+  personName(people, userId, label) ?? 'Someone'
 
 /** "You" when it is the reader, as the prototype's `youOr2`. */
-const youOr = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
-  who && index.current?.id === who ? 'You' : nameOf(index, who, label)
+const youOr = (people: People, userId: string | undefined, label: string | undefined) =>
+  isMe(people, userId) ? 'You' : nameOf(people, userId, label)
 
 /**
  * Who has the thread, in words. NEVER A RAW ID — the same rule `AssigneeButton` keeps.
- *
- * `assignee` is a PLATFORM user id, which is not a member row id, so it is matched against
- * `platform_user_id` rather than looked up in `byId`. The name the row carries
- * (`assigneeName`) is the fallback, for somebody with no member row at all; an id with
- * neither reads as "someone", because printing `116065` at a lawyer is worse than vague.
+ * `assignee` is a platform user id: the app's user list names it, then the name the row
+ * carries (`assigneeName`); an id with neither reads as "someone".
  */
-function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
+function assigneeLabel(people: People, comment: CommentRow): string | null {
   if (!comment.assignee) return comment.assignee_name ?? null
-  const member = index.members.find((m) => m.platform_user_id?.trim() === comment.assignee)
-  return member?.full_name ?? member?.member_key ?? comment.assignee_name ?? 'someone'
+  return people.byId.get(comment.assignee)?.name ?? comment.assignee_name ?? 'someone'
 }
 
-const isMe = (index: MemberIndex, platformId: string | undefined) =>
-  !!platformId && index.current?.platform_user_id?.trim() === platformId
+const isMe = (people: People, platformId: string | undefined) => {
+  const me = meOf(people)
+  return !!me && platformId?.trim() === me
+}
 
 /** Each key of a comment's ⋯ as the menu draws it (who gets which is `commentWays`). */
 const THREAD_WAY: Record<ThreadWayKey, Way> = {
@@ -442,7 +456,7 @@ export function Composer({
   label,
   sendLabel,
   busy,
-  index,
+  people,
   storesMentions = false,
   onSend,
   autoFocus,
@@ -452,7 +466,7 @@ export function Composer({
   label?: string
   sendLabel: string
   busy: boolean
-  index: MemberIndex
+  people: People
   /** kept for callers; who has it now is not shown in the composer any more */
   assignee?: string
   assigneeName?: string | null
@@ -483,8 +497,8 @@ export function Composer({
   const [at, setAt] = useState<MentionScan | null>(null)
   const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
 
-  const candidates = mentionRows(mentionableMembers(index.members), {
-    meId: index.current?.platform_user_id?.trim(),
+  const candidates = mentionRows(people.users, {
+    meId: meOf(people),
     query: at?.query ?? '',
   })
 
@@ -594,7 +608,7 @@ export function Composer({
             sub: u.email,
             face: <Face name={u.name} className="pb-av mx-ap-av" />,
           }))}
-          empty={index.loading ? 'Loading people…' : 'Nobody on this request has a platform user id to name.'}
+          empty={people.loading ? 'Loading people…' : people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
           onPick={pick}
           onClose={() => setAt(null)}
         />
@@ -777,7 +791,7 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
 
 export function CommentCard({
   comment,
-  index,
+  people,
   open,
   /** this thread is on a version the reader is not looking at */
   elsewhere,
@@ -791,9 +805,11 @@ export function CommentCard({
   onEdit,
   onEditReply,
   onDelete,
+  canReply = true,
+  canChangeStatus = true,
 }: {
   comment: CommentRow
-  index: MemberIndex
+  people: People
   open: boolean
   elsewhere: boolean
   /** ONE GATE PER CONTROL: a reply in flight must not disable Resolve, and the reverse */
@@ -809,17 +825,21 @@ export function CommentCard({
   onEdit?: (text: string) => Promise<boolean>
   onEditReply?: (replyId: string, text: string) => Promise<boolean>
   onDelete?: () => void
+  /** may this person reply here — legal, or a thread that mentions them or that they wrote */
+  canReply?: boolean
+  /** may this person resolve or reopen it — legal, or their own thread */
+  canChangeStatus?: boolean
 }) {
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
-  const mine = isAuthor(index.current?.platform_user_id, comment.owner_user_id)
+  const mine = isAuthor(meOf(people), comment.owner_user_id)
   // a thread that folds shut gives up whatever was being rewritten in it
   useEffect(() => {
     if (!open) setRewriting(null)
   }, [open])
-  const who = youOr(index, comment.who, comment.who_label)
+  const who = youOr(people, comment.who_user_id, comment.who_label)
   const k = statusKey(comment.status)
-  const assignedTo = assigneeLabel(index, comment)
+  const assignedTo = assigneeLabel(people, comment)
   const done = comment.status === 'resolved'
 
   // Replies hang off the comment: one trunk from the author's face down to the last reply, each
@@ -858,25 +878,33 @@ export function CommentCard({
   // has it. Who has it is a LABEL: no op clears or changes an assignment outside a reply.
   const band = assignedTo ? (
     <div className={`wd-band${done ? ' is-done' : ''}`}>
-      <button
-        className="wd-band-ck"
-        type="button"
-        role="checkbox"
-        aria-checked={done}
-        aria-label={done ? 'Reopen' : 'Mark done'}
-        title={done ? 'Reopen' : 'Mark done'}
-        disabled={changingStatus}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (done) onReopen()
-          else onResolve()
-        }}
-      >
-        {TICK10}
-      </button>
+      {/* Only someone who may change the status gets the circle as a control; anyone else sees
+          where it stands and nothing to press (Change Comment would refuse it). */}
+      {canChangeStatus ? (
+        <button
+          className="wd-band-ck"
+          type="button"
+          role="checkbox"
+          aria-checked={done}
+          aria-label={done ? 'Reopen' : 'Mark done'}
+          title={done ? 'Reopen' : 'Mark done'}
+          disabled={changingStatus}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (done) onReopen()
+            else onResolve()
+          }}
+        >
+          {TICK10}
+        </button>
+      ) : (
+        <span className="wd-band-ck is-static" role="img" aria-label={done ? 'Done' : 'Not done'}>
+          {TICK10}
+        </span>
+      )}
       <span className="wd-band-t">
         Assigned to{' '}
-        {isMe(index, comment.assignee) ? (
+        {isMe(people, comment.assignee) ? (
           'you'
         ) : (
           <>
@@ -888,11 +916,16 @@ export function CommentCard({
     </div>
   ) : null
 
+  const ways = threadWays(comment.status, mine, canChangeStatus).filter((key) =>
+    key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true,
+  )
   const head = (
     <div className="wd-top">
-      <Face name={nameOf(index, comment.who, comment.who_label)} className="pb-av wd-av" />
+      <Face name={nameOf(people, comment.who_user_id, comment.who_label)} className="pb-av wd-av" />
       <div className="wd-mh">
         <b>{who}</b>
+        {/* a thread that came from Word (`author.external`) */}
+        {comment.external && <span className="wd-ext">External</span>}
         <span className="wd-when">
           {dayOf(comment.at)}
           {comment.edited_at ? ' · edited' : ''}
@@ -900,13 +933,11 @@ export function CommentCard({
       </div>
       <span className="pb-grow" />
       {/* right edge: ⋯ (on hover), then the status, which is itself the way to change it */}
-      {rewriting !== 'thread' && (
+      {rewriting !== 'thread' && ways.length > 0 && (
         <MenuButton
           className="wd-dots"
           label="More actions"
-          ways={threadWays(comment.status, mine)
-            .filter((key) => (key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true))
-            .map((key) => THREAD_WAY[key])}
+          ways={ways.map((key) => THREAD_WAY[key])}
           disabled={changingStatus || editing}
           onPick={(key) => {
             if (key === 'edit') {
@@ -921,17 +952,22 @@ export function CommentCard({
         </MenuButton>
       )}
       {/* open is the default and shows nothing; Replied and Resolved show their mark */}
-      {k !== 'open' && (
-        <MenuButton
-          className={`wd-st wd-tag wd-tag--ic is-${k}`}
-          label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
-          ways={statusWays(comment.status)}
-          disabled={changingStatus}
-          onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
-        >
-          <StMark k={k} />
-        </MenuButton>
-      )}
+      {k !== 'open' &&
+        (canChangeStatus ? (
+          <MenuButton
+            className={`wd-st wd-tag wd-tag--ic is-${k}`}
+            label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
+            ways={statusWays(comment.status)}
+            disabled={changingStatus}
+            onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
+          >
+            <StMark k={k} />
+          </MenuButton>
+        ) : (
+          <span className={`wd-st wd-tag wd-tag--ic is-${k}`} role="img" aria-label={COMMENT_STATUS_LABEL[comment.status]}>
+            <StMark k={k} />
+          </span>
+        ))}
     </div>
   )
 
@@ -981,17 +1017,17 @@ export function CommentCard({
     )
   }
 
-  const me = index.current?.full_name ?? 'You'
+  const me = myName(people)
   const replies = comment.replies.map((reply) => {
-    const by = nameOf(index, reply.who, reply.who_label)
-    const own = isAuthor(index.current?.platform_user_id, reply.owner_user_id)
+    const by = nameOf(people, reply.who_user_id, reply.who_label)
+    const own = isAuthor(meOf(people), reply.owner_user_id)
     const inEdit = typeof rewriting === 'object' && rewriting?.reply === reply.id
     return (
       <div className={`wd-msg is-reply${own ? ' is-own' : ''}`} key={reply.id}>
         <Face name={by} className="pb-av wd-av" />
         <div className="wd-mb">
           <div className="wd-mh">
-            <b>{youOr(index, reply.who, reply.who_label)}</b>
+            <b>{youOr(people, reply.who_user_id, reply.who_label)}</b>
             <span className="wd-when">
               {reply.at ? pbWhen(toIso(reply.at)) : ''}
               {reply.edited ? ' · edited' : ''}
@@ -1030,7 +1066,9 @@ export function CommentCard({
 
   // No composer on a resolved thread: `op: 'reply'` sets the status back to `replied`, so a
   // reply here would silently reopen what somebody closed. It reopens from its ⋯ or its tick.
-  const row = done ? null : (
+  // No composer either for someone Change Comment would refuse (`you can reply only to a
+  // comment that mentions you`).
+  const row = done || !canReply ? null : (
     <div className="wd-msg is-reply wd-reply">
       <Face name={me} className="pb-av wd-av" />
       <div className="wd-reply-col">
@@ -1039,7 +1077,7 @@ export function CommentCard({
           label="Reply"
           sendLabel="Reply"
           busy={replying}
-          index={index}
+          people={people}
           onSend={onReply}
         />
       </div>
@@ -1051,7 +1089,7 @@ export function CommentCard({
       {band}
       {head}
       {text}
-      {done ? (
+      {!row ? (
         replies.length ? <div className="wd-thread">{replies}</div> : null
       ) : (
         <div className="wd-thread">
@@ -1072,7 +1110,7 @@ const BUBBLE_D = 'M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0
  *
  * Pure, and exported, so a story can show it beside a full thread.
  */
-export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
+export function CommentsEmpty({ anchorable, canStart = true }: { anchorable: boolean; canStart?: boolean }) {
   return (
     <div className="rqp-cp-empty">
       <span className="rqp-cp-empty-ic">
@@ -1083,7 +1121,9 @@ export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
       <b>No comments yet</b>
       {/* Never "select any words" on a version that has none to select. */}
       <p>
-        {anchorable
+        {!canStart
+          ? 'A comment that mentions you shows here, and you can reply to it.'
+          : anchorable
           ? 'Select any words in the document and choose Comment.'
           : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'}
       </p>
@@ -1152,24 +1192,24 @@ const whoKey = (c: CommentRow) => c.assignee?.trim() || (c.assignee_name ? `name
  */
 export function AssigneeFilter({
   comments,
-  index,
+  people,
   chosen,
   onChosen,
 }: {
   /** the threads on this document, already narrowed to the status chosen */
   comments: CommentRow[]
-  index: MemberIndex
+  people: People
   chosen: Set<string>
   onChosen: (next: Set<string>) => void
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const [q, setQ] = useState('')
-  const meKey = index.current?.platform_user_id?.trim() || null
+  const meKey = meOf(people) || null
   const labelOf = (key: string) => {
     if (key === NONE) return 'Not assigned'
     if (key === meKey) return 'You'
     const c = comments.find((x) => whoKey(x) === key)
-    return (c && assigneeLabel(index, c)) ?? 'someone'
+    return (c && assigneeLabel(people, c)) ?? 'someone'
   }
   const keys = [...new Set(comments.map(whoKey))]
   const others = keys.filter((k) => k !== NONE && k !== meKey).sort((a, b) => labelOf(a).localeCompare(labelOf(b)))
@@ -1199,7 +1239,7 @@ export function AssigneeFilter({
     key === NONE ? (
       <span className="rqp-st-ic is-all" dangerouslySetInnerHTML={{ __html: STI.open }} />
     ) : (
-      <Face name={labelOf(key) === 'You' ? (index.current?.full_name ?? 'You') : labelOf(key)} className="pb-av rqp-fpop-av" />
+      <Face name={labelOf(key) === 'You' ? myName(people) : labelOf(key)} className="pb-av rqp-fpop-av" />
     )
 
   return (
@@ -1279,7 +1319,7 @@ export function AssigneeFilter({
                   <span className="rqp-wp-cb">{TICK10}</span>
                   {face(r.key)}
                   <span className="rqp-fpop-l">
-                    {r.key === meKey ? (index.current?.full_name ?? 'You') : r.label}
+                    {r.key === meKey ? myName(people) : r.label}
                     {r.key === meKey ? <span className="rqp-wp-you"> (you)</span> : null}
                   </span>
                   <span className="rqp-fpop-n">{r.n}</span>
@@ -1340,7 +1380,7 @@ export function CommentsPane({
   version,
   comments,
   loading,
-  index,
+  people,
   pageRef,
   scrollRef,
   /** the version's rendered text — '' when there is none, which is the honest value */
@@ -1349,18 +1389,21 @@ export function CommentsPane({
   anchorable,
   draft,
   onDraft,
+  error,
 }: {
   documentId: string
   version: number
   comments: CommentRow[]
   loading: boolean
-  index: MemberIndex
+  people: People
   pageRef: React.RefObject<HTMLElement | null>
   scrollRef: React.RefObject<HTMLElement | null>
   text: string
   anchorable: boolean
   draft: CommentDraft | null
   onDraft: (draft: CommentDraft | null) => void
+  /** the gated read refused or failed: the pane says so instead of "No comments yet" */
+  error?: string
   /** kept for the request page; the pane closes from the document bar's Comments button, as in the prototype */
   onClose?: () => void
 }) {
@@ -1372,6 +1415,12 @@ export function CommentsPane({
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
   const editGate = useOneAtATime()
+  // Who is reading, from the session: legal (the Legal or Admin role) may start, reply to and
+  // resolve any thread; anyone else only what mentions them or what they wrote. Until the
+  // session's roles are in, it is not known, so no copy meant for either side is shown.
+  const legal = isLegalUser(people.me.roleIds)
+  const rolesKnown = !people.me.loading
+  const meId = meOf(people)
   // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back
   const [deleting, setDeleting] = useState<CommentRow | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
@@ -1566,7 +1615,7 @@ export function CommentsPane({
     <CommentCard
       key={comment.id}
       comment={comment}
-      index={index}
+      people={people}
       open={focusId === comment.id}
       elsewhere={isElsewhere}
       replying={replyGate.busy}
@@ -1579,13 +1628,16 @@ export function CommentsPane({
       onEdit={(body) => edit(comment, null, body)}
       onEditReply={(replyId, body) => edit(comment, replyId, body)}
       onDelete={() => setDeleting(comment)}
+      canReply={mayReply(comment, legal, meId)}
+      canChangeStatus={mayChangeStatus(comment, legal, meId)}
     />
   )
 
-  const draftCard = draft && (
+  // Only legal starts a thread (`only legal can start a comment thread`).
+  const draftCard = legal && draft && (
     <div className="wd-card is-on is-draft">
       <div className="wd-top">
-        <Face name={index.current?.full_name ?? 'You'} className="pb-av wd-av" />
+        <Face name={myName(people)} className="pb-av wd-av" />
         <div className="wd-mh">
           <b>You</b>
         </div>
@@ -1608,7 +1660,7 @@ export function CommentsPane({
           label="Comment"
           sendLabel="Comment"
           busy={postGate.busy}
-          index={index}
+          people={people}
           storesMentions
           onSend={post}
           autoFocus
@@ -1630,6 +1682,7 @@ export function CommentsPane({
       <div className="rqp-cp-head">
         <b>Comments</b>
         <span className="pb-grow" />
+        {legal && (
         <button
           className="rqp-cp-add"
           type="button"
@@ -1647,11 +1700,12 @@ export function CommentsPane({
           </span>
           Comment
         </button>
+        )}
       </div>
 
       {total > 0 && (
         <StatusFilter counts={counts} only={only} onOnly={setOnly}>
-          <AssigneeFilter comments={inStatus} index={index} chosen={withWho} onChosen={setWithWho} />
+          <AssigneeFilter comments={inStatus} people={people} chosen={withWho} onChosen={setWithWho} />
         </StatusFilter>
       )}
 
@@ -1668,9 +1722,10 @@ export function CommentsPane({
         )}
         {draft && !draft.quote ? draftCard : null}
 
-        {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
         {/* the empty state steps aside while a first comment is being written */}
-        {!loading && total === 0 && !draft && <CommentsEmpty anchorable={anchorable} />}
+        {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
+        {!loading && !error && rolesKnown && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 

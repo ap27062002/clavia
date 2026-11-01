@@ -1,187 +1,187 @@
 {
   "schemaVersion": 1,
-  "key": "WORKFLOW_DEFINITION:6ae7293f2d67f044dba616d4",
+  "key": "WORKFLOW_DEFINITION:6ae7293a2d67f044dba61625",
   "entityType": "WORKFLOW_DEFINITION",
-  "id": "6ae7293f2d67f044dba616d4",
-  "version": 1,
-  "cachedAt": "2026-11-01T12:02:52.503Z",
-  "source": "LB-109 gated reads",
+  "id": "6ae7293a2d67f044dba61625",
+  "version": 2,
+  "cachedAt": "2026-11-01T14:56:18.164Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
-    "id": "6ae7293f2d67f044dba616d4"
+    "id": "6ae7293a2d67f044dba61625"
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793534271191,
+    "createdTime": 1793534266195,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793534483745,
-      "deployedBy": 109625,
-      "deployedDefinitionId": "6ae72a133687116aed7557e5",
-      "deploymentNotes": "LB-109: gated List Comments. Legal sees every thread; submitter or deal team see only threads that mention them (pm:answers.md:71); anyone else gets Request not found.",
+      "deployedAt": 1793544928961,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae752e06db84f2d757e480e",
+      "deploymentNotes": "Legal or Admin app roles count as legal; roles read safely (userRoles is not a java List).",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1
+      "version": 2,
+      "workflowVersion": 2
     },
-    "description": "A request's comment threads (not removed) for the signed-in user: Legal sees every thread, the submitter and deal team see only threads that mention them. Anyone else, or a request that does not exist, gets Request not found.",
+    "description": "A request's activity for the signed-in user: Legal sees every line, the submitter and deal team see only lines marked internal = false. Anyone else, or a request that does not exist, gets Request not found.",
     "edges": [
       {
-        "fromNodeId": "n_ietvi",
+        "fromNodeId": "n_tehxj",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_u6mfo",
+        "toNodeId": "n_5setp",
         "type": "next"
       },
       {
-        "fromNodeId": "n_u6mfo",
+        "fromNodeId": "n_5setp",
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_a23ho",
+        "toNodeId": "n_rqieh",
         "type": "if"
       },
       {
-        "fromNodeId": "n_u6mfo",
+        "fromNodeId": "n_5setp",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_r1i1n",
+        "toNodeId": "n_09wna",
         "type": "next"
       },
       {
-        "fromNodeId": "n_a23ho",
+        "fromNodeId": "n_rqieh",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_r1i1n",
+        "toNodeId": "n_09wna",
         "type": "next"
       },
       {
-        "fromNodeId": "n_r1i1n",
+        "fromNodeId": "n_09wna",
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_t1n84",
+        "toNodeId": "n_k2ltr",
         "type": "if"
       },
       {
-        "fromNodeId": "n_r1i1n",
+        "fromNodeId": "n_09wna",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_kj9yz",
+        "toNodeId": "n_5hnji",
         "type": "next"
       },
       {
-        "fromNodeId": "n_t1n84",
+        "fromNodeId": "n_k2ltr",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_kj9yz",
+        "toNodeId": "n_5hnji",
         "type": "next"
       },
       {
-        "fromNodeId": "n_kj9yz",
+        "fromNodeId": "n_5hnji",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_3n4ma",
+        "toNodeId": "n_ieped",
         "type": "next"
       },
       {
-        "fromNodeId": "n_3n4ma",
+        "fromNodeId": "n_ieped",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_qb0zj",
+        "toNodeId": "n_lqqbv",
         "type": "next"
       },
       {
-        "fromNodeId": "n_qb0zj",
+        "fromNodeId": "n_lqqbv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_zo5dt",
+        "toNodeId": "n_c8k2f",
         "type": "next"
       },
       {
-        "fromNodeId": "n_zo5dt",
+        "fromNodeId": "n_c8k2f",
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_xvhza",
+        "toNodeId": "n_o4w5d",
         "type": "if"
       },
       {
-        "fromNodeId": "n_zo5dt",
+        "fromNodeId": "n_c8k2f",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_s0te0",
+        "toNodeId": "n_jww18",
         "type": "next"
       },
       {
-        "fromNodeId": "n_xvhza",
+        "fromNodeId": "n_o4w5d",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_s0te0",
+        "toNodeId": "n_jww18",
         "type": "next"
       },
       {
-        "fromNodeId": "n_s0te0",
+        "fromNodeId": "n_jww18",
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_pfppx",
+        "toNodeId": "n_achtq",
         "type": "if"
       },
       {
-        "fromNodeId": "n_s0te0",
+        "fromNodeId": "n_jww18",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_9x041",
+        "toNodeId": "n_y61kl",
         "type": "next"
       },
       {
-        "fromNodeId": "n_pfppx",
+        "fromNodeId": "n_achtq",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_3dn3p",
+        "toNodeId": "n_wpifw",
         "type": "next"
       },
       {
-        "fromNodeId": "n_3dn3p",
+        "fromNodeId": "n_wpifw",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_eud4t",
+        "toNodeId": "n_fhrjo",
         "type": "next"
       },
       {
-        "fromNodeId": "n_eud4t",
+        "fromNodeId": "n_fhrjo",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_9x041",
+        "toNodeId": "n_y61kl",
         "type": "next"
       },
       {
-        "fromNodeId": "n_9x041",
+        "fromNodeId": "n_y61kl",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_n1s46",
+        "toNodeId": "n_y8jns",
         "type": "next"
       },
       {
-        "fromNodeId": "n_n1s46",
+        "fromNodeId": "n_y8jns",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ir015",
+        "toNodeId": "n_xqcia",
         "type": "next"
       }
     ],
-    "id": "6ae7293f2d67f044dba616d4",
-    "lastModifiedBy": 109625,
-    "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793534483746,
-    "lcName": "legal intake | list comments (gated)",
-    "modifiedTime": 1793534483746,
-    "name": "Legal Intake | List Comments (gated)",
+    "id": "6ae7293a2d67f044dba61625",
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793544928962,
+    "lcName": "legal intake | list activity (gated)",
+    "modifiedTime": 1793544928962,
+    "name": "Legal Intake | List Activity (gated)",
     "nodes": [
       {
         "context": {
@@ -191,8 +191,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_ietvi",
+        "groupId": "tnvwl-1",
+        "id": "n_tehxj",
         "index": 1,
         "inputs": {
           "result": {
@@ -229,6 +229,16 @@
                 "type": "string",
                 "title": "Request",
                 "description": "The legal_request row id"
+              },
+              "offset": {
+                "type": "integer",
+                "title": "Offset",
+                "description": "Default 0"
+              },
+              "limit": {
+                "type": "integer",
+                "title": "Limit",
+                "description": "Default 50, at most 100"
               }
             },
             "required": [
@@ -258,19 +268,19 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_u6mfo",
+        "groupId": "tnvwl-1",
+        "id": "n_5setp",
         "index": 2,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_ietvi.outputs.request_id }}",
+              "property": "{{ n_tehxj.outputs.request_id }}",
               "filter": {
                 "operator": "MISSING"
               }
             },
             {
-              "property": "{{ n_ietvi.outputs.request_id }}",
+              "property": "{{ n_tehxj.outputs.request_id }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "=\"\""
@@ -298,8 +308,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_u6mfo@ap14c-1@y",
-        "id": "n_a23ho",
+        "groupId": "n_5setp@tnvwl-1@y",
+        "id": "n_rqieh",
         "index": 3,
         "inputs": {
           "result": {
@@ -329,8 +339,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_r1i1n",
+        "groupId": "tnvwl-1",
+        "id": "n_09wna",
         "index": 4,
         "inputs": {
           "filters": [
@@ -383,8 +393,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_r1i1n@ap14c-1@y",
-        "id": "n_t1n84",
+        "groupId": "n_09wna@tnvwl-1@y",
+        "id": "n_k2ltr",
         "index": 5,
         "inputs": {
           "result": {
@@ -414,8 +424,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "CONTINUE",
-        "groupId": "ap14c-1",
-        "id": "n_kj9yz",
+        "groupId": "tnvwl-1",
+        "id": "n_5hnji",
         "index": 6,
         "inputs": {
           "applicationId": "app-7d0745e1e831",
@@ -440,8 +450,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_3n4ma",
+        "groupId": "tnvwl-1",
+        "id": "n_ieped",
         "index": 7,
         "inputs": {
           "triggerInputCondition": {
@@ -451,7 +461,7 @@
                 "property": "id",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_ietvi.outputs.request_id }}"
+                  "value": "{{ n_tehxj.outputs.request_id }}"
                 }
               }
             ]
@@ -495,8 +505,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_qb0zj",
+        "groupId": "tnvwl-1",
+        "id": "n_lqqbv",
         "index": 8,
         "inputs": {
           "output": {
@@ -549,13 +559,15 @@
             "required": []
           },
           "compile_static": false,
-          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef toInt = { Object v, int dflt -> if (v instanceof Number) return ((Number) v).intValue(); try { return (str(v) as BigDecimal).intValue() } catch (Exception e) { return dflt } }\nString LEGAL_ROLE_ID = '6ae6e7c2bb03e47586493e1f'\nString uid = str(value('uid'))\nif (uid ==~ /-?\\d+\\.0+/) uid = uid.substring(0, uid.indexOf('.'))\nboolean signedIn = uid != '' && !(uid in ['0', '-1', 'null'])\nList roles = asList(asMap(value('roles')).userRoles).collect { str(it) }\nboolean legal = signedIn && roles.contains(LEGAL_ROLE_ID)\nList found = asList(asMap(value('request')).objects)\nMap row = found ? asMap(found[0]) : [:]\nMap p = asMap(row.properties)\nString wanted = str(value('requestId'))\nboolean exists = str(row.id) != '' && str(row.id) == wanted && p.removed != true\nboolean submitter = signedIn && str(asMap(p.submitter).userId) == uid\nboolean dealTeam = signedIn && asList(p.dealTeam).any { str(asMap(it).userId) == uid }\nint limit = toInt(value('limit'), 50)\nif (limit <= 0) limit = 50\nif (limit > 100) limit = 100\nint offset = toInt(value('offset'), 0)\nif (offset < 0) offset = 0\nreturn [allowed: signedIn && exists && (legal || submitter || dealTeam), legal: legal, uid: uid, limit: limit, offset: offset]\n",
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef toInt = { Object v, int dflt -> if (v instanceof Number) return ((Number) v).intValue(); try { return (str(v) as BigDecimal).intValue() } catch (Exception e) { return dflt } }\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nString uid = str(value('uid'))\nif (uid ==~ /-?\\d+\\.0+/) uid = uid.substring(0, uid.indexOf('.'))\nboolean signedIn = uid != '' && !(uid in ['0', '-1', 'null'])\ndef userRoles = asMap(value('roles')).userRoles; List roles = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { String id -> roles.contains(id) }\nList found = asList(asMap(value('request')).objects)\nMap row = found ? asMap(found[0]) : [:]\nMap p = asMap(row.properties)\nString wanted = str(value('requestId'))\nboolean exists = str(row.id) != '' && str(row.id) == wanted && p.removed != true\nboolean submitter = signedIn && str(asMap(p.submitter).userId) == uid\nboolean dealTeam = signedIn && asList(p.dealTeam).any { str(asMap(it).userId) == uid }\nint limit = toInt(value('limit'), 50)\nif (limit <= 0) limit = 50\nif (limit > 100) limit = 100\nint offset = toInt(value('offset'), 0)\nif (offset < 0) offset = 0\nreturn [allowed: signedIn && exists && (legal || submitter || dealTeam), legal: legal, uid: uid, limit: limit, offset: offset]\n",
           "captureStdOutput": false,
           "parameters": {
             "uid": "{{ __RUN__.outputs.userId }}",
-            "requestId": "{{ n_ietvi.outputs.request_id }}",
-            "roles": "{{ n_kj9yz.outputs }}",
-            "request": "{{ n_3n4ma.outputs }}"
+            "requestId": "{{ n_tehxj.outputs.request_id }}",
+            "roles": "{{ n_5hnji.outputs }}",
+            "request": "{{ n_ieped.outputs }}",
+            "limit": "{{ n_tehxj.outputs.limit }}",
+            "offset": "{{ n_tehxj.outputs.offset }}"
           }
         },
         "options": {
@@ -577,13 +589,13 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_zo5dt",
+        "groupId": "tnvwl-1",
+        "id": "n_c8k2f",
         "index": 9,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_qb0zj.outputs.result.allowed }}",
+              "property": "{{ n_lqqbv.outputs.result.allowed }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
@@ -611,8 +623,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_zo5dt@ap14c-1@y",
-        "id": "n_xvhza",
+        "groupId": "n_c8k2f@tnvwl-1@y",
+        "id": "n_o4w5d",
         "index": 10,
         "inputs": {
           "result": {
@@ -642,13 +654,13 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_s0te0",
+        "groupId": "tnvwl-1",
+        "id": "n_jww18",
         "index": 11,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_qb0zj.outputs.result.legal }}",
+              "property": "{{ n_lqqbv.outputs.result.legal }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
@@ -663,7 +675,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Legal sees every thread",
+        "subTitle": "Legal sees every line",
         "title": "Condition",
         "type": "IF_ELSE"
       },
@@ -676,8 +688,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_s0te0@ap14c-1@y",
-        "id": "n_pfppx",
+        "groupId": "n_jww18@tnvwl-1@y",
+        "id": "n_achtq",
         "index": 12,
         "inputs": {
           "triggerInputCondition": {
@@ -687,20 +699,13 @@
                 "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_ietvi.outputs.request_id }}"
-                }
-              },
-              {
-                "property": "properties_removed",
-                "filter": {
-                  "operator": "NOT_EQUAL",
-                  "value": true
+                  "value": "{{ n_tehxj.outputs.request_id }}"
                 }
               }
             ]
           },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "legal_comment",
+          "object_type": "legal_activity",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
           "sortBy": [
@@ -716,8 +721,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "paginateBy": "OFFSET",
-            "limit": 200,
-            "offset": 0
+            "limit": "{{ n_lqqbv.outputs.result.limit }}",
+            "offset": "{{ n_lqqbv.outputs.result.offset }}"
           },
           "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": true,
@@ -729,7 +734,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Every comment thread, newest first",
+        "subTitle": "Every activity line, newest first",
         "title": "Fetch records",
         "type": "ACTION"
       },
@@ -742,8 +747,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_s0te0@ap14c-1@y",
-        "id": "n_3dn3p",
+        "groupId": "n_jww18@tnvwl-1@y",
+        "id": "n_wpifw",
         "index": 13,
         "inputs": {
           "output": {
@@ -781,7 +786,7 @@
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\nMap f = asMap(binding.hasVariable('fetched') ? fetched : null)\nList rows = asList(f.objects).collect { Object o ->\n    Map m = asMap(o)\n    Map p = new LinkedHashMap(asMap(m.properties))\n    p.remove('portalToken')\n    [id: m.id] + p\n}\ndef total = f.total instanceof Number ? ((Number) f.total).longValue() : rows.size()\nreturn [rows: rows, total: total, hasMore: f.hasMore == true]\n",
           "captureStdOutput": false,
           "parameters": {
-            "fetched": "{{ n_pfppx.outputs }}"
+            "fetched": "{{ n_achtq.outputs }}"
           }
         },
         "options": {
@@ -790,7 +795,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "One row per thread: id plus its fields",
+        "subTitle": "One row per line: id plus its fields",
         "title": "Execute Groovy code",
         "type": "ACTION"
       },
@@ -803,8 +808,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_s0te0@ap14c-1@y",
-        "id": "n_eud4t",
+        "groupId": "n_jww18@tnvwl-1@y",
+        "id": "n_fhrjo",
         "index": 14,
         "inputs": {
           "result": {
@@ -812,11 +817,11 @@
             "message": "=\"\"",
             "rows": {
               "ua:type": "mappedArray",
-              "source": "{{ n_3dn3p.outputs.result.rows }}",
-              "items": "{{ n_3dn3p.outputs.result.rows[0] }}"
+              "source": "{{ n_wpifw.outputs.result.rows }}",
+              "items": "{{ n_wpifw.outputs.result.rows[0] }}"
             },
-            "total": "{{ n_3dn3p.outputs.result.total }}",
-            "hasMore": "{{ n_3dn3p.outputs.result.hasMore }}"
+            "total": "{{ n_wpifw.outputs.result.total }}",
+            "hasMore": "{{ n_wpifw.outputs.result.hasMore }}"
           }
         },
         "options": {
@@ -838,8 +843,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_9x041",
+        "groupId": "tnvwl-1",
+        "id": "n_y61kl",
         "index": 15,
         "inputs": {
           "triggerInputCondition": {
@@ -849,27 +854,20 @@
                 "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_ietvi.outputs.request_id }}"
+                  "value": "{{ n_tehxj.outputs.request_id }}"
                 }
               },
               {
-                "property": "properties_removed",
-                "filter": {
-                  "operator": "NOT_EQUAL",
-                  "value": true
-                }
-              },
-              {
-                "property": "properties_mentions_userId",
+                "property": "properties_internal",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_qb0zj.outputs.result.uid }}"
+                  "value": false
                 }
               }
             ]
           },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "legal_comment",
+          "object_type": "legal_activity",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
           "sortBy": [
@@ -885,8 +883,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "paginateBy": "OFFSET",
-            "limit": 200,
-            "offset": 0
+            "limit": "{{ n_lqqbv.outputs.result.limit }}",
+            "offset": "{{ n_lqqbv.outputs.result.offset }}"
           },
           "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": true,
@@ -898,7 +896,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Only the threads that mention the caller, newest first",
+        "subTitle": "Only the lines marked for the requester (internal = false), newest first",
         "title": "Fetch records",
         "type": "ACTION"
       },
@@ -911,8 +909,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_n1s46",
+        "groupId": "tnvwl-1",
+        "id": "n_y8jns",
         "index": 16,
         "inputs": {
           "output": {
@@ -950,7 +948,7 @@
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\nMap f = asMap(binding.hasVariable('fetched') ? fetched : null)\nList rows = asList(f.objects).collect { Object o ->\n    Map m = asMap(o)\n    Map p = new LinkedHashMap(asMap(m.properties))\n    p.remove('portalToken')\n    [id: m.id] + p\n}\ndef total = f.total instanceof Number ? ((Number) f.total).longValue() : rows.size()\nreturn [rows: rows, total: total, hasMore: f.hasMore == true]\n",
           "captureStdOutput": false,
           "parameters": {
-            "fetched": "{{ n_9x041.outputs }}"
+            "fetched": "{{ n_y61kl.outputs }}"
           }
         },
         "options": {
@@ -959,7 +957,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "One row per thread: id plus its fields",
+        "subTitle": "One row per line: id plus its fields",
         "title": "Execute Groovy code",
         "type": "ACTION"
       },
@@ -972,8 +970,8 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "ap14c-1",
-        "id": "n_ir015",
+        "groupId": "tnvwl-1",
+        "id": "n_xqcia",
         "index": 17,
         "inputs": {
           "result": {
@@ -981,11 +979,11 @@
             "message": "=\"\"",
             "rows": {
               "ua:type": "mappedArray",
-              "source": "{{ n_n1s46.outputs.result.rows }}",
-              "items": "{{ n_n1s46.outputs.result.rows[0] }}"
+              "source": "{{ n_y8jns.outputs.result.rows }}",
+              "items": "{{ n_y8jns.outputs.result.rows[0] }}"
             },
-            "total": "{{ n_n1s46.outputs.result.total }}",
-            "hasMore": "{{ n_n1s46.outputs.result.hasMore }}"
+            "total": "{{ n_y8jns.outputs.result.total }}",
+            "hasMore": "{{ n_y8jns.outputs.result.hasMore }}"
           }
         },
         "options": {
@@ -1014,7 +1012,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

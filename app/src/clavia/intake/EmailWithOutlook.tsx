@@ -64,7 +64,7 @@ export function defaultVersion(d: IntakeDocument, at?: number): number | undefin
  * can say so; Create refuses them.
  */
 export function recipientsOf(r: RequestRow, emailOf: (userId: string) => string | undefined = () => undefined): Recipient[] {
-  const all: Recipient[] = [
+  const all: Omit<Recipient, 'key'>[] = [
     ...(r.contact?.email || r.contact?.name
       ? [{ email: r.contact.email ?? '', name: r.contact.name || r.contact.email || '', role: r.contact.role || 'Counterparty', kind: 'external' as const }]
       : []),

@@ -30,20 +30,7 @@ import {
   unresolvedComments,
   type CommentRow,
   type LegalCommentRow,
-  type MemberIndex,
 } from '@/data/intakeRecords'
-
-/** A member index with just the rows `memberFor` looks at. */
-const indexOf = (members: unknown[] = []) =>
-  ({ byId: new Map(), byKey: new Map(), members, loading: false, error: undefined }) as unknown as MemberIndex
-
-const ROGER = {
-  id: 'm1',
-  member_key: 'roger-bennett',
-  full_name: 'Roger Bennett',
-  email: 'roger@lumen.io',
-  platform_user_id: '106758',
-}
 
 describe('commentStatus', () => {
   it('reads the three the object stores', () => {
@@ -88,7 +75,7 @@ describe('adaptComment', () => {
   }
 
   it('carries the anchor, the words and the thread across', () => {
-    const c = adaptComment(row, indexOf([ROGER]))
+    const c = adaptComment(row)
     expect(c.id).toBe('c1')
     expect(c.comment_key).toBe('c1')
     expect(c.request).toBe('r1')
@@ -105,18 +92,25 @@ describe('adaptComment', () => {
     expect(c.mentions).toEqual([{ user_id: '116065', name: 'Priya Nair' }])
   })
 
-  it('matches the author to a member row, and keeps the legal row’s own name', () => {
-    const c = adaptComment(row, indexOf([ROGER]))
-    expect(c.who).toBe('m1')
+  // A thread read back from Word carries `author.external`: the pane tags it External.
+  it('marks a thread that came from Word, and no other', () => {
+    expect(adaptComment(row).external).toBeUndefined()
+    expect(adaptComment({ ...row, author: { name: 'Omar Haddad', external: true } }).external).toBe(true)
+  })
+
+  // People are platform users (dec.2026-10-31.intake-people-are-platform-users): the author is
+  // their stored name and platform user id, with no member row looked up.
+  it('names the author by the legal row’s own name and platform user id', () => {
+    const c = adaptComment(row)
+    expect(c).not.toHaveProperty('who')
     expect(c.who_label).toBe('Roger Bennett')
     expect(c.who_user_id).toBe('106758')
   })
 
   // The same rule `adaptActivity` and `documentVersionsOf` keep: Clavia is Clavia, never a
   // member row that happens to share an id.
-  it('reads an agent author as Clavia and matches no member', () => {
-    const c = adaptComment({ ...row, author: { userId: '106758', name: 'Clavia', agent: true } }, indexOf([ROGER]))
-    expect(c.who).toBeUndefined()
+  it('reads an agent author as Clavia', () => {
+    const c = adaptComment({ ...row, author: { userId: '106758', name: 'Clavia', agent: true } })
     expect(c.who_label).toBe('Clavia')
   })
 
@@ -124,14 +118,13 @@ describe('adaptComment', () => {
   // the person Clavia wrote for. Without the second, the person Clavia wrote a comment for is
   // never offered Edit or Delete on it, though the automation would let them.
   it('owns a comment by its author, or by whoever Clavia wrote it for', () => {
-    expect(adaptComment(row, indexOf()).owner_user_id).toBe('106758')
+    expect(adaptComment(row).owner_user_id).toBe('106758')
     const forRoger = adaptComment(
       { ...row, author: { name: 'Clavia', agent: true, onBehalfOf: { userId: '106758', name: 'Roger Bennett' } } },
-      indexOf(),
     )
     expect(forRoger.owner_user_id).toBe('106758')
     expect(forRoger.who_user_id).toBeUndefined()
-    expect(adaptComment({ ...row, author: { name: 'Clavia', agent: true } }, indexOf()).owner_user_id).toBeUndefined()
+    expect(adaptComment({ ...row, author: { name: 'Clavia', agent: true } }).owner_user_id).toBeUndefined()
   })
 
   it('owns a reply the same way', () => {
@@ -143,7 +136,6 @@ describe('adaptComment', () => {
           { id: 'r2', author: { name: 'Clavia', agent: true, onBehalfOf: { userId: '106758' } }, text: 'b', at: 2 },
         ],
       },
-      indexOf(),
     )
     expect(c.replies.map((r) => r.owner_user_id)).toEqual(['116065', '106758'])
   })
@@ -151,20 +143,20 @@ describe('adaptComment', () => {
   // THE WHOLE-VERSION COMMENT. The automation writes `str(p.quote)`, so a comment with no
   // selection is stored as `''` — and `''` is at index 0 of every text ever written.
   it('reads a blank quote as NO anchor, not as an anchor on the first character', () => {
-    expect(adaptComment({ ...row, quote: '' }, indexOf()).quote).toBeUndefined()
-    expect(adaptComment({ ...row, quote: '   ' }, indexOf()).quote).toBeUndefined()
-    expect(adaptComment({ ...row, quote: undefined }, indexOf()).quote).toBeUndefined()
+    expect(adaptComment({ ...row, quote: '' }).quote).toBeUndefined()
+    expect(adaptComment({ ...row, quote: '   ' }).quote).toBeUndefined()
+    expect(adaptComment({ ...row, quote: undefined }).quote).toBeUndefined()
   })
 
   it('reads a blank assignee and clause as absent rather than as an empty string', () => {
-    const c = adaptComment({ ...row, assignee: '  ', assigneeName: '', clause: '' }, indexOf())
+    const c = adaptComment({ ...row, assignee: '  ', assigneeName: '', clause: '' })
     expect(c.assignee).toBeUndefined()
     expect(c.assignee_name).toBeUndefined()
     expect(c.clause).toBeUndefined()
   })
 
   it('keeps replies in the order they were said, with their edited mark', () => {
-    const c = adaptComment(row, indexOf([ROGER]))
+    const c = adaptComment(row)
     expect(c.replies.map((x) => x.id)).toEqual(['r100', 'r200'])
     expect(c.replies[1]!.edited).toBe(true)
     expect(c.replies[1]!.who_label).toBe('Clavia')
@@ -176,19 +168,18 @@ describe('adaptComment', () => {
   it('drops a reply with no id, which nothing could act on', () => {
     const c = adaptComment(
       { ...row, replies: [{ author: { name: 'Nobody' }, text: 'orphan', at: 1 }, { id: 'r9', text: 'kept', at: 2 }] },
-      indexOf(),
     )
     expect(c.replies.map((x) => x.id)).toEqual(['r9'])
   })
 
   it('drops a mention that names nobody', () => {
-    expect(adaptComment({ ...row, mentions: [{}, { name: 'Priya Nair' }] }, indexOf()).mentions).toEqual([
+    expect(adaptComment({ ...row, mentions: [{}, { name: 'Priya Nair' }] }).mentions).toEqual([
       { user_id: undefined, name: 'Priya Nair' },
     ])
   })
 
   it('survives a row with nothing but an id', () => {
-    const c = adaptComment({ id: 'c9' }, indexOf())
+    const c = adaptComment({ id: 'c9' })
     expect(c.text).toBe('')
     expect(c.status).toBe('open')
     expect(c.replies).toEqual([])
@@ -197,7 +188,7 @@ describe('adaptComment', () => {
   })
 
   it('falls back to the row’s createdTime when the automation wrote no `at`', () => {
-    expect(adaptComment({ id: 'c9', createdTime: 777 }, indexOf()).at).toBe(777)
+    expect(adaptComment({ id: 'c9', createdTime: 777 }).at).toBe(777)
   })
 })
 

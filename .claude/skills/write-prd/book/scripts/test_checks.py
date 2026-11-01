@@ -155,6 +155,32 @@ def list_page(scope_row=LIST_ROW):
             NO_JOURNEYS]
 
 
+# #99: the project list loads 50 at a time and has a filter, so a read started from it must say
+# which filters it follows, or how much it reads. Its scope rule names only the workspace.
+PROJECT_PAGES_Q = ("screens/index.md", "## Screen cases\n", """```question
+id: q.project-list-pages
+blocks: [screen.project-list.k.loads-in-pieces]
+ask: The project list loads 50 projects at a time, and has a status filter. In what order do the pages come?
+options: [newest first (recommended); by name]
+default_if_no_answer: newest first
+door: two-way
+who: product owner
+status: open
+answer: none
+```
+
+## Screen cases
+""")
+PROJECT_PAGES = [PROJECT_PAGES_Q,
+                 ("screens/index.md", "| screen.project-list.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every project |",
+                  "| screen.project-list.k.loads-in-pieces | loads-in-pieces | q.project-list-pages |\n"
+                  "| screen.project-list.k.direct-link | direct-link | q.project-list-pages |\n"
+                  "| screen.project-list.k.filter-cleared | filter-cleared | q.project-list-pages |")]
+LIST_NARROWING = (P + "list.md", "list only the projects of the workspace the member is signed in to.",
+                  "list only the projects of the workspace the member is signed in to. It follows the screen's "
+                  "search and filters, and reads the whole result, up to 500 rows.")
+
+
 PART_DONE_TASK = "| task.create.k.part-done | part-done | n/a: the project write and the task write run in one store call |\n"
 CALL_FAILS_TASK = "| task.create.k.call-fails | call-fails | n/a: the one store call writes both or neither |\n"
 # #78: Mark done stops a reminder email (its outside case is answered), so two calls at once may
@@ -585,6 +611,9 @@ EXTRA_FAULTS = [
      RENAME[:4] + [(L + "delete.md", "old_ids: []", "old_ids: [label.delete.r.untag -> label.delete.r.no-such-rule]")]),
     # #54: a read action never says which scope it reads in
     ("K26", "a read action with no scope case", list_page("")),
+    # #99: a read from a paged, filtered list names only the caller scope
+    ("K26", "a read from a paged, filtered list whose scope rule names only the caller scope",
+     list_page() + PROJECT_PAGES),
     # #78: each case asked in one form only
     ("K26", "an action whose outside case is answered says same-time n/a",
      [(T + "complete.md", "| task.complete.k.same-time | same-time | q.done-while-sending |", SAME_TIME_NA)]),
@@ -683,6 +712,8 @@ PASSES = [
      [NO_REMIND_START, (T + "remind.md", "started_from: [send-reminders]", "started_from: []"),
       (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids"), NO_JOURNEYS], []),
     ("#54: a read action names the scope it reads in", list_page(), []),
+    ("#99: a read from a paged, filtered list names the filters it follows and how much it reads",
+     list_page() + PROJECT_PAGES + [LIST_NARROWING], []),
     ("#68: a rename names its live id, and the gap rows cite the live id", RENAME_TO + [GAPS_LIVE], []),
     ("#61: a mode field lists every value, and marks the one that picks no field", mode_values("none (none), due, sent"), []),
     ("#55: a screen that loads in pieces says what a direct link opens and what a cleared filter brings back",

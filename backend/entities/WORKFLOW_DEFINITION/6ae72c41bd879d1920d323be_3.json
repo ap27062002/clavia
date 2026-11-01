@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae72c41bd879d1920d323be",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae72c41bd879d1920d323be",
-  "version": 1,
-  "cachedAt": "2026-11-01T12:21:15.833Z",
-  "source": "LB-109 gated reads",
+  "version": 3,
+  "cachedAt": "2026-11-01T14:56:16.235Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6ae72c41bd879d1920d323be"
@@ -14,17 +14,17 @@
     "appsUsed": [],
     "createdTime": 1793535041567,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793535540583,
-      "deployedBy": 109625,
-      "deployedDefinitionId": "6ae72e346c50a7193ca51a0b",
-      "deploymentNotes": "LB-109: gated Get Request by request_key, id or draft_case_id. Same gate as List; drafts only for submitter or Legal; not found and not yours both answer \"Request not found\". portalToken stripped.",
+      "deployedAt": 1793544654156,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae751ce662b51356cbd77b2",
+      "deploymentNotes": "Roles read moved out of the try so a failed read counts as not legal instead of refusing.",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1
+      "version": 3,
+      "workflowVersion": 3
     },
-    "description": "Reads one legal_request by request number, row id or draft chat id for the signed-in caller. Legal role holders may read any row that is not removed; anyone else only rows they submitted or sit on the deal team of, and drafts only when they submitted them. Not found and not yours give the same answer. portalToken is never returned.",
+    "description": "Reads one legal_request by request number, row id or draft chat id for the signed-in caller. Legal or Admin role holders may read any row that is not removed; anyone else only rows they submitted or sit on the deal team of, and drafts only when they submitted them. Not found and not yours give the same answer. portalToken is never returned.",
     "edges": [
       {
         "fromNodeId": "n_dmd4v",
@@ -58,26 +58,26 @@
       },
       {
         "fromNodeId": "n_dp3sz",
-        "name": "success",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_qdr3e",
         "type": "next"
       },
       {
-        "fromNodeId": "n_dp3sz",
+        "fromNodeId": "n_qdr3e",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pv4tj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qdr3e",
         "name": "error",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_ke6xi",
         "type": "error"
-      },
-      {
-        "fromNodeId": "n_qdr3e",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pv4tj",
-        "type": "next"
       },
       {
         "fromNodeId": "n_pv4tj",
@@ -150,11 +150,11 @@
       }
     ],
     "id": "6ae72c41bd879d1920d323be",
-    "lastModifiedBy": 109625,
-    "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793535540584,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793544654157,
     "lcName": "legal intake | get request (gated)",
-    "modifiedTime": 1793535540584,
+    "modifiedTime": 1793544654157,
     "name": "Legal Intake | Get Request (gated)",
     "nodes": [
       {
@@ -309,7 +309,7 @@
         },
         "debug": false,
         "dirty": false,
-        "fallbackMode": "MANUAL",
+        "fallbackMode": "CONTINUE",
         "groupId": "l9x0b-1",
         "id": "n_dp3sz",
         "index": 4,
@@ -320,10 +320,10 @@
         "options": {
           "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "MANUAL"
+          "stepError": "CONTINUE"
         },
         "skip": false,
-        "subTitle": "Gate: read the caller's roles in the Legal Brain app",
+        "subTitle": "Read the caller's roles (a failed read counts as not legal: the Default role cannot read users)",
         "title": "Fetch users roles",
         "type": "ACTION"
       },
@@ -335,8 +335,8 @@
         },
         "debug": false,
         "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_dp3sz@l9x0b-1@success",
+        "fallbackMode": "MANUAL",
+        "groupId": "l9x0b-1",
         "id": "n_qdr3e",
         "index": 5,
         "inputs": {
@@ -370,10 +370,7 @@
                 "type": "boolean"
               },
               "roles": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "type": "object"
               },
               "request_key": {
                 "type": "string"
@@ -386,16 +383,12 @@
               }
             }
           },
-          "code": "var LEGAL_ROLE_ID = '6ae6e7c2bb03e47586493e1f';\nfunction plain(v) { if (v !== null && typeof v === 'object' && typeof v.toJSONString === 'function') return JSON.parse(String(v.toJSONString())); if (Array.isArray(v)) return v.map(plain); return v; }\nfunction given(v) { return typeof v !== 'undefined' && v !== null && String(v).trim() !== ''; }\nvar IN_USER = typeof userId !== 'undefined' ? userId : null;\nvar IN_ANON = typeof anon !== 'undefined' ? anon : null;\nvar IN_ROLES = typeof roles !== 'undefined' ? roles : null;\nvar IN_KEY = typeof request_key !== 'undefined' ? request_key : null;\nvar IN_ID = typeof id !== 'undefined' ? id : null;\nvar IN_DRAFT = typeof draft_case_id !== 'undefined' ? draft_case_id : null;\nfunction main() {\n  var out = { ok: false, error: '', isLegal: false, uid: '', filter: {} };\n  var uid = given(IN_USER) ? String(IN_USER).trim() : '';\n  var isAnon = IN_ANON !== null && (IN_ANON === true || String(IN_ANON) === 'true');\n  if (isAnon || uid === '' || uid === '0' || uid === '-1' || uid === 'undefined' || uid === 'null') { out.error = 'Not signed in'; return out; }\n  out.uid = uid;\n  var roleList = plain(IN_ROLES !== null ? IN_ROLES : []); if (!Array.isArray(roleList)) roleList = [];\n  out.isLegal = roleList.map(function (r) { return String(r); }).indexOf(LEGAL_ROLE_ID) >= 0;\n  var keys = [];\n  if (given(IN_KEY)) keys.push({ op: 'EQUAL', field: 'properties_number', values: [String(IN_KEY).trim()] });\n  if (given(IN_ID)) keys.push({ op: 'EQUAL', field: 'id', values: [String(IN_ID).trim()] });\n  if (given(IN_DRAFT)) keys.push({ op: 'EQUAL', field: 'properties_draftCaseId', values: [String(IN_DRAFT).trim()] });\n  if (keys.length !== 1) { out.error = 'Give exactly one of request_key, id or draft_case_id'; return out; }\n  out.filter = { op: 'AND', values: [keys[0], { op: 'NOT_EQUAL', field: 'properties_removed', values: [true] }] };\n  out.ok = true;\n  return out;\n}\nresult = main();",
+          "code": "var LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'];\nfunction plain(v) { if (v !== null && typeof v === 'object' && typeof v.toJSONString === 'function') return JSON.parse(String(v.toJSONString())); if (Array.isArray(v)) return v.map(plain); return v; }\nfunction given(v) { return typeof v !== 'undefined' && v !== null && String(v).trim() !== ''; }\nvar IN_USER = typeof userId !== 'undefined' ? userId : null;\nvar IN_ANON = typeof anon !== 'undefined' ? anon : null;\nvar IN_ROLES = typeof roles !== 'undefined' ? roles : null;\nvar IN_KEY = typeof request_key !== 'undefined' ? request_key : null;\nvar IN_ID = typeof id !== 'undefined' ? id : null;\nvar IN_DRAFT = typeof draft_case_id !== 'undefined' ? draft_case_id : null;\nfunction main() {\n  var out = { ok: false, error: '', isLegal: false, uid: '', filter: {} };\n  var uid = given(IN_USER) ? String(IN_USER).trim() : '';\n  var isAnon = IN_ANON !== null && (IN_ANON === true || String(IN_ANON) === 'true');\n  if (isAnon || uid === '' || uid === '0' || uid === '-1' || uid === 'undefined' || uid === 'null') { out.error = 'Not signed in'; return out; }\n  out.uid = uid;\n  var rolesOut = plain(IN_ROLES); var roleList = rolesOut && typeof rolesOut === 'object' ? plain(rolesOut.userRoles) : null; if (!Array.isArray(roleList)) roleList = [];\n  var mineRoles = roleList.map(function (r) { return String(r); });\n  out.isLegal = LEGAL_ROLE_IDS.some(function (id) { return mineRoles.indexOf(id) >= 0; });\n  var keys = [];\n  if (given(IN_KEY)) keys.push({ op: 'EQUAL', field: 'properties_number', values: [String(IN_KEY).trim()] });\n  if (given(IN_ID)) keys.push({ op: 'EQUAL', field: 'id', values: [String(IN_ID).trim()] });\n  if (given(IN_DRAFT)) keys.push({ op: 'EQUAL', field: 'properties_draftCaseId', values: [String(IN_DRAFT).trim()] });\n  if (keys.length !== 1) { out.error = 'Give exactly one of request_key, id or draft_case_id'; return out; }\n  out.filter = { op: 'AND', values: [keys[0], { op: 'NOT_EQUAL', field: 'properties_removed', values: [true] }] };\n  out.ok = true;\n  return out;\n}\nresult = main();",
           "isAsync": false,
           "parameters": {
             "userId": "{{ __RUN__.outputs.userId }}",
             "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
-            "roles": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_dp3sz.outputs.userRoles }}",
-              "items": "{{ n_dp3sz.outputs.userRoles[0] }}"
-            },
+            "roles": "{{ n_dp3sz.outputs }}",
             "request_key": "{{ n_dmd4v.outputs.request_key }}",
             "id": "{{ n_dmd4v.outputs.id }}",
             "draft_case_id": "{{ n_dmd4v.outputs.draft_case_id }}"
@@ -404,7 +397,7 @@
         "options": {
           "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "MANUAL"
         },
         "skip": false,
         "subTitle": "Check the key and build the lookup filter",
@@ -420,7 +413,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_dp3sz@l9x0b-1@success",
+        "groupId": "n_qdr3e@l9x0b-1@success",
         "id": "n_pv4tj",
         "index": 6,
         "inputs": {
@@ -460,7 +453,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_pv4tj@n_dp3sz@l9x0b-1@success@y",
+        "groupId": "n_pv4tj@n_qdr3e@l9x0b-1@success@y",
         "id": "n_bbd35",
         "index": 7,
         "inputs": {
@@ -489,7 +482,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "MANUAL",
-        "groupId": "n_dp3sz@l9x0b-1@success",
+        "groupId": "n_qdr3e@l9x0b-1@success",
         "id": "n_cvufl",
         "index": 8,
         "inputs": {
@@ -530,7 +523,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cvufl@n_dp3sz@l9x0b-1@success@success",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
         "id": "n_td4ce",
         "index": 9,
         "inputs": {
@@ -593,7 +586,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cvufl@n_dp3sz@l9x0b-1@success@success",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
         "id": "n_5car4",
         "index": 10,
         "inputs": {
@@ -633,7 +626,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_5car4@n_cvufl@n_dp3sz@l9x0b-1@success@success@y",
+        "groupId": "n_5car4@n_cvufl@n_qdr3e@l9x0b-1@success@success@y",
         "id": "n_7ukj7",
         "index": 11,
         "inputs": {
@@ -662,7 +655,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cvufl@n_dp3sz@l9x0b-1@success@success",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
         "id": "n_9llmx",
         "index": 12,
         "inputs": {
@@ -691,7 +684,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cvufl@n_dp3sz@l9x0b-1@success@error",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@error",
         "id": "n_sft3l",
         "index": 13,
         "inputs": {
@@ -720,7 +713,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_dp3sz@l9x0b-1@error",
+        "groupId": "n_qdr3e@l9x0b-1@error",
         "id": "n_ke6xi",
         "index": 14,
         "inputs": {
@@ -756,7 +749,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
