@@ -345,3 +345,131 @@ html:has(.word-pane) body {
 .word-pane .word-ask-card-fallback {
   padding: 0 16px 8px;
 }
+
+/* The Ask Clavia clause card's own parts, laid out as the ChargePoint add-in's card (LB-256):
+   a header of the clause name and a "● Strong ▾" chip, the redline, and a footer of
+   "Reasoning ›", Dismiss and a black "Apply ▾" pill. Plain buttons with these classes, not the
+   app's Button, so the SDK's same-named utilities in the thread cannot repaint them. The dots sit
+   outside .word-pane too, because the strength menu is portalled to the body. */
+.word-pane .word-ask-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.word-pane .word-ask-card-name {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cv-text);
+}
+.word-pane .word-ask-card-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--cv-line);
+  border-radius: 999px;
+  background: var(--cv-surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cv-text);
+}
+.word-pane button.word-ask-card-chip {
+  cursor: pointer;
+}
+.word-pane button.word-ask-card-chip:hover:not(:disabled) {
+  background: var(--cv-bg-sunk);
+}
+.word-pane button.word-ask-card-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.word-ask-card-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #2f6b45;
+}
+.word-ask-card-dot[data-strength='moderate'] {
+  background: #c08a1e;
+}
+.word-ask-card-dot[data-strength='light'] {
+  background: #8a8580;
+}
+.word-pane .word-ask-card-redline p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cv-text);
+}
+.word-pane .word-ask-card-reasoning {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--cv-text-soft);
+}
+.word-pane .word-ask-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+.word-pane .word-ask-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--cv-text-soft);
+  cursor: pointer;
+}
+.word-pane .word-ask-card-link:hover:not(:disabled) {
+  color: var(--cv-text);
+}
+.word-pane .word-ask-card-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.word-pane .word-ask-card-reasoning-chevron {
+  transition: transform 150ms ease;
+}
+.word-pane .word-ask-card-reasoning-chevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+.word-pane .word-ask-card-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 11px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #1a1918;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.word-pane .word-ask-card-apply:hover:not(:disabled) {
+  background: #3a3836;
+}
+.word-pane .word-ask-card-apply:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.word-pane .word-ask-card-link:focus-visible,
+.word-pane .word-ask-card-chip:focus-visible,
+.word-pane .word-ask-card-apply:focus-visible {
+  outline: 2px solid var(--cv-text-soft);
+  outline-offset: 2px;
+}

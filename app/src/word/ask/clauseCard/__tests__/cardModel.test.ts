@@ -1,7 +1,7 @@
 import type { CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { describe, expect, it } from 'vitest'
 
-import { cardsIn, isClauseCardMessage, isDeletionNote, mergeCards, toClauseCard } from '../cardModel'
+import { cardsIn, isClauseCardMessage, isDeletionNote, mergeCards, reasoningFor, toClauseCard } from '../cardModel'
 import { cardClauseId, engineClauseFor, optionRedline } from '../clauseDiff'
 // a Doc Suggestions message as the fetch-conversation automation returned it, case id blanked
 import sample from './docSuggestionsMessage.json'
@@ -103,6 +103,57 @@ describe('message to card', () => {
 
   it('is nothing for a message with no inputs', () => {
     expect(toClauseCard({ ...message, interfaceDetails: { slug: 'doc-suggestions' } })).toBeUndefined()
+  })
+})
+
+describe('the Reasoning section', () => {
+  const full = toClauseCard(
+    withInputs({
+      findings: ['Hits two Red Lines.'],
+      assessment: 'One-sided',
+      risk: 'high',
+      confidence: 0.82,
+      response: 'Push back',
+      match: 'partial',
+      matched_provision: 'Remedies 7.1',
+      basis: 'Playbook Red Lines',
+      jurisdiction_note: 'Delaware law',
+      what_it_does: ['Makes remedies one-sided', 'Waives the bond'],
+      watch_items: 'Injunctions',
+      actions: [{ label: 'Lead with Strong' }],
+      options: [{ strength: 'strong', updated_clause: 'New words.', description: 'Adds the 48-hour window.' }],
+    }),
+  )!
+
+  it('keeps every field the card used to show, in reading order, the chosen wording first', () => {
+    expect(reasoningFor(full, full.options[0])).toEqual([
+      'Adds the 48-hour window.',
+      'Hits two Red Lines.',
+      'Assessment: One-sided',
+      'Risk: high',
+      'Confidence: 0.82',
+      'Response: Push back',
+      'Match: partial',
+      'Matched provision: Remedies 7.1',
+      'Basis: Playbook Red Lines',
+      'Jurisdiction: Delaware law',
+      'What it does: Makes remedies one-sided',
+      'Waives the bond',
+      'Watch for: Injunctions',
+      'Next steps: Lead with Strong',
+    ])
+  })
+
+  it('leaves out what the agent did not send, and the wording note when none is picked', () => {
+    const card = toClauseCard(message)!
+    const paragraphs = reasoningFor(card)
+    expect(paragraphs).toEqual(card.findings)
+    expect(paragraphs.join(' ')).not.toMatch(/Risk:|What it does:|undefined/)
+  })
+
+  it('is empty for a card with nothing to explain', () => {
+    const bare = toClauseCard(withInputs({ findings: [], options: [{ strength: 'light', updated_clause: 'x' }] }))!
+    expect(reasoningFor(bare, bare.options[0])).toEqual([])
   })
 })
 
