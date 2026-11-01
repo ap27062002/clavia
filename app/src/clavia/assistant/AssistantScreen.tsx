@@ -1,92 +1,132 @@
-// Submit with AI — the Clavia Intake agent, mounted as the platform's own copilot.
+// Submit with AI — the Clavia agent, mounted as the platform's own copilot, laid out as the
+// prototype's request chat (proto:src/intake-ai.js rqStartChat): the conversation on the left,
+// opening with Clavia's greeting and three ways to begin, and the request beside it from the
+// first moment, empty until the agent's first update_draft makes the draft.
 //
-// This is not a chat we build. `<Copilot>` is the same block the platform renders in its
-// own copilot surfaces: streaming replies, thought pills, the rendered message blocks, the
-// composer, and the canvas beside the thread. We supply the agent id and the copy.
+// The copilot block draws its own landing (the agent's name and description) before the first
+// message, which is not the prototype's opening. So until the person sends something, this
+// screen draws the opening itself and keeps the copilot mounted but hidden: its sendMessage
+// works only once `<CopilotChat />` has mounted. The first message, typed or picked, goes
+// through the copilot, and from then on the copilot's own thread is shown.
 //
-// WHY THIS WORKS AT ALL. There is no bespoke chat API. Every chat operation is one
-// `executeWorkflowNode` call against the callables app, and which automation implements
-// each operation is configuration on the tenant — the `co_pilot_config` record
-// `ai_agent_co_pilot_config` (type `AI_AGENT`). It is present on orbit with both gating
-// operations populated (`create_case_automation`, `fetch_conversation_automation`), which
-// is what makes `isConfigured` true. Without that record the composer would render dead.
+// The request card is the Shell's artifact panel (ChatRequestArtifact), outside the copilot's
+// provider; assistantBridge carries the chat id, a send function and a reply counter to it.
 //
-// The agent needs no DEPLOYMENT for this route. `deployments: []` on Clavia Intake only
-// means it is absent from the platform's copilot nav and from Slack; the callables route
-// reaches it from `agentId` alone. The platform's own node-debugging agent is wired the
-// same way, with zero deployments.
-//
-// WHAT THIS SCREEN DELIBERATELY DOES NOT DO. It is the NEW-request half of the agent's
-// job only. The agent also answers questions about an existing request, but it learns
-// WHICH request from `runtimeContext.legalRequestId`, and neither `<Copilot>` nor
-// `useCopilotChat` can send that. Scoping a chat to a request means creating the case
-// ourselves through `create_case_automation` (which does accept `runtimeContext`) and
-// passing the resulting id in as `chatId`. That is its own piece of work; until then,
-// pointing this screen at a request would give the agent no idea what was being asked
-// about, which is worse than not offering it.
-
-import { Copilot } from '@unifyapps/app-builder-sdk/copilot'
+// The agent needs no DEPLOYMENT for this route: the callables route reaches it from `agentId`
+// alone. It learns what to do from its intake-drafting skill, and builds the draft with its
+// update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
+import { useEffect, useState } from 'react'
+import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
-import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
+import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
+import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
+import { useChatDraft } from '@/clavia/assistant/useChatDraft'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
+import Composer from '@/clavia/chat/Composer'
+import { STARTS } from '@/clavia/intake/requestDraft'
+import { useRereadCaseLists } from '@/data/chatCase'
 
-// NO `welcomeText` below. The prop exists on `CopilotConfigProps` and `<Copilot>` ignores
-// it — verified in a browser, the string never reaches the DOM. What renders above an empty
-// thread is the agent's own name and description from the tenant ("Clavia Intake" / "The
-// agent behind the Intake page: Submit with AI and the Ask box on a request"). So the
-// greeting is edited on the AGENT, not here; passing it would be a dead prop that reads
-// like working copy.
+const GREETING =
+  'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.'
+
+const SUGG_AR = (
+  <span className="sugg-ar" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 3v5.5a2 2 0 0 0 2 2h6.5" />
+      <path d="M10 8l2.5 2.5L10 13" />
+    </svg>
+  </span>
+)
+
+/** Inside the provider: tells the card which chat is open and how to send into it. */
+function Bridge() {
+  const { chatId, isGenerating } = useCopilotStatus()
+  const { sendMessage } = useCopilotActions()
+  const set = useAssistantBridge((s) => s.set)
+  useEffect(() => set({ caseId: chatId && chatId !== 'new' ? chatId : undefined }), [chatId, set])
+  useEffect(() => set({ busy: isGenerating }), [isGenerating, set])
+  useEffect(() => set({ send: (message: string) => sendMessage({ message }) }), [sendMessage, set])
+  return null
+}
+
+/** The opening, before the first message: the greeting, three ways to begin, and the composer. */
+function Opening({ onStart }: { onStart: (text: string) => void }) {
+  const { sendMessage } = useCopilotActions()
+  const start = (text: string) => {
+    sendMessage({ message: text })
+    onStart(text)
+  }
+  return (
+    <>
+      <div className="thread-scroll">
+        <div className="thread-inner">
+          <div className="msg msg-bot">
+            <div className="prose">
+              <p>{GREETING}</p>
+            </div>
+            <div className="sugg">
+              <div className="sugg-h">Suggestions</div>
+              {STARTS.map((t) => (
+                <button key={t} className="sugg-it" type="button" onClick={() => start(t)}>
+                  {SUGG_AR}
+                  <span>{t}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="thread-dock">
+        <Composer mini noModel ariaLabel="Write a message" placeholder="Write a message…" onSend={(text) => start(text)} />
+      </div>
+    </>
+  )
+}
+
+function Head() {
+  const title = useChatDraft()?.title ?? 'New request'
+  return (
+    <header className="thread-head">
+      <div className="thread-title">
+        <span className="thread-title-text">{title}</span>
+      </div>
+    </header>
+  )
+}
 
 export default function AssistantScreen() {
+  const reread = useRereadCaseLists()
+  const replied = useAssistantBridge((s) => s.replied)
+  const [started, setStarted] = useState(false)
+
+  // the request is beside the chat from the moment it opens, as the prototype's is
+  useEffect(() => {
+    useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
+    return () => {
+      useAssistantBridge.getState().set({ caseId: undefined, send: undefined, busy: false })
+    }
+  }, [])
+
   return (
-    // The copilot fills its container, so the container is what gives it a height.
-    // `min-h-0` matters inside the Shell's flex column: without it the thread cannot
-    // scroll and the composer is pushed off the bottom.
-    <div className="flex h-full min-h-0 flex-col">
-      <Copilot
-        agentId={CLAVIA_AGENT_ID}
-        // The wider layout, which suits drafting a request over a narrow panel.
-        //
-        // It does NOT currently give us the draft beside the thread, though the agent
-        // tries. `Legal Intake | Update Draft` fires and pushes a canvas with
-        // `previewDetails.canvas.type: "legal_request_draft"` — and the SDK DISCARDS it.
-        // Its canvas resolver is a closed switch over `Interface | Iframe | PDFViewer |
-        // SheetViewer | MarkdownViewer | JsonViewer | Email | FlowDiagram | DocViewer |
-        // Playbook`; anything else hits `default: console.error('Unhandled canvas
-        // payload'), null`. Verified in a browser: the payload arrives complete, carrying
-        // the draft's `entityId` and its `missing` list, and is thrown away.
-        //
-        // The form-beside-the-chat therefore needs Update Draft to push a SUPPORTED type
-        // — `Interface`, pointing at a page that renders the draft. That automation is
-        // ours (LB-68), so it is our change to make, but it is not this screen's.
-        size="lg"
-        // LIGHT, not `system`, and the reason is a trap worth knowing. `system` on a
-        // dark-mode machine resolves to dark, the copilot root gets `ua-variables-dark`,
-        // and it then paints dark TEXT tokens without a dark BACKGROUND. Clavia is a
-        // hard-light app (`body` background `oklch(1 0 0)`), so every agent word came out
-        // `rgba(255,255,255,0.98)` on `rgb(255,255,255)` — contrast 1:1, an apparently
-        // empty chat. Pin it to the app's own scheme; revisit if Clavia gains a dark mode.
-        colorScheme="light"
-        placeholder="Tell legal what you need…"
-        // OFF until Doc API is reachable. Attaching a file leads the agent to
-        // `add_document`, which calls `Legal Document | Add` → `Legal Document | Doc API`
-        // → `POST /api/doc`, and orbit does not serve that route (LB-76). The call comes
-        // back `ok: false` and no document row is written, so offering the control would
-        // promise something that cannot work yet.
-        allowAttachments={false}
-        // OFF because one of the actions is dead: per-message actions include Retry, and
-        // `retry_response_automation` is EMPTY on this tenant's `AI_AGENT` copilot config,
-        // so there is no automation to call. Copy and feedback would work
-        // (`feedbackAutomation` is populated).
-        //
-        // It only half-works, and the half it misses is harmless. Verified in a browser:
-        // this suppresses the AGENT-side action row, but hovering the user's own message
-        // still surfaces Copy and Edit. Both of those are client-side, so nothing dead is
-        // reachable — but do not read this prop as "no actions anywhere".
-        showMessageActions={false}
-        className="h-full min-h-0"
-      />
+    <div className="thread cv-assistant">
+      <CopilotProvider agentId={CLAVIA_AGENT_ID} {...CLAVIA_COPILOT} placeholder="Write a message…" className="cv-copilot flex h-full min-h-0 flex-col">
+        <Bridge />
+        <Head />
+        {!started && <Opening onStart={() => setStarted(true)} />}
+        {/* mounted from the start so sendMessage works; shown once the first message is sent */}
+        <div className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
+          <CopilotChat
+            onGeneratingResponseChange={(generating) => {
+              if (generating) return
+              replied()
+              void reread()
+            }}
+          />
+        </div>
+      </CopilotProvider>
     </div>
   )
 }

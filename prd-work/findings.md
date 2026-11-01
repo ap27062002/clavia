@@ -303,3 +303,16 @@ below is what the code chose, written `today`.
 | f.history-one-failed-read-is-silent | code | **The History page says its chats could not be loaded only when both of its reads fail.** When the pinned read fails and Recents answers, or the other way round, the page shows the half that answered and nothing says the rest is missing. | `fe:clavia/history/HistoryScreen.tsx:149 "const failed = pinned.failed && recent.failed"` | chat-thread.r.the-history-page-says-what-it-is-waiting-for |
 | f.chat-history-pass-ran-no-reader | book | **The code reader was not run for this pass**, so `inventory.json` does not hold the History page's controls, the rename dialog or the row menus, and the INV checks cannot see them. The rows were written from the code by hand. Run the reader with `--previous` before the next gap scan of part-1. | `prd-work/inventory.json` | INV1 to INV4 for part-1-chat |
 
+
+## From the Submit with AI prototype pass (2026-11-01)
+
+Asked for in `pm:request-2026-11-01-submit-with-ai-prototype-parity.md:13`. The book still has the
+prototype's request chat only as a removed page (chat-thread.request-thread, `status: removed`) and
+no page for the chat around the real agent. Everything below is what the code chose.
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.clavia-agent-lost-the-intake-tools | code | **`clavia_agent` has the intake-drafting skill but none of its tools.** Commit acab5d4 moved Submit with AI from `legal_intake_agent` to `clavia_agent`; the skill tells the agent to call update_draft, submit_request and list_templates, and the agent had only analyseFile, webSearch, createPlaybook and createDocxOrPdf. Live, it loaded the skill and answered with a numbered list of five or six questions and made no draft. The ten tools of `legal_intake_agent` were added to `clavia_agent` on 2026-11-01, on its unpublished draft. | orbit get_agent clavia_agent v67 `tools`; legal_intake_agent v17 `tools` | every Submit with AI chat until the agent is published |
+| f.submit-with-ai-screen-has-no-page | book | **The request chat's screen has no live page.** The greeting, three starters, the request beside the chat from the start, and Submit Request in its header are built from the prototype (`proto:src/intake-ai.js` rqStartChat, rqRender), which K67 forbids as the only source of a decided rule. | this pass's AssistantScreen and ChatRequestArtifact | a decision page from the PM before merge |
+| f.chat-request-card-misses-fields | code | **The card does not show what update_draft saves as `ndaKind` or `sources`**, because `adaptRequest` reads neither. The prototype shows Kind and a register or Salesforce mark beside each looked-up value. | `fe:data/intakeRecords.ts` adaptRequest | Kind and source marks on the card |
+| f.submit-with-ai-drawn-by-copilot-block | doubt | **The chat is drawn by the platform's copilot block**, so its turns show a letter avatar "C" and a "Thoughts" header, not Clavia's quill trace and suggestion rows as the playbook chat does. Moving it to `useCopilotChat` and ThreadView, with an Intake artifact keyed by the request's row id, was proposed. | `fe:clavia/assistant/AssistantScreen.tsx` | the prototype's look inside the thread |
