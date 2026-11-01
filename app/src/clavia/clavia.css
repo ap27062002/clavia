@@ -2162,6 +2162,17 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-confirm-n { flex: none; min-width: 24px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .pb-confirm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-confirm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+/* renaming from the list: the name in one field, selected, ready to be typed over
+   (proto:src/playbooks.css .pb-rename-in) */
+.pb-rename-in {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 16px;
+  font: inherit; font-size: 14.5px; color: var(--text);
+  height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--surface); outline: 0;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.pb-rename-in:focus { border-color: var(--text-faint); box-shadow: 0 0 0 3px rgba(20,20,19,.05); }
+.pb-rename-in::placeholder { color: var(--text-faint); }
 .pb-btn {
   appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500;
   height: 34px; padding: 0 14px; border-radius: 9px;
