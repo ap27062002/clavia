@@ -150,4 +150,16 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-template-reclaim-field-list-rederivation-ambiguity | Apoorva Ankit | 2026-10-31 | leave it for devs |
 | q.templates-depth | Apoorva Ankit | 2026-10-31 | leave it, revisit with the rest of Templates |
 | q.legal-template-request-type-picks-nothing | Apoorva Ankit | 2026-10-31 | the map decides and the column comes off the template, so what is offered for a type is set in one place and a template carries no claim about it |
-| q.playbook-list-row-menu-prototype | Harshal Kotti | 2026-11-01 | same as vercel https://clavia-ten.vercel.app/#playbooks: a Playbooks list row's menu is the prototype's View, Edit with Chat, Rename, Share, Duplicate, then Delete, on every row, and it replaces q.playbook-list-row-menu (Copy Link and Download leave the list menu) |
+| q.legal-email-connection-object-lives-where | Apoorva Ankit | 2026-11-01 | leave it to Settings' own connector infrastructure, the same way the editor connection was |
+| q.legal-email-cascade-on-request-delete | Apoorva Ankit | 2026-11-01 | no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted |
+| q.legal-email-subscription-renewal-and-catch-up | Apoorva Ankit | 2026-11-01 | leave it for devs |
+| q.legal-email-recipient-picker-source | Apoorva Ankit | 2026-11-01 | narrow the picker for now: drop the submitter and the assignee, offering only the deal team and the external contact |
+| q.legal-email-own-ev-value | Apoorva Ankit | 2026-11-01 | no — keep reusing `email`, and tell the three apart by the line's own words |
+| q.legal-email-extra-entry-points | Apoorva Ankit | 2026-11-01 | ship the viewer icon only for now; the Documents row menu and the request's own ⋯ menu wait for a later slice |
+| q.legal-email-who-may | Apoorva Ankit | 2026-11-01 | only the person the request is assigned to, plus a legal admin |
+| q.legal-email-create-two-drafts-at-once | Apoorva Ankit | 2026-11-01 | refuse the second call while the first is still in flight |
+| q.legal-email-sent-detection-latency | Apoorva Ankit | 2026-11-01 | a usual-case target: most deliveries arrive well inside 2 minutes over the webhook, and the delta-query catch-up guarantees the rest eventually land |
+| q.legal-email-sent-dedupe | Apoorva Ankit | 2026-11-01 | yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op |
+| q.legal-email-reply-dedupe | Apoorva Ankit | 2026-11-01 | yes — keep the inbox message's own id on the activity line, and refuse to log it a second time |
+| q.legal-email-reply-docx-which-document-if-several-were-sent | Apoorva Ankit | 2026-11-01 | ask the person which of the attached documents the reply's file is a new version of, rather than guessing |
+| q.legal-request-read-boundary-mechanism-is-the-platforms-call | Sujal Aggarwal | 2026-11-01 | option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation that tests the signed-in user at the server, and once the screens read only through those automations, direct read and write of the legal objects is taken away from every role but legal's through object permissions. In two steps: the automations ship first, the role change follows |

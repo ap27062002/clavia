@@ -354,8 +354,8 @@ proofs: []
 sources:
   - fe:clavia/intake/RequesterPortal.tsx:148 "maySeeRequesterView({ userId: me.userId, email: me.email, legal }, r)"
   - fe:clavia/intake/RequesterPortal.tsx:101 "const legal = !!followerId(me) || !!me.email?.trim()"
-  - fe:data/intakeRecords.ts:1060 "if (asker.legal) return true"
-  - fe:data/intakeRecords.ts:1007 "return false"
+  - fe:data/intakeRecords.ts:1134 "if (asker.legal) return true"
+  - fe:data/intakeRecords.ts:952 "return false"
   - fe:clavia/intake/RequesterPortal.tsx:89 "This request is not yours to view."
 ```
 
@@ -382,14 +382,14 @@ is refused.
 **It matches on platform user id or address, and it does not reuse samePerson, which sits beside it
 and compares the same shape.** samePerson is id-exclusive: when both sides carry an id it compares
 those and never looks at the address
-(`fe:data/intakeRecords.ts:1024 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
+(`fe:data/intakeRecords.ts:1079 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
 right where it is used, for deciding who wrote a thread entry, because two ids there mean two actors.
 It is wrong for letting somebody in on this tenant, where one person legitimately holds two ids
-(`fe:data/intakeRecords.ts:1046 "ids: a session can carry"`), so
+(`fe:data/intakeRecords.ts:1119 "ids: a session can carry"`), so
 id-exclusive matching would turn the actual requester away from their own request. Matching on id
 **or** address is a widening, and it is safe because an address names one person: it is the unique key
 on the member record and unique among platform users
-(`fe:data/intakeRecords.ts:1051 "identifies one human: it is"`).
+(`fe:data/intakeRecords.ts:1124 "identifies one human: it is"`).
 It can let nobody new in — only the same person arriving under their other id. Two absent values are
 never a match either, so a request with no submitter recorded does not open to somebody with nothing
 recorded.
@@ -424,7 +424,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-read
 proofs: []
 sources:
   - fe:clavia/intake/RequesterPortal.tsx:65 "useRequestActivity(r?.id, 1, true)"
-  - fe:data/intakeRecords.ts:1862 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+  - fe:data/intakeRecords.ts:1995 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
   - fe:clavia/intake/RequesterPortal.tsx:152 "filter((a) => a.portal === true)"
 ```
 
@@ -440,7 +440,7 @@ LB-85 took the clause and the browser filter out together, so every document on 
 
 **The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
 matches how the row the screens read is built, where the requester's mark *is* the stored mark being
-exactly false (`fe:data/intakeRecords.ts:1359 "portal: row.internal === false"`), so a row whose mark
+exactly false (`fe:data/intakeRecords.ts:1471 "portal: row.internal === false"`), so a row whose mark
 is missing altogether stays back too. Asking instead for anything that is not true would widen the
 read and start sending rows the page then hides, which is the fault being closed and not a tidier
 spelling of it.
@@ -523,7 +523,7 @@ sources:
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts:1393 "activity_key: row.id"`). That the allocation itself is gone is not an
+(`fe:data/intakeRecords.ts:1450 "activity_key: row.id"`). That the allocation itself is gone is not an
 absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
 sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
 the same words on `LB | review.decide_clause`

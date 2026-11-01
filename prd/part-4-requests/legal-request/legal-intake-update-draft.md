@@ -443,7 +443,7 @@ payload arrived complete and was thrown away and nothing appeared beside the thr
 now pushes a frame pointing at the app's own route
 (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1238 "props: [src: '/assistant/draft/' + rid"`),
 and the app now has that route and the screen behind it. The old kind survives only as one key
-inside the inputs the frame is given, where nothing resolves a canvas from it. The assistant screen no longer carries the comment about the discarded payload: since 2026-11-01 it draws the request beside the chat itself, reading the draft this run made by the chat's id (`fe:data/intakeRecords.ts:1859 "{ property: 'properties.draftCaseId', filter: { operator: 'EQUAL', value: caseId ?? '' } },"`), so `f.the-assistant-screen-comment-describes-the-old-canvas` in `prd-work/findings.md` is settled.
+inside the inputs the frame is given, where nothing resolves a canvas from it. The assistant screen no longer carries the comment about the discarded payload: since 2026-11-01 it draws the request beside the chat itself, reading the draft this run made by the chat's id (`fe:data/intakeRecords.ts:1938 "{ property: 'properties.draftCaseId', filter: { operator: 'EQUAL', value: caseId ?? '' } },"`), so `f.the-assistant-screen-comment-describes-the-old-canvas` in `prd-work/findings.md` is settled.
 
 **What is still true is how a failed push is reported, which is not at all.** The child call is set
 to carry on when it fails, so neither the run nor the person is told that the draft did not reach the

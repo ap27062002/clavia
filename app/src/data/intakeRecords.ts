@@ -37,7 +37,9 @@ import { usersOf, type PlatformUser } from './users'
 // (dec.2026-10-31.intake-people-are-platform-users).
 import { useMemberIndex, type IntakeMember, type MemberIndex } from './members'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
-import type { UseDataResult } from '@/lib/data'
+import type { StorageBinding, UseDataResult } from '@/lib/data'
+import { GATED_READS } from './gatedReads'
+import type { CallableBinding } from './callable'
 
 // ─── The legal rows, as they come back flattened ─────────────────────────────
 
@@ -60,6 +62,51 @@ export interface LegalFileRef {
   mimeType?: string
   size?: number
   url?: string
+}
+
+/**
+ * `legal_request.view`: the whole request card, worked out by `Legal Intake | Show Request`
+ * each time the agent saves the draft (update_draft) and again on Submit. The status line,
+ * title, summary, the rows each request type shows, what legal still needs, and the button.
+ * The card beside a Submit with AI chat draws it as given and words nothing of its own.
+ * Only `schemaVersion: 1` is read; a later shape is left undrawn rather than guessed at.
+ */
+export interface IntakeCardView {
+  schemaVersion: 1
+  requestId: string
+  state: 'draft' | 'submitted' | string
+  status?: { kind?: string; text?: string }
+  title?: string
+  summary?: string
+  sections?: Array<{
+    id: string
+    title?: string
+    rows?: Array<{
+      key: string
+      label?: string
+      value?: unknown
+      text?: string
+      empty?: boolean
+      /** where a filled value came from: `register`, `web` or `crm`, with its words */
+      source?: { kind?: string; label?: string }
+    }>
+  }>
+  /** the one thing that holds the submit back (their document), with its words; null when nothing does */
+  need?: { kind?: string; title?: string; text?: string } | null
+  /** the details the agent still asks about, as labels; the agent's list, not drawn on the card */
+  missing?: string[]
+  ready?: boolean
+  submit?: {
+    label?: string
+    enabled?: boolean
+    /** the platform automation Submit calls (LEGAL_INTAKE_CREATE_REQUEST) with `params` */
+    platformAutomation?: string
+    params?: Record<string, unknown>
+    /** after Submit: the request to open */
+    open?: { requestId?: string; number?: string }
+  }
+  /** before the request has a type (`state: 'empty'`): the empty card's words */
+  empty?: { title?: string; text?: string } | null
 }
 
 export interface LegalRequestRow {
@@ -122,6 +169,10 @@ export interface LegalRequestRow {
   missing?: string[]
   /** the agent's own verdict on the draft: nothing left that blocks a submit */
   ready?: boolean
+  /** the request card, worked out whole by `Legal Intake | Show Request` (see IntakeCardView) */
+  view?: IntakeCardView
+  /** the card artifact (e_artifact_detail, type INTAKE) Show Request keeps for this request */
+  artifactId?: string
   submittedAt?: number
   lastActivityAt?: number
   removed?: boolean
@@ -309,6 +360,10 @@ export interface RequestRow {
    * disagree on a real row, and both are shown as stored rather than reconciled here.
    */
   ready?: boolean
+  /** the request card as Show Request stored it: draw it as given, never rework it */
+  view?: IntakeCardView
+  /** names the realtime topic `intake_changed_<artifactId>` Show Request sends on each change */
+  artifact_id?: string
   counterparty_info?: {
     name?: string
     legal_name?: string
@@ -1301,6 +1356,8 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
     gist: row.gist?.trim() || undefined,
     gist_at: row.gistAt,
     ready: row.ready,
+    view: row.view?.schemaVersion === 1 ? row.view : undefined,
+    artifact_id: row.artifactId,
     counterparty_info:
       cpName || cp
         ? {
@@ -1752,6 +1809,30 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
 }
 
 /**
+ * One read of a `legal_*` object: through its gated automation when that exists (LB-109,
+ * ./gatedReads), else the generic FETCH it has always used. Same rows either way — the
+ * automation returns the stored row — so every adapter below is unchanged.
+ *
+ * `storage` is the read as the generic FETCH would send it; `parameters` the same read as
+ * the gated automation names it. The automation always ANDs its own test on top, so the
+ * browser's half can only narrow.
+ */
+function useLegalRead<T>(
+  id: string,
+  gated: CallableBinding | null,
+  storage: StorageBinding,
+  parameters: Record<string, unknown>,
+) {
+  return useData<T>(
+    id,
+    gated ? 'callable' : 'storage',
+    gated
+      ? { binding: storage.object ? gated : null, object: storage.object, parameters, limit: storage.limit, offset: storage.offset }
+      : storage,
+  )
+}
+
+/**
  * One page of intake, by (status, due) as the object's `status_due` index orders it, with
  * `id` last so a tie never repeats or skips a row across pages.
  *
@@ -1765,23 +1846,21 @@ export function useRequestsPage(args: {
   const { filters, page, query } = args
   const me = useSignedInUser()
   const where = useMemo(() => requestWhere(filters, me), [filters, me])
-  const result = useData<LegalRequestRow[]>('intake-requests', 'storage', {
-    object: ENTITY.legalRequest,
-    where,
-    search: query?.trim()
-      ? {
-          fields: ['properties.title', 'properties.number', 'properties.detail'],
-          expression: query.trim(),
-        }
-      : undefined,
-    sort: [
-      { field: 'properties.status', order: 'ASC' },
-      { field: 'properties.due', order: 'ASC' },
-      { field: 'id', order: 'ASC' },
-    ],
-    limit: REQUESTS_PAGE_SIZE,
-    offset: page * REQUESTS_PAGE_SIZE,
-  })
+  const search = query?.trim()
+    ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
+    : undefined
+  const sort: StorageBinding['sort'] = [
+    { field: 'properties.status', order: 'ASC' },
+    { field: 'properties.due', order: 'ASC' },
+    { field: 'id', order: 'ASC' },
+  ]
+  const result = useLegalRead<LegalRequestRow[]>(
+    'intake-requests',
+    GATED_READS.requests,
+    { object: ENTITY.legalRequest, where, search, sort, limit: REQUESTS_PAGE_SIZE, offset: page * REQUESTS_PAGE_SIZE },
+    // `where`, `sort` and `search` are declared as text and parsed by the automation
+    { where: JSON.stringify(where), sort: JSON.stringify(sort), search: JSON.stringify(search ?? {}), offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
+  )
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1792,17 +1871,18 @@ export function useRequestsPage(args: {
 export function useRequestCount(filters: RequestFilters, enabled = true): number | undefined {
   const me = useSignedInUser()
   const where = useMemo(() => requestWhere(filters, me), [filters, me])
-  const result = useData<LegalRequestRow[]>('intake-request-count', 'storage', {
-    object: enabled ? ENTITY.legalRequest : '',
-    where,
-    limit: 1,
-  })
+  const result = useLegalRead<LegalRequestRow[]>(
+    'intake-request-count',
+    GATED_READS.requests,
+    { object: enabled ? ENTITY.legalRequest : '', where, limit: 1 },
+    { where: JSON.stringify(where), sort: '[]', search: '{}', offset: 0, limit: 1, count_only: true },
+  )
   return result.loading ? undefined : result.total
 }
 
 /** One request, by the number its page is routed on (`RQ-1107`). */
 export function useRequest(requestKey: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-request', GATED_READS.request, {
     object: requestKey ? ENTITY.legalRequest : '',
     where: [
       // A DELETED REQUEST IS NOT RETURNED (LB-138). The soft delete sets `removed`, and until
@@ -1813,7 +1893,7 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
       { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
     limit: 1,
-  })
+  }, { request_key: requestKey ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1831,7 +1911,7 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
  * every other intake screen reads.
  */
 export function useLegalRequestById(id: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-draft', GATED_READS.request, {
     object: id ? ENTITY.legalRequest : '',
     where: [
       // deleted requests are not returned here either — see `useRequest` (LB-138)
@@ -1839,7 +1919,7 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
       { property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } },
     ],
     limit: 1,
-  })
+  }, { id: id ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1852,14 +1932,14 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
  * The row keeps its `draftCaseId` after Submit, so the card can then say which number it got.
  */
 export function useDraftForChat(caseId: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-chat-draft', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-chat-draft', GATED_READS.request, {
     object: caseId ? ENTITY.legalRequest : '',
     where: [
       { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
       { property: 'properties.draftCaseId', filter: { operator: 'EQUAL', value: caseId ?? '' } },
     ],
     limit: 1,
-  })
+  }, { draft_case_id: caseId ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1907,7 +1987,8 @@ export function useRequestActivity(
    */
   portalOnly = false,
 ): UseDataResult<RequestActivityRow[]> {
-  const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
+  const limit = ACTIVITY_PAGE_SIZE * Math.max(1, pages)
+  const result = useLegalRead<LegalActivityRow[]>('intake-request-activity', GATED_READS.activity, {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -1919,18 +2000,30 @@ export function useRequestActivity(
       { field: 'properties.at', order: 'DESC' },
       { field: 'id', order: 'DESC' },
     ],
-    limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages),
-  })
+    limit,
+  }, { request_id: requestRowId ?? '', offset: 0, limit })
   // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
   // read holds are never mutated.
-  return useMapped(result, (rows) => rows.map(adaptActivity).reverse(), [])
+  //
+  // Through the gated read the SERVER already holds back internal lines from anyone outside
+  // legal. `portalOnly` still narrows here for legal previewing the requester's view, who may
+  // read everything and is only choosing to see less.
+  return useMapped(
+    result,
+    (rows) =>
+      rows
+        .filter((r) => !portalOnly || !GATED_READS.activity || r.internal === false)
+        .map(adaptActivity)
+        .reverse(),
+    [portalOnly],
+  )
 }
 
 const DOCUMENT_LIMIT = 50
 
 /** A request's documents (not deleted ones), oldest first. Their versions ride along. */
 export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
-  const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
+  const result = useLegalRead<LegalDocumentRow[]>('intake-request-documents', GATED_READS.documents, {
     object: requestRowId ? ENTITY.legalDocument : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -1938,7 +2031,7 @@ export function useRequestDocuments(requestRowId: string | undefined): UseDataRe
     ],
     sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
-  })
+  }, { request_id: requestRowId ?? '' })
   return useMapped(result, (rows) => rows.map(adaptDocument), [])
 }
 
@@ -1967,7 +2060,7 @@ export const COMMENT_LIMIT = 200
  */
 export function useRequestComments(requestRowId: string | undefined): UseDataResult<CommentRow[]> {
   const index = useMemberIndex()
-  const result = useData<LegalCommentRow[]>('intake-request-comments', 'storage', {
+  const result = useLegalRead<LegalCommentRow[]>('intake-request-comments', GATED_READS.comments, {
     object: requestRowId ? ENTITY.legalComment : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -1978,7 +2071,7 @@ export function useRequestComments(requestRowId: string | undefined): UseDataRes
       { field: 'id', order: 'DESC' },
     ],
     limit: COMMENT_LIMIT,
-  })
+  }, { request_id: requestRowId ?? '' })
   return useMapped(result, (rows) => rows.map((row) => adaptComment(row, index)), [index])
 }
 

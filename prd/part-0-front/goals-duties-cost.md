@@ -14,7 +14,7 @@ Numbers a test can fail. Three are written here; every one of them is about Inta
 
 | id | target | number and unit | measured how | proof | source |
 |---|---|---|---|---|---|
-| target.intake-list-page | The intake list never asks the server for more than one page of requests at a time, however many there are | 25 rows per read | count the rows one read returns, on a workspace with more than 25 open requests | n/a: no proof yet | fe:data/intakeRecords.ts:1573 "REQUESTS_PAGE_SIZE = 25" |
+| target.intake-list-page | The intake list never asks the server for more than one page of requests at a time, however many there are | 25 rows per read | count the rows one read returns, on a workspace with more than 25 open requests | n/a: no proof yet | fe:data/intakeRecords.ts:1682 "REQUESTS_PAGE_SIZE = 25" |
 | target.intake-search-pause | The search box waits for a pause in the typing before it reads, so a typed word is one read and not one per keystroke | 300 milliseconds after the last keystroke | time from the last keystroke to the read leaving the browser | n/a: no proof yet | fe:clavia/intake/IntakeListScreen.tsx:125 "SEARCH_PAUSE_MS = 300" |
 | target.intake-acknowledge | Somebody who asks on a channel is told their ask arrived, in the same thread, before they go and chase it | within 1 minute of the message arriving | time from the message's own timestamp to the acknowledgement row on the request | n/a: no proof yet; the channel work is Settings and is not written this run | pm:request-2026-10-28.md:125 "Clavia replies in the same thread within a minute" |
 

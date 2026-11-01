@@ -7,7 +7,7 @@ title: Delete a request for good
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
-touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request]
+touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request, legal-email.l.request]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -138,6 +138,7 @@ proof: none
 | legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-email.l.request | legal-email.l.request | keep | the request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone | legal-email.r.an-email-survives-its-request | decided | see legal-email.r.an-email-survives-its-request |
 
 ## 5. People part way through
 None: a delete takes the request away, so nobody is left waiting on it.

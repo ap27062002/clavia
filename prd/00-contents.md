@@ -113,7 +113,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 4 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 1 | 12 |
+| [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
+| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 6 | 0 | 2 |
+| [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
+| [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 0 | 12 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -185,6 +189,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [Who may read a request, kept deliberately simple — legal, the requester, and the deal team](decisions/dec.2026-10-31.simple-request-accessibility.md) | dec.2026-10-31.simple-request-accessibility | decision | agreed | 0 | 0 | 0 |
 | [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
+| [Deleting a request does not destroy the emails sent or drafted from it](decisions/dec.2026-11-01.an-email-survives-a-request-delete.md) | dec.2026-11-01.an-email-survives-a-request-delete | decision | agreed | 0 | 0 | 0 |
+| [Email with Outlook is built to the PM's own spec — a drafted, reviewed handoff to Outlook, never a direct send](decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md) | dec.2026-11-01.email-with-outlook-is-the-spec | decision | agreed | 0 | 0 | 0 |
+| [The Outlook OAuth connection record lives in Settings, not as a page of this book](decisions/dec.2026-11-01.outlook-connection-lives-in-settings.md) | dec.2026-11-01.outlook-connection-lives-in-settings | decision | agreed | 0 | 0 | 0 |
+| [Reads of the legal objects go through gated automations, then the roles take direct access away](decisions/dec.2026-11-01.reads-go-through-gated-automations.md) | dec.2026-11-01.reads-go-through-gated-automations | decision | agreed | 0 | 0 | 0 |
+| [What happens to emails sent during a failed subscription renewal is the developers' call](decisions/dec.2026-11-01.subscription-renewal-gap-is-the-developers-call.md) | dec.2026-11-01.subscription-renewal-gap-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

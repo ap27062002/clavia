@@ -7,9 +7,10 @@ import { CopilotChat, CopilotProvider } from '@unifyapps/app-builder-sdk/copilot
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
+import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import { useRereadCaseLists } from '@/data/chatCase'
 
 export default function ClaviaCopilot({
@@ -35,6 +36,7 @@ export default function ClaviaCopilot({
   const reread = useRereadCaseLists()
   // a person the chat lets read and comment but not write (a Commenter) gets no composer
   const [canSend, setCanSend] = useState(true)
+  const chatBox = useRef<HTMLDivElement>(null)
   return (
     // The copilot fills its container, so the container is what gives it a height.
     // `min-h-0` matters inside the Shell's flex column: without it the thread cannot
@@ -50,7 +52,8 @@ export default function ClaviaCopilot({
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
-        <div className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
+          <ClaviaAvatars root={chatBox} />
           {/* once per reply, when it ends: by then the conversation exists and has moved */}
           <CopilotChat onGeneratingResponseChange={(generating) => !generating && void reread()} />
         </div>

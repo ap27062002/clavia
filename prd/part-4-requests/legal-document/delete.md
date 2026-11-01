@@ -7,7 +7,7 @@ title: Delete a document
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.delete-document]
 started_by: []
-touches: [legal-comment.l.document, legal-request.l.main-document]
+touches: [legal-comment.l.document, legal-request.l.main-document, legal-email.l.document, legal-email.l.attachment-document]
 writes_fields: [legal-document.f.removed]
 writes_history: [kind.legal-activity-ev.version]
 edits_kinds: []
@@ -209,6 +209,8 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-document.delete~legal-comment.l.document | legal-comment.l.document | cascade | every comment thread on the document is destroyed too — the decided rule, which no code performs: `Legal Document \| Change` writes only `legal_document` and `legal_activity`, and touches no `legal_comment` row at all | legal-comment.r.a-delete-takes-the-comments-with-it | decided | see legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-document.delete~legal-request.l.main-document | legal-request.l.main-document | keep | the request keeps pointing at the deleted document's id on `mainDocumentId`; `Legal Document \| Change` never touches `legal_request` | legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | today | see legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
+| legal-document.delete~legal-email.l.document | legal-email.l.document | keep | an email already sent or drafted from this document keeps naming it by id; the email is the record of what already left the mailbox, not a live view of the document, so deleting the document does not unsend or change it | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
+| legal-document.delete~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | an email's attachment list keeps naming the deleted document and the version it actually sent, for the same reason | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
 
 ## 5. People part way through
 None: delete and restore each take effect in one call, and the 10-second Undo window is a toast's
