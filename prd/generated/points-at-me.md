@@ -66,6 +66,8 @@ Actions of other things that change links this thing holds:
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | legal-comment.l.document | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
+| legal-email.l.attachment-document | legal-email | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged |
+| legal-email.l.document | legal-email | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged |
 | legal-request.l.main-document | legal-request | id only | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | n/a: documents have no archive | n/a: documents are never merged |
 
 Actions of other things that change links this thing holds:
@@ -73,6 +75,17 @@ Actions of other things that change links this thing holds:
 | ripple row | answer | rule |
 |---|---|---|
 | legal-request.delete~legal-document.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
+
+## legal-email
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-document.delete~legal-email.l.attachment-document | keep | legal-email.r.an-email-outlives-its-document |
+| legal-document.delete~legal-email.l.document | keep | legal-email.r.an-email-outlives-its-document |
+| legal-request.delete~legal-email.l.request | keep | legal-email.r.an-email-survives-its-request |
 
 ## legal-intake-settings
 None.
@@ -83,6 +96,7 @@ None.
 | legal-activity.l.request | legal-activity | id only | cascade legal-activity.r.a-request-delete-takes-the-whole-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
 | legal-comment.l.request | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
 | legal-document.l.request | legal-document | id only | cascade legal-document.r.a-request-delete-takes-every-document-and-version | n/a: a request has no archive and no archived state | n/a: requests are never merged |
+| legal-email.l.request | legal-email | id only | keep legal-email.r.an-email-survives-its-request | n/a: a request has no archived state | n/a: requests are never merged |
 
 Actions of other things that change links this thing holds:
 
