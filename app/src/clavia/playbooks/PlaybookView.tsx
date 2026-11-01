@@ -1030,7 +1030,8 @@ export default function PlaybookView({
             onBlur={() => !query && setFindOpen(false)}
           />
           <span className="pbv-find-ct" aria-live="polite">
-            {q ? `${shown} of ${src.clauses.length}` : ''}
+            {/* the prototype's words (playbook-view.js findCt): "No matches" when no clause has it */}
+            {!q ? '' : shown === 0 ? 'No matches' : `${shown} of ${src.clauses.length}`}
           </span>
           <button
             className="pbv-find-x"
@@ -1146,7 +1147,8 @@ export default function PlaybookView({
             )
           })}
         </div>
-        {q && shown === 0 && <EmptyState size="box" icon="search" title="No clause matches that search" line="Try another word: a section's name, a clause's title or any position is searched." />}
+        {/* the prototype's one plain line (playbook-view.js .pbv-none); the clause list is left empty */}
+        {q && shown === 0 && <p className="pbv-none">No clause matches that search.</p>}
         {/* a playbook with nothing in it yet says what to do, rather than leaving a title
             over empty space (LB-185), and offers the two ways the + in the bar does */}
         {!q && src.clauses.length === 0 &&
