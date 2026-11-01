@@ -1,17 +1,7 @@
 import { AlertCircle, AlertTriangle, Info, Loader2, RefreshCw, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
-
-import {
-  ACTIONS_CLASS,
-  CARD_CLASS,
-  CAUTION_MESSAGE_CLASS,
-  ERROR_MESSAGE_CLASS,
-  FOOT_CLASS,
-  NEUTRAL_MESSAGE_CLASS,
-  STATUS_CLASS,
-} from './styles'
+import { ACTIONS_CLASS, CARD_CLASS, FOOT_CLASS, MESSAGE_CLASS, STATUS_CLASS } from './styles'
 import type { ApplyCardState } from './unapplied'
 
 export interface UnappliedCardProps {
@@ -31,30 +21,16 @@ export interface UnappliedCardProps {
   isBusy?: boolean
 }
 
+/** The glyph and the status word, in www's copy (`ContractReviewArtifact.WordResult.card`). */
 const STATUS = {
-  failed: { Icon: AlertCircle, glyph: 'text-destructive', ink: 'text-destructive', word: 'Not applied' },
-  'may-have-changed': {
-    Icon: AlertTriangle,
-    glyph: 'text-warning',
-    ink: 'text-warning-subtle-foreground',
-    word: 'May have changed',
-  },
-  'no-change': {
-    Icon: Info,
-    glyph: 'text-[var(--cv-text-faint)]',
-    ink: 'text-[var(--cv-text-soft)]',
-    word: 'Nothing changed',
-  },
+  failed: { Icon: AlertCircle, word: 'Failed' },
+  'may-have-changed': { Icon: AlertTriangle, word: 'Document may have changed' },
+  'no-change': { Icon: Info, word: 'No change made' },
 } as const
-
-const MESSAGE_CLASS: Record<ApplyCardState, string> = {
-  failed: ERROR_MESSAGE_CLASS,
-  'may-have-changed': CAUTION_MESSAGE_CLASS,
-  'no-change': NEUTRAL_MESSAGE_CLASS,
-}
 
 /**
  * An apply that did not settle into the Word document, shown in place of the suggestion card.
+ * Drawn as www's `common/word/unapplied/UnappliedCard` (styles in word.css, `.word-cp-unapplied*`).
  *
  * Three states: Word refused the edit; there was nothing to change; or Word stopped part way and
  * some of the edit may be in the clause. Only the third offers Undo, and it never offers Try again,
@@ -73,45 +49,39 @@ export function UnappliedCard({
   const status = STATUS[state]
   const retry = mayHaveChanged ? undefined : onRetry
   const undo = mayHaveChanged ? onUndo : undefined
-  const busyIcon = <Loader2 className="size-3 animate-spin" />
+  const busyIcon = <Loader2 aria-hidden className="animate-spin" />
 
   return (
-    <div className={CARD_CLASS} role="status">
+    <div className={CARD_CLASS} data-state={state} role="status">
       {title}
 
-      <div className={MESSAGE_CLASS[state]}>
-        <p className="text-[13px] leading-[1.55] text-[var(--cv-text)]">{message}</p>
+      <div className={MESSAGE_CLASS}>
+        <p>{message}</p>
       </div>
 
       <div className={FOOT_CLASS}>
         <div className={STATUS_CLASS}>
-          <status.Icon aria-hidden className={`size-3 shrink-0 ${status.glyph}`} />
-          <span className={`text-[13px] font-medium ${status.ink}`}>{status.word}</span>
+          <status.Icon aria-hidden />
+          <span>{status.word}</span>
         </div>
 
         <div className={ACTIONS_CLASS}>
           {onDismiss ? (
-            <Button
-              className="text-[13px] text-[var(--cv-text-soft)]"
-              disabled={isBusy}
-              onClick={onDismiss}
-              size="xs"
-              variant="ghost"
-            >
+            <button className="word-cp-soft-button" data-role="dismiss" disabled={isBusy} onClick={onDismiss} type="button">
               Dismiss
-            </Button>
+            </button>
           ) : null}
           {undo ? (
-            <Button className="text-[13px] font-semibold" disabled={isBusy} onClick={undo} size="xs" variant="secondary">
-              {isBusy ? busyIcon : <Undo2 className="size-3" />}
+            <button className="word-cp-soft-button" data-role="primary" disabled={isBusy} onClick={undo} type="button">
+              {isBusy ? busyIcon : <Undo2 aria-hidden />}
               Undo
-            </Button>
+            </button>
           ) : null}
           {retry ? (
-            <Button className="text-[13px] font-semibold" disabled={isBusy} onClick={retry} size="xs" variant="secondary">
-              {isBusy ? busyIcon : <RefreshCw className="size-3" />}
+            <button className="word-cp-soft-button" data-role="primary" disabled={isBusy} onClick={retry} type="button">
+              {isBusy ? busyIcon : <RefreshCw aria-hidden />}
               Try again
-            </Button>
+            </button>
           ) : null}
         </div>
       </div>

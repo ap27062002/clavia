@@ -346,130 +346,655 @@ html:has(.word-pane) body {
   padding: 0 16px 8px;
 }
 
-/* The Ask Clavia clause card's own parts, laid out as the ChargePoint add-in's card (LB-256):
-   a header of the clause name and a "● Strong ▾" chip, the redline, and a footer of
-   "Reasoning ›", Dismiss and a black "Apply ▾" pill. Plain buttons with these classes, not the
-   app's Button, so the SDK's same-named utilities in the thread cannot repaint them. The dots sit
-   outside .word-pane too, because the strength menu is portalled to the body. */
-.word-pane .word-ask-card-head {
+/* ChargePoint's card parts, to the pixel. The values are www's design-system tokens resolved
+   against the add-in's theme (default token mapping over the "UA | Enterprise Chat Theme" warm
+   grey palette above), so each hex below names its token:
+     #ffffff bg-primary   #fefdfb bg-secondary   #f7f5f3 bg-tertiary   #f2f0ee bg-quaternary
+     #edebe8 border-secondary   #f2f0ee border-tertiary   #dbd6d1 border-primary
+     #201f1e text-primary   #4a4745 text-secondary   #6a6662 text-tertiary   #8f8a85 text-quaternary
+     #8f8a85 icon-secondary   #b4ada7 icon-tertiary   #2f2e2d bg-solid-secondary
+     #d92d20 text-error-primary   #079455 text-success-primary   #ecfdf3 utility-success-50
+   Spacing: xxs 2, xs 4, sm 6, md 8, lg 12, xl 16. Radius: sm 6, 2xl 8, md 8, 4xl 12.
+   Type: text-xs 12/16, text-sm 14/20, para-xs 12/18, para-sm 14/22, in Inter.
+   Plain classes, not the app's Tailwind, so the SDK's same-named utilities in the thread cannot
+   repaint them; this sheet is unlayered, so it also wins over the app's own utilities. The menu
+   and the composer's classes sit outside .word-pane because the menus are portalled to <body>. */
+.word-pane .word-ask-card,
+.word-ask-card {
+  /* DocSuggestions SuggestionCard: overflow-hidden rounded-4xl border border-secondary bg-primary */
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #edebe8;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  text-align: left;
+  transition: opacity 160ms ease-out;
+}
+/* head: items-center justify-between gap-md border-b border-tertiary bg-secondary ps-xl pe-lg py-md */
+.word-ask-card-head {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid #f2f0ee;
+  background: #fefdfb;
 }
-.word-pane .word-ask-card-name {
+/* CardTitle: text-sm semi-bold, the size overridden to 13 (line height stays text-sm's 20),
+   text-primary, one line that truncates */
+.word-ask-card-name {
   min-width: 0;
+  flex: 1 1 0%;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
   font-size: 13px;
+  line-height: 20px;
   font-weight: 600;
-  line-height: 1.4;
-  color: var(--cv-text);
+  letter-spacing: 0;
+  color: #201f1e;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.word-pane .word-ask-card-chip {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 8px;
-  border: 1px solid var(--cv-line);
-  border-radius: 999px;
-  background: var(--cv-surface);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--cv-text);
-}
-.word-pane button.word-ask-card-chip {
-  cursor: pointer;
-}
-.word-pane button.word-ask-card-chip:hover:not(:disabled) {
-  background: var(--cv-bg-sunk);
-}
-.word-pane button.word-ask-card-chip:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.word-ask-card-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: #2f6b45;
-}
-.word-ask-card-dot[data-strength='moderate'] {
-  background: #c08a1e;
-}
-.word-ask-card-dot[data-strength='light'] {
-  background: #8a8580;
-}
-.word-pane .word-ask-card-redline p {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--cv-text);
-}
-.word-pane .word-ask-card-reasoning {
+/* RedlineBody: px-xl py-lg; the notes (deletion, outside Word) ride in the same box */
+.word-ask-card-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--cv-text-soft);
+  gap: 8px;
+  padding: 12px 16px;
 }
-.word-pane .word-ask-card-foot {
+.word-ask-card-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #8f8a85;
+}
+.word-ask-card-note[data-tone='delete'] {
+  font-weight: 500;
+  color: #d92d20;
+}
+.word-ask-card-error {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #d92d20;
+}
+/* the redline: HtmlContent para-sm (14/22) text-secondary; del text-error-primary line-through
+   decoration-1; ins bg-utility-success-50 text-success-primary underline decoration-1 */
+.word-cp-redline {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: #4a4745;
+  overflow-wrap: break-word;
+}
+.word-cp-redline del {
+  color: #d92d20;
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+}
+.word-cp-redline ins {
+  background-color: #ecfdf3;
+  color: #079455;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+}
+/* swapping strength replays a 140ms fade (doc-suggestions-redline) */
+.word-cp-redline-in {
+  animation: word-cp-fade-in 140ms ease-out;
+}
+@keyframes word-cp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* the reasoning panel opens by grid rows in 160ms; the clipped child carries no padding */
+.word-cp-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 160ms ease-out;
+}
+.word-cp-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.word-cp-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+/* ReasoningParagraphs: gap-md px-xl pb-lg, para-xs (12/18) text-tertiary */
+.word-cp-reasoning {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.word-cp-reasoning p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: #6a6662;
+}
+/* CardFoot: items-center justify-between gap-md border-t border-tertiary bg-secondary px-lg py-md */
+.word-ask-card-foot {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 28px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #f2f0ee;
+  background: #fefdfb;
 }
-.word-pane .word-ask-card-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: var(--cv-text-soft);
-  cursor: pointer;
-}
-.word-pane .word-ask-card-link:hover:not(:disabled) {
-  color: var(--cv-text);
-}
-.word-pane .word-ask-card-link:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.word-pane .word-ask-card-reasoning-chevron {
-  transition: transform 150ms ease;
-}
-.word-pane .word-ask-card-reasoning-chevron[data-open='true'] {
-  transform: rotate(90deg);
-}
-.word-pane .word-ask-card-apply {
-  display: inline-flex;
+.word-cp-foot-group {
+  display: flex;
   align-items: center;
   gap: 4px;
-  height: 28px;
-  padding: 0 11px 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: #1a1918;
-  color: #fff;
-  font-size: 13px;
+}
+.word-cp-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Reasoning, Dismiss: the neutral soft Button at xs — 8/4 padding inside a 1px transparent
+   border, capped at 24 tall, a 52 floor, 12/16 medium, text-tertiary on nothing; bg-quaternary
+   and text-secondary under the pointer. 6px corners for Reasoning, a pill for Dismiss. */
+.word-cp-soft-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  max-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
+  color: #6a6662;
   cursor: pointer;
 }
-.word-pane .word-ask-card-apply:hover:not(:disabled) {
-  background: #3a3836;
+.word-cp-soft-button[data-shape='pill'] {
+  border-radius: 9999px;
 }
-.word-pane .word-ask-card-apply:disabled {
-  opacity: 0.4;
+.word-cp-soft-button svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.word-cp-soft-button:hover:not(:disabled),
+.word-cp-soft-button:active:not(:disabled) {
+  background: #f2f0ee;
+  color: #4a4745;
+}
+.word-cp-soft-button:disabled {
+  color: #8f8a85;
+  cursor: default;
+  pointer-events: none;
+}
+/* ApplyPill: min-w-[52px] gap-xxs rounded-full bg-solid-secondary px-md py-[5px], 26 tall;
+   the label px-xxs 12/16 medium white, a 12px white chevron; busy is opacity-70 */
+.word-cp-apply {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: #2f2e2d;
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+}
+.word-cp-apply svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+.word-cp-apply-label {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #ffffff;
+}
+.word-cp-apply:disabled,
+.word-cp-apply[data-busy='true'] {
+  opacity: 0.7;
+  cursor: default;
+  pointer-events: none;
+}
+/* the position chip (PositionPicker CHIP_CLASS): min-w-[52px] shrink-0 gap-xxs rounded-full
+   border border-tertiary bg-primary px-md py-xs, 26 tall; bg-quaternary under the pointer and
+   while open; disabled is opacity-70 */
+.word-cp-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  padding: 4px 8px;
+  border: 1px solid #f2f0ee;
+  border-radius: 9999px;
+  background: #ffffff;
+  font-family: inherit;
+  white-space: nowrap;
+}
+button.word-cp-chip {
+  cursor: pointer;
+}
+button.word-cp-chip:hover,
+button.word-cp-chip[data-open='true'] {
+  background: #f2f0ee;
+}
+button.word-cp-chip:disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+/* its label: px-xxs text-xs font-medium text-tertiary, text-secondary on hover and while open */
+.word-cp-chip-label {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #6a6662;
+}
+button.word-cp-chip:hover .word-cp-chip-label,
+button.word-cp-chip[data-open='true'] .word-cp-chip-label {
+  color: #4a4745;
+}
+.word-cp-chip-chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #b4ada7;
+}
+/* PositionMark: a 12px (chip) or 14px (menu) ring in the position's soft fill around an 8px
+   glyph — bg-success-primary #f6fef9 / bg-success-solid #079455 dot for the strongest,
+   bg-warning-primary #fffcf5 / icon-warning #dc6803 down triangle for the fallback */
+.word-cp-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #f6fef9;
+}
+.word-cp-mark[data-size='sm'] {
+  width: 14px;
+  height: 14px;
+}
+.word-cp-mark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #079455;
+}
+.word-cp-mark[data-strength='moderate'] {
+  background: #fffcf5;
+  color: #dc6803;
+}
+.word-cp-mark-triangle {
+  width: 8px;
+  height: 8px;
+}
+.word-cp-mark[data-strength='light'] {
+  background: #f7f5f3;
+}
+.word-cp-mark[data-strength='light'] .word-cp-mark-dot {
+  background: #8f8a85;
+}
+/* the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide, rounded-md, border-secondary,
+   bg-primary, p-xs, the gray-300 two-drop shadow; 6px below its trigger */
+.word-cp-menu {
+  box-sizing: border-box;
+  width: 160px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid #edebe8;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px -2px #dbd6d1, 0 12px 12px -80px #dbd6d1;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+/* a row (MENU_ROW_CLASS over the shared sm row): 32 tall, flush, ps-md pe-sm, rounded-sm;
+   bg-secondary_hover under the pointer, the chosen one bg-secondary */
+.word-cp-menu .word-cp-menu-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 6px 6px 8px;
+  gap: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.word-cp-menu .word-cp-menu-row[data-active='true'] {
+  background: #fefdfb;
+}
+.word-cp-menu .word-cp-menu-row:hover,
+.word-cp-menu .word-cp-menu-row[data-highlighted] {
+  background: #f7f5f3;
+}
+/* the mark and the word: 6 apart (8 in the position menu, MENU_ROW_LABEL_CLASS) */
+.word-cp-menu-label {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: auto;
+}
+.word-cp-menu-label[data-gap='md'] {
+  gap: 8px;
+}
+/* the shared row's title: text-xs, regular, text-secondary, truncating */
+.word-cp-menu-text {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: #4a4745;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.word-cp-menu-check {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #8f8a85;
+}
+/* SettledRow: gap-md rounded-2xl bg-tertiary px-lg py-md; a 14px check in icon-success (or the
+   cross); the title text-sm medium, primary when applied and quaternary when dismissed; the state
+   word text-xs quaternary; a spacer; Undo the xs soft icon button on 6px corners */
+.word-cp-settled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f7f5f3;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+.word-cp-settled-glyph {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #8f8a85;
+}
+.word-cp-settled-glyph[data-applied='true'] {
+  color: #079455;
+}
+.word-cp-settled-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #8f8a85;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.word-cp-settled[data-applied='true'] .word-cp-settled-title {
+  color: #201f1e;
+}
+.word-cp-settled-word {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #8f8a85;
+}
+.word-cp-settled-spacer {
+  height: 1px;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+/* the xs soft IconButton: 24 square, 6px corners, a 12px glyph in text-tertiary */
+.word-cp-icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #6a6662;
+  cursor: pointer;
+}
+.word-cp-icon-button svg {
+  width: 12px;
+  height: 12px;
+}
+.word-cp-icon-button:hover:not(:disabled) {
+  background: #f2f0ee;
+  color: #4a4745;
+}
+.word-cp-icon-button:disabled {
+  color: #8f8a85;
   cursor: default;
 }
-.word-pane .word-ask-card-link:focus-visible,
-.word-pane .word-ask-card-chip:focus-visible,
-.word-pane .word-ask-card-apply:focus-visible {
-  outline: 2px solid var(--cv-text-soft);
-  outline-offset: 2px;
+/* CommentComposer: border-t border-secondary px-xl py-lg, gap-md; the Textarea at sm (p-lg,
+   text-xs, 6px corners, border-tertiary, border-secondary on hover, border-primary with focus,
+   no ring), three rows; Cancel the ghost xs Button, Apply the solid one at 26 */
+.word-cp-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #edebe8;
+}
+.word-cp-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 74px;
+  padding: 12px;
+  resize: none;
+  border: 1px solid #f2f0ee;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  color: #201f1e;
+}
+.word-cp-field::placeholder {
+  color: #0000004d;
+}
+.word-cp-field:hover {
+  border-color: #edebe8;
+}
+.word-cp-field:focus {
+  border-color: #dbd6d1;
+}
+.word-cp-field:disabled {
+  background: #f7f5f3;
+  color: #8f8a85;
+}
+.word-cp-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.word-cp-ghost-button,
+.word-cp-solid-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.word-cp-ghost-button svg,
+.word-cp-solid-button svg {
+  width: 12px;
+  height: 12px;
+}
+.word-cp-ghost-button {
+  color: #6a6662;
+}
+.word-cp-ghost-button:hover:not(:disabled) {
+  color: #4a4745;
+  text-decoration: underline;
+}
+.word-cp-solid-button {
+  min-width: 52px;
+  background: #2f2e2d;
+  color: #ffffff;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+}
+.word-cp-solid-button:hover:not(:disabled) {
+  background: #201f1e;
+}
+.word-cp-ghost-button:disabled {
+  color: #8f8a85;
+  cursor: default;
+}
+.word-cp-solid-button:disabled {
+  background: #f7f5f3;
+  color: #8f8a85;
+  cursor: default;
+}
+.word-cp-soft-button:focus-visible,
+.word-cp-chip:focus-visible,
+.word-cp-apply:focus-visible,
+.word-cp-icon-button:focus-visible,
+.word-cp-ghost-button:focus-visible,
+.word-cp-solid-button:focus-visible {
+  outline: 2px solid #edebe8;
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-cp-redline-in,
+  .word-cp-reveal,
+  .word-ask-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* An apply that did not land (www common/word/unapplied): the card shell at 16 above, 15 at the
+   sides and 14 below, gap-lg; the message box rounded-md px-lg, pt-lg pb-[13px], on the state's
+   softest fill (bg-error-primary #fffbfa, bg-warning-primary #fffcf5, bg-tertiary #f7f5f3), 13 on
+   para-sm's 22 in text-primary; the foot gap-md, the status gap-sm with a 12px glyph
+   (utility-error-600 / utility-warning-600 / icon-tertiary) and 13 medium in the matching ink
+   (text-error-primary / text-warning-primary / text-tertiary); the actions gap-xxs, Dismiss 13
+   medium tertiary and Try again / Undo 13 semi-bold with a 12px glyph 4px from the word. */
+.word-cp-unapplied {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 16px 15px 14px;
+  border: 1px solid #edebe8;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+.word-cp-unapplied-message {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 12px 13px;
+  border-radius: 8px;
+  background: #fffbfa;
+}
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-message {
+  background: #fffcf5;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-message {
+  background: #f7f5f3;
+}
+.word-cp-unapplied-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: #201f1e;
+}
+.word-cp-unapplied-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.word-cp-unapplied-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #d92d20;
+}
+.word-cp-unapplied-status svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #d92d20;
+}
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-status,
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-status svg {
+  color: #dc6803;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-status {
+  color: #6a6662;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-status svg {
+  color: #b4ada7;
+}
+.word-cp-unapplied-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+.word-cp-unapplied-actions .word-cp-soft-button {
+  font-size: 13px;
+}
+.word-cp-unapplied-actions .word-cp-soft-button[data-role='primary'] {
+  gap: 4px;
+  font-weight: 600;
 }

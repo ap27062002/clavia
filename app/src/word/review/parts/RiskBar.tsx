@@ -1,19 +1,13 @@
-import { cn } from '@/lib/utils'
-
 import { COUNTED_POSITIONS, POSITION_LABEL } from '../labels'
 import { getRiskSegments } from '../logic/positionCounts'
 import type { ClausePosition, PositionCounts } from '../types'
-import { POSITION_FILL } from './ClauseMark'
 
 /**
- * How the document scored, as one bar. Each part filters the list to its position; pressing it
- * again shows all. While a run is going and nothing is scored yet, a faint bar holds the space
- * with a zero for each position at its end, as the ChargePoint add-in shows it (LB-198), so
- * nothing jumps when the first verdict lands.
- *
- * Drawn as the team's Figma has it (LB-257): a 16px bar on a light grey track, each part its own
- * fully rounded pill with a small gap between parts, no outer ring, and the count white at the
- * part's right end. Parts share the width by flex-grow, so the gaps never push the bar wider.
+ * How the document scored, as one bar (www RiskBar): a 20px track in bg-tertiary with 2px of
+ * padding, each part a 16px pill as wide as its share, the count white at its right end. Each
+ * part filters the list to its position; pressing it again shows all. While a run is going and
+ * nothing is scored yet, a zero for each position sits at the bar's end, so nothing jumps when the
+ * first verdict lands. Styles in review.css, `.word-rv-risk*`.
  */
 export default function RiskBar({
   counts,
@@ -31,15 +25,9 @@ export default function RiskBar({
   if (segments.length === 0) {
     if (!isRunning) return null
     return (
-      <div
-        aria-label="No clauses scored yet"
-        className="flex h-4 items-center justify-end gap-1 overflow-hidden rounded-full bg-[#f2f0ee]"
-      >
+      <div aria-label="No clauses scored yet" className="word-rv-risk" data-pending="true" role="img">
         {COUNTED_POSITIONS.map((position) => (
-          <span
-            key={position}
-            className={cn('flex h-full min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold text-white', POSITION_FILL[position])}
-          >
+          <span className="word-rv-risk-part" data-position={position} key={position}>
             0
           </span>
         ))}
@@ -48,26 +36,21 @@ export default function RiskBar({
   }
 
   return (
-    <div className="flex h-4 gap-1 overflow-hidden rounded-full bg-[#f2f0ee]">
+    <div className="word-rv-risk">
       {segments.map((segment) => {
         const label = POSITION_LABEL[segment.position]
         const isActive = activePosition === segment.position
-        const isDimmed = activePosition !== undefined && !isActive
         return (
           <button
-            aria-label={`${label}: ${String(segment.count)}. Show only these.`}
+            aria-label={`Filter by ${label}, ${String(segment.count)} clause${segment.count === 1 ? '' : 's'}`}
             aria-pressed={isActive}
+            className="word-rv-risk-part"
+            data-position={segment.position}
             key={segment.position}
-            className={cn(
-              // the count at the segment's right end, as the UnifyApps add-in has it (LB-246)
-              'flex min-w-0 basis-0 items-center justify-end rounded-full pe-2 text-[11px] leading-none font-semibold text-white tabular-nums transition-[flex-grow,opacity] duration-300 ease-out hover:opacity-90',
-              POSITION_FILL[segment.position],
-              isDimmed && 'opacity-35',
-            )}
             onClick={() => {
               onSelect(isActive ? undefined : segment.position)
             }}
-            style={{ flexGrow: segment.widthPct }}
+            style={{ width: `${String(segment.widthPct)}%` }}
             type="button"
           >
             {segment.count}
