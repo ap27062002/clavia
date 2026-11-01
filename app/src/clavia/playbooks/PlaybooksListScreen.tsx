@@ -279,7 +279,7 @@ export default function PlaybooksListScreen() {
       emptyLabel={emptyLabel}
       emptyIcon="book"
       emptyTitle={emptyTitle}
-      noMatch={{ title: 'No match found', line: 'This search yielded no results. Refine and search.', clear: 'Clear Search' }}
+      noMatchLine="No playbook matches that search."
       // the header's own New Playbook, so the menu opens where it always does
       emptyAction={
         status === 'archived' || status === 'live'
