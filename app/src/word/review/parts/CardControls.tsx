@@ -88,6 +88,10 @@ export function PositionChip({
   )
 }
 
+// Apply as the reference add-in draws it (LB-251): a black, fully rounded pill, white text
+const APPLY_PILL_CLASS =
+  'h-7 rounded-full bg-[#111111] px-3.5 text-xs font-medium text-white hover:bg-[#2a2a2a] aria-expanded:bg-[#2a2a2a] dark:bg-white dark:text-[#111111] dark:hover:bg-white/85'
+
 /** Apply, with a menu for how: tracked, without tracking, or with a comment. */
 export function ApplyMenu({
   modes,
@@ -101,7 +105,12 @@ export function ApplyMenu({
   const offered = APPLY_MODES.filter((mode) => modes.includes(mode))
   if (offered.length < 2) {
     return (
-      <Button disabled={disabled} onClick={() => { onApply(offered[0] ?? DEFAULT_APPLY_MODE) }} size="xs">
+      <Button
+        className={APPLY_PILL_CLASS}
+        disabled={disabled}
+        onClick={() => { onApply(offered[0] ?? DEFAULT_APPLY_MODE) }}
+        size="xs"
+      >
         Apply
       </Button>
     )
@@ -109,9 +118,9 @@ export function ApplyMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
-        <Button size="xs">
+        <Button className={cn(APPLY_PILL_CLASS, 'gap-1 pe-2.5')} size="xs">
           Apply
-          <ChevronDown className="size-3" />
+          <ChevronDown className="size-3 opacity-80" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-48">

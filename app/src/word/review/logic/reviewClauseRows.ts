@@ -162,12 +162,14 @@ export function toReviewClauseFromRow(row: ReviewClauseRow): ReviewClause | unde
   const summary = asText(row.summary).trim() || asText(row.deep_summary).trim() || asText(row.issue).trim()
   const reasons = toReasons(row)
   const recommendation = RECOMMENDATION_BY_POSITION[position]
+  const playbookClauseKey = asText(row.playbook_clause).trim()
   return {
     // by title, so a clause keeps its id (and its Word records) from run to run
     id: clauseIdFromTitle(title),
     title,
     position,
     ...(clauseText ? { clauseText } : {}),
+    ...(playbookClauseKey ? { playbookClauseKey } : {}),
     ...(summary ? { summary } : {}),
     ...(reasons.length ? { reasons } : {}),
     ...(recommendation ? { recommendation } : {}),

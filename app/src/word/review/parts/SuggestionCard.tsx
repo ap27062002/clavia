@@ -1,4 +1,4 @@
-import { Check, Loader2, MessageSquare, Sparkles, Undo2, X } from 'lucide-react'
+import { Check, Loader2, MessageSquare, PencilSparkles, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -185,13 +185,13 @@ function ProposalCard({
             <>
               {onEditWithAi ? (
                 <Button
-                  className="text-[13px]"
+                  className="-ms-1.5 text-[13px] font-normal text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]"
                   disabled={isRewriting}
                   onClick={() => { setPanel('refine') }}
                   size="xs"
-                  variant="secondary"
+                  variant="ghost"
                 >
-                  {isRewriting ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3 text-[var(--cv-gold)]" />}
+                  {isRewriting ? <Loader2 className="size-3.5 animate-spin" /> : <PencilSparkles className="size-3.5" />}
                   {isRewriting ? 'Rewriting…' : 'Edit with AI'}
                 </Button>
               ) : null}

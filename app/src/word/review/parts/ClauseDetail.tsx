@@ -24,21 +24,16 @@ export default function ClauseDetail({
   onAccept?: () => Promise<AcceptResult>
   actions: SuggestionActions
 }) {
-  const { summary, reasons, facts, suggestion } = detail
-  const hasReasoning = Boolean(summary || reasons?.length || facts || (onAccept && acceptState))
+  const { reasons, facts, suggestion } = detail
+  // one paragraph, never a bulleted list (LB-249): the summary, or with none the reasons run together
+  const summary = detail.summary.trim() || (reasons ?? []).map((reason) => reason.text.trim()).filter(Boolean).join(' ')
+  const hasReasoning = Boolean(summary || facts || (onAccept && acceptState))
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-1 pb-4">
       {hasReasoning ? (
         <div className="flex flex-col gap-2 ps-7">
           {summary ? <p className="text-[13px] leading-[1.6] text-[var(--cv-text)]">{summary}</p> : null}
-          {reasons?.length ? (
-            <ul className="flex list-disc flex-col gap-1 ps-4 text-[13px] leading-[1.55] text-[var(--cv-text-soft)] marker:text-[var(--cv-text-faint)]">
-              {reasons.map((reason, index) => (
-                <li key={`${String(index)}-${reason.text}`}>{reason.text}</li>
-              ))}
-            </ul>
-          ) : null}
           {facts ? (
             <div className="flex gap-3 text-[13px]">
               <span className="w-14 shrink-0 text-xs font-medium text-[var(--cv-text-faint)]">We need</span>
