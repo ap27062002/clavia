@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6add009cf14ba609d4f88640",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add009cf14ba609d4f88640",
-  "version": 7,
-  "cachedAt": "2026-11-01T10:33:10.942Z",
+  "version": 8,
+  "cachedAt": "2026-11-01T11:08:44.957Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -233,9 +233,9 @@
     "id": "6add009cf14ba609d4f88640",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793528431503,
+    "lastPlatformUpdateOn": 1793530356492,
     "lcName": "legal intake | change comment",
-    "modifiedTime": 1793528431503,
+    "modifiedTime": 1793530356492,
     "name": "Legal Intake | Change Comment",
     "nodes": [
       {
@@ -690,6 +690,13 @@
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
+              }
+            },
+            {
+              "property": "{{ n_doc.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
               }
             }
           ],
@@ -1172,6 +1179,13 @@
                 "operator": "NOT_EQUAL",
                 "value": "true"
               }
+            },
+            {
+              "property": "{{ n_01jvs.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              }
             }
           ],
           "operator": "AND"
@@ -1290,7 +1304,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 7,
+    "version": 8,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

@@ -591,6 +591,206 @@
       "leaks": [
         "Word Comments op write saves each .docx as an e_asset row; no automation removes it (asset cleanup is out of scope, PM ticket LB-227)."
       ]
+    },
+    {
+      "id": "w4-edited-in-word-never-deletes-a-clavia-thread",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP (review finding): a thread made in Clavia and pushed into the live Word file, then edited in Word in both its words and its quoted text, is missed by the matcher. A live read must not mark the Clavia thread removed: deletion needs positive evidence (the thread's own word key was seen in an earlier read and is now absent). Draft v16 removes it, because it counts any thread made before the last push as known to Word. The edit is stood in for by a file whose one comment has the same author and different words and quote.",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "db": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${db}",
+            "quote": "Purpose",
+            "text": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread original"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread original"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${db}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${db}"
+          },
+          "expect": {
+            "editorFile.uniqueId": {
+              "exists": true
+            },
+            "editorFile.pushedAt": {
+              "exists": true
+            }
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "de": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${de}",
+            "quote": "Confidential Information",
+            "text": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread edited in Word"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${de}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "threads": 1
+          },
+          "save": {
+            "fe": "file"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${db}",
+            "file": "${fe}",
+            "live": true
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "removed": 0
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "text": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread original",
+            "removed": false
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} w4-edited-in-word-never-deletes-a-clavia-thread "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "Word Comments op write saves each .docx as an e_asset row; no automation removes it (asset cleanup is out of scope, PM ticket LB-227).",
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site."
+      ]
     }
   ]
 }

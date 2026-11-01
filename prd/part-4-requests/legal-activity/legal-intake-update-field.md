@@ -732,7 +732,7 @@ no request lost its words while the step ran there.
 the deployed ones, and neither names `Mask at completion` anywhere. Update Field says so where it was
 deployed (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:22 "LB-95: a move into Done no longer calls Mask at completion (nothing is masked)."`),
 and so does Signing
-(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_4.json:22 "removes the call to Legal Intake | Mask at completion when a signing moves a request into Done"`).
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_5.json:22 "removes the call to Legal Intake | Mask at completion when a signing moves a request into Done"`).
 Both still declare `masked` and `maskError` in their answer, marked
 `be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:200 "No longer returned: nothing is masked at completion"`;
 nothing fills either and the app reads neither. `Legal Intake | Mask at completion` itself is still
