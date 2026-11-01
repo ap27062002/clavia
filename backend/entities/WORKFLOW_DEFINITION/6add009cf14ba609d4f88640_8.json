@@ -1,0 +1,1310 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6add009cf14ba609d4f88640",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6add009cf14ba609d4f88640",
+  "version": 8,
+  "cachedAt": "2026-11-01T11:21:36.567Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6add009cf14ba609d4f88640"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182471894,
+    "deleted": false,
+    "deployedVersion": 5,
+    "deploymentState": {
+      "deployedAt": 1793531979660,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae7204b3687116aed7482f0",
+      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
+      "status": "DEPLOYED",
+      "version": 5,
+      "workflowVersion": 8
+    },
+    "description": "Starts a comment thread on words in a document version (op add), or replies to, resolves, reopens, edits or deletes one.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mbrs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mbrs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4c3oo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4c3oo",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4c3oo",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1cx1v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1cx1v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_frabv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_frabv",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_addSave",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_frabv",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3euvk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_addSave",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2fhfk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2fhfk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ae41r",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ae41r",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gwzwl",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ae41r",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopA",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gwzwl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopA",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3mpky",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3mpky",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lvpl1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lvpl1",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lvpl1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xrytg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b4hxn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b4hxn",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n9pm9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_b4hxn",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cumjd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n9pm9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cumjd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cumjd",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_01jvs",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_cumjd",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_01jvs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s54so",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s54so",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_62ry5",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_s54so",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_62ry5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6add009cf14ba609d4f88640",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793531979661,
+    "lcName": "legal intake | change comment",
+    "modifiedTime": 1793531979661,
+    "name": "Legal Intake | Change Comment",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "comment": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "commentId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "assignTo": {
+                "additionalProperties": true,
+                "description": "{userId, name}",
+                "title": "Assign to",
+                "type": "object"
+              },
+              "blockId": {
+                "description": "op add",
+                "title": "Paragraph id",
+                "type": "string"
+              },
+              "caseId": {
+                "description": "Filled in by the platform for the agent; leave it out",
+                "title": "Chat",
+                "type": "string"
+              },
+              "clause": {
+                "description": "op add",
+                "title": "Clause",
+                "type": "string"
+              },
+              "commentId": {
+                "description": "The thread; leave it out for op add",
+                "title": "Comment",
+                "type": "string"
+              },
+              "documentId": {
+                "description": "op add: the document",
+                "title": "Document",
+                "type": "string"
+              },
+              "mentions": {
+                "description": "[{userId, name}]; op add: the first one gets the thread unless assignTo says otherwise",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Mentioned",
+                "type": "array"
+              },
+              "op": {
+                "description": "add | reply | resolve | reopen | status | edit | delete | editReply | deleteReply",
+                "title": "Op",
+                "type": "string"
+              },
+              "quote": {
+                "description": "op add",
+                "title": "Quoted words",
+                "type": "string"
+              },
+              "replyId": {
+                "title": "Reply",
+                "type": "string"
+              },
+              "status": {
+                "title": "Status",
+                "type": "string"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              },
+              "version": {
+                "description": "op add: the version (default the latest)",
+                "title": "Version",
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_mbrs",
+        "index": 2,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_member",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Members (who is legal)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_4c3oo",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "add"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A new thread?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@y",
+        "id": "n_doc",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@y",
+        "id": "n_1cx1v",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "comment": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agentCase": {
+                "type": "string"
+              },
+              "document": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "members": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (a member whose role is admin or lawyer)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (meId ? mbrs.find { str(it.platform_user_id) == meId } : null) ?: (meEmail ? mbrs.find { str(it.email).equalsIgnoreCase(meEmail) } : null) ?: [:]\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nString text = str(p.text)\nif (!doc.id || doc.removed == true) return [ok: false, error: 'no such document']\nif (!text) return [ok: false, error: 'an empty comment']\nif (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']\nlong now = nowMs()\nMap by = actorFor(str(doc.requestId))\nint v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)\nList mentions = asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }\nMap c = [requestId: str(doc.requestId), documentId: doc.id, version: v, quote: str(p.quote).take(400), blockId: str(p.blockId),\n         clause: str(p.clause), author: by, text: text, mentions: mentions, status: 'open', replies: [], at: now, removed: false]\nMap asg = asMap(p.assignTo) ?: asMap(p.assignee)\nif (str(asg.userId)) { c.assignee = str(asg.userId); c.assigneeName = str(asg.name) }\nelse if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }\nString to = mentions ? ('@' + str(mentions[0].name) + ' ') : ''\nreturn [ok: true, error: '', comment: c, now: now,\n        activity: [requestId: str(doc.requestId), who: by, ev: 'event', what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140),\n                   ref: [docId: doc.id, v: v], mentions: mentions, at: now]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "agentCase": "{{ n_start.outputs.caseId }}",
+            "document": "{{ n_doc.outputs }}",
+            "params": "{{ n_start.outputs }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}",
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_mbrs.outputs.objects }}",
+              "items": "{{ n_mbrs.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The new thread",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@y",
+        "id": "n_frabv",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_1cx1v.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Allowed?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
+        "id": "n_addSave",
+        "index": 7,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_1cx1v.outputs.result.comment }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_comment",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Post the comment",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
+        "id": "n_2fhfk",
+        "index": 8,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_1cx1v.outputs.result.activity }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
+        "id": "n_ae41r",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_doc.outputs.properties.editorFile.uniqueId }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_doc.outputs.properties.editorFile.uniqueId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            },
+            {
+              "property": "{{ n_doc.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            },
+            {
+              "property": "{{ n_doc.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Live editor file?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ae41r@n_frabv@n_4c3oo@_rr-1@y@y@y",
+        "id": "n_gwzwl",
+        "index": 10,
+        "inputs": {
+          "automationId": "6ae5fdc8bd879d1920878b09",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "op": "push",
+            "documentId": "{{ n_doc.outputs.id }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Push to Word",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
+        "id": "n_stopA",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "comment": "{{ n_1cx1v.outputs.result.comment }}",
+            "commentId": "{{ n_addSave.outputs.id }}",
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_frabv@n_4c3oo@_rr-1@y@n",
+        "id": "n_3euvk",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "error": "{{ n_1cx1v.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@n",
+        "id": "n_c",
+        "index": 13,
+        "inputs": {
+          "object_type": "legal_comment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.commentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The comment",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@n",
+        "id": "n_3mpky",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "writeActivity": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "agentCase": {
+                "type": "string"
+              },
+              "comment": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "members": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (a member whose role is admin or lawyer)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (meId ? mbrs.find { str(it.platform_user_id) == meId } : null) ?: (meEmail ? mbrs.find { str(it.email).equalsIgnoreCase(meEmail) } : null) ?: [:]\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap c = row(binding.hasVariable('comment') ? comment : null)\nString op = str(p.op) ?: 'reply'\nlong now = nowMs()\nif (!c.id || c.removed == true) return [ok: false, error: 'no such comment']\nMap by = actorFor(str(c.requestId))\nList replies = asList(c.replies).collect { asMap(it) }\nList ups = []\ndef set = { String f, Object v -> ups << [actionType: 'SET', fieldName: 'properties.' + f, setValue: v] }\nString what = ''\nswitch (op) {\n    case 'reply':\n        if (!legal && !namesMe(c) && !isMine(c.author)) return [ok: false, error: 'you can reply only to a comment that mentions you']\n        if (!str(p.text)) return [ok: false, error: 'an empty reply']\n        Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]\n        replies << rep; set('replies', replies); set('status', 'replied')\n        Map to = asMap(p.assignTo)\n        if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }\n        what = 'replied on v' + c.version + ': ' + str(p.text).take(140); break\n    case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'resolved'); what = 'resolved a comment on v' + c.version; break\n    case 'reopen': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'open'); what = 'reopened a comment on v' + c.version; break\n    case 'status':\n        if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']\n        if (!(str(p.status) in ['open', 'replied', 'resolved'])) return [ok: false, error: 'status must be open, replied or resolved']\n        set('status', str(p.status)); break\n    case 'edit':\n        if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']\n        if (!str(p.text)) return [ok: false, error: 'an empty comment']\n        set('text', str(p.text)); set('editedAt', now); break\n    case 'delete':\n        // a thread brought in from a Word file has no account behind it: whoever brought the file in may delete it\n        boolean importer = meId && str(asMap(asMap(c.word).importedBy).userId) == meId\n        if (!isMine(c.author) && !importer) return [ok: false, error: 'only its author can delete a thread']\n        set('removed', true); what = 'deleted a comment on v' + c.version; break\n    case 'editReply': case 'deleteReply':\n        Map hit = replies.find { str(it.id) == str(p.replyId) }\n        if (!hit) return [ok: false, error: 'no such reply']\n        if (!isMine(hit.author)) return [ok: false, error: 'only its author can change a reply']\n        if (op == 'editReply') { if (!str(p.text)) return [ok: false, error: 'an empty reply']; hit.text = str(p.text); hit.edited = true }\n        else replies.remove(hit)\n        set('replies', replies); break\n    default: return [ok: false, error: 'op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply']\n}\nreturn [ok: true, error: '', updates: ups, writeActivity: what != '',\n        activity: [requestId: str(c.requestId), who: by, ev: 'event', what: what, ref: [docId: str(c.documentId), v: c.version], at: now]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "agentCase": "{{ n_start.outputs.caseId }}",
+            "comment": "{{ n_c.outputs }}",
+            "params": "{{ n_start.outputs }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}",
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_mbrs.outputs.objects }}",
+              "items": "{{ n_mbrs.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "What changes",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4c3oo@_rr-1@n",
+        "id": "n_lvpl1",
+        "index": 15,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_3mpky.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Allowed?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
+        "id": "n_save",
+        "index": 16,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.commentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_comment",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_3mpky.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_3mpky.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_3mpky.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_3mpky.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Save the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
+        "id": "n_b4hxn",
+        "index": 17,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_3mpky.outputs.result.writeActivity }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Worth an Activity line?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_b4hxn@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
+        "id": "n_n9pm9",
+        "index": 18,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_3mpky.outputs.result.activity }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
+        "id": "n_cumjd",
+        "index": 19,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_c.outputs.properties.documentId }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_c.outputs.properties.documentId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Has a document?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
+        "id": "n_01jvs",
+        "index": 20,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_c.outputs.properties.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The comment's document",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
+        "id": "n_s54so",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_01jvs.outputs.properties.editorFile.uniqueId }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_01jvs.outputs.properties.editorFile.uniqueId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            },
+            {
+              "property": "{{ n_01jvs.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            },
+            {
+              "property": "{{ n_01jvs.outputs.properties.editorFile.gone }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Live editor file?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_s54so@n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y@y",
+        "id": "n_62ry5",
+        "index": 22,
+        "inputs": {
+          "automationId": "6ae5fdc8bd879d1920878b09",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "op": "push",
+            "documentId": "{{ n_c.outputs.properties.documentId }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Push change to Word",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
+        "id": "n_stop",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@n",
+        "id": "n_xrytg",
+        "index": 24,
+        "inputs": {
+          "result": {
+            "error": "{{ n_3mpky.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 8,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

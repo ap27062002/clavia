@@ -1,0 +1,1140 @@
+{
+  "automation": "6add009cf14ba609d4f88640",
+  "name": "Legal Intake | Change Comment",
+  "note": "Test data: a request made by Legal Intake | Create Request (gated), a document made by Legal Document | Add (templateKey mutual-nda, the real writer), a live editor file made by Legal Document | SharePoint op open (SharePoint IS set up on the test workspace). Inputs copy useChangeComment (app/src/data/intakeActions.ts). A gap row proves 'it reached Word' by asking SharePoint op sync right afterwards: it answers action 'none' only when nothing was left to write; today it answers 'comments to Word' because Change Comment never calls SharePoint. Cleanup: Legal Intake | Delete Request (it also removes the comments; Legal Intake | QA test records does NOT remove legal_comment rows, so never use it alone) then the QA prefix cleanup, then reads proving the request and its comments are gone. Proved by code read, not by a row: a delete or reopen done in Word reaching Clavia on the next read of the live file (needs a Word-side edit of a SharePoint file; no writer here can make one) -- see the Word Comments file.",
+  "rows": [
+    {
+      "id": "c1-add-reaches-word",
+      "rule": "legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one",
+      "ticket": "LB-226",
+      "why": "GAP: a Clavia add on a document with a live editor file is written into the Word file at once, so a sync right after finds nothing left to write (today it answers 'comments to Word': Change Comment never calls SharePoint)",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c1 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c1 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c1 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "c2-reply-reaches-word",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP: a reply in Clavia reaches the Word file at once (nothing left for a sync to write)",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c2 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c2 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c2 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "reply",
+            "commentId": "${cid}",
+            "text": "QA ${run} c2 reply"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "c3-resolve-reaches-word",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP: a resolve in Clavia reaches the Word file at once",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c3 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c3 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c3 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "resolve",
+            "commentId": "${cid}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "status": "resolved"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "c4-reopen-reaches-word",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP: a reopen in Clavia reaches the Word file at once",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c4 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c4 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c4 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "resolve",
+            "commentId": "${cid}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "reopen",
+            "commentId": "${cid}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "status": "open"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c4 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "c5-delete-reaches-word",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP: a delete in Clavia reaches the Word file at once",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c5 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c5 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c5 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "delete",
+            "commentId": "${cid}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "removed": true
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c5 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site (deleting the request does not touch it)."
+      ]
+    },
+    {
+      "id": "c6-no-session-still-works",
+      "rule": "legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one",
+      "ticket": "LB-226",
+      "why": "still works: an add, a reply and a resolve on a document with NO editor file save the rows with the same text and touch no file",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c6 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c6 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c6 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "text": "QA ${run} c6 hello",
+            "quote": "Purpose",
+            "status": "open",
+            "removed": false,
+            "documentId": "${did}"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "reply",
+            "commentId": "${cid}",
+            "text": "QA ${run} c6 reply"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "status": "replied",
+            "replies.0.text": "QA ${run} c6 reply"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "resolve",
+            "commentId": "${cid}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "status": "resolved"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c6 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7-gone-editor-file-no-push-comment-saved",
+      "rule": "legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one",
+      "ticket": "LB-226",
+      "why": "still works (review finding 3): on a document whose editor file has gone (editorFile.gone true, written by SharePoint sync, the real writer, after the file was deleted from SharePoint) an add saves the comment and makes no push: editorFile.pushedAt and spModified are what they were before the add. Change Comment v7 already held this for boolean true (its condition compares to the string \"true\"); v8 checks both true and \"true\".",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} c7 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "dropEditorFile",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "action": {
+              "contains": "gone"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.gone": true,
+            "editorFile.pushedAt": {
+              "exists": true
+            }
+          },
+          "save": {
+            "pa": "editorFile.pushedAt",
+            "spm": "editorFile.spModified"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} c7 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} c7 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "id": "${cid}"
+          },
+          "expect": {
+            "text": "QA ${run} c7 hello",
+            "removed": false,
+            "documentId": "${did}"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.gone": true,
+            "editorFile.pushedAt": "${pa}",
+            "editorFile.spModified": "${spm}"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} c7 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: the row deletes its own 'Mutual NDA.docx' (QA test records op dropEditorFile), but the empty Clavia/RQ-<number> QA ... c7 NDA folder stays on the test site; no automation removes a SharePoint folder."
+      ]
+    }
+  ]
+}
