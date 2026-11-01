@@ -86,6 +86,7 @@ The store declares 58 fields, every one of them optional (`"required": []`). The
 | legal-request.f.triaged | triaged | `triaged` | bool | no | no | n/a: not an id | true once the routing rules have been run over the request, whether or not one of them fitted. The create run decides the routing inline and writes no such mark, and no automation in the Legal Intake or Legal Document set writes this column at all, so it is false on every request they make | be:entities/ENTITY_TYPE/legal_request_3.json:80 "triaged" |
 | legal-request.f.due-source | due source | `dueSource` | text | no | no | n/a: not an id | what set the due date. It is a plain searchable string, not a pick list, and its four values live in the column's own description rather than in a declared list; legal-request.conflict.due-source-values holds the disagreement between those four and the value pm:answers.md:25 "the source records the requester" calls for. Nothing in the Legal Intake set writes the column | be:entities/ENTITY_TYPE/legal_request_3.json:866 "rule \| type_default \| manual \| agent: what set due" |
 | legal-request.f.overdue-notified-at | overdue notified at | `overdueNotifiedAt` | date | no | no | n/a: not an id | when the overdue reminder was sent. Nothing in the Legal Intake or Legal Document set sends one or writes this column | be:entities/ENTITY_TYPE/legal_request_3.json:874 "when the overdue reminder was sent" |
+| legal-request.f.editor-folder | editor folder | `editorFolder` | json | no | no | n/a: keys are provider, siteId, folderId and createdAt, none an id this book's store enforces — siteId and folderId name a place in SharePoint or Google, not a row in this book | not built yet (`ours: no-code-yet`). Which outside provider holds this request's documents for editing — `sharepoint` or `google` — the site or drive id, the folder id inside it, and when the folder was made. One per request, created the first time any document on it is opened in an editor, and reused by every document after that; nothing writes or reads this column today, because no column exists | pm:request-2026-10-31-sharepoint.md:12 "the documents in SharePoint per request" |
 
 ## 3. States
 The `status` field holds the state. The store declares eight values, where the retired record declared four, and three of the eight are new words rather than renamed ones. legal-activity.legal-intake-update-field moves a request between them; the cells below name the automations in words. `stage` is not a state field here — it is a position in a ladder, which [legal-request.f.stage](#2-fields) covers.
@@ -128,7 +129,7 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 | legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:56 "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_0.json:59 "Legal Intake \| List Templates" |
 | legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:92 "USER" · be:entities/ENTITY_TYPE/legal_request_3.json:345 "foreignKeyConstraintEnforced" |
 | legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:45 "followers" · fe:data/intakeRecords.ts:847 "which nothing on screen writes any more." |
-| legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:60 "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "case 'mainDocumentId': set('mainDocumentId', str(value))" |
+| legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:60 "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "case 'mainDocumentId': set('mainDocumentId', str(value))" |
 | legal-request.l.playbook | n/a: a playbook, stored in `OBJ_lb_playbook`, whose thing page belongs to part-2-playbooks and is not written this run | `playbookId` | one | nothing | id only | n/a: nothing in Intake deletes a playbook | n/a: playbooks are versioned rather than archived in Intake | n/a: playbooks are never merged by Intake | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:57 "playbookId" |
 | legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:853 "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:1312 "properties.contractId" |
 | legal-request.l.draft-case | n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md | `draftCaseId` | one | nothing | id only | n/a: no action in this app deletes a chat case | n/a: chat cases have no archive in this app | n/a: chat cases are never merged in this app | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_3.json:69 "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1098 "n_req.outputs.properties.draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1103 "service_hub_case" |
@@ -151,6 +152,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
+| legal-document.delete (Delete a document) | legal-request.l.main-document | keep | Today's delete sets the removed flag; the delete's own toast offers Undo rather than asking first | legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | [open](../../answers/legal-document-delete.md) |
 | legal-activity.legal-intake-add-note (Say something on a request: a reply the person who asked will read, or a note that stays inside legal) | legal-activity.l.request | keep | the request keeps every line already on it and gains one more; one field of it is written, its last-active moment, and nothing else about it is touched | legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active | [open](../../answers/legal-activity-legal-intake-add-note.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-activity.l.request | keep | the request keeps its thread and gains one line | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
@@ -159,8 +161,13 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.followers | keep | the users on the list are not changed; only the list is, and a list sent with the list the caller saw is refused when the stored one changed. No screen sends the field since LB-90 | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-comment.sync-comment (Sync a comment with Word or Google Docs) | legal-comment.l.request | keep | the request is unaffected | legal-comment.sync-comment.r.a-native-comment-becomes-a-thread | [open](../../answers/legal-comment-sync-comment.md) |
 | legal-document.add (Add a document to a request, or a new version to a document, and only a Word .docx) | legal-activity.l.request | keep | the request keeps its thread and gains one Version line; a refused file writes no line | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | [open](../../answers/legal-document-add.md) |
 | legal-document.add (Add a document to a request, or a new version to a document, and only a Word .docx) | legal-document.l.request | keep | the request is not changed; it gains a document or one of its documents gains a version, and a refused file changes nothing | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | [open](../../answers/legal-document-add.md) |
+| legal-document.delete (Delete a document) | legal-request.l.main-document | keep | the request keeps pointing at the deleted document's id on `mainDocumentId`; `Legal Document \| Change` never touches `legal_request` | legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | [open](../../answers/legal-document-delete.md) |
+| legal-document.open-in-editor (Open a document in Word or Google Docs) | legal-document.l.request | keep | the request gains an editor folder if it did not have one; the document itself is unchanged apart from its new editor-file | legal-document.open-in-editor.r.a-requests-folder-is-made-once | [open](../../answers/legal-document-open-in-editor.md) |
+| legal-document.reclaim-as-version (Reclaim an editor session as a new version) | legal-document.l.request | keep | the request is unaffected; only the one document gains a version | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version | [open](../../answers/legal-document-reclaim-as-version.md) |
+| legal-document.reconnect-editor (Reconnect the editor connector after a token expires) | legal-document.l.request | keep | the request is unaffected; only the one document's connector state and whatever queued on it are caught up | legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued | [open](../../answers/legal-document-reconnect-editor.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
@@ -433,8 +440,28 @@ then:
 proof: none
 ```
 
+#### legal-request.r.who-may-read-a-request · Legal reads every request; the requester and the deal team read only the ones they are on; everyone else reads nothing
+**The system shall** let legal — a lawyer or a legal admin — read every request, its whole thread and every document on it, and **shall** let the person who asked and the deal team or stakeholders read only the requests they are the requester or a team member on, at the row level: whether a request shows up for them at all. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
+
+```rule
+id: legal-request.r.who-may-read-a-request
+ears: ubiquitous
+uses: [legal-request.f.submitter, legal-request.f.deal-team, legal-request.f.assignee]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-31.simple-request-accessibility
+questions: []
+examples: [legal-request.x.the-three-groups-who-may-read]
+proofs: []
+sources:
+  - pm:answers.md:110 "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
+```
+
+**Settled simply, on purpose.** The PM asked for exactly three groups and no finer split at the row level: the requester, the attorney (legal, not only whoever one request happens to be assigned to), and the deal team or stakeholders on that request. There is no fourth group, no "assigned lawyer only" narrowing, and no exception list — the simplicity was asked for in as many words.
+
 #### legal-request.r.a-read-asks-who-is-reading · Reading a request, its thread or its documents asks who is reading, at the server
-**When** anybody reads a request, its thread or its documents, **the system shall** decide at the server, from the signed-in person and not from anything the browser sends, whether that person may read it, and return nothing they may not. Who may read what is not decided yet (q.legal-request-who-may-read), and neither is where that test is enforced (q.legal-request-where-the-read-boundary-sits).
+**When** anybody reads a request, its thread or its documents, **the system shall** decide at the server, from the signed-in person and not from anything the browser sends, whether that person may read it under [legal-request.r.who-may-read-a-request](00-about.md), and return nothing they may not. Who may read what is now decided; where that test is enforced is not, and the PM has handed that choice to the platform rather than making it here (q.legal-request-read-boundary-mechanism-is-the-platforms-call).
 
 ```rule
 id: legal-request.r.a-read-asks-who-is-reading
@@ -444,13 +471,30 @@ cases: [who-may]
 states: []
 status: unknown
 decision: none
-questions: [q.legal-request-who-may-read, q.legal-request-where-the-read-boundary-sits]
+questions: [q.legal-request-read-boundary-mechanism-is-the-platforms-call]
 examples: [legal-request.x.a-crafted-read-gets-nothing]
 proofs: []
 sources:
   - fe:data/bindings.ts:52 "{{object_type}}"
   - fe:data/bindings.ts:58 "overridable: ["
   - fe:data/intakeRecords.ts:1862 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+```
+
+```example
+id: legal-request.x.the-three-groups-who-may-read
+rules: [legal-request.r.who-may-read-a-request]
+case: who-may
+states: []
+given:
+  - RQ-1052 was asked by Roger, is on Grace's own deal team, and is read by Ana, a lawyer with no part on it at all
+  - Priya, in sales, has no part on RQ-1052 and never asked for it
+when: each of the four opens the request
+then:
+  - Ana reads it, because she is legal, whether or not RQ-1052 is the one assigned to her
+  - Roger and Grace read it too, because each is the requester or on the deal team
+  - Priya reads nothing, and is not told whether RQ-1052 exists
+  - what each of the first three sees further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
+proof: none
 ```
 
 ```example
@@ -724,8 +768,8 @@ recommended: the platform's own user record, which this app does not store and t
 default_if_no_answer: the platform's own user record, which this app does not store and this book does not page, so each row is data with an outside handle and not a link into this app
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:137 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -737,8 +781,8 @@ recommended: the CRM's own user, so the pair of keys belongs together and neithe
 default_if_no_answer: the CRM's own user, so the pair of keys belongs together and neither is a link into this app
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:134 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -750,8 +794,8 @@ recommended: outside handles only, so each is data and not a link into this app
 default_if_no_answer: outside handles only, so each is data and not a link into this app
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:133 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -763,8 +807,8 @@ recommended: declare each shape on the object, so a reader and a check can both 
 default_if_no_answer: leave them as free JSON and say in the book that the shape is the callers' to agree, which means no personal mark and no link row on any of them can ever be verified
 door: two-way
 who: the PM, Apoorva Ankit, with the developers who own the object
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:140 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -776,8 +820,8 @@ recommended: nothing: it is left over, and it comes out
 default_if_no_answer: nothing: it is left over, and it comes out
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, not the recommended one — pm:answers.md:138 "who finished the ask, as a person, which makes it personal and a second copy of a name on the row". Not the developers' call this time; the PM named the first option directly
 ```
 
 ```question
@@ -789,8 +833,8 @@ recommended: treat each one as two different columns that happen to share a word
 default_if_no_answer: treat each one as two different columns that happen to share a word, because the retired record and this one are two stores and the sibling pages describe their own columns, and bring only the three live legal pages into line with each other
 door: two-way
 who: the PM, Apoorva Ankit, with the developers who own the objects
-status: open
-answer: none
+status: answered
+answer: the recommended option, by default — pm:answers.md:139 "no idea — take the default: treat each one as two different columns that happen to share a word"
 ```
 
 ```question
@@ -802,8 +846,8 @@ recommended: the four in the description plus a requester, declared as a pick li
 default_if_no_answer: the four in the description only, with the requester's own date kept in a column of its own instead, which is where the answered intent already puts it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the third option, not the recommended one — pm:answers.md:136 "leave it a plain string and let each writer choose its own word, which means no screen can ever rely on the value". No declared list; the column stays free text
 ```
 
 ```question
@@ -815,8 +859,8 @@ recommended: legal (a lawyer or a legal admin on the member list) reads every re
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the recommended option, in the PM's own simpler words — pm:answers.md:110 "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here". Legal (the attorney role, not only the one request is assigned to) reads every request; the requester and the deal team/stakeholders read only the requests they are on, at the row level — what sub-parts of a request's own rows and documents each of those readers sees further in is the separate, already-settled split (pm:answers.md:21, pm:answers.md:71), not reopened here. Anybody else reads nothing and is told nothing. Carried by legal-request.r.who-may-read-a-request
 ```
 
 ```question
@@ -828,6 +872,19 @@ recommended: take direct read and write of the legal objects away from every rol
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit, with whoever owns the tenant's roles
+status: answered
+answer: not a PM decision — pm:answers.md:111 "this is a platform level thing let it be". The PM declines to pick among the three options: object permissions, gated automations alone, or leaving the general data source as it is. None of the three is chosen here; whoever owns the tenant's roles decides the mechanism when this is actually built. The open remainder moves to q.legal-request-read-boundary-mechanism-is-the-platforms-call, which this question no longer blocks. See `f.read-boundary-mechanism-is-the-platforms-call` in `prd-work/findings.md`
+```
+
+```question
+id: q.legal-request-read-boundary-mechanism-is-the-platforms-call
+blocks: [legal-request.r.a-read-asks-who-is-reading]
+ask: Whatever the answer on who may read, the app cannot enforce it today. Every screen reads through one data source that takes the object's name and the whole filter from the browser, so any signed-in person can send it by hand and read any object, and the same is true of the general create, update and delete data sources. Moving the screens onto reads that go through a gated automation does not close this by itself, because the general data source would still answer. Closing it needs the platform to refuse a direct read of `legal_request`, `legal_activity` and `legal_document` to people outside legal, which is a change to the tenant's roles (object permissions), and then the screens read through gated automations that run on legal's behalf. Which should it be?
+options: [take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply legal-request.r.who-may-read-a-request (recommended); keep the general data source open and move the screens onto gated automations only, accepting that a hand-made call still reads everything; keep things as they are and treat the browser's filters as enough]
+recommended: take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply legal-request.r.who-may-read-a-request
+default_if_no_answer: wait
+door: one-way
+who: whoever owns the tenant's roles — a platform decision, not the PM's, under pm:answers.md:111
 status: open
 answer: none
 ```

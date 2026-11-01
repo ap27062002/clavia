@@ -36,7 +36,7 @@ when it is called. They do not describe what the control currently does. It is n
 
 Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
 
-**The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
+**The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. Whether that is acceptable is q.legal-request-delete-is-not-atomic, which the developers now hold.
 
 **Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admitted a lawyer as well. Since 2026-10-31 it admits any signed-in user, until roles exist (dec.2026-10-31.intake-people-are-platform-users): `fe:clavia/intake/RequestPage.tsx:593 "const mayDelete = !!followerId(people.me)"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:200`. So anybody signed in can delete a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it, and `f.delete-gate-admits-every-signed-in-user` carries the wider gate. The `who_may` line of this page and the who-may column of the screens page still name a lawyer and a legal admin, the last gate a person chose by role; they are not widened here, because who may delete is the PM's to decide.
 
@@ -171,6 +171,6 @@ recommended: accept it, because the mitigation keeps the request row and reports
 default_if_no_answer: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:135 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```

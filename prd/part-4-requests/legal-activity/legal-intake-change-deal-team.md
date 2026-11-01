@@ -185,6 +185,7 @@ None: the deal team changes nobody's wait.
 | legal-activity.legal-intake-change-deal-team.k.who-may | who-may | q.legal-activity-change-deal-team-who-may |
 | legal-activity.legal-intake-change-deal-team.k.time | time | n/a: the change is written at once |
 | legal-activity.legal-intake-change-deal-team.k.part-done | part-done | q.legal-activity-update-field-half-done |
+| legal-activity.legal-intake-change-deal-team.k.call-fails | call-fails | q.legal-activity-update-field-half-done |
 | legal-activity.legal-intake-change-deal-team.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
 | legal-activity.legal-intake-change-deal-team.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
@@ -204,8 +205,8 @@ recommended: legal, and the person the request is assigned to, and nobody else
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the recommended option — pm:answers.md:113 "legal, and the person the request is assigned to, and nobody else". No code performs this test today; `Legal Intake | Change Deal Team` still checks nothing about who is calling
 ```
 
 ```question
@@ -217,8 +218,8 @@ recommended: the second run reads the list again just before it writes and adds 
 default_if_no_answer: the second run reads the list again just before it writes and adds or removes its one entry there
 door: two-way
 who: the agent team that owns the Legal Intake automations (LB-68)
-status: open
-answer: none
+status: answered
+answer: the PM defers this to the owning team — pm:answers.md:117 "developers' call". Neither of the other two options is taken; the recommended option stands as what the team builds against, not as something the book asserts is already true
 ```
 
 ```question
@@ -230,6 +231,6 @@ recommended: copy the member's title and side, and let the adder change them on 
 default_if_no_answer: copy the member's title and side, and let the adder change them on the row afterwards
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the second option, not the recommended one — pm:answers.md:118 "the member's title is enough, as the screen does today". What PR #48 built is confirmed as the target rather than a gap to close
 ```
