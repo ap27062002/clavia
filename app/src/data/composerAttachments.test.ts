@@ -1,0 +1,168 @@
+import { describe, expect, it } from 'vitest'
+import {
+  isImageSent,
+  isShownImage,
+  previewKindOf,
+  sentFilesLayout,
+  fileGlyph,
+  fileTypeName,
+  imagesFirst,
+  FILES_ONLY_TEXT,
+  shownText,
+  sentFilesOf,
+  MAX_FILES,
+  checkFiles,
+  defaultToolsOf,
+  folderNote,
+  planFolders,
+  sendHeld,
+  skippedNote,
+  toAttachment,
+  toolsOffered,
+  uploadName,
+} from './composerAttachments'
+
+const MB = 1024 * 1024
+const f = (name: string, size = 10, type = 'application/pdf') => ({ name, size, type })
+
+describe('which picked files may go up', () => {
+  it('takes the accepted types and refuses the rest in the enterprise chat words', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe')], 0)
+    expect(take.map((x) => x.name)).toEqual(['a.pdf'])
+    expect(refused[0]!.reason).toMatch(/^Selected file type not allowed/)
+  })
+  it('holds a file to 50 MB and an image to 7 MB', () => {
+    const { take, refused } = checkFiles([f('big.pdf', 51 * MB), f('ok.pdf', 49 * MB), f('p.png', 8 * MB, 'image/png')], 0)
+    expect(take.map((x) => x.name)).toEqual(['ok.pdf'])
+    expect(refused.map((r) => r.reason)).toEqual([
+      'File size exceeds the maximum allowed size i.e 50 MB',
+      'File size exceeds the maximum allowed size i.e 7 MB',
+    ])
+  })
+  it('counts the files already on the message toward the 30', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.pdf')], MAX_FILES - 1)
+    expect(take).toHaveLength(1)
+    expect(refused[0]!.reason).toBe('Maximum number of files exceeded, allowed only 30 files')
+  })
+  it('turns spaces into underscores before a file goes up', () => {
+    expect(uploadName('my  draft nda.docx')).toBe('my_draft_nda.docx')
+  })
+})
+
+describe('a folder', () => {
+  const file = (rel: string, size = 10) => ({ name: rel.split('/').pop()!, size, webkitRelativePath: rel })
+  it('becomes one plan per top-level folder, system files dropped and other types skipped', () => {
+    const [p] = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/run.exe')])
+    expect(p!.folder).toBe('deals')
+    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx'])
+    expect(p!.skipped).toEqual(['run.exe'])
+  })
+  it('is left out when nothing in it is kept, or it is over 50 MB together', () => {
+    expect(planFolders([file('x/run.exe')])).toEqual([])
+    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)])).toEqual([])
+  })
+  it('notes what it holds and names what it left out', () => {
+    expect(folderNote(1, 0)).toBe('1 file')
+    expect(folderNote(12, 2)).toBe('12 files · 2 skipped')
+    expect(skippedNote([])).toBeUndefined()
+    expect(skippedNote(['a.exe'])).toBe('Not added (unsupported type): a.exe')
+  })
+})
+
+describe('sending', () => {
+  it('waits while a file is going up, and while one failed', () => {
+    expect(sendHeld([{ status: 'success' }])).toBeUndefined()
+    expect(sendHeld([{ status: 'uploading' }, { status: 'error' }])).toBe('uploading')
+    expect(sendHeld([{ status: 'error' }])).toBe('failed')
+  })
+  it('carries a finished upload as the enterprise chat FileType', () => {
+    const a = toAttachment({ id: 'u1', name: 'nda.pdf', size: 5, type: 'application/pdf', status: 'success', progress: 100, url: 'https://x/nda.pdf', key: 'k/nda.pdf' })
+    expect(a).toEqual({ id: 'u1', name: 'nda.pdf', url: 'https://x/nda.pdf', source: 'k/nda.pdf', sourceType: 'CLOUD_STORAGE', fileType: 'pdf', size: 5, type: 'FILE', mimeType: 'application/pdf' })
+    expect(toAttachment({ id: 'u2', name: 'a.txt', size: 1, type: 'text/plain', status: 'uploading', progress: 10 })).toBeUndefined()
+  })
+  it('sends defaultTools only while a tool is on, with web search off', () => {
+    expect(defaultToolsOf(new Set())).toBeUndefined()
+    expect(defaultToolsOf(new Set(['deepResearch']))).toEqual({ webSearch: false, deepResearch: true, documentVision: false, enableKnowledge: false, generateImageTool: false })
+  })
+})
+
+describe('which tools the menu offers', () => {
+  it('offers Deep Research unless the agent turns it off, and nothing else', () => {
+    expect(toolsOffered(undefined)).toEqual([])
+    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['deepResearch'])
+    expect(toolsOffered({ deepResearch: false })).toEqual([])
+  })
+})
+
+describe('sentFilesOf', () => {
+  it('reads the files off a message’s Media blocks', () => {
+    expect(
+      sentFilesOf({
+        message: [
+          { blockType: 'Typography', data: { text: 'hi' } },
+          { blockType: 'Media', data: [{ name: 'a.png', url: 'https://u/a', mimeType: 'image/png', fileType: 'png' }, { name: 'b.pdf' }, { nope: 1 }] },
+        ],
+      }),
+    ).toEqual([{ name: 'a.png', url: 'https://u/a', mimeType: 'image/png', fileType: 'png' }, { name: 'b.pdf' }])
+    expect(sentFilesOf(undefined)).toEqual([])
+  })
+  it('prefers the attachments create-case stored on the message', () => {
+    expect(
+      sentFilesOf({ attachments: [{ name: 'n.txt', url: '/api/file/download/x', fileType: 'txt', mimeType: 'text/plain', size: '49' }], message: [] }),
+    ).toEqual([{ name: 'n.txt', url: '/api/file/download/x', fileType: 'txt', mimeType: 'text/plain' }])
+  })
+  it('tells an image from a file', () => {
+    expect(isImageSent({ name: 'x', mimeType: 'image/png' })).toBe(true)
+    expect(isImageSent({ name: 'shot.JPG' })).toBe(true)
+    expect(isImageSent({ name: 'nda.pdf' })).toBe(false)
+  })
+})
+
+describe('how a file looks', () => {
+  it('picks the glyph by type', () => {
+    expect(fileGlyph('a.PDF')).toMatch(/\/pdf-artifact-02\.svg$/)
+    expect(fileGlyph('a.doc')).toMatch(/\/docx-artifact-02\.svg$/)
+    expect(fileGlyph('a.txt')).toMatch(/\/text-artifact-02\.svg$/)
+    expect(fileGlyph('photo', 'image/png')).toMatch(/\/image-artifact-02\.svg$/)
+    expect(fileGlyph('run.py')).toMatch(/\/generic-artifact-02\.svg$/)
+  })
+  it('names Office files by product, others by type', () => {
+    expect(fileTypeName('MSA.docx')).toBe('Microsoft Word')
+    expect(fileTypeName('a.xls')).toBe('Microsoft Excel')
+    expect(fileTypeName('deck.pptx')).toBe('Microsoft PowerPoint')
+    expect(fileTypeName('terms.csv')).toBe('CSV')
+    expect(fileTypeName('Vendor.zip')).toBe('ZIP')
+  })
+  it('puts images first, keeping order', () => {
+    expect(imagesFirst(['a.pdf', 'b.png', 'c.csv', 'd.jpg'], (n) => /png|jpg/.test(n))).toEqual(['b.png', 'd.jpg', 'a.pdf', 'c.csv'])
+  })
+  it('hides the files-only stand-in', () => {
+    expect(shownText(FILES_ONLY_TEXT)).toBe('')
+  })
+})
+
+describe("a sent message's files", () => {
+  const f = (name: string, mimeType?: string) => ({ name, ...(mimeType ? { mimeType } : {}) })
+  it('draws pictures alone as tiles, five at most', () => {
+    expect(sentFilesLayout([f('a.png'), f('b.jpg')])).toEqual({ tiles: true, cols: 0, upfront: 5 })
+  })
+  it('draws any mix as cards, two to a row, ten at most, four as 2x2', () => {
+    expect(sentFilesLayout([f('a.png'), f('b.pdf')])).toEqual({ tiles: false, cols: 2, upfront: 10 })
+    expect(sentFilesLayout([f('b.pdf')])).toEqual({ tiles: false, cols: 1, upfront: 10 })
+    expect(sentFilesLayout([f('1.pdf'), f('2.pdf'), f('3.pdf'), f('4.pdf')]).upfront).toBe(4)
+  })
+  it('treats HEIC and TIFF as files, not pictures', () => {
+    expect(isShownImage(f('a.heic', 'image/heic'))).toBe(false)
+    expect(sentFilesLayout([f('a.heic'), f('b.png')]).tiles).toBe(false)
+  })
+  it('previews what the viewer can show and downloads the rest', () => {
+    expect(previewKindOf(f('a.png'))).toBe('image')
+    expect(previewKindOf(f('a.mp4'))).toBe('video')
+    expect(previewKindOf(f('a.pdf'))).toBe('pdf')
+    expect(previewKindOf(f('a.csv'))).toBe('csv')
+    expect(previewKindOf(f('a.docx'))).toBe('docx')
+    expect(previewKindOf(f('a.pptx'))).toBe('pptx')
+    expect(previewKindOf(f('a.json'))).toBe('code')
+    for (const n of ['a.xlsx', 'a.doc', 'a.md', 'a.html', 'a.xml', 'a.zip', 'a.heic', 'a.mp3']) expect(previewKindOf(f(n))).toBeUndefined()
+  })
+})
