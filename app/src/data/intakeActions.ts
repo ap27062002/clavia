@@ -69,6 +69,7 @@ import {
   LEGAL_DOCUMENT_CHANGE,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
+  LEGAL_SHAREPOINT,
   LEGAL_WORD_COMMENTS,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
@@ -1150,7 +1151,7 @@ export function useChangeComment() {
   return { changeComment, isPending, error, reset }
 }
 
-// ─── Legal Document | Word Comments (Download) ─────────────────────────────
+// ─── Legal Document | Word Comments (Download) and | SharePoint (Open in Word) ─
 
 /** Word Comments `op: "write"`: the Word file for the person clicking, with the threads they may read. */
 export interface WordFileResult {
@@ -1196,4 +1197,47 @@ export function useWordFile() {
     [mutateAsync],
   )
   return { writeWordFile, isPending }
+}
+
+/** SharePoint `op: "open"`: the document's one SharePoint file, in Word for the web. */
+export interface OpenInWordResult {
+  ok?: boolean
+  error?: string
+  /** why it refused: `no-sharepoint` (fall back to Download) or `not-legal` */
+  code?: string
+  /** Word for the web; a view link while out for signature or signed */
+  url?: string
+}
+
+/** The refusal that means "no SharePoint in this workspace": fall back to Download. */
+export const SHAREPOINT_NOT_SET_UP = 'no-sharepoint'
+
+/**
+ * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made from the
+ * current version with every thread on the first open and the same file for everyone in legal
+ * after. Legal only — the automation refuses anyone else ("Only legal can open a document in Word.").
+ *
+ * The answer is returned whole, `ok: false` included: the caller falls back to Download when
+ * SharePoint is not set up, and shows any other error as it comes.
+ */
+export function useOpenInWord() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const openInWord = useCallback(
+    async (input: { documentId: string }): Promise<OpenInWordResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_SHAREPOINT.context,
+          id: LEGAL_SHAREPOINT.id,
+          inputs: {
+            ...LEGAL_SHAREPOINT.storedInputs,
+            parameters: { __internals__: internals(), op: 'open', documentId: input.documentId },
+          },
+          options: {},
+        },
+      })
+      return responseOf<OpenInWordResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { openInWord, isPending }
 }
