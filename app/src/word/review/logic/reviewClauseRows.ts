@@ -124,6 +124,7 @@ function toOptions(row: ReviewClauseRow): WordingOption[] {
             id: 'option-0',
             position: optionPosition(matching, 'preferred'),
             ...(asText(matching?.label).trim() ? { label: asText(matching?.label).trim() } : {}),
+            ...(asText(matching?.key).trim() ? { key: asText(matching?.key).trim() } : {}),
             wording: proposed,
             redline: spans,
             redlineJoin: '',
@@ -136,6 +137,7 @@ function toOptions(row: ReviewClauseRow): WordingOption[] {
       id: `option-${String(index + 1)}`,
       position: optionPosition(option, 'preferred'),
       ...(asText(option.label).trim() ? { label: asText(option.label).trim() } : {}),
+      ...(asText(option.key).trim() ? { key: asText(option.key).trim() } : {}),
       wording: asText(option.text).trim(),
     }))
   return [...fromSegments, ...rest]
