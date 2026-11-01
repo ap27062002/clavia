@@ -582,6 +582,8 @@ export interface CommentRow {
   owner_user_id?: string
   text: string
   mentions: { user_id?: string; name?: string }[]
+  /** the thread came from Word (`author.external`): drawn with an External tag */
+  external?: boolean
   /** a platform USER id */
   assignee?: string
   assignee_name?: string
@@ -1613,6 +1615,7 @@ export function adaptComment(row: LegalCommentRow): CommentRow {
     who_user_id: row.author?.userId,
     owner_user_id: row.author?.userId || row.author?.onBehalfOf?.userId,
     text: row.text ?? '',
+    external: row.author?.external === true || undefined,
     mentions: (row.mentions ?? []).flatMap((m) =>
       m?.userId || m?.name ? [{ user_id: m.userId, name: m.name }] : [],
     ),

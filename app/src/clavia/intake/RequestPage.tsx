@@ -627,7 +627,7 @@ export default function RequestPage() {
   // Comments on this request's documents (LB-162). ONE read for the whole request, not one
   // per document or per version: the pane's "On other versions" group is by definition the
   // threads on versions nobody is looking at, so a narrower read could not produce it.
-  const { data: commentRows, loading: commentsLoading } = useRequestComments(r?.id)
+  const { data: commentRows, loading: commentsLoading, error: commentsError } = useRequestComments(r?.id)
 
   const { addNote, isPending: posting } = useAddRequestNote()
   const { addDocument, isPending: addingDoc } = useAddLegalDocument()
@@ -980,7 +980,9 @@ export default function RequestPage() {
       }
       upload.removeFile(f.id)
     }
-    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
+    // An uploaded .docx's own comments are stored before Add Document answers, so they are
+    // read again too — or the pane says "No comments yet" until a reload.
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
   }
 
   const reroute = () => routeGate.run(rerouteOnce)
@@ -1191,7 +1193,9 @@ export default function RequestPage() {
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
-  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable)
+  // Only legal starts a thread (`only legal can start a comment thread`), so for anyone else
+  // selecting words offers nothing.
+  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && legal)
   // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
   // it was started on, and `op: 'add'` is always sent the version on screen — so carrying the
   // draft across would store a quote that is nowhere in the version it was filed against, and
@@ -1495,7 +1499,9 @@ export default function RequestPage() {
       }
       upload.removeFile(f.id)
     }
-    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
+    // An uploaded .docx's own comments are stored before Add Document answers, so they are
+    // read again too — or the pane says "No comments yet" until a reload.
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
   }
 
   /**
@@ -2667,6 +2673,9 @@ export default function RequestPage() {
                   anchorable={anchorable}
                   draft={draft}
                   onDraft={setDraft}
+                  legal={legal}
+                  meId={signedIn.userId == null ? undefined : String(signedIn.userId)}
+                  error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
                   onClose={() => {
                     setCmtPane(false)
                     setDraft(null)
@@ -2681,7 +2690,7 @@ export default function RequestPage() {
       {/* Select words in the document and this appears beside them; pressing it opens the pane
           with a draft on those words. Never offered on a version with no text to select — see
           `anchorable`. */}
-      {selected && (
+      {selected && legal && (
         <SelectionButton
           at={selected}
           onPick={() => {

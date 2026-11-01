@@ -69,7 +69,7 @@ import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia
 import { ClaviaQuill } from '@/clavia/Quill'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { isAuthor, replyWays, threadWays, type ThreadWayKey } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
@@ -804,6 +804,8 @@ export function CommentCard({
   onEdit,
   onEditReply,
   onDelete,
+  canReply = true,
+  canChangeStatus = true,
 }: {
   comment: CommentRow
   people: People
@@ -822,6 +824,10 @@ export function CommentCard({
   onEdit?: (text: string) => Promise<boolean>
   onEditReply?: (replyId: string, text: string) => Promise<boolean>
   onDelete?: () => void
+  /** may this person reply here — legal, or a thread that mentions them or that they wrote */
+  canReply?: boolean
+  /** may this person resolve or reopen it — legal, or their own thread */
+  canChangeStatus?: boolean
 }) {
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
@@ -871,22 +877,30 @@ export function CommentCard({
   // has it. Who has it is a LABEL: no op clears or changes an assignment outside a reply.
   const band = assignedTo ? (
     <div className={`wd-band${done ? ' is-done' : ''}`}>
-      <button
-        className="wd-band-ck"
-        type="button"
-        role="checkbox"
-        aria-checked={done}
-        aria-label={done ? 'Reopen' : 'Mark done'}
-        title={done ? 'Reopen' : 'Mark done'}
-        disabled={changingStatus}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (done) onReopen()
-          else onResolve()
-        }}
-      >
-        {TICK10}
-      </button>
+      {/* Only someone who may change the status gets the circle as a control; anyone else sees
+          where it stands and nothing to press (Change Comment would refuse it). */}
+      {canChangeStatus ? (
+        <button
+          className="wd-band-ck"
+          type="button"
+          role="checkbox"
+          aria-checked={done}
+          aria-label={done ? 'Reopen' : 'Mark done'}
+          title={done ? 'Reopen' : 'Mark done'}
+          disabled={changingStatus}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (done) onReopen()
+            else onResolve()
+          }}
+        >
+          {TICK10}
+        </button>
+      ) : (
+        <span className="wd-band-ck is-static" aria-label={done ? 'Done' : 'Not done'}>
+          {TICK10}
+        </span>
+      )}
       <span className="wd-band-t">
         Assigned to{' '}
         {isMe(people, comment.assignee) ? (
@@ -901,11 +915,16 @@ export function CommentCard({
     </div>
   ) : null
 
+  const ways = threadWays(comment.status, mine, canChangeStatus).filter((key) =>
+    key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true,
+  )
   const head = (
     <div className="wd-top">
       <Face name={nameOf(people, comment.who_user_id, comment.who_label)} className="pb-av wd-av" />
       <div className="wd-mh">
         <b>{who}</b>
+        {/* a thread that came from Word (`author.external`) */}
+        {comment.external && <span className="wd-ext">External</span>}
         <span className="wd-when">
           {dayOf(comment.at)}
           {comment.edited_at ? ' · edited' : ''}
@@ -913,13 +932,11 @@ export function CommentCard({
       </div>
       <span className="pb-grow" />
       {/* right edge: ⋯ (on hover), then the status, which is itself the way to change it */}
-      {rewriting !== 'thread' && (
+      {rewriting !== 'thread' && ways.length > 0 && (
         <MenuButton
           className="wd-dots"
           label="More actions"
-          ways={threadWays(comment.status, mine)
-            .filter((key) => (key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true))
-            .map((key) => THREAD_WAY[key])}
+          ways={ways.map((key) => THREAD_WAY[key])}
           disabled={changingStatus || editing}
           onPick={(key) => {
             if (key === 'edit') {
@@ -934,17 +951,22 @@ export function CommentCard({
         </MenuButton>
       )}
       {/* open is the default and shows nothing; Replied and Resolved show their mark */}
-      {k !== 'open' && (
-        <MenuButton
-          className={`wd-st wd-tag wd-tag--ic is-${k}`}
-          label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
-          ways={statusWays(comment.status)}
-          disabled={changingStatus}
-          onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
-        >
-          <StMark k={k} />
-        </MenuButton>
-      )}
+      {k !== 'open' &&
+        (canChangeStatus ? (
+          <MenuButton
+            className={`wd-st wd-tag wd-tag--ic is-${k}`}
+            label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
+            ways={statusWays(comment.status)}
+            disabled={changingStatus}
+            onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
+          >
+            <StMark k={k} />
+          </MenuButton>
+        ) : (
+          <span className={`wd-st wd-tag wd-tag--ic is-${k}`} aria-label={COMMENT_STATUS_LABEL[comment.status]}>
+            <StMark k={k} />
+          </span>
+        ))}
     </div>
   )
 
@@ -1043,7 +1065,9 @@ export function CommentCard({
 
   // No composer on a resolved thread: `op: 'reply'` sets the status back to `replied`, so a
   // reply here would silently reopen what somebody closed. It reopens from its ⋯ or its tick.
-  const row = done ? null : (
+  // No composer either for someone Change Comment would refuse (`you can reply only to a
+  // comment that mentions you`).
+  const row = done || !canReply ? null : (
     <div className="wd-msg is-reply wd-reply">
       <Face name={me} className="pb-av wd-av" />
       <div className="wd-reply-col">
@@ -1064,7 +1088,7 @@ export function CommentCard({
       {band}
       {head}
       {text}
-      {done ? (
+      {!row ? (
         replies.length ? <div className="wd-thread">{replies}</div> : null
       ) : (
         <div className="wd-thread">
@@ -1085,7 +1109,7 @@ const BUBBLE_D = 'M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0
  *
  * Pure, and exported, so a story can show it beside a full thread.
  */
-export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
+export function CommentsEmpty({ anchorable, canStart = true }: { anchorable: boolean; canStart?: boolean }) {
   return (
     <div className="rqp-cp-empty">
       <span className="rqp-cp-empty-ic">
@@ -1096,7 +1120,9 @@ export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
       <b>No comments yet</b>
       {/* Never "select any words" on a version that has none to select. */}
       <p>
-        {anchorable
+        {!canStart
+          ? 'A comment that mentions you shows here, and you can reply to it.'
+          : anchorable
           ? 'Select any words in the document and choose Comment.'
           : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'}
       </p>
@@ -1362,6 +1388,9 @@ export function CommentsPane({
   anchorable,
   draft,
   onDraft,
+  legal = true,
+  meId,
+  error,
 }: {
   documentId: string
   version: number
@@ -1374,6 +1403,12 @@ export function CommentsPane({
   anchorable: boolean
   draft: CommentDraft | null
   onDraft: (draft: CommentDraft | null) => void
+  /** legal (the app's Legal or Admin role) may start, reply to and resolve any thread */
+  legal?: boolean
+  /** the signed-in platform user id, for the threads that mention them or that they wrote */
+  meId?: string
+  /** the gated read refused or failed: the pane says so instead of "No comments yet" */
+  error?: string
   /** kept for the request page; the pane closes from the document bar's Comments button, as in the prototype */
   onClose?: () => void
 }) {
@@ -1592,10 +1627,13 @@ export function CommentsPane({
       onEdit={(body) => edit(comment, null, body)}
       onEditReply={(replyId, body) => edit(comment, replyId, body)}
       onDelete={() => setDeleting(comment)}
+      canReply={mayReply(comment, legal, meId)}
+      canChangeStatus={mayChangeStatus(comment, legal, meId)}
     />
   )
 
-  const draftCard = draft && (
+  // Only legal starts a thread (`only legal can start a comment thread`).
+  const draftCard = legal && draft && (
     <div className="wd-card is-on is-draft">
       <div className="wd-top">
         <Face name={myName(people)} className="pb-av wd-av" />
@@ -1643,6 +1681,7 @@ export function CommentsPane({
       <div className="rqp-cp-head">
         <b>Comments</b>
         <span className="pb-grow" />
+        {legal && (
         <button
           className="rqp-cp-add"
           type="button"
@@ -1660,6 +1699,7 @@ export function CommentsPane({
           </span>
           Comment
         </button>
+        )}
       </div>
 
       {total > 0 && (
@@ -1683,7 +1723,8 @@ export function CommentsPane({
 
         {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
         {/* the empty state steps aside while a first comment is being written */}
-        {!loading && total === 0 && !draft && <CommentsEmpty anchorable={anchorable} />}
+        {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
+        {!loading && !error && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 

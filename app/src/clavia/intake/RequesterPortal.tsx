@@ -17,6 +17,11 @@
 //     defence, not as the boundary. Documents carry no such fact any more: everyone on a
 //     request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document,
 //     pm:answers.md:81 "nobody marks a document shared"), so all of them are read.
+//
+// THE COMMENTS THAT MENTION THEM. `legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned`:
+// the gated read (`Legal Intake | List Comments (gated)`) sends someone outside legal only the
+// threads that mention them, never the rest, and they may reply to those here. They never start
+// one: only legal does (`only legal can start a comment thread`).
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -26,6 +31,7 @@ import {
   SOURCE_LABEL,
   failureMessage,
   followerId,
+  isLegalUser,
   labelOf,
   maySeeRequesterView,
   samePerson,
@@ -37,7 +43,13 @@ import {
   useRequestDocuments,
   useSignedInUser,
   useDocumentVersions,
+  useChangeComment,
+  usePeople,
+  useRequestComments,
+  type CommentRow,
 } from '@/data'
+import { CommentCard } from './CommentsPane'
+import { mayChangeStatus, mayReply } from './commentWays'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
@@ -76,6 +88,12 @@ export default function RequesterPortal() {
   const gate = useOneAtATime()
   const isPending = posting || gate.busy
   const [answer, setAnswer] = useState('')
+  const { data: commentRows, loading: commentsLoading, error: commentsError } = useRequestComments(r?.id)
+  const people = usePeople()
+  const { changeComment } = useChangeComment()
+  const replyGate = useOneAtATime()
+  const statusGate = useOneAtATime()
+  const [openThread, setOpenThread] = useState<string | null>(null)
 
   // ONE FRAME FOR EVERY REFUSAL, so the words cannot be used to learn anything — see
   // `legal` below.
@@ -165,6 +183,37 @@ export default function RequesterPortal() {
   const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
 
   const send = () => gate.run(sendOnce)
+
+  // the real legal test, not the stand-in above: legal may act on any thread here too
+  const isLegal = isLegalUser(me.roleIds)
+  const meId = me.userId == null ? undefined : String(me.userId)
+  const comments = commentRows ?? []
+  const docName = (c: CommentRow) => {
+    const d = docRows.find((x) => x.id === c.document)
+    return d ? (d.title ?? d.document_key).replace(/\.docx?$/i, '') : 'A document no longer on the request'
+  }
+  const afterComment = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
+  const replyTo = (c: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null) =>
+    void replyGate.run(async () => {
+      try {
+        await changeComment({ op: 'reply', commentId: c.id, text: body, assignTo: assignTo ?? undefined })
+        afterComment()
+        toast.success('Replied.')
+      } catch (failure) {
+        // Change Comment's own words, as they come (`you can reply only to a comment that mentions you`)
+        toast.error(failureMessage(failure, 'Your reply could not be posted.'))
+      }
+    })
+  const setStatus = (c: CommentRow, op: 'resolve' | 'reopen') =>
+    void statusGate.run(async () => {
+      try {
+        await changeComment({ op, commentId: c.id })
+        afterComment()
+        toast.success(op === 'resolve' ? 'Thread resolved.' : 'Thread reopened.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, op === 'resolve' ? 'This thread could not be resolved.' : 'This thread could not be reopened.'))
+      }
+    })
 
   const sendOnce = async () => {
     const body = answer.trim()
@@ -269,6 +318,43 @@ export default function RequesterPortal() {
               })
             ) : (
               <EmptyState size="box" icon="doc" title="No documents yet" line="Nothing shared yet. Legal will add documents here as they are ready." />
+            )}
+          </div>
+        </section>
+        <section>
+          <h2 className="rqo-h">Comments</h2>
+          {/* `rqp-cpanel` gives the cards the request page's comment styles; `rqo-cmts` puts the panel back in the page flow. */}
+          <div className="rqp-cpanel rqo-cmts">
+            {commentsError ? (
+              <EmptyState size="box" tone="error" title="The comments could not be loaded" line={failureMessage(commentsError, 'Try again in a moment.')} />
+            ) : commentsLoading && comments.length === 0 ? (
+              <p className="rqo-none">Loading the comments…</p>
+            ) : comments.length === 0 ? (
+              <EmptyState size="box" icon="chat" title="No comments for you" line="When legal mentions you in a comment on a document, it shows here and you can reply." />
+            ) : (
+              comments.map((c) => (
+                <div key={c.id} className="rqo-cmt">
+                  <div className="rqo-cmt-doc">
+                    {docName(c)}
+                    {c.version ? ` · v${c.version}` : ''}
+                    {c.quote ? <span className="rqo-cmt-q">“{c.quote}”</span> : null}
+                  </div>
+                  <CommentCard
+                    comment={c}
+                    people={people}
+                    open={openThread === c.id}
+                    elsewhere={false}
+                    replying={replyGate.busy}
+                    changingStatus={statusGate.busy}
+                    onOpen={() => setOpenThread(c.id)}
+                    onReply={replyTo(c)}
+                    onResolve={() => setStatus(c, 'resolve')}
+                    onReopen={() => setStatus(c, 'reopen')}
+                    canReply={mayReply(c, isLegal, meId)}
+                    canChangeStatus={mayChangeStatus(c, isLegal, meId)}
+                  />
+                </div>
+              ))
             )}
           </div>
         </section>
