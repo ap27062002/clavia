@@ -66,13 +66,21 @@ uses: [legal-comment.f.mentions, legal-comment.f.author]
 cases: [who-may]
 states: []
 status: today
-questions: [q.legal-document-download-invited-legal, q.legal-document-download-assignee-reads-all]
+questions: [q.legal-document-download-invited-legal]
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
+
+**The assignee half of this is settled since 2026-11-01, against what ships.** Under
+dec.2026-11-01.teams-and-roles-decide-visibility a Non-Legal reader, assignee or delegate or not,
+reads only the comments they are tagged in, so the server's carve-out that hands every thread to
+whoever the request is assigned or delegated to is a defect for the developers, recorded as
+`f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md` — a findings row, not
+a rewrite of this `today` rule, which keeps saying what the code does. Who counts as legal by member
+status is still open (q.legal-document-download-invited-legal).
 
 #### legal-document.download.r.only-the-threads-of-that-version · The copy holds the threads made on that version only
 **When** a version is downloaded, **the system shall** put in only the threads made on that version (or carried onto it from Word) and leave out deleted threads, so an older version's copy never carries comments about words it does not have.
@@ -293,5 +301,19 @@ recommended: no, only legal reads every thread, and an assignee who is not legal
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: no, the recommended option — settled by the Teams × Roles model of 2026-11-01, dec.2026-11-01.teams-and-roles-decide-visibility. A Non-Legal reader sees only the comments they are tagged in, pm:request-2026-11-01-teams-roles-visibility.md:27 "a senior non legal can see all the messages of them tasgged and the comments", with no assignee carve-out anywhere in the PM's words, so an assignee who is not legal reads like anyone else. The shipped carve-out is `f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md`
+```
+
+```question
+id: q.legal-document-download-asset-retention
+blocks: [legal-document.download.r.a-word-copy-made-for-the-person-who-pressed]
+ask: This page's own rule says the Word copy a download makes is "stored nowhere." A 2026-11-01 Claude Code audit (reported by Vinay Khatri) found that every `write` op nonetheless makes a new per-person `e_asset` platform file underneath, and nothing ever deletes it. How long should these be kept?
+options: [a short retention window, then swept; kept forever, same as everything else this book keeps for good; deleted right after the download link has been opened, or expires shortly after; leave it for devs]
+recommended: a short retention window, then swept, matching the "stored nowhere" intent the rule already states for the copy itself
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: leave it for devs, pm:answers.md:178 "leave it for devs". Not the recommended option. See dec.2026-11-01.download-asset-retention-is-the-developers-call
 ```

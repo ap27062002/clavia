@@ -226,3 +226,33 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the send itself is refused — pm:answers.md:104 "the send itself is refused while anybody has the document open for editing, so the two can never race". Not the recommended option. Carried by legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, whose enforcement belongs to sending for signature rather than to this page
 ```
+
+Vinay Khatri's own audit of the live build, dated 2026-11-01
+(`prd-work/pm/request-2026-11-01-word-sharepoint-sync-audit.md`), raised the two below against
+`legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version`.
+
+```question
+id: q.legal-document-reclaim-session-close-trigger
+blocks: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version, legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open]
+ask: This page already decided a session closes on 10-minute idle or the file being closed. The live code only sets `reclaimedAt` when the document's TEXT changed — a session where somebody only left a comment, or changed nothing at all, never closes, which blocks the already-written "refuse send-for-signature while a session is open" rule from shipping: there is no way to tell a truly-closed session from a comment-only or untouched one. What should actually close a session?
+options: [fix the code to match the already-decided idle timeout: fire reclaimedAt on idle regardless of whether text changed (recommended); add SharePoint file-closed detection too; add a person-facing "I'm done" control; leave it for devs]
+recommended: fix the code to match the already-decided idle timeout: fire reclaimedAt on idle regardless of whether text changed
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: leave it for devs, pm:answers.md:180 "leave it for devs". Not the recommended option. See dec.2026-11-01.session-close-trigger-is-the-developers-call
+```
+
+```question
+id: q.legal-document-reclaim-session-state-is-the-timestamp
+blocks: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version]
+ask: This page's rule says reclaiming "clears the session off the document." The code only stamps `reclaimedAt` — there is no separate "live session" flag that gets cleared. Is `reclaimedAt` being set itself what "cleared" means, or should there be an explicit separate session-state field?
+options: [reclaimedAt being set is what "cleared" means; no separate field is needed — a session is open exactly when reclaimedAt is empty (recommended); add an explicit separate session-state field]
+recommended: reclaimedAt being set is what "cleared" means; no separate field is needed — a session is open exactly when reclaimedAt is empty
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md:182 "reclaimedAt being set is what". No separate field is added; a live session is exactly the absence of reclaimedAt
+```

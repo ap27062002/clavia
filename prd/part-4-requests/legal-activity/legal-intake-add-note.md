@@ -431,6 +431,39 @@ record does not declare, and a mention written today is silently stringified by 
 it (legal-activity.conflict.mentions-is-a-list-of-people). The shape itself is settled by
 dec.2026-10-31.a-mention-is-an-id-and-a-name.
 
+#### legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them · A reply tags anyone on the deal team; outside it, Non-Legal is refused and Legal is offered to add the person first
+**When** a reply mentions somebody on the deal team, **the system shall** deliver the mention, and the person mentioned shall see the message according to what their team and role show them (dec.2026-11-01.teams-and-roles-decide-visibility); **when** a Non-Legal writer tags somebody outside the deal team, **the system shall** refuse the tag; and **when** a Legal writer tags somebody outside the deal team, **the system shall** alert them with the offer to add that person to the deal team, let them add, and land the tag only once the person is on it.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them
+ears: event
+uses: [legal-activity.f.mentions]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-activity.legal-intake-add-note.x.a-tag-outside-the-deal-team]
+proofs: []
+sources:
+  - pm:request-2026-11-01-teams-roles-visibility.md:30 "during their replies they can also mention anyone from the deal team and thus the receiver acc to"
+  - pm:request-2026-11-01-teams-roles-visibility.md:31 "if someone is tagged outside the deal team the non legal cannot do"
+  - pm:request-2026-11-01-teams-roles-visibility.md:32 "that but when someone from legal tag someone outside the deal team they get a alert to add them the"
+  - pm:request-2026-11-01-teams-roles-visibility.md:33 "deal tem then they can add"
+  - pm:answers.md:113 "legal, and the person the request is assigned to, and nobody else"
+```
+
+**The boundary is the deal team, and the alert is a deal-team change the book already allows.** A
+Legal writer adding the tagged person through the alert is exactly the add that `pm:answers.md:113`
+permits — the deal team is changed by legal and the assignee, nobody else — so a Non-Legal writer,
+who may not change the deal team, is refused the tag rather than offered the add. The PM's words
+gate on the deal team alone, so taken plainly even a legal colleague who is not on it is reached
+through the alert-and-add path; what the picker *offers* is unchanged
+(legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them, the
+legal team and the deal team to pick from). **The composer refuses nothing today:** since
+dec.2026-10-31.intake-people-are-platform-users it offers every platform user minus yourself, no
+alert exists, and the automation stores whatever mentions it is sent — decided, no code.
+
 #### legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back · A line somebody wrote is never undone by a failed stamp
 **If** the line is written and the stamp of the request's last-active moment then fails, **then the system shall** keep the line and try the stamp again, and **shall not** take a line somebody wrote out of the story because a timestamp did not land.
 
@@ -655,6 +688,23 @@ proof: none
 ```
 
 ```example
+id: legal-activity.legal-intake-add-note.x.a-tag-outside-the-deal-team
+rules: [legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them]
+case: who-may
+states: []
+given:
+  - RQ-1052's deal team holds Roger and Mei; Priya in sales is on no part of it
+  - Grace is a lawyer working the request, and Mei is a Senior Non-Legal on the deal team
+when: Mei writes a reply tagging Priya, and Grace writes one tagging Priya too
+then:
+  - Mei's tag is refused, because a Non-Legal writer may not tag outside the deal team
+  - Grace gets an alert offering to add Priya to the deal team; if she adds her, the tag lands, and Priya sees the reply as her team and role allow
+  - if Grace declines the add, no tag lands on the line
+  - today none of it happens, because the composer offers every platform user and refuses nobody
+proof: none
+```
+
+```example
 id: legal-activity.legal-intake-add-note.x.a-failed-stamp-never-takes-the-line-back
 rules: [legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back]
 case: part-done
@@ -706,9 +756,10 @@ and is answered on the request's own pages.
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 
 ## 8. Open questions
-None of this action's own. Three questions about what it writes are asked on the thing page, where
-the fields live: q.legal-activity-mentions-shape, q.legal-activity-ref-docid-target and
-q.legal-activity-msg-writer. Who may post was answered on 2026-10-29
+None of this action's own. Four questions about what it writes are asked on the thing page, where
+the fields live: q.legal-activity-mentions-shape, q.legal-activity-ref-docid-target,
+q.legal-activity-msg-writer and q.legal-activity-mention-outside-the-deal-team (answered 2026-11-01,
+carried by this page's own mention-boundary rule). Who may post was answered on 2026-10-29
 (dec.2026-10-29.only-people-on-the-request-may-post), whether a reply is delivered was answered the
 same day (`pm:answers.md:67`), and so were what a mention does (`pm:answers.md:69`) and what a
 half-finished run leaves (`pm:answers.md:45`). What is left is not a question for anybody: it is

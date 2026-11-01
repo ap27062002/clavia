@@ -100,25 +100,25 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
-| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
-| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 9 | 0 | 7 |
+| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 14 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 11 | 0 | 20 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 6 | 0 | 0 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 12 | 0 | 21 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 5 | 0 | 2 |
-| [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 2 |
+| [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
-| [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 4 |
+| [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 6 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 6 | 0 | 2 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 0 | 12 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 14 | 0 | 14 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -208,13 +208,20 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
 | [A needed-by date that lands on a day off moves back to the working day before it](decisions/dec.2026-11-01.a-needed-by-on-a-day-off-moves-back.md) | dec.2026-11-01.a-needed-by-on-a-day-off-moves-back | decision | agreed | 0 | 0 | 0 |
 | [Deleting a request does not destroy the emails sent or drafted from it](decisions/dec.2026-11-01.an-email-survives-a-request-delete.md) | dec.2026-11-01.an-email-survives-a-request-delete | decision | agreed | 0 | 0 | 0 |
+| [How long a Download's per-person e_asset is kept is the developers' call](decisions/dec.2026-11-01.download-asset-retention-is-the-developers-call.md) | dec.2026-11-01.download-asset-retention-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
+| [Who may start the Word/SharePoint sync and read it is the developers' call](decisions/dec.2026-11-01.editor-sync-who-may-is-the-developers-call.md) | dec.2026-11-01.editor-sync-who-may-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
 | [Email with Outlook is built to the PM's own spec — a drafted, reviewed handoff to Outlook, never a direct send](decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md) | dec.2026-11-01.email-with-outlook-is-the-spec | decision | agreed | 0 | 0 | 0 |
 | [The Outlook OAuth connection record lives in Settings, not as a page of this book](decisions/dec.2026-11-01.outlook-connection-lives-in-settings.md) | dec.2026-11-01.outlook-connection-lives-in-settings | decision | agreed | 0 | 0 | 0 |
 | [Reads of the legal objects go through gated automations, then the roles take direct access away](decisions/dec.2026-11-01.reads-go-through-gated-automations.md) | dec.2026-11-01.reads-go-through-gated-automations | decision | agreed | 0 | 0 | 0 |
 | [Resolving or reopening a comment thread notifies both its author and its assignee](decisions/dec.2026-11-01.resolve-reopen-notifies-author-and-assignee.md) | dec.2026-11-01.resolve-reopen-notifies-author-and-assignee | decision | agreed | 0 | 0 | 0 |
 | [Resolve, reopen and status stay open to anyone who can reach the request](decisions/dec.2026-11-01.resolve-reopen-stays-ungated.md) | dec.2026-11-01.resolve-reopen-stays-ungated | decision | agreed | 0 | 0 | 0 |
 | [Resolving a thread will tick off its assigned task, once a task record exists to tie it to](decisions/dec.2026-11-01.resolve-will-tie-to-an-assigned-task.md) | dec.2026-11-01.resolve-will-tie-to-an-assigned-task | decision | agreed | 0 | 0 | 0 |
+| [What exactly closes an editor session is the developers' call](decisions/dec.2026-11-01.session-close-trigger-is-the-developers-call.md) | dec.2026-11-01.session-close-trigger-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
+| [The SharePoint library behind Word sync is not restricted to legal, and the file is not filtered](decisions/dec.2026-11-01.sharepoint-library-privacy-risk-accepted.md) | dec.2026-11-01.sharepoint-library-privacy-risk-accepted | decision | agreed | 0 | 0 | 0 |
 | [What happens to emails sent during a failed subscription renewal is the developers' call](decisions/dec.2026-11-01.subscription-renewal-gap-is-the-developers-call.md) | dec.2026-11-01.subscription-renewal-gap-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
+| [Word comment sync follows the code's own timing, not a fixed "within a minute"](decisions/dec.2026-11-01.sync-timing-matches-the-code.md) | dec.2026-11-01.sync-timing-matches-the-code | decision | agreed | 0 | 0 | 0 |
+| [Teams × Roles decide what each person sees — requests, messages, comments and mentions](decisions/dec.2026-11-01.teams-and-roles-decide-visibility.md) | dec.2026-11-01.teams-and-roles-decide-visibility | decision | agreed | 0 | 0 | 0 |
+| [A Word comment's author may match a Clavia member by an exact, unambiguous full name](decisions/dec.2026-11-01.word-author-exact-name-matching-allowed.md) | dec.2026-11-01.word-author-exact-name-matching-allowed | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
