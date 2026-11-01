@@ -23,7 +23,7 @@
 // makes ours, and the chat moves onto it (/chat/pb-ses-<key>?case=…), which docks it beside
 // the conversation: the enterprise chat's canvas opening by itself on that reply. A create
 // chat reopened later goes straight to the playbook it made, never importing a second.
-import { FILES_ONLY_TEXT, sentFilesOf, shownText, type ComposerExtra, type SentFile } from '@/data/composerAttachments'
+import { FILES_ONLY_TEXT, platformOrder, sentFilesOf, shownText, type ComposerExtra, type SentFile } from '@/data/composerAttachments'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -62,7 +62,7 @@ const thoughtStep = (m: CopilotMessage): TraceStep => ({
 export interface TurnOptions {
   reactions?: Record<string, 'like' | 'dislike' | undefined>
   /** The files sent from this page, by the text they went with, and when they left. */
-  sentFiles?: ReadonlyMap<string, { files: SentFile[]; at: number }>
+  sentFiles?: ReadonlyMap<string, readonly { files: SentFile[]; at: number }[]>
 }
 
 const reactionOf = (m: CopilotMessage, over: TurnOptions['reactions']) => {
@@ -108,6 +108,7 @@ export function toMessages(
   // on the turn's last reply, and the turn's other replies cost nothing more
   let turnCost = 0
   let turnLast: BotMessage | undefined
+  const taken = new Set<{ files: SentFile[]; at: number }>()
   const closeTurn = () => {
     if (card && turnBuilt && turnReply) turnReply.artifact = card
     if (turnLast) turnLast.cost = turnCost
@@ -127,8 +128,12 @@ export function toMessages(
       // the hook's stand-in for a message being sent carries no files, nor does the stored
       // one until the reply is done: the files sent with that text show from the moment it leaves
       const own = sentFilesOf(m as { attachments?: unknown; message?: unknown })
-      const sentWith = opts.sentFiles?.get(m.text ?? '')
-      const files = own.length ? own : sentWith && (m.isOptimistic || (m.createdTime ?? 0) >= sentWith.at - 60_000) ? sentWith.files : []
+      // each send with this text is taken once, oldest first, by a message sent no earlier than it
+      const sentWith = own.length
+        ? undefined
+        : opts.sentFiles?.get(m.text ?? '')?.find((s) => !taken.has(s) && (m.isOptimistic || (m.createdTime ?? 0) >= s.at - 5_000))
+      if (sentWith) taken.add(sentWith)
+      const files = own.length ? own : (sentWith?.files ?? [])
       out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}), ...(files.length ? { files } : {}) })
       steps = []
       lastFollowups = undefined
@@ -295,13 +300,12 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     sentFrom.current = sigOf(agentPlaybookOf(mergedRef.current))
   }
   // the files each send carried, shown on its message while the platform's copy has none
-  const sentFiles = useRef(new Map<string, { files: SentFile[]; at: number }>())
+  const sentFiles = useRef(new Map<string, { files: SentFile[]; at: number }[]>())
   /** The text a send goes with: files alone go with an invisible stand-in the SDK will take. */
   const outgoing = (t: string, params: { attachments?: unknown }) => {
-    // as the platform will read them back: it stores a message's files last first
-    const files = sentFilesOf({ attachments: params.attachments }).reverse()
+    const files = platformOrder(sentFilesOf({ attachments: params.attachments }))
     const text = t.trim() || !files.length ? t : FILES_ONLY_TEXT
-    if (files.length) sentFiles.current.set(text, { files, at: Date.now() })
+    if (files.length) sentFiles.current.set(text, [...(sentFiles.current.get(text) ?? []), { files, at: Date.now() }])
     return text
   }
   // a create chat names no playbook: there is none yet; its intent tags the conversation

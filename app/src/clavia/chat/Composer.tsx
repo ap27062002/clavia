@@ -38,6 +38,7 @@ import {
   fileGlyph,
   fileTypeName,
   imagesFirst,
+  platformOrder,
   toolsOffered,
   type ComposerExtra,
   type ComposerTool,
@@ -429,9 +430,8 @@ export default function Composer({
     }
     const extra: ComposerExtra | undefined = cp
       ? {
-          // the platform stores a message's files last first, so they go reversed to read back in
           // the order the box shows them, pictures first, as the enterprise chat's do
-          ...(files.attachments.length ? { attachments: imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/')).reverse() } : {}),
+          ...(files.attachments.length ? { attachments: platformOrder(imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/'))) } : {}),
           ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
         }
       : undefined

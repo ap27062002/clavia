@@ -74,14 +74,15 @@ function LevelMeter() {
             void ctx.close().catch(() => undefined)
           }
           if (disposed) return stop()
+          release = stop
           if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined)
+          if (disposed) return
           const node = ctx.createAnalyser()
           node.fftSize = 1024
           node.smoothingTimeConstant = 0.2
           ctx.createMediaStreamSource(stream).connect(node)
           analyser = node
           samples = new Uint8Array(1024)
-          release = stop
         })
         // no microphone for the meter: it stays empty while dictation carries on
         .catch(() => undefined)

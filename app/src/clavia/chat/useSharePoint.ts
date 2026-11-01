@@ -2,7 +2,7 @@
 // it: their own active connection, then its token and domain through the platform's
 // connection-auth automation; and the connect popup when they have none
 // (useHandleCreateConnection). sharePoint.ts has the rules.
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useCallable } from '@/data/callable'
 import { GET_CONNECTION_TOKEN } from '@/data/callables'
@@ -67,17 +67,26 @@ export function useSharePoint(enabled: boolean) {
 
   // the platform's connect popup; it posts the new connection to its opener, or on the
   // ua-oauth channel when it shares this origin
+  // one connect at a time: a new click, a closed popup or leaving the screen drops the last
+  const stopConnect = useRef<() => void>(() => {})
+  useEffect(() => () => stopConnect.current(), [])
   const connect = useCallback(() => {
+    stopConnect.current()
     const popup = window.open(connectUrl(platformOrigin(), SHAREPOINT_APP_NAME), '_blank', 'width=800,height=800')
     let channel: BroadcastChannel | undefined
+    const stop = () => {
+      window.removeEventListener('message', onEvent)
+      channel?.close()
+      clearInterval(watch)
+      stopConnect.current = () => {}
+    }
     const onEvent = (event: MessageEvent) => {
       if (event.source !== popup && !(event.target instanceof BroadcastChannel)) return
       const created = readConnectionCreated(event.data)
       if (!created) return
       setCreated(created)
       popup?.close()
-      window.removeEventListener('message', onEvent)
-      channel?.close()
+      stop()
     }
     try {
       channel = new BroadcastChannel(OAUTH_CHANNEL)
@@ -86,6 +95,11 @@ export function useSharePoint(enabled: boolean) {
       // no channel in this browser; the opener message still arrives
     }
     window.addEventListener('message', onEvent)
+    // a popup closed without connecting leaves nothing listening
+    const watch = setInterval(() => {
+      if (!popup || popup.closed) stop()
+    }, 1000)
+    stopConnect.current = stop
   }, [])
 
   const row = sharePointRow({

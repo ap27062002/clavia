@@ -7,22 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Document, Page } from 'react-pdf'
 import { FileViewer } from '@/components/FileViewer'
-import type { PreviewKind, SentFile } from '@/data/composerAttachments'
+import { downloadSentFile, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/media-viewer.css'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
-
-/** A file the viewer cannot show goes straight to the person's downloads, in this tab. */
-export function downloadSentFile(f: SentFile) {
-  if (!f.url) return
-  const a = document.createElement('a')
-  a.href = f.url
-  a.download = f.name
-  a.rel = 'noreferrer'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-}
 
 const Svg = ({ d, size = 20, w = 1.5 }: { d: string; size?: number; w?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -166,7 +154,7 @@ export function MediaViewer({ file, kind, onClose }: { file: SentFile; kind: Pre
         <div className="mv-head">
           <span className="mv-title" />
           <span className="mv-acts">
-            <button type="button" aria-label="Download" title="Download" onClick={() => downloadSentFile(file)}>
+            <button type="button" aria-label="Download" title="Download" onClick={() => void downloadSentFile(file)}>
               <Svg d={DOWNLOAD} />
             </button>
             <button type="button" aria-label="Close" title="Close" onClick={onClose}>

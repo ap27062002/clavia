@@ -2,7 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import { fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
+import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -190,7 +190,6 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
 }
 
 const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
-const downloadSent = (f: SentFile) => void import('@/clavia/chat/MediaViewer').then((m) => m.downloadSentFile(f))
 
 /**
  * The files a message carried, above its bubble, as the enterprise chat's sent Media block
@@ -206,7 +205,7 @@ function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
   const view = (f: SentFile) => {
     const kind = previewKindOf(f)
     if (kind && f.url) setOpen({ file: f, kind })
-    else downloadSent(f)
+    else void downloadSentFile(f)
   }
   return (
     <>

@@ -194,6 +194,42 @@ export function imagesFirst<F>(files: readonly F[], isImage: (f: F) => boolean):
 }
 
 /**
+ * The platform stores a message's files last first, so they go reversed to read back in the
+ * order attached; the files a page shows for a send are kept in that same order
+ * (prd-work/findings.md).
+ */
+export const platformOrder = <F>(files: readonly F[]): F[] => [...files].reverse()
+
+const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
+
+/**
+ * A file the viewer cannot show goes to the person's downloads. A file on another origin
+ * ignores the anchor's `download`, so it is fetched first and saved from memory; one that
+ * cannot be fetched opens in a new tab, never in place of the chat.
+ */
+export async function downloadSentFile(f: SentFile) {
+  if (!f.url) return
+  const save = (href: string) => {
+    const a = document.createElement('a')
+    a.href = href
+    a.download = f.name
+    a.rel = 'noreferrer'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  }
+  try {
+    const res = await fetch(f.url, { credentials: API_BASE ? 'include' : 'same-origin' })
+    if (!res.ok) throw new Error(String(res.status))
+    const href = URL.createObjectURL(await res.blob())
+    save(href)
+    setTimeout(() => URL.revokeObjectURL(href), 0)
+  } catch {
+    window.open(f.url, '_blank', 'noopener,noreferrer')
+  }
+}
+
+/**
  * The SDK's send drops a message with no text, though the enterprise chat sends files alone.
  * A message of files only goes with this one invisible character as its text, which no
  * screen shows (prd-work/findings.md).

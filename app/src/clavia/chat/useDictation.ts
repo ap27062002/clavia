@@ -126,7 +126,7 @@ export function useDictation(events: DictationEvents) {
   )
 
   const open = useCallback(
-    (restart: boolean) => {
+    () => {
       const C = Ctor()
       if (!C) return
       const r = new C()
@@ -149,13 +149,14 @@ export function useDictation(events: DictationEvents) {
       r.onend = () => {
         if (!want.current || rec.current !== r) return
         on.current.onRestart()
-        open(true)
+        open()
       }
       rec.current = r
       try {
         r.start()
       } catch {
-        if (!restart) fail()
+        // a restart that cannot begin ends the recording, keeping what was heard
+        if (rec.current === r) fail()
       }
     },
     [fail],
@@ -167,7 +168,7 @@ export function useDictation(events: DictationEvents) {
     want.current = true
     heard.current = false
     setListening(true)
-    open(false)
+    open()
   }, [open])
 
   useEffect(() => () => end(), [end])
