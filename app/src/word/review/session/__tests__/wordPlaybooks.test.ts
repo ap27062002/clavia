@@ -61,8 +61,9 @@ describe('the review and Edit with AI on this workspace', () => {
     expect(Object.keys(real)).not.toContain('WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK')
   })
 
-  it('keeps Edit with AI on its data source', () => {
-    expect(data.REFINE_PLAYBOOK_CLAUSE.id).toBe('e_6ae4e0ef417713780eed649f')
+  it('keeps Edit with AI on its data source, which takes the playbook key', () => {
+    expect(data.REFINE_PLAYBOOK_CLAUSE.id).toBe('e_6ae6d003b4f0d14b27d2b56b')
+    expect(data.REFINE_PLAYBOOK_CLAUSE.overridable).toContain('playbook_key')
     expect(data.REFINE_PLAYBOOK_CLAUSE.automationId).toBe('6ab4da6257877b064e8fe265')
     expect(data.isRefineSetUp).toBe(true)
   })
@@ -110,7 +111,7 @@ describe('the review and Edit with AI on this workspace', () => {
   it('sends Edit with AI the clause and the instruction as given', async () => {
     network.call.mockResolvedValue({ updatedClauseText: 'shorter wording' })
     const refine = data.useRefinePlaybookClause()
-    const refineInput = { id: 'e_art', clauseId: 'c', provisionName: 'Term', clauseText: 'a', updatedClauseText: 'b', userQuery: 'shorter' }
+    const refineInput = { id: '', playbook_key: 'nda', clauseId: 'c', provisionName: 'Term', clauseText: 'a', updatedClauseText: 'b', userQuery: 'shorter' }
 
     await refine(refineInput)
 

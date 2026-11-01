@@ -527,3 +527,30 @@ export const WORD_ADD_IN_REVIEW_DOCUMENT = {
   overridable: ["documentText", "playbook_key", "document_title", "document_url", "document_hash"],
 } as const
 // <<< callable (pending: "LB | review.analyse_document")
+
+// Data source "Word add-in | Refine clause" (e_6ae6d003b4f0d14b27d2b56b) on this app's global page,
+// calling "Chargepoint || Refine With AI" (6ab4da6257877b064e8fe265, v70). With `playbook_key` it
+// reads a Legal Brain playbook's published version; without it, the old Enterprise Brain artifact
+// path (`id`). Written from the backend's read-back.
+// >>> callable "Chargepoint || Refine With AI"
+export const WORD_ADD_IN_REFINE_CLAUSE = {
+  id: 'e_6ae6d003b4f0d14b27d2b56b',
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: '6ab4da6257877b064e8fe265',
+  storedInputs: {
+  "automationId": "6ab4da6257877b064e8fe265",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "clauseId": "{{clauseId}}",
+    "provisionName": "{{provisionName}}",
+    "clauseText": "{{clauseText}}",
+    "updatedClauseText": "{{updatedClauseText}}",
+    "userQuery": "{{userQuery}}",
+    "playbook_key": "{{playbook_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "clauseId", "provisionName", "clauseText", "updatedClauseText", "userQuery", "playbook_key"],
+} as const

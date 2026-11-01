@@ -149,9 +149,10 @@ export function useReviewSession(sessionKey: string) {
     if (!clause || !option || !chosenRow) return { ok: false, message: 'There is no wording to edit here.' }
     try {
       const refined = await refine({
-        // Edit with AI looks the playbook up by its Enterprise Brain artifact: an imported
-        // playbook still has one; any other is named by its key
-        id: chosenRow.sourceArtifactId ?? chosenRow.id,
+        // Edit with AI reads the Legal Brain playbook by its key; `id` is the old Enterprise
+        // Brain lookup, kept for a playbook imported from there
+        playbook_key: chosenRow.id,
+        id: chosenRow.sourceArtifactId ?? '',
         clauseId: clause.id,
         provisionName: clause.title,
         clauseText: clause.clauseText ?? '',

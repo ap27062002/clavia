@@ -14,7 +14,7 @@ import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks
 
 import { ENTITY, FETCH, FETCH_ONE, type LeafFilter, andFilter, extractRecord, extractRecords, gte, pageInput } from './bindings'
 import { type AutomationOutcome, useCallable } from './callable'
-import { WORD_ADD_IN_REVIEW_DOCUMENT } from './callables'
+import { WORD_ADD_IN_REFINE_CLAUSE, WORD_ADD_IN_REVIEW_DOCUMENT } from './callables'
 import { type ContractRow, REVIEW_CLAUSES_LIMIT, type ReviewClauseRow } from './contracts'
 
 // "LB | review.analyse_document": finds or makes the reader's OBJ_lb_contract for this document
@@ -23,27 +23,10 @@ import { type ContractRow, REVIEW_CLAUSES_LIMIT, type ReviewClauseRow } from './
 // in `./callables` (its id is still to come from the backend).
 export const REVIEW_DOCUMENT = WORD_ADD_IN_REVIEW_DOCUMENT
 
-// "Chargepoint || Refine With AI" — Edit with AI. Data source "Word add-in | Refine clause".
-export const REFINE_PLAYBOOK_CLAUSE = {
-  id: 'e_6ae4e0ef417713780eed649f',
-  context: { appName: 'callables', resourceName: 'callables_call_automation', resourceVersion: 3186 },
-  automationId: '6ab4da6257877b064e8fe265',
-  storedInputs: {
-    automationId: '6ab4da6257877b064e8fe265',
-    version: '-1',
-    runtimeConnections: {},
-    parameters: {
-      id: '{{id}}',
-      clauseId: '{{clauseId}}',
-      provisionName: '{{provisionName}}',
-      clauseText: '{{clauseText}}',
-      updatedClauseText: '{{updatedClauseText}}',
-      userQuery: '{{userQuery}}',
-    },
-    synchronous: true,
-  },
-  overridable: ['id', 'clauseId', 'provisionName', 'clauseText', 'updatedClauseText', 'userQuery'],
-} as const
+// "Chargepoint || Refine With AI" — Edit with AI. Data source "Word add-in | Refine clause", in
+// `./callables`. It replaced e_6ae4e0ef417713780eed649f, which had no `playbook_key` and so could
+// only find playbooks imported from Enterprise Brain.
+export const REFINE_PLAYBOOK_CLAUSE = WORD_ADD_IN_REFINE_CLAUSE
 
 /** Thrown, with no network call, when an automation's data source is not on this workspace yet. */
 export class NotSetUpError extends Error {}
@@ -232,8 +215,13 @@ export function usePlaybookReview() {
 }
 
 export interface RefineInput {
-  /** The playbook's Enterprise Brain artifact id, which Edit with AI looks the playbook up by. */
+  /**
+   * The playbook's Enterprise Brain artifact id: the old lookup, used only when `playbook_key` is
+   * empty (a playbook imported from Enterprise Brain still carries one).
+   */
   id: string
+  /** The Legal Brain playbook's key: Edit with AI reads its published version by it. */
+  playbook_key: string
   clauseId: string
   provisionName: string
   clauseText: string
