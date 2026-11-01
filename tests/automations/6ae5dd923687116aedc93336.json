@@ -1,0 +1,596 @@
+{
+  "automation": "6ae5dd923687116aedc93336",
+  "name": "Legal Document | Word Comments",
+  "note": "Test data: document A gets a comment through Legal Intake | Change Comment; Word Comments op write makes the .docx (a platform file object, saved and passed as `file`); a second document made by Legal Document | Add reads it. Author named 'Vinay' (the session's name) does not equal the member's full name 'Vinay Khatri' and the file carries no email, so it stays External. Proved by code read, not by a row: (R1, legal-comment.sync-comment.r.no-clavia-account-is-tagged-external) a Word author who IS a Clavia member is attributed to that member -- to drive it the docx must carry the member's email or exact full name, but the only writer of a docx (op write) names authors by the session name and writes no email, and a .docx cannot be hand-made and uploaded as a tenant file here; today n_rplan's `outsider` tags every Word author external:true. (R3, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways) a delete or reopen done in Word reaching Clavia on the next read of the live file: needs a Word-side edit of the SharePoint file; today n_rplan only walks threads present in the file. Risk for w1: if the builder also matches an author by first name, 'Vinay' would match 'Vinay Khatri' and w1 would turn false; the book says email or exact unique full name only. w2/w3 (LB-226, R3 Word to Clavia delete): a thread is imported into document B from document A's .docx, then a .docx with no comments is read into B; with live:true it must be removed, with live false never. Added after the Word Comments draft v16 was saved, so w2's failure on v14 is proved by code read (v14 n_rplan walks only the file's threads). A reopen done in Word stays proved by code read: no writer makes a .docx whose comment is not done while the Clavia thread is resolved and older than pushedAt.",
+  "rows": [
+    {
+      "id": "w1-word-author-without-account-still-external",
+      "rule": "legal-comment.sync-comment.r.no-clavia-account-is-tagged-external",
+      "ticket": "LB-226",
+      "why": "still works: a Word author who matches no Clavia member by email or exact full name is stored External with the name from the file (the file written from document A is read into document B)",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} w1 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} w1 hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} w1 hello",
+            "comment.status": "open"
+          },
+          "save": {
+            "cid": "commentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "threads": 1,
+            "file.name": {
+              "contains": ".docx"
+            }
+          },
+          "save": {
+            "wf": "file"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did2": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${did2}",
+            "file": "${wf}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "imported": 1
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "documentId",
+                "op": "EQUAL",
+                "values": [
+                  "${did2}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "text": "QA ${run} w1 hello",
+            "author.name": "Vinay",
+            "author.external": true,
+            "word.id": {
+              "exists": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} w1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "w2-deleted-in-word-reaches-clavia",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "GAP: a thread imported from the live Word file and then gone from it (deleted in Word) is marked removed in Clavia on the next live read; today read walks only the threads still in the file",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} w2-deleted-in-word-reaches-clavia NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "da": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${da}",
+            "quote": "Purpose",
+            "text": "QA ${run} w2-deleted-in-word-reaches-clavia hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} w2-deleted-in-word-reaches-clavia hello"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${da}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "threads": 1
+          },
+          "save": {
+            "fa": "file"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "dc": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${dc}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          },
+          "save": {
+            "fc": "file"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "db": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${db}",
+            "file": "${fa}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "imported": 1
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${db}",
+            "file": "${fc}",
+            "live": true
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "removed": 1
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "documentId",
+                "op": "EQUAL",
+                "values": [
+                  "${db}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "text": "QA ${run} w2-deleted-in-word-reaches-clavia hello",
+            "removed": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} w2-deleted-in-word-reaches-clavia "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "Word Comments op write saves each .docx as an e_asset row; no automation removes it (asset cleanup is out of scope, PM ticket LB-227)."
+      ]
+    },
+    {
+      "id": "w3-upload-read-never-removes",
+      "rule": "legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways",
+      "ticket": "LB-226",
+      "why": "still works: a read that is not of the live file (an uploaded .docx, live absent/false) never removes a Clavia thread missing from the file",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} w3-upload-read-never-removes NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "da": "documentId"
+          }
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${da}",
+            "quote": "Purpose",
+            "text": "QA ${run} w3-upload-read-never-removes hello"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "comment.text": "QA ${run} w3-upload-read-never-removes hello"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${da}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "threads": 1
+          },
+          "save": {
+            "fa": "file"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "dc": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${dc}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          },
+          "save": {
+            "fc": "file"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "db": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${db}",
+            "file": "${fa}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "imported": 1
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "read",
+            "documentId": "${db}",
+            "file": "${fc}",
+            "live": false
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "documentId",
+                "op": "EQUAL",
+                "values": [
+                  "${db}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "text": "QA ${run} w3-upload-read-never-removes hello",
+            "removed": {
+              "one_of": [
+                false
+              ]
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} w3-upload-read-never-removes "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "Word Comments op write saves each .docx as an e_asset row; no automation removes it (asset cleanup is out of scope, PM ticket LB-227)."
+      ]
+    }
+  ]
+}
