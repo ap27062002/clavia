@@ -98,13 +98,27 @@ function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T
   )
   // A refused read still answers 200 with `success: false` and the automation's own
   // sentence — "Request not found" for a row that is missing and for one that is not
-  // yours alike. That is an error to the caller, never an empty page.
+  // yours alike. That is an error to the caller, never an empty page…
+  //
+  // …except the one refusal every gated read gives for a row that is missing or not yours:
+  // that reads as no rows, so a screen shows its own "not found" rather than a failure, and
+  // "not yours" stays indistinguishable from "not there" all the way to the screen.
+  //
+  // ONE ARRAY PER RESPONSE. Rows are derived from `query.data` inside a memo, so the same
+  // response hands back the same array on every render. A fresh array each render reads as
+  // new data to every effect downstream, and the request page then renders without end.
   const out = (query.data as { response?: GatedPage<T> } | null | undefined)?.response
-  const refused = out?.success === false ? new Error(out.message || 'This could not be read.') : undefined
-  const raw = refused ? undefined : (out?.rows ?? (out?.row ? [out.row] : undefined))
-  // the same flat row the generic FETCH hands back (`properties` lifted to the top), so the
-  // adapters read a gated row and a fetched one alike
-  const rows = raw ? extractPage<unknown>(raw).records : undefined
+  const { rows, refused } = useMemo(() => {
+    if (!out) return { rows: undefined, refused: undefined }
+    const notFound = out.success === false && /not found/i.test(out.message ?? '')
+    if (out.success === false && !notFound) {
+      return { rows: undefined, refused: new Error(out.message || 'This could not be read.') }
+    }
+    const raw = notFound ? [] : (out.rows ?? (out.row ? [out.row] : undefined))
+    // the same flat row the generic FETCH hands back (`properties` lifted to the top), so the
+    // adapters read a gated row and a fetched one alike
+    return { rows: raw ? extractPage<unknown>(raw).records : undefined, refused: undefined }
+  }, [out])
   const total = typeof out?.total === 'number' ? out.total : undefined
   return {
     data: rows as T | undefined,

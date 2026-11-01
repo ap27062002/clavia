@@ -18,6 +18,13 @@
 // the automations do. Each one is the block `create_datasource` writes into ./callables.ts;
 // point the entry here at it once it exists.
 import type { CallableBinding } from './callable'
+import {
+  LEGAL_INTAKE_GET_REQUEST_GATED,
+  LEGAL_INTAKE_LIST_ACTIVITY_GATED,
+  LEGAL_INTAKE_LIST_COMMENTS_GATED,
+  LEGAL_INTAKE_LIST_DOCUMENTS_GATED,
+  LEGAL_INTAKE_LIST_REQUESTS_GATED,
+} from './callables'
 
 export const GATED_READS: {
   /** Legal Intake | List Requests (gated): `where`, `sort`, `search`, `offset`, `limit`, `count_only` */
@@ -31,9 +38,9 @@ export const GATED_READS: {
   /** Legal Intake | List Comments (gated): `request_id` */
   comments: CallableBinding | null
 } = {
-  requests: null,
-  request: null,
-  activity: null,
-  documents: null,
-  comments: null,
+  requests: LEGAL_INTAKE_LIST_REQUESTS_GATED,
+  request: LEGAL_INTAKE_GET_REQUEST_GATED,
+  activity: LEGAL_INTAKE_LIST_ACTIVITY_GATED,
+  documents: LEGAL_INTAKE_LIST_DOCUMENTS_GATED,
+  comments: LEGAL_INTAKE_LIST_COMMENTS_GATED,
 }

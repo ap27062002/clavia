@@ -1858,7 +1858,8 @@ export function useRequestsPage(args: {
     'intake-requests',
     GATED_READS.requests,
     { object: ENTITY.legalRequest, where, search, sort, limit: REQUESTS_PAGE_SIZE, offset: page * REQUESTS_PAGE_SIZE },
-    { where, sort, search: search ?? {}, offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
+    // `where`, `sort` and `search` are declared as text and parsed by the automation
+    { where: JSON.stringify(where), sort: JSON.stringify(sort), search: JSON.stringify(search ?? {}), offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
   )
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
@@ -1874,7 +1875,7 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
     'intake-request-count',
     GATED_READS.requests,
     { object: enabled ? ENTITY.legalRequest : '', where, limit: 1 },
-    { where, sort: [], search: {}, offset: 0, limit: 1, count_only: true },
+    { where: JSON.stringify(where), sort: '[]', search: '{}', offset: 0, limit: 1, count_only: true },
   )
   return result.loading ? undefined : result.total
 }
