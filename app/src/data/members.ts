@@ -139,6 +139,15 @@ export function useMemberIndex(): MemberIndex {
   )
 }
 
+/**
+ * Legal: a member whose role is admin or lawyer — the test Legal Document | SharePoint applies to
+ * Open in Word (legal-document.open-in-editor.r.who-may). The server refuses anyone else; this
+ * only decides which controls a screen draws.
+ */
+export function isLegalMember(member: Pick<MemberRow, 'role'> | undefined): boolean {
+  return member?.role === 'admin' || member?.role === 'lawyer'
+}
+
 /** A member's name from a row id or a member key, falling back to the raw value. */
 export function memberName(index: MemberIndex, ref: string | undefined | null) {
   if (!ref) return null

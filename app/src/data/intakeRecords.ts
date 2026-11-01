@@ -221,6 +221,10 @@ export interface LegalDocumentVersion {
   /** the file's text, kept only when no editable doc could be made for it */
   text?: string
   redline?: unknown[]
+  /** a PDF: never made into Word, and opened in Word read only */
+  pdf?: boolean
+  /** the signed copy, once the version is signed */
+  signedCopy?: unknown
   at?: number
 }
 
@@ -235,7 +239,30 @@ export interface LegalDocumentRow {
   shared?: boolean
   currentVersion?: number
   removed?: boolean
+  /** out for signature or signed */
+  locked?: boolean
+  /** the document's working copy in SharePoint, set by Legal Document | SharePoint */
+  editorFile?: LegalEditorFile
   versions?: LegalDocumentVersion[]
+}
+
+/** `legal_document.editorFile`: where Open in Word's one SharePoint file is, and who opened it. */
+export interface LegalEditorFile {
+  folder?: string
+  fileName?: string
+  webUrl?: string
+  viewUrl?: string
+  desktopUrl?: string
+  /** the version the file holds */
+  version?: number
+  openedBy?: { userId?: string; name?: string; at?: number }[]
+  /** epoch ms */
+  openedAt?: number
+  syncedAt?: number
+  /** when Word's text last came back */
+  reclaimedAt?: number
+  /** the file was deleted in SharePoint; the next open makes it again */
+  gone?: boolean
 }
 
 /** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */
@@ -466,6 +493,9 @@ export interface RequestDocumentRow {
   doc_order?: number
   /** shared with the requester */
   shared?: boolean
+  /** opens in Word read only: the server's own test (`lockedOf`), see `opensReadOnly` */
+  locked?: boolean
+  editorFile?: LegalEditorFile
   /** the versions as the legal row keeps them — read through `documentVersionsOf` */
   versions?: LegalDocumentVersion[]
 }
@@ -1492,9 +1522,24 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
     created_at: row.createdTime,
     current_version: row.currentVersion,
     shared: row.shared,
+    locked: opensReadOnly(row),
+    editorFile: row.editorFile,
     versions: row.versions,
   }
 }
+
+/**
+ * Out for signature or signed, so Open in Word gives a view link: the document is locked, or its
+ * current version is signed or a PDF — the same test as Legal Document | SharePoint's `lockedOf`
+ * (legal-document.open-in-editor.r.a-locked-document-opens-read-only).
+ */
+export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>): boolean {
+  const current = row.versions?.at(-1)
+  return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
+}
+
+/** An editor file that is there: Word may be changing the document right now. */
+export const liveEditorFile = (f: LegalEditorFile | undefined): f is LegalEditorFile => !!f && f.gone !== true
 
 // The automation keeps a version's text as the markdown its file was read into; the pane
 // draws plain paragraphs, so the heading, emphasis and list marks are taken off here.

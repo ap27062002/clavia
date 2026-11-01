@@ -696,3 +696,22 @@ export const LEGAL_WORD_COMMENTS = {
   overridable: ["op", "documentId", "version", "withComments"],
 } as const
 // <<< callable 6ae5dd923687116aedc93336
+
+// >>> callable 6ae5fdc8bd879d1920878b09
+export const LEGAL_SHAREPOINT = {
+  id: "e_6ae70a8b417713780e482fce",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae5fdc8bd879d1920878b09",
+  storedInputs: {
+  "automationId": "6ae5fdc8bd879d1920878b09",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "documentId": "{{documentId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "documentId"],
+} as const
+// <<< callable 6ae5fdc8bd879d1920878b09

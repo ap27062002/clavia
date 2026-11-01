@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-01: chg.2026-11-01.open-in-word-through-sharepoint — Open in Word is built for legal through SharePoint; one new rule on the page re-reading while Word has the file, with 1 question for the PM.
 - 2026-11-01: chg.2026-11-01.web-review-redline — part-7-contracts opens with the web Review screen's redline (Accept, Reject, Accept all, Reject all, Edit, Restore original, Finish review): every control a target, every behaviour an open question, eight new questions with four one-way doors.
 - 2026-11-01: chg.2026-11-01.reads-go-through-gated-automations — LB-109: reads of the legal objects go through gated automations that test the signed-in person, then direct access is taken off every role but legal's (decided by Sujal Aggarwal).
 - 2026-11-01: chg.2026-11-01.download-carries-the-readers-comments — new action page legal-document.download; the Download control row and the documents feature now point at it; 2 questions for the PM.

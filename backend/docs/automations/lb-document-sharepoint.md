@@ -1,0 +1,40 @@
+---
+nebula: 3
+slug: "lb-document-sharepoint"
+name: "Legal Document | SharePoint"
+summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
+entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
+planIds: []
+updatedAt: "2026-11-01T12:30:00.000Z"
+---
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 3, deployed (definitionVersion 3) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_3.json`.
+
+The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
+
+## What the app uses: op open (Open in Word)
+
+| Direction | Field | Type | Notes |
+|---|---|---|---|
+| in | `op` | string | `open` |
+| in | `documentId` | string | the `legal_document` row id |
+| out | `ok`, `url`, `desktopUrl`, `readOnly: false`, `action` | | `action: "uploaded"` on the first open (the file is made from the current version with every thread), `"opened"` after; `url` opens Word for the web |
+| out | `ok`, `url`, `desktopUrl: ""`, `readOnly: true` | | out for signature or signed: a view link |
+| out | `ok: false`, `error: "Only legal can open a document in Word."` | | someone who is not legal |
+| out | `ok: false`, `error: "SharePoint is not set up for this workspace (…)"` | | no `settings.sharepoint`: the app falls back to Download |
+| out | `ok: false`, `error` | | no such document, no version yet, or the file could not be made or put in SharePoint |
+
+Read only (`lockedOf`): the document is `locked`, or its current version has a `signedCopy` or is a PDF. The app draws the "Open in Word (read only)" label from the same test (`opensReadOnly` in `app/src/data/intakeRecords.ts`).
+
+Legal: a member (`OBJ_lb_member`, matched by `platform_user_id`, else email) whose role is `admin` or `lawyer`.
+
+The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The document records it in `legal_document.editorFile` (`folder`, `fileName`, `webUrl`, `viewUrl`, `desktopUrl`, `version`, `openedBy`, `openedAt`, `syncedAt`, `reclaimedAt`, `gone`). While it is there and not `gone`, the request page shows "Editing in Word since … by …" and re-reads the documents and comments on focus and once a minute.
+
+## op sync (not called by the app)
+
+Every 5 minutes, a file nobody has touched for `idleMinutes` (default 10) is read back: changed text becomes a new version "Edited in Word", new Word comments become threads, and Clavia's comment changes are written into the file when Word has not changed it since. Nothing is taken back while the document is out for signature or signed.
+
+## How it was proved (2026-11-01, local app against orbit UAT)
+
+- A signed-in app user who is not a member: the app draws no Open in Word, and a direct `op: "open"` call answers `ok: false`, "Only legal can open a document in Word."
+- Legal was not signed in. The app's legal paths were run with that user shown as a lawyer in the browser only and the automation's answers stubbed: the tab is pointed at `url`; "SharePoint is not set up" saves the Word copy; another error is shown as it comes; a locked document reads "Open in Word (read only)"; a live `editorFile` shows "Editing in Word since … by …".
+- A real open by legal against SharePoint is not yet tested.

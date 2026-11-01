@@ -59,7 +59,7 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:31 "{ to: '/request
 | screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-message | Message <the requester's first name> | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
-| screen.request-page.open-in-word | Open in Word | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-page.open-in-word | Open in Word, or Open in Word (read only) on a locked document | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
 | screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | [answers/legal-document-reconnect-editor.md](../answers/legal-document-reconnect-editor.md) |
 | screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.rename-document | Rename | [answers/legal-document-update.md](../answers/legal-document-update.md) |
@@ -285,7 +285,7 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.request-page.email-review-open-in-outlook | Open in Outlook | target, no code yet: the footer of the modal's Review step | legal-email.create | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-cancel | Cancel, or × / Esc | target, no code yet: the modal's own footer and chrome, on either step | no action: closes the modal and discards the draft; asks "Discard this email?" first when the subject or message has been edited by hand (G3's fix), otherwise closes at once | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:15 "two-step modal (Compose → Review) that ends by handing a ready draft to Outlook" |
 | screen.request-page.email-backdrop | the dimmed page behind the modal | target, no code yet: outside the modal's own chrome, on either step | no action: does nothing (G3's fix); only Cancel, × or Esc can close the modal | actor.lawyer, actor.legal-admin | pm:request-2026-11-01-email-with-outlook.md:131 "Gaps and bugs in the prototype" |
-| screen.request-page.open-in-word | Open in Word | the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still runs the same download as screen.request-page.download, a Word copy and not Word itself, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder | legal-document.open-in-editor | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2404 "Open in Word</span>" |
+| screen.request-page.open-in-word | Open in Word, or Open in Word (read only) on a locked document | the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document \| SharePoint `op: "open"` and opens the document's one SharePoint file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download) | legal-document.open-in-editor | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:193 "const wordLabel = (d: IntakeDocument) => (d.locked ? 'Open in Word (read only)' : 'Open in Word')" |
 | screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | target, no code yet: the document pane, beside the "Editing in Word since …" band, while the editor connector's token has expired. Neither the band nor the control exists today | legal-document.reconnect-editor | actor.lawyer, actor.legal-admin | pm:request-2026-10-31-sharepoint.md:13 "make workflows to fetch comments from Word or send them there" |
 | screen.request-page.hide-document | Hide the document (aria-label) | the toolbar of the document pane | no action: hides the right-hand document pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2425 "Hide the document" |
 | screen.request-page.back-to-latest | Back to v<n> | the document pane, while an older version is shown | no action: returns the pane to the newest version | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2438 "Back to v{latestI + 1}" |
@@ -322,11 +322,11 @@ One control looks like product and is not: screen.request-page.email-outlook toa
 (fe:clavia/intake/RequestPage.tsx:2398 "Sending from Outlook comes with the connector, in a later phase.").
 Its row above says `no action:`.
 
-screen.request-page.open-in-word is no longer read the same way, even though the code behind it has
-not changed: it says opening in Word is not ready yet and runs the download handler (fe:clavia/intake/RequestPage.tsx:2588 "{ label: 'Open in Word', img: word, disabled: !v, run: () => v && openWord(d, v) },"),
-which now makes a Word copy (legal-document.download), so Word is still never opened and nothing comes back today. What changed on 2026-10-31 is that this
-stopped being a permanent stub and became a target: [legal-document.open-in-editor](legal-document/open-in-editor.md)
-names what the control owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder.
+screen.request-page.open-in-word is built (2026-11-01). For a lawyer or a legal admin it opens the
+document's one SharePoint file through Legal Document \| SharePoint (fe:clavia/intake/RequestPage.tsx:2667 "...(legal ? [{ label: wordLabel(d), img: word, disabled: !v || wordGate.busy, run: () => v && openWord(d, v) }] : []),");
+anyone else is not offered it. While a file is open in Word the document row says "Editing in Word
+since … by …", and the page re-reads the documents and comments so Word's changes show without a
+reload. [legal-document.open-in-editor](legal-document/open-in-editor.md) holds the rules.
 
 This page called four controls stubs before LB-72, and three of those four have stopped being
 pure stubs. screen.request-page.upload-document now really uploads and really writes, through
