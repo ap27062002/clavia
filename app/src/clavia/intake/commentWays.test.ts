@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAuthor, replyWays, threadWays } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, wroteIt } from './commentWays'
 
 // legal-comment.r.only-its-author-may-edit-or-delete-it
 describe('who is the author', () => {
@@ -29,6 +29,38 @@ describe("a thread's ⋯", () => {
   it('offers anyone else only Resolve or Reopen — never Edit or Delete', () => {
     expect(threadWays('open', false)).toEqual(['resolve'])
     expect(threadWays('resolved', false)).toEqual(['reopen'])
+  })
+  it('offers no Resolve or Reopen to someone who may not change the status', () => {
+    expect(threadWays('open', false, false)).toEqual([])
+    expect(threadWays('resolved', true, false)).toEqual(['edit', 'delete'])
+  })
+})
+
+// legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned
+describe('what someone outside legal may do on a thread', () => {
+  const thread = { who_user_id: '51870', owner_user_id: '51870', mentions: [{ user_id: '116459', name: 'Req' }] }
+  it('lets legal reply to and resolve any thread', () => {
+    expect(mayReply(thread, true, '999')).toBe(true)
+    expect(mayChangeStatus(thread, true, '999')).toBe(true)
+  })
+  it('lets the person mentioned reply, but not resolve or reopen', () => {
+    expect(mayReply(thread, false, '116459')).toBe(true)
+    expect(mayChangeStatus(thread, false, '116459')).toBe(false)
+  })
+  it('gives someone not mentioned and not its author nothing', () => {
+    expect(mayReply(thread, false, '116052')).toBe(false)
+    expect(mayChangeStatus(thread, false, '116052')).toBe(false)
+  })
+  it('lets the person who wrote it reply and resolve it', () => {
+    const own = { who_user_id: '116459', owner_user_id: '116459', mentions: [] }
+    expect(wroteIt(own, '116459')).toBe(true)
+    expect(mayReply(own, false, '116459')).toBe(true)
+    expect(mayChangeStatus(own, false, '116459')).toBe(true)
+  })
+  it('never matches a missing id', () => {
+    const blank = { who_user_id: undefined, owner_user_id: undefined, mentions: [{ user_id: undefined, name: 'x' }] }
+    expect(mayReply(blank, false, undefined)).toBe(false)
+    expect(mayChangeStatus(blank, false, '')).toBe(false)
   })
 })
 
