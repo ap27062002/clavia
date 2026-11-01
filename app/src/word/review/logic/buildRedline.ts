@@ -31,8 +31,13 @@ export function redlineForDisplay(redline: RedlineSpan[], join: RedlineJoin): Re
   return redline.flatMap((span, index) => (index === 0 ? [span] : [{ text: join }, span]))
 }
 
-// words, single punctuation marks and runs of spaces, so the text rebuilds exactly
-const TOKEN = /\s+|[\p{L}\p{N}_]+|[^\p{L}\p{N}_\s]/gu
+// Runs of spaces, sentence punctuation that ends a word (`.,;:!?` before a space or the end), and
+// everything else between spaces as one word. So a word keeps its brackets, quotes and inner
+// marks — "[New", "Delhi]", "$100", "1.5", "assignment/transfer" — and a placeholder swap reads as
+// whole words, never as a bracket kept and its contents changed. A comma or full stop after a word
+// is still its own token, so changing one does not strike the word before it. The tokens rebuild
+// the text exactly.
+const TOKEN = /\s+|[.,;:!?]+(?=\s|$)|(?:[^\s.,;:!?]|[.,;:!?](?!\s|$))+/gu
 
 // above this many cells the exact diff is skipped (about 16MB)
 const MAX_CELLS = 4_000_000
@@ -41,23 +46,77 @@ function tokenize(text: string): string[] {
   return text.match(TOKEN) ?? []
 }
 
-// joins runs of the same kind, so a removed phrase is struck through once
-function merge(spans: RedlineSpan[]): RedlineSpan[] {
-  const merged: RedlineSpan[] = []
-  for (const span of spans) {
-    const last = merged.at(-1)
-    if (last && last.change === span.change) {
-      last.text += span.text
-      continue
-    }
-    merged.push({ ...span })
+const isSpace = (text: string) => /^\s+$/.test(text)
+
+/** The whitespace both strings end with (or, `fromStart`, begin with). */
+function sharedSpace(a: string, b: string, fromStart: boolean): string {
+  const pick = (text: string) => (fromStart ? /^\s*/ : /\s*$/).exec(text)?.[0] ?? ''
+  const left = pick(a)
+  const right = pick(b)
+  let length = 0
+  while (
+    length < left.length &&
+    length < right.length &&
+    (fromStart ? left[length] === right[length] : left.at(-1 - length) === right.at(-1 - length))
+  ) {
+    length++
   }
-  return merged
+  return fromStart ? left.slice(0, length) : left.slice(left.length - length)
 }
 
 /**
- * The new wording as a redline against the old one, word by word (longest common subsequence).
- * On a tie the removal comes first, so a swap reads "old, then new".
+ * The token diff as phrases: each run of changes becomes one struck phrase followed by one
+ * inserted phrase, as a reader marks up a clause. A space left standing between two changes is
+ * part of the change on both sides (so "[New Delhi]" strikes as one phrase, not "[New" and
+ * "Delhi]" with a plain space between), and a space both sides start or end with is put back as
+ * plain text outside the marks. Both sides still rebuild exactly.
+ */
+function toPhrases(spans: RedlineSpan[]): RedlineSpan[] {
+  const out: RedlineSpan[] = []
+  const pushPlain = (text: string) => {
+    if (!text) return
+    const last = out.at(-1)
+    if (last && last.change === undefined) last.text += text
+    else out.push({ text })
+  }
+  let index = 0
+  while (index < spans.length) {
+    if (spans[index].change === undefined) {
+      pushPlain(spans[index].text)
+      index++
+      continue
+    }
+    let deleted = ''
+    let inserted = ''
+    while (index < spans.length) {
+      const span = spans[index]
+      if (span.change === 'deleted') deleted += span.text
+      else if (span.change === 'inserted') inserted += span.text
+      else if (isSpace(span.text) && spans[index + 1]?.change !== undefined) {
+        deleted += span.text
+        inserted += span.text
+      } else break
+      index++
+    }
+    // a space on the outside of both phrases is not part of the change
+    const lead = deleted && inserted ? sharedSpace(deleted, inserted, true) : ''
+    deleted = deleted.slice(lead.length)
+    inserted = inserted.slice(lead.length)
+    const trail = deleted && inserted ? sharedSpace(deleted, inserted, false) : ''
+    deleted = deleted.slice(0, deleted.length - trail.length)
+    inserted = inserted.slice(0, inserted.length - trail.length)
+    pushPlain(lead)
+    if (deleted) out.push({ text: deleted, change: 'deleted' })
+    if (inserted) out.push({ text: inserted, change: 'inserted' })
+    pushPlain(trail)
+  }
+  return out
+}
+
+/**
+ * The new wording as a redline against the old one, word by word (longest common subsequence over
+ * space-separated words), with each run of changes drawn as one struck phrase then one inserted
+ * phrase. On a tie the removal comes first, so a swap reads "old, then new".
  */
 export function buildRedline(original: string, updated: string): RedlineSpan[] {
   const before = tokenize(original)
@@ -113,5 +172,5 @@ export function buildRedline(original: string, updated: string): RedlineSpan[] {
     afterAt++
   }
 
-  return merge(spans)
+  return toPhrases(spans)
 }

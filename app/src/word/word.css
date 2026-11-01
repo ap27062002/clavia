@@ -297,11 +297,43 @@ html:has(.word-pane) body {
   max-width: 100%;
   border-width: 1px;
   border-style: solid;
-  border-color: #edebe8;
+  /* at rest: the ChargePoint composer's very light line and soft shadow on white (Sujal's
+     side-by-side, 2026-11-02). The mid-grey is for :focus-within only — and since the composer
+     no longer autofocuses (copilotSettings.ts), "at rest" really is unfocused. */
+  border-color: #e6e4e1;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(32, 31, 30, 0.06), 0 1px 2px rgba(32, 31, 30, 0.04);
+  /* the typed text and the placeholder at ChargePoint's ~15px; the SDK sizes them from these
+     two variables under [data-copilot-scale], and the plain rule below covers it otherwise */
+  --copilot-ds-input-size: 15px;
+  --copilot-ds-input-lh: 22px;
   transition: border-color 120ms ease;
 }
 .word-pane .ua-copilot-input:focus-within {
   border-color: #b4ada7;
+}
+/* Empty, the SDK draws the compact row (data-mode="compact"): "+", the field and send on one
+   line. ChargePoint's is a round pill about 50px tall; centre the row in it. */
+.word-pane .ua-copilot-input[data-mode='compact'] {
+  min-height: 50px;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.word-pane .ua-copilot-input :is(.ProseMirror, textarea) {
+  font-size: 15px;
+  line-height: 22px;
+}
+/* the placeholder, "Ask, or tell Clavia what to do", in ChargePoint's light grey */
+.word-pane .ua-copilot-input .ProseMirror p.is-editor-empty:first-child::before,
+.word-pane .ua-copilot-input .ProseMirror p.is-empty:first-child::before,
+.word-pane .ua-copilot-input textarea::placeholder {
+  color: #8d8a86;
+}
+/* "+" on the left: a thin grey glyph about 18px */
+.word-pane .ua-copilot-input-start-actions svg {
+  width: 18px;
+  height: 18px;
+  color: #8f8a85;
 }
 
 /* The copilot values the old page's theme sets on top of the palettes (read off its live copilot
@@ -373,21 +405,32 @@ html:has(.word-pane) body {
   text-align: left;
   transition: opacity 160ms ease-out;
 }
-/* head: items-center justify-between gap-md border-b border-tertiary bg-secondary ps-xl pe-lg py-md */
-.word-ask-card-head {
+/* head: items-center justify-between gap-md border-b border-tertiary bg-secondary ps-xl pe-lg py-md.
+   The band's tint and the divider are what the live ChargePoint card shows (Sujal's side-by-side,
+   2026-11-02): a warm off-white band over a hairline, which the default mapping's bg-secondary
+   (#fefdfb) and border-tertiary (#f2f0ee) did not — on white they read as no band and no line.
+   So bg-secondary takes the platform mapping's step (#f7f5f3, gray-50) and the hairline the
+   card's own outline (#edebe8, border-secondary). Selectors carry .word-ask-card so the SDK
+   thread's own styles cannot undo them. */
+.word-ask-card .word-ask-card-head {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
+  margin: 0;
   padding: 8px 12px 8px 16px;
-  border-bottom: 1px solid #f2f0ee;
-  background: #fefdfb;
+  border-bottom: 1px solid #edebe8;
+  background: #f7f5f3;
 }
 /* CardTitle: text-sm semi-bold, the size overridden to 13 (line height stays text-sm's 20),
    text-primary, one line that truncates */
-.word-ask-card-name {
+.word-ask-card-name,
+.word-ask-card .word-ask-card-name {
+  display: block;
   min-width: 0;
+  max-width: 100%;
   flex: 1 1 0%;
   margin: 0;
   overflow: hidden;
@@ -400,8 +443,9 @@ html:has(.word-pane) body {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* RedlineBody: px-xl py-lg; the notes (deletion, outside Word) ride in the same box */
-.word-ask-card-body {
+/* RedlineBody: px-xl py-lg on bg-primary; the notes (deletion, outside Word) ride in the same box */
+.word-ask-card .word-ask-card-body {
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -480,15 +524,17 @@ html:has(.word-pane) body {
   letter-spacing: 0;
   color: #6a6662;
 }
-/* CardFoot: items-center justify-between gap-md border-t border-tertiary bg-secondary px-lg py-md */
-.word-ask-card-foot {
+/* CardFoot: items-center justify-between gap-md border-t border-tertiary bg-secondary px-lg py-md,
+   in the head's band tint over the same hairline (see the head) */
+.word-ask-card .word-ask-card-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: 0;
   padding: 8px 12px;
-  border-top: 1px solid #f2f0ee;
-  background: #fefdfb;
+  border-top: 1px solid #edebe8;
+  background: #f7f5f3;
 }
 .word-cp-foot-group {
   display: flex;
@@ -589,8 +635,10 @@ html:has(.word-pane) body {
   gap: 2px;
   box-sizing: border-box;
   min-width: 52px;
+  height: 26px;
   padding: 4px 8px;
-  border: 1px solid #f2f0ee;
+  /* the live card's pill outline reads on the tinted band; border-tertiary's #f2f0ee did not */
+  border: 1px solid #edebe8;
   border-radius: 9999px;
   background: #ffffff;
   font-family: inherit;
