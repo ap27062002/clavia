@@ -154,3 +154,10 @@ describe('pickerPageOf', () => {
 })
 
 
+
+describe('a user id the platform returns as a number', () => {
+  it('is looked up and labelled as text', () => {
+    expect(userIdsToLookUp([109625 as unknown as string, '109625', undefined])).toEqual(['109625'])
+    expect(userLabel(new Map([['109625', 'Sujal']]), 109625 as unknown as string)).toBe('Sujal')
+  })
+})

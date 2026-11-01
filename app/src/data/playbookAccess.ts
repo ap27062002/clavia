@@ -19,7 +19,10 @@ export type Audience = 'workspace' | 'restricted'
 
 type Access = Pick<PlaybookRow, 'ownerUserId' | 'status' | 'audience' | 'shared_with'>
 
-const clean = (id: string | undefined) => (id ?? '').trim()
+// A user id as text. The platform stamps `ownerUserId` as a NUMBER on rows it returns
+// (109625, not "109625"), while the signed-in user's id and `shared_with` are strings; calling
+// `.trim()` on the number threw, which emptied every playbook list. Compare them as strings.
+const clean = (id: string | number | null | undefined) => (id == null ? '' : String(id)).trim()
 
 /** Is this the person who created it? Nobody is the owner of a row with no owner stamp. */
 export function isOwner(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | undefined): boolean {
