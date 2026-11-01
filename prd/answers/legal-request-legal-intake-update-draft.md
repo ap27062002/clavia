@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Clavia (`actor.clavia`).
 - **Started from:** Clavia (agent).
 - **Where the code starts it:** `actor.clavia`.
-- **Its own rules:** 12 (2 decided, 10 today).
+- **Its own rules:** 13 (3 decided, 10 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.contact-crm → keep; legal-request.l.deal-crm → keep; legal-request.l.draft-case → keep; legal-request.l.submitter → copy; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -86,6 +86,11 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 - Status: today.
 - Example legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling: Given Priya's draft is tied to her own chat and names her as its submitter; Roger is in sales and has nothing to do with it. When a call reaches this action carrying Roger's identity and Priya's draft. Then Roger's detail is written onto Priya's draft, and the origin stored beside it says the person; nothing compares Roger with Priya, with the submitter, or with any role; the only thing that could stop it is whatever the store enforces on the row itself, which this run leaves switched on for the save and does not set at all for the create.
 
+#### legal-request.legal-intake-update-draft.r.who-may · Only the person who started the chat, or legal, may change a draft
+**The system shall** refuse to change a draft for anybody but the person whose chat it belongs to or legal — a lawyer or a legal admin — though the run that would enforce this tests no one yet.
+- Status: decided.
+- Example legal-request.legal-intake-update-draft.x.a-stranger-may-not-change-the-draft: Given Priya's draft is tied to her own chat and names her as its submitter; Roger is in sales and has nothing to do with it; Ana is legal with no part on it at all. When each of the three tries to change the draft. Then Priya may change it, because she started the chat it is tied to; Ana may change it too, because she is legal; Roger may not, and the book's own rule refuses him; the automation itself tests none of this yet, so the refusal is the target this page owes, not what the code does today.
+
 #### legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat · The run pushes the draft to the chat as a canvas the chat can draw
 **When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas the chat can draw — a frame holding the app's own draft page for that row — carrying the draft's key, its title, its state, what changed this turn and what it still lacks, so the person sees the draft taking shape beside the thread.
 - Status: today.
@@ -140,7 +145,7 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, open): `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? If no answer: wait.
-- [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, open): `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? If no answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix.
+- [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, answered): `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? If no answer: wait.
+- [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, answered): `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? If no answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

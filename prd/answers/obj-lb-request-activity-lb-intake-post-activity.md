@@ -221,6 +221,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
+- **call-fails**: [obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A failed stamp never takes a post back (decided).
 - **copy**: n/a, an activity row is never copied, and the request it sits on is never copied either.
 - **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-activity-input-while-a-call-runs.
 - **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).

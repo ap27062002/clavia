@@ -1086,6 +1086,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post |
 | obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row |
+| obj-lb-request-activity.lb-intake-post-activity.k.call-fails | call-fails | obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-activity-input-while-a-call-runs |
 
 ## 7. Screen text that must match
