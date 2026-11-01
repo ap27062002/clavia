@@ -59,7 +59,8 @@ export default function PositionFilter({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="max-w-[46%] shrink-0 text-[13px] font-normal" size="sm" variant="outline">
-          <List className="size-3.5 text-[var(--cv-text-soft)]" />
+          {/* the button wears the picked status's mark, as its menu row does (LB-264) */}
+          {value ? <ClauseMark position={value} size="sm" /> : <List className="size-3.5 text-[var(--cv-text-soft)]" />}
           <span className="min-w-0 truncate">{value ? POSITION_LABEL[value] : 'All clauses'}</span>
           <ChevronDown className="size-3.5 text-[var(--cv-text-faint)]" />
         </Button>

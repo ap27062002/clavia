@@ -22,6 +22,9 @@ export const POSITION_FIELD_LABEL: Record<CountedPosition, string> = {
   unacceptable: 'Not acceptable',
 }
 
+/** The position picker's name for the playbook's starting position (LB-263). */
+export const STARTING_POSITION_LABEL = 'Starting Position'
+
 /** The same chip, when the wording adds a clause the document does not have. */
 export const POSITION_INSERT_LABEL: Record<CountedPosition, string> = {
   preferred: 'Insert preferred wording',

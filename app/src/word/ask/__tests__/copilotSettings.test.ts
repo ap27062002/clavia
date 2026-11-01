@@ -33,6 +33,18 @@ describe('wordSelectionReference', () => {
 })
 
 describe('wordCopilotAddOns', () => {
+  // LB-265: the green quill, bare, not the old page's dark dotted circle or its Lottie
+  it('draws Clavia as the quill, idle and thinking', () => {
+    const avatar = wordCopilotAddOns('')?.agentAvatarDetails
+    expect(avatar?.idle).toEqual({ type: 'IMAGE', imageUrl: expect.stringMatching(/^data:image\/svg\+xml/) })
+    expect(avatar?.thinking).toEqual({ type: 'IMAGE', imageUrl: expect.stringMatching(/^data:image\/svg\+xml/) })
+    const idle = decodeURIComponent(avatar?.idle?.imageUrl ?? '')
+    expect(idle).toContain('xmlns="http://www.w3.org/2000/svg"')
+    expect(idle).toContain('#0E5B45')
+    expect(idle).not.toContain('ai-dotted')
+    expect(decodeURIComponent(avatar?.thinking?.imageUrl ?? '')).toContain('cqPulse')
+  })
+
   it('always carries the reference, selected or not', () => {
     expect(wordCopilotAddOns('')?.reference).toMatchObject({ fieldValue: '', name: '' })
     expect(wordCopilotAddOns('Term')?.reference).toMatchObject({ fieldValue: 'Term', name: 'Term' })

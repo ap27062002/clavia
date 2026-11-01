@@ -143,7 +143,7 @@ function ProposalCard({
         <PositionChip disabled={isRewriting} onChange={onChangePosition} suggestion={suggestion} />
         {onViewPlaybookClause ? (
           <button
-            className="shrink-0 text-xs text-[var(--cv-gold)] underline-offset-2 hover:underline"
+            className="shrink-0 text-xs text-[var(--cv-text-soft)] no-underline transition-colors hover:text-[var(--cv-text)]"
             onClick={onViewPlaybookClause}
             type="button"
           >
