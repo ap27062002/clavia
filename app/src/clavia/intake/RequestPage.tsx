@@ -120,6 +120,12 @@ import {
   useRefreshSummary,
   useRequest,
   useWordFile,
+  useOpenInWord,
+  SHAREPOINT_NOT_SET_UP,
+  isLegalUser,
+  useSignedInUser,
+  liveEditorFile,
+  lastOpenedAt,
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
@@ -185,6 +191,14 @@ const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). */
+const wordLabel = (d: IntakeDocument) => (d.locked ? 'Open in Word (read only)' : 'Open in Word')
+/** Points a tab opened at the click to `url`, cut off from this page; a new tab when it was blocked. */
+const sendTab = (tab: Window | null, url: string) => {
+  if (!tab) return void window.open(url, '_blank', 'noopener,noreferrer')
+  tab.opener = null
+  tab.location.href = url
+}
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /* the counterparty's name leads a document's title; the rows say what it is */
 const shortTitle = (d: IntakeDocument, cp?: string | null) =>
@@ -298,6 +312,20 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       id: d.id,
       title: d.title ?? d.document_key,
       source: d.source_template,
+      locked: d.locked,
+      editor: liveEditorFile(d.editorFile)
+        ? {
+            since: lastOpenedAt(d.editorFile),
+            // who opened it since Word's text last came back
+            by: [
+              ...new Set(
+                (d.editorFile.openedBy ?? []).flatMap((p) =>
+                  p.name && (p.at ?? 0) > (d.editorFile?.reclaimedAt ?? 0) ? [p.name] : [],
+                ),
+              ),
+            ],
+          }
+        : undefined,
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
@@ -480,7 +508,16 @@ function DocRow({
       <Tile kind="file" ext={extOf(v?.file || d.title)} />
       <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r">{when ? (/,/.test(when) ? when : `${when}, ${hm(new Date(v!.when).getTime())}`) : 'No version yet'}</span>
+        <span className="rqp-pc-r">
+          {d.editor
+            ? // Open in Word's SharePoint file is live: Word's changes come back on their own
+              `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}`
+            : when
+              ? /,/.test(when)
+                ? when
+                : `${when}, ${hm(new Date(v!.when).getTime())}`
+              : 'No version yet'}
+        </span>
       </span>
       {d.versions.length > 0 && (
         <button
@@ -523,6 +560,9 @@ export default function RequestPage() {
   const people = usePeople()
   // the comments pane still names authors by member row (LB-162)
   const index = useMemberIndex()
+  // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
+  const signedIn = useSignedInUser()
+  const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()
@@ -602,6 +642,7 @@ export default function RequestPage() {
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
   const { writeWordFile } = useWordFile()
+  const { openInWord } = useOpenInWord()
   // one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
   const wordGate = useOneAtATime()
   // The document being renamed, with the anchor the popover hangs off. Held together because
@@ -1042,6 +1083,22 @@ export default function RequestPage() {
   )
   const events = useMemo(() => readActivity(activityRows ?? [], r), [activityRows, r])
 
+  // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
+  // SharePoint sync, every 5 minutes, once the file has been idle 10 —
+  // legal-document.reclaim-as-version). Re-read the documents and comments when the window gets
+  // focus again and once a minute, so they show without a reload.
+  const editingInWord = docs.some((d) => d.editor)
+  useEffect(() => {
+    if (!editingInWord) return
+    const again = () => refresh(ENTITY.legalDocument, ENTITY.legalComment)
+    const timer = setInterval(again, 60_000)
+    window.addEventListener('focus', again)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', again)
+    }
+  }, [editingInWord, refresh])
+
   // WHICH DOCUMENT AND VERSION IS ON SCREEN, derived above the early returns below because
   // the comments pane's hooks need it and a hook cannot be called conditionally.
   const doc = docs.find((d) => d.id === docId) ?? docs[0] ?? null
@@ -1427,13 +1484,41 @@ export default function RequestPage() {
     }
   }
   const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))
-  // Open in Word is not built yet: say so, then give the Word copy in its place
-  // (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download)
-  const openWord = (d: IntakeDocument, v: LiveVersion) => {
-    if (wordGate.busy) return
-    toast.info('Opening in Word is not ready yet, so here is the Word file instead.')
-    download(d, v)
-  }
+
+  /**
+   * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made on the
+   * first open and the same file for everyone in legal after, in Word for the web. The tab is
+   * opened at the click and pointed at the file once it answers, so no popup blocker stops it.
+   * With no SharePoint in this workspace it gives the Word file instead, through the same body
+   * Download runs, inside this one gate
+   * (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download); any other
+   * refusal is shown as it comes.
+   */
+  const openWord = (d: IntakeDocument, v: LiveVersion) =>
+    void wordGate.run(async () => {
+      const tab = window.open('', '_blank')
+      const toastId = toast.loading(d.locked ? 'Opening it in Word, read only…' : 'Opening it in Word…')
+      try {
+        const result = await openInWord({ documentId: d.id })
+        toast.dismiss(toastId)
+        if (result.ok && result.url) {
+          sendTab(tab, result.url)
+          // the row's "Editing in Word" line comes from the editorFile this call just wrote
+          refresh(ENTITY.legalDocument)
+          return
+        }
+        tab?.close()
+        if (result.code === SHAREPOINT_NOT_SET_UP) {
+          toast.info('SharePoint is not set up for this workspace, so here is the Word file instead.')
+          return await wordFile(d, v)
+        }
+        toast.error(result.error || 'Could not open it in Word. Try again.')
+      } catch (failure) {
+        tab?.close()
+        toast.dismiss(toastId)
+        toast.error(failureMessage(failure, 'Could not open it in Word. Try again.'))
+      }
+    })
 
   // the version as stored: its file when it has one (named by its own type), its text otherwise,
   // and nothing at all rather than an empty file
@@ -2399,10 +2484,14 @@ export default function RequestPage() {
                   <img src={outlook} alt="" />
                   <span className="rqp-tool-t">Email with Outlook</span>
                 </button>
-                <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
-                  <img src={word} alt="" />
-                  <span className="rqp-tool-t">Open in Word</span>
-                </button>
+                {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
+                    to legal (Legal Document | SharePoint refuses the rest) */}
+                {legal && (
+                  <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
+                    <img src={word} alt="" />
+                    <span className="rqp-tool-t">{wordLabel(doc)}</span>
+                  </button>
+                )}
                 {/* Comments beside the document (LB-162). The badge counts the threads on THIS
                     document that are not resolved — a replied thread is not finished, so it
                     counts too (`unresolvedComments`). */}
@@ -2585,7 +2674,7 @@ export default function RequestPage() {
             const d = menu.d
             const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
             return [
-              { label: 'Open in Word', img: word, disabled: !v, run: () => v && openWord(d, v) },
+              ...(legal ? [{ label: wordLabel(d), img: word, disabled: !v || wordGate.busy, run: () => v && openWord(d, v) }] : []),
               {
                 label: 'Download',
                 icon: 'download' as const,

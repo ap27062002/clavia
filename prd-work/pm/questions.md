@@ -11,9 +11,9 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 ## Counts
 
-- Open questions: 21
+- Open questions: 22
 - One-way doors (cannot be undone): 9
-- Two-way doors (can change later): 12
+- Two-way doors (can change later): 13
 - Answered, not yet carried into the book: 0
 
 ## Choices that cannot be undone (one-way doors)
@@ -246,7 +246,19 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the developers who own the Legal Document automations (LB-68)
    Answer line: `| q.legal-document-add-same-time | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-17. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope-is-the-developers-call)
+17. While a document is open in Word, Word's text and comments come back into Clavia on their own (every 5 minutes, once the file has been idle 10). Should the request page re-read the documents and comments by itself while that is so, so they show without a reload, and how often? (q.legal-document-open-in-editor-re-read-while-open)
+
+   Options:
+   - yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks (recommended)
+   - yes: only when the window gets focus again
+   - no: the person reloads the page
+
+   If you say nothing: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
+   This decides: legal-document.open-in-editor.k.changed-while-open
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-document-open-in-editor-re-read-while-open | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+18. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope-is-the-developers-call)
 
    Options:
    - an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
@@ -262,7 +274,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-contract-review-clause
 
-18. Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen? (q.obj-lb-contract-review-clause-two-people-same-clause)
+19. Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen? (q.obj-lb-contract-review-clause-two-people-same-clause)
 
    Options:
    - the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere (recommended)
@@ -274,7 +286,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM team
    Answer line: `| q.obj-lb-contract-review-clause-two-people-same-clause | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-19. What does Restore original cover, and what does it do to the history? It puts the counterparty version's words back and opens their suggestions again. (q.obj-lb-contract-review-clause-what-restore-original-undoes)
+20. What does Restore original cover, and what does it do to the history? It puts the counterparty version's words back and opens their suggestions again. (q.obj-lb-contract-review-clause-what-restore-original-undoes)
 
    Options:
    - one clause at a time, from that clause's own control, and it writes one more history row and deletes none (recommended)
@@ -288,7 +300,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-document-version
 
-20. Today's Review has Complete review, which refuses while any clause is ungraded and writes a first-pass summary, and saves no text. The redline adds Finish review, which saves the reviewed text as a new version. Are they one button or two, and may Finish review run while suggestions are still open? (q.obj-lb-document-version-finish-and-complete-review)
+21. Today's Review has Complete review, which refuses while any clause is ungraded and writes a first-pass summary, and saves no text. The redline adds Finish review, which saves the reviewed text as a new version. Are they one button or two, and may Finish review run while suggestions are still open? (q.obj-lb-document-version-finish-and-complete-review)
 
    Options:
    - two buttons: Complete review stays for grading, Finish review saves the text, and Finish review refuses while any suggestion is open (recommended)
@@ -304,7 +316,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-intake-settings
 
-21. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
+22. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
 
    Options:
    - the column comes off the row, so nothing in the store suggests splitting is a thing a workspace can ask for (recommended)

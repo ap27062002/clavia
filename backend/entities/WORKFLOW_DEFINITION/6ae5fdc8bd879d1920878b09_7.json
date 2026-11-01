@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae5fdc8bd879d1920878b09",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
-  "version": 3,
-  "cachedAt": "2026-11-01T11:21:37.164Z",
+  "version": 7,
+  "cachedAt": "2026-11-01T13:15:32.255Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -16,15 +16,15 @@
     ],
     "createdTime": 1793457608111,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793531967862,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6ae7203f6c50a7193c8eabb6",
-      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
+      "deployedAt": 1793538883446,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae73b426db84f2d755f9dbb",
+      "deploymentNotes": "Review fixes: legal by role id only; a role read that fails says so; refusals carry a code (no-sharepoint, not-legal).",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 3
+      "version": 7,
+      "workflowVersion": 7
     },
     "description": "Open in Word through the workspace's SharePoint library (settings.sharepoint). op open (legal only): one file per document in <library>/<RQ-number> <request title>/, made once from the current version with every comment thread and reused by everyone who opens it; read only while out for signature or signed. op sync: once the file has been idle (default 10 minutes) Word's changes come back (new text is a version 'Edited in Word', comments become threads), and Clavia's comment changes are written into the file when Word has not changed it since.",
     "edges": [
@@ -54,7 +54,7 @@
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mbrs",
+        "toNodeId": "n_req",
         "type": "if"
       },
       {
@@ -66,14 +66,14 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_mbrs",
+        "fromNodeId": "n_req",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_req",
+        "toNodeId": "n_1fego",
         "type": "next"
       },
       {
-        "fromNodeId": "n_req",
+        "fromNodeId": "n_1fego",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_opick",
@@ -578,11 +578,11 @@
       }
     ],
     "id": "6ae5fdc8bd879d1920878b09",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793531967863,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793538883447,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1793531967863,
+    "modifiedTime": 1793538883447,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {
@@ -606,6 +606,9 @@
                 "type": "boolean"
               },
               "error": {
+                "type": "string"
+              },
+              "code": {
                 "type": "string"
               },
               "url": {
@@ -778,43 +781,6 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_6w0lx@_rr-1@y",
-        "id": "n_mbrs",
-        "index": 5,
-        "inputs": {
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 500,
-            "paginateBy": "OFFSET"
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "includeTotalCount": false,
-          "readThroughSessionVariables": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "Members (who is legal)",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
           "resourceVersion": 3072,
           "resourceName": "storage_by_unifyapps_get_record_by_id",
           "type": "APPLICATION"
@@ -824,7 +790,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@y",
         "id": "n_req",
-        "index": 6,
+        "index": 5,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -841,6 +807,32 @@
         "skip": false,
         "subTitle": "Storage",
         "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_6w0lx@_rr-1@y",
+        "id": "n_1fego",
+        "index": 6,
+        "inputs": {
+          "applicationId": "=\"\"",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Who is asking: their roles",
+        "title": "Fetch users roles",
         "type": "ACTION"
       },
       {
@@ -865,6 +857,9 @@
                 "type": "boolean"
               },
               "error": {
+                "type": "string"
+              },
+              "code": {
                 "type": "string"
               },
               "have": {
@@ -933,11 +928,10 @@
                 "type": "object",
                 "additionalProperties": true
               },
-              "members": {
+              "roles": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "type": "string"
                 }
               },
               "userId": {
@@ -953,16 +947,16 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// legal (a member whose role is admin or lawyer) may open a document in Word: the file holds every comment thread\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (me ? mbrs.find { str(it.platform_user_id) == me } : null) ?: (meEmail ? mbrs.find { str(it.email).toLowerCase() == meEmail } : null) ?: [:]\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\n\n// the document's one file in SharePoint: <library>/<RQ-number> <request title>/<document>.docx, made once and reused\nMap d = row(binding.hasVariable('document') ? document : null)\nMap rq = row(binding.hasVariable('request') ? request : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\ndef fail = { String e -> [ok: false, error: e, have: false, n: 0, updates: []] }\nif (!legal) return fail('Only legal can open a document in Word.')\nif (!d.id || d.removed == true) return fail('no such document')\nif (!str(st.host) || !str(st.site) || !str(st.library)) return fail('SharePoint is not set up for this workspace (settings.sharepoint: host, site, library)')\nList vs = asList(d.versions).collect { asMap(it) }\nint n = num(d.currentVersion) != null ? (num(d.currentVersion) as int) : vs.size()\nif (n < 1 || n > vs.size()) return fail(str(d.title) + ' has no version yet')\nboolean ro = lockedOf(d)\nString host = str(st.host).replaceAll(/\\/+$/, ''), site = str(st.site).replaceAll(/^\\/+|\\/+$/, '')\nlong now = nowMs()\nMap ef = asMap(d.editorFile)\nif (str(ef.uniqueId) && str(ef.gone).toLowerCase() != 'true') {\n    // a second person joins the same file\n    List ob = asList(ef.openedBy).collect { [:] + asMap(it) }\n    if (me && !ob.any { str(it.userId) == me }) ob << [userId: me, name: meName, at: now]\n    return [ok: true, error: '', have: true, n: (num(ef.version) ?: n) as int, readOnly: ro,\n            url: docLink(host, site, str(ef.uniqueId), ro), desktopUrl: ro ? '' : str(ef.desktopUrl),\n            updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [openedBy: ob]]]]\n}\nString folderName = clean((str(rq.number) + ' ' + str(rq.title)).trim()).take(80) ?: clean(d.id)\nString fileName = (clean(str(d.title).replaceAll(/(?i)\\.docx?$/, '')).take(80) ?: 'Document') + '.docx'\nString folder = str(st.library) + '/' + folderName\nreturn [ok: true, error: '', have: false, n: n, readOnly: ro, folder: folder, folderName: folderName, folderEnc: encPath(folder),\n        fileName: fileName, library: str(st.library), host: host, site: site, me: [userId: me, name: meName], updates: []]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// legal (an app user whose Legal Brain role is Legal or Admin) may open a document in Word: the file holds every comment thread\n// Legal 6ae6e7c2bb03e47586493e1f; Admin 66f6619ee1b7374cd11869e1 and 69d62dc61f85b1915f7de6fd\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\nboolean legal = me != '' && myRoles.any { it in LEGAL_ROLES }\n\n// the document's one file in SharePoint: <library>/<RQ-number> <request title>/<document>.docx, made once and reused\nMap d = row(binding.hasVariable('document') ? document : null)\nMap rq = row(binding.hasVariable('request') ? request : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\ndef fail = { String e, String c = '' -> [ok: false, error: e, code: c, have: false, n: 0, updates: []] }\n// no roles at all: only legal may read them, so this is anyone else, or legal whose read failed\nif (!legal) return fail(myRoles ? 'Only legal can open a document in Word.' : 'Only legal can open a document in Word. If you are in legal, your role could not be read: try again.', 'not-legal')\nif (!d.id || d.removed == true) return fail('no such document')\nif (!str(st.host) || !str(st.site) || !str(st.library)) return fail('SharePoint is not set up for this workspace (settings.sharepoint: host, site, library)', 'no-sharepoint')\nList vs = asList(d.versions).collect { asMap(it) }\nint n = num(d.currentVersion) != null ? (num(d.currentVersion) as int) : vs.size()\nif (n < 1 || n > vs.size()) return fail(str(d.title) + ' has no version yet')\nboolean ro = lockedOf(d)\nString host = str(st.host).replaceAll(/\\/+$/, ''), site = str(st.site).replaceAll(/^\\/+|\\/+$/, '')\nlong now = nowMs()\nMap ef = asMap(d.editorFile)\nif (str(ef.uniqueId) && str(ef.gone).toLowerCase() != 'true') {\n    // a second person joins the same file\n    List ob = asList(ef.openedBy).collect { [:] + asMap(it) }\n    if (me && !ob.any { str(it.userId) == me }) ob << [userId: me, name: meName, at: now]\n    return [ok: true, error: '', have: true, n: (num(ef.version) ?: n) as int, readOnly: ro,\n            url: docLink(host, site, str(ef.uniqueId), ro), desktopUrl: ro ? '' : str(ef.desktopUrl),\n            updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [openedBy: ob]]]]\n}\nString folderName = clean((str(rq.number) + ' ' + str(rq.title)).trim()).take(80) ?: clean(d.id)\nString fileName = (clean(str(d.title).replaceAll(/(?i)\\.docx?$/, '')).take(80) ?: 'Document') + '.docx'\nString folder = str(st.library) + '/' + folderName\nreturn [ok: true, error: '', have: false, n: n, readOnly: ro, folder: folder, folderName: folderName, folderEnc: encPath(folder),\n        fileName: fileName, library: str(st.library), host: host, site: site, me: [userId: me, name: meName], updates: []]",
           "captureStdOutput": false,
           "parameters": {
             "document": "{{ n_doc.outputs }}",
             "request": "{{ n_req.outputs }}",
             "settings": "{{ n_settings.outputs.objects[0] }}",
-            "members": {
+            "roles": {
               "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
+              "source": "{{ n_1fego.outputs.userRoles }}",
+              "items": "{{ n_1fego.outputs.userRoles[0] }}"
             },
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}",
@@ -1540,7 +1534,8 @@
         "inputs": {
           "result": {
             "ok": false,
-            "error": "{{ n_opick.outputs.result.error }}"
+            "error": "{{ n_opick.outputs.result.error }}",
+            "code": "{{ n_opick.outputs.result.code }}"
           }
         },
         "options": {
@@ -3655,7 +3650,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 3,
+    "version": 7,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
