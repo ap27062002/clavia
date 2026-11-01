@@ -422,7 +422,7 @@ in those words is permanent as well as unreachable. The rule says so rather than
 infer it from the field marks, which is the one thing the PM asked for when they handed the shape over.
 
 #### legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · A Non-Legal reader's messages column is what they are tagged in, junior their own only, senior all their tags, and they may reply to it
-**Where** the reader is on the Non-Legal team, **the system shall** show them, as the requester view's messages column, the lines of the request they are tagged in together with the document comments they are tagged in — a Junior Non-Legal only their own, a Senior Non-Legal everything they are tagged in — and **shall** let them reply to what it shows. **Where** the reader is on the Legal team, the whole thread stays theirs, as [legal-request.r.who-may-read-a-request](../legal-request/00-about.md) already gives it; which requests a reader has at all is their role's, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+**Where** the reader is on the Non-Legal team, **the system shall** show them, as the requester view's messages column, the lines of the request they are tagged in together with the document comments they are tagged in — a Junior Non-Legal only their own, a Senior Non-Legal everything they are tagged in — and **shall** let them reply to what it shows, per item and in both places alike; what that reply does to the request — nothing beyond landing — is legal-activity.r.a-tagged-reply-moves-nothing. **Where** the reader is on the Legal team, the whole thread stays theirs, as [legal-request.r.who-may-read-a-request](../legal-request/00-about.md) already gives it; which requests a reader has at all is their role's, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
 
 ```rule
 id: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags
@@ -440,7 +440,17 @@ sources:
   - pm:request-2026-11-01-teams-roles-visibility.md:26 "as well as comments in the doc , now a junior non legal can see only their messages of request and"
   - pm:request-2026-11-01-teams-roles-visibility.md:27 "a senior non legal can see all the messages of them tasgged"
   - pm:request-2026-11-01-teams-roles-visibility.md:28 "all can post their replied respectively"
+  - pm:answers.md:188 "will be able to reply to that thus"
 ```
+
+**The reply half was asked again and confirmed whole on 2026-11-01**: asked whether a tagged person
+can reply in both conditions — tagged in a doc comment, and tagged in an activity message — the PM
+answered in as many words
+(`pm:answers.md:188 "the tagged person would be able to see their messages and comments and will be able to reply to that thus"`),
+answering q.legal-activity-a-tag-grants-sight-and-reply. Doc comments already behave this way — the
+per-comment reply gated by mention is
+legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned's half — and the activity-message
+half is this rule's, with no code behind it.
 
 **What it adds to the rules already on this page, and what it leaves alone.** The requester still
 sees a status move and never an internal note
@@ -452,6 +462,60 @@ legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, where 
 inference is marked. **None of it runs today:** the one visibility test this object has is
 `internal === false` (legal-activity.c.requester-may-see), nothing reads `mentions` back at all, and
 no store holds a team, a role or a tag-scoped read — decided, no code.
+
+#### legal-activity.r.a-tagged-reply-moves-nothing · A tagged person's reply is just a reply, and the waiting board stays the requester's
+**When** a tagged Non-Legal reader replies to an item their messages column shows them, **the system shall** land the reply on that item's thread and move nothing of the request — not its status and not whose side the wait is on; the "Legal needs something from you" board stays the requester's own answer, the one reply that speaks to who is waited on, and is never the tagged person's reply path.
+
+```rule
+id: legal-activity.r.a-tagged-reply-moves-nothing
+ears: event
+uses: [legal-activity.f.mentions, legal-request.f.waiting-on, legal-request.f.status]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-activity.x.a-tagged-reply-moves-nothing]
+proofs: []
+sources:
+  - pm:answers.md:188 "will be able to reply to that thus"
+  - pm:answers.md:188 "lands on the thread and moves nothing"
+  - fe:clavia/intake/RequesterPortal.tsx:182 "r.waiting_on === 'requester' && r.status !== 'done'"
+```
+
+**Half of this is a marked reading of the PM's answer, not her words, and the decision page carries
+the mark.** Sight and reply are her words
+(`pm:answers.md:188 "the tagged person would be able to see their messages and comments and will be able to reply to that thus"`);
+that the reply moves nothing is read from what the answer does not say, the question's subject having
+been exactly that, and the reading is overturnable in one line on
+dec.2026-11-01.teams-and-roles-decide-visibility.
+
+**What the board does today, for the avoidance of doubt about what this rule protects.** The
+requester view draws the "Legal needs something from you" board only while the request waits on the
+requester (`fe:clavia/intake/RequesterPortal.tsx:182 "r.waiting_on === 'requester' && r.status !== 'done'"`),
+and its Send is wired as the requester's answer — it posts a reply through Add Note
+(`fe:clavia/intake/RequesterPortal.tsx:225 "addNote({ id: r.id, kind: 'reply', text: body })"`).
+Moving the wait itself belongs to `Legal Intake | Update Field` alone, per
+[kinds-legal-request-waiting-on.md](../kinds-legal-request-waiting-on.md). The tagged person's
+per-item reply path exists nowhere yet: the view's Messages section draws rows with no reply control,
+so the only composer on the view is the board — see
+`f.no-reply-path-for-a-tagged-activity-message` in `prd-work/findings.md`.
+
+```example
+id: legal-activity.x.a-tagged-reply-moves-nothing
+rules: [legal-activity.r.a-tagged-reply-moves-nothing]
+case: who-may
+states: []
+given:
+  - RQ-1052 is in Waiting and waits on the requester, so the requester's own view draws the "Legal needs something from you" board
+  - the thread has a reply tagging Mei, a Senior Non-Legal on the deal team who did not submit the request
+when: Mei replies to the reply that tags her, from her messages column
+then:
+  - her reply lands on that thread, and nothing else of the request changes — the status stays Waiting and it still waits on the requester
+  - the waiting board is not hers to answer through — it is the requester's, and only the requester's answer through it speaks to who is waited on
+  - today no such reply path exists at all, the board being the view's only composer
+proof: none
+```
 
 ```example
 id: legal-activity.x.a-senior-non-legal-reads-the-messages-they-are-tagged-in
@@ -718,6 +782,19 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, in the PM's own words — pm:answers.md:186 "the requester view's messages column shows a non-legal reader the items where they are tagged on the request plus the doc comments where they are tagged; a junior non-legal only their own; a senior non-legal everything they are tagged in; and everyone may reply to what they can see". Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags
+```
+
+```question
+id: q.legal-activity-a-tag-grants-sight-and-reply
+blocks: [legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags, legal-activity.r.a-tagged-reply-moves-nothing]
+ask: The 2026-11-01 model says a tagged Non-Legal person sees the items they are tagged in and may reply to what they see. Can a tagged person reply through the requester view's conditional "Legal needs something from you" board in both conditions — tagged in a doc comment, and tagged in an activity message — and what does a tagged person's reply do to the request?
+options: [a tag grants sight of the tagged item and the ability to reply to it, in both places, per item; the reply is just a reply — it lands on the thread and moves nothing, and only the requester answering through the waiting board flips the wait back to legal (recommended); the tagged person replies only to doc comments, and a tagged activity message is read-only; a tagged person's reply counts as the requester's answer, flipping the wait back to legal]
+recommended: a tag grants sight of the tagged item and the ability to reply to it, in both places, per item; the reply is just a reply — it lands on the thread and moves nothing, and only the requester answering through the waiting board flips the wait back to legal
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: sight and reply, in her own words — pm:answers.md:188 "the tagged person would be able to see their messages and comments and will be able to reply to that thus". What a reply does to the request is a reading of that row, not her words, and the row marks it as one: the reply lands on the thread and moves nothing; only the requester answering through the waiting board flips the wait back to legal. Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags and legal-activity.r.a-tagged-reply-moves-nothing
 ```
 
 ```question
