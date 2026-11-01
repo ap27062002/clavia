@@ -122,7 +122,8 @@ function Opening({ onStart }: { onStart: () => void }) {
 }
 
 function Head() {
-  const title = useChatDraft()?.title ?? 'New request'
+  const draft = useChatDraft()
+  const title = draft?.view?.title ?? draft?.title ?? 'New request'
   const shut = useArtifactStore((s) => !s.open)
   return (
     <header className="thread-head">
