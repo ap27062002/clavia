@@ -421,6 +421,55 @@ anything on this object at all (legal-activity.r.a-thread-row-is-kept-whole-and-
 in those words is permanent as well as unreachable. The rule says so rather than leaving a reader to
 infer it from the field marks, which is the one thing the PM asked for when they handed the shape over.
 
+#### legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · A Non-Legal reader's messages column is what they are tagged in, junior their own only, senior all their tags, and they may reply to it
+**Where** the reader is on the Non-Legal team, **the system shall** show them, as the requester view's messages column, the lines of the request they are tagged in together with the document comments they are tagged in — a Junior Non-Legal only their own, a Senior Non-Legal everything they are tagged in — and **shall** let them reply to what it shows. **Where** the reader is on the Legal team, the whole thread stays theirs, as [legal-request.r.who-may-read-a-request](../legal-request/00-about.md) already gives it; which requests a reader has at all is their role's, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+
+```rule
+id: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags
+ears: optional
+uses: [legal-activity.f.mentions, legal-activity.f.internal, legal-activity.f.who]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-activity.x.a-senior-non-legal-reads-the-messages-they-are-tagged-in]
+proofs: []
+sources:
+  - pm:request-2026-11-01-teams-roles-visibility.md:25 "view which has messages column in them in that they can see all the tagged items of them in request"
+  - pm:request-2026-11-01-teams-roles-visibility.md:26 "as well as comments in the doc , now a junior non legal can see only their messages of request and"
+  - pm:request-2026-11-01-teams-roles-visibility.md:27 "a senior non legal can see all the messages of them tasgged"
+  - pm:request-2026-11-01-teams-roles-visibility.md:28 "all can post their replied respectively"
+```
+
+**What it adds to the rules already on this page, and what it leaves alone.** The requester still
+sees a status move and never an internal note
+(legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not) — that is what their own
+request tells them. The messages column is the tagged layer on top: every Non-Legal reader, the
+requester included, also gets the lines and document comments somebody named them in, and nothing
+else of what legal said to itself. The comment half of the same split lives on
+legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, where the Senior Legal
+inference is marked. **None of it runs today:** the one visibility test this object has is
+`internal === false` (legal-activity.c.requester-may-see), nothing reads `mentions` back at all, and
+no store holds a team, a role or a tag-scoped read — decided, no code.
+
+```example
+id: legal-activity.x.a-senior-non-legal-reads-the-messages-they-are-tagged-in
+rules: [legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags]
+case: who-may
+states: []
+given:
+  - RQ-1052's thread has a reply tagging Mei, a Senior Non-Legal on the deal team, an internal note tagging nobody, and a second reply tagging Priya, a Junior Non-Legal
+  - a comment on the request's document also tags Mei
+when: Mei and Priya each open their messages column
+then:
+  - Mei sees the reply that tags her and the document comment that tags her, and may reply to both
+  - Priya sees only her own — the reply that tags her — and may reply to it
+  - neither sees the internal note, and neither is told it exists
+  - today no screen reads tags at all, so neither column can be drawn
+proof: none
+```
+
 ```example
 id: legal-activity.x.written-once
 rules: [legal-activity.r.written-once]
@@ -656,4 +705,30 @@ door: one-way
 who: the PM, Apoorva Ankit, with whoever owns the stored objects
 status: answered
 answer: the developers hold this — pm:answers.md:72 "the developers' call, as a naming and migration question rather than a product one". None of the three options was taken and this book asserts no rename. What was put to the PM before they delegated, carried here because a rename costs more the longer rows accumulate: pm:answers.md:72 "four names carry over from the superseded thread object with a different shape behind each", and each of the four in their own words — pm:answers.md:72 "`who` was a member id and now holds an embedded person, `via` was a closed list of seven channels and is now a free string with no check, `rule` was a key to a routing rule and is now a built sentence, and the contract key changed as well". What the book owes either way is the record of today, pm:answers.md:72 "the book records what each field holds today, which it does on legal-activity"
+```
+
+```question
+id: q.legal-activity-messages-column-by-role
+blocks: [legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags]
+ask: The requester view shows a status move and a reply, and nothing reads the mentions a line carries. What is the messages column a Non-Legal reader gets — which lines and which document comments — and does a junior and a senior get the same one?
+options: [the items they are tagged in on the request plus the document comments they are tagged in, a junior only their own and a senior everything they are tagged in, with replies open on what they can see (recommended); the requester-visible rows only, as the view shows today, with tags as notices and not a layer; everything on the requests their role shows them, tagged or not]
+recommended: the items they are tagged in on the request plus the document comments they are tagged in, a junior only their own and a senior everything they are tagged in, with replies open on what they can see
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:186 "the requester view's messages column shows a non-legal reader the items where they are tagged on the request plus the doc comments where they are tagged; a junior non-legal only their own; a senior non-legal everything they are tagged in; and everyone may reply to what they can see". Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags
+```
+
+```question
+id: q.legal-activity-mention-outside-the-deal-team
+blocks: [legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them]
+ask: A reply's composer offers people to tag, and the 2026-10-29 answer made the deal team changeable by legal and the assignee only. May a reply tag somebody outside the deal team, and does the answer differ by team?
+options: [a reply may mention anyone on the deal team; a Non-Legal writer tagging outside it is refused; a Legal writer tagging outside it gets an alert offering to add that person to the deal team, may add, and the tag lands once they are on it (recommended); anybody may tag anybody, with the tag as a notice only; nobody may tag outside the deal team, legal included]
+recommended: a reply may mention anyone on the deal team; a Non-Legal writer tagging outside it is refused; a Legal writer tagging outside it gets an alert offering to add that person to the deal team, may add, and the tag lands once they are on it
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:187 "during their replies they can mention anyone from the deal team, and the receiver sees the message according to their role. A non-legal writer cannot tag someone outside the deal team. Someone from legal who tags someone outside the deal team gets an alert to add them to the deal team, then they can add — the tag lands once the person is on it". Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them, and consistent with pm:answers.md:113 "legal, and the person the request is assigned to, and nobody else"
 ```

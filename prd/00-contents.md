@@ -100,11 +100,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
-| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
-| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 9 | 0 | 7 |
+| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 14 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 11 | 0 | 20 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 12 | 0 | 21 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
@@ -118,7 +118,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 6 | 0 | 2 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 0 | 12 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 14 | 0 | 14 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -220,6 +220,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The SharePoint library behind Word sync is not restricted to legal, and the file is not filtered](decisions/dec.2026-11-01.sharepoint-library-privacy-risk-accepted.md) | dec.2026-11-01.sharepoint-library-privacy-risk-accepted | decision | agreed | 0 | 0 | 0 |
 | [What happens to emails sent during a failed subscription renewal is the developers' call](decisions/dec.2026-11-01.subscription-renewal-gap-is-the-developers-call.md) | dec.2026-11-01.subscription-renewal-gap-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
 | [Word comment sync follows the code's own timing, not a fixed "within a minute"](decisions/dec.2026-11-01.sync-timing-matches-the-code.md) | dec.2026-11-01.sync-timing-matches-the-code | decision | agreed | 0 | 0 | 0 |
+| [Teams × Roles decide what each person sees — requests, messages, comments and mentions](decisions/dec.2026-11-01.teams-and-roles-decide-visibility.md) | dec.2026-11-01.teams-and-roles-decide-visibility | decision | agreed | 0 | 0 | 0 |
 | [A Word comment's author may match a Clavia member by an exact, unambiguous full name](decisions/dec.2026-11-01.word-author-exact-name-matching-allowed.md) | dec.2026-11-01.word-author-exact-name-matching-allowed | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

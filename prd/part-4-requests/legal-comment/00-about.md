@@ -587,6 +587,58 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags · All of Legal reads every comment; a Non-Legal reader reads the ones they are tagged in, and everyone may reply to what they see
+**The system shall** show every comment to everyone on the Legal team, whatever their role; **shall** show a Non-Legal reader only the comments they are mentioned in — a Junior Non-Legal only their own, a Senior Non-Legal every one they are tagged in — and **shall** let each person reply to whatever it shows them. A mention stays the one mechanism that grants a Non-Legal person sight of a comment (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned); this rule says who sits on each side of that line, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which it does not restate.
+
+```rule
+id: legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags
+ears: ubiquitous
+uses: [legal-comment.f.mentions, legal-comment.f.author, legal-comment.f.replies]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-comment.x.a-junior-non-legal-reads-only-their-own]
+proofs: []
+sources:
+  - pm:request-2026-11-01-teams-roles-visibility.md:24 "junir legal and legal admin can see all the comments"
+  - pm:request-2026-11-01-teams-roles-visibility.md:26 "a junior non legal can see only their messages of request and"
+  - pm:request-2026-11-01-teams-roles-visibility.md:27 "a senior non legal can see all the messages of them tasgged and the comments"
+  - pm:request-2026-11-01-teams-roles-visibility.md:28 "they are tagged and all can post their replied respectively"
+```
+
+**Senior Legal is inferred, not stated — the inference stays marked on this row.** The PM's words
+name "junir legal and legal admin"; a Senior on the Legal team is read as included because every
+narrower reading has a senior seeing less than their junior, which the request file itself calls
+absurd (`pm:request-2026-11-01-teams-roles-visibility.md:81 "senior legal is read as included because every narrower"`).
+If the PM ever means the narrower thing, this is the row to reopen.
+
+**How it sits with what was already settled.** The 2026-10-30 mention ruling made a mention the
+grant of sight for the person who asked; today's words keep that mechanism and give it its full
+audience — every Non-Legal reader, requester or stakeholder, junior or senior, reads mention by
+mention, and all of Legal reads everything with no per-document gate. The shipped v8 reply gate
+("you can reply to a comment that mentions you") already points the same way. None of it is a role
+test in code: the backend's one notion of "legal" is a member whose role is admin or lawyer, and
+nothing stores a Senior or a Junior — decided, no code.
+
+```example
+id: legal-comment.x.a-junior-non-legal-reads-only-their-own
+rules: [legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - v2 of the Northwind NDA has three comment threads, written by Ana in legal
+  - the first tags Priya, a Junior Non-Legal; the second tags Mei, a Senior Non-Legal; the third tags nobody outside legal
+when: Ana, Mei and Priya each open the comments
+then:
+  - Ana reads all three, and so would any Legal admin, senior or junior
+  - Mei reads the second, the one she is tagged in, and may reply to it
+  - Priya reads the first, the one that is her own, and may reply to it; she sees nothing of the other two
+  - nobody is told a comment they cannot read exists
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -929,4 +981,17 @@ answer: none
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_8.json:911 "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']"
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_8.json:535 "if (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']"
+```
+
+```question
+id: q.legal-comment-role-visibility
+blocks: [legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags]
+ask: The mention ruling of 2026-10-30 says a mention is what grants the person who asked sight of one comment. It names one reader. What does each team and role read of the comments — does all of Legal read everything, and what does a Non-Legal junior or senior read beyond the requester's mention-by-mention layer?
+options: [all of Legal reads every comment whatever their role; a Non-Legal reader reads only the comments they are tagged in, a junior only their own and a senior everything they are tagged in, and everyone may reply to what they can see (recommended); only legal admins read everything and other legal roles read a narrower set; Non-Legal visibility stays exactly the 2026-10-30 requester ruling with no role split]
+recommended: all of Legal reads every comment whatever their role; a Non-Legal reader reads only the comments they are tagged in, a junior only their own and a senior everything they are tagged in, and everyone may reply to what they can see
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:185 "junior legal and legal admin can see all the comments; senior legal is read as included by inference, not stated — every narrower reading has a senior seeing less than their junior, and the inference stays marked on the row". Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, which keeps the inference mark for Senior Legal
 ```
