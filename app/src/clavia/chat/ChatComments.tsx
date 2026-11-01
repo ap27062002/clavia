@@ -1,0 +1,171 @@
+// A chat's Comments: the header's Comment button and the panel it opens, the enterprise chat's
+// `ChatComments` block in Clavia's look. The button is the prototype's comment button
+// (proto:src/artifacts.js `xp-comment`, a bubble with a plus). The people the chat is shared with talk about it here
+// without writing to the assistant; a Commenter can do only this. Its words are the enterprise
+// chat's (`interfaces-matrix:ChatComments`).
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { failureMessage } from '@/data'
+import { useChatComments, useChatCommentActions } from '@/data/chatComments'
+import { peopleGrants, useChatRoleMappings } from '@/data/chatShare'
+import { useUserNames } from '@/data/users'
+import { useSignedInUser } from '@/data/signedInUser'
+import { chatAge } from '@/clavia/history/chatAge'
+
+const COMMENT_IC = (
+  <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.5 11.4a7.9 7.9 0 0 1-8.5 7.9c-.9 0-1.8-.1-2.6-.4l-4.9 1.6 1.6-4.1a7.6 7.6 0 0 1-1.6-4.7 7.9 7.9 0 0 1 8.5-7.9 8 8 0 0 1 7.5 7.6z" />
+    <path d="M12 8.9v4.6M9.7 11.2h4.6" />
+  </svg>
+)
+
+/** The header's Comment button: opens and closes the panel. */
+export function CommentsButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button className="icon-btn icon-btn-canvas xp-comment" type="button" aria-label="Comment" aria-pressed={open} title="Comment" onClick={onToggle}>
+      {COMMENT_IC}
+    </button>
+  )
+}
+
+const initials = (n: string) =>
+  n
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+/**
+ * The panel: who is in the chat, every comment oldest first, and the box to add one. `canComment`
+ * off (no COMMENT right) leaves the box shut, as the enterprise chat's is.
+ */
+export function ChatCommentsPanel({
+  caseId,
+  ownerId,
+  canComment,
+  onClose,
+}: {
+  caseId: string
+  ownerId: string | undefined
+  canComment: boolean
+  onClose: () => void
+}) {
+  const me = useSignedInUser()
+  const selfId = me.userId != null ? String(me.userId) : undefined
+  const { comments, loading, error } = useChatComments(caseId, true)
+  const actions = useChatCommentActions(caseId)
+  // the chat's people: its owner and everyone given a role on it
+  const { mappings } = useChatRoleMappings(caseId)
+  const members = [...new Set([ownerId, ...peopleGrants(mappings).map((g) => g.principalId)].filter((id): id is string => !!id))]
+  const { names } = useUserNames([...members, ...comments.map((c) => c.ownerUserId)])
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+
+  const nameOf = (id: string | undefined) => {
+    const name = (id && names.get(id)) || 'Unknown user'
+    return id && id === selfId ? `${name} (You)` : name
+  }
+
+  const send = async () => {
+    const content = text.trim()
+    if (!content || !selfId || sending) return
+    setSending(true)
+    try {
+      await actions.add(selfId, content)
+      setText('')
+    } catch (e) {
+      toast(failureMessage(e, 'Something went wrong'))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const remove = (id: string) =>
+    void actions.remove(id).catch((e) => toast(failureMessage(e, 'Something went wrong')))
+
+  let list
+  if (error) list = <p className="cc-state">Something went wrong</p>
+  else if (loading) list = <p className="cc-state" role="status">Loading…</p>
+  else if (!comments.length)
+    list = (
+      <div className="cc-empty">
+        <p className="cc-empty-title">No comments yet</p>
+        <p className="cc-empty-sub">Yours and other commentators' messages will appear here.</p>
+      </div>
+    )
+  else
+    list = (
+      <ol className="cc-list">
+        {comments.map((c) => {
+          const name = (c.ownerUserId && names.get(c.ownerUserId)) || 'Unknown user'
+          return (
+            <li key={c.id} className="cc-item">
+              <span className="peer-av cc-av" aria-hidden="true">
+                {initials(name)}
+              </span>
+              <div className="cc-main">
+                <div className="cc-meta">
+                  <span className="cc-author">{nameOf(c.ownerUserId)}</span>
+                  {c.createdTime ? <span className="cc-time">{chatAge(c.createdTime)}</span> : null}
+                  {c.ownerUserId && c.ownerUserId === selfId ? (
+                    <button className="cc-del" type="button" onClick={() => remove(c.id)}>
+                      Delete
+                    </button>
+                  ) : null}
+                </div>
+                <p className="cc-text">{c.content}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    )
+
+  return (
+    <aside className="cc-panel" aria-label="Comments">
+      <header className="cc-head">
+        <span className="cc-title">Comments</span>
+        <span className="cc-dot" aria-hidden="true">
+          ·
+        </span>
+        <span className="cc-members">
+          {members.length} {members.length === 1 ? 'Member' : 'Members'}
+        </span>
+        <button className="icon-btn icon-btn-canvas cc-x" type="button" aria-label="Close" onClick={onClose}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </header>
+      <div className="cc-body">{list}</div>
+      <form
+        className="cc-compose"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void send()
+        }}
+      >
+        <textarea
+          className="cc-input"
+          value={text}
+          rows={2}
+          placeholder="Add comments"
+          aria-label="Add comments"
+          disabled={!canComment || sending}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              void send()
+            }
+          }}
+        />
+        <button className="btn btn--primary cc-send" type="submit" disabled={!canComment || sending || !text.trim()}>
+          Comment
+        </button>
+      </form>
+    </aside>
+  )
+}

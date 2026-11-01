@@ -13,6 +13,8 @@ export function rowMenuEntries<T>(items: ListMenuItem<T>[], row: T, ran: string 
           label: m.label,
           icon: m.icon,
           danger: m.danger,
+          disabled: m.disabled,
+          why: m.why,
           stay: !!m.done,
           run: () =>
             void Promise.resolve(m.onSelect(row)).then((ok) => {

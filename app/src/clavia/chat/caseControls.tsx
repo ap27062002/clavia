@@ -8,8 +8,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
-import { useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
+import { unmark, useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { useCaseAccess, type ChatCapabilities } from '@/data/chatShare'
 
 export interface CaseControls {
   /** the platform case itself: what Share grants access to */
@@ -27,6 +28,12 @@ export interface CaseControls {
   askDelete: () => void
   /** the delete question, rendered wherever the header is */
   dialog: ReactNode
+  /** who started the chat */
+  ownerId?: string
+  /** what the person looking may do in it, from the rights the chat gives them */
+  can: ChatCapabilities
+  /** the platform will not show this chat to the person looking */
+  denied: boolean
 }
 
 /**
@@ -36,7 +43,8 @@ export interface CaseControls {
  * conversation was archived or deleted, to take the person somewhere that still exists.
  */
 export function useCaseControls(caseId: string | undefined, { busy, onGone }: { busy: boolean; onGone: () => void }): CaseControls | undefined {
-  const { record, refetch } = useChatCase(caseId)
+  const { record, missing, refetch } = useChatCase(caseId)
+  const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
   const actions = useChatCaseActions()
   const { run } = useOneAtATime()
@@ -69,7 +77,9 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
 
   return {
     caseId,
-    title: record?.subject,
+    // a chat started with files alone is named after their invisible stand-in, so it reads as
+    // none, as the enterprise chat's Untitled
+    title: record?.subject == null ? undefined : unmark(record.subject)?.trim() || 'Untitled',
     cost: record?.cost,
     pinned,
     togglePin: () => {
@@ -80,7 +90,9 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         pinned ? 'This chat could not be unpinned.' : 'This chat could not be pinned.',
       ).finally(() => setPinnedNow(undefined))
     },
-    rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),
+    // read the record again once the name is written, so the header shows it at once
+    rename: (name) =>
+      act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch()),
     archive: () =>
       void act(
         async () => {
@@ -91,6 +103,10 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         'This chat could not be archived.',
       ),
     askDelete: () => setConfirming(true),
+    ownerId: access.ownerId,
+    can: access,
+    // not while the first reply runs: the case may not be written yet
+    denied: access.denied || (missing && !busy),
     dialog: (
       confirming ? (
         <ClaviaConfirm

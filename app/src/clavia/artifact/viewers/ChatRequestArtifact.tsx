@@ -1,0 +1,185 @@
+// The request beside a Submit with AI chat (the prototype's rqRender, proto:src/intake-ai.js).
+// It is open from the moment the chat opens: empty ("Your request takes shape here") until the
+// agent's first update_draft makes the draft, then filled in as the agent learns more.
+//
+// The card is the backend's, not this screen's. `Legal Intake | Show Request` runs on every
+// update_draft and again on Submit, works out the whole card and stores it on the request as
+// `legal_request.view`: the status line, title, summary, the rows the request type shows, what
+// legal still needs, and the button with its label and parameters. This draws that as given
+// and words nothing of its own, so the card here and the one the platform chat opens can
+// never disagree. The read stays fresh through useChatDraftRefresh (realtime event, then the
+// reply-end and while-busy reads).
+//
+// Submit calls Create Request with the view's own `submit.params` (through the gated wrapper,
+// LB-108), then reads the row again: Show Request has turned the button into "Open RQ-…".
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
+import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
+import salesforce from '@/clavia/icons/brand/salesforce.svg'
+import { failureMessage, useCreateRequest, type IntakeCardView } from '@/data'
+
+/** a small icon at its own size; the canvas's Ic is fixed at the header's */
+const Sm = ({ d, size }: { d: string; size: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
+)
+const DONE_D = '<path d="m5.5 12.5 4 4 9-9.5"/>'
+const CLIP_D = '<path d="M20.5 11.5 12.6 19.4a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>'
+const REG_D = '<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10M3.5 10h17L12 3.5z"/>'
+const WEB_D = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.7 2.4 14.3 0 17M12 3.5c-2.4 2.7-2.4 14.3 0 17"/>'
+type Row = NonNullable<NonNullable<IntakeCardView['sections']>[number]['rows']>[number]
+
+/** where a filled value came from, as the prototype marks it: the register, the web or Salesforce */
+function Source({ s }: { s: Row['source'] }) {
+  if (!s?.kind) return null
+  return (
+    <span className="rqb-src" title={s.label}>
+      {s.kind === 'crm' ? <img src={salesforce} alt="" /> : <Sm d={s.kind === 'register' ? REG_D : WEB_D} size={12} />}
+    </span>
+  )
+}
+
+/** the request's icon, for the chat header's way back to this panel */
+export const CHAT_REQUEST_D = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M10 12h5M10 15.5h5"/>'
+
+function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
+  const navigate = useNavigate()
+  const reread = useChatDraftReread()
+  const { createRequest, isPending } = useCreateRequest()
+  // set on click and kept until the re-read brings the new button, so a second click sends nothing
+  const [sent, setSent] = useState(false)
+  const submit = view?.submit
+  const open = submit?.open?.number
+  // before the first draft: the button as the empty card shows it, waiting
+  if (!submit)
+    return (
+      <button className="xp-btn rqa-submit" type="button" disabled>
+        Submit Request
+      </button>
+    )
+  return (
+    <button
+      className={`xp-btn rqa-submit${open ? ' is-done' : ''}`}
+      type="button"
+      disabled={!open && (!submit.enabled || !submit.params || isPending || sent)}
+      onClick={async () => {
+        if (open) return navigate(`/intake/${open}`)
+        // the card submits its draft: the draft row already holds every field Show Request showed
+        const requestId = typeof submit.params?.requestId === 'string' ? submit.params.requestId : undefined
+        if (!requestId) return toast.error('The request was not submitted. Try again.')
+        setSent(true)
+        try {
+          await createRequest({ requestId })
+          await reread()
+        } catch (e) {
+          toast.error(failureMessage(e, 'The request was not submitted. Try again.'))
+          void reread()
+        } finally {
+          setSent(false)
+        }
+      }}
+    >
+      {open && (
+        <span className="rqa-submit-ic">
+          <Sm d={DONE_D} size={13} />
+        </span>
+      )}
+      {submit.label}
+    </button>
+  )
+}
+
+function Card({ view }: { view: IntakeCardView | undefined }) {
+  // no draft yet, or a draft with no type: the empty card, in the view's words once there is one
+  if (!view || view.state === 'empty')
+    return (
+      <div className="rqart">
+        <div className="rqb-empty">
+          <div className="rqb-ghost">
+            {['w60', 'w90', 'w75', 'w40', 'w85', 'w55'].map((w) => (
+              <i key={w} className={w} />
+            ))}
+          </div>
+          <b>{view?.empty?.title ?? 'Your request takes shape here'}</b>
+          <p>{view?.empty?.text ?? 'As you talk, the details fill in: who it is with, the deal, the dates, and what legal still needs.'}</p>
+        </div>
+      </div>
+    )
+
+  return (
+    <div className="rqart">
+      <article className="rqb-page">
+        {view.status?.text && (
+          <div className={`rqa-status${view.status.kind === 'draft' ? ' is-draft' : ''}`}>
+            <span className="rqa-status-dot" />
+            {view.status.text}
+          </div>
+        )}
+        {view.title && <h2 className="rqb-title">{view.title}</h2>}
+        {view.summary && <p className="rqb-sum">{view.summary}</p>}
+        {(view.sections ?? []).map((sec) => (
+          <section key={sec.id} className="rqv">
+            {sec.title && <h3 className="rqv-h">{sec.title}</h3>}
+            <div className="rqv-rows">
+              {(sec.rows ?? []).map((row) => {
+                const empty = row.empty || row.text == null || row.text === ''
+                return (
+                  <div key={row.key} className={`rqd-c rqb-row${empty ? ' is-wait' : ''}`}>
+                    <span className="rqd-l">{row.label}</span>
+                    <span className="rqd-v">
+                      {empty ? 'Empty' : row.text}
+                      {!empty && <Source s={row.source} />}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        ))}
+        {view.need?.title && (
+          <section className="rqb-need">
+            <span className="rqb-need-ic">
+              <Sm d={CLIP_D} size={15} />
+            </span>
+            <span className="rqb-need-t">
+              <b>{view.need.title}</b>
+              {view.need.text && <span>{view.need.text}</span>}
+            </span>
+          </section>
+        )}
+      </article>
+    </div>
+  )
+}
+
+/** The panel: the request's name, Submit, full screen and close, and the card. */
+export default function ChatRequestArtifact() {
+  const expanded = useArtifactStore((s) => s.expanded)
+  const { close, setExpanded } = useArtifactStore.getState()
+  const view = useChatDraft()?.view
+  return (
+    <div className="deck-view" data-kind="request" data-banner="false">
+      <header className="deck-top">
+        <div className="deck-top-l">
+          <div className="deck-title">
+            <span className="deck-title-name">{view?.title ?? 'New request'}</span>
+          </div>
+        </div>
+        <div className="deck-top-actions">
+          <SubmitButton view={view} />
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={() => setExpanded(!expanded)}>
+            <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
+          </button>
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={close}>
+            <Ic d={CLOSE_D} />
+          </button>
+        </div>
+      </header>
+      <div className="artifact-shell" data-readonly="false">
+        <Card view={view} />
+      </div>
+    </div>
+  )
+}

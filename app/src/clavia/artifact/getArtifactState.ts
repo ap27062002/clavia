@@ -5,6 +5,8 @@ import { CanvasType, type ArtifactState } from '@/clavia/artifact/types'
 
 export const playbookArtifact = (playbookKey: string): ArtifactState => ({ type: CanvasType.Playbook, props: { entityId: playbookKey } })
 
+export const chatRequestArtifact = (): ArtifactState => ({ type: CanvasType.ChatRequest, props: {} })
+
 export const requestDraftArtifact = (draftId: string): ArtifactState => ({ type: CanvasType.RequestDraft, props: { draftId } })
 
 /**
@@ -33,5 +35,7 @@ export function getArtifactRemountKey(artifact: ArtifactState): string {
       return `${artifact.type}:${artifact.props.entityId}`
     case CanvasType.RequestDraft:
       return `${artifact.type}:${artifact.props.draftId}`
+    case CanvasType.ChatRequest:
+      return artifact.type
   }
 }

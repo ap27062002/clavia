@@ -92,6 +92,13 @@ export interface ContractRow {
   first_pass_flags?: ReviewFlag[]
   /** the legal_request row id this contract was opened from */
   legalRequestId?: string
+  /** where the review came from: the Word add-in, or a request */
+  source?: 'word' | 'request'
+  /** the reviewed document's title, url and hash, for a review run from Word */
+  document_title?: string
+  document_url?: string
+  /** SHA-256 hex of the document's url, else its text: one review row per document */
+  document_hash?: string
 }
 
 /** Where one review clause lands against the playbook. */

@@ -2,18 +2,21 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
 import { failureMessage } from '@/data/callable'
 import { useSignedInUser } from '@/data/signedInUser'
-import { useAnalysePlaybook, useRefinePlaybookClause, useWordPlaybookLibrary } from '@/data/wordPlaybooks'
+import { isReviewWritten, usePlaybookReview, useRefinePlaybookClause } from '@/data/wordPlaybooks'
 import type { PlaybookBridge } from '@/word/bridge/types'
 import type { ClauseRecords } from '@/word/engine/types'
+import { openDocument } from '@/word/office'
 import { useWordBridge } from '@/word/useWordBridge'
 
+import { documentIdentity } from '../logic/documentHash'
 import { toLibraryRows, toPlaybookSummary } from '../logic/libraryRows'
+import type { PlaybookRow } from '../logic/livePlaybooks'
 import { getReview } from '../logic/reviewBag'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { chooseOption, rewordOption, selectedOption } from '../logic/reviewClauses'
-import { toReviewClauses } from '../logic/reviewRecord'
-import { findPlaybookClause, playbookClauses } from '../logic/storedPlaybook'
-import { type PlaybookRow, playbookIdsOf, toPlaybookRows } from '../logic/toPlaybookRows'
+import { toReviewClausesFromRows } from '../logic/reviewClauseRows'
+import { findPlaybookClause } from '../logic/storedPlaybook'
+import { useChosenPlaybookClauses, usePlaybookLibrary } from './usePlaybookLibrary'
 import { runPlaybook } from './run'
 import {
   EMPTY_SESSION,
@@ -31,7 +34,6 @@ import { useWordActions } from './useWordActions'
 const NO_CLAUSES: ReviewClause[] = []
 const NO_RECORDS: ClauseRecords = {}
 const NO_IDS: ReadonlySet<string> = new Set<string>()
-const NO_ROWS: PlaybookRow[] = []
 
 /** The open document as plain text. */
 export async function readDocumentText(bridge: PlaybookBridge): Promise<string> {
@@ -66,18 +68,16 @@ export interface RefineResult {
  */
 export function useReviewSession(sessionKey: string) {
   const bridge = useWordBridge()
-  const library = useWordPlaybookLibrary(playbookIdsOf)
-  const { analyse, readReview, findReview } = useAnalysePlaybook()
+  const library = usePlaybookLibrary()
+  const { review: reviewDocument, readReview, findReview } = usePlaybookReview()
   const refine = useRefinePlaybookClause()
   const { userId } = useSignedInUser()
   const session = useSession(sessionKey)
   const { playbookId, reviews, runCount, watched } = session
 
-  const rows = useMemo(
-    () => (library.artifacts ? toPlaybookRows(library.artifacts, library.playbooks ?? []) : NO_ROWS),
-    [library.artifacts, library.playbooks],
-  )
+  const { rows } = library
   const chosenRow = rows.find((row) => row.id === playbookId)
+  const chosenClauses = useChosenPlaybookClauses(chosenRow)
   const clauses = playbookId ? reviews[playbookId] : undefined
   const records = (playbookId && session.recordsByPlaybook[playbookId]) || NO_RECORDS
   const dismissed = (playbookId && session.dismissedByPlaybook[playbookId]) || NO_IDS
@@ -90,27 +90,32 @@ export function useReviewSession(sessionKey: string) {
     }),
   })
 
-  // The analysis takes the playbook RECORD id (`row.id`, e_playbook), not the artifact's.
+  // The review takes the playbook's KEY (`row.id`), and names the document by its hash.
   const beginRun = (row: PlaybookRow) => {
     const startedAt = Date.now()
+    // known once the document is read; a run that never got that far has nothing to look for
+    let documentHash: string | undefined
     void runPlaybook(
       sessionKey,
       { playbookId: row.id, startedAt },
       {
         analyse: async () => {
-          const recordId = await analyse(await readDocumentText(bridge), row.id)
-          const record = await readReview(recordId)
-          if (!record) throw new Error('The review was written but could not be read. Run the playbook again.')
-          return toReviewClauses(record)
+          const documentText = await readDocumentText(bridge)
+          const identity = await documentIdentity(documentText, openDocument())
+          documentHash = identity.document_hash
+          const contractKey = await reviewDocument({ documentText, playbook_key: row.id, ...identity })
+          const written = await readReview(contractKey)
+          if (!written) throw new Error('The review was written but could not be read. Run the playbook again.')
+          return toReviewClausesFromRows(written.clauses)
         },
-        // with no signed-in user there is no row to tell apart, so the run waits out its time
+        // with no signed-in user there is no contract to tell apart, so the run waits out its time
         findWritten: async () => {
-          if (!userId) return undefined
-          const record = await findReview({ playbookId: row.id, userId, since: startedAt })
-          return record ? toReviewClauses(record) : undefined
+          if (!userId || !documentHash) return undefined
+          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt })
+          return written && isReviewWritten(written, startedAt) ? toReviewClausesFromRows(written.clauses) : undefined
         },
       },
-      (error) => failureMessage(error, 'The playbook analysis did not finish. Try again.'),
+      (error) => failureMessage(error, 'The playbook review did not finish. Try again.'),
     )
   }
 
@@ -144,7 +149,10 @@ export function useReviewSession(sessionKey: string) {
     if (!clause || !option || !chosenRow) return { ok: false, message: 'There is no wording to edit here.' }
     try {
       const refined = await refine({
-        id: chosenRow.artifactId,
+        // Edit with AI reads the Legal Brain playbook by its key; `id` is the old Enterprise
+        // Brain lookup, kept for a playbook imported from there
+        playbook_key: chosenRow.id,
+        id: chosenRow.sourceArtifactId ?? '',
         clauseId: clause.id,
         provisionName: clause.title,
         clauseText: clause.clauseText ?? '',
@@ -160,8 +168,7 @@ export function useReviewSession(sessionKey: string) {
   const getPlaybookClause = useEventCallback((clauseId: string) => {
     const title = clauses?.find((clause) => clause.id === clauseId)?.title
     return (
-      findPlaybookClause(chosenRow, title) ??
-      playbookClauses(chosenRow).find((clause) => clause.id === clauseId)
+      findPlaybookClause(chosenClauses, title) ?? chosenClauses.find((clause) => clause.id === clauseId)
     )
   })
 
@@ -170,10 +177,13 @@ export function useReviewSession(sessionKey: string) {
     [rows, reviews],
   )
   const isRunning = Boolean(playbookId && watched?.playbookId === playbookId)
-  const review = useMemo(() => getReview({ clauses, chosenRow, playbookId }), [clauses, chosenRow, playbookId])
+  const review = useMemo(
+    () => getReview({ clauses, chosenRow, playbookClauses: chosenClauses, playbookId }),
+    [clauses, chosenRow, chosenClauses, playbookId],
+  )
   const runFailure =
     playbookId && session.failedPlaybookId === playbookId && !isRunning
-      ? (session.failedMessage ?? 'The playbook analysis did not finish.')
+      ? (session.failedMessage ?? 'The playbook review did not finish.')
       : undefined
   const canWrite = bridge.available
 

@@ -14,6 +14,7 @@
 //   fallbacks[0].text       fallback_1        .language  fallback_1_drafting
 //   fallbacks[1].text       fallback_2        .language  fallback_2_drafting
 //   fallbacks[2].text       fallback_3        .language  fallback_3_drafting
+//   fallbacks[3].text       fallback_4        .language  fallback_4_drafting
 //   section                 section      (section_order is derived from order)
 //   id                      clause_key
 //
@@ -48,9 +49,10 @@ export function toClause(row: PlaybookClauseRow): Clause {
     { text: text(row.fallback_1), language: text(row.fallback_1_drafting) },
     { text: text(row.fallback_2), language: text(row.fallback_2_drafting) },
     { text: text(row.fallback_3), language: text(row.fallback_3_drafting) },
+    { text: text(row.fallback_4), language: text(row.fallback_4_drafting) },
   ]
   // A gap is not a fallback. Trailing empties are dropped so "Add Fallback"
-  // starts from the real count, but a filled fallback 3 keeps an empty 2 in
+  // starts from the real count, but a filled fallback 4 keeps an empty 3 in
   // place, because dropping it would renumber the one below it on save.
   let last = -1
   fallbacks.forEach((f, i) => {
@@ -110,6 +112,8 @@ export function desiredClauseRows(
       fallback_2_drafting: fb(1).language,
       fallback_3: fb(2).text,
       fallback_3_drafting: fb(2).language,
+      fallback_4: fb(3).text,
+      fallback_4_drafting: fb(3).language,
     }
   })
 }
@@ -129,7 +133,7 @@ export function blankClause(id: string, section: string): Clause {
   }
 }
 
-/** True when a clause has room for another fallback — the object holds three. */
+/** True when a clause has room for another fallback — the object holds four. */
 export const canAddFallback = (c: Clause) => c.fallbacks.length < MAX_FALLBACKS
 
 /**

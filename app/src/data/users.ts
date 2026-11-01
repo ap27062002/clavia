@@ -27,10 +27,11 @@ const NOT_A_USER = new Set(['', '0', '-1'])
 export const UNKNOWN_USER = 'Unknown user'
 
 /** The ids worth asking for: real, distinct and in a stable order (it is the query key). */
-export function userIdsToLookUp(ids: readonly (string | undefined)[]): string[] {
+export function userIdsToLookUp(ids: readonly (string | number | null | undefined)[]): string[] {
   const out = new Set<string>()
   for (const id of ids) {
-    const v = (id ?? '').trim()
+    // a stamp like ownerUserId arrives as a number; read every id as text
+    const v = (id == null ? '' : String(id)).trim()
     if (!NOT_A_USER.has(v)) out.add(v)
   }
   return [...out].sort()
@@ -63,17 +64,21 @@ export function userNamesOf(answer: unknown): Map<string, string> {
 }
 
 /** The name for one id, or "Unknown user" when the platform would not say. */
-export function userLabel(names: ReadonlyMap<string, string>, id: string | undefined): string {
-  const v = (id ?? '').trim()
+export function userLabel(names: ReadonlyMap<string, string>, id: string | number | null | undefined): string {
+  const v = (id == null ? '' : String(id)).trim()
   return names.get(v) ?? UNKNOWN_USER
 }
 
-/** `/api/lookup`'s answer, as id → email, for the users that have one. */
+/**
+ * `/api/lookup`'s answer, as id → the line under a person's name: their email, else their
+ * username, as the enterprise chat's share list and people picker both show it.
+ */
 export function userEmailsOf(answer: unknown): Map<string, string> {
   const emails = new Map<string, string>()
   for (const [id, row] of lookedUp(answer)) {
-    const email = (row as { contactDetails?: { email?: unknown } } | undefined)?.contactDetails?.email
-    if (typeof email === 'string' && email.trim()) emails.set(id, email.trim())
+    const r = row as { contactDetails?: { email?: unknown }; username?: unknown } | undefined
+    const line = [r?.contactDetails?.email, r?.username].find((v): v is string => typeof v === 'string' && !!v.trim())
+    if (line) emails.set(id, line.trim())
   }
   return emails
 }

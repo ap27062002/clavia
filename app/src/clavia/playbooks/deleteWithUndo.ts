@@ -41,8 +41,8 @@ function leave(row: HTMLElement, done: () => void) {
   return setTimeout(done, LEAVE_MS)
 }
 
-/** An Undo's arrival: the row the list puts back glows once, as a new one does. */
-function flash(key: string) {
+/** An Undo's arrival: the row the list puts back glows once, as a new one does (a Duplicate's copy too). */
+export function flash(key: string) {
   let tries = 0
   const look = () => {
     const row = playbookRow(key)
@@ -50,7 +50,8 @@ function flash(key: string) {
       row.classList.add('is-new')
       // the glow runs to 1.8s; the first animationend is the arrival's, too early
       setTimeout(() => row.classList.remove('is-new'), 1900)
-    } else if (++tries < 60) requestAnimationFrame(look)
+    // a new copy waits on the list's re-read, which can take a few seconds
+    } else if (++tries < 300) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
 }

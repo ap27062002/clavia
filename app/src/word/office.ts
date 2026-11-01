@@ -22,6 +22,8 @@ interface OfficeGlobal {
   CoercionType: { Text: string }
   context?: {
     document?: {
+      /** Where the open document is saved; '' (or absent) for one never saved. */
+      url?: string
       addHandlerAsync: (type: string, handler: () => void, callback?: (result: OfficeAsyncResult) => void) => void
       removeHandlerAsync: (type: string, options: { handler: () => void }, callback?: () => void) => void
       getSelectedDataAsync: (coercion: string, callback: (result: OfficeAsyncResult<string>) => void) => void
@@ -38,8 +40,9 @@ interface OfficeGlobal {
 }
 
 function office(): OfficeGlobal | undefined {
-  // our own narrow shape, not @types/office-js: these are the only calls the pane makes
-  return (window as unknown as { Office?: OfficeGlobal }).Office
+  // our own narrow shape, not @types/office-js: these are the only calls the pane makes;
+  // `globalThis` is `window` in the pane, and lets the pure helpers run under the tests too
+  return (globalThis as unknown as { Office?: OfficeGlobal }).Office
 }
 
 /** True on the Word pane's pages and in its sign-in dialog. */
@@ -90,6 +93,33 @@ export function watchWordSelection(onChange: (text: string) => void): () => void
       api.context.document.removeHandlerAsync(api.EventType.DocumentSelectionChanged, { handler })
     }
   }
+}
+
+/** What a document with no file name is called. */
+export const UNTITLED_DOCUMENT = 'Untitled document'
+
+/**
+ * Where the open document lives and what it is called. The url is Office's own
+ * (`Office.context.document.url`): a SharePoint or OneDrive link, a local path, or nothing for
+ * a document never saved and outside Word. The title is the file name at the end of it.
+ */
+export function openDocument(): { url?: string; title: string } {
+  const url = office()?.context?.document?.url?.trim() || undefined
+  return { ...(url ? { url } : {}), title: documentTitleFromUrl(url) }
+}
+
+/** The file name at the end of a document's url or path, else "Untitled document". */
+export function documentTitleFromUrl(url: string | undefined): string {
+  // the query and fragment are not the name, and a local Windows path uses backslashes
+  const path = (url ?? '').split(/[?#]/)[0] ?? ''
+  const last = path.split(/[/\\]/).filter(Boolean).pop() ?? ''
+  let name = last
+  try {
+    name = decodeURIComponent(last)
+  } catch {
+    // a stray % is part of the name, not an escape
+  }
+  return name.trim() || UNTITLED_DOCUMENT
 }
 
 /** What the sign-in dialog sends back to the pane. */

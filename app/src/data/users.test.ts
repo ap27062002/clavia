@@ -81,6 +81,10 @@ describe('userEmailsOf', () => {
     expect([...userEmailsOf(answer)]).toEqual([['a', 's@x.io']])
     expect(userEmailsOf(undefined).size).toBe(0)
   })
+  it('falls back to the username when there is no email, as the enterprise chat shows it', () => {
+    const answer = { response: { objects: { a: { name: 'Apoorva', username: 'apoorva' }, b: { name: 'kim', username: ' ', contactDetails: { email: '' } } } } }
+    expect([...userEmailsOf(answer)]).toEqual([['a', 'apoorva']])
+  })
 })
 
 describe('lookupPages', () => {
@@ -150,3 +154,10 @@ describe('pickerPageOf', () => {
 })
 
 
+
+describe('a user id the platform returns as a number', () => {
+  it('is looked up and labelled as text', () => {
+    expect(userIdsToLookUp([109625 as unknown as string, '109625', undefined])).toEqual(['109625'])
+    expect(userLabel(new Map([['109625', 'Sujal']]), 109625 as unknown as string)).toBe('Sujal')
+  })
+})
