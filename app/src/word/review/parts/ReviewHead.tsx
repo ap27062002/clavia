@@ -74,7 +74,7 @@ export default function ReviewHead({
                 <RefreshCw className={cn('size-3.5', isRunning && 'animate-spin')} />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Run again</TooltipContent>
+            <TooltipContent>Re-run</TooltipContent>
           </Tooltip>
         ) : null}
       </div>

@@ -11,7 +11,7 @@ export const POSITION_LABEL: Record<ClausePosition, string> = {
   fallback: 'Fallback',
   preferred: 'Preferred',
   missing: 'Missing',
-  none: 'Not covered',
+  none: 'Not in playbook',
   unscored: 'Not reviewed',
 }
 

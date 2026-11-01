@@ -43,7 +43,7 @@ export function PositionChip({
       : POSITION_FIELD_LABEL[suggestion.position])
   const body = (
     <>
-      <ClauseMark hideRing position={suggestion.position} size="sm" />
+      <ClauseMark position={suggestion.position} size="sm" />
       <span className="min-w-0 truncate">{label}</span>
       {canPick ? <ChevronDown className="size-3 shrink-0 text-[var(--cv-text-faint)]" /> : null}
     </>

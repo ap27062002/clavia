@@ -11,6 +11,8 @@ body:has(.cv-app.word-review) {
   --pos-walkaway-bg: #fee2e2;
   --pos-fallback: #f59e0b;
   --pos-fallback-bg: #fef3c7;
+  /* the clause marks' down-triangle is a deeper orange than the amber count bar (LB-255) */
+  --pos-fallback-mark: #f97316;
   --pos-preferred: #22a55b;
   --pos-preferred-bg: #dcfce7;
   --cv-gold: #6b6862;
@@ -82,4 +84,10 @@ body:has(.cv-app.word-review) {
   .word-review-dots > span {
     animation: none;
   }
+}
+
+/* The dim behind the review's sheets, deep enough that the gap above a bottom sheet reads as
+   the review set aside (LB-253). */
+body:has(.cv-app.word-review) [data-slot='sheet-overlay'] {
+  background-color: rgb(0 0 0 / 0.28);
 }

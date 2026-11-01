@@ -1,4 +1,4 @@
-import { Eye, Play, RefreshCw } from 'lucide-react'
+import { Eye, Play, RotateCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import type { PlaybookSummary } from '../types'
 import ReviewDots from './ReviewDots'
 
-/** One playbook in the library: its name, a line under it, and Run, View or Run again. */
+/** One playbook in the library: its name, a line under it, and Run, View or Re-run. */
 export default function PlaybookRow({
   playbook,
   isCurrent = false,
@@ -27,7 +27,7 @@ export default function PlaybookRow({
       ? undefined
       : `${String(playbook.clauseCount)} clause${playbook.clauseCount === 1 ? '' : 's'}`
   const action = isCurrent
-    ? { press: onRerun, Icon: RefreshCw, label: 'Run again', aria: `Run ${name} again` }
+    ? { press: onRerun, Icon: RotateCw, label: 'Re-run', aria: `Re-run ${name}` }
     : playbook.isReviewed
       ? { press: onOpen && (() => { onOpen(playbook.id) }), Icon: Eye, label: 'View', aria: `View the review for ${name}` }
       : { press: onRun && (() => { onRun(playbook.id) }), Icon: Play, label: 'Run', aria: `Run ${name}` }
@@ -78,12 +78,12 @@ export default function PlaybookRow({
       {action.press ? (
         <Button
           aria-label={action.aria}
-          className={cn('shrink-0 text-[13px]')}
+          className={cn('shrink-0 rounded-full px-3 text-[13px]')}
           onClick={action.press}
           size="sm"
           variant="outline"
         >
-          <action.Icon className="size-3" />
+          <action.Icon className="size-3" fill={action.Icon === Play ? 'currentColor' : 'none'} />
           {action.label}
         </Button>
       ) : null}

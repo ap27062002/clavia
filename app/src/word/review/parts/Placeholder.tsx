@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface Control {
   label: string
@@ -12,19 +13,27 @@ export default function Placeholder({
   action,
   link,
   tone = 'quiet',
+  boxed = false,
 }: {
   title: string
   description: string
   action?: Control
   link?: Control
   tone?: 'quiet' | 'error'
+  /** Draws it centred in a light rounded box, as the add-in's empty filter result is (LB-254). */
+  boxed?: boolean
 }) {
   return (
     <div
-      className="flex flex-col items-start gap-1.5 px-4 py-6 animate-in fade-in-0 duration-200"
+      className={cn(
+        'flex flex-col gap-1.5 animate-in fade-in-0 duration-200',
+        boxed
+          ? 'mx-4 my-4 items-center rounded-xl border border-[var(--cv-line-soft)] px-5 py-6 text-center'
+          : 'items-start px-4 py-6',
+      )}
       role={tone === 'error' ? 'alert' : undefined}
     >
-      <p className={tone === 'error' ? 'text-sm font-medium text-destructive' : 'text-sm font-medium text-[var(--cv-text)]'}>
+      <p className={tone === 'error' ? 'text-sm font-medium text-destructive' : cn('text-sm text-[var(--cv-text)]', boxed ? 'font-semibold' : 'font-medium')}>
         {title}
       </p>
       <p className="text-[13px] leading-[1.55] text-[var(--cv-text-soft)]">{description}</p>
