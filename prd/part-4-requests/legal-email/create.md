@@ -23,7 +23,11 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). A lawyer or a legal admin opens the Email with Outlook modal
+Built 2026-11-01: the dialog is the app's
+(fe:clavia/intake/EmailWithOutlook.tsx), and Open in Outlook calls `Legal Email | Create`
+(be:6ae729e16db84f2d754854ee). For now every draft goes to one test mailbox named in
+`legal_intake_settings.outlook`, not the signed-in person's own: each lawyer connecting their own
+Outlook is a later scope. The request's assignee or a legal admin opens the Email with Outlook modal
 from a document's viewer toolbar, picks recipients and which document versions to attach, reviews
 the subject and message Clavia drafted, and presses Open in Outlook. This writes one `legal-email`
 row, creates a matching draft message in the signed-in person's own mailbox over Microsoft Graph,
@@ -49,6 +53,11 @@ proofs: []
 sources:
   - pm:answers.md:159 "only the person the request is assigned to, plus a legal admin"
 ```
+
+**Who is a legal admin.** The screen and `Legal Email | Create` both read it from the signed-in
+user's app role, the Admin role, and never from a member record; the assignee is
+`legal-request.f.assignee`'s user id. The choice was made on 2026-11-01 by Harshal Kotti, as for Open in
+Word (prd-work/findings.md, "Email with Outlook knows a legal admin by app role").
 
 **Answered narrower than the nearest precedent.** The spec names no role for this control, and the
 precedent every other document control on this page reads (lawyer or legal admin) was the
@@ -304,7 +313,7 @@ None: this action reaches no part-way state.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | not built yet (`ours: no-code-yet`): the control is the target this page describes, not what the code does today | legal-email.create.r.writes-the-draft-created-line | no |
+| legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the approved versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
 
 ## 8. Open questions
 

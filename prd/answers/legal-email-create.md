@@ -21,7 +21,11 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 ## 1. What it does
 
-Not built yet (`ours: no-code-yet`). A lawyer or a legal admin opens the Email with Outlook modal
+Built 2026-11-01: the dialog is the app's
+(fe:clavia/intake/EmailWithOutlook.tsx), and Open in Outlook calls `Legal Email | Create`
+(be:6ae729e16db84f2d754854ee). For now every draft goes to one test mailbox named in
+`legal_intake_settings.outlook`, not the signed-in person's own: each lawyer connecting their own
+Outlook is a later scope. The request's assignee or a legal admin opens the Email with Outlook modal
 from a document's viewer toolbar, picks recipients and which document versions to attach, reviews
 the subject and message Clavia drafted, and presses Open in Outlook. This writes one `legal-email`
 row, creates a matching draft message in the signed-in person's own mailbox over Microsoft Graph,
@@ -106,7 +110,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 8. Where the screen says something else
 
-- screen.request-page.email-review-open-in-outlook shows: Open in Outlook. What really happens: not built yet (`ours: no-code-yet`): the control is the target this page describes, not what the code does today (rule [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 

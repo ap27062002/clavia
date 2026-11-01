@@ -715,3 +715,65 @@ export const LEGAL_SHAREPOINT = {
   overridable: ["op", "documentId"],
 } as const
 // <<< callable 6ae5fdc8bd879d1920878b09
+
+// >>> callable 6ae729e1659a54485df3983a
+export const LEGAL_EMAIL_WHAT_CHANGED = {
+  id: "e_6ae740387a5baa53a9db6809",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae729e1659a54485df3983a",
+  storedInputs: {
+  "automationId": "6ae729e1659a54485df3983a",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "attachments": "{{attachments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "attachments"],
+} as const
+// <<< callable 6ae729e1659a54485df3983a
+
+// >>> callable 6ae729e16db84f2d754854ee
+export const LEGAL_EMAIL_CREATE = {
+  id: "e_6ae74038417713780e559897",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae729e16db84f2d754854ee",
+  storedInputs: {
+  "automationId": "6ae729e16db84f2d754854ee",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "documentId": "{{documentId}}",
+    "to": "{{to}}",
+    "subject": "{{subject}}",
+    "message": "{{message}}",
+    "attachments": "{{attachments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "documentId", "to", "subject", "message", "attachments"],
+} as const
+// <<< callable 6ae729e16db84f2d754854ee
+
+// >>> callable 6ae729e36db84f2d754854f6
+export const LEGAL_EMAIL_REPLY_TO_VERSION = {
+  id: "e_6ae74038417713780e55989a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae729e36db84f2d754854f6",
+  storedInputs: {
+  "automationId": "6ae729e36db84f2d754854f6",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "emailId": "{{emailId}}",
+    "messageId": "{{messageId}}",
+    "documentId": "{{documentId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["emailId", "messageId", "documentId"],
+} as const
+// <<< callable 6ae729e36db84f2d754854f6
