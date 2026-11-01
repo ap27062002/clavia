@@ -67,6 +67,9 @@ import {
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
   LEGAL_DOCUMENT_CHANGE,
+  LEGAL_EMAIL_CREATE,
+  LEGAL_EMAIL_REPLY_TO_VERSION,
+  LEGAL_EMAIL_WHAT_CHANGED,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
   LEGAL_SHAREPOINT,
@@ -1240,4 +1243,150 @@ export function useOpenInWord() {
     [mutateAsync],
   )
   return { openInWord, isPending }
+}
+
+// ─── Legal Email: What Changed, Create, Reply To Version ─────────────────────
+
+/** A ticked row of Email with Outlook's attach list: a document, at its stored version number. */
+export interface EmailAttachment {
+  docId: string
+  /** the version's stored `n` (DocumentVersionRow.number), not its place in the list */
+  version: number
+}
+
+/** One ticked document's "What changed, for them" block. */
+export interface WhatChangedBlock {
+  docId: string
+  version: number
+  /** "Master Services Agreement v4", ready to show */
+  heading?: string
+  /** can be empty: a first version has nothing to compare with */
+  bullets?: string[]
+  /** the version it was compared with */
+  since?: number | null
+  /** whether `since` is the one this request last sent of the document */
+  sinceIsSent?: boolean
+  /** stored | model | same | none | failed */
+  from?: string
+}
+
+export interface WhatChangedResult {
+  ok?: boolean
+  error?: string
+  /** ready | failed */
+  status?: string
+  blocks?: WhatChangedBlock[]
+}
+
+/**
+ * What changed in each ticked version, for the other side (the dialog's "What changed, for
+ * them" panel). Read-only: a summary written once is kept on its version and read back.
+ */
+export function useEmailWhatChanged() {
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  const whatChanged = useCallback(
+    async (input: { requestId: string; attachments: EmailAttachment[] }): Promise<WhatChangedResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_WHAT_CHANGED.context,
+          id: LEGAL_EMAIL_WHAT_CHANGED.id,
+          inputs: {
+            ...LEGAL_EMAIL_WHAT_CHANGED.storedInputs,
+            parameters: { __internals__: internals(), requestId: input.requestId, attachments: input.attachments },
+          },
+          options: {},
+        },
+      })
+      return responseOf<WhatChangedResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { whatChanged }
+}
+
+/** Someone the email goes to, as Create takes them. */
+export interface EmailRecipient {
+  name: string
+  email: string
+  userId?: string
+  kind: 'deal-team' | 'external'
+}
+
+export interface EmailCreateResult {
+  ok?: boolean
+  error?: string
+  emailId?: string
+  /** opens the draft in Outlook on the web */
+  webLink?: string
+  /** "Opened in Outlook as a draft to Marcus Hale and 1 other" */
+  toast?: string
+}
+
+/**
+ * Open in Outlook (legal-email.create): a draft in Outlook with clean copies of the approved
+ * versions attached, and its link. Clavia never sends (legal-email.r.never-sends-only-drafts).
+ * The server checks everything again — who may, approval, one at a time — so the answer is
+ * returned whole, `ok: false` included, for the dialog to show.
+ */
+export function useEmailCreate() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const emailCreate = useCallback(
+    async (input: {
+      requestId: string
+      documentId: string
+      to: EmailRecipient[]
+      subject: string
+      message: string
+      attachments: EmailAttachment[]
+    }): Promise<EmailCreateResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_CREATE.context,
+          id: LEGAL_EMAIL_CREATE.id,
+          inputs: {
+            ...LEGAL_EMAIL_CREATE.storedInputs,
+            parameters: { __internals__: internals(), ...input },
+          },
+          options: {},
+        },
+      })
+      return responseOf<EmailCreateResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { emailCreate, isPending }
+}
+
+export interface ReplyToVersionResult {
+  ok?: boolean
+  error?: string
+  documentId?: string
+  versionN?: number
+}
+
+/**
+ * "Add as new version" under a reply (legal-email.log-reply.r.a-docx-reply-offers-a-new-version):
+ * the reply's Word file becomes the next version of the document. `documentId` only when the
+ * email attached several documents. Legal only; the answer is returned whole.
+ */
+export function useEmailReplyToVersion() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const replyToVersion = useCallback(
+    async (input: { emailId: string; messageId: string; documentId?: string }): Promise<ReplyToVersionResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_REPLY_TO_VERSION.context,
+          id: LEGAL_EMAIL_REPLY_TO_VERSION.id,
+          inputs: {
+            ...LEGAL_EMAIL_REPLY_TO_VERSION.storedInputs,
+            parameters: { __internals__: internals(), ...only(input) },
+          },
+          options: {},
+        },
+      })
+      return responseOf<ReplyToVersionResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { replyToVersion, isPending }
 }

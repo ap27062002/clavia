@@ -19,6 +19,10 @@ export interface DocVersion {
   note?: string
   blocks?: DocBlock[]
   cmp?: unknown
+  /** the version's stored number (`n`): what the email automations name a version by */
+  n?: number
+  /** approved: the only versions Email with Outlook may attach */
+  approved?: boolean
 }
 
 export interface IntakeDocument {
