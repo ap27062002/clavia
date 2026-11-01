@@ -5066,6 +5066,13 @@ body[data-bare] .br-pane { display: none; }
 .lb-quill-slot { position: absolute; inset: 0; display: grid; place-items: center; }
 .lb-quill-slot .cq { width: 60%; height: 60%; display: block; }
 .lb-quill-slot .cq svg { width: 100%; height: 100%; display: block; }
+/* A playbook card in a copilot reply wears the Playbooks list's ruled sheet, not the
+   platform's blue glyph (LB-233): PlaybookCards adds a slot of its own to the card's icon and
+   draws PlaybookMark there; the copilot's own svg is hidden. */
+[data-lb-playbook] [data-block-type="Icon"] { position: relative; }
+[data-lb-playbook] [data-block-type="Icon"] > svg { visibility: hidden; }
+.lb-pbmark-slot { position: absolute; inset: 0; display: grid; place-items: center; }
+.lb-pbmark-slot svg { width: 100%; height: 100%; display: block; }
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */

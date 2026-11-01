@@ -13,7 +13,7 @@ void import('@/clavia/playbooks/PlaybookAgentThread')
 export default function CopilotWarm() {
   return (
     <div hidden aria-hidden="true">
-      <CopilotProvider agentId={CLAVIA_AGENT_ID} {...CLAVIA_COPILOT} size="sm" chatSource="playbook">
+      <CopilotProvider agentId={CLAVIA_AGENT_ID} {...CLAVIA_COPILOT} size="sm">
         {null}
       </CopilotProvider>
     </div>
