@@ -231,3 +231,19 @@ describe('where a Playbooks row opens', () => {
     expect(rowOpensAt({ ...row, playbook_key: 'a/b?c' }, 'o').path).toBe('/playbooks/a%2Fb%3Fc')
   })
 })
+
+describe('an owner stamp the platform returns as a number', () => {
+  // the platform stamps ownerUserId as a number (109625) while the signed-in id is a string;
+  // the comparison used to call .trim() on the number and throw, emptying every list
+  const numeric = { ownerUserId: 109625 as unknown as string, status: 'live' as const }
+
+  it('is still its owner, compared as text', () => {
+    expect(isOwner(numeric, '109625')).toBe(true)
+    expect(isOwner(numeric, '1')).toBe(false)
+  })
+
+  it('does not throw, and a workspace playbook stays visible to everyone signed in', () => {
+    expect(() => canSee(numeric, '42')).not.toThrow()
+    expect(canSee(numeric, '42')).toBe(true)
+  })
+})

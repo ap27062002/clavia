@@ -475,21 +475,104 @@ export const LEGAL_REFRESH_SUMMARY = {
 } as const
 // <<< callable 6ae500e33687116aedcd57db
 
-// >>> callable 6acf2c7d57eccf7a5e14f16b
-export const WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK = {
-  id: "e_6ae653f2b4f0d14b27cb8b15",
+// >>> callable 6ae5f8112d67f044db3938c9
+export const CHAT_COMMENTS = {
+  id: "e_6ae5f970b4f0d14b27a51ff6",
   context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
-  automationId: "6acf2c7d57eccf7a5e14f16b",
+  automationId: "6ae5f8112d67f044db3938c9",
   storedInputs: {
-  "automationId": "6acf2c7d57eccf7a5e14f16b",
+  "automationId": "6ae5f8112d67f044db3938c9",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "case_id": "{{case_id}}",
+    "content": "{{content}}",
+    "user_id": "{{user_id}}",
+    "comment_id": "{{comment_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "case_id", "content", "user_id", "comment_id"],
+} as const
+// <<< callable 6ae5f8112d67f044db3938c9
+
+// >>> callable 689c68c6d37586cda44bb394
+export const GET_CONNECTION_TOKEN = {
+  id: "e_6ae629ce417713780e367e94",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "689c68c6d37586cda44bb394",
+  storedInputs: {
+  "automationId": "689c68c6d37586cda44bb394",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "appName": "{{appName}}",
+    "connectionId": "{{connectionId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["appName", "connectionId"],
+} as const
+// <<< callable 689c68c6d37586cda44bb394
+
+// "LB | review.analyse_document", through the data source "Word add-in | Review document".
+// The Word add-in's Playbook review: scores the open document against a Legal Brain playbook's
+// published version, into one OBJ_lb_contract (source 'word') and its review clauses, and
+// answers `{ contractId, contractKey }`.
+//
+// Data source "Word add-in | Review document" (e_6ae6c4b4b4f0d14b27d21717) on this app's global
+// page, calling "LB | review.analyse_document" (6ae6c2536c50a7193c1c20dc) on orbit. Written by
+// hand from the backend's read-back, not generated; regenerating it with create_datasource gives
+// the same block.
+export const WORD_ADD_IN_REVIEW_DOCUMENT_ID: string = 'e_6ae6c4b4b4f0d14b27d21717'
+export const WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID: string = '6ae6c2536c50a7193c1c20dc'
+
+// >>> callable "LB | review.analyse_document"
+export const WORD_ADD_IN_REVIEW_DOCUMENT = {
+  id: WORD_ADD_IN_REVIEW_DOCUMENT_ID,
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID,
+  storedInputs: {
+  "automationId": WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID,
   "version": "-1",
   "runtimeConnections": {},
   "parameters": {
     "documentText": "{{documentText}}",
-    "playbookId": "{{playbookId}}"
+    "playbook_key": "{{playbook_key}}",
+    "document_title": "{{document_title}}",
+    "document_url": "{{document_url}}",
+    "document_hash": "{{document_hash}}"
   },
   "synchronous": true
 },
-  overridable: ["documentText", "playbookId"],
+  overridable: ["documentText", "playbook_key", "document_title", "document_url", "document_hash"],
 } as const
-// <<< callable 6acf2c7d57eccf7a5e14f16b
+// <<< callable (pending: "LB | review.analyse_document")
+
+// Data source "Word add-in | Refine clause" (e_6ae6d003b4f0d14b27d2b56b) on this app's global page,
+// calling "Chargepoint || Refine With AI" (6ab4da6257877b064e8fe265, v70). With `playbook_key` it
+// reads a Legal Brain playbook's published version; without it, the old Enterprise Brain artifact
+// path (`id`). Written from the backend's read-back.
+// >>> callable "Chargepoint || Refine With AI"
+export const WORD_ADD_IN_REFINE_CLAUSE = {
+  id: 'e_6ae6d003b4f0d14b27d2b56b',
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: '6ab4da6257877b064e8fe265',
+  storedInputs: {
+  "automationId": "6ab4da6257877b064e8fe265",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "clauseId": "{{clauseId}}",
+    "provisionName": "{{provisionName}}",
+    "clauseText": "{{clauseText}}",
+    "updatedClauseText": "{{updatedClauseText}}",
+    "userQuery": "{{userQuery}}",
+    "playbook_key": "{{playbook_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "clauseId", "provisionName", "clauseText", "updatedClauseText", "userQuery", "playbook_key"],
+} as const

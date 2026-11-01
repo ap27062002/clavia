@@ -16,13 +16,7 @@ import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseSt
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
-/* PBV_ADD_CLAUSE and PBV_ADD_SECTION (playbook-view.js) */
-const ADD_CLAUSE_IC = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2.5" y="3" width="11" height="10" rx="2" />
-    <path d="M5.3 6.4h5.4M5.3 9.4h3.2" />
-  </svg>
-)
+/* PBV_ADD_SECTION (playbook-view.js) */
 const ADD_SECTION_IC = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
     <path d="M2.5 4h11" />
@@ -961,7 +955,7 @@ export default function PlaybookView({
             </div>
             {editable && (
               <div className="pbv-cl-acts">
-                {/* the clause object holds three fallbacks, so a fourth is not
+                {/* the clause object holds four fallbacks, so a fifth is not
                     offered — it would type fine and save nothing */}
                 {c.fallbacks.length < MAX_FALLBACKS && (
                   <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>
@@ -1030,7 +1024,8 @@ export default function PlaybookView({
             onBlur={() => !query && setFindOpen(false)}
           />
           <span className="pbv-find-ct" aria-live="polite">
-            {q ? `${shown} of ${src.clauses.length}` : ''}
+            {/* the prototype's words (playbook-view.js findCt): "No matches" when no clause has it */}
+            {!q ? '' : shown === 0 ? 'No matches' : `${shown} of ${src.clauses.length}`}
           </span>
           <button
             className="pbv-find-x"
@@ -1146,7 +1141,8 @@ export default function PlaybookView({
             )
           })}
         </div>
-        {q && shown === 0 && <EmptyState size="box" icon="search" title="No clause matches that search" line="Try another word: a section's name, a clause's title or any position is searched." />}
+        {/* the prototype's one plain line (playbook-view.js .pbv-none); the clause list is left empty */}
+        {q && shown === 0 && <p className="pbv-none">No clause matches that search.</p>}
         {/* a playbook with nothing in it yet says what to do, rather than leaving a title
             over empty space (LB-185), and offers the two ways the + in the bar does */}
         {!q && src.clauses.length === 0 &&
@@ -1181,18 +1177,17 @@ export default function PlaybookView({
         {G.panel}
       </button>
 
-      {/* the reference's small ways menu (playbook-view.js pbWaysMenu, `small: true`), each
-          way with its own mark: a card for a clause, stacked bars for a section */}
+      {/* the reference's small ways menu (playbook-view.js pbWaysMenu, `small: true`), with
+          Add New Section alone in it, as asked (2026-11-01): no Add New Clause here */}
       {addMenu && (
         <WaysMenu
           small
           anchor={addMenu}
           onClose={() => setAddMenu(null)}
           ways={[
-            { key: 'clause', name: 'Add New Clause', icon: ADD_CLAUSE_IC },
             { key: 'section', name: 'Add New Section', icon: ADD_SECTION_IC },
           ]}
-          onPick={(k) => (k === 'clause' ? addClause(cur.sec) : addSection())}
+          onPick={() => addSection()}
         />
       )}
 

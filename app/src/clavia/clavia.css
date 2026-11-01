@@ -2075,9 +2075,9 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pbv-sheet-ghost.is-sec .pbv-ghost-n { min-width: 0; font-size: 19px; font-weight: 400; color: var(--text-faint); }
 .pbv-ghost-ct { flex: none; font-family: var(--font); font-size: 12px; color: var(--text-faint); }
 .pbv-cls.is-opening .pbv-cl-body { animation: pbvUnfold 360ms var(--ease-out) backwards; }
+/* a narrow panel (chat open beside it) keeps the clause list, as the enterprise chat does;
+   only the sheet's padding tightens */
 @container (max-width: 780px) {
-  .pbv, .pbv.is-idx-hidden { grid-template-columns: 0 minmax(0, 1fr); }
-  .pbv-idx-wrap, .pbv-show-idx, .pbv-resize { display: none !important; }
   .pbv-scroll, .pbv.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px; }
   .pbv-bar { padding-left: 22px; padding-right: 14px; top: -14px; }
   .pbv-body { padding: 24px 22px 32px; }
@@ -2162,6 +2162,17 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-confirm-n { flex: none; min-width: 24px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .pb-confirm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-confirm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+/* renaming from the list: the name in one field, selected, ready to be typed over
+   (proto:src/playbooks.css .pb-rename-in) */
+.pb-rename-in {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 16px;
+  font: inherit; font-size: 14.5px; color: var(--text);
+  height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--surface); outline: 0;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.pb-rename-in:focus { border-color: var(--text-faint); box-shadow: 0 0 0 3px rgba(20,20,19,.05); }
+.pb-rename-in::placeholder { color: var(--text-faint); }
 .pb-btn {
   appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500;
   height: 34px; padding: 0 14px; border-radius: 9px;
@@ -6512,3 +6523,100 @@ button.pbp-scope:hover { background: var(--tint); }
 .sh-invalid { margin: 8px 2px 0; font-size: 12.6px; color: #B4442F; }
 .sh-copied { display: inline-flex; width: 14px; height: 14px; color: #2F6B45; }
 .sh-copied svg { width: 14px; height: 14px; }
+
+/* ---- a saved chat's header and Comments panel (CaseChatHeader, ChatComments) ---- */
+.cv-copilot { position: relative; }
+.cv-case-head { flex: none; border-bottom: 1px solid var(--line-soft); }
+.cv-case-head .thread-title:disabled { cursor: default; }
+.cv-case-head .thread-title:disabled:hover { background: none; }
+/* a person the chat lets read and comment, but not write (a Commenter), gets no composer */
+.cv-copilot-chat[data-can-send="false"] .copilot-center-align > .sticky.bottom-0 { display: none; }
+.icon-btn-canvas[aria-pressed="true"] { background: var(--tint); }
+
+.cc-panel {
+  position: absolute; z-index: 20; top: 0; right: 0; bottom: 0;
+  width: min(360px, 100%);
+  display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.05);
+}
+.cv-copilot .cc-panel { top: 55px; }
+.thread { position: relative; }
+.thread > .cc-panel { top: 55px; }
+.cc-head { display: flex; align-items: center; gap: 6px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line-soft); }
+.cc-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.cc-dot, .cc-members { color: var(--text-faint); font-size: 12.5px; }
+.cc-x { margin-left: auto; }
+.cc-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; }
+.cc-state { color: var(--text-soft); font-size: 13px; }
+.cc-empty { text-align: center; padding: 48px 12px; }
+.cc-empty-title { font-size: 14px; font-weight: 500; color: var(--text); margin: 0 0 4px; }
+.cc-empty-sub { font-size: 12.5px; color: var(--text-soft); margin: 0; }
+.cc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.cc-item { display: flex; gap: 10px; }
+.cc-av { width: 26px; height: 26px; font-size: 10.5px; flex: none; }
+.cc-main { min-width: 0; flex: 1; }
+.cc-meta { display: flex; align-items: baseline; gap: 8px; }
+.cc-author { font-size: 13px; font-weight: 500; color: var(--text); }
+.cc-time { font-size: 11.5px; color: var(--text-faint); }
+.cc-del { margin-left: auto; appearance: none; border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px; color: var(--text-faint); cursor: pointer; }
+.cc-del:hover { color: var(--text); }
+.cc-text { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); white-space: pre-wrap; word-wrap: break-word; }
+.cc-compose { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line-soft); }
+.cc-input {
+  width: 100%; box-sizing: border-box; resize: none;
+  font: inherit; font-size: 13px; color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 8px 10px; background: var(--surface);
+}
+.cc-input:disabled { background: var(--bg-sunk); cursor: not-allowed; }
+.cc-send { align-self: flex-end; }
+
+/* Submit with AI (/assistant): the prototype's request chat around the platform copilot. The
+   copilot's box is the column; the opening's thread scrolls and its composer docks at the foot. */
+.thread.cv-assistant{display:flex;flex-direction:column}
+.cv-assistant > .cv-copilot{flex:1;min-height:0}
+.cv-assistant .thread-scroll{flex:1;min-height:0;overflow-y:auto}
+
+/* The platform copilot paints with the platform's own palette: a purple brand and cool grays,
+   so its hovers, chips and buttons (the clarification card's options, for one) look like the
+   builder, not Clavia. Every colour token the block uses is built from these palette ramps, so
+   re-pointing the ramps re-themes all of it. The block declares them on every element under
+   `.ua-variables` inside `:where()`, which has no specificity, so one class selector on each
+   element wins. Brand becomes Clavia's ink on warm neutrals; gray becomes the warm grays. */
+.cv-copilot, .cv-copilot * {
+  --palette-brand-25: #FAF9F6;
+  --palette-brand-50: #F4F2EF;
+  --palette-brand-100: #F0EDE7;
+  --palette-brand-200: #E8E4DF;
+  --palette-brand-300: #D8D3CC;
+  --palette-brand-400: #9A968E;
+  --palette-brand-500: #3A3834;
+  --palette-brand-600: #1A1A18;
+  --palette-brand-700: #121210;
+  --palette-brand-800: #0D1F16;
+  --palette-brand-900: #0D1F16;
+  --palette-brand-950: #0A1610;
+  --palette-alpha-brand-05: rgba(26, 26, 24, 0.03);
+  --palette-alpha-brand-10: rgba(26, 26, 24, 0.05);
+  --palette-alpha-brand-20: rgba(26, 26, 24, 0.07);
+  --palette-alpha-brand-30: rgba(26, 26, 24, 0.10);
+  --palette-alpha-brand-40: rgba(26, 26, 24, 0.16);
+  --palette-alpha-brand-50: rgba(26, 26, 24, 0.24);
+  --palette-alpha-brand-60: rgba(26, 26, 24, 0.40);
+  --palette-alpha-brand-70: rgba(26, 26, 24, 0.56);
+  --palette-alpha-brand-80: rgba(26, 26, 24, 0.72);
+  --palette-alpha-brand-90: rgba(26, 26, 24, 0.86);
+  --palette-alpha-brand-100: #1A1A18;
+  --palette-gray-25: #FAF9F6;
+  --palette-gray-50: #F4F2EF;
+  --palette-gray-100: #F0EDE7;
+  --palette-gray-200: #E8E4DF;
+  --palette-gray-300: #D8D3CC;
+  --palette-gray-400: #9A968E;
+  --palette-gray-500: #6B6862;
+  --palette-gray-600: #524F4A;
+  --palette-gray-700: #3A3834;
+  --palette-gray-800: #26251F;
+  --palette-gray-900: #1A1A18;
+  --palette-gray-950: #121210;
+}

@@ -95,6 +95,8 @@ export interface PlaybookSummary {
   id: string
   name: string
   description?: string
+  /** How many clauses the playbook has, when that is known. */
+  clauseCount?: number
   /** Already run this session. */
   isReviewed?: boolean
   positionCounts?: PositionCounts
@@ -116,16 +118,4 @@ export interface PlaybookClause {
   startingPosition: string
   notAcceptable: string[]
   fallbacks: string[]
-}
-
-export interface PlaybookSection {
-  id: string
-  title: string
-  clauses: PlaybookClause[]
-}
-
-export interface StoredPlaybook {
-  name: string
-  description?: string
-  sections: PlaybookSection[]
 }

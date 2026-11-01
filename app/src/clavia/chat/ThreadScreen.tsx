@@ -2,17 +2,21 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
+import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
+import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
+import CostButton, { CostRing } from '@/clavia/chat/CostButton'
 import Composer from '@/clavia/chat/Composer'
 import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Prose } from '@/clavia/chat/Markdown'
 import { ClarificationPairs } from '@/clavia/chat/Clarifications'
 import { ShareButton } from '@/clavia/chat/ShareChat'
+import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import type { CaseControls } from '@/clavia/chat/caseControls'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } from '@/clavia/chat/types'
@@ -27,29 +31,6 @@ const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentT
 const PlaybookChatGate = lazy(() => import('@/clavia/playbooks/PlaybookChatGate'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
-function CostRing({ total }: { total: number }) {
-  const C = 37.7 // 2πr, r = 6
-  const on = Math.min(total / 5, 1) * C
-  return (
-    <span className="cost-ring" data-band={costBand(total)} aria-hidden="true">
-      <svg viewBox="0 0 16 16">
-        <circle className="cost-ring-t" cx="8" cy="8" r="6" fill="none" strokeWidth="2.5" />
-        <circle
-          className="cost-ring-f"
-          cx="8"
-          cy="8"
-          r="6"
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray={`${on.toFixed(2)} ${(C - on).toFixed(2)}`}
-          transform="rotate(-90 8 8)"
-        />
-      </svg>
-    </span>
-  )
-}
-
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
 function useOpenArtifact() {
   const navigate = useNavigate()
@@ -187,6 +168,66 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
+const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
+
+/**
+ * The files a message carried, above its bubble, as the enterprise chat's sent Media block
+ * (generateMediaBlock): pictures alone are 88px tiles, five at most with "+N" on the fifth;
+ * any other mix is 264px file cards two to a row, ten at most with "+N more" on the tenth.
+ * A click opens what the viewer can show, by itself, and downloads the rest.
+ */
+function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
+  const [open, setOpen] = useState<{ file: SentFile; kind: PreviewKind }>()
+  const { tiles, cols, upfront } = sentFilesLayout(files)
+  const shown = files.slice(0, upfront)
+  const more = files.length - upfront
+  const view = (f: SentFile) => {
+    const kind = previewKindOf(f)
+    if (kind && f.url) setOpen({ file: f, kind })
+    else void downloadSentFile(f)
+  }
+  return (
+    <>
+      <div className={tiles ? `msg-tiles${files.length === 4 ? ' is-four' : ''}` : `msg-files cols-${cols}`}>
+        {shown.map((f, i) => {
+          const last = more > 0 && i === upfront - 1
+          if (tiles)
+            return (
+              <button key={i} type="button" className="msg-tile" title={f.name} onClick={() => view(f)}>
+                <img src={f.url} alt={f.name} />
+                {last && <span className="msg-tile-more">+{more + 1}</span>}
+              </button>
+            )
+          if (last)
+            return (
+              <button key={i} type="button" className="msg-file msg-file-more" onClick={() => view(f)}>
+                +{more + 1} more
+              </button>
+            )
+          return (
+            <button key={i} type="button" className="msg-file" title={f.name} onClick={() => view(f)}>
+              {isShownImage(f) && f.url ? (
+                <img className="msg-file-thumb" src={f.url} alt="" />
+              ) : (
+                <img className="msg-file-glyph" src={fileGlyph(f.name, f.mimeType)} alt="" />
+              )}
+              <span className="msg-file-txt">
+                <span className="msg-file-name">{f.name}</span>
+                <span className="msg-file-sub">{fileTypeName(f.fileType ? `x.${f.fileType}` : f.name, f.mimeType)}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {open && (
+        <Suspense fallback={null}>
+          <MediaViewer file={open.file} kind={open.kind} onClose={() => setOpen(undefined)} />
+        </Suspense>
+      )}
+    </>
+  )
+}
+
 function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(m.text)
@@ -231,7 +272,8 @@ function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   return (
     <div className="msg msg-user">
       <div className="msg-col">
-        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : <div className="bubble">{m.text}</div>}
+        {m.files?.length ? <SentFiles files={m.files} /> : null}
+        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : m.text ? <div className="bubble">{m.text}</div> : null}
         <div className="msg-acts">
           <Act label="Copy" g="copy" onClick={() => copy(m.text)} />
           {agent ? (
@@ -292,26 +334,28 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
               : // a chat with no messages is not saved anywhere yet: there is nothing to pin
                 { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
             { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
-            {
-              label: 'Rename',
-              icon: 'rename',
-              keyHint: 'R',
-              run: () => setRenaming(true),
-            },
+            // as the enterprise chat's: Rename needs EDIT and Delete needs DELETE on the chat
+            ...(chatCase && !chatCase.can.canEdit
+              ? []
+              : [{ label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }]),
             { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
-            { rule: true },
-            {
-              label: 'Delete',
-              icon: 'trash',
-              keyHint: 'D',
-              danger: true,
-              run: () => {
-                if (chatCase) return chatCase.askDelete()
-                remove(thread.id)
-                navigate('/')
-                toast('Conversation deleted.')
-              },
-            },
+            ...(chatCase && !chatCase.can.canDelete
+              ? []
+              : [
+                  { rule: true as const },
+                  {
+                    label: 'Delete',
+                    icon: 'trash' as const,
+                    keyHint: 'D',
+                    danger: true,
+                    run: () => {
+                      if (chatCase) return chatCase.askDelete()
+                      remove(thread.id)
+                      navigate('/')
+                      toast('Conversation deleted.')
+                    },
+                  },
+                ]),
           ])
         }}
       >
@@ -393,6 +437,8 @@ export interface AgentControls {
   onStop: () => void
   /** drawn instead of the composer, such as the agent's questions */
   dock?: ReactNode
+  /** the agent answering here: the chat box's + menu is then the enterprise chat's */
+  agentId?: string
   onFeedback?: (messageId: string, reaction: 'like' | 'dislike' | 'reset') => void
   onEdit?: (messageId: string, text: string) => void
   older?: { has: boolean; load: () => Promise<void> }
@@ -419,7 +465,7 @@ export function ThreadView({
   /** a suggestion, or a card's follow-up, was picked */
   onAsk: (t: string) => void
   /** false, or a promise of false, puts the text back in the box: it was not sent */
-  onSend: (t: string) => boolean | void | Promise<boolean | void>
+  onSend: (t: string, extra?: ComposerExtra) => boolean | void | Promise<boolean | void>
   agent?: AgentControls
   /** the platform case behind the conversation, when there is one: the header acts on it */
   chatCase?: CaseControls
@@ -480,6 +526,8 @@ export function ThreadView({
     return () => io.disconnect()
   }, [older])
 
+  // the Comments panel beside the conversation, opened from the header's Comment button
+  const [commenting, setCommenting] = useState(false)
   // the platform's own count when there is a case; a chat the app answers itself estimates
   const total = chatCase?.cost ?? threadCost(thread)
   const lastArtifact = [...thread.messages].reverse().find((m): m is BotMessage => m.role === 'bot' && !!m.artifact)?.artifact
@@ -495,18 +543,13 @@ export function ThreadView({
         <Title key={thread.id} thread={thread} openMenu={openMenu} chatCase={chatCase} />
         <div className="presence" />
         <div className="thread-cost">
-          <button className="xp-btn cost-btn" type="button" title={`This chat has cost ${usd(total)}`} data-band={costBand(total)}>
-            <CostRing total={total} />
-            <span className="cost-cur" aria-hidden="true">
-              $
-            </span>
-            <span className="cost-btn-v">{total.toFixed(2)}</span>
-          </button>
+          <CostButton total={total} />
         </div>
         <div className="thread-share">
           {/* a chat is shared once it is a platform case; before that there is nothing to grant */}
           {chatCase ? <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} /> : null}
         </div>
+        {chatCase ? <CommentsButton open={commenting} onToggle={() => setCommenting((o) => !o)} /> : null}
         <div className="thread-actions">
           <div className="thread-arts">
             {lastArtifact && <ArtifactShortcut a={lastArtifact} />}
@@ -569,7 +612,8 @@ export function ThreadView({
             </svg>
           </button>
         )}
-        <div className="askwrap">
+        {/* a person the chat lets read and comment, but not write (a Commenter), gets no composer */}
+        <div className="askwrap" hidden={!!chatCase && !chatCase.can.canSend}>
           {agent?.dock ?? (
             <Composer
               key={thread.id}
@@ -578,12 +622,13 @@ export function ThreadView({
               placeholder="Write a message…"
               generating={agent?.generating}
               onStop={agent?.onStop}
-              onSend={(t) => {
+              copilot={agent?.agentId ? { agentId: agent.agentId } : undefined}
+              onSend={(t, extra) => {
                 if (busy) {
                   toast('Clavia is still answering — send that once it lands.')
                   return false
                 }
-                return onSend(t)
+                return onSend(t, extra)
               }}
             />
           )}
@@ -591,6 +636,9 @@ export function ThreadView({
       </div>
 
       {menu && <PopMenu anchor={menu.anchor} items={menu.items} onClose={closeMenu} />}
+      {chatCase && commenting ? (
+        <ChatCommentsPanel caseId={chatCase.caseId} ownerId={chatCase.ownerId} canComment={chatCase.can.canComment} onClose={() => setCommenting(false)} />
+      ) : null}
       {chatCase?.dialog}
     </div>
   )

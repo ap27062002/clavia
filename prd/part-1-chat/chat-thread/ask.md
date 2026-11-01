@@ -317,7 +317,7 @@ examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx:245 "const m = sorted.length ? sorted.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx:246 "const sent = onSend(m ? `${m} — ${t}` : t)"
+  - fe:clavia/chat/Composer.tsx:439 "const sent = onSend(m ? `${m} — ${t}` : t"
   - fe:clavia/chat/Composer.tsx:254 "setPills([])"
   - fe:clavia/chat/Composer.tsx:113 "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
 ```
@@ -347,8 +347,8 @@ questions: []
 examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:244 "if (!t && !sorted.length) return"
-  - fe:clavia/chat/Composer.tsx:246 "const sent = onSend(m ? `${m} — ${t}` : t)"
+  - fe:clavia/chat/Composer.tsx:426 "if (!t && !sorted.length"
+  - fe:clavia/chat/Composer.tsx:439 "const sent = onSend(m ? `${m} — ${t}` : t"
   - fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() || sorted.length > 0"
 ```
 
@@ -433,7 +433,7 @@ proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx:490 "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
   - fe:clavia/chat/Composer.tsx:96 "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
-  - fe:clavia/chat/Composer.tsx:404 "placeholder={hinted?.hint ?? placeholder}"
+  - fe:clavia/chat/Composer.tsx:648 "(hinted?.hint ?? placeholder)"
 ```
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation

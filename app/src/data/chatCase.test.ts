@@ -102,6 +102,19 @@ describe('caseRecordOf', () => {
     expect(caseRecordOf({ objects: [{ properties: { subject: '  ' } }] })).toEqual({ subject: undefined, cost: undefined, archived: false })
     expect(caseRecordOf({ objects: [] })).toBeUndefined()
   })
+
+  it('reads the copilot lookup answer, keyed by case id', () => {
+    const found = { response: { object: { e_1: { properties: { subject: 'Renewal stop', additional: { llmUsageDetails: { cost: 0.036 } } } } } } }
+    expect(caseRecordOf(found)).toEqual({ subject: 'Renewal stop', cost: 0.036, archived: false })
+    expect(caseRecordOf({ response: { object: {} } })).toBeUndefined()
+  })
+})
+
+describe('playbookKeysOf, from the copilot lookup', () => {
+  it('reads the cases keyed by id', () => {
+    const found = { response: { object: { e_1: { id: 'e_1', properties: { additional: { runtimeContext: { playbookId: 'pb-1' } } } }, e_2: { id: 'e_2', properties: {} } } } }
+    expect(playbookKeysOf(found)).toEqual({ e_1: 'pb-1' })
+  })
 })
 
 describe('playbookKeysOf', () => {
@@ -119,7 +132,7 @@ describe('playbookKeysOf', () => {
 })
 
 describe('historyListParameters', () => {
-  const base = { copilotType: 'AI_AGENT', isArchived: false, aiAgentId: 'clavia_agent' }
+  const base = { copilotType: 'AI_AGENT', isArchived: false, aiAgentId: 'clavia_agent', includeAllChats: true }
 
   it('reads Recents 30 at a time, newest last message first by default', () => {
     expect(historyListParameters({ pinned: false, sort: 'recent' })).toEqual({

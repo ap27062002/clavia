@@ -148,8 +148,8 @@ knowingly.
   and it is being made by five pieces of state that live for as long as one box is on screen. What a
   tick should mean is q.chat-apps-toggles-connect-nothing.
 Share was the third control of this shape until 2026-10-31, when it became real: it now writes
-grants through the platform (fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
-so it has left this list. What is still missing from it is on chat-thread.r.only-the-starter-may-read-it.
+grants through the platform (fe:data/chatShare.ts:274 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
+so it has left this list. How it works is dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.
 
 #### conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three · A control with nothing bound to it tells a person nothing at all
 **When** a person presses a control that has no handler bound to it, **the system shall** be understood to have left them unable to tell a control that is not built from one that is broken — so the book shall never write such a control as working, shall say on its row that nothing is bound to it, and shall carry a question naming what it should do.

@@ -40,6 +40,9 @@ export const CASE_AUTOMATION = {
   update: 'COPILOT_UPDATE_RECORD_BY_ID',
   remove: 'COPILOT_DELETE_RECORD_BY_ID',
   list: 'AI_COPILOT_FETCH_CASE_LIST',
+  // the copilot's own case read (its `fetchCaseDetails`): the entity API answers a code app's
+  // read of `service_hub_case` with 204 No Content, so the name and cost come from here
+  lookup: 'COPILOT_LOOKUP',
 } as const
 type CaseAutomation = (typeof CASE_AUTOMATION)[keyof typeof CASE_AUTOMATION]
 
@@ -123,16 +126,17 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
     isArchived: false,
     isBookmarked: input.pinned,
     aiAgentId: CLAVIA_AGENT_ID,
-    // no `includeAllChats` (the enterprise chat's page sends it): until a second user has shown
-    // it lists only chats the reader owns or was granted, the page asks for the reader's own,
-    // as the rail does (chat-thread.r.only-the-starter-may-read-it)
+    // the enterprise chat's History sends it for its "All" filter: every kind of chat this agent
+    // has (not only agent chats), never other people's — who can see a chat is its grants
+    includeAllChats: true,
     SortBy: sort.sortBy,
     ...(q ? { searchQuery: q } : {}),
   }
 }
 
-/** A searched list marks the words that matched as `**word**`; the rows show the plain words. */
-export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)
+/** A searched list marks the words that matched as `**word**`; the rows show the plain words.
+ *  A chat started with files alone is named after its invisible stand-in text: none of it shows. */
+export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '').replace(/\u200B/g, '') : s)
 
 /** When a conversation last moved: its last message when the list says, else its last change. */
 export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime
@@ -185,9 +189,18 @@ export interface ChatCaseRecord {
   archived: boolean
 }
 
-/** The case record's fields this app reads, from wherever the platform keeps them. */
+/** The copilot lookup's request for one case, as the SDK's `fetchCaseDetails` sends it. */
+export const caseLookupParameters = (caseId: string) => ({ lookupType: 'ENTITY_ID:service_hub_case', keys: [caseId], type: 'ByKeys' })
+
+type FoundCase = { properties?: Record<string, unknown> }
+
+/**
+ * The case record's fields this app reads, from wherever the platform keeps them: a
+ * find-by-ids answer (`objects[0]`) or the copilot lookup's (`response.object[<caseId>]`).
+ */
 export function caseRecordOf(found: unknown): ChatCaseRecord | undefined {
-  const o = (found as { objects?: { properties?: Record<string, unknown> }[] } | undefined)?.objects?.[0]
+  const f = found as { objects?: FoundCase[]; response?: { object?: Record<string, FoundCase> } } | undefined
+  const o = f?.objects?.[0] ?? Object.values(f?.response?.object ?? {})[0]
   if (!o) return undefined
   const p = o.properties ?? {}
   const additional = (p.additional ?? {}) as { llmUsageDetails?: { cost?: unknown } }
@@ -204,9 +217,13 @@ export function caseRecordOf(found: unknown): ChatCaseRecord | undefined {
  * conversation by itself after its first turns, and the cost grows with every reply.
  */
 export function useChatCase(caseId: string | undefined) {
-  const { data, refetch } = useFindEntitiesByIds(CASE_OBJECT, { ids: caseId ? [caseId] : [] }, { query: { enabled: !!caseId } })
+  const { byType } = useCaseAutomations()
+  const automationId = byType[CASE_AUTOMATION.lookup] ?? ''
+  const request = useMemo(() => callAutomation(automationId, caseLookupParameters(caseId ?? '')), [automationId, caseId])
+  const { data, isSuccess, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId && !!automationId, retry: false } })
   const record = useMemo(() => caseRecordOf(data), [data])
-  return { record, refetch }
+  // read, and the platform has no such case the person may see
+  return { record, missing: isSuccess && !record, refetch }
 }
 
 /** The person's pinned conversations with the agent. Shared by every screen that asks. */
@@ -315,7 +332,10 @@ export const mayDo = (row: Pick<RailConversation, 'permissions'>, right: 'EDIT' 
  */
 export function playbookKeysOf(found: unknown): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const o of (found as { objects?: { id?: string; properties?: { additional?: { runtimeContext?: { playbookId?: unknown; intent?: unknown } } } }[] } | undefined)?.objects ?? []) {
+  type Found = { id?: string; properties?: { additional?: { runtimeContext?: { playbookId?: unknown; intent?: unknown } } } }
+  // a find-by-ids answer (`objects`) or the copilot lookup's (`response.object`, by id)
+  const f = found as { objects?: Found[]; response?: { object?: Record<string, Found> } } | undefined
+  for (const o of f?.objects ?? Object.values(f?.response?.object ?? {})) {
     const context = o.properties?.additional?.runtimeContext
     const key = context?.playbookId
     if (o.id && typeof key === 'string' && key) out[o.id] = key
@@ -352,13 +372,15 @@ export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinn
 export function usePlaybookKeys(caseIds: string[], ready = true) {
   // sorted, so the same cases are the same query
   const ids = useMemo(() => [...new Set(caseIds)].sort(), [caseIds])
-  const { data, isLoading } = useFindEntitiesByIds(
-    CASE_OBJECT,
-    { ids },
-    { query: { enabled: ready && ids.length > 0, placeholderData: keepPreviousData } },
-  )
+  // through the copilot lookup, as useChatCase: the entity API answers 204 for these
+  const { byType } = useCaseAutomations()
+  const automationId = byType[CASE_AUTOMATION.lookup] ?? ''
+  const request = useMemo(() => callAutomation(automationId, { ...caseLookupParameters(''), keys: ids }), [automationId, ids])
+  const { data, isLoading } = useExecuteWorkflowNode(request, {
+    query: { enabled: ready && ids.length > 0 && !!automationId, placeholderData: keepPreviousData },
+  })
   const keys = useMemo(() => playbookKeysOf(data), [data])
-  return { keys, isLoading: ids.length > 0 && isLoading }
+  return { keys, isLoading: ids.length > 0 && !!automationId && isLoading }
 }
 
 /**

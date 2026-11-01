@@ -2,11 +2,11 @@ import type { ReviewClause } from '../logic/reviewClauses'
 import type { RunWatch } from './store'
 import { beginSessionRun, clearSessionWatch, failSessionRun, finishSessionRun, getSession } from './store'
 
-/** How often a run whose answer was lost looks for the row it wrote. */
+/** How often a run whose answer was lost looks for the review it wrote. */
 export const POLL_INTERVAL_MS = 5 * 1000
 
 /**
- * How long, from its start, a run waits for its row before it gives up. The analysis takes 80 to
+ * How long, from its start, a run waits for its review before it gives up. The analysis takes 80 to
  * 110 seconds on orbit, so this is more than twice its slowest run.
  */
 export const RUN_TIMEOUT_MS = 4 * 60 * 1000
@@ -32,9 +32,9 @@ const GATEWAY_STATUSES = new Set([502, 503, 504])
 
 /** The two ways a run gets its clauses. */
 export interface RunSteps {
-  /** Runs the analysis and reads the row it answers with. */
+  /** Runs the review and reads the contract and clauses it answers with. */
   analyse: () => Promise<ReviewClause[]>
-  /** The clauses of the row this run wrote, or nothing while it has not landed yet. */
+  /** The clauses this run wrote, or nothing while they have not all landed yet. */
   findWritten: () => Promise<ReviewClause[] | undefined>
 }
 
@@ -48,9 +48,9 @@ const wait = (ms: number) =>
  *
  * It lives outside React, so leaving the tab mid-run does not lose the answer. The analysis
  * outlasts orbit's gateway, which cuts the request at about 60 seconds while the run goes on and
- * still writes its row. So when the answer is lost the run stays open and looks for that row
- * every `POLL_INTERVAL_MS` (`findWritten`), until it lands, a newer run starts, or
- * `RUN_TIMEOUT_MS` after the start. A refusal or a real error ends the run at once.
+ * still writes its review (one OBJ_lb_contract and its review clauses). So when the answer is
+ * lost the run stays open and looks for that review every `POLL_INTERVAL_MS` (`findWritten`),
+ * until it lands, a newer run starts, or `RUN_TIMEOUT_MS` after the start. A refusal or a real error ends the run at once.
  *
  * A run that a newer run replaced writes nothing.
  */
@@ -69,7 +69,7 @@ export async function runPlaybook(
   }
   const finish = (clauses: ReviewClause[]) => {
     if (clauses.length === 0) fail(NO_CLAUSES_FOUND)
-    // the automation still writes its row when it cannot read the model's answer, with every
+    // the automation can still write its clauses when it cannot read the model's answer, every
     // clause "unscored": shown as is, that reads as a playbook nobody ran, so it is a failure
     else if (clauses.every((clause) => clause.position === 'unscored')) fail(NOTHING_JUDGED)
     else finishSessionRun(key, watch.playbookId, clauses)
@@ -99,7 +99,7 @@ export async function runPlaybook(
         return
       }
     } catch {
-      // one failed look is not the run failing: the row may still land before the deadline
+      // one failed look is not the run failing: the review may still land before the deadline
     }
   }
   if (isCurrent()) fail(RUN_TIMED_OUT)

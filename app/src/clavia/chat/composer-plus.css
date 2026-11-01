@@ -1,0 +1,94 @@
+/* The chat box's + menu as the enterprise chat draws it (Composer `copilot`):
+   a 15rem popover, rows with a check for a tool that is on, thin rules between groups,
+   the tool pills beside +, and the attachment row above the box. */
+.plusmenu.cpa-menu { width: 240px; padding: 6px; }
+.plusmenu.cpa-menu button { min-height: 36px; }
+.plusmenu.cpa-menu button:disabled { opacity: .45; cursor: default; background: none; }
+.plusmenu.cpa-menu button.on .tick { opacity: 1; }
+.plusmenu.cpa-menu .cpa-rule { height: 1px; margin: 4px 6px; background: var(--line); }
+
+.cpa-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 10px 0 8px; border: 0; border-radius: 999px;
+  background: #EAF1FB; color: #2D5BA8; font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+}
+.cpa-pill .sw { position: relative; width: 14px; height: 14px; flex: none; }
+.cpa-pill .sw svg { position: absolute; inset: 0; width: 14px; height: 14px; color: currentColor; transition: opacity .15s, transform .15s; }
+.cpa-pill .sw .ic { opacity: 1; }
+.cpa-pill .sw .off { opacity: 0; }
+.cpa-pill:hover .sw .ic { opacity: 0; }
+.cpa-pill:hover .sw .off { opacity: 1; }
+
+/* The warning sits as a grey tab behind the box's top edge (AttachmentWarningBanner:
+   absolute, translate-y -100%, inset 16px, no bottom radius), not inside it. */
+.cpa-warn {
+  position: absolute; left: 16px; right: 16px; bottom: calc(100% - 1px); z-index: 0;
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 8px 14px;
+  border-radius: 14px 14px 0 0; background: #ECEAE6; color: var(--text); font-size: 12px; line-height: 1.45;
+}
+.cpa-warn span { flex: 1; min-width: 0; }
+.cpa-warn b { font-weight: 500; }
+.cpa-warn-x { flex: none; width: 18px; height: 18px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text); cursor: pointer; }
+.cpa-warn-x svg { width: 14px; height: 14px; }
+.ask.has-warn { margin-top: 40px; }
+
+/* Attachments, as the enterprise chat's composer: an image is a bare 48px tile (its picture
+   fills it, radius 6), a file a 264x48 card (padding 8, gap 8, a 28px glyph, name and type in
+   12/16); 12px between them, images first; x on the corner. */
+.cpa-list { display: flex; gap: 12px; overflow-x: auto; padding: 14px 16px 6px; scrollbar-width: thin; }
+.ask-mini .cpa-list { flex: 0 0 100%; order: -1; margin: 0; padding: 8px 4px 6px; }
+.cpa-item {
+  position: relative; flex: none; display: flex; align-items: center; gap: 8px;
+  width: 264px; height: 48px; padding: 8px; box-sizing: border-box;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff;
+}
+.cpa-item.is-img { width: 48px; padding: 0; overflow: visible; }
+.cpa-thumb { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
+.cpa-ic { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+.cpa-ic img { width: 28px; height: 28px; display: block; }
+.cpa-txt { min-width: 0; display: flex; flex-direction: column; padding-right: 8px; }
+.cpa-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpa-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpa-btn { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
+.cpa-btn svg { width: 12px; height: 12px; }
+/* Remove: a 20px grey disc with a white ring on the corner (DeleteMediaItemButton). */
+.cpa-x {
+  position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
+  background: #EDEBE8; color: #6A6662; border: 1px solid #fff;
+}
+.cpa-x:hover { background: #DBD6D1; color: #201F1E; }
+.cpa-x svg { width: 12px; height: 12px; stroke-width: 3; }
+/* A failed upload: red border, a red "!" on the corner that gives way to remove on hover
+   (ErrorMediaItemButton), "File upload failed" under the name, a grey picture for an image. */
+.cpa-item.is-err, .cpa-item.is-img.is-err { border-color: #D92D20; }
+.cpa-item.is-err .cpa-name { color: #B42318; }
+.cpa-item.is-err .cpa-sub { color: #D92D20; }
+.cpa-item.is-err .cpa-x { display: none; }
+.cpa-item.is-err:hover .cpa-x { display: grid; }
+.cpa-item.is-err:hover .cpa-bang { display: none; }
+.cpa-bang {
+  position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: #D92D20; color: #fff; border: 1px solid #fff;
+  font-size: 12px; font-weight: 700; line-height: 1;
+}
+.cpa-noimg { color: #DBD6D1; }
+/* The enterprise chat's Loader (xs, circle): a 20px ring, 2px, grey track, a quarter arc in
+   the brand colour; it stands where the picture or the icon will be while the file goes up. */
+.cpa-spin {
+  width: 20px; height: 20px; flex: none; border-radius: 50%; box-sizing: border-box;
+  border: 2px solid #F2F0EE; border-top-color: #0C2011;
+  animation: cpa-spin .8s linear infinite;
+}
+.cpa-item.is-img { display: grid; place-items: center; border-color: #EDEBE8; background: #fff; }
+.cpa-item.is-loading .cpa-ic { background: none; }
+.plusmenu.cpa-menu .sp-row-spin, .sp-loader .cpa-spin { border-width: 2px; }
+@keyframes cpa-spin { to { transform: rotate(360deg); } }
+
+/* Add from SharePoint: the row's spinner, and the picker modal (Modal lg-docs, 680 high). */
+.plusmenu.cpa-menu .sp-row-spin { width: 12px; height: 12px; margin-left: auto; }
+.sp-scrim { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(20,20,19,.4); }
+.sp-modal { position: relative; width: min(1080px, calc(100vw - 48px)); height: min(680px, calc(100vh - 48px)); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px -20px rgba(20,20,19,.35); }
+.sp-frame { width: 100%; height: 100%; border: 0; display: block; }
+.sp-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--text-soft); font-size: 13px; }
+.sp-loader .cpa-spin { width: 24px; height: 24px; }

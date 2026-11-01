@@ -5,6 +5,7 @@ import type {
   ClauseReason,
   ContractReview,
   CountedPosition,
+  RedlineJoin,
   RedlineSpan,
   ReviewedClause,
 } from '../types'
@@ -20,10 +21,13 @@ export interface WordingOption {
   /** A redline of this wording from Edit with AI; the Word engine finds the clause by its old side. */
   diffHtml?: string
   /**
-   * The analysis's own redline of this wording against the document, spans joined by a space.
-   * Drawn as is: a word diff of two wordings that share few words interleaves them past reading.
+   * The analysis's own redline of this wording against the document (the review clause's
+   * `segments`). Drawn as is: a word diff of two wordings that share few words interleaves them
+   * past reading.
    */
   redline?: RedlineSpan[]
+  /** How `redline`'s spans join: '' when they carry their own spaces, as `segments` do. */
+  redlineJoin?: RedlineJoin
 }
 
 /** One analysed clause as the session keeps it: every wording on offer, and which one shows. */
@@ -37,7 +41,7 @@ export interface ReviewClause {
   reasons?: ClauseReason[]
   options: WordingOption[]
   optionId?: string
-  /** accept, counter, reject or not_available, read from the position (see `reviewRecord`). */
+  /** accept, counter, reject or not_available, read from the position (see `reviewClauseRows`). */
   recommendation?: string
   /** No proposal to show: the clause already matches, or no wording can be written. */
   hideSuggestion: boolean
@@ -64,7 +68,7 @@ export function rewordOption(clause: ReviewClause, wording: string, diffHtml?: s
     ...clause,
     options: clause.options.map((option) => {
       if (option.id !== clause.optionId) return option
-      const { redline: _stale, ...rest } = option
+      const { redline: _stale, redlineJoin: _staleJoin, ...rest } = option
       return { ...rest, wording, ...(diffHtml ? { diffHtml } : {}) }
     }),
   }
@@ -87,8 +91,8 @@ export function toReviewedClause(clause: ReviewClause): ReviewedClause {
       ...(option.label ? { label: option.label } : {}),
     })),
     ...(shown.redline?.length
-      ? // the analysis's spans carry no spaces of their own
-        { redline: shown.redline, redlineJoin: ' ' as const }
+      ? // the analysis's spans, joined as they were written
+        { redline: shown.redline, redlineJoin: shown.redlineJoin ?? ('' as const) }
       : // buildRedline keeps the spaces, so the spans join back with nothing between them
         { redline: buildRedline(clauseText ?? '', shown.wording), redlineJoin: '' as const }),
   }
