@@ -7,6 +7,7 @@
 export const CanvasType = {
   Playbook: 'Playbook',
   RequestDraft: 'RequestDraft',
+  ChatRequest: 'ChatRequest',
 } as const
 export type CanvasType = (typeof CanvasType)[keyof typeof CanvasType]
 
@@ -15,3 +16,5 @@ export type ArtifactState =
   | { type: typeof CanvasType.Playbook; props: { entityId: string } }
   /** an intake request being put together in chat */
   | { type: typeof CanvasType.RequestDraft; props: { draftId: string } }
+  /** the request the Clavia agent is building in a Submit with AI chat, read from its saved draft */
+  | { type: typeof CanvasType.ChatRequest; props: Record<string, never> }

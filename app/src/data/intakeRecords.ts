@@ -1843,6 +1843,26 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
+/**
+ * The draft a Submit with AI chat is building, by the chat's own id.
+ *
+ * `Legal Intake | Update Draft` makes the draft on the agent's first call and stamps it with
+ * `draftCaseId`, the copilot conversation's id; it finds the draft again by the same filter.
+ * Before that first call there is no row, and the card beside the chat shows its empty state.
+ * The row keeps its `draftCaseId` after Submit, so the card can then say which number it got.
+ */
+export function useDraftForChat(caseId: string | undefined): UseDataResult<RequestRow[]> {
+  const result = useData<LegalRequestRow[]>('intake-chat-draft', 'storage', {
+    object: caseId ? ENTITY.legalRequest : '',
+    where: [
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      { property: 'properties.draftCaseId', filter: { operator: 'EQUAL', value: caseId ?? '' } },
+    ],
+    limit: 1,
+  })
+  return useMapped(result, (rows) => rows.map(adaptRequest), [])
+}
+
 /** How many more thread entries each "Show earlier" press asks the server for. */
 export const ACTIVITY_PAGE_SIZE = 50
 

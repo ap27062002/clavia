@@ -6512,3 +6512,9 @@ button.pbp-scope:hover { background: var(--tint); }
 .sh-invalid { margin: 8px 2px 0; font-size: 12.6px; color: #B4442F; }
 .sh-copied { display: inline-flex; width: 14px; height: 14px; color: #2F6B45; }
 .sh-copied svg { width: 14px; height: 14px; }
+
+/* Submit with AI (/assistant): the prototype's request chat around the platform copilot. The
+   copilot's box is the column; the opening's thread scrolls and its composer docks at the foot. */
+.thread.cv-assistant{display:flex;flex-direction:column}
+.cv-assistant > .cv-copilot{flex:1;min-height:0}
+.cv-assistant .thread-scroll{flex:1;min-height:0;overflow-y:auto}

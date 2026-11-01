@@ -4,7 +4,7 @@
 import { Suspense } from 'react'
 import { getArtifactRemountKey } from '@/clavia/artifact/getArtifactState'
 import { CanvasType, type ArtifactState } from '@/clavia/artifact/types'
-import { PlaybookArtifactLazy, RequestDraftArtifactLazy } from '@/clavia/artifact/viewersLazy'
+import { ChatRequestArtifactLazy, PlaybookArtifactLazy, RequestDraftArtifactLazy } from '@/clavia/artifact/viewersLazy'
 
 function Viewer({ artifact }: { artifact: ArtifactState }) {
   const key = getArtifactRemountKey(artifact)
@@ -13,6 +13,8 @@ function Viewer({ artifact }: { artifact: ArtifactState }) {
       return <PlaybookArtifactLazy key={key} entityId={artifact.props.entityId} />
     case CanvasType.RequestDraft:
       return <RequestDraftArtifactLazy key={key} draftId={artifact.props.draftId} />
+    case CanvasType.ChatRequest:
+      return <ChatRequestArtifactLazy key={key} />
     default:
       return null
   }
