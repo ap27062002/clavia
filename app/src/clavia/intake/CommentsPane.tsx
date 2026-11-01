@@ -63,11 +63,13 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { isAuthor, replyWays, threadWays, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { mentionableMembers } from './commentMentions'
@@ -362,6 +364,18 @@ const RESOLVE_ICON = (
     <path d="m6 12.5 4 4 8-9" />
   </svg>
 )
+const EDIT_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14.5 5.5l4 4L9 19H5v-4z" />
+  </svg>
+)
+
+const TRASH_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
+  </svg>
+)
+
 const REOPEN_ICON = (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
@@ -398,6 +412,14 @@ function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
 
 const isMe = (index: MemberIndex, platformId: string | undefined) =>
   !!platformId && index.current?.platform_user_id?.trim() === platformId
+
+/** Each key of a comment's ⋯ as the menu draws it (who gets which is `commentWays`). */
+const THREAD_WAY: Record<ThreadWayKey, Way> = {
+  edit: { key: 'edit', name: 'Edit comment', icon: EDIT_ICON },
+  resolve: { key: 'resolve', name: 'Resolve thread', icon: RESOLVE_ICON },
+  reopen: { key: 'reopen', name: 'Reopen thread', icon: REOPEN_ICON },
+  delete: { key: 'delete', name: 'Delete thread', icon: TRASH_ICON, danger: true },
+}
 
 /** Resolve or reopen: the only two status changes a screen calls (legal-comment §10). */
 const statusWays = (status: CommentStatus): Way[] =>
@@ -654,21 +676,20 @@ export function Composer({
 /* ── one thread ────────────────────────────────────────────────────────────── */
 
 /** A small menu hanging from a control on the card: resolve or reopen. */
-function StatusMenuButton({
+/** A button that opens a short menu of ways — the ⋯ and the status mark both use it. */
+function MenuButton({
   className,
   label,
-  status,
+  ways,
   disabled,
-  onResolve,
-  onReopen,
+  onPick,
   children,
 }: {
   className: string
   label: string
-  status: CommentStatus
+  ways: Way[]
   disabled: boolean
-  onResolve: () => void
-  onReopen: () => void
+  onPick: (key: string) => void
   children: React.ReactNode
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
@@ -686,16 +707,71 @@ function StatusMenuButton({
       >
         {children}
       </button>
-      {anchor && (
-        <WaysMenu
-          anchor={anchor}
-          onClose={close}
-          small
-          ways={statusWays(status)}
-          onPick={(k) => (k === 'resolve' ? onResolve() : onReopen())}
-        />
-      )}
+      {anchor && <WaysMenu anchor={anchor} onClose={close} small ways={ways} onPick={onPick} />}
     </>
+  )
+}
+
+/**
+ * Words being changed in place: the prototype's `editBox` (`wd-editw`). Enter keeps them,
+ * Shift+Enter is a new line, Escape gives up. Empty words are not sent — the automation
+ * refuses them (`an empty comment`), so Save waits for something to keep.
+ */
+function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: boolean; onSave: (text: string) => void; onCancel: () => void }) {
+  const [text, setText] = useState(initial)
+  const ed = useRef<HTMLTextAreaElement>(null)
+  const grow = () => {
+    const el = ed.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight + 2, 200)}px`
+  }
+  useLayoutEffect(() => {
+    const el = ed.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+    grow()
+  }, [])
+  const keep = () => {
+    const v = text.trim()
+    if (!v || busy) return
+    // unchanged words are not a change: nothing is sent, and no "edited" mark is earned
+    if (v === initial.trim()) return onCancel()
+    onSave(v)
+  }
+  return (
+    <div className="wd-editw" onClick={(e) => e.stopPropagation()}>
+      <textarea
+        ref={ed}
+        className="wd-edit"
+        rows={1}
+        aria-label="Edit"
+        value={text}
+        readOnly={busy}
+        aria-busy={busy}
+        onChange={(e) => {
+          setText(e.target.value)
+          grow()
+        }}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            keep()
+          }
+          if (e.key === 'Escape') onCancel()
+        }}
+      />
+      <div className="wd-edit-bar">
+        <button className="rqp-cmtpop-txt" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button className="pb-btn pb-btn--primary wd-edit-save" type="button" disabled={busy || !text.trim()} onClick={keep}>
+          Save
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -711,6 +787,10 @@ export function CommentCard({
   onReply,
   onResolve,
   onReopen,
+  editing = false,
+  onEdit,
+  onEditReply,
+  onDelete,
 }: {
   comment: CommentRow
   index: MemberIndex
@@ -723,7 +803,20 @@ export function CommentCard({
   onReply: (text: string, assignTo: { userId: string; name: string } | null) => void
   onResolve: () => void
   onReopen: () => void
+  /** an edit or a delete is on its way: the words and the menus wait for it */
+  editing?: boolean
+  /** Edit and Delete are offered to the AUTHOR only (legal-comment.r.only-its-author-may-edit-or-delete-it) */
+  onEdit?: (text: string) => Promise<boolean>
+  onEditReply?: (replyId: string, text: string) => Promise<boolean>
+  onDelete?: () => void
 }) {
+  // What is being rewritten in place: the comment itself, one reply by id, or nothing.
+  const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
+  const mine = isAuthor(index.current?.platform_user_id, comment.owner_user_id)
+  // a thread that folds shut gives up whatever was being rewritten in it
+  useEffect(() => {
+    if (!open) setRewriting(null)
+  }, [open])
   const who = youOr(index, comment.who, comment.who_label)
   const k = statusKey(comment.status)
   const assignedTo = assigneeLabel(index, comment)
@@ -807,38 +900,55 @@ export function CommentCard({
       </div>
       <span className="pb-grow" />
       {/* right edge: ⋯ (on hover), then the status, which is itself the way to change it */}
-      <StatusMenuButton
-        className="wd-dots"
-        label="More actions"
-        status={comment.status}
-        disabled={changingStatus}
-        onResolve={onResolve}
-        onReopen={onReopen}
-      >
-        {DOTS_ICON}
-      </StatusMenuButton>
+      {rewriting !== 'thread' && (
+        <MenuButton
+          className="wd-dots"
+          label="More actions"
+          ways={threadWays(comment.status, mine)
+            .filter((key) => (key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true))
+            .map((key) => THREAD_WAY[key])}
+          disabled={changingStatus || editing}
+          onPick={(key) => {
+            if (key === 'edit') {
+              if (!open) onOpen()
+              setRewriting('thread')
+            } else if (key === 'delete') onDelete?.()
+            else if (key === 'resolve') onResolve()
+            else onReopen()
+          }}
+        >
+          {DOTS_ICON}
+        </MenuButton>
+      )}
       {/* open is the default and shows nothing; Replied and Resolved show their mark */}
       {k !== 'open' && (
-        <StatusMenuButton
+        <MenuButton
           className={`wd-st wd-tag wd-tag--ic is-${k}`}
           label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
-          status={comment.status}
+          ways={statusWays(comment.status)}
           disabled={changingStatus}
-          onResolve={onResolve}
-          onReopen={onReopen}
+          onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
         >
           <StMark k={k} />
-        </StatusMenuButton>
+        </MenuButton>
       )}
     </div>
   )
 
   // The names this thread STORED, drawn apart from the words.
-  const text = (
-    <div className="wd-t">
-      <Words text={comment.text} mentions={comment.mentions} atClass="wd-at" />
-    </div>
-  )
+  const text =
+    open && rewriting === 'thread' && onEdit ? (
+      <EditBox
+        initial={comment.text}
+        busy={editing}
+        onCancel={() => setRewriting(null)}
+        onSave={(v) => void onEdit(v).then((ok) => ok && setRewriting(null))}
+      />
+    ) : (
+      <div className="wd-t">
+        <Words text={comment.text} mentions={comment.mentions} atClass="wd-at" />
+      </div>
+    )
 
   if (!open) {
     const ctx = [
@@ -874,8 +984,10 @@ export function CommentCard({
   const me = index.current?.full_name ?? 'You'
   const replies = comment.replies.map((reply) => {
     const by = nameOf(index, reply.who, reply.who_label)
+    const own = isAuthor(index.current?.platform_user_id, reply.owner_user_id)
+    const inEdit = typeof rewriting === 'object' && rewriting?.reply === reply.id
     return (
-      <div className={`wd-msg is-reply${index.current?.id === reply.who ? ' is-own' : ''}`} key={reply.id}>
+      <div className={`wd-msg is-reply${own ? ' is-own' : ''}`} key={reply.id}>
         <Face name={by} className="pb-av wd-av" />
         <div className="wd-mb">
           <div className="wd-mh">
@@ -884,10 +996,33 @@ export function CommentCard({
               {reply.at ? pbWhen(toIso(reply.at)) : ''}
               {reply.edited ? ' · edited' : ''}
             </span>
+            {/* Yours can be edited. Not deleted: `deleteReply` takes the reply out of the
+                stored thread for good, and the PM keeps every reply for ever
+                (legal-comment.r.a-thread-is-kept-whole-and-for-ever) — see prd-work/findings.md. */}
+            {replyWays(own).length > 0 && onEditReply && !inEdit && (
+              <MenuButton
+                className="wd-dots"
+                label="More actions"
+                ways={replyWays(own).map((key) => ({ key, name: 'Edit reply', icon: EDIT_ICON }))}
+                disabled={editing}
+                onPick={() => setRewriting({ reply: reply.id })}
+              >
+                {DOTS_ICON}
+              </MenuButton>
+            )}
           </div>
-          <div className="wd-mt">
-            <Words text={reply.text} mentions={undefined} />
-          </div>
+          {inEdit && onEditReply ? (
+            <EditBox
+              initial={reply.text}
+              busy={editing}
+              onCancel={() => setRewriting(null)}
+              onSave={(v) => void onEditReply(reply.id, v).then((ok) => ok && setRewriting(null))}
+            />
+          ) : (
+            <div className="wd-mt">
+              <Words text={reply.text} mentions={undefined} />
+            </div>
+          )}
         </div>
       </div>
     )
@@ -1236,6 +1371,9 @@ export function CommentsPane({
   const postGate = useOneAtATime()
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
+  const editGate = useOneAtATime()
+  // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back
+  const [deleting, setDeleting] = useState<CommentRow | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [only, setOnly] = useState<CommentStatus | null>(null)
   const [withWho, setWithWho] = useState<Set<string>>(() => new Set())
@@ -1366,6 +1504,51 @@ export function CommentsPane({
       }
     })
 
+  /**
+   * Rewriting your own words. The automation refuses anyone but the author (`only its author
+   * can edit a comment` / `can change a reply`), and the card only offers it to the author, so
+   * a refusal here means the screen and the store disagree — it is shown, not swallowed.
+   * Resolves `true` when the words were kept, so the box closes only then and a refused edit
+   * keeps what was typed.
+   */
+  const edit = (comment: CommentRow, replyId: string | null, body: string) =>
+    new Promise<boolean>((done) => {
+      void editGate
+        .run(async () => {
+          try {
+            await changeComment(
+              replyId ? { op: 'editReply', commentId: comment.id, replyId, text: body } : { op: 'edit', commentId: comment.id, text: body },
+            )
+            after()
+            toast.success(replyId ? 'Reply edited.' : 'Comment edited.')
+            done(true)
+          } catch (failure) {
+            toast.error(failureMessage(failure, replyId ? 'This reply could not be edited.' : 'This comment could not be edited.'))
+            done(false)
+          }
+        })
+        // a second press while one is on its way is dropped by the gate: nothing was kept
+        .then(() => done(false))
+    })
+
+  /**
+   * Deleting a thread. `op: 'delete'` marks the row removed and keeps every word stored
+   * (legal-comment.r.a-deleted-thread-is-kept-and-hidden), and NOTHING clears that mark — so
+   * there is no Undo to offer, and it is asked first, as this file does for anything that
+   * cannot be taken back.
+   */
+  const remove = (comment: CommentRow) =>
+    void editGate.run(async () => {
+      try {
+        await changeComment({ op: 'delete', commentId: comment.id })
+        after()
+        if (focusId === comment.id) setFocusId(null)
+        toast.success('Thread deleted.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This thread could not be deleted.'))
+      }
+    })
+
   // This document's threads only — the counts have to agree with the list underneath them,
   // and `comments` is the whole request.
   const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
@@ -1392,6 +1575,10 @@ export function CommentsPane({
       onReply={reply(comment)}
       onResolve={() => setStatus(comment, 'resolve')}
       onReopen={() => setStatus(comment, 'reopen')}
+      editing={editGate.busy}
+      onEdit={(body) => edit(comment, null, body)}
+      onEditReply={(replyId, body) => edit(comment, replyId, body)}
+      onDelete={() => setDeleting(comment)}
     />
   )
 
@@ -1488,6 +1675,20 @@ export function CommentsPane({
       </div>
 
       <PaneTabs />
+      {deleting && (
+        <ClaviaConfirm
+          title="Delete Thread"
+          lead={
+            deleting.replies.length
+              ? `This comment and its ${plural(deleting.replies.length, 'reply', 'replies')} stop showing for everyone on this request. It cannot be brought back.`
+              : 'This comment stops showing for everyone on this request. It cannot be brought back.'
+          }
+          action="Delete"
+          disabled={editGate.busy}
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </aside>
   )
 }

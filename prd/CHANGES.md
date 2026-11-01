@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-01: chg.2026-11-01.web-review-redline — part-7-contracts opens with the web Review screen's redline (Accept, Reject, Accept all, Reject all, Edit, Restore original, Finish review): every control a target, every behaviour an open question, eight new questions with four one-way doors.
 - 2026-11-01: chg.2026-11-01.reads-go-through-gated-automations — LB-109: reads of the legal objects go through gated automations that test the signed-in person, then direct access is taken off every role but legal's (decided by Sujal Aggarwal).
 - 2026-10-31: chg.2026-10-31.chat-history-parity — the rail's History and a new History page follow the enterprise chat: one list of the agent's conversations, newest message first (decided), a header that folds anywhere (decided), See All opening the History page (decided) and Rename as the Rename Chat dialog (decided); the chat store's conversations leave the rail, and a chat's delete for good waits on a one-way question.
 - 2026-10-31: chg.2026-10-31.after-lb-85-90-95-192 — the book says what the code does after LB-85 (every document reaches the requester), LB-90 (no Follow control; Following is the deal team), LB-95 (nothing is masked) and LB-192 (only .docx is added; server half on main, screen half in #122).

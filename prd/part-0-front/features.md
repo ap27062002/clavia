@@ -10,7 +10,7 @@ old_ids: [obj-lb-request-activity.lb-review-complete]
 
 Every feature of the app, with its depth and whether it is in. Depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action).
 
-All twelve features are in, across four parts. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
+All thirteen features are in, across five parts. part-7's one, the web Review screen's redline, came in on 2026-11-01 from a request, with its depth still open under q.web-review-redline-depth below. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
 
 The last two came in on 2026-10-29 with the Intake re-point rather than with a run of their own, and that is why each carries an unknown depth and a question: the re-point needed the stored template and the stored settings row written down so the Legal automations had somewhere to point, and nobody has yet said how much of either part the book should cover. Both are in, because both parts now hold pages; what is open is the depth, and for templates there is a prior question about who owns the library at all.
 
@@ -28,11 +28,12 @@ The last two came in on 2026-10-29 with the Intake re-point rather than with a r
 | feat.templates-library | The template library | part-3-templates | unknown (q.templates-depth) | in | [feature-templates-library.md](../part-3-templates/feature-templates-library.md) | keep legal's approved paper in one place, so a request's first draft starts from it and not from a blank page | nothing in the app writes a template and the screens that maintain one keep their own list in the browser, so there is no happy path to write while neither list is the library. Which of the two it is was deferred to the Templates chapter on 2026-10-30 under q.legal-template-who-writes-one; the depth is q.templates-depth |
 | feat.settings-intake | Intake settings | part-9-settings | unknown (q.settings-depth) | in | [feature-settings-intake.md](../part-9-settings/feature-settings-intake.md) | say what Intake asks for, where asks arrive, and what every request starts out with | the screens read the live settings row and two of them say in their own words that they offer no save, so most of what there is to write is what a legal admin cannot change yet; q.settings-depth |
 | feat.intake-documents | A request's documents | part-4-requests | small | in | [feature-intake-documents.md](../part-4-requests/feature-intake-documents.md) | keep the request's drafts and their versions | in since 2026-10-30 by dec.2026-10-30.intake-documents-back-in, which replaced the decision that had put it out: upload stores for real, Compare is deployed, and seven automations write the record. Depth stays small because nothing in that answer settled depth, and the seven action pages and this feature's own scope rows are owed by the documents pass |
+| feat.web-review-redline | Redline a contract on the web Review screen | part-7-contracts | unknown (q.web-review-redline-depth) | in | [feature-web-review-redline.md](../part-7-contracts/feature-web-review-redline.md) | accept or reject the other side's changes, edit clauses and finish a review in the browser, without Word | asked for on 2026-11-01 so it can be built while the Doc API is down; every behaviour is an open question, so how deep to write it is the PM's call, q.web-review-redline-depth |
 
 ## Not written
 
 ### Whole parts
-Five of the nine parts beside this one still hold no pages: `part-2-playbooks`, `part-5-agents`, `part-6-vault`, `part-7-contracts` and `part-8-projects`. Every one of the five is empty for the same reason, which is that no run has reached it yet: the run of 2026-10-28 wrote part-4-requests and the run of 2026-10-29 wrote part-1-chat.
+Four of the nine parts beside this one still hold no pages: `part-2-playbooks`, `part-5-agents`, `part-6-vault` and `part-8-projects`. Every one of the four is empty for the same reason, which is that no run has reached it yet: the run of 2026-10-28 wrote part-4-requests and the run of 2026-10-29 wrote part-1-chat.
 
 Two more parts were opened on 2026-10-29 by the Intake re-point, under chg.2026-10-29.intake-moves-to-legal-objects, each because a request points at a stored record the Legal automations read: `part-3-templates` holds the Template page and its kinds list, and `part-9-settings` holds the Intake settings row with the submit action that takes its counter. Neither was opened by a run of its own, so neither has anything like the coverage of part-1 or part-4 — one thing page each, and in part-3's case the kinds list with it. The same re-point put one planned page into part-1-chat as well, service-hub-message, which says what the record is and nothing more. The two features below say what part-3 and part-9 do and do not cover, and the questions at the foot of this page are what the person has to settle before either becomes a part in its own right.
 
@@ -49,10 +50,8 @@ Things and actions the code has that this book leaves out on purpose. The build 
 | obj-lb-member | a person in the company, in legal or in the business | not-written: a Settings record; this run reads it to name a submitter and an assignee, and never writes it |
 | obj-lb-counterparty | the other side of a request, with its registered details | not-written: the Details tab reads it; its own page waits for the part that owns parties |
 | obj-lb-deal | the opportunity a request hangs off | not-written: it arrives from Salesforce and nothing in this run writes it |
-| obj-lb-request-document | a document on a request, with its versions | not-written: the retired document layer. Documents came back into scope on 2026-10-30 under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and what came back is `legal_document`; this object and the version object below it are the superseded OBJ_lb_* pair the re-point replaced, which only the contract automation still writes. The table is still written: `LB \| intake.create_request` inserts one row of it per attachment, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) |
-| obj-lb-document-version | one saved version of a document | not-written: the retired version layer, superseded with the document object above it and not covered by [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). The table is still written: `LB \| intake.create_request` inserts the first version of each attached document, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) |
+| obj-lb-request-document | a document on a request, with its versions | not-written: the retired document layer. Documents came back into scope on 2026-10-30 under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and what came back is `legal_document`; this object and its version object (written since 2026-11-01 on [part-7-contracts/obj-lb-document-version](../part-7-contracts/obj-lb-document-version/00-about.md), because Contracts still read it) are the superseded OBJ_lb_* pair the re-point replaced, which only the contract automation still writes. The table is still written: `LB \| intake.create_request` inserts one row of it per attachment, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) |
 | obj-lb-contract | a contract once a request turns into one | not-written: a Contracts record, outside this run |
-| obj-lb-contract-review-clause | one clause of a contract under review | not-written: a Contracts record, outside this run |
 | obj-lb-playbook | the rules legal negotiates by | not-written: a Playbooks record, outside this run |
 | obj-lb-playbook-clause | one clause of a playbook | not-written: a Playbooks record, outside this run |
 | obj-lb-playbook-version | one published version of a playbook | not-written: a Playbooks record, outside this run |
@@ -184,6 +183,19 @@ recommended: medium, adding why two screens offer no save and what the one save 
 default_if_no_answer: small, covering what the settings row holds and the one save that exists, with the depth staying open
 door: two-way
 who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.web-review-redline-depth
+blocks: [feat.web-review-redline]
+ask: How deep should the web Review redline be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). Every action page is written today with all its cases named, but every behaviour waits on a PM question.
+options: [medium: the happy path, the refusals, two people at once and the history, with the rest answered as the questions close (recommended); full for every action; small, the happy path only, until the Doc API answers]
+recommended: medium: the happy path, the refusals, two people at once and the history, with the rest answered as the questions close
+default_if_no_answer: medium: the happy path, the refusals, two people at once and the history, with the rest answered as the questions close
+door: two-way
+who: the PM team
 status: open
 answer: none
 ```
