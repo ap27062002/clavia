@@ -105,7 +105,9 @@ export const TICK = (
   </svg>
 )
 
-export type Way = { sec: string } | { key: string; name: string; desc?: string; icon: ReactNode; on?: boolean }
+export type Way =
+  | { sec: string }
+  | { key: string; name: string; desc?: string; icon: ReactNode; on?: boolean; /** red, for what removes something */ danger?: boolean }
 
 /** A few choices, each with an icon and a name, the current one ticked (pbWaysMenu). */
 export function WaysMenu({
@@ -122,6 +124,11 @@ export function WaysMenu({
   small?: boolean
 }) {
   const el = usePopover(anchor, onClose, true)
+  // A menu takes the focus when it opens, so the arrow keys work straight away from the
+  // keyboard — the list is drawn at the end of the body, out of the page's tab order.
+  useEffect(() => {
+    el.current?.querySelector<HTMLElement>('.pb-way')?.focus()
+  }, [el])
   return createPortal(
     <div
       ref={el}
@@ -139,7 +146,7 @@ export function WaysMenu({
         ) : (
           <button
             key={w.key}
-            className={`pb-way${w.on ? ' is-on' : ''}`}
+            className={`pb-way${w.on ? ' is-on' : ''}${w.danger ? ' is-danger' : ''}`}
             type="button"
             role="menuitem"
             data-way={w.key}
