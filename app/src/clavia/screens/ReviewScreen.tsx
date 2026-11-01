@@ -83,8 +83,8 @@ function Review({ contract }: { contract: ContractRow }) {
   const me = index.current?.member_key
 
   /**
-   * Every review write is recorded against the person who made it, so none of them may run
-   * without one. Before LB-106 this was unreachable: the member came from a stored flag that
+   * A clause decision is recorded against the member who made it (`decided_by`), so it may not
+   * run without one. (Start and Complete may — see `start` below.) Before LB-106 this was unreachable: the member came from a stored flag that
    * one row always carried, so `me` was always set — and the `if (!me) return` guards below
    * were dead code. The member is now resolved from the platform session, so an absent one
    * is a real state, both briefly while the session read is in flight and permanently for a
@@ -231,10 +231,16 @@ function Review({ contract }: { contract: ContractRow }) {
   const applyAll = (targets: ReviewClauseRow[]) =>
     void decide(targets, { decision: 'tracked' }, `Applied ${targets.length} clauses as tracked changes`)
 
+  // STARTING AND COMPLETING NEED NO MEMBER ROW. `LB | review.start` and `LB | review.complete`
+  // treat `by_member_key` as optional (they only check its length), so a person whose session
+  // matches no `OBJ_lb_member` row — most people, since intake people are platform users
+  // (dec.2026-10-31.intake-people-are-platform-users) — may still run them. The key is sent when
+  // there is one. Deciding a clause is different: `LB | review.decide_clause` requires it and
+  // stores it as `decided_by`, a member foreign key, so that guard stays until the review
+  // objects move to platform users.
   const start = async () => {
-    if (!me) return noMember()
     try {
-      const result = await startReview({ contractKey: key, byMemberKey: me })
+      const result = await startReview({ contractKey: key, byMemberKey: me || undefined })
       reread()
       toast(result.message || `Started the review: ${result.clauses_created ?? 0} clauses to grade.`)
     } catch (failure) {
@@ -243,9 +249,8 @@ function Review({ contract }: { contract: ContractRow }) {
   }
 
   const complete = async () => {
-    if (!me) return noMember()
     try {
-      const result = await completeReview({ contractKey: key, byMemberKey: me })
+      const result = await completeReview({ contractKey: key, byMemberKey: me || undefined })
       reread()
       toast(result.first_pass_summary || result.message || 'The review is complete.')
     } catch (failure) {
@@ -306,7 +311,7 @@ function Review({ contract }: { contract: ContractRow }) {
               )}
               {!canDecide && !index.loading && (
                 <p className="mt-1 text-xs text-[var(--destructive-subtle-foreground)]">
-                  No member is marked as you, so decisions can’t be saved.
+                  No member is marked as you, so clause decisions can’t be saved. You can still start and complete the review.
                 </p>
               )}
             </div>

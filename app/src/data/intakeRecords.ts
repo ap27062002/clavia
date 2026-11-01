@@ -33,9 +33,6 @@ import { ENTITY, gte, lt } from './bindings'
 import type { LeafFilter } from './bindings'
 import { useSignedInUser, type SignedInUser } from './signedInUser'
 import { usersOf, type PlatformUser } from './users'
-// Comments still name their authors by member row (LB-162); requesters and assignees do not
-// (dec.2026-10-31.intake-people-are-platform-users).
-import { useMemberIndex, type IntakeMember, type MemberIndex } from './members'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { StorageBinding, UseDataResult } from '@/lib/data'
 import { GATED_READS } from './gatedReads'
@@ -551,9 +548,7 @@ export interface DocumentVersionRow {
 export interface CommentReplyRow {
   /** the automation's own reply id — what `editReply` / `deleteReply` are sent */
   id: string
-  /** an OBJ_lb_member row id, when one matches */
-  who?: string
-  /** who said it, as the legal row names them — "Clavia", someone with no member row */
+  /** who said it, as the legal row names them — "Clavia", or a person's stored name */
   who_label?: string
   who_user_id?: string
   /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
@@ -578,9 +573,9 @@ export interface CommentRow {
   /** the words it is about; absent for a comment on the version as a whole */
   quote?: string
   clause?: string
-  /** an OBJ_lb_member row id, when one matches */
-  who?: string
+  /** who wrote it, as the legal row names them — "Clavia", or a person's stored name */
   who_label?: string
+  /** the author's platform user id; absent for something Clavia wrote */
   who_user_id?: string
   /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
    *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
@@ -1082,53 +1077,6 @@ const stageName = (pipe: string | undefined, index: number | undefined) =>
   typeof index === 'number' ? stagePath(pipe)[index] : undefined
 
 const lc = (s: string | undefined) => (s ?? '').trim().toLowerCase()
-
-/**
- * The OBJ_lb_member row a legal person is, if any: by platform user id, then email, then
- * full name. Most member rows carry no `platform_user_id` yet, which is why the name the
- * legal row holds is always kept beside the match.
- */
-export function memberFor(
-  index: Pick<MemberIndex, 'members'>,
-  person: { userId?: string; email?: string; name?: string } | undefined,
-): IntakeMember | undefined {
-  if (!person) return undefined
-  const { members } = index
-  if (person.userId) {
-    const m = members.find((x) => x.platform_user_id && x.platform_user_id === person.userId)
-    if (m) {
-      // THE NAME WINS A CONTRADICTION (LB-137). An id normally beats a name and still does
-      // here — this only fires when the record NAMES somebody and the id resolves to a
-      // DIFFERENT member, which is a statement the row is making about itself that cannot be
-      // true both ways.
-      //
-      // It is not hypothetical. `legal_request.submitter.userId` is meant to be the person who
-      // asked, and on this tenant it is `109625` on twenty requests — the platform id of
-      // whoever ran the seeding automation — while `submitter.name` holds the real person on
-      // every one of them. So "Submitted by" read as that one account on every seeded request
-      // while the name sat unused in the same object. `Legal Intake | Create Request` stamps
-      // the signed-in user as the submitter, so anything created FOR someone else carries the
-      // same disagreement; that is a backend fix, and this keeps the screen honest meanwhile.
-      //
-      // Only a match wins. An unrecognised name leaves the id's member standing, so this can
-      // never turn a resolved person into nobody.
-      if (person.name) {
-        const named = members.find((x) => lc(x.full_name) === lc(person.name))
-        if (named && named.id !== m.id) return named
-      }
-      return m
-    }
-  }
-  if (person.email) {
-    const m = members.find((x) => lc(x.email) === lc(person.email))
-    if (m) return m
-  }
-  if (person.name) {
-    const m = members.find((x) => lc(x.full_name) === lc(person.name))
-    if (m) return m
-  }
-  return undefined
-}
 
 /** A legal person who is Clavia (or Clavia acting for someone) reads as Clavia. */
 const personLabel = (p: LegalPerson | undefined) =>
@@ -1647,11 +1595,9 @@ export function commentStatus(status: string | undefined | null): CommentStatus 
   return key === 'replied' || key === 'resolved' ? key : 'open'
 }
 
-export function adaptComment(
-  row: LegalCommentRow,
-  index: Pick<MemberIndex, 'members'>,
-): CommentRow {
-  const member = row.author?.agent ? undefined : memberFor(index, row.author)
+export function adaptComment(row: LegalCommentRow): CommentRow {
+  // People are platform users (dec.2026-10-31.intake-people-are-platform-users): an author is
+  // their stored name and platform user id, and no member row is looked up.
   return {
     id: row.id,
     comment_key: row.id,
@@ -1663,7 +1609,6 @@ export function adaptComment(
     // every document — so the whole-version thread would highlight the first character.
     quote: row.quote?.trim() ? row.quote : undefined,
     clause: row.clause?.trim() ? row.clause : undefined,
-    who: member?.id,
     who_label: personLabel(row.author),
     who_user_id: row.author?.userId,
     owner_user_id: row.author?.userId || row.author?.onBehalfOf?.userId,
@@ -1683,7 +1628,6 @@ export function adaptComment(
         ? [
             {
               id: rep.id,
-              who: rep.author?.agent ? undefined : memberFor(index, rep.author)?.id,
               who_label: personLabel(rep.author),
               who_user_id: rep.author?.userId,
               owner_user_id: rep.author?.userId || rep.author?.onBehalfOf?.userId,
@@ -2164,7 +2108,6 @@ export const COMMENT_LIMIT = 200
  * each group itself (`splitCommentsByVersion`), so the read's order is free to serve the cap.
  */
 export function useRequestComments(requestRowId: string | undefined): UseDataResult<CommentRow[]> {
-  const index = useMemberIndex()
   const result = useLegalRead<LegalCommentRow[]>('intake-request-comments', GATED_READS.comments, {
     object: requestRowId ? ENTITY.legalComment : '',
     where: [
@@ -2177,7 +2120,7 @@ export function useRequestComments(requestRowId: string | undefined): UseDataRes
     ],
     limit: COMMENT_LIMIT,
   }, { request_id: requestRowId ?? '' })
-  return useMapped(result, (rows) => rows.map((row) => adaptComment(row, index)), [index])
+  return useMapped(result, (rows) => rows.map(adaptComment), [])
 }
 
 /**

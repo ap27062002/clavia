@@ -114,7 +114,6 @@ import {
   useCheckDetails,
   useDocumentVersions,
   useIntakeUpload,
-  useMemberIndex,
   usePeople,
   useRefresh,
   useRefreshSummary,
@@ -595,8 +594,6 @@ export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
   const people = usePeople()
-  // the comments pane still names authors by member row (LB-162)
-  const index = useMemberIndex()
   // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
@@ -2663,7 +2660,7 @@ export default function RequestPage() {
                   version={at + 1}
                   comments={comments}
                   loading={commentsLoading}
-                  index={index}
+                  people={people}
                   pageRef={pageRef}
                   scrollRef={docScrollRef}
                   text={verText}

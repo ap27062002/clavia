@@ -7,7 +7,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { MoreDots, NavIcon, type NavIconName } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
-import { useMemberIndex, useSignedInUser } from '@/data'
+import { useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -101,14 +101,14 @@ export default function Shell() {
   const expanded = useArtifactStore((s) => s.expanded)
   const artifactW = useArtifactStore((s) => s.width)
   const me = useSignedInUser()
-  const index = useMemberIndex()
   // this one mount is what keeps the prototype stores in step: the plain modules behind them
   // (requestDraft, intakeStore) cannot hold a hook, and read whatever this publishes.
   useSignedInName()
-  // `index.current` is the member row resolved from the session; `me.name` is what the
-  // platform itself calls them. Neither is guaranteed, so the fallback is honest rather
-  // than a guess at a person.
-  const signedInName = index.current?.full_name || me.name || 'Signed in'
+  // The name the platform itself gives the session — the same one `useSignedInName` publishes,
+  // so the rail never disagrees with the rest of the app. Not a member row: people are platform
+  // users (dec.2026-10-31.intake-people-are-platform-users), and a member row linked to the
+  // wrong account would put somebody else's name here. Not guaranteed, so the fallback is honest.
+  const signedInName = me.name?.trim() || 'Signed in'
 
   return (
     <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
