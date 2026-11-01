@@ -72,7 +72,6 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { isAuthor, replyWays, threadWays, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
-import { mentionableMembers } from './commentMentions'
 import { Words } from './mentionWords'
 import {
   insertMention,
@@ -95,7 +94,9 @@ import {
   useRefresh,
   type CommentRow,
   type CommentStatus,
-  type MemberIndex,
+  followerId,
+  personName,
+  type People,
 } from '@/data'
 
 /* ── the words a thread is about, marked in the document ───────────────────── */
@@ -388,30 +389,42 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** The date a card shows, without the time — `pbWhen(...).replace(/, \d\d:\d\d$/, '')`, as the prototype's head does. */
 const dayOf = (at: number | undefined) => (at ? pbWhen(toIso(at)).replace(/, \d\d:\d\d$/, '') : '')
 
-/** Who said it, in words: a member row's name, else the name the legal row carries. */
-const nameOf = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
-  (who ? index.byId.get(who)?.full_name : undefined) ?? label ?? 'Someone'
+/*
+ * WHO IS WHO. People here are PLATFORM USERS (dec.2026-10-31.intake-people-are-platform-users),
+ * the same `usePeople()` the request page's note box reads: `author.userId`, `assignee`,
+ * `mentions[].userId` and `replies[].author.userId` all hold a platform user id, and so does the
+ * session. Member rows (`OBJ_lb_member`) are not consulted — most carry no platform user id, so
+ * reading "me" off one left the signed-in person unrecognised and the @ list short.
+ */
+
+/** The signed-in person's platform user id, or `undefined` when the session names nobody. */
+const meOf = (people: People) => followerId(people.me)
+
+/** The signed-in person's own name, for their face. */
+const myName = (people: People) => people.me.name?.trim() || 'You'
+
+/** Who said it, in words: the name the legal row stored, else the app's user list. Never a raw id. */
+const nameOf = (people: People, userId: string | undefined, label: string | undefined) =>
+  personName(people, userId, label) ?? 'Someone'
 
 /** "You" when it is the reader, as the prototype's `youOr2`. */
-const youOr = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
-  who && index.current?.id === who ? 'You' : nameOf(index, who, label)
+const youOr = (people: People, userId: string | undefined, label: string | undefined) =>
+  isMe(people, userId) ? 'You' : nameOf(people, userId, label)
 
 /**
  * Who has the thread, in words. NEVER A RAW ID — the same rule `AssigneeButton` keeps.
- *
- * `assignee` is a PLATFORM user id, which is not a member row id, so it is matched against
- * `platform_user_id` rather than looked up in `byId`. The name the row carries
- * (`assigneeName`) is the fallback, for somebody with no member row at all; an id with
- * neither reads as "someone", because printing `116065` at a lawyer is worse than vague.
+ * `assignee` is a platform user id: the app's user list names it, then the name the row
+ * carries (`assigneeName`); an id with neither reads as "someone".
  */
-function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
+function assigneeLabel(people: People, comment: CommentRow): string | null {
   if (!comment.assignee) return comment.assignee_name ?? null
-  const member = index.members.find((m) => m.platform_user_id?.trim() === comment.assignee)
-  return member?.full_name ?? member?.member_key ?? comment.assignee_name ?? 'someone'
+  return people.byId.get(comment.assignee)?.name ?? comment.assignee_name ?? 'someone'
 }
 
-const isMe = (index: MemberIndex, platformId: string | undefined) =>
-  !!platformId && index.current?.platform_user_id?.trim() === platformId
+const isMe = (people: People, platformId: string | undefined) => {
+  const me = meOf(people)
+  return !!me && platformId?.trim() === me
+}
 
 /** Each key of a comment's ⋯ as the menu draws it (who gets which is `commentWays`). */
 const THREAD_WAY: Record<ThreadWayKey, Way> = {
@@ -442,7 +455,7 @@ export function Composer({
   label,
   sendLabel,
   busy,
-  index,
+  people,
   storesMentions = false,
   onSend,
   autoFocus,
@@ -452,7 +465,7 @@ export function Composer({
   label?: string
   sendLabel: string
   busy: boolean
-  index: MemberIndex
+  people: People
   /** kept for callers; who has it now is not shown in the composer any more */
   assignee?: string
   assigneeName?: string | null
@@ -483,8 +496,8 @@ export function Composer({
   const [at, setAt] = useState<MentionScan | null>(null)
   const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
 
-  const candidates = mentionRows(mentionableMembers(index.members), {
-    meId: index.current?.platform_user_id?.trim(),
+  const candidates = mentionRows(people.users, {
+    meId: meOf(people),
     query: at?.query ?? '',
   })
 
@@ -594,7 +607,7 @@ export function Composer({
             sub: u.email,
             face: <Face name={u.name} className="pb-av mx-ap-av" />,
           }))}
-          empty={index.loading ? 'Loading people…' : 'Nobody on this request has a platform user id to name.'}
+          empty={people.loading ? 'Loading people…' : people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
           onPick={pick}
           onClose={() => setAt(null)}
         />
@@ -777,7 +790,7 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
 
 export function CommentCard({
   comment,
-  index,
+  people,
   open,
   /** this thread is on a version the reader is not looking at */
   elsewhere,
@@ -793,7 +806,7 @@ export function CommentCard({
   onDelete,
 }: {
   comment: CommentRow
-  index: MemberIndex
+  people: People
   open: boolean
   elsewhere: boolean
   /** ONE GATE PER CONTROL: a reply in flight must not disable Resolve, and the reverse */
@@ -812,14 +825,14 @@ export function CommentCard({
 }) {
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
-  const mine = isAuthor(index.current?.platform_user_id, comment.owner_user_id)
+  const mine = isAuthor(meOf(people), comment.owner_user_id)
   // a thread that folds shut gives up whatever was being rewritten in it
   useEffect(() => {
     if (!open) setRewriting(null)
   }, [open])
-  const who = youOr(index, comment.who, comment.who_label)
+  const who = youOr(people, comment.who_user_id, comment.who_label)
   const k = statusKey(comment.status)
-  const assignedTo = assigneeLabel(index, comment)
+  const assignedTo = assigneeLabel(people, comment)
   const done = comment.status === 'resolved'
 
   // Replies hang off the comment: one trunk from the author's face down to the last reply, each
@@ -876,7 +889,7 @@ export function CommentCard({
       </button>
       <span className="wd-band-t">
         Assigned to{' '}
-        {isMe(index, comment.assignee) ? (
+        {isMe(people, comment.assignee) ? (
           'you'
         ) : (
           <>
@@ -890,7 +903,7 @@ export function CommentCard({
 
   const head = (
     <div className="wd-top">
-      <Face name={nameOf(index, comment.who, comment.who_label)} className="pb-av wd-av" />
+      <Face name={nameOf(people, comment.who_user_id, comment.who_label)} className="pb-av wd-av" />
       <div className="wd-mh">
         <b>{who}</b>
         <span className="wd-when">
@@ -981,17 +994,17 @@ export function CommentCard({
     )
   }
 
-  const me = index.current?.full_name ?? 'You'
+  const me = myName(people)
   const replies = comment.replies.map((reply) => {
-    const by = nameOf(index, reply.who, reply.who_label)
-    const own = isAuthor(index.current?.platform_user_id, reply.owner_user_id)
+    const by = nameOf(people, reply.who_user_id, reply.who_label)
+    const own = isAuthor(meOf(people), reply.owner_user_id)
     const inEdit = typeof rewriting === 'object' && rewriting?.reply === reply.id
     return (
       <div className={`wd-msg is-reply${own ? ' is-own' : ''}`} key={reply.id}>
         <Face name={by} className="pb-av wd-av" />
         <div className="wd-mb">
           <div className="wd-mh">
-            <b>{youOr(index, reply.who, reply.who_label)}</b>
+            <b>{youOr(people, reply.who_user_id, reply.who_label)}</b>
             <span className="wd-when">
               {reply.at ? pbWhen(toIso(reply.at)) : ''}
               {reply.edited ? ' · edited' : ''}
@@ -1039,7 +1052,7 @@ export function CommentCard({
           label="Reply"
           sendLabel="Reply"
           busy={replying}
-          index={index}
+          people={people}
           onSend={onReply}
         />
       </div>
@@ -1152,24 +1165,24 @@ const whoKey = (c: CommentRow) => c.assignee?.trim() || (c.assignee_name ? `name
  */
 export function AssigneeFilter({
   comments,
-  index,
+  people,
   chosen,
   onChosen,
 }: {
   /** the threads on this document, already narrowed to the status chosen */
   comments: CommentRow[]
-  index: MemberIndex
+  people: People
   chosen: Set<string>
   onChosen: (next: Set<string>) => void
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const [q, setQ] = useState('')
-  const meKey = index.current?.platform_user_id?.trim() || null
+  const meKey = meOf(people) || null
   const labelOf = (key: string) => {
     if (key === NONE) return 'Not assigned'
     if (key === meKey) return 'You'
     const c = comments.find((x) => whoKey(x) === key)
-    return (c && assigneeLabel(index, c)) ?? 'someone'
+    return (c && assigneeLabel(people, c)) ?? 'someone'
   }
   const keys = [...new Set(comments.map(whoKey))]
   const others = keys.filter((k) => k !== NONE && k !== meKey).sort((a, b) => labelOf(a).localeCompare(labelOf(b)))
@@ -1199,7 +1212,7 @@ export function AssigneeFilter({
     key === NONE ? (
       <span className="rqp-st-ic is-all" dangerouslySetInnerHTML={{ __html: STI.open }} />
     ) : (
-      <Face name={labelOf(key) === 'You' ? (index.current?.full_name ?? 'You') : labelOf(key)} className="pb-av rqp-fpop-av" />
+      <Face name={labelOf(key) === 'You' ? myName(people) : labelOf(key)} className="pb-av rqp-fpop-av" />
     )
 
   return (
@@ -1279,7 +1292,7 @@ export function AssigneeFilter({
                   <span className="rqp-wp-cb">{TICK10}</span>
                   {face(r.key)}
                   <span className="rqp-fpop-l">
-                    {r.key === meKey ? (index.current?.full_name ?? 'You') : r.label}
+                    {r.key === meKey ? myName(people) : r.label}
                     {r.key === meKey ? <span className="rqp-wp-you"> (you)</span> : null}
                   </span>
                   <span className="rqp-fpop-n">{r.n}</span>
@@ -1340,7 +1353,7 @@ export function CommentsPane({
   version,
   comments,
   loading,
-  index,
+  people,
   pageRef,
   scrollRef,
   /** the version's rendered text — '' when there is none, which is the honest value */
@@ -1354,7 +1367,7 @@ export function CommentsPane({
   version: number
   comments: CommentRow[]
   loading: boolean
-  index: MemberIndex
+  people: People
   pageRef: React.RefObject<HTMLElement | null>
   scrollRef: React.RefObject<HTMLElement | null>
   text: string
@@ -1566,7 +1579,7 @@ export function CommentsPane({
     <CommentCard
       key={comment.id}
       comment={comment}
-      index={index}
+      people={people}
       open={focusId === comment.id}
       elsewhere={isElsewhere}
       replying={replyGate.busy}
@@ -1585,7 +1598,7 @@ export function CommentsPane({
   const draftCard = draft && (
     <div className="wd-card is-on is-draft">
       <div className="wd-top">
-        <Face name={index.current?.full_name ?? 'You'} className="pb-av wd-av" />
+        <Face name={myName(people)} className="pb-av wd-av" />
         <div className="wd-mh">
           <b>You</b>
         </div>
@@ -1608,7 +1621,7 @@ export function CommentsPane({
           label="Comment"
           sendLabel="Comment"
           busy={postGate.busy}
-          index={index}
+          people={people}
           storesMentions
           onSend={post}
           autoFocus
@@ -1651,7 +1664,7 @@ export function CommentsPane({
 
       {total > 0 && (
         <StatusFilter counts={counts} only={only} onOnly={setOnly}>
-          <AssigneeFilter comments={inStatus} index={index} chosen={withWho} onChosen={setWithWho} />
+          <AssigneeFilter comments={inStatus} people={people} chosen={withWho} onChosen={setWithWho} />
         </StatusFilter>
       )}
 
