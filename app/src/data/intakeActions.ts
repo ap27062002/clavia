@@ -69,6 +69,7 @@ import {
   LEGAL_DOCUMENT_CHANGE,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
+  LEGAL_WORD_COMMENTS,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
@@ -1147,4 +1148,52 @@ export function useChangeComment() {
   )
 
   return { changeComment, isPending, error, reset }
+}
+
+// ─── Legal Document | Word Comments (Download) ─────────────────────────────
+
+/** Word Comments `op: "write"`: the Word file for the person clicking, with the threads they may read. */
+export interface WordFileResult {
+  ok?: boolean
+  error?: string
+  /** `/api/file/asset/download/<id>`, for this person only — a new one every click, never cached */
+  url?: string
+  /** how many threads are in it */
+  threads?: number
+  /** nothing was made: a signed copy, or a version with no file and no text */
+  skipped?: string
+}
+
+/**
+ * Download (legal-document.download): the version as a Word file carrying the comments the
+ * person clicking may read — every thread for legal, only theirs for anyone else
+ * (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), on a document everyone on
+ * the request may read (legal-document.r.everyone-on-the-request-sees-every-document). Made at the moment of the click, so the link is never kept.
+ *
+ * The answer is returned whole, `ok: false` included, because the caller has a fallback to
+ * choose (`skipped` opens the stored file) and the error to show.
+ */
+export function useWordFile() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const writeWordFile = useCallback(
+    async (input: { documentId: string; version?: number }): Promise<WordFileResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_WORD_COMMENTS.context,
+          id: LEGAL_WORD_COMMENTS.id,
+          inputs: {
+            ...LEGAL_WORD_COMMENTS.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ op: 'write', documentId: input.documentId, version: input.version }),
+            },
+          },
+          options: {},
+        },
+      })
+      return responseOf<WordFileResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { writeWordFile, isPending }
 }

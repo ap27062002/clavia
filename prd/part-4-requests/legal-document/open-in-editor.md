@@ -234,7 +234,7 @@ drive — so each gets its own row rather than a blanket "none".
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | not built yet: today it downloads a text blob under either label | legal-document.open-in-editor.r.a-locked-document-opens-read-only | no, not yet — see `ours: no-code-yet` above |
+| legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | not built yet: today it downloads a Word copy (legal-document.download) under either label | legal-document.open-in-editor.r.a-locked-document-opens-read-only | no, not yet — see `ours: no-code-yet` above |
 
 ## 8. Open questions
 

@@ -1,0 +1,38 @@
+---
+nebula: 3
+slug: "lb-document-word-comments"
+name: "Legal Document | Word Comments"
+summary: "Callable automation that reads a version's Word comments into Clavia threads (op read) and makes a Word copy of a version for the person asking, with only the threads they may read (op write). The app's Download calls op write."
+entities: [{"kind":"automation","name":"Legal Document | Word Comments"}]
+planIds: []
+updatedAt: "2026-11-01T12:00:00.000Z"
+---
+Automation id `6ae5dd923687116aedc93336`, saved version 17, deployed (definitionVersion 17) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json`.
+
+## What the app uses: op write (Download)
+
+| Direction | Field | Type | Notes |
+|---|---|---|---|
+| in | `op` | string | `write` |
+| in | `documentId` | string | the `legal_document` row id |
+| in | `version` | integer | from 1; default the latest |
+| in | `withComments` | boolean | default true; false gives the version with no Clavia comments |
+| out | `ok`, `url`, `threads`, `file` | | made: `url` is `/api/file/asset/download/<id>`, readable only by this person (`accessScope: USER`), a new one every call |
+| out | `ok`, `skipped` | | nothing made: a signed copy, a PDF (`pdf: true`), or a version with no file and no text |
+| out | `ok: false`, `error` | | no such document or version, or the file could not be made |
+
+The file the link serves is named `__UNIFYAPPS_ASSET___<time>_<file name>`, so the app saves it under its own name.
+
+## Who reads which thread
+
+- Legal: a member (`OBJ_lb_member`, matched by `platform_user_id`, else email) whose role is `admin` or `lawyer`. Gets every thread on that version.
+- The request's assignee or delegate gets every thread too, legal or not.
+- Anyone else gets only the threads that mention them or that they wrote (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+- Only threads on the version asked for, and never a deleted one. Team and groups are not read.
+- Member status is not read: an invited member with a legal role counts as legal. This and the assignee point are open PM questions (q.legal-document-download-invited-legal, q.legal-document-download-assignee-reads-all).
+
+## How it was proved (2026-11-01, local app against orbit UAT)
+
+- A signed-in app user who is not a member, on RQ-1138's Lumen-Acme-Mutual-NDA-TEST v1 (one thread): a valid .docx, 0 comments.
+- The same user on Need_To_Read v2 (a PDF): `skipped`, and the stored PDF was saved as it is.
+- Legal and the person who asked are not yet tested.

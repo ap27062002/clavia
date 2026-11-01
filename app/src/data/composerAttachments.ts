@@ -14,6 +14,7 @@
 //
 // Pure, so every rule is asserted in ./composerAttachments.test.ts.
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { saveFromUrl } from '@/lib/saveFile'
 
 /** The Homepage composer's `supportedFileTypes`, in its order. */
 export const ACCEPTED_FILE_TYPES = [
@@ -209,24 +210,7 @@ const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
  */
 export async function downloadSentFile(f: SentFile) {
   if (!f.url) return
-  const save = (href: string) => {
-    const a = document.createElement('a')
-    a.href = href
-    a.download = f.name
-    a.rel = 'noreferrer'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-  }
-  try {
-    const res = await fetch(f.url, { credentials: API_BASE ? 'include' : 'same-origin' })
-    if (!res.ok) throw new Error(String(res.status))
-    const href = URL.createObjectURL(await res.blob())
-    save(href)
-    setTimeout(() => URL.revokeObjectURL(href), 0)
-  } catch {
-    window.open(f.url, '_blank', 'noopener,noreferrer')
-  }
+  await saveFromUrl(f.url, f.name, API_BASE ? 'include' : 'same-origin')
 }
 
 /**

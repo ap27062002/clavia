@@ -30,6 +30,7 @@ Made by `build.py`. Do not edit by hand.
 | legal-comment.sync-comment | domain | none | actor.editor-connector | 6add009cf14ba609d4f88640 | kind.legal-activity-ev.event | none | part-4-requests/legal-comment/sync-comment.md |
 | legal-document.add | create | none | screen.request-page.upload-document, screen.request-page.upload-our-revision, screen.request-page.upload-their-markup | screen.request-page.upload-document, screen.request-page.upload-their-markup, screen.request-page.upload-our-revision, screen.request-form.submit | kind.legal-activity-ev.version | none | part-4-requests/legal-document/add.md |
 | legal-document.delete | delete | none | screen.request-page.delete-document | screen.request-page.delete-document | kind.legal-activity-ev.version | none | part-4-requests/legal-document/delete.md |
+| legal-document.download | domain | feat.intake-documents | screen.request-page.download | screen.request-page.download | none | none | part-4-requests/legal-document/download.md |
 | legal-document.open-in-editor | domain | none | screen.request-page.open-in-word | screen.request-page.open-in-word | none | none | part-4-requests/legal-document/open-in-editor.md |
 | legal-document.reclaim-as-version | domain | none | actor.editor-connector | timer.editor-idle | kind.legal-activity-ev.version | none | part-4-requests/legal-document/reclaim-as-version.md |
 | legal-document.reconnect-editor | domain | none | screen.request-page.reconnect-editor | screen.request-page.reconnect-editor | none | none | part-4-requests/legal-document/reconnect-editor.md |

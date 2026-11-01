@@ -476,6 +476,8 @@ export interface DocumentVersionRow {
   /** the legal_document row id */
   document?: string
   number?: number
+  /** where it sits in the document's stored `versions` list, from 1: what the automations index by */
+  position?: number
   name?: string
   /** who made it, as the legal row names them — "Clavia", the counterparty */
   by_label?: string
@@ -1520,6 +1522,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           version_key: `${d.id}:v${n}`,
           document: d.id,
           number: n,
+          position: i + 1,
           name: v.name,
           by_label: personLabel(v.by),
           side: v.whose,

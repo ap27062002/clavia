@@ -65,6 +65,7 @@ import {
   type CommentDraft,
 } from '@/clavia/intake/CommentsPane'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import {
   AssigneeButton,
   Due,
@@ -118,6 +119,7 @@ import {
   useRefresh,
   useRefreshSummary,
   useRequest,
+  useWordFile,
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
@@ -230,7 +232,7 @@ interface Said {
 const SAID_KINDS = ['reply', 'note']
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
-type LiveVersion = DocVersion & { url?: string }
+type LiveVersion = DocVersion & { url?: string; position?: number }
 
 /**
  * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
@@ -282,6 +284,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
       url: v.file_url,
+      position: v.position,
       note: v.note,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
@@ -598,6 +601,9 @@ export default function RequestPage() {
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
+  const { writeWordFile } = useWordFile()
+  // one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
+  const wordGate = useOneAtATime()
   // The document being renamed, with the anchor the popover hangs off. Held together because
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
@@ -1391,21 +1397,53 @@ export default function RequestPage() {
     navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
   }
 
-  const download = (d: IntakeDocument, v: LiveVersion) => {
-    // the stored file, when the version has one; its text otherwise
-    if (v.url) {
-      window.open(v.url, '_blank', 'noopener')
-      return
+  /**
+   * Download: the version as a Word file with the comments the person clicking may read
+   * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy, or
+   * a version with nothing to make a file from, answers `skipped` and is saved as stored.
+   *
+   * The file is fetched and saved under the document's own name: the link's own name carries
+   * the platform's asset prefix, and saving needs no tab, so nothing is left blank or blocked
+   * after the await.
+   */
+  const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
+    // the number on screen names the file; the stored position is what the automation reads
+    const n = d.versions.indexOf(v) + 1
+    const name = `${safeFileName(titleOf(d), 'Document')} v${n}.docx`
+    const toastId = toast.loading('Making the Word file…')
+    try {
+      const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
+      if (result.ok && result.url) {
+        if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
+        else toast.dismiss(toastId)
+        return
+      }
+      toast.dismiss(toastId)
+      if (result.ok && result.skipped) return await storedCopy(d, v)
+      toast.error(result.error || 'Could not make the Word file. Try again.')
+    } catch (failure) {
+      toast.dismiss(toastId)
+      toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
     }
-    const text = (v.blocks ?? []).map((b) => b.v).join('\n\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-    a.download = v.file ?? `${titleOf(d)}.txt`
-    document.body.append(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-    toast.success(`“${a.download}” is downloading`)
+  }
+  const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))
+  // Open in Word is not built yet: say so, then give the Word copy in its place
+  // (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download)
+  const openWord = (d: IntakeDocument, v: LiveVersion) => {
+    if (wordGate.busy) return
+    toast.info('Opening in Word is not ready yet, so here is the Word file instead.')
+    download(d, v)
+  }
+
+  // the version as stored: its file when it has one (named by its own type), its text otherwise,
+  // and nothing at all rather than an empty file
+  const storedCopy = async (d: IntakeDocument, v: LiveVersion) => {
+    const base = safeFileName(v.file ?? titleOf(d), 'Document')
+    let name: string | null = base
+    if (v.url) name = await saveFromUrl(v.url, base)
+    else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), (name = `${base}.txt`))
+    else return void toast.info('This version has no file and no text, so there is nothing to download.')
+    if (name) toast.success(`“${name}” is downloading`)
   }
 
   /* ── Details: every field, in groups ── */
@@ -2351,7 +2389,7 @@ export default function RequestPage() {
                 </button>
               </div>
               <div className="rqp-bar-r">
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" onClick={() => download(doc, ver)}>
+                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
                   <span>
                     <S d={DOWN_D} w={1.3} size={15} />
                   </span>
@@ -2361,7 +2399,7 @@ export default function RequestPage() {
                   <img src={outlook} alt="" />
                   <span className="rqp-tool-t">Email with Outlook</span>
                 </button>
-                <button className="rqp-tool rqp-tool--word" type="button" onClick={() => download(doc, ver)}>
+                <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
                   <img src={word} alt="" />
                   <span className="rqp-tool-t">Open in Word</span>
                 </button>
@@ -2547,7 +2585,7 @@ export default function RequestPage() {
             const d = menu.d
             const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
             return [
-              { label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },
+              { label: 'Open in Word', img: word, disabled: !v, run: () => v && openWord(d, v) },
               {
                 label: 'Download',
                 icon: 'download' as const,
