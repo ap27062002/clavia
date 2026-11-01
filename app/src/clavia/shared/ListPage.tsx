@@ -79,6 +79,11 @@ export interface ListTableProps<T> {
    * match found"), with a button that clears the search. Left out, the shared wording.
    */
   noMatch?: { title: string; line: string; clear: string }
+  /**
+   * A search that finds nothing keeps the table's head and says this one plain line under it,
+   * as the prototype's Playbooks list does (pb-empty). Wins over `noMatch`.
+   */
+  noMatchLine?: string
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
@@ -246,6 +251,7 @@ export function ListTable<T>({
   emptyIcon,
   emptyAction,
   noMatch,
+  noMatchLine,
   loading = false,
   errorLabel,
   onQuery,
@@ -286,6 +292,8 @@ export function ListTable<T>({
 
   const tableRef = useRef<HTMLDivElement>(null)
   useFitColumns(tableRef, [rows, columns])
+  // a search that found nothing, said as one line under the table's head
+  const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 
   // the underline slides under the selected tab
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -353,7 +361,7 @@ export function ListTable<T>({
           aria-label={label}
           ref={tableRef}
           hidden={
-            rows.length === 0 ||
+            (rows.length === 0 && !lineOnly) ||
             !!bodyTab ||
             !!status ||
             !!errorLabel ||
@@ -419,6 +427,7 @@ export function ListTable<T>({
               )
             })}
           </div>
+          {lineOnly && <p className="pb-empty">{noMatchLine}</p>}
         </div>
         {status ? (
           status
@@ -431,6 +440,7 @@ export function ListTable<T>({
         ) : (
           rows.length === 0 &&
           emptyLabel !== '' &&
+          !lineOnly &&
           (query ? (
             noMatch ? (
               <EmptyState
