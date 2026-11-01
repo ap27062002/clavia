@@ -24,10 +24,10 @@ export default function LibrarySheet({
     <ReviewSheet
       bodyClassName="overflow-hidden"
       description="Pick a playbook to run on this document, or open one already run."
-      hideDescription
       isOpen={isOpen}
       onClose={onClose}
       title="Run a playbook"
+      variant="playbooks"
     >
       {/* the picker scrolls its own list under its search */}
       <PlaybookPicker

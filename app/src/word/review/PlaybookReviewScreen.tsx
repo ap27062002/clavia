@@ -1,8 +1,6 @@
 import { Play } from 'lucide-react'
 import { Component, type ReactNode, useMemo, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-
 import './review.css'
 
 import { withAppliedPositions } from './logic/appliedPositions'
@@ -201,27 +199,29 @@ function ReviewBody({
       />
 
       {isNotRunYet && !session.runFailure ? (
-        <div className="mx-4 mt-3 flex shrink-0 items-center gap-3 rounded-xl bg-[var(--cv-bg-sunk)] px-3 py-2.5 animate-in fade-in-0 duration-200">
-          <p className="min-w-0 flex-1 text-xs leading-[1.5] text-[var(--cv-text-soft)]">
+        // no www counterpart: a note in the pane's own tertiary fill, with the outlined Run button
+        // the playbook rows use
+        <div className="word-rv-note" style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 0 }}>
+          <p style={{ flex: 1, minWidth: 0, margin: 0 }}>
             {session.onRerun
               ? 'These are the playbook’s clauses. Run it to check your document against them.'
               : 'These are the playbook’s clauses. Open this pane in Word to check a document against them.'}
           </p>
           {session.onRerun ? (
-            <Button className="shrink-0" onClick={session.onRerun} size="sm">
-              <Play className="size-3" />
+            <button className="word-rv-pb-action" data-kind="run" onClick={session.onRerun} type="button">
+              <Play aria-hidden />
               Run
-            </Button>
+            </button>
           ) : null}
         </div>
       ) : null}
 
       {session.runFailure ? (
         <Placeholder
-          action={session.onRerun ? { label: 'Re-run', press: session.onRerun } : undefined}
+          action={session.onRerun ? { label: 'Re-run playbook', press: session.onRerun } : undefined}
           description={session.runFailure}
           link={onOpenLibrary ? { label: 'Run another playbook', press: onOpenLibrary } : undefined}
-          title="The review did not finish"
+          title="Couldn't run the playbook"
           tone="error"
         />
       ) : (

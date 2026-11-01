@@ -1,50 +1,52 @@
 import { Search, X } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
-
-/** A small search field with a clear button. */
+/**
+ * The search field as www draws it (SEARCH_BOX_CLASS): 34px tall, 9px corners, a 14px glyph.
+ * Styles in review.css, `.word-rv-search*`.
+ */
 export default function SearchBox({
   value,
   onChange,
   placeholder,
   label,
-  className,
+  grow = false,
+  clearable = false,
 }: {
   value: string
   onChange: (value: string) => void
   placeholder: string
   /** What screen readers call the field. */
   label: string
-  className?: string
+  /** Takes the row's slack, beside the filter. */
+  grow?: boolean
+  /** A clear button once something is typed (the first screen's search has one). */
+  clearable?: boolean
 }) {
   return (
-    <label
-      className={cn(
-        'flex h-7 min-w-0 items-center gap-1.5 rounded-lg border border-[var(--cv-line)] bg-[var(--cv-surface)] px-2 text-[var(--cv-text-faint)] transition-colors focus-within:border-[var(--cv-line-strong)] focus-within:text-[var(--cv-text-soft)]',
-        className,
-      )}
-    >
-      <Search aria-hidden className="size-3.5 shrink-0" />
+    <label className="word-rv-search" data-grow={grow}>
+      <Search aria-hidden />
       <input
         aria-label={label}
-        className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--cv-text)] outline-none placeholder:text-[var(--cv-text-faint)]"
         onChange={(event) => {
           onChange(event.target.value)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && value) onChange('')
         }}
         placeholder={placeholder}
         type="search"
         value={value}
       />
-      {value ? (
+      {clearable && value ? (
         <button
           aria-label="Clear search"
-          className="flex size-4 shrink-0 items-center justify-center rounded hover:text-[var(--cv-text)]"
+          className="word-rv-search-clear"
           onClick={() => {
             onChange('')
           }}
           type="button"
         >
-          <X className="size-3.5" />
+          <X aria-hidden />
         </button>
       ) : null}
     </label>

@@ -8,7 +8,18 @@ import Placeholder from './Placeholder'
 import PlaybookRow from './PlaybookRow'
 import SearchBox from './SearchBox'
 
-/** The searchable list of playbooks, used on the first screen and in the switch sheet. */
+/** No playbook matched the search (www PlaybooksEmptyState). */
+function NoMatch({ onClear }: { onClear: () => void }) {
+  return (
+    <Placeholder
+      action={{ label: 'Clear search', press: onClear }}
+      description="Try other words. Search covers playbook names and descriptions."
+      title="No playbooks match your search"
+    />
+  )
+}
+
+/** The searchable list of playbooks in the "Run a playbook" sheet (www PlaybookSheet's body). */
 export function PlaybookPicker({
   playbooks,
   currentPlaybookId,
@@ -27,36 +38,33 @@ export function PlaybookPicker({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 px-4 pb-2">
-        <SearchBox label="Search playbooks" onChange={setQuery} placeholder="Search playbooks" value={query} />
+      <div className="word-rv-sheet-search">
+        <SearchBox label="Search playbook" onChange={setQuery} placeholder="Search" value={query} />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
+      <div className="word-rv-sheet-list">
         {visible.length === 0 ? (
-          <Placeholder
-            action={{ label: 'Clear search', press: () => { setQuery('') } }}
-            description="No playbook name matches this search."
-            title="No matching playbooks"
-          />
+          <NoMatch onClear={() => { setQuery('') }} />
         ) : (
-          <div className="divide-y divide-[var(--cv-line-soft)]">
-            {visible.map((playbook) => (
-              <PlaybookRow
-                isCurrent={playbook.id === currentPlaybookId}
-                key={playbook.id}
-                onOpen={onOpen}
-                onRerun={onRerun}
-                onRun={onRun}
-                playbook={playbook}
-              />
-            ))}
-          </div>
+          visible.map((playbook) => (
+            <PlaybookRow
+              isCurrent={playbook.id === currentPlaybookId}
+              key={playbook.id}
+              onOpen={onOpen}
+              onRerun={onRerun}
+              onRun={onRun}
+              playbook={playbook}
+            />
+          ))
         )}
       </div>
     </div>
   )
 }
 
-/** The first screen: every published playbook, with loading, error and empty states. */
+/**
+ * The first screen: every published playbook, with loading, error and empty states — www's
+ * PlaybooksPane, its head (PlaybooksPanelHead) holding the title, the count and the search.
+ */
 export default function LibraryList({
   playbooks,
   isLoading,
@@ -74,19 +82,24 @@ export default function LibraryList({
   onOpen: (playbookId: string) => void
   canRun: boolean
 }) {
+  const [query, setQuery] = useState('')
+  const visible = useMemo(() => filterPlaybooks(playbooks, query), [playbooks, query])
+  const hasPlaybooks = !isLoading && !loadError && playbooks.length > 0
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-3">
-        <h2 className="text-[15px] font-medium text-[var(--cv-text)]">Playbooks</h2>
-        {playbooks.length > 0 ? (
-          <span className="rounded-md bg-[var(--cv-bg-sunk)] px-1.5 text-xs text-[var(--cv-text-soft)] tabular-nums">
-            {playbooks.length}
-          </span>
+      <div className="word-rv-library-head">
+        <div className="word-rv-library-title">
+          <h2>Playbooks</h2>
+          {playbooks.length > 0 ? <span className="word-rv-count-pill">{playbooks.length}</span> : null}
+        </div>
+        {hasPlaybooks ? (
+          <SearchBox clearable label="Search playbook" onChange={setQuery} placeholder="Search" value={query} />
         ) : null}
       </div>
 
       {!canRun && playbooks.length > 0 ? (
-        <p className="mx-4 mb-2 rounded-lg bg-[var(--cv-bg-sunk)] px-3 py-2 text-xs text-[var(--cv-text-soft)]">
+        <p className="word-rv-note">
           Open this pane inside Word to run a playbook on your document. You can still read each playbook here.
         </p>
       ) : null}
@@ -95,12 +108,12 @@ export default function LibraryList({
         <div aria-busy aria-label="Loading playbooks" className="flex flex-col gap-3 px-4 pt-2">
           {[0, 1, 2, 3].map((index) => (
             <div className="flex items-center gap-3" key={index}>
-              <Skeleton className="h-7 w-[22px]" />
+              <Skeleton className="h-8 w-[26px]" />
               <div className="flex flex-1 flex-col gap-1.5">
                 <Skeleton className="h-3.5 w-2/3" />
                 <Skeleton className="h-3 w-1/3" />
               </div>
-              <Skeleton className="h-7 w-14" />
+              <Skeleton className="h-[30px] w-[88px]" />
             </div>
           ))}
         </div>
@@ -113,11 +126,19 @@ export default function LibraryList({
         />
       ) : playbooks.length === 0 ? (
         <Placeholder
-          description="No playbook is published on this workspace yet. Publish one from Playbooks, then come back."
+          description="Published playbooks will appear here. Ask an admin to add one."
           title="No playbooks yet"
         />
       ) : (
-        <PlaybookPicker onOpen={onOpen} onRun={onRun} playbooks={playbooks} />
+        <div className="word-rv-library-list">
+          {visible.length === 0 ? (
+            <NoMatch onClear={() => { setQuery('') }} />
+          ) : (
+            visible.map((playbook) => (
+              <PlaybookRow key={playbook.id} onOpen={onOpen} onRun={onRun} playbook={playbook} variant="library" />
+            ))
+          )}
+        </div>
       )}
     </div>
   )
