@@ -193,7 +193,7 @@ const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CMT_D =
   '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'
-const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
+const X_D = '<path d="M6 6l12 12M18 6 6 18"/>'
 const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
@@ -2556,6 +2556,24 @@ export default function RequestPage() {
                 </button>
               </div>
               <div className="rqp-bar-r">
+                {/* Comments beside the document (LB-162). The badge counts the threads on THIS
+                    document that are not resolved — a replied thread is not finished, so it
+                    counts too (`unresolvedComments`). First in the bar, as the reference
+                    puts it (proto:src/modules-work.js:3944). */}
+                <Tip label="Comment">
+                  <button
+                    className="rqp-tool rqp-tool--icon rqp-cmt-btn"
+                    type="button"
+                    aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
+                    aria-pressed={cmtPane}
+                    onClick={() => setCmtPane((on) => !on)}
+                  >
+                    <I d={CMT_D} />
+                    <span className="rqp-cmt-n" hidden={!openComments}>
+                      {openComments || ''}
+                    </span>
+                  </button>
+                </Tip>
                 <Tip label="Download">
                   <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
                     <span>
@@ -2583,29 +2601,19 @@ export default function RequestPage() {
                     </button>
                   </Tip>
                 )}
-                {/* Comments beside the document (LB-162). The badge counts the threads on THIS
-                    document that are not resolved — a replied thread is not finished, so it
-                    counts too (`unresolvedComments`). */}
-                <Tip label="Comment">
+                {/* the document folds away, and the request takes the whole page; open comments close with it
+                    (proto:src/modules-work.js:3949) */}
+                <Tip label="Close">
                   <button
-                    className="rqp-tool rqp-tool--icon rqp-cmt-btn"
+                    className="rqp-fold"
                     type="button"
-                    aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
-                    aria-pressed={cmtPane}
-                    onClick={() => setCmtPane((on) => !on)}
+                    aria-label="Close the document"
+                    onClick={() => {
+                      setCmtPane(false)
+                      setDocHidden(true)
+                    }}
                   >
-                    <span>
-                      <S d={CMT_D} vb="0 0 24 24" w={1.6} size={16} />
-                    </span>
-                    <span className="rqp-tool-t">Comments</span>
-                    <span className="rqp-cmt-n" hidden={!openComments}>
-                      {openComments || ''}
-                    </span>
-                  </button>
-                </Tip>
-                <Tip label="Hide Document">
-                  <button className="rqp-fold" type="button" aria-label="Hide the document" onClick={() => setDocHidden(true)}>
-                    <S d={CHEV_R} w={1.6} size={16} />
+                    <I d={X_D} />
                   </button>
                 </Tip>
               </div>
