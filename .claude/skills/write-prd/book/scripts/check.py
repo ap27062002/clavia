@@ -886,6 +886,34 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             need.append("input-while-busy")
         return need
 
+    # #99: a read started from a list that loads in pieces, or that has a filter, must say which of
+    # the screen's search, filters and sort it follows, or how much it reads (the page in hand, or
+    # the whole result and its row limit). Otherwise an export of one page breaks no rule.
+    NARROWING = re.compile(r"\b(filter|search|sort)", re.I)
+    EXTENT = re.compile(r"\b(whole result|every (matching )?row|all (matching )?rows|page in hand|"
+                        r"(this|one|first|current) page|up to \d+|row limit|rows? cap)", re.I)
+
+    def list_screen_of(control):
+        """The screen a control sits on, when that screen is a list that loads in pieces or has a
+        filter (its loads-in-pieces or filter-cleared case is answered, not n/a). Else None."""
+        sid = max((s for s in B["screens"] if control.startswith(s + ".")), key=len, default=None)
+        for c in ("loads-in-pieces", "filter-cleared"):
+            r = B["screen_cases"].get(f"{sid}.k.{c}")
+            if sid and r and not is_na(r["rule, example or reason"].strip()):
+                return sid
+        return None
+
+    def scope_answer_text(v):
+        """The words a scope case's answer says: its rule's sentence, its example, or its n/a reason.
+        None for a question (still open, and K23 tracks it)."""
+        if v in questions:
+            return None
+        if v in rules:
+            return rule_sentence(rules[v])
+        if v in examples:
+            return " ".join(examples[v].get(k, "") for k in ("given", "when", "then"))
+        return v
+
     def k26():
         bad = []
         writers = own_thing_writers()
@@ -899,6 +927,14 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             for c in needed:
                 if f"{a}.k.{c}" not in cases:
                     bad.append(f"{a}.k.{c} missing")
+            scope_row = cases.get(f"{a}.k.scope")
+            lists = [c for c in x["started_from"] if list_screen_of(c)]
+            if x["verb"] == "read" and scope_row and lists:
+                said = scope_answer_text(scope_row["rule, example or reason"].strip())
+                if said is not None and not (NARROWING.search(said) or EXTENT.search(said)):
+                    bad.append(f"{a}.k.scope: the read starts from {lists[0]} on a list that loads in pieces "
+                               f"or has a filter, and its answer names neither which search, filters and sort "
+                               f"it follows nor how much it reads (the page in hand, or the whole result up to N rows)")
             # a call that leaves the app (a sent email, a push) can go twice or be stopped half way
             # by a second call at once, so its same-time case needs a real answer
             out_row, same_row = cases.get(f"{a}.k.outside"), cases.get(f"{a}.k.same-time")
@@ -914,7 +950,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K26", "every action answers the other cases (same-time, copy, outside, who-may, time, "
                "part-done and call-fails when its writes reach more than one stored thing, scope when "
-               "it is a read, changed-while-open when a screen action's record has another writer, "
+               "it is a read (from a paged or filtered list: also which filters it follows or how much it reads), changed-while-open when a screen action's record has another writer, "
                "input-while-busy when a screen action calls outside the app); same-time is not n/a "
                "when the outside case is answered", k26)
 

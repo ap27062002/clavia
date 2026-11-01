@@ -368,6 +368,7 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | Personal values in history or audit rows, or kept with no erase path (round 3) | 29 confirmed | K61 to K64 block; R28 lists |
 | A lock rule's example refuses an action that a state table lists as a way in from that state, or one label stands for two states | 1, found after merge | K69, K70, K71 block |
 | A read never says which scope it reads in, or reads the first value of a many-valued scope field | 2, found after merge | K26 asks `scope` of every read |
+| A read started from a paged or filtered list never says which filters it follows, or if it reads one page or the whole result | 1, found after merge | K26 asks the scope answer of such a read to name either |
 | A screen works out a state from what it reads (a count, the layout before the first answer, what is open when data comes in pieces), and no rule says it | 3, found after merge | K72 asks each screen's cases |
 | A choice field decides another field's shape, and the book gives the shape for some values only | 1, found after merge | K73 asks every value |
 | A rule id moved to `old_ids`, and gap rows still cite it; scan-gaps blocks later, far from the rename | 5 rows looked up by hand | K74 blocks; old_ids names the live id |
