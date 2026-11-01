@@ -15,7 +15,8 @@ import { getReview } from '../logic/reviewBag'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { chooseOption, rewordOption, selectedOption } from '../logic/reviewClauses'
 import { toReviewClausesFromRows } from '../logic/reviewClauseRows'
-import { findPlaybookClause } from '../logic/storedPlaybook'
+import { withPlaybookOptions, withPlaybookOptionsAll } from '../logic/playbookOptions'
+import { matchPlaybookClause } from '../logic/storedPlaybook'
 import { useChosenPlaybookClauses, usePlaybookLibrary } from './usePlaybookLibrary'
 import { runPlaybook } from './run'
 import {
@@ -78,7 +79,9 @@ export function useReviewSession(sessionKey: string) {
   const { rows } = library
   const chosenRow = rows.find((row) => row.id === playbookId)
   const chosenClauses = useChosenPlaybookClauses(chosenRow)
-  const clauses = playbookId ? reviews[playbookId] : undefined
+  const storedClauses = playbookId ? reviews[playbookId] : undefined
+  // a yellow or red clause the analysis wrote no wording for proposes the playbook's own (LB-247)
+  const clauses = useMemo(() => withPlaybookOptionsAll(storedClauses, chosenClauses), [storedClauses, chosenClauses])
   const records = (playbookId && session.recordsByPlaybook[playbookId]) || NO_RECORDS
   const dismissed = (playbookId && session.dismissedByPlaybook[playbookId]) || NO_IDS
 
@@ -137,8 +140,11 @@ export function useReviewSession(sessionKey: string) {
     if (playbookId) setSessionDismissed(sessionKey, playbookId, ids)
   })
 
+  // the edit sees the clause as the pane shows it, the playbook's wordings included, and keeps them
   const editClause = (clauseId: string, edit: (clause: ReviewClause) => ReviewClause) => {
-    if (playbookId) editSessionClause(sessionKey, playbookId, clauseId, edit)
+    if (playbookId) {
+      editSessionClause(sessionKey, playbookId, clauseId, (held) => edit(withPlaybookOptions(held, chosenClauses)))
+    }
   }
   const changePosition = useEventCallback((clauseId: string, optionId: string) => {
     editClause(clauseId, (clause) => chooseOption(clause, optionId))
@@ -166,9 +172,10 @@ export function useReviewSession(sessionKey: string) {
     }
   })
   const getPlaybookClause = useEventCallback((clauseId: string) => {
-    const title = clauses?.find((clause) => clause.id === clauseId)?.title
+    const clause = clauses?.find((candidate) => candidate.id === clauseId)
     return (
-      findPlaybookClause(chosenClauses, title) ?? chosenClauses.find((clause) => clause.id === clauseId)
+      (clause && matchPlaybookClause(chosenClauses, clause)) ??
+      chosenClauses.find((candidate) => candidate.id === clauseId)
     )
   })
 
