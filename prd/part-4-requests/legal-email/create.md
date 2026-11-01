@@ -1,0 +1,335 @@
+---
+id: legal-email.create
+kind: action
+thing: legal-email
+verb: create
+title: Draft and hand a document email to Outlook
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.request-page.email-review-open-in-outlook]
+started_by: []
+touches: [legal-email.l.request, legal-email.l.document, legal-email.l.attachment-document, legal-email.l.created-by]
+writes_fields: [legal-email.f.request-id, legal-email.f.document-id, legal-email.f.to, legal-email.f.subject, legal-email.f.message, legal-email.f.attachments, legal-email.f.status, legal-email.f.provider, legal-email.f.external-id, legal-email.f.created-by, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
+writes_history: [kind.legal-activity-ev.email]
+edits_kinds: []
+reads: [legal-request, legal-document]
+status: draft
+old_ids: []
+---
+
+# Draft and hand a document email to Outlook
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-email-create.md](../../answers/legal-email-create.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). A lawyer or a legal admin opens the Email with Outlook modal
+from a document's viewer toolbar, picks recipients and which document versions to attach, reviews
+the subject and message Clavia drafted, and presses Open in Outlook. This writes one `legal-email`
+row, creates a matching draft message in the signed-in person's own mailbox over Microsoft Graph,
+opens it in a new tab, and logs a "Draft created" line on the request's thread. It never sends
+anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](00-about.md).
+
+## 2. Rules
+
+#### legal-email.create.r.who-may · Only the request's own assignee or a legal admin may draft a document email
+**The system shall** show the Outlook icon and let the Open in Outlook handoff run only for the person the request is assigned to, or a legal admin, narrower than the two roles every other document control on this page is gated to.
+
+```rule
+id: legal-email.create.r.who-may
+ears: ubiquitous
+uses: [legal-request.f.assignee]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.a-stakeholder-does-not-see-the-control, legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control]
+proofs: []
+sources:
+  - pm:answers.md:159 "only the person the request is assigned to, plus a legal admin"
+```
+
+**Answered narrower than the nearest precedent.** The spec names no role for this control, and the
+precedent every other document control on this page reads (lawyer or legal admin) was the
+recommended option on q.legal-email-who-may; the PM's own answer draws the line tighter, to the one
+lawyer who owns the request plus a legal admin, since sending a document out to a counterparty is a
+heavier action than opening or renaming one.
+
+```example
+id: legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control
+rules: [legal-email.create.r.who-may]
+case: who-may
+states: []
+given:
+  - RQ-1050 is assigned to Roger Bennett
+when: Priya Shah, a lawyer not assigned to RQ-1050, opens the Mutual NDA in the document viewer
+then:
+  - the Outlook icon is not shown to her
+  - a hand-sent call to create a draft on her behalf is refused, once the automation itself tests who is calling
+proof: none
+```
+
+```example
+id: legal-email.create.x.a-stakeholder-does-not-see-the-control
+rules: [legal-email.create.r.who-may]
+case: who-may
+states: []
+given:
+  - Priya Shah is on RQ-1050's deal team as the submitter, not a lawyer or a legal admin
+when: Priya opens the Mutual NDA in the document viewer
+then:
+  - the Outlook icon is not shown to her
+  - a hand-sent call to create a draft on her behalf is refused, once the automation itself tests who is calling
+proof: none
+```
+
+#### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
+**When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
+
+```rule
+id: legal-email.create.r.only-an-approved-version-may-be-attached
+ears: event
+uses: [legal-email.f.attachments]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.an-ineligible-document-is-refused]
+proofs: []
+sources:
+  - pm:request-2026-11-01-email-with-outlook.md:117 "Eligibility: a document can be attached only if it has an approved version; otherwise the checkbox rejects the tick with a toast."
+```
+
+```example
+id: legal-email.create.x.an-ineligible-document-is-refused
+rules: [legal-email.create.r.only-an-approved-version-may-be-attached]
+case: outside
+states: []
+given:
+  - the comparison between the Mutual NDA's v2 and v3 has no approval of its own
+when: Roger ticks the comparison row in the attach list
+then:
+  - the row stays unticked
+  - a toast reads "the v2 vs v3 comparison has no approved version yet"
+  - read back: reopening the attach list still shows the comparison row unticked
+proof: none
+```
+
+#### legal-email.create.r.a-stale-edited-message-blocks-review · Review is blocked while the edited message names a document or version that is not attached
+**When** a person has typed in the message and then changes which documents or versions are ticked, **the system shall** stop re-drafting the message, **shall** show a banner offering to redraft it or keep it as typed, and **shall** refuse to move to Review while the message's own words name a document or a version that the current tick list does not attach.
+
+```rule
+id: legal-email.create.r.a-stale-edited-message-blocks-review
+ears: complex
+uses: [legal-email.f.message, legal-email.f.attachments]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.redraft-banner-blocks-a-stale-review]
+proofs: []
+sources:
+  - pm:request-2026-11-01-email-with-outlook.md:132 "The most serious issue: once the message is edited, it stops tracking attachments, so the email can describe versions it does not attach."
+```
+
+**The gap this closes.** The prototype's own testing found the Review step showing "Mutual NDA, v2"
+and Schedule 1 in the body while v3 alone was attached
+(`pm:request-2026-11-01-email-with-outlook.md:132`). G1 in the spec is the fix, carried here as a
+decided rule rather than a question, under
+[dec.2026-11-01.email-with-outlook-is-the-spec](../../decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md):
+the gap rows name their own fix and are not put back to the PM as options.
+
+```example
+id: legal-email.create.x.redraft-banner-blocks-a-stale-review
+rules: [legal-email.create.r.a-stale-edited-message-blocks-review]
+case: outside
+states: []
+given:
+  - Roger has rewritten the message by hand, naming "the Mutual NDA v2"
+  - Roger then unticks Schedule 1 and the attach list now reads v3 of the Mutual NDA only
+when: Roger presses Review
+then:
+  - a banner reads "Attachments changed — Redraft / Keep mine"
+  - Review is refused while the typed message still names v2 and Schedule 1
+  - pressing Redraft rewrites the message from the current attachments and clears the block
+proof: none
+```
+
+#### legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft · A failure after the draft is created deletes it rather than leaving it half-built
+**If** any step after the draft message is created fails — an attachment upload, the final read of its `webLink` — **the system shall** delete that draft from the mailbox, **shall** keep the modal open with an inline error, and **shall** write no `legal-email` row for the attempt.
+
+```rule
+id: legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft
+ears: unwanted
+uses: [legal-email.f.status]
+cases: [call-fails]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.a-failed-attachment-upload-cleans-up]
+proofs: []
+sources:
+  - pm:request-2026-11-01-email-with-outlook.md:209 "On any failure after step 2, DELETE the half-built draft and keep the modal open with an inline error; never leave orphan drafts."
+```
+
+```example
+id: legal-email.create.x.a-failed-attachment-upload-cleans-up
+rules: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft]
+case: call-fails
+states: []
+given:
+  - the draft message has been created in Roger's mailbox
+when: the Schedule 1 attachment's upload session fails twice
+then:
+  - the draft message is deleted from Roger's mailbox
+  - the modal stays open on Review, with an inline error naming Schedule 1
+  - no legal-email row is written for this attempt
+  - read back: Roger's Drafts folder in Outlook shows nothing from this attempt
+proof: none
+```
+
+#### legal-email.create.r.writes-the-draft-created-line · A successful handoff writes one row and one activity line, never a sent line
+**When** the handoff to Outlook succeeds, **the system shall** write one `legal-email` row with status `draft`, **shall** toast that it opened as a draft to the first recipient, and **shall** write one `legal_activity` line reading "Draft created", naming every attached document and version, before anything has been sent.
+
+```rule
+id: legal-email.create.r.writes-the-draft-created-line
+ears: event
+uses: [legal-email.f.status, legal-email.f.to]
+cases: [outside]
+states: [legal-email.s.draft]
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.a-successful-handoff]
+proofs: []
+sources:
+  - pm:request-2026-11-01-email-with-outlook.md:208 "Save the email record (status draft) and fire the toast and the"
+```
+
+```example
+id: legal-email.create.x.a-successful-handoff
+rules: [legal-email.create.r.writes-the-draft-created-line]
+case: outside
+states: [legal-email.s.draft]
+given:
+  - Roger has ticked Mutual NDA v3 and addressed Omar Haddad and Layla Mansour
+when: Roger presses Open in Outlook and the handoff succeeds
+then:
+  - a legal-email row is written with status draft, to [Omar, Layla], attachments [Mutual NDA v3]
+  - a toast reads "Opened in Outlook as a draft to Omar Haddad and 1 other"
+  - an activity line reads "Draft created: Mutual NDA v3" on RQ-1050's thread
+  - no activity line yet says anything was emailed
+  - read back: reopening RQ-1050's Activity tab shows the "Draft created" line; reopening the Documents tab shows the Mutual NDA unchanged
+proof: none
+```
+
+#### legal-email.create.r.a-second-handoff-at-once-is-refused · A second Open in Outlook for the same request and document, pressed while the first is still in flight, is refused
+
+**If** a handoff for this request and document is already in flight when a second Open in Outlook is pressed, **the system shall** refuse the second call and **shall not** create a second draft or a second `legal-email` row until the first handoff has finished.
+
+```rule
+id: legal-email.create.r.a-second-handoff-at-once-is-refused
+ears: unwanted
+uses: [legal-email.f.status]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.a-second-handoff-at-once-is-refused]
+proofs: []
+sources:
+  - pm:answers.md:160 "refuse the second call while the first is still in flight"
+```
+
+```example
+id: legal-email.create.x.a-second-handoff-at-once-is-refused
+rules: [legal-email.create.r.a-second-handoff-at-once-is-refused]
+case: same-time
+states: []
+given:
+  - Roger presses Open in Outlook on the Mutual NDA for RQ-1050, and the handoff is still running
+when: Roger (or anyone else with access) presses Open in Outlook again for the same request and document before the first finishes
+then:
+  - the second call is refused
+  - no second draft is created and no second legal-email row is written
+  - read back: RQ-1050's Documents and Activity tabs show only the one handoff's result once it finishes
+proof: none
+```
+
+**Fixes carried from the spec's own gap list, not modelled as separate rule blocks.** G2 (Review
+must scroll and show every attachment card in full), G3 (confirm "Discard this email?" when the
+subject or message has been edited; a plain backdrop click does nothing), G4 ("Drafted by Clavia"
+switches to "Edited" once the person types, with a "Redraft" offered), G5 (a dangling "Gulf:"
+subject keeps its last valid value, or shows a placeholder, once every attachment is unticked), G6
+(the toast names the first recipient and counts "and n other"), G7 (typed addresses, Cc and Bcc),
+G8 (the version picked for an attachment is remembered until the modal closes, not reset by an
+untick), and G9 (a tooltip and an aria-label on the Outlook icon reading "Email with Outlook") are
+each a client-side fix with no write of its own; they are decided build items under
+[dec.2026-11-01.email-with-outlook-is-the-spec](../../decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md),
+owed by this page the same way the toast and the banner above are, and are not repeated here as
+their own EARS blocks because none of them changes what this book's rules say is stored.
+
+## 3. Examples
+<!-- examples are declared inline with each rule above -->
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-email.create~legal-email.l.request | legal-email.l.request | keep | the request's own row is never written by this action; only its thread gains an activity line | legal-email.create.r.writes-the-draft-created-line | decided | see legal-email.create.r.writes-the-draft-created-line |
+| legal-email.create~legal-email.l.document | legal-email.l.document | keep | the document row is neither read for anything but its versions nor written | legal-email.create.r.only-an-approved-version-may-be-attached | decided | see legal-email.create.r.only-an-approved-version-may-be-attached |
+| legal-email.create~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | each attached document's row and chosen version are read, never written, by this action | legal-email.create.r.only-an-approved-version-may-be-attached | decided | see legal-email.create.r.only-an-approved-version-may-be-attached |
+| legal-email.create~legal-email.l.created-by | legal-email.l.created-by | keep | the platform user record is read for the mailbox address only, never written | legal-email.create.r.writes-the-draft-created-line | decided | see legal-email.create.r.writes-the-draft-created-line |
+
+## 5. People part way through
+None: this action reaches no part-way state.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-email.create.k.same-time | same-time | legal-email.create.r.a-second-handoff-at-once-is-refused |
+| legal-email.create.k.copy | copy | n/a: an email is never copied; a second handoff from the same request and documents is a second, separate row |
+| legal-email.create.k.outside | outside | legal-email.create.r.writes-the-draft-created-line |
+| legal-email.create.k.who-may | who-may | legal-email.create.r.who-may |
+| legal-email.create.k.time | time | n/a: the draft is created at once; nothing about this action waits on a clock |
+| legal-email.create.k.part-done | part-done | legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft |
+| legal-email.create.k.call-fails | call-fails | legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft |
+| legal-email.create.k.changed-while-open | changed-while-open | n/a: every open is a fresh draft that discards earlier edits (legal-email.create.k's own modal-state rule, 1.3), so there is no open session to go stale under a write elsewhere |
+| legal-email.create.k.input-while-busy | input-while-busy | n/a: Open in Outlook turns off once pressed, the same as every other document control's single-flight guard |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | not built yet (`ours: no-code-yet`): the control is the target this page describes, not what the code does today | legal-email.create.r.writes-the-draft-created-line | no |
+
+## 8. Open questions
+
+```question
+id: q.legal-email-who-may
+blocks: [legal-email.create.r.who-may]
+ask: Email with Outlook is not named in the spec's own who-may-ask question; it is carried here from the same answer every other document control on this screen reads. Should it be the same two roles, or does sending a document out to a counterparty warrant a narrower one (for example, only the person assigned the request)?
+options: [the same two roles every document control is gated to: a lawyer or a legal admin (recommended); only the person the request is assigned to, plus a legal admin; any lawyer, legal admin or deal-team member, since the recipients are already deal people]
+recommended: the same two roles every document control is gated to: a lawyer or a legal admin
+default_if_no_answer: the same two roles every document control is gated to: a lawyer or a legal admin
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: only the person the request is assigned to, plus a legal admin, pm:answers.md:159 "only the person the request is assigned to, plus a legal admin". Not the recommended option. Carried by legal-email.create.r.who-may
+```
+
+```question
+id: q.legal-email-create-two-drafts-at-once
+blocks: [legal-email.create.k.same-time]
+ask: Two people with access to the same request could each open Email with Outlook on the same document at the same moment and both press Open in Outlook. Nothing in the spec says whether that is refused, allowed as two separate drafts, or guarded some other way. What should happen?
+options: [allowed: two separate legal-email rows and two separate Outlook drafts, one in each person's own mailbox, since each draft is created in the pressing person's own mailbox and the two can never collide (recommended); refuse the second call while the first is still in flight; warn the second person that someone else is already emailing this document, without refusing them]
+recommended: allowed: two separate legal-email rows and two separate Outlook drafts, one in each person's own mailbox, since each draft is created in the pressing person's own mailbox and the two can never collide
+default_if_no_answer: allowed: two separate legal-email rows and two separate Outlook drafts, one in each person's own mailbox, since each draft is created in the pressing person's own mailbox and the two can never collide
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: refuse the second call while the first is still in flight, pm:answers.md:160 "refuse the second call while the first is still in flight". Not the recommended option. Carried by legal-email.create.r.a-second-handoff-at-once-is-refused
+```
