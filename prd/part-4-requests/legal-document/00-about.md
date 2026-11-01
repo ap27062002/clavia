@@ -37,6 +37,7 @@ The store declares 13 fields, every one of them optional.
 | legal-document.f.removed | removed | `removed` | bool | no | no | n/a: not an id | a column the product is not meant to have. The PM ruled on 2026-10-30 that a document's own Delete destroys the row and every version on it (legal-document.r.a-documents-own-delete-is-permanent), so there is nothing for a flag to hold. What the code does instead is set this true and offer a restore that sets it back, leaving the row and all its versions in the store; that is one of the two code gaps against that one ruling, the other being the same flag on a request | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" · be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "fieldName: 'properties.removed', setValue: del" · pm:answers.md:79 "these are now two code gaps against one decision and not two decisions" |
 | legal-document.f.versions | versions | `versions` | list | no | yes | n/a: the only ids inside a version are the file handles of an outside store, and no thing page in this book stands behind them | every saved version of the document, newest last, each with its number, its name, whose it is, who made it, the file or the preview file it came from, the note typed with it, its tracked changes, its comparison marks, its approval and its moment. It is personal: `by` holds a person's id and name, `note` holds words a person typed, and a file's name is whatever the person called it | be:entities/ENTITY_TYPE/legal_document_4.json:161 "versions" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1780 "Map by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]" |
 | legal-document.f.contract-id | contract | `contractId` | id | no | no | legal-document.l.contract | declared a foreign key to the contract object, with the constraint switched off, for the contract a document ends up under. Nothing writes it: the automation that opens a contract from a request copies the request's documents into the retired document and version objects instead. legal-document.conflict.contract-is-never-written is that gap | be:entities/ENTITY_TYPE/legal_document_4.json:300 "contractId" · be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" |
+| legal-document.f.editor-file | editor file | `editorFile` | json | no | yes | legal-document.l.editor-session-users | not built yet (`ours: no-code-yet`). The live editing session on this document: which provider the `editorFile.provider` key names — the closed list is on [kinds-legal-document-editor.md](../kinds-legal-document-editor.md) — the file's id inside the request's own folder (legal-request.f.editor-folder), who has it open right now as a list of platform users under `openedBy`, when it was opened, when it was last synced, and whether the connector is live or needs reconnecting. Personal, because it names the people who have the file open. It is not a version: what gets saved when editing stops is a new row in legal-document.f.versions, exactly as an upload is today | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 
 ## 3. States
 Two stored places hold a state. `removed` says whether the document is still in the list. `signing.state` says where it stands with the signers, and a document that has never gone out for signature has no signing state at all. The enters-by and leaves-by cells name the automation in words, because every action on this thing is a not-written row rather than a page.
@@ -70,19 +71,20 @@ The request row's own answer is a cascade, which the PM closed again in as many 
 | legal-document.l.signing-envelope | unknown | `signing.envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope | unknown q.legal-document-signing-envelope | unknown q.legal-document-signing-envelope | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:118 "envelopeId" |
 | legal-document.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is not written this run | `contractId` | one | nothing | id only | n/a: nothing writes this column, so no contract's delete can reach a document through it; legal-document.conflict.contract-is-never-written names the gap | n/a: contracts have no archive in this app | n/a: contracts are never merged | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" |
 | legal-document.l.artifact | n/a: the platform's own stored doc record, which is the `e-artifact-detail` not-written row on the features page | `artifactId` | one | nothing | id only | n/a: nothing in this app deletes a platform doc record | n/a: a platform doc record has no archive in this app | n/a: a platform doc record is never merged by this app | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" |
+| legal-document.l.editor-session-users | n/a: the platform's own user table, not this app's record | `editorFile.openedBy` | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md).
+**What happens when someone acts on it:** [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Reclaim an editor session as a new version](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | legal-comment.l.document | [legal-comment](../legal-comment/00-about.md) | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
-| legal-request.l.main-document | [legal-request](../legal-request/00-about.md) | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged |
+| legal-request.l.main-document | [legal-request](../legal-request/00-about.md) | id only | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | n/a: documents have no archive | n/a: documents are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-request). The answer and its rule live on the page in the last column.
 
@@ -90,10 +92,17 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | A request's delete takes every document on it and every version of each | legal-document.r.a-request-delete-takes-every-document-and-version | [open](../../answers/legal-request-delete.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-comment.sync-comment (Sync a comment with Word or Google Docs) | legal-comment.l.document | keep | the document is unaffected; only the comment thread is created or updated | legal-comment.sync-comment.r.a-native-comment-becomes-a-thread | [open](../../answers/legal-comment-sync-comment.md) |
 | legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting from another status, and taken out of it when the status leaves Waiting, with a second line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| Editor connector (outside) (`actor.editor-connector`) | legal-document.reclaim-as-version | [open](../../answers/legal-document-reclaim-as-version.md) |
 
 <!-- made by build.py: end -->
 
@@ -336,8 +345,8 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | verb | action | source |
 |---|---|---|
 | create | legal-document.add | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:362 "Legal Document \| Add" |
-| update | n/a: `Legal Document \| Change` renames a document or a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 "Legal Document \| Change" |
-| delete | n/a: `Legal Document \| Change`, told to delete, sets the removed flag; its page is owed and not written yet, and legal-document.conflict.delete-is-a-flag says what the flag is not | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "op must be rename, delete or restore" |
+| update | legal-document.update | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 "Legal Document \| Change" |
+| delete | legal-document.delete | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "op must be rename, delete or restore" |
 | archive | n/a: a document has no archive; the object declares no archived state and the removed flag is the only way one leaves the list | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
 | restore | n/a: `Legal Document \| Change`, told to restore, puts the removed flag back to false. It is an operation the product is not meant to have at all, under dec.2026-10-28.delete-is-a-hard-delete as the PM extended it on 2026-10-30; its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "not deleted" |
 | move | n/a: a document belongs to one request and moves nowhere; nothing writes its request column after the row is created | be:entities/ENTITY_TYPE/legal_document_4.json:54 "requestId" |
@@ -348,6 +357,9 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | approve | n/a: `Legal Document \| Approval` writes the approval onto a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:101 "Legal Document \| Approval" |
 | send for signature | n/a: `Legal Intake \| Signing` sets the signing state and the lock. Its page is owed and not written yet; it also writes the request, so the request's own page names the fields it sets there | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_3.json:270 "Legal Intake \| Signing" |
 | take what a chat turn produced | n/a: `Legal Intake \| After Turn` saves what an assistant turn wrote as a new version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json:201 "Legal Intake \| After Turn" |
+| open in an editor | legal-document.open-in-editor | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
+| reclaim an editor session as a version | legal-document.reclaim-as-version | pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says" |
+| reconnect after a token expires | legal-document.reconnect-editor | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 
 ## 11. History rule
 Every automation that writes a document writes one row on the request's activity thread beside it, which is the `legal_activity` record and its own page. The automation is named in words below, because none of the seven has a page yet.
@@ -368,6 +380,7 @@ Every automation that writes a document writes one row on the request's activity
 | legal-document.conflict.contract-is-never-written | the object declares legal-document.f.contract-id, a Contract column, as a foreign key to the contract object, and indexes it, so a document is meant to be findable from the contract it ended up under | the automation that opens a contract from a request writes the key back onto the request and copies the request's documents into the retired document and version objects, so it never writes this column; no other automation writes it, and no screen reads it | q.legal-document-contract-never-written, which the PM handed to the developers on 2026-10-30 (pm:answers.md:78 "the developers' call") with the drift in front of them. This book asserts neither target, so the conflict stands as read and the choice is theirs | be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:28 "copies the request's legal_document rows into OBJ_lb_request_document / OBJ_lb_document_version" |
 | legal-document.conflict.delete-is-a-flag | dec.2026-10-28.delete-is-a-hard-delete, a one-way door the PM closed on 2026-10-28 and confirmed again on 2026-10-29, says a delete takes the request, its thread, its documents and their versions away for good | the code's own delete of one document sets a removed flag and offers a restore that puts it back, so the row and every version on it stay in the store and the word delete means hidden from a list | settled: the PM ruled on 2026-10-30 that a document's own Delete is the same permanent delete (pm:answers.md:79 "permanently, like a request"). Source a is the product and source b is a defect, so this stopped being a conflict between two sources and became one code gap under one decision — legal-document.r.a-documents-own-delete-is-permanent under dec.2026-10-28.delete-is-a-hard-delete, with `f.document-delete-is-a-flag-with-a-restore` in `prd-work/findings.md` as the row the developers work from | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "op must be rename, delete or restore" · pm:answers.md:8 "take the request, its thread, its documents and their versions away for good at once" |
 | legal-document.conflict.source-means-two-things | legal-document.f.source is a column named `source` whose meaning on this record is whose paper the document is: ours, theirs or Clavia's. The frontend says so in as many words where it reads the row | a request stores a column of the same name, `source`, whose meaning is which channel the ask arrived on — Slack, Outlook, a form — and it is a declared pick list where this one is free text. A reader who meets both records on one screen meets one stored name with two unrelated meanings and two different shapes | q.legal-document-source-means-two-things | be:entities/ENTITY_TYPE/legal_document_4.json:91 "source" · fe:data/intakeRecords.ts:170 "whose it is: ours \| theirs \| clavia" |
+| legal-document.conflict.change-tests-nobody | `Legal Document \| Change` is the only automation that renames, deletes or restores a document, and the screens that call it gate their two controls to a lawyer or a legal admin | the automation itself tests nobody calling it: a caller with a documentId and an op reaches rename, delete or restore with no check on who they are, the same shape of gap `legal_comment`'s one automation has | settled by dec.2026-10-31.simple-request-accessibility: deferred to legal-request.r.who-may-read-a-request, kept deliberately simple (pm:answers.md:110 "There is no complexity here"). No separate rename, delete or restore check is asked of this automation; whoever may reach the request may do all three, and the code gap is that the server tests this nowhere yet (q.legal-request-where-the-read-boundary-sits, still open) | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (!d.id) return [ok: false, error: 'no such document']" |
 | legal-document.conflict.history-personal | the activity row each of the seven automations writes carries the document's title and the version's name into its words, and the version name a person typed is part of a field this page marks personal | the book's own rule is that history never copies a personal field. dec.2026-10-29.nothing-is-masked-access-is-the-protection settles that nothing on a request or its thread is masked or erased, which keeps the copy there rather than taking it out, and leaves who may reach the request as the only protection on it | settled: the PM ruled on 2026-10-30 that a version line may keep the name it quotes, on that same ground (pm:answers.md:77 "a version line reads as nothing without the name it quotes"). Source b wins under dec.2026-10-29.nothing-is-masked-access-is-the-protection, and the row stays as the record of what the book's own rule gave up | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "renamed v' + n + ' from ' + old + ' to ' + str(p.name)" |
 
 ## 14. Open questions
@@ -381,8 +394,8 @@ recommended: nothing: the column comes out, because the newest version already c
 default_if_no_answer: nothing: the column comes out, because the newest version already carries who made it and when
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, not the recommended one — pm:answers.md:130 "the platform user, as the id already suggests, written by the save-version automation whenever a person saves one". Decided, not built, and the named mechanism needs correcting: `Legal Document | Save Version` has no caller at all, so whichever real version-creating action lands a save — today that is [reclaim-as-version](reclaim-as-version.md), on an idle timeout or a closed session — is where this would actually need to write, not the uncalled automation the option names
 ```
 
 ```question
@@ -394,6 +407,19 @@ recommended: a record of its own for an envelope, so several documents in one en
 default_if_no_answer: an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
 door: two-way
 who: the PM, Apoorva Ankit
+status: answered
+answer: the developers' call — pm:answers.md:131 "developers' call". None of the three listed options is chosen. The open remainder is carried forward as q.legal-document-signing-envelope-is-the-developers-call
+```
+
+```question
+id: q.legal-document-signing-envelope-is-the-developers-call
+blocks: [legal-document.l.signing-envelope, legal-document.f.signing, legal-document.s.out-for-signature]
+ask: A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at?
+options: [an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record; a record of its own for an envelope, so several documents in one envelope share a row and the signers hang off it; the signing provider's own envelope handle only, so the pair is an outside handle and not a link into this app]
+recommended: a record of its own for an envelope, so several documents in one envelope share a row and the signers hang off it
+default_if_no_answer: an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
+door: two-way
+who: whoever next touches this code — not the PM's, under pm:answers.md:131
 status: open
 answer: none
 ```
@@ -472,6 +498,6 @@ recommended: rename it to whose and declare the three values as a closed list, s
 default_if_no_answer: leave the name alone and write the clash down, because renaming a stored column costs more than the confusion does
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:132 "developers' call". None of the three listed options is chosen; this book asserts neither a rename nor a leave-as-is. Whoever next touches this code should record which way it goes
 ```

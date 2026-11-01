@@ -1,0 +1,108 @@
+---
+id: book.answer-legal-document-open-in-editor
+kind: generated
+title: What happens when someone does this: Open a document in Word or Google Docs
+status: generated
+---
+
+# What happens when: Open a document in Word or Google Docs
+
+Action `legal-document.open-in-editor`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-4-requests/legal-document/open-in-editor.md](../part-4-requests/legal-document/open-in-editor.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
+- **Started from:** "Open in Word" on Request page (the toolbar of the document pane. **Not built yet** (`ours: no-code-yet`): the control still calls the same text-blob download as screen.request-page.download, so Word is never opened and nothing comes back; the row below names the target it owes, under dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder).
+- **Where the code starts it:** `screen.request-page.open-in-word`.
+- **Its own rules:** 5 (5 decided).
+- **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.
+- **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+
+## 1. What it does
+
+Not built yet (`ours: no-code-yet`). A lawyer or legal admin picks Open in Word (or Open in Google
+Docs) on the latest version of a document. Clavia makes the request's own SharePoint or Google
+Drive folder the first time anybody opens any of its documents, makes the document's own file
+inside that folder the first time that document is opened, and opens it for the caller in a new
+tab. A second person opening the same document reuses the same file.
+
+(from [part-4-requests/legal-document/open-in-editor.md](../part-4-requests/legal-document/open-in-editor.md))
+
+## 2. Rules it follows
+
+#### legal-document.open-in-editor.r.a-requests-folder-is-made-once · A request's editor folder is made once and reused by every document on it
+**When** a document on a request is opened in an editor and the request has no `editor-folder` yet, **the system shall** create one — on the workspace's connected SharePoint site, or its connected Google shared drive — and **shall** store it on the request, so every later document on that request reuses the same folder.
+- Status: decided.
+- Example legal-document.open-in-editor.x.first-open-makes-the-folder: Given RQ-1052 has never had any document opened in an editor. When Ana presses Open in Word on the Northwind NDA. Then a SharePoint folder is made for RQ-1052 and stored on the request; a file for the Northwind NDA is made inside that folder, from its current version; the document row shows "Editing in Word since just now by Ana".
+
+#### legal-document.open-in-editor.r.a-documents-file-is-made-once · A document's editor file is made once and reused after
+**When** a document is opened in an editor and it has no `editor-file` yet, **the system shall** create one inside the request's folder, from the document's current version, and **shall** reuse the same file on every later open — so a second person opening the same document joins the same file rather than starting a second copy.
+- Status: decided.
+- Example legal-document.open-in-editor.x.second-open-joins-the-first: Given Ana already has the Northwind NDA open in Word, inside RQ-1052's folder. When Roger, also on the request, presses Open in Word on the same document. Then Roger opens the same file Ana has open, not a second copy; the document row shows both names: "Editing in Word since … by Ana, Roger"; read back: reopening the request's folder in SharePoint afterward still shows exactly one file for the Northwind NDA, open to both Ana and Roger.
+
+#### legal-document.open-in-editor.r.a-locked-document-opens-read-only · A locked document opens read only
+**When** somebody opens a document that is out for signature or signed, **the system shall** open it read only and **shall** label the control "Open in Word (read only)" rather than refuse it outright, so a locked document may still be read in its native editor without risking a new version on it.
+- Status: decided.
+- Example legal-document.open-in-editor.x.a-locked-document-opens-read-only: Given the Northwind NDA is out for signature. When Ana presses "Open in Word (read only)". Then the file opens, and Word itself refuses her edits because the file was opened read only; no new version can come from this session.
+
+#### legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download · With no editor connected, Open in Word falls back to a download
+**When** the workspace has connected neither SharePoint nor Google Docs, **the system shall** run screen.request-page.download in its place rather than show a control that cannot work, so the menu's wording and what pressing it does never disagree.
+- Status: decided.
+- Example legal-document.open-in-editor.x.no-editor-connected-falls-back-to-download: Given the workspace has connected neither SharePoint nor Google Docs in Settings › Connectors. When Ana presses Open in Word on the Northwind NDA. Then the control downloads a .docx copy instead, exactly as screen.request-page.download does; no editor-folder and no editor-file are made, because there is nowhere to put either one.
+
+#### legal-document.open-in-editor.r.who-may · Only a lawyer or a legal admin may open a document in an editor
+**The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, the same two roles every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
+- Status: decided.
+- Example legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control: Given Priya is on RQ-1052's deal team as a stakeholder, not a lawyer or a legal admin. When Priya opens the request page. Then she sees the document pane, but no Open in Word or Open in Google Docs control on it; the same is true of every other document control on the page — download, compare, email.
+
+## 3. What happens to linked things
+
+### Links this action changes
+
+- **legal-document.l.request** (legal-document → legal-request): **keep**. The request gains an editor folder if it did not have one; the document itself is unchanged apart from its new editor-file.
+  - Rule [legal-document.open-in-editor.r.a-requests-folder-is-made-once](../part-4-requests/legal-document/open-in-editor.md) · A request's editor folder is made once and reused by every document on it (its words are above).
+
+## 4. People part way through
+
+- **Google Docs (Legal document editor kinds)** (`kind.legal-document-editor.google`): **n/a: not a wait state**. The same — a Google Doc opens in a new tab with nothing left pending.
+  - Rule [legal-document.open-in-editor.r.a-documents-file-is-made-once](../part-4-requests/legal-document/open-in-editor.md) · A document's editor file is made once and reused after (its words are above).
+- **SharePoint Word (Legal document editor kinds)** (`kind.legal-document-editor.sharepoint`): **n/a: not a wait state**. The caller is taken straight into the opened file, in a new tab, with nothing left pending.
+  - Rule [legal-document.open-in-editor.r.a-documents-file-is-made-once](../part-4-requests/legal-document/open-in-editor.md) · A document's editor file is made once and reused after (its words are above).
+
+## 5. Step kinds and triggers it reaches
+
+It edits a list that people walk through (kind.legal-document-editor). Each kind with an outside effect has its row in section 4.
+
+## 6. History rows it writes
+
+None: no history rule names this action.
+
+
+## 7. Other cases
+
+- **call-fails**: [q.legal-document-open-in-editor-folder-made-then-file-fails](../part-4-requests/legal-document/open-in-editor.md). Open question: Opening a document can write two things in one run: the request's editor-folder, when this is the request's first ever open, and the document's own editor-file. If the folder is made but creating the file inside it then fails (a connector error, a name clash), is the half-made folder kept for the next attempt to reuse, or rolled back?
+- **changed-while-open**: n/a, the request page already reloads a document's row after any write; a second person's open shows up in the "Editing since" band on the next read, same as any other field update.
+- **copy**: n/a, opening a document creates no copy of the document row; the outside file is the only new thing, and legal-document.f.versions is untouched until somebody reclaims it.
+- **input-while-busy**: n/a, the outside case above is a refusal to allow edits inside the editor, not a refusal of the Open control itself, so nothing here is "busy" in the sense this case asks about.
+- **outside**: [legal-document.open-in-editor.x.a-locked-document-opens-read-only](../part-4-requests/legal-document/open-in-editor.md). Given the Northwind NDA is out for signature. When Ana presses "Open in Word (read only)". Then the file opens, and Word itself refuses her edits because the file was opened read only; no new version can come from this session.
+- **part-done**: [q.legal-document-open-in-editor-folder-made-then-file-fails](../part-4-requests/legal-document/open-in-editor.md). Open question: Opening a document can write two things in one run: the request's editor-folder, when this is the request's first ever open, and the document's own editor-file. If the folder is made but creating the file inside it then fails (a connector error, a name clash), is the half-made folder kept for the next attempt to reuse, or rolled back?
+- **same-time**: [legal-document.open-in-editor.x.second-open-joins-the-first](../part-4-requests/legal-document/open-in-editor.md). Given Ana already has the Northwind NDA open in Word, inside RQ-1052's folder. When Roger, also on the request, presses Open in Word on the same document. Then Roger opens the same file Ana has open, not a second copy; the document row shows both names: "Editing in Word since … by Ana, Roger"; read back: reopening the request's folder in SharePoint afterward still shows exactly one file for the Northwind NDA, open to both Ana and Roger.
+- **time**: n/a, the open takes effect at once; nothing about it depends on when it happens.
+- **who-may**: [legal-document.open-in-editor.r.who-may](../part-4-requests/legal-document/open-in-editor.md) · Only a lawyer or a legal admin may open a document in an editor (decided).
+
+## 8. Where the screen says something else
+
+- screen.request-page.open-in-word shows: "Open in Word", or "Open in Word (read only)" on a locked document. What really happens: not built yet: today it downloads a text blob under either label (rule [legal-document.open-in-editor.r.a-locked-document-opens-read-only](../part-4-requests/legal-document/open-in-editor.md)).
+
+## 9. Rules on other pages that decide part of this
+
+None.
+
+
+## 10. Open questions on the way
+
+- [q.legal-document-open-in-editor-folder-made-then-file-fails](../part-4-requests/legal-document/open-in-editor.md) (one-way door, answered): Opening a document can write two things in one run: the request's editor-folder, when this is the request's first ever open, and the document's own editor-file. If the folder is made but creating the file inside it then fails (a connector error, a name clash), is the half-made folder kept for the next attempt to reuse, or rolled back? If no answer: wait.
+- [q.legal-document-open-in-editor-who-may](../part-4-requests/legal-document/open-in-editor.md) (one-way door, answered): screen.request-page.open-in-word is offered today to a lawyer or a legal admin, the same two roles every document control is offered to. The 2026-10-30 spec says who may open it is "The request's Deal Team and Legal". Is a stakeholder on the deal team meant to get this control too, which no document control offers them today? If no answer: wait.
+
+See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

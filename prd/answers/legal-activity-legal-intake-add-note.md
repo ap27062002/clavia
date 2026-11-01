@@ -166,6 +166,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
+- **call-fails**: [legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back](../part-4-requests/legal-activity/legal-intake-add-note.md) · A line somebody wrote is never undone by a failed stamp (decided).
 - **changed-while-open**: n/a, settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open; a post adds a line of its own and overwrites nothing another writer could have changed.
 - **copy**: n/a, a line is never copied, and neither is the request it sits on; every write to this store builds a fresh line from fresh values.
 - **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs.

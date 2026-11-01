@@ -171,8 +171,8 @@ recommended: small, covering the stored template and the three automations that 
 default_if_no_answer: small, covering the stored template and the three automations that read it, and come back once the Templates chapter has settled who owns the library, with the depth staying open
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:151 "leave it, revisit with the rest of Templates". Small depth stands, to be revisited once the rest of part-3-templates is written
 ```
 
 ```question

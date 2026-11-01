@@ -96,3 +96,57 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.playbook-link-name-scope | Harshal Kotti | 2026-10-31 | as ChargePoint: a link name the owner picks, unique across every kind of artifact, not only playbooks |
 | q.playbook-publish-and-share | Harshal Kotti | 2026-10-31 | as ChargePoint: one Publish dialog that also decides who can view, and no Unpublish; Vercel's separate Publish and Share was the other option |
 | q.playbook-access-enforced-by-server | Harshal Kotti | 2026-10-31 | as ChargePoint: the server enforces who may see a playbook — publishing grants a viewer permission on the platform, the list returns only what this person may see, and the app's role stops letting every user read every playbook. Today the screens only hide a restricted playbook and a direct API call reads it |
+| q.legal-comment-word-sync-scope | Apoorva Ankit | 2026-10-31 | full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out. That carries WD-1 and WD-2 in with it — SharePoint Word and Google Docs editing, both — because two-way comment sync has nothing to sync with until a document can actually be opened and edited in one of the two; Open in Word stays a stub otherwise |
+| q.legal-comment-external-visibility | Apoorva Ankit | 2026-10-31 | unchanged: an External comment is marked by who wrote it and nothing more. legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it |
+| q.legal-document-open-in-editor-who-may | Apoorva Ankit | 2026-10-31 | keep it lawyer and legal admin only, the same two roles every document control is gated to today. The 2026-10-30 spec's "The request's Deal Team and Legal" is read as loose wording rather than a literal widening |
+| q.legal-document-reclaim-idle-minutes | Apoorva Ankit | 2026-10-31 | 10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says |
+| q.legal-document-reclaim-and-pending-approval | Apoorva Ankit | 2026-10-31 | deferred to the approvals pass itself, since neither approve.md nor its mid-flight rules exist yet |
+| q.legal-document-reclaim-while-locking | Apoorva Ankit | 2026-10-31 | the send itself is refused while anybody has the document open for editing, so the two can never race |
+| q.legal-document-open-in-editor-folder-made-then-file-fails | Apoorva Ankit | 2026-10-31 | the developers' call: leave it to whatever the platform's own two-step write naturally does, recorded once there is code to read |
+| q.legal-document-reconnect-who-may | Apoorva Ankit | 2026-10-31 | leave it for Settings — whoever can reach Settings › Connectors, not a document-page question. Focus moves to making Intake work rather than settling every connector permission now |
+| q.legal-document-update-rename-race | Apoorva Ankit | 2026-10-31 | the developers' own judgement, once there is a real multi-user test to run against |
+| q.legal-document-delete-no-restore-after-the-toast | Apoorva Ankit | 2026-10-31 | leave it exactly as it is — the 10-second window is enough, and a document deleted by mistake and not caught in time is an acceptable loss |
+| q.legal-document-delete-is-reversible-after-all | Apoorva Ankit | 2026-10-31 | a delete is a delete, with an alert, as in the scope and the prototype — the permanent rule stands as the target, confirmed before it runs rather than undone after |
+| q.legal-request-who-may-read | Apoorva Ankit | 2026-10-31 | let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here |
+| q.legal-request-where-the-read-boundary-sits | Apoorva Ankit | 2026-10-31 | this is a platform level thing let it be |
+| q.legal-document-approval-due-date-should-match-the-rest-of-the-book | Apoorva Ankit | 2026-10-31 | see i think there i an AI slop soewhere , currently we are building intake flow , the settings , routing  will come into play later on in the development , currently the user raises a request with a due date that has to be set [ take my words for final ] |
+| q.legal-activity-change-deal-team-who-may | Apoorva Ankit | 2026-10-31 | legal, and the person the request is assigned to, and nobody else |
+| q.legal-document-approve-and-a-reclaimed-version | Apoorva Ankit | 2026-10-31 | a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time |
+| q.legal-document-reconnect-pressed-twice | Apoorva Ankit | 2026-10-31 | let devs decide these |
+| q.legal-request-update-draft-who-may | Apoorva Ankit | 2026-10-31 | the update field should only be visible to lawyer ( admin ) + assigness |
+| q.legal-activity-change-deal-team-same-time | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-activity-change-deal-team-title-from-the-member-row | Apoorva Ankit | 2026-10-31 | the member's title is enough, as the screen does today |
+| q.legal-activity-msg-writer | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-activity-ref-docid-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-activity-update-field-half-done | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-activity-update-field-silent-changes | Apoorva Ankit | 2026-10-31 | yes, both should write a line |
+| q.legal-activity-update-field-type-change-and-the-ladder | Apoorva Ankit | 2026-10-31 | will not change in mid negotiation or mid request |
+| q.legal-activity-who-userid-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-comment-assignee-target | Apoorva Ankit | 2026-10-31 | the platform's own user, on every object that uses the name, and a bare user id is not a personal value on its own |
+| q.legal-comment-author-userid-target | Apoorva Ankit | 2026-10-31 | the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it, and a bare user id is not a personal value on its own |
+| q.legal-comment-has-no-caller | Apoorva Ankit | 2026-10-31 | in — wire it up |
+| q.legal-comment-mentions-userid-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-comment-reply-author-userid-target | Apoorva Ankit | 2026-10-31 | the platform's own user id, which is what the authority test compares it with |
+| q.legal-document-last-edited-by | Apoorva Ankit | 2026-10-31 | the platform user, as the id already suggests, written by the save-version automation whenever a person saves one |
+| q.legal-document-signing-envelope | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-document-source-means-two-things | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-crm-id-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-deal-owner-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-delete-is-not-atomic | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-due-source-values | Apoorva Ankit | 2026-10-31 | leave it a plain string and let each writer choose its own word, which means no screen can ever rely on the value |
+| q.legal-request-platform-user-target | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-resolved-by-meaning | Apoorva Ankit | 2026-10-31 | who finished the ask, as a person, which makes it personal and a second copy of a name on the row |
+| q.legal-request-same-names-different-shapes | Apoorva Ankit | 2026-10-31 | no idea — take the default: treat each one as two different columns that happen to share a word |
+| q.legal-request-undeclared-json-shapes | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-request-update-draft-same-time | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-intake-settings-create-document-count-is-a-promise | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-template-who-writes-one | Apoorva Ankit | 2026-10-31 | yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes |
+| q.legal-template-storage-folder | Apoorva Ankit | 2026-10-31 | one shared library folder, one file per template |
+| q.legal-template-storage-versions | Apoorva Ankit | 2026-10-31 | real version history, like documents |
+| q.legal-template-create-who-else-may | Apoorva Ankit | 2026-10-31 | that we will take up later |
+| q.legal-template-update-editing-a-live-template | Apoorva Ankit | 2026-10-31 | that we would take up in templates |
+| q.legal-template-update-same-time | Apoorva Ankit | 2026-10-31 | acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it |
+| q.legal-template-open-in-editor-folder-made-then-file-fails | Apoorva Ankit | 2026-10-31 | developers' call |
+| q.legal-template-reclaim-field-list-rederivation-ambiguity | Apoorva Ankit | 2026-10-31 | leave it for devs |
+| q.templates-depth | Apoorva Ankit | 2026-10-31 | leave it, revisit with the rest of Templates |
+| q.legal-template-request-type-picks-nothing | Apoorva Ankit | 2026-10-31 | the map decides and the column comes off the template, so what is offered for a type is set in one place and a template carries no claim about it |

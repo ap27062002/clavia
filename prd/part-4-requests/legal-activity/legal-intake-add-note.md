@@ -690,6 +690,7 @@ and is answered on the request's own pages.
 | legal-activity.legal-intake-add-note.k.who-may | who-may | legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post |
 | legal-activity.legal-intake-add-note.k.time | time | legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active |
 | legal-activity.legal-intake-add-note.k.part-done | part-done | legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back |
+| legal-activity.legal-intake-add-note.k.call-fails | call-fails | legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back |
 | legal-activity.legal-intake-add-note.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open; a post adds a line of its own and overwrites nothing another writer could have changed |
 | legal-activity.legal-intake-add-note.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 

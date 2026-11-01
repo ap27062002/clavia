@@ -602,8 +602,8 @@ recommended: the platform's own user id, as the signed-in session gives it, with
 default_if_no_answer: the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:124 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -615,8 +615,8 @@ recommended: a `legal_document` row, which is what Change Comment puts there
 default_if_no_answer: a `legal_document` row, which is what Change Comment puts there
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:120 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question
@@ -641,8 +641,8 @@ recommended: drop it: the words live in `what` and one home for the message is e
 default_if_no_answer: drop it: the words live in `what` and one home for the message is enough
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the developers' call — pm:answers.md:119 "developers' call". None of the three listed options is chosen; this book asserts no target
 ```
 
 ```question

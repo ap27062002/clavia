@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "the chat's own title" on screen.project-page.chat (other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions); "Create Draft" on screen.template-page.create-draft (other part: part-3-templates. The foot of one template's page).
+- **Started from:** "the chat's own title" on screen.project-page.chat (other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions); "Create Draft" on One template's own edit screen (other part: part-3-templates. The foot of one template's page).
 - **Where the code starts it:** `screen.project-page.chat`, `screen.template-page.create-draft`.
 - **Its own rules:** 3 (3 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
