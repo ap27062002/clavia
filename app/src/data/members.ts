@@ -140,12 +140,22 @@ export function useMemberIndex(): MemberIndex {
 }
 
 /**
- * Legal: a member whose role is admin or lawyer — the test Legal Document | SharePoint applies to
- * Open in Word (legal-document.open-in-editor.r.who-may). The server refuses anyone else; this
- * only decides which controls a screen draws.
+ * The Legal Brain app roles that count as legal for Open in Word: Legal, and the two Admin
+ * roles. The same ids Legal Document | SharePoint (v4) checks the caller's app roles against.
  */
-export function isLegalMember(member: Pick<MemberRow, 'role'> | undefined): boolean {
-  return member?.role === 'admin' || member?.role === 'lawyer'
+export const LEGAL_ROLE_IDS: ReadonlySet<string> = new Set([
+  '6ae6e7c2bb03e47586493e1f', // Legal
+  '66f6619ee1b7374cd11869e1', // Admin
+  '69d62dc61f85b1915f7de6fd', // Admin
+])
+
+/**
+ * Legal: an app user holding the Legal or Admin role — the test Legal Document | SharePoint
+ * applies to Open in Word (legal-document.open-in-editor.r.who-may). The server refuses anyone
+ * else; this only decides which controls a screen draws.
+ */
+export function isLegalUser(roleIds: readonly string[] | undefined): boolean {
+  return (roleIds ?? []).some((id) => LEGAL_ROLE_IDS.has(id))
 }
 
 /** A member's name from a row id or a member key, falling back to the raw value. */

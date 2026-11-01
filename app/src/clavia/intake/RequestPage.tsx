@@ -122,7 +122,8 @@ import {
   useWordFile,
   useOpenInWord,
   SHAREPOINT_NOT_SET_UP,
-  isLegalMember,
+  isLegalUser,
+  useSignedInUser,
   liveEditorFile,
   useRequestActivity,
   useRequestComments,
@@ -551,8 +552,9 @@ export default function RequestPage() {
   const people = usePeople()
   // the comments pane still names authors by member row (LB-162)
   const index = useMemberIndex()
-  // admin or lawyer: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
-  const legal = isLegalMember(index.current)
+  // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
+  const signedIn = useSignedInUser()
+  const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()

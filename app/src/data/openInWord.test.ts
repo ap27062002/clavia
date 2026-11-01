@@ -3,15 +3,16 @@
 import { describe, expect, it } from 'vitest'
 
 import { liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
-import { isLegalMember } from '@/data/members'
+import { isLegalUser } from '@/data/members'
 
-describe('isLegalMember (r.who-may)', () => {
-  it('is true for an admin or a lawyer only', () => {
-    expect(isLegalMember({ role: 'admin' })).toBe(true)
-    expect(isLegalMember({ role: 'lawyer' })).toBe(true)
-    expect(isLegalMember({ role: 'requester' })).toBe(false)
-    expect(isLegalMember({ role: undefined })).toBe(false)
-    expect(isLegalMember(undefined)).toBe(false)
+describe('isLegalUser (r.who-may)', () => {
+  it('is true for the Legal or an Admin app role only', () => {
+    expect(isLegalUser(['6ad80beb1459405421d1ee80', '6ae6e7c2bb03e47586493e1f'])).toBe(true)
+    expect(isLegalUser(['66f6619ee1b7374cd11869e1'])).toBe(true)
+    expect(isLegalUser(['69d62dc61f85b1915f7de6fd'])).toBe(true)
+    expect(isLegalUser(['6ad80beb1459405421d1ee80'])).toBe(false)
+    expect(isLegalUser([])).toBe(false)
+    expect(isLegalUser(undefined)).toBe(false)
   })
 })
 
