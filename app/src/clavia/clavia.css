@@ -3123,7 +3123,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-vers-h:not(:first-child) { margin-top: 4px; border-top: 1px solid #F1EFEB; padding-top: 10px; }
 .rqp { transition: grid-template-columns 340ms cubic-bezier(.4, 0, .1, 1); }
 .rqp-right { min-width: 0; overflow: hidden; }
-.rqp.is-doc-hidden { grid-template-columns: minmax(0, 1fr) 0fr; }
+.rqp.is-doc-hidden { grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); }
 .rqp.is-doc-hidden .rqp-left { border-right: 0; }
 .rqp.is-doc-hidden .rqp-doc-open { display: inline-flex; }
 .rqp-fold { display: grid; place-items: center; width: 32px; height: 32px; margin-left: 2px; border: 0; border-radius: 9px; background: none; color: var(--text-faint); cursor: pointer; }
@@ -4276,7 +4276,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-cpanel.rqp-cpanel--tab .wd-card:not(.is-on):hover::after { opacity: 1; }
 .rqp-cpanel.rqp-cpanel--tab .wd-card:not(.is-on):hover::before, .rqp-cpanel.rqp-cpanel--tab .wd-card:not(.is-on):hover + .wd-card::before { opacity: 0; }
 .rqp-cpanel.rqp-cpanel--tab .rqp-cp-list > .wd-card:first-child, .rqp-cpanel.rqp-cpanel--tab .rqp-cp-list > .wd-card.has-band:first-child, .rqp-cpanel.rqp-cpanel--tab .rqp-cp-list > .wd-card.has-band:first-child:not(.is-on):hover, .rqp-cpanel.rqp-cpanel--tab .rqp-cp-list > .wd-card.has-band.is-on:first-child { padding-top: 12px; }
-.rqp.is-doc-hidden { grid-template-columns: minmax(0, 1fr) 0fr !important; }
+.rqp.is-doc-hidden { grid-template-columns: minmax(0, 1fr) minmax(0, 0fr) !important; }
 @container (max-width: 960px) {
   .rqp.is-doc-hidden { grid-template-columns: minmax(0, 1fr) !important; }
 }
@@ -6340,8 +6340,11 @@ button.pbp-scope:hover { background: var(--tint); }
    (proto `fitCmts`, src/modules-work.js:3419, which sets `0px minmax(0, 1fr)` and hides the
    splitter). A `0fr` track is the same move in the shape this sheet already uses one line
    above for `is-doc-hidden`, and it inherits that rule's 340ms grid-template-columns
-   transition, so the fold is animated without a second keyframe. */
-.rqp.is-cmt-focus { grid-template-columns: 0fr minmax(0, 1fr); }
+   transition, so the fold is animated without a second keyframe. Both ends are written as
+   `minmax(0, <fr>)`: a browser interpolates the track list only when every pair of tracks has
+   the same shape, and a bare `0fr` against `minmax(0, 1fr)` swaps in one frame halfway through
+   — the jump this used to make. `foldTracks.test.ts` holds the sheet to it. */
+.rqp.is-cmt-focus { grid-template-columns: minmax(0, 0fr) minmax(0, 1fr); }
 /* `min-width: 0` is what actually lets the track reach zero: a grid item's default
    `min-width: auto` floors the track at the content's min-content width, so without this the
    column stops at the width of the longest unbreakable word in the request. `.rqp-right`
@@ -6353,6 +6356,42 @@ button.pbp-scope:hover { background: var(--tint); }
      nothing to make room for — and collapsing the request would leave an empty page. */
   .rqp.is-cmt-focus { grid-template-columns: minmax(0, 1fr); }
   .rqp.is-cmt-focus .rqp-left { overflow: visible; }
+}
+
+/* ── the comments fold, as one motion ──────────────────────────────────────── */
+
+/* Opening the comments used to land three changes in one frame: the request column squeezed
+   (its text re-wrapping every frame), the document column swapped from a flex column to a grid,
+   and a full-width pane appeared. On the wide page the three now move together on the grid's own
+   timing: the request slides left out at the width it had, the document grows into the room, and
+   the pane grows in from the right edge. `has-cmts` follows the button, so the track and the
+   paddings start back the moment it is pressed; RequestPage only keeps the pane MOUNTED until
+   that close has played (`useTrailing`), and pins the request's width while it folds
+   (`--rqp-left-w`). The one-column page has no tracks to move and is left as it was. */
+.rqp { --rqp-fold: 340ms cubic-bezier(.4, 0, .1, 1); }
+
+@container (min-width: 961px) {
+  .rqp.is-left-pinned .rqp-left { overflow: hidden; }
+  .rqp.is-left-pinned .rqp-left-in { width: var(--rqp-left-w); }
+  .rqp.is-left-pinned .rqp-dock { right: auto; width: var(--rqp-left-w); }
+  .rqp-left-in, .rqp-dock { transition: transform var(--rqp-fold), opacity var(--rqp-fold); }
+  .rqp.is-cmt-focus .rqp-left-in, .rqp.is-cmt-focus .rqp-dock { transform: translateX(-32px); opacity: 0; }
+
+  /* The document column is the two-track grid whether the pane is up or not, so opening it
+     grows a track from 0 instead of swapping layouts. */
+  .rqp-right { display: grid; grid-template-columns: minmax(0, 1fr) 0px; grid-template-rows: auto minmax(0, 1fr); transition: grid-template-columns var(--rqp-fold); }
+  .rqp-right.has-cmts { grid-template-columns: minmax(0, 1fr) clamp(380px, 38%, 480px); }
+  .rqp-right--empty { grid-template-columns: none; grid-template-rows: none; }
+  .rqp-docbody { display: contents; }
+  .rqp-right > .rqp-bar { grid-column: 1; grid-row: 1; }
+  .rqp-right .rqp-scroll { grid-column: 1; grid-row: 2; transition: padding var(--rqp-fold); }
+  .rqp-right .rqp-page { transition: padding var(--rqp-fold); }
+  /* Shown whenever it is mounted, so it is still there to slide out after `has-cmts` drops; never
+     narrower than it reads at, so it moves whole and the column's edge clips it, rather than its
+     cards re-wrapping as the track grows. */
+  .rqp .rqp-right .rqp-cpanel { display: flex; grid-column: 2; grid-row: 1 / span 2; justify-self: start; width: 100%; min-width: 380px; }
+  /* a closing pane is only on the page for its exit, so nothing in it answers a click */
+  .rqp .rqp-right:not(.has-cmts) .rqp-cpanel { pointer-events: none; }
 }
 
 /* ── the @ picker, over a composer ─────────────────────────────────────────── */
@@ -6520,3 +6559,9 @@ button.pbp-scope:hover { background: var(--tint); }
 }
 .cc-input:disabled { background: var(--bg-sunk); cursor: not-allowed; }
 .cc-send { align-self: flex-end; }
+
+/* Submit with AI (/assistant): the prototype's request chat around the platform copilot. The
+   copilot's box is the column; the opening's thread scrolls and its composer docks at the foot. */
+.thread.cv-assistant{display:flex;flex-direction:column}
+.cv-assistant > .cv-copilot{flex:1;min-height:0}
+.cv-assistant .thread-scroll{flex:1;min-height:0;overflow-y:auto}

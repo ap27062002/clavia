@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
@@ -35,7 +35,8 @@ import {
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
-import { pbWhen } from '@/clavia/data/playbookStore'
+import { useTrailing } from '@/clavia/intake/useTrailing'
+import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
@@ -417,7 +418,7 @@ function Event({
  * said in full.
  */
 function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters<typeof Event>[0]['ctx']; recent?: boolean }) {
-  // newest first for reading, from a list the SERVER ordered by (seq, at)
+  // newest first for reading, from a list the SERVER ordered by (at, id)
   const all = gather([...events].reverse())
   const list = recent ? all.slice(0, 5) : all
   return (
@@ -509,6 +510,9 @@ function DocRow({
     </div>
   )
 }
+
+// How long a fold keeps what it folds away mounted: `--rqp-fold` in clavia.css (340ms) plus a frame.
+const FOLD_MS = 360
 
 export default function RequestPage() {
   const { requestId } = useParams()
@@ -1089,6 +1093,40 @@ export default function RequestPage() {
     restoreAnchor(leftRef.current, anchorRef.current)
     anchorRef.current = null
   }, [activityRows, activityLoading])
+
+  /**
+   * Working through comments folds the request away (LB-162, proto `showPanelNow`
+   * src/modules-work.js:3411).
+   *
+   * Three panes do not fit: nav rail, request, document AND comments leaves the document too
+   * narrow to read, which is what the pane is beside. The reference answers it by collapsing the
+   * request column to nothing while the comments are up — the window becomes document plus
+   * comments — and putting it back when they close. Nothing unmounts, so the tab, the scroll
+   * position and anything half-typed in the request survive the round trip; the column is a
+   * zero-width grid track, exactly as `is-doc-hidden` already collapses the other side.
+   *
+   * GUARDED ON `docHidden` because the two collapses are opposite ends of the same grid: both at
+   * once is two zero tracks, an empty page. Hiding the document wins — it is the more recent
+   * press, and the comments live inside the pane it hides. `docs.length > 0` is `!paperless`,
+   * written out because this runs above the early returns, before `paperless` is declared.
+   */
+  const cmtFocus = cmtPane && !docHidden && docs.length > 0
+  // The fold, as motion (clavia.css "the comments fold, as one motion"). The pane stays mounted
+  // until its close has played, and the request keeps the width it had while it slides out and
+  // back, so its text never re-wraps on the way. The width is read in a layout effect because
+  // the class that starts the fold is already on: reading `offsetWidth` makes the browser start
+  // the grid's transition, and a transition starts at its FROM value, the width before the fold.
+  // A resize while folded makes that width wrong, so the pin is dropped and read again next time.
+  const cmtShown = useTrailing(cmtPane, FOLD_MS)
+  const leftPinned = useTrailing(cmtFocus, FOLD_MS)
+  const [leftWidth, setLeftWidth] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    if (!cmtFocus) return
+    setLeftWidth(leftRef.current?.offsetWidth ?? null)
+    const unpin = () => setLeftWidth(null)
+    window.addEventListener('resize', unpin)
+    return () => window.removeEventListener('resize', unpin)
+  }, [cmtFocus])
 
   if (loading) {
     return (
@@ -2191,26 +2229,13 @@ export default function RequestPage() {
     activity: activityBody,
   }
 
-  /**
-   * Working through comments folds the request away (LB-162, proto `showPanelNow`
-   * src/modules-work.js:3411).
-   *
-   * Three panes do not fit: nav rail, request, document AND comments leaves the document too
-   * narrow to read, which is what the pane is beside. The reference answers it by collapsing the
-   * request column to nothing while the comments are up — the window becomes document plus
-   * comments — and putting it back when they close. Nothing unmounts, so the tab, the scroll
-   * position and anything half-typed in the request survive the round trip; the column is a `0fr`
-   * grid track, exactly as `is-doc-hidden` already collapses the other side.
-   *
-   * GUARDED ON `docHidden` because the two collapses are opposite ends of the same grid: both at
-   * once is `0fr 0fr`, an empty page. Hiding the document wins — it is the more recent press, and
-   * the comments live inside the pane it hides.
-   */
-  const cmtFocus = cmtPane && !docHidden && !paperless
 
   return (
     <div className="rqp-host">
-      <div className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}`}>
+      <div
+        className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}${leftPinned && leftWidth ? ' is-left-pinned' : ''}`}
+        style={leftWidth ? ({ '--rqp-left-w': `${leftWidth}px` } as CSSProperties) : undefined}
+      >
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
             <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document" onClick={() => setDocHidden(false)}>
@@ -2399,7 +2424,7 @@ export default function RequestPage() {
                 </div>
                 )}
               </div>
-              {cmtPane && (
+              {cmtShown && (
                 <CommentsPane
                   documentId={doc.id}
                   version={at + 1}

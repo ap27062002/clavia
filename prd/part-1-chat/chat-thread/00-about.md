@@ -94,7 +94,7 @@ Nothing on another thing reaches it.
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | chat-thread.c.runs-a-flow | this conversation runs one of the two flows | the handle begins `pb-ses-`, which runs the playbook flow, or `rq-ses-`, which runs the intake flow. Every other handle is answered by the written planner, and no third prefix is tested anywhere | fe:clavia/chat/chatStore.ts:217 "const pbId = pbIdOfThread(threadId)" · fe:clavia/chat/chatStore.ts:219 "const draftId = draftIdOfThread(threadId)" |
-| chat-thread.c.there-is-something-to-send | the send button will take what is in the box | words have been typed, or at least one pill is sitting above the box. An empty box with one pill in it sends, and so does a box with words and no pill | fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() \|\| sorted.length > 0" · fe:clavia/chat/Composer.tsx:244 "if (!t && !sorted.length) return" |
+| chat-thread.c.there-is-something-to-send | the send button will take what is in the box | words have been typed, or at least one pill is sitting above the box. An empty box with one pill in it sends, and so does a box with words and no pill | fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() \|\| sorted.length > 0" · fe:clavia/chat/Composer.tsx:426 "if (!t && !sorted.length" |
 
 ## 9. Always-true rules
 
@@ -509,7 +509,7 @@ proofs: []
 sources:
   - fe:clavia/history/HistoryScreen.tsx:28 "const SEARCH_WAIT_MS = 300"
   - fe:data/chatCase.ts:130 "...(q ? { searchQuery: q } : {}),"
-  - fe:data/chatCase.ts:135 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)"
+  - fe:data/chatCase.ts:136 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '')"
   - fe:clavia/history/HistoryScreen.tsx:195 "{search ? `No chats match “${search}”.` : 'Your chats will appear here'}"
 ```
 

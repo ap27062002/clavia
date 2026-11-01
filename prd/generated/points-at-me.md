@@ -59,13 +59,14 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
+| legal-document.delete~legal-comment.l.document | cascade | legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete~legal-comment.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
 
 ## legal-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | legal-comment.l.document | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
-| legal-request.l.main-document | legal-request | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged |
+| legal-request.l.main-document | legal-request | id only | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo | n/a: documents have no archive | n/a: documents are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -92,6 +93,7 @@ Actions of other things that change links this thing holds:
 | legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-activity.legal-intake-update-field~legal-request.l.followers | keep | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
 | legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
+| legal-document.delete~legal-request.l.main-document | keep | legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
 

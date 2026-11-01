@@ -1,0 +1,213 @@
+{
+  "id": "e_6ae6559db4f0d14b27cbaadb",
+  "createdTime": 1793480093981,
+  "modifiedTime": 1793480093981,
+  "ownerUserId": 109625,
+  "lastModifiedBy": 109625,
+  "properties": {
+    "artifactType": "CONTRACT_REVIEW",
+    "artifactName": "Word add-in test — Mutual NDA Playbook for Vendor Agreements review",
+    "pageInputs": {
+      "canvasType": "contract_review_viewer",
+      "title": "Word add-in test — Mutual NDA Playbook for Vendor Agreements review",
+      "data": {
+        "playbookName": "Word add-in test — Mutual NDA Playbook for Vendor Agreements",
+        "clauses": [
+          {
+            "fallbacks": [
+              "Accept a limited additional use right tied to the identified transaction or services, provided it applies symmetrically where relevant.",
+              "Accept a unilateral operational benefit for the disclosing party if the core confidentiality, use, and remedy protections remain mutual."
+            ],
+            "clauseText": "The Parties wish to exchange information solely to evaluate a potential vendor relationship (the \"Purpose\").",
+            "id": "cl_KBeKL",
+            "position": "fallback",
+            "detail": {
+              "summary": "The agreement is framed as mutual, with both parties able to disclose, and the Purpose is limited to evaluating a potential vendor relationship. However, Section 3 restricts disclosure only to the receiving party's own employees, with no mention of affiliates or the disclosing party's broader representative network, which slightly narrows the symmetry. The buyer should confirm that the mutual framing is operationally sufficient and that no side-letter or operational practice gives one party broader rights.",
+              "reasons": [
+                {
+                  "text": "The agreement is nominally mutual and the Purpose is clearly limited to evaluating a potential vendor relationship.",
+                  "citation": 1
+                },
+                {
+                  "text": "The use restriction applies symmetrically to 'the receiving Party' without carving out broader rights for either side.",
+                  "citation": 2
+                },
+                {
+                  "text": "The agreement does not grant any additional use rights beyond the Purpose, which is consistent with at least the fallback position, though the representative scope is narrower than preferred."
+                }
+              ],
+              "suggestion": {
+                "position": "preferred",
+                "redline": [
+                  {
+                    "text": "The Parties wish to exchange"
+                  },
+                  {
+                    "text": "information",
+                    "change": "deleted"
+                  },
+                  {
+                    "text": "Confidential Information",
+                    "change": "inserted"
+                  },
+                  {
+                    "text": "solely to"
+                  },
+                  {
+                    "text": "evaluate",
+                    "change": "deleted"
+                  },
+                  {
+                    "text": "evaluate, negotiate, enter into, or perform",
+                    "change": "inserted"
+                  },
+                  {
+                    "text": "a potential vendor relationship (the \"Purpose\")."
+                  },
+                  {
+                    "text": "The Agreement is mutual: each Party may act as a disclosing Party and a receiving Party, and neither Party receives broader use, disclosure, or enforcement rights merely because it discloses more information.",
+                    "change": "inserted"
+                  }
+                ]
+              }
+            },
+            "title": "Mutuality and Purpose",
+            "startingPosition": "The agreement is mutual: each party may disclose Confidential Information solely to evaluate, negotiate, enter into, or perform the contemplated vendor relationship, and neither party receives broader rights merely because it discloses more information.",
+            "notAcceptable": [
+              "A nominally mutual NDA that gives one party broader use, disclosure, or enforcement rights; use of the other party's information for unrelated commercial purposes"
+            ]
+          },
+          {
+            "fallbacks": [
+              "Accept a reasonable written-records burden for the receiving party to substantiate an exclusion.",
+              "Accept omission of a separate residuals exclusion if the other exclusions remain and independent development is preserved."
+            ],
+            "clauseText": "Confidential Information does not include information that (a) is or becomes public through no fault of the receiving Party, (b) was already known to the receiving Party, or (c) is received from a third party without a duty of confidentiality.",
+            "id": "cl_bQyie",
+            "position": "unacceptable",
+            "detail": {
+              "summary": "The exclusions clause omits the independent-development exclusion entirely, which is a requirement of the playbook and its absence is listed as not acceptable. The clause does include the public-domain, prior-knowledge, and lawful-third-party-source exclusions. The buyer must insist on adding the independent-development exclusion.",
+              "reasons": [
+                {
+                  "text": "The independent-development exclusion is entirely absent from the contract, which the playbook identifies as not acceptable.",
+                  "citation": 1
+                },
+                {
+                  "text": "The lawful-third-party-source and prior-knowledge exclusions are present, which partially satisfies the preferred position.",
+                  "citation": 2
+                },
+                {
+                  "text": "Without the independent-development exclusion, the buyer's own R&D activities could be improperly constrained if they happen to parallel disclosed information."
+                }
+              ],
+              "suggestion": {
+                "position": "preferred",
+                "redline": [
+                  {
+                    "text": "Confidential Information does not include information that (a) is or becomes public through no fault of the receiving Party, (b) was already known to the receiving"
+                  },
+                  {
+                    "text": "Party, or",
+                    "change": "deleted"
+                  },
+                  {
+                    "text": "Party at the time of disclosure,",
+                    "change": "inserted"
+                  },
+                  {
+                    "text": "(c) is received from a third party without a duty of"
+                  },
+                  {
+                    "text": "confidentiality.",
+                    "change": "deleted"
+                  },
+                  {
+                    "text": "confidentiality, or (d) is independently developed by the receiving Party without use of or reference to the disclosing Party's Confidential Information.",
+                    "change": "inserted"
+                  }
+                ]
+              }
+            },
+            "title": "Confidentiality Exclusions",
+            "startingPosition": "Information is excluded if the receiving party can demonstrate it was or becomes public without breach, was already lawfully known, is received lawfully from a third party without a duty of confidentiality, or is independently developed without use of Confidential Information.",
+            "notAcceptable": [
+              "Omitting the independent-development or lawful-third-party-source exclusion; placing the burden on the receiving party to prove facts that are solely within the disclosing party's knowledge"
+            ]
+          },
+          {
+            "fallbacks": [
+              "Accept a reasonable-care-only standard if it applies equally to both parties.",
+              "Accept use for closely related internal evaluation or compliance activities if no independent commercial exploitation is permitted."
+            ],
+            "clauseText": "The receiving Party shall use Confidential Information only for the Purpose and shall protect it with at least reasonable care.",
+            "id": "cl_JwcVL",
+            "position": "preferred",
+            "detail": {
+              "summary": "Section 3 limits use to the Purpose and requires at least reasonable care, which matches the preferred position. Both obligations apply symmetrically to the receiving party regardless of which party is disclosing. No action is required on this clause.",
+              "reasons": [
+                {
+                  "text": "The use restriction is limited to the Purpose and the care standard is at least reasonable care, matching the preferred position exactly.",
+                  "citation": 1
+                },
+                {
+                  "text": "The obligation applies symmetrically to whichever party is in the receiving role, with no carve-out for commercial exploitation."
+                }
+              ]
+            },
+            "title": "Permitted Use and Standard of Care",
+            "startingPosition": "The receiving party may use Confidential Information only for the Purpose and must protect it using at least reasonable care and no less than the care it uses for its own similarly sensitive information.",
+            "notAcceptable": [
+              "Use for a competing, unrelated, or commercial purpose outside the Purpose; a protection standard below reasonable care"
+            ]
+          },
+          {
+            "fallbacks": [
+              "Accept notice without a fixed deadline, provided it is given without undue delay after confirmation of a material incident.",
+              "Accept cooperation limited to reasonable assistance and legally permitted communications."
+            ],
+            "clauseText": "",
+            "id": "cl_SQy7z",
+            "position": "missing",
+            "detail": {
+              "summary": "The contract contains no provision requiring either party to maintain administrative, technical, or physical safeguards, nor any obligation to notify the other party of unauthorized access, use, or disclosure. The buyer should insist on adding a security and incident-notice clause.",
+              "reasons": [
+                {
+                  "text": "No safeguards obligation or incident-notice requirement appears anywhere in the contract."
+                }
+              ]
+            },
+            "title": "Security and Incident Notice",
+            "startingPosition": "Each party will maintain reasonable administrative, technical, and physical safeguards appropriate to the sensitivity of Confidential Information and will promptly notify the other party after discovering unauthorized access, use, or disclosure, then reasonably cooperate on mitigation.",
+            "notAcceptable": [
+              "No safeguards obligation; an incident-notice period so long that it materially impairs mitigation; an obligation to admit liability before facts are established"
+            ]
+          },
+          {
+            "fallbacks": [],
+            "clauseText": "Each Party agrees that a breach of this Agreement will cause irreparable harm and that the disclosing Party shall be automatically entitled to injunctive relief without the need to post a bond.",
+            "id": "doc_1",
+            "position": "none",
+            "detail": {
+              "summary": "Section 7 contains an acknowledgement that a breach will cause irreparable harm, which is a standalone substantive provision beyond the injunctive-relief entitlement addressed in the playbook. The irreparable-harm acknowledgement is a separate factual stipulation that could be used to lower the threshold for obtaining emergency relief and should be reviewed in conjunction with the injunctive-relief clause.",
+              "reasons": [
+                {
+                  "text": "The contract includes an express stipulation that any breach causes irreparable harm, which goes beyond merely acknowledging the availability of equitable relief.",
+                  "citation": 1
+                },
+                {
+                  "text": "This stipulation, combined with the automatic-entitlement language, creates a stronger presumption in favor of injunctive relief than the playbook's preferred position permits."
+                }
+              ]
+            },
+            "title": "Remedies — Irreparable Harm Acknowledgement",
+            "startingPosition": "",
+            "notAcceptable": []
+          }
+        ]
+      },
+      "fileType": "CONTRACT_REVIEW",
+      "currentVersion": 1
+    },
+    "sourceArtifactId": "e_6ae4f5a67a5baa53a960a743"
+  }
+}

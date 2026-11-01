@@ -46,5 +46,5 @@ export const DEFAULT_APPLY_MODE: ApplyMode = 'tracked'
 export const MIN_SEGMENT_WIDTH_PCT = 10.5
 
 /** The section headings under the scored list. */
-export const MISSING_SECTION_LABEL = 'Missing from the document'
+export const MISSING_SECTION_LABEL = 'Missing from this document'
 export const UNCOVERED_SECTION_LABEL = 'Not in the playbook'

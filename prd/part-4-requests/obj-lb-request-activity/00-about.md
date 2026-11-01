@@ -211,10 +211,9 @@ on every read, which is what the tiebreak is for — but it is no longer **true 
 writing** for two rows inside one millisecond. Nothing on the new layer records that order at all,
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
-timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:381 "ordered by (seq, at)"`), which is a stale comment
-over a read that no longer sorts on `seq` — a defect for the developers, raised as
-`f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
+timeline kept a stale header comment naming `(seq, at)` after the read stopped sorting on `seq`
+(`f.stale-seq-comment-over-the-thread-read`); LB-52 corrected it to the order the read gives
+(`fe:clavia/intake/RequestPage.tsx:421 "ordered by (at, id)"`). What replaces this rule is
 the next one, which the PM settled on 2026-10-29.
 
 #### obj-lb-request-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round

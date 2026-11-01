@@ -9,11 +9,11 @@ export interface StoredRecord {
 export type PlaybookRow = Record<string, unknown> & {
   /** The playbook record id. */
   id: string
-  /** The artifact id, which is what the analysis takes. */
+  /** The artifact id, which is what Edit with AI takes (the analysis takes `id`). */
   artifactId: string
   /** The title the list prints. */
   name?: string
-  /** The playbook's own name, which the analysis recommends by. */
+  /** The playbook's own name, the list's fallback title. */
   playbookName?: string
 }
 

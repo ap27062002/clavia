@@ -4,11 +4,12 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adca4097922217b4163b717",
   "version": 7,
-  "cachedAt": "2026-10-31T10:11:01.112Z",
-  "source": "read",
+  "cachedAt": "2026-10-31T09:44:05.609Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6adca4097922217b4163b717"
+    "id": "6adca4097922217b4163b717",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
     "appsUsed": [],

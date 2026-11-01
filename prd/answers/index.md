@@ -34,6 +34,15 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
 
+## legal-template
+
+Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/legal-template/00-about.md)
+
+- [Add a template to the library](legal-template-create.md) (`legal-template.create`)
+- [Open a template in Word or Google Docs](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
+- [Reclaim an editor session as a new template version](legal-template-reclaim-as-version.md) (`legal-template.reclaim-as-version`)
+- [Edit a template's wording, or approve it](legal-template-update.md) (`legal-template.update`)
+
 ## legal-activity
 
 Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/legal-activity/00-about.md)
@@ -42,11 +51,22 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
 
+## legal-comment
+
+Thing page: [part-4-requests/legal-comment/00-about.md](../part-4-requests/legal-comment/00-about.md)
+
+- [Sync a comment with Word or Google Docs](legal-comment-sync-comment.md) (`legal-comment.sync-comment`)
+
 ## legal-document
 
 Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/legal-document/00-about.md)
 
 - [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
+- [Delete a document](legal-document-delete.md) (`legal-document.delete`)
+- [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
+- [Reclaim an editor session as a new version](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
+- [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
+- [Rename a document or one of its versions](legal-document-update.md) (`legal-document.update`)
 
 ## legal-request
 

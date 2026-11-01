@@ -80,13 +80,18 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.add-stakeholder | Add a stakeholder, over a searchable picker of people | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
 | screen.request-page.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.delete-document | Delete | [answers/legal-document-delete.md](../answers/legal-document-delete.md) |
 | screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.more-delete | Delete Request | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
 | screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-message | Message <the requester's first name> | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.request-page.open-in-word | Open in Word | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | [answers/legal-document-reconnect-editor.md](../answers/legal-document-reconnect-editor.md) |
 | screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.rename-document | Rename | [answers/legal-document-update.md](../answers/legal-document-update.md) |
+| screen.request-page.rename-version | Rename a Version | [answers/legal-document-update.md](../answers/legal-document-update.md) |
 | screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -95,6 +100,10 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.upload-their-markup | Upload Their Markup | [answers/legal-document-add.md](../answers/legal-document-add.md) |
 | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.templates-list.edit-template | "Edit" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.templates-list.new-template | "New Template" | [answers/legal-template-create.md](../answers/legal-template-create.md) |
+| screen.templates-list.open-in-word | "Open in Word" | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.templates-list.publish | "Publish" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
@@ -207,7 +216,7 @@ code, `noModel`, which draws no model button; nothing in this part renders it.
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.composer.box | the placeholder, which the host sets: Write a message… in a conversation, and a picked Create entry's own hint while one is set | the box itself | no action: a text area. The words are held in it until it is sent, and nothing is stored on the way | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:403 "aria-label={ariaLabel}" |
-| screen.composer.send | Send (the aria-label), and it is off until there is something to send | bottom right of the box | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:544 "disabled={!canSend} onClick={submit}" |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send | bottom right of the box | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:955 "disabled={!canSend" |
 | screen.composer.enter | Enter, without Shift | the box | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:436 "if (e.key === 'Enter' && !e.shiftKey)" |
 | screen.composer.backspace-eats-pill | Backspace, with the caret at the very start | the box, while at least one chip is set | no action: drops the last chip of the row. Nothing is sent and nothing is stored | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:431 "if (e.key === 'Backspace' && sorted.length" |
 | screen.composer.pill-remove | Remove <the chip's own label> (the title) | the chip row above the box | no action: drops that chip from the row | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx:391 "onClick={() => removePill(p)}" |

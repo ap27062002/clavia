@@ -350,6 +350,12 @@ export default defineConfig(({ command, mode }) => {
       // empty string, which the SDK treats as "no token" and sends no header. Defining it
       // to `undefined` instead would leave the identifier unreplaced in some positions.
       'import.meta.env.VITE_APP_AUTH_TOKEN': JSON.stringify(authToken),
+      // Where the platform's own pages live (the connect popup, /runtime-auth/…). Deployed,
+      // the app shares the platform's origin, so this is empty; in dev it is the proxy target,
+      // since the dev server proxies only /api and /auth.
+      'import.meta.env.VITE_PLATFORM_ORIGIN': JSON.stringify(
+        command === 'serve' && proxyTarget ? new URL(proxyTarget).origin : '',
+      ),
     },
     server: {
       ...(proxyTarget

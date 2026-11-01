@@ -32,6 +32,7 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, useRefresh, useUpdatePlaybook } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
+import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
@@ -116,6 +117,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const isNew = playbookKey === NEW_PLAYBOOK
   // Build with AI's brief, sent once by the copilot below
   const brief = (state as { brief?: string } | null)?.brief
+  // the files the Create Playbook box sent with it
+  const briefFiles = (state as { extra?: ComposerExtra } | null)?.extra?.attachments
   const asked = params.get('case') ?? undefined
   const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief)
 
@@ -152,6 +155,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       playbookKey={playbookKey}
       chatId={chatId}
       brief={chatId ? undefined : brief}
+      briefFiles={chatId ? undefined : briefFiles}
       onChat={onChat}
       onGone={() => {
         if (isNew) return navigate('/playbooks')
@@ -166,12 +170,14 @@ function PlaybookCopilot({
   playbookKey,
   chatId,
   brief,
+  briefFiles,
   onChat,
   onGone,
 }: {
   playbookKey: string
   chatId: string | undefined
   brief: string | undefined
+  briefFiles: ComposerExtra['attachments']
   onChat: (chatId: string) => void
   onGone: () => void
 }) {
@@ -217,7 +223,7 @@ function PlaybookCopilot({
             }}
           />
         </div>
-        {brief ? <SendOnce text={brief} host={host} /> : null}
+        {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} generating={generating} />
       </CopilotProvider>
@@ -231,7 +237,15 @@ function PlaybookCopilot({
  * nothing reports that moment; its composer being on screen is the sign (AskAboutRequest's
  * AskOnce waits the same way).
  */
-function SendOnce({ text, host }: { text: string; host: React.RefObject<HTMLDivElement | null> }) {
+function SendOnce({
+  text,
+  files,
+  host,
+}: {
+  text: string
+  files: ComposerExtra['attachments']
+  host: React.RefObject<HTMLDivElement | null>
+}) {
   const { sendMessage } = useCopilotActions()
   const sent = useRef(false)
   useEffect(() => {
@@ -245,10 +259,11 @@ function SendOnce({ text, host }: { text: string; host: React.RefObject<HTMLDivE
       }
       sent.current = true
       clearInterval(t)
-      sendMessage({ message: text })
+      // a message attachment is the copilot's own FileType for a finished upload
+      sendMessage({ message: text, ...(files?.length ? { attachments: files } : {}) })
     }, 30)
     return () => clearInterval(t)
-  }, [text, host, sendMessage])
+  }, [text, files, host, sendMessage])
   return null
 }
 

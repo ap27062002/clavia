@@ -4,33 +4,792 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5f8112d67f044db3938c9",
   "version": 1,
-  "cachedAt": "2026-10-31T12:30:00.000Z",
-  "source": "build",
+  "cachedAt": "2026-10-31T23:39:32.214Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6ae5f8112d67f044db3938c9"
+    "id": "6ae5f8112d67f044db3938c9",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
-    "id": "6ae5f8112d67f044db3938c9",
-    "name": "LB | chat.comments",
-    "lcName": "lb | chat.comments",
+    "appsUsed": [],
+    "createdTime": 1793456145047,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793456239202,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae5f86f662b51356c42155c",
+      "deploymentNotes": "First deploy of LB | chat.comments v1: find/add/delete comments on a service_hub_case chat for the Legal Brain code app; runs as the signed-in user (RUN.userId), checks VIEW/COMMENT on the chat, author-only delete.",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
     "description": "Reads, adds and deletes comments on a Legal Brain chat (a service_hub_case record) for the code app, which cannot call the comments app itself. Runs as the signed-in person: the chat must be visible to them, and only a comment's author may delete it.",
+    "edges": [
+      {
+        "fromNodeId": "n_jb49n",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_98g7u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_98g7u",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jq7xd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jq7xd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0abnx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0abnx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0p2th",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0p2th",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s5j08",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_0p2th",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_v5c6z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s5j08",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_53opr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_53opr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_v5c6z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_v5c6z",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_imyem",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_v5c6z",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fuior",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_imyem",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4ae5n",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4ae5n",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bizs8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bizs8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2r7lr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2r7lr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fuior",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fuior",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k01n1",
+        "type": "next"
+      }
+    ],
+    "id": "6ae5f8112d67f044db3938c9",
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793456239203,
+    "lcName": "lb | chat.comments",
+    "modifiedTime": 1793456239203,
+    "name": "LB | chat.comments",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_jb49n",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "comments": {
+                "type": "array",
+                "title": "Comments",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "ownerUserId": {
+                      "type": "integer"
+                    },
+                    "createdTime": {
+                      "type": "number"
+                    },
+                    "replyCount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "hasMore": {
+                "type": "boolean",
+                "title": "Has more"
+              },
+              "success": {
+                "type": "boolean",
+                "title": "Success"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "title": "Op",
+                "enum": [
+                  "find",
+                  "add",
+                  "delete"
+                ]
+              },
+              "case_id": {
+                "type": "string",
+                "title": "Case id"
+              },
+              "content": {
+                "type": "string",
+                "title": "Content"
+              },
+              "user_id": {
+                "type": "integer",
+                "title": "User id"
+              },
+              "comment_id": {
+                "type": "string",
+                "title": "Comment id"
+              }
+            },
+            "required": [
+              "op",
+              "case_id"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_98g7u",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "title": "Op"
+              },
+              "caseId": {
+                "type": "string",
+                "title": "Case id"
+              },
+              "content": {
+                "type": "string",
+                "title": "Content"
+              },
+              "commentId": {
+                "type": "string",
+                "title": "Comment id"
+              },
+              "userId": {
+                "type": "number",
+                "title": "User id"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "title": "Op"
+              },
+              "case_id": {
+                "type": "string",
+                "title": "Case id"
+              },
+              "content": {
+                "type": "string",
+                "title": "Content"
+              },
+              "user_id": {
+                "type": "integer",
+                "title": "User id"
+              },
+              "comment_id": {
+                "type": "string",
+                "title": "Comment id"
+              },
+              "run_user_id": {
+                "type": "string",
+                "title": "Run user id"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef text = { String name -> value(name)?.toString()?.trim() ?: null }\ndef asLong = { String s -> s == null ? null : (s ==~ /-?\\d+(\\.0+)?/ ? (s as BigDecimal).longValue() : null) }\ndef opName = text('op')?.toLowerCase()\nif (!(opName in ['find', 'add', 'delete'])) throw new IllegalArgumentException('Unknown op')\ndef caseId = text('case_id')\nif (!caseId) throw new IllegalArgumentException('A chat id (case_id) is required.')\ndef runUser = asLong(text('run_user_id'))\nif (runUser == null || runUser <= 0) throw new IllegalArgumentException('Only a signed-in person can use chat comments.')\ndef given = text('user_id')\nif (given && asLong(given) != runUser) throw new IllegalArgumentException('user_id must be the signed-in person.')\ndef content = text('content')\nif (opName == 'add' && !content) throw new IllegalArgumentException('A comment cannot be empty.')\nif (opName == 'add' && content.length() > 10000) throw new IllegalArgumentException('A comment can be at most 10000 characters.')\ndef commentId = text('comment_id')\nif (opName == 'delete' && !commentId) throw new IllegalArgumentException('A comment id (comment_id) is required to delete a comment.')\nresult = [op: opName, caseId: caseId, content: content ?: '', commentId: commentId ?: '', userId: runUser]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "op": "{{ n_jb49n.outputs.op }}",
+            "case_id": "{{ n_jb49n.outputs.case_id }}",
+            "content": "{{ n_jb49n.outputs.content }}",
+            "user_id": "{{ n_jb49n.outputs.user_id }}",
+            "comment_id": "{{ n_jb49n.outputs.comment_id }}",
+            "run_user_id": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs against the signed-in person",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_jq7xd",
+        "index": 3,
+        "inputs": {
+          "object_type": "service_hub_case",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": true,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_98g7u.outputs.result.caseId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the chat as the signed-in person",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_0abnx",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "caseId": {
+                "type": "string",
+                "title": "Case id"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "chatId": {
+                "type": "string",
+                "title": "Chat id"
+              },
+              "hasPermission": {
+                "type": "boolean",
+                "title": "Has permission"
+              },
+              "permissions": {
+                "type": "array",
+                "title": "Permissions",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "op": {
+                "type": "string",
+                "title": "Op"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef chatId = value('chatId')?.toString()?.trim()\nif (!chatId || value('hasPermission') == false) throw new IllegalArgumentException('This chat was not found, or you cannot see it.')\ndef raw = value('permissions')\ndef perms = (raw instanceof Collection ? raw : (raw != null ? [raw] : [])).findAll { it != null }.collect { it.toString().toUpperCase() }\ndef can = { String p -> perms.contains(p) || perms.contains('ALL') }\nif (!can('VIEW')) throw new IllegalArgumentException('This chat was not found, or you cannot see it.')\nif (value('op') == 'add' && !can('COMMENT')) throw new IllegalArgumentException('You can read this chat but not comment on it.')\nresult = [caseId: chatId]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "chatId": "{{ n_jq7xd.outputs.id }}",
+            "hasPermission": "{{ n_jq7xd.outputs._hasPermission }}",
+            "permissions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_jq7xd.outputs.currentUserPermissions }}",
+              "items": "{{ n_jq7xd.outputs.currentUserPermissions[0] }}"
+            },
+            "op": "{{ n_98g7u.outputs.result.op }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the person may see the chat, and comment on it for an add",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_0p2th",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_98g7u.outputs.result.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "add"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Add?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "comments_by_unifyapps",
+          "resourceName": "comments_by_unifyapps_add_comment",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0p2th@zs3la-1@y",
+        "id": "n_s5j08",
+        "index": 6,
+        "inputs": {
+          "assetId": "{{ n_0abnx.outputs.result.caseId }}",
+          "synchronous": true,
+          "assetClass": "service_hub_case",
+          "userId": "{{ n_98g7u.outputs.result.userId }}",
+          "content": "{{ n_98g7u.outputs.result.content }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Add the comment as the signed-in person",
+        "title": "Add Comment",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0p2th@zs3la-1@y",
+        "id": "n_53opr",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "success": "{{ n_s5j08.outputs.success }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the add result",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_v5c6z",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_98g7u.outputs.result.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "delete"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "comments_by_unifyapps",
+          "resourceName": "comments_by_unifyapps_find_comments",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_v5c6z@zs3la-1@y",
+        "id": "n_imyem",
+        "index": 9,
+        "inputs": {
+          "assetId": "{{ n_0abnx.outputs.result.caseId }}",
+          "includeTotalHits": false,
+          "assetClass": "service_hub_case",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the chat's comments to find the author",
+        "title": "Find Comments",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_v5c6z@zs3la-1@y",
+        "id": "n_4ae5n",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "commentId": {
+                "type": "string",
+                "title": "Comment id"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "comments": {
+                "type": "array",
+                "title": "Comments",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "commentId": {
+                "type": "string",
+                "title": "Comment id"
+              },
+              "userId": {
+                "type": "number",
+                "title": "User id"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef list = value('comments') instanceof Collection ? value('comments') : []\ndef wanted = value('commentId')?.toString()\ndef me = value('userId')\ndef match = list.find { it instanceof Map && it.id?.toString() == wanted }\nif (match == null || match.ownerUserId == null || me == null || (match.ownerUserId as BigDecimal).longValue() != (me as BigDecimal).longValue()) throw new IllegalArgumentException('Only the person who wrote a comment can delete it.')\nresult = [commentId: match.id.toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "comments": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_imyem.outputs.comments }}",
+              "items": "{{ n_imyem.outputs.comments[0] }}"
+            },
+            "commentId": "{{ n_98g7u.outputs.result.commentId }}",
+            "userId": "{{ n_98g7u.outputs.result.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the signed-in person wrote the comment",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "comments_by_unifyapps",
+          "resourceName": "comments_by_unifyapps_delete_comment",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_v5c6z@zs3la-1@y",
+        "id": "n_bizs8",
+        "index": 11,
+        "inputs": {
+          "commentId": "{{ n_4ae5n.outputs.result.commentId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete the comment",
+        "title": "Delete Comment",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_v5c6z@zs3la-1@y",
+        "id": "n_2r7lr",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "success": "{{ n_bizs8.outputs.success }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the delete result",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "comments_by_unifyapps",
+          "resourceName": "comments_by_unifyapps_find_comments",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_fuior",
+        "index": 13,
+        "inputs": {
+          "assetId": "{{ n_0abnx.outputs.result.caseId }}",
+          "includeTotalHits": false,
+          "assetClass": "service_hub_case",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Find the chat's comments",
+        "title": "Find Comments",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "zs3la-1",
+        "id": "n_k01n1",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "comments": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_fuior.outputs.comments }}",
+              "items": {
+                "id": "{{ n_fuior.outputs.comments[0].id }}",
+                "content": "{{ n_fuior.outputs.comments[0].content }}",
+                "ownerUserId": "{{ n_fuior.outputs.comments[0].ownerUserId }}",
+                "createdTime": "{{ n_fuior.outputs.comments[0].createdTime }}",
+                "replyCount": "{{ n_fuior.outputs.comments[0].replyCount }}"
+              }
+            },
+            "hasMore": "{{ n_fuior.outputs.hasMore }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the comments",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 51870,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
     "tags": [
       "AI Generated",
       "Nebula"
     ],
     "version": 1,
-    "deployedVersion": 1,
-    "deploymentState": {
-      "deployedAt": 1793456239202,
-      "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1,
-      "deploymentNotes": "First deploy of LB | chat.comments v1: find/add/delete comments on a service_hub_case chat for the Legal Brain code app; runs as the signed-in user (RUN.userId), checks VIEW/COMMENT on the chat, author-only delete."
-    },
-    "modifiedTime": 1793456239203,
-    "exportNote": "Exported from open_workflow (TypeScript as the tenant returned it, version 1). The raw nodes/edges JSON was not readable from this session; run `entity read automation 6ae5f8112d67f044db3938c9` after /ua:setup in backend/ to replace this with the full snapshot.",
-    "code": "import { automation, callable, op, RUN, TRIGGER, and, eq } from \"@ua/automations\";\n\nexport default automation(\n  {\n    name: \"LB | chat.comments\",\n    description: \"Reads, adds and deletes comments on a Legal Brain chat (a service_hub_case record) for the code app, which cannot call the comments app itself. Runs as the signed-in person: the chat must be visible to them, and only a comment's author may delete it.\",\n    settings: {\n      enableNodeLevelLogging: true,\n      enableRunLogging: true,\n      enableVariableLogging: true,\n      route: {\n        default: false,\n        tierName: \"global\",\n      },\n    },\n    trigger: callable({\n      result: {\n        type: \"object\",\n        properties: {\n          comments: {\n            type: \"array\",\n            title: \"Comments\",\n            items: {\n              type: \"object\",\n              properties: {\n                id: {\n                  type: \"string\",\n                },\n                content: {\n                  type: \"string\",\n                },\n                ownerUserId: {\n                  type: \"integer\",\n                },\n                createdTime: {\n                  type: \"number\",\n                },\n                replyCount: {\n                  type: \"integer\",\n                },\n              },\n            },\n          },\n          hasMore: {\n            type: \"boolean\",\n            title: \"Has more\",\n          },\n          success: {\n            type: \"boolean\",\n            title: \"Success\",\n          },\n        },\n      },\n      setup: {\n        type: \"object\",\n        properties: {\n          op: {\n            type: \"string\",\n            title: \"Op\",\n            enum: [\n              \"find\",\n              \"add\",\n              \"delete\",\n            ],\n          },\n          case_id: {\n            type: \"string\",\n            title: \"Case id\",\n          },\n          content: {\n            type: \"string\",\n            title: \"Content\",\n          },\n          user_id: {\n            type: \"integer\",\n            title: \"User id\",\n          },\n          comment_id: {\n            type: \"string\",\n            title: \"Comment id\",\n          },\n        },\n        required: [\n          \"op\",\n          \"case_id\",\n        ],\n      },\n    }),\n  },\n  (t) => {\n    // Check the inputs against the signed-in person\n    const checkTheInputsAgainstTheSignedInPerson = op(\"code_by_unifyapps\", \"code_by_unifyapps_groovy\", {\n      output: {\n        type: \"object\",\n        properties: {\n          op: {\n            type: \"string\",\n            title: \"Op\",\n          },\n          caseId: {\n            type: \"string\",\n            title: \"Case id\",\n          },\n          content: {\n            type: \"string\",\n            title: \"Content\",\n          },\n          commentId: {\n            type: \"string\",\n            title: \"Comment id\",\n          },\n          userId: {\n            type: \"number\",\n            title: \"User id\",\n          },\n        },\n      },\n      input: {\n        type: \"object\",\n        properties: {\n          op: {\n            type: \"string\",\n            title: \"Op\",\n          },\n          case_id: {\n            type: \"string\",\n            title: \"Case id\",\n          },\n          content: {\n            type: \"string\",\n            title: \"Content\",\n          },\n          user_id: {\n            type: \"integer\",\n            title: \"User id\",\n          },\n          comment_id: {\n            type: \"string\",\n            title: \"Comment id\",\n          },\n          run_user_id: {\n            type: \"string\",\n            title: \"Run user id\",\n          },\n        },\n      },\n      code: \"def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\\ndef text = { String name -> value(name)?.toString()?.trim() ?: null }\\ndef asLong = { String s -> s == null ? null : (s ==~ /-?\\\\d+(\\\\.0+)?/ ? (s as BigDecimal).longValue() : null) }\\ndef opName = text('op')?.toLowerCase()\\nif (!(opName in ['find', 'add', 'delete'])) throw new IllegalArgumentException('Unknown op')\\ndef caseId = text('case_id')\\nif (!caseId) throw new IllegalArgumentException('A chat id (case_id) is required.')\\ndef runUser = asLong(text('run_user_id'))\\nif (runUser == null || runUser <= 0) throw new IllegalArgumentException('Only a signed-in person can use chat comments.')\\ndef given = text('user_id')\\nif (given && asLong(given) != runUser) throw new IllegalArgumentException('user_id must be the signed-in person.')\\ndef content = text('content')\\nif (opName == 'add' && !content) throw new IllegalArgumentException('A comment cannot be empty.')\\nif (opName == 'add' && content.length() > 10000) throw new IllegalArgumentException('A comment can be at most 10000 characters.')\\ndef commentId = text('comment_id')\\nif (opName == 'delete' && !commentId) throw new IllegalArgumentException('A comment id (comment_id) is required to delete a comment.')\\nresult = [op: opName, caseId: caseId, content: content ?: '', commentId: commentId ?: '', userId: runUser]\",\n      compile_static: false,\n      captureStdOutput: false,\n      parameters: {\n        op: t.op,\n        case_id: t.case_id,\n        content: t.content,\n        user_id: t.user_id,\n        comment_id: t.comment_id,\n        run_user_id: RUN.userId,\n      },\n    });\n    // Read the chat as the signed-in person\n    const readTheChatAsTheSignedInPerson = op(\"storage_by_unifyapps\", \"storage_by_unifyapps_get_record_by_id\", {\n      object_type: \"service_hub_case\",\n      includeRoleMappings: false,\n      includeCurrentUserPermissions: true,\n      translationsOption: \"DEFAULT\",\n      id: checkTheInputsAgainstTheSignedInPerson.result.caseId,\n      readThroughSessionVariables: false,\n    });\n    // Check the person may see the chat, and comment on it for an add\n    const checkThePersonMaySeeTheChatAndCommentOnItForAnAdd = op(\"code_by_unifyapps\", \"code_by_unifyapps_groovy\", {\n      output: {\n        type: \"object\",\n        properties: {\n          caseId: {\n            type: \"string\",\n            title: \"Case id\",\n          },\n        },\n      },\n      input: {\n        type: \"object\",\n        properties: {\n          chatId: {\n            type: \"string\",\n            title: \"Chat id\",\n          },\n          hasPermission: {\n            type: \"boolean\",\n            title: \"Has permission\",\n          },\n          permissions: {\n            type: \"array\",\n            title: \"Permissions\",\n            items: {\n              type: \"string\",\n            },\n          },\n          op: {\n            type: \"string\",\n            title: \"Op\",\n          },\n        },\n      },\n      code: \"def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\\ndef chatId = value('chatId')?.toString()?.trim()\\nif (!chatId || value('hasPermission') == false) throw new IllegalArgumentException('This chat was not found, or you cannot see it.')\\ndef raw = value('permissions')\\ndef perms = (raw instanceof Collection ? raw : (raw != null ? [raw] : [])).findAll { it != null }.collect { it.toString().toUpperCase() }\\ndef can = { String p -> perms.contains(p) || perms.contains('ALL') }\\nif (!can('VIEW')) throw new IllegalArgumentException('This chat was not found, or you cannot see it.')\\nif (value('op') == 'add' && !can('COMMENT')) throw new IllegalArgumentException('You can read this chat but not comment on it.')\\nresult = [caseId: chatId]\",\n      compile_static: false,\n      captureStdOutput: false,\n      parameters: {\n        chatId: readTheChatAsTheSignedInPerson.id,\n        hasPermission: readTheChatAsTheSignedInPerson._hasPermission,\n        permissions: readTheChatAsTheSignedInPerson.currentUserPermissions.map((v) => v),\n        op: checkTheInputsAgainstTheSignedInPerson.result.op,\n      },\n    });\n    // Add?\n    if (and(\n      eq(checkTheInputsAgainstTheSignedInPerson.result.op, \"add\"),\n    )) {\n      // Add the comment as the signed-in person\n      const addTheCommentAsTheSignedInPerson = op(\"comments_by_unifyapps\", \"comments_by_unifyapps_add_comment\", {\n        assetId: checkThePersonMaySeeTheChatAndCommentOnItForAnAdd.result.caseId,\n        synchronous: true,\n        assetClass: \"service_hub_case\",\n        userId: checkTheInputsAgainstTheSignedInPerson.result.userId,\n        content: checkTheInputsAgainstTheSignedInPerson.result.content,\n      });\n      // Return the add result\n      return {\n        success: addTheCommentAsTheSignedInPerson.success,\n      };\n    }\n    // Delete?\n    if (and(\n      eq(checkTheInputsAgainstTheSignedInPerson.result.op, \"delete\"),\n    )) {\n      // Read the chat's comments to find the author\n      const readTheChatSCommentsToFindTheAuthor = op(\"comments_by_unifyapps\", \"comments_by_unifyapps_find_comments\", {\n        assetId: checkThePersonMaySeeTheChatAndCommentOnItForAnAdd.result.caseId,\n        includeTotalHits: false,\n        assetClass: \"service_hub_case\",\n        page: {\n          limit: 1000,\n          offset: 0,\n        },\n      });\n      // Check the signed-in person wrote the comment\n      const checkTheSignedInPersonWroteTheComment = op(\"code_by_unifyapps\", \"code_by_unifyapps_groovy\", {\n        output: {\n          type: \"object\",\n          properties: {\n            commentId: {\n              type: \"string\",\n              title: \"Comment id\",\n            },\n          },\n        },\n        input: {\n          type: \"object\",\n          properties: {\n            comments: {\n              type: \"array\",\n              title: \"Comments\",\n              items: {\n                type: \"object\",\n              },\n            },\n            commentId: {\n              type: \"string\",\n              title: \"Comment id\",\n            },\n            userId: {\n              type: \"number\",\n              title: \"User id\",\n            },\n          },\n        },\n        code: \"def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\\ndef list = value('comments') instanceof Collection ? value('comments') : []\\ndef wanted = value('commentId')?.toString()\\ndef me = value('userId')\\ndef match = list.find { it instanceof Map && it.id?.toString() == wanted }\\nif (match == null || match.ownerUserId == null || me == null || (match.ownerUserId as BigDecimal).longValue() != (me as BigDecimal).longValue()) throw new IllegalArgumentException('Only the person who wrote a comment can delete it.')\\nresult = [commentId: match.id.toString()]\",\n        compile_static: false,\n        captureStdOutput: false,\n        parameters: {\n          comments: readTheChatSCommentsToFindTheAuthor.comments.map((v) => v),\n          commentId: checkTheInputsAgainstTheSignedInPerson.result.commentId,\n          userId: checkTheInputsAgainstTheSignedInPerson.result.userId,\n        },\n      });\n      // Delete the comment\n      const deleteTheComment = op(\"comments_by_unifyapps\", \"comments_by_unifyapps_delete_comment\", {\n        commentId: checkTheSignedInPersonWroteTheComment.result.commentId,\n      });\n      // Return the delete result\n      return {\n        success: deleteTheComment.success,\n      };\n    }\n    // Find the chat's comments\n    const findTheChatSComments = op(\"comments_by_unifyapps\", \"comments_by_unifyapps_find_comments\", {\n      assetId: checkThePersonMaySeeTheChatAndCommentOnItForAnAdd.result.caseId,\n      includeTotalHits: false,\n      assetClass: \"service_hub_case\",\n      page: {\n        limit: 1000,\n        offset: 0,\n      },\n    });\n    // Return the comments\n    return {\n      comments: findTheChatSComments.comments.map((v) => ({\n        id: v.id,\n        content: v.content,\n        ownerUserId: v.ownerUserId,\n        createdTime: v.createdTime,\n        replyCount: v.replyCount,\n      })),\n      hasMore: findTheChatSComments.hasMore,\n      success: true,\n    };\n  },\n);\n",
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

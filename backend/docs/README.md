@@ -3,6 +3,7 @@
 | Document | Area | Summary | Entities | Plans |
 |---|---|---|---|---|
 | [Clavia Legal App](features/clavia-legal-app.md) | features | React Code Builder app reproducing Clavia's Playbooks, Templates, Requests, Review and Settings areas. | Clavia Legal App | e_6ad80bac14919005cd488e23 |
+| [Chat box + menu](features/composer-plus-menu.md) | features | The chat box's + menu as the enterprise chat's: files, a folder as a zip, Add from SharePoint through the person's own connection, and Deep Research. | Get connection token (data source), CONNECTION_AUTH_DETAILS |  |
 | [Word add-in](features/word-addin.md) | features | The ChargePoint Word add-in rebuilt inside Legal Brain under /word, and the orbit automations, data sources, object and agent behind it. | Chargepoint \| Legal Use Case \| Sending Agreement for Analysis, Chargepoint \|\| Refine With AI, Chargepoint \| Document Text, Legal Brain Word Assistant |  |
 | [LB \| playbook.archive](automations/lb-playbook-archive.md) | automations | Callable automation that lets a playbook's owner archive, unarchive or delete it, refusing a delete that would orphan a contract and downgrading it to an archive. | LB \| playbook.archive, LB Playbook, LB Playbook Clause, LB Playbook Version, LB Contract |  |
 | [LB \| chat.comments](automations/lb-chat-comments.md) | automations | Callable automation that lets the Legal Brain code app read, add and delete comments on a chat (a service_hub_case record) as the signed-in person; only a comment's author may delete it. | LB \| chat.comments |  |

@@ -1,0 +1,19 @@
+{
+  "createdTime": 1793479808899,
+  "deleted": false,
+  "entityType": "solution_linked_assets",
+  "id": "e_6ae654807a5baa53a9bf7108",
+  "lastModifiedBy": 109625,
+  "lastPlatformUpdateBy": 109625,
+  "lastPlatformUpdateOn": 1793479808899,
+  "modifiedTime": 1793479808899,
+  "ownerUserId": 109625,
+  "properties": {
+    "asset_class": "ENTITY_TYPE",
+    "asset_id": "chargepoint_legal_playbook_final",
+    "state": "COMPLETED",
+    "solution_id": "e_6ad809ea14919005cd488483"
+  },
+  "standard": false,
+  "version": 0
+}
