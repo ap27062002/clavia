@@ -10,11 +10,10 @@ import {
   detailsUrl,
   failureMessage,
   playbookPageUrl,
-  toPayload,
+  useEditPlaybook,
   usePlaybook,
   useRefresh,
   useSignedInUser,
-  useUpdatePlaybook,
   useUserNames,
   workspaceOffered,
   type Audience,
@@ -38,16 +37,14 @@ export function RenamePlaybookDialog({ row, onClose }: { row: PlaybookRow; onClo
   const was = row.name || ''
   const [name, setName] = useState(was)
   const [busy, setBusy] = useState(false)
-  const { reread } = usePlaybook(row.playbook_key)
-  const updatePlaybook = useUpdatePlaybook()
+  const editPlaybook = useEditPlaybook(row.playbook_key)
   const refresh = useRefresh()
   const typed = name.trim()
   const can = !!typed && typed !== was && !busy
 
-  // An update REPLACES the properties map, so it starts from the row as stored now
+  // only the name, on the row as stored now (obj-lb-playbook.r.a-write-changes-only-what-was-edited)
   const write = async (to: string) => {
-    const now = (await reread()) ?? row
-    await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })
+    await editPlaybook({ name: to, updated_at: Date.now() })
     await refresh(ENTITY.playbook)
     flash(row.playbook_key)
   }
@@ -150,8 +147,8 @@ const VIEWER = { view: { label: 'Viewer' } }
  * and the dialog says so, with Publish.
  */
 export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {
-  const { playbook: row, loading, reread } = usePlaybook(playbookKey)
-  const updatePlaybook = useUpdatePlaybook()
+  const { playbook: row, loading } = usePlaybook(playbookKey)
+  const editPlaybook = useEditPlaybook(playbookKey)
   const refresh = useRefresh()
   const session = useSignedInUser()
   const selfId = session.userId != null ? String(session.userId) : undefined
@@ -193,16 +190,13 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
   }, [listOpen])
   const closeList = useCallback(() => setListOpen(false), [])
 
-  /** One write, sent now; the update REPLACES the properties map, so it starts from the row as stored. */
+  /** One write, sent now: only who may see it, on the row as stored now. */
   const write = async (next: { audience: Audience; people: string[] }, done?: () => void) => {
     const was = mine
     setMine(next)
     setBusy(true)
     try {
-      const now = (await reread()) ?? row
-      if (!now) throw new Error('gone')
-      await updatePlaybook(now.id, {
-        ...toPayload(now),
+      await editPlaybook({
         audience: next.audience,
         shared_with: next.audience === 'restricted' ? next.people : [],
       })

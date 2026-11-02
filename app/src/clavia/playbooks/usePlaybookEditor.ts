@@ -25,16 +25,17 @@ import {
   ENTITY,
   failureMessage,
   newClauseKey,
+  playbookTextEdits,
   toPayload,
   useCreateClause,
   useDeleteClause,
+  useEditPlaybook,
   useUserNames,
   usePlaybook,
   usePlaybookClauses,
   usePlaybookVersions,
   useRefresh,
   useUpdateClause,
-  useUpdatePlaybook,
   type PlaybookClauseRow,
   type PlaybookRow,
   type PlaybookVersionRow,
@@ -99,7 +100,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     ...versionRows.map((v) => v.ownerUserId),
   ])
 
-  const updatePlaybook = useUpdatePlaybook()
+  const editPlaybook = useEditPlaybook(playbookKey)
   const createClause = useCreateClause()
   const updateClause = useUpdateClause()
   const removeClause = useDeleteClause()
@@ -191,9 +192,9 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const persistOnce = useCallback(async () => {
     const next = draftRef.current
     const base = savedRef.current
-    const current = rowRef.current
     const key = playbookKey
-    if (!next || !base || !current || !key) return
+    // no row read yet: nothing of this playbook's is on screen to have been edited
+    if (!next || !base || !rowRef.current || !key) return
 
     // The clauses first, so the playbook's own `updated_at` is stamped last and
     // reflects the whole edit.
@@ -239,21 +240,16 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     // `updated_at` — which the list SORTS by and shows as Last updated, so a
     // clause-only edit has to stamp it too or the list keeps the old date.
     //
-    // An update REPLACES the properties map, so the whole row rides along:
-    // `playbook_key`, `status` and `version` are required, and a payload short
-    // of one of them is refused outright.
+    // Only what was edited here is written, on the row read again just now
+    // (obj-lb-playbook.r.a-write-changes-only-what-was-edited): the row this tab last
+    // read can trail a publish, a share or a rename made since, and an update REPLACES
+    // the properties map, so writing from it would put those old values back.
     if (touched) {
-      await updatePlaybook(current.id, {
-        ...toPayload(current),
-        // the stored name unless it was edited here, so a rename by the agent stands
-        name: next.name !== base.name ? next.name : current.name,
-        description: next.description !== base.description ? next.description : current.description,
-        updated_at: Date.now(),
-      })
+      await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })
     }
 
     savedRef.current = structuredClone(next)
-  }, [playbookKey, updatePlaybook, createClause, updateClause, removeClause])
+  }, [playbookKey, editPlaybook, createClause, updateClause, removeClause])
 
   /** Run the saves one after another; a save asked for mid-flight runs after. */
   const flush = useCallback(async () => {
