@@ -180,6 +180,45 @@ export function canEmail(
   return (me.roleIds ?? []).some((id) => ADMIN_ROLE_IDS.has(id))
 }
 
+/** The Legal team of the Clavia Legal App (app-7d0745e1e831) on orbit. */
+export const LEGAL_TEAM_ID = '6ae6e719bb03e47586493e1c'
+
+/**
+ * The Admin role of the app's Teams by Roles model (Admin, Senior, Junior), on orbit. Not the
+ * workspace Admin roles in `ADMIN_ROLE_IDS`, and not the chat-sharing Admin in `CHAT_ROLES`.
+ */
+export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'
+
+/**
+ * A legal admin for a request (dec.2026-11-02.who-may-change-a-request): on the Legal team AND
+ * holding the Admin role of the Teams by Roles model. Both, not either: an Admin who is not on
+ * the Legal team is not a legal admin, and neither is a Legal team member without the Admin role.
+ * The Legal ROLE is not the team: a user can hold it without being on the team.
+ */
+export function isLegalAdmin(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {
+  return (me.teamIds ?? []).includes(LEGAL_TEAM_ID) && (me.roleIds ?? []).includes(TEAM_ADMIN_ROLE_ID)
+}
+
+/**
+ * Who may move a request's status, mark it completed and change its due date
+ * (q.legal-activity-update-field-who-may-change-status-assignee-done, answered 2026-11-02): the
+ * person it is assigned to, or a legal admin. Nobody else, not another lawyer and not the
+ * requester. This only decides which controls a screen offers.
+ */
+export function canWorkRequest(
+  me: { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] },
+  assigneeUserId: string | undefined | null,
+): boolean {
+  if (me.userId && assigneeUserId && me.userId === assigneeUserId) return true
+  return isLegalAdmin(me)
+}
+
+/** Who may assign a request (same answer): a legal admin only. */
+export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {
+  return isLegalAdmin(me)
+}
+
+
 /** A member's name from a row id or a member key, falling back to the raw value. */
 export function memberName(index: MemberIndex, ref: string | undefined | null) {
   if (!ref) return null

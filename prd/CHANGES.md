@@ -9,6 +9,9 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning is a legal admin's only (dec.2026-11-02.who-may-change-a-request). The screens follow it, and the server refuses everyone else from Update Field v11.
+- 2026-11-02: chg.2026-11-02.intake-column-sort — a column's heading sorts the Intake list on the server, as the prototype's table does; a press keeps the rows and the column widths on screen. Also opens q.legal-activity-update-field-who-may-change-status-assignee-done for the PM.
+- 2026-11-02: chg.2026-11-02.row-menu-delete — the Intake row menu's last item says Delete, as the prototype's does; the request page's own menu keeps Delete Request.
 - 2026-11-02: chg.2026-11-02.in-app-source-is-manual — a request made through the form or in a chat says Manual as its source, as one made by hand does; the stored words stay `form` and `chat`, and the Source filter's one Manual choice lists all three.
 - 2026-11-02: chg.2026-11-02.intake-list-scrolls — the Intake list loads as you scroll, 25 per read with one batch read ahead, no Previous or Next, no page in the address and no count line; the paging row had quoted only the code. Playbooks' half waits for part-2-playbooks (findings f.2026-11-02-playbooks-list-has-no-page).
 - 2026-11-01: chg.2026-11-01.teams-roles-visibility — the PM's Teams × Roles access model lands whole: the matrix stated once on dec.2026-11-01.teams-and-roles-decide-visibility, the role layer widening the 2026-10-31 who-may-read answer in two named directions, per-role comment and message visibility (Senior Legal by marked inference), the reporting line answered and deferred, and the mention boundary at the deal team.

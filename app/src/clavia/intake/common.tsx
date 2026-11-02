@@ -34,6 +34,9 @@ import {
   type RequestRow,
   isManualSource,
   sourceLabel,
+  canAssign,
+  canWorkRequest,
+  useSignedInUser,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -386,13 +389,18 @@ export function FieldText({
  */
 export function DueButton({ r, done }: { r: RequestRow; done?: boolean }) {
   const { set: setField, isPending } = useEditField()
+  // the assignee or a legal admin (canWorkRequest); anyone else sees the date and cannot change it
+  const me = useSignedInUser()
+  const may = canWorkRequest(me, r.assignee_user_id)
   const picker = useDatePicker(r.due, (ms) => void setField(r, dueEdit(ms)))
   return (
     <>
       <button
         className="mx-due-b"
         type="button"
-        disabled={isPending}
+        disabled={isPending || !may}
+        // no refusal is said while the signed-in person is still being read
+        title={may || me.loading ? undefined : 'Only the assignee or a legal admin can change the due date'}
         aria-label={
           r.due
             ? `Due ${new Date(r.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Change`
@@ -506,6 +514,9 @@ export function StatusButton({
   const { move, isPending } = useStatusMove()
   const { anchor, toggle, close } = useMenuAnchor()
   const st = statusOf(r)
+  // the assignee or a legal admin (canWorkRequest); anyone else sees the status and cannot move it
+  const me = useSignedInUser()
+  const may = canWorkRequest(me, r.assignee_user_id)
   // Done is the end (legal-activity.legal-intake-update-field.r.done-is-the-end): the status
   // still shows, but there is nothing to pick, so the menu does not open.
   const done = st === 'done'
@@ -522,8 +533,8 @@ export function StatusButton({
         className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
         type="button"
         aria-haspopup="menu"
-        title={done ? 'Done is the end: this request cannot be moved' : 'Change Status'}
-        disabled={isPending || done}
+        title={done ? 'Done is the end: this request cannot be moved' : may ? 'Change Status' : me.loading ? undefined : 'Only the assignee or a legal admin can change the status'}
+        disabled={isPending || done || !may}
         style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
         onClick={toggle}
       >
@@ -675,6 +686,9 @@ export function DealOwnerButton({
 export function AssigneeButton({ r, people }: { r: RequestRow; people: People }) {
   const { assign, isPending } = useAssign()
   const name = personName(people, r.assignee_user_id, r.assignee_name)
+  // a legal admin only (canAssign); anyone else sees who has it and cannot change it
+  const me = useSignedInUser()
+  const may = canAssign(me)
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
@@ -682,8 +696,9 @@ export function AssigneeButton({ r, people }: { r: RequestRow; people: People })
         className={`mx-atty${name ? '' : ' is-none'}`}
         type="button"
         aria-haspopup="listbox"
-        aria-label={name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
-        disabled={isPending}
+        aria-label={!may ? (name ? `Assigned to ${name}` : 'Unassigned') : name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
+        title={may || me.loading ? undefined : 'Only a legal admin can assign a request'}
+        disabled={isPending || !may}
         onClick={toggle}
       >
         {name ? <Face name={name} className="pb-av" /> : null}

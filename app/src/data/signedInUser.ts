@@ -43,6 +43,8 @@ export interface SignedInUser {
   workspace?: string
   /** the platform roles the person holds, by id — `isLegalUser` reads these */
   roleIds: string[]
+  /** the teams (user groups) the person is on, by id — `isLegalAdmin` reads the Legal team */
+  teamIds: string[]
   loading: boolean
   error: unknown
 }
@@ -101,6 +103,7 @@ export function useSignedInUser(): SignedInUser {
       name: data?.user?.name,
       workspace: (data as { customer?: { name?: string } } | undefined)?.customer?.name,
       roleIds: data?.user?.roleIds ?? [],
+      teamIds: (data?.user as { userGroups?: string[] } | undefined)?.userGroups ?? [],
       loading: isLoading,
       error,
     }),

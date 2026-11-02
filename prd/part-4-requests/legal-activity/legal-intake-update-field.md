@@ -6,7 +6,7 @@ verb: domain
 title: Change one field of a request
 feature: feat.intake-work.scope.status
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled, screen.request-page.more-message]
+started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.intake-list.due-button, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled, screen.request-page.more-message]
 started_by: []
 touches: [legal-activity.l.request, legal-activity.l.who, legal-request.l.assignee, legal-request.l.followers, legal-request.l.main-document]
 writes_fields: [legal-request.f.title, legal-request.f.status, legal-request.f.stage, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.delegated-to, legal-request.f.urgent, legal-request.f.due, legal-request.f.followers, legal-request.f.waiting-on, legal-request.f.paper, legal-request.f.proposed-in, legal-request.f.governing-law, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.type, legal-request.f.main-document-id, legal-request.f.fields, legal-request.f.obligations, legal-request.f.removed, legal-request.f.last-activity-at, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
@@ -25,13 +25,13 @@ old_ids: [legal-activity.legal-intake-update-field.r.only-a-member-may-change, l
 ## 1. What it does
 One automation, `Legal Intake | Update Field`, changes any one named field of a request and writes
 the activity line that says what changed
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Legal Intake | Update Field"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Legal Intake | Update Field"`).
 Given a request's id, a field name and a value, it fetches the request, reads the team, works out who
 is calling and whether they may act on that request, refuses them if not, decides what to set and
 what to say about it, reads the request again just before it writes and refuses a change the request
 has moved out from under, writes the one, writes the other, fetches the request once more and hands
 it back. The file's own deployment state puts it at version 4
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "workflowVersion"`), so that is
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "workflowVersion"`), so that is
 the definition quoted throughout. Three things in it arrived after this page was first written and
 are marked at each rule they touch: the authority gate, the stale-write refusal of LB-88 and LB-127
 (chg.2026-10-29.update-field-guards), and the status and stage guards that make Done an end and a
@@ -47,7 +47,7 @@ request's own columns is on
 
 **It narrowed five actions into one, and the doors it left shut have since been opened.** The
 automation declares twenty field names in its own input description
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "removed (true deletes the request, false undoes it)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all twenty
 (`fe:data/intakeActions.ts "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
@@ -88,9 +88,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-field-it-does-not-know]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "removed (true deletes the request, false undoes it)"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "default: errors << 'field ' + field + ' cannot be changed here'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "List TYPES = ['NDA','Contract review','Drafting','Advice','Termination','Privacy','Signature']"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "removed (true deletes the request, false undoes it)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "default: errors << 'field ' + field + ' cannot be changed here'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "List TYPES = ['NDA','Contract review','Drafting','Advice','Termination','Privacy','Signature']"
   - fe:data/intakeActions.ts "export type LegalField ="
 ```
 
@@ -116,10 +116,10 @@ questions: [q.legal-activity-update-field-silent-changes]
 examples: [legal-activity.legal-intake-update-field.x.a-change-with-no-line]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "case 'obligations':"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "case 'obligations':"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "legal_activity"
 ```
 
 The kinds of line this run writes are four of the eleven on
@@ -143,8 +143,8 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.draft-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Map STATUS_LABEL = [new: 'New', drafting: 'Drafting'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Map STATUS_LABEL = [new: 'New', drafting: 'Drafting'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
   - be:entities/ENTITY_TYPE/legal_request_3.json "draft"
 ```
 
@@ -168,10 +168,10 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.done-is-closed-and-cancelled-is-not]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "and Done is the end: it cannot be moved to "
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Nothing was changed"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "act('moved this to ' + STATUS_LABEL[k], 'status')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "and Done is the end: it cannot be moved to "
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Nothing was changed"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "act('moved this to ' + STATUS_LABEL[k], 'status')"
 ```
 
 **This page used to say the opposite, and it was wrong even when it was written against an older
@@ -207,11 +207,11 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-stage-outside-the-ladder, legal-activity.legal-intake-update-field.x.a-side-that-outlives-waiting]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "status and stage keep each other consistent"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (stageName != null && stages.indexOf(stageName) >= 0) set('stage', stages.indexOf(stageName))"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "errors << 'stage must be 0..'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "status and stage keep each other consistent"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (stageName != null && stages.indexOf(stageName) >= 0) set('stage', stages.indexOf(stageName))"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "errors << 'stage must be 0..'"
 ```
 
 The mapping is not one to one in either direction. Three different rungs — drafting, reviewing and
@@ -248,9 +248,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.done-with-one-unsigned]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "errors << 'unsigned documents; pass force=true to mark it '"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "only agreements are signed: a question's finish is Answered, a notice's Sent"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "true to mark Signed with unsigned documents"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "errors << 'unsigned documents; pass force=true to mark it '"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "only agreements are signed: a question's finish is Answered, a notice's Sent"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "true to mark Signed with unsigned documents"
 ```
 
 This is a guard on a count rather than on where the request came from, and it stands beside the
@@ -272,8 +272,8 @@ questions: [q.legal-activity-update-field-type-change-and-the-ladder]
 examples: [legal-activity.legal-intake-update-field.x.an-advice-ask-becomes-a-review]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "set('type', str(value)); act('set Type to ' + str(value), 'field'); break"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "List stages = PIPE[str(pr.pipe)] ?: PIPE.draft"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('type', str(value)); act('set Type to ' + str(value), 'field'); break"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "List stages = PIPE[str(pr.pipe)] ?: PIPE.draft"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "String pipe = type == 'Advice' ? 'advice'"
 ```
 
@@ -295,9 +295,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-refusal-answers-with-the-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "{{ n_plan.outputs.result.ok }}"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (!errors) set('lastActivityAt', now)"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "n_after.outputs.properties"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "{{ n_plan.outputs.result.ok }}"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (!errors) set('lastActivityAt', now)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "n_after.outputs.properties"
 ```
 
 #### legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps · The change and its line are two separate writes, in that order
@@ -315,17 +315,45 @@ questions: [q.legal-activity-update-field-half-done]
 examples: [legal-activity.legal-intake-update-field.x.the-line-is-lost]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "n_plan.outputs.result.updateFields"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "n_plan.outputs.result.activities"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "storage_by_unifyapps_bulk_create_records"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "n_plan.outputs.result.updateFields"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "n_plan.outputs.result.activities"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "storage_by_unifyapps_bulk_create_records"
 ```
 
 Which way that fails is worth naming: it fails towards a request whose columns moved and whose history
 does not say so, which on a record whose whole history is its thread
 (legal-activity.r.written-once) cannot be put right afterwards.
 
-#### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change a field, until roles exist
-**If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise** it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
+#### legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins · The assignee or a legal admin moves the status, completes it and sets the due date; only a legal admin assigns
+**Where** a request's status is moved, the request is marked completed or its due date is changed, **the system shall** let only the person the request is assigned to, or a legal admin, do it; **and where** a request is assigned or its assignee changed, **the system shall** let only a legal admin do it. A lawyer the request is not assigned to, and the person who asked, see each value and cannot change it.
+
+```rule
+id: legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins
+ears: optional
+uses: [legal-request.f.status, legal-request.f.assignee, legal-activity.f.who]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-02.who-may-change-a-request
+questions: [q.legal-activity-update-field-who-may-change-status-assignee-done]
+examples: [legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request]
+proofs: []
+sources:
+  - pm:answers.md "Status and Mark as Completed: legal admin and the assignee. Assigned to: legal admin only"
+  - pm:answers.md "Every other field the list lets you edit (the due date): legal admin and the assignee"
+  - pm:answers.md "Team should be legal and role should be admin"
+  - fe:data/members.ts "export const LEGAL_TEAM_ID = '6ae6e719bb03e47586493e1c'"
+  - fe:data/members.ts "export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'"
+  - fe:data/members.ts "export function canWorkRequest("
+  - fe:data/members.ts "export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {"
+```
+
+A **legal admin** is a person on the Legal team of the app on orbit (`6ae6e719bb03e47586493e1c`) who also holds the Admin role of its Teams by Roles model (`6ae6e7c19bb47a32e2e9219a`). Both, not either. The Legal role alone is not the team, a workspace Admin role is not that Admin, and neither is the chat-sharing Admin. The screens read the person's teams and roles from the platform session.
+
+The screens follow this today: the status menu, Mark as Completed (on the list's row menu and on the request page's menu) and the due date are offered to the assignee and to a legal admin, and the assignee picker to a legal admin only; anyone else sees the value with no control. **The server holds the same line** from version 11 of `Legal Intake \| Update Field`: it reads the caller's roles (a failed read counts as not a legal admin) and teams, and refuses a status, stage or due change from anyone but the assignee or a legal admin, and an assignee change from anyone but a legal admin, writing nothing (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Only a legal admin can assign a request, so nothing was changed."`). A call sent by hand is refused too.
+
+#### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change the other fields
+**If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise**, for every field but status, stage, due and assignee (r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins), it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change
@@ -339,18 +367,18 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "no member record is read and no role is checked; roles come later"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "You are not signed in, so nothing was recorded."
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "That request could not be read, so nothing was done."
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Refuse without writing anything"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Every other field: any signed-in user (dec.2026-10-31.intake-people-are-platform-users)."
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "You are not signed in, so nothing was recorded."
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "That request could not be read, so nothing was done."
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }"
 ```
 
 **The member gate this page used to describe is gone.** Up to version 4 the run read the team,
 matched the signed-in user to a member row and refused a stranger, a requester on someone else's
 request, or any role but admin, lawyer or requester. Since dec.2026-10-31.intake-people-are-platform-users
 the run reads no member row: it resolves the signed-in platform user
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Resolve the acting member and decide whether they may act on this request"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Resolve the acting member and decide whether they may act on this request"`),
 branches on the verdict, and refuses, writing nothing, only a caller who is not signed in or a request
 it could not read. That decision chose this on purpose, until roles are added; it is narrower again
 only when roles come.
@@ -359,7 +387,7 @@ only when roles come.
 any request. The PM made who may reach a request the whole of the protection
 (dec.2026-10-29.nothing-is-masked-access-is-the-protection), and for a field change that protection
 is today the sign-in alone. The run also still turns `skipPermissionCheck` off on the write
-itself (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "skipPermissionCheck"`),
+itself (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "skipPermissionCheck"`),
 so whatever the store enforces on a `legal_request` row is enforced under the gate as well.
 
 #### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
@@ -428,12 +456,12 @@ sources:
 (chg.2026-10-29.update-field-guards) gave the run two defences the page used to say it had none of. A
 caller may send `expected`, the status, rung or follower list it saw, and a stored value that is no
 longer that is refused with words naming what it has become
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "the status moved under you: it is now "`);
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "the status moved under you: it is now "`);
 the status menu sends it, and so did the Follow button until LB-90 took it out
 (`fe:clavia/intake/common.tsx "expected: r.legal_status,"`). And whether or not a caller sends it,
 the run reads the request again just before the write and refuses when the status, the rung, the side
 waited on or the followers moved in between
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Refuse when the request moved since it was first read"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Refuse when the request moved since it was first read"`).
 
 **The second read narrows the window and does not close it.** Two runs that both pass it a moment
 apart can still both write, because the write is a plain update on the request's id rather than a
@@ -464,9 +492,9 @@ sources:
 
 **Both halves are built, and this page used to say neither was.** The run refuses a rung that is not
 one step either way, naming the one or two it would accept
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "a stage moves one rung at a time: from "`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "a stage moves one rung at a time: from "`),
 and refuses any rung move at all from the last rung of a ladder or from a request that is Done
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "the last rung, which is final"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "the last rung, which is final"`).
 It still refuses a rung outside the ladder's range as well. No screen moves a rung on its own: the
 status menu moves it with the status, through
 legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step. There is no gap here.
@@ -524,9 +552,9 @@ sources:
 
 **This is built.** The run refuses a named side unless the request is already Waiting, and says which
 status it is instead
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "a side to wait on needs the Waiting status"`);
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "a side to wait on needs the Waiting status"`);
 it still checks the side is one of the three the record declares
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "waitingOn must be requester | counterparty | legal"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "waitingOn must be requester | counterparty | legal"`).
 Clearing a side is allowed at any status, which the answer does not forbid. No screen names a side
 directly; the side moves with the status, through
 legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step.
@@ -547,13 +575,13 @@ examples: [legal-activity.legal-intake-update-field.x.two-lines-on-leaving-waiti
 proofs: []
 sources:
   - pm:answers.md "say both, as two entries: one for the status move and one saying who is no longer being waited on"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"
 ```
 
 **Both lines are written, and this page used to say only one was.** Leaving Waiting clears whichever
 side is stored and writes the second line naming it, a millisecond after the first so that ordering a
 thread by time and then by row id reads them in the right order
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"`).
 A rung move that takes a request out of Waiting does the same. Which side is cleared was settled
 separately, as dec.2026-10-29.leaving-waiting-clears-any-side, and is recorded on
 legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step. There is no gap here.
@@ -581,7 +609,7 @@ then and cancelled was none of them; it holds the value now
 (`be:entities/ENTITY_TYPE/legal_request_3.json "cancelled"`) and the run writes it from any open
 status. And the refusal the ruling asks for is there: a request that is Done refuses every status
 move, Cancelled included, by name
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (curStatus == 'done')"`). The
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (curStatus == 'done')"`). The
 waiting side is let go whichever side it was, through
 legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step. The one thing the ruling
 names that is still only a target is the control: the Cancelled option on the status menu has no code
@@ -654,11 +682,11 @@ sources:
 **This ruling is met at both ends, and this page used to say it was met at neither.** The run refuses
 every status move on a request that is Done, naming the finished word that request's ladder uses and
 the status that was asked for
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "and Done is the end: it cannot be moved to "`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "and Done is the end: it cannot be moved to "`),
 and a rung move on a Done request is refused with it. On the screens, LB-100 took the Reopen item off
 the row menu — a closed row's menu now offers Open and nothing else — and the status button of a
 finished request does not open its menu at all
-(`fe:clavia/intake/common.tsx "disabled={isPending || done}"`). The retired page's sibling ruling
+(`fe:clavia/intake/common.tsx "disabled={isPending || done || !may}"`). The retired page's sibling ruling
 about clearing a finish time has no successor and needs none: this record has no finish-time column
 for a reopening to leave stale, so the dead branch that ruling was about does not exist here.
 
@@ -677,8 +705,8 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.the-flag-is-set]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "a soft delete the list stops showing; false is the toast's Undo"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "act(rm ? 'deleted this request' : 'restored this request', 'event')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "a soft delete the list stops showing; false is the toast's Undo"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "act(rm ? 'deleted this request' : 'restored this request', 'event')"
   - fe:data/intakeActions.ts "Deliberately NOT `updateField({ field: 'removed' })`"
 ```
 
@@ -732,14 +760,14 @@ no request lost its words while the step ran there.
 **The backend folder now holds what runs.** It holds Update Field version 8 and Signing version 3,
 the deployed ones, and neither names `Mask at completion` anywhere. Version 8 only adds how a due date
 set by hand is recorded
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "set('dueSource', 'manual')"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('dueSource', 'manual')"`),
 and a move into Done still hands nothing to the mask. Signing's only calls are to
 `Legal Document | SharePoint`
 (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "\"automationId\": \"6ae5fdc8bd879d1920878b09\""`)
 and to the document automation named in settings
 (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "automationIds.doc_api"`), never to the mask.
 Both still declare `masked` and `maskError` in their answer, marked
-`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "No longer returned: nothing is masked at completion"`;
+`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "No longer returned: nothing is masked at completion"`;
 nothing fills either and the app reads neither. `Legal Intake | Mask at completion` itself is still
 deployed and nothing calls it; retiring it is a separate step for the owner.
 
@@ -764,9 +792,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.given-to-a-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "someone on the legal team the tenant has no user for yet"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Clavia stops working it alone"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "someone on the legal team the tenant has no user for yet"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx "export function useAssign()"
   - fe:clavia/intake/RequestPage.tsx "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
@@ -792,8 +820,8 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.follow-adds-tom]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "set('followers', f); act('changed who follows this', 'field')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "the followers changed under you since the page was read"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('followers', f); act('changed who follows this', 'field')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "the followers changed under you since the page was read"
   - fe:data/intakeRecords.ts "which nothing on screen writes any more."
 ```
 
@@ -835,6 +863,22 @@ signed-in person's platform user id, and the "mine" and Following views both com
 (`fe:data/intakeRecords.ts "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
+
+```example
+id: legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request
+rules: [legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins]
+case: who-may
+states: []
+given:
+  - RQ-1052 is assigned to Aisha Rahman, a lawyer
+  - Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman holds the Admin role
+when: each of them opens the Intake list and RQ-1052's row menu
+then:
+  - Aisha can move the status, change the due date and see Mark as Completed, and cannot change who it is assigned to
+  - Matt sees the status, the due date and Aisha's name, with no control on any of them and no Mark as Completed
+  - Grace can do all four, assigning included
+proof: none
+```
 
 ```example
 id: legal-activity.legal-intake-update-field.x.a-field-it-does-not-know
@@ -1253,10 +1297,10 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-activity.legal-intake-update-field~legal-activity.l.request | legal-activity.l.request | keep | each line this run writes is given the id of the request it has just changed, and the request row is not read or written again to attach it | n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }" |
-| legal-activity.legal-intake-update-field~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each line rather than pointed at, as a handle and a display name taken from the platform, so a line reads the same for ever afterwards however the platform user behind it changes | legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "{{ __USER__.outputs.name }}" |
-| legal-activity.legal-intake-update-field~legal-request.l.assignee | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "set('assignee', uid); set('assigneeName', aname)" |
-| legal-activity.legal-intake-update-field~legal-request.l.main-document | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "case 'mainDocumentId': set('mainDocumentId', str(value)); break" |
+| legal-activity.legal-intake-update-field~legal-activity.l.request | legal-activity.l.request | keep | each line this run writes is given the id of the request it has just changed, and the request row is not read or written again to attach it | n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "def act = { String what, String ev, long at = now -> acts << [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at] }" |
+| legal-activity.legal-intake-update-field~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each line rather than pointed at, as a handle and a display name taken from the platform, so a line reads the same for ever afterwards however the platform user behind it changes | legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "{{ __USER__.outputs.name }}" |
+| legal-activity.legal-intake-update-field~legal-request.l.assignee | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('assignee', uid); set('assigneeName', aname)" |
+| legal-activity.legal-intake-update-field~legal-request.l.main-document | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "case 'mainDocumentId': set('mainDocumentId', str(value)); break" |
 | legal-activity.legal-intake-update-field~legal-request.l.followers | legal-request.l.followers | keep | the users on the list are not changed; only the list is, and a list sent with the list the caller saw is refused when the stored one changed. No screen sends the field since LB-90 | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list | today | see legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
 
 ## 5. People part way through
@@ -1289,6 +1333,19 @@ proof: none
 | legal-activity.legal-intake-update-field.t.follow | screen.request-page.follow | Follow, and Unfollow once it is on | nothing: the button is gone since LB-90 (PR #120), so there is no text to match and no list to write. Following is being on the deal team, and Add a stakeholder is the Follow control | legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-activity-update-field-who-may-change-status-assignee-done
+blocks: [legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change, screen.intake-list.status-option, screen.intake-list.assignee-option, screen.intake-list.row-mark-completed, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.status-option-cancelled]
+ask: Who may change a request's status, assign it, and mark it completed? The book says three things today. The screen rows for those controls list only lawyers and legal admins, but their only source is the app's code. This action's who_may lists the requester as well. And dec.2026-10-31.intake-people-are-platform-users lets any signed-in user change any field of any request until roles exist, which is what the server and the screens do now: a requester sees the status menu, the assignee picker and Mark as Completed on their own requests, and the server takes the change. No PM answer says who may do these three things.
+options: [only lawyers and legal admins: the controls are hidden from everyone else, as Delete already is, and once roles exist the server refuses anyone else too; lawyers and legal admins, and the requester on their own request; any signed-in user, as today, until roles exist]
+recommended: only lawyers and legal admins: the controls are hidden from everyone else, as Delete already is, and once roles exist the server refuses anyone else too
+default_if_no_answer: any signed-in user, as today, until roles exist
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: neither the recommended option nor the others — pm:answers.md "Status and Mark as Completed: legal admin and the assignee. Assigned to: legal admin only". The due date goes with the status (pm:answers.md "Every other field the list lets you edit (the due date): legal admin and the assignee"). Decided in dec.2026-11-02.who-may-change-a-request; the rule is legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins
+```
 
 ```question
 id: q.legal-activity-update-field-status-undo

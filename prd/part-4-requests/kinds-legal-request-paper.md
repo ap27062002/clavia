@@ -14,7 +14,7 @@ The closed list of whose template the work starts from. The value is stored on a
 
 It matters for more than wording. Together with the type it decides the path the request walks, so a contract review on the other side's paper is put on the review path and the same work on our template on the draft one. The create automation also guesses the value when it is not given: files attached mean their paper, a template picked means ours, and a review or privacy request with neither is taken to be theirs (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "if (!(paper in ['ours','theirs'])) paper = !files.isEmpty() ? 'theirs' : (!templateIds.isEmpty() ? 'ours' : (type in ['Contract review','Privacy'] ? 'theirs' : 'ours'))"`). Each attached file is then filed against the side this value names.
 
-The list is closed by a refusal: unlike the waiting side, an empty value is not allowed either, and `Legal Intake | Update Field` reports an error rather than storing anything outside the two (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "!(pp in ['ours','theirs'])"`).
+The list is closed by a refusal: unlike the waiting side, an empty value is not allowed either, and `Legal Intake | Update Field` reports an error rather than storing anything outside the two (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "!(pp in ['ours','theirs'])"`).
 
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
