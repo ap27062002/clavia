@@ -19,6 +19,8 @@ const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
 const REPLY_COLUMN = `${COLUMN}[data-message-type="brand"]`
 /** the copilot's input panel: its composer, or its clarification card in the composer's place */
 const PANEL = '[data-name="copilot-input-panel"]'
+/** the copilot's opening (its greeting), drawn while the chat has no message yet */
+const EMPTY = '[data-type="copilot-chat-empty-state"]'
 
 /**
  * Whether the copilot's input panel holds its clarification card. The panel holds either the
@@ -37,9 +39,15 @@ const asking = (chat: HTMLElement) => {
  * has a message the CSS defaults (the copilot's own insets) hold. Also reports when the copilot
  * shows its clarification card.
  */
-function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on: boolean) => void) {
+function useChatBox(
+  dock: React.RefObject<HTMLDivElement | null>,
+  onAsking: (on: boolean) => void,
+  onEmpty: (on: boolean) => void,
+) {
   const report = useRef(onAsking)
   report.current = onAsking
+  const reportEmpty = useRef(onEmpty)
+  reportEmpty.current = onEmpty
   useEffect(() => {
     const el = dock.current
     const chat = el?.parentElement?.querySelector<HTMLElement>('[data-own-composer="true"]')
@@ -63,10 +71,21 @@ function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on:
       if (on) chat.dataset.lbAsking = ''
       else delete chat.dataset.lbAsking
       report.current(on)
+      // no message yet: the composer sits right under the greeting, as Build with AI's opening
+      // does (clavia.css `.is-opening`)
+      const greeting = chat.querySelector<HTMLElement>(EMPTY)
+      const box = el.closest<HTMLElement>('.cv-copilot')
+      if (greeting && box) {
+        el.style.setProperty('--lb-open-top', `${Math.round(greeting.getBoundingClientRect().bottom - box.getBoundingClientRect().top)}px`)
+      } else el.style.removeProperty('--lb-open-top')
+      reportEmpty.current(!!greeting)
     }
     measure()
     look()
-    const sizes = new ResizeObserver(later)
+    const sizes = new ResizeObserver(() => {
+      later()
+      look()
+    })
     sizes.observe(el)
     sizes.observe(chat)
     const watch = new MutationObserver(() => {
@@ -90,11 +109,13 @@ export default function CopilotDock({ placeholder = 'Write a message…', hidden
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
-  useChatBox(dock, setAsked)
+  // before the first message the composer is the opening's tall one, under the greeting
+  const [opening, setOpening] = useState(false)
+  useChatBox(dock, setAsked, setOpening)
   return (
-    <div ref={dock} className="thread-dock lb-copilot-dock" hidden={hidden || asked}>
+    <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening' : ''}`} hidden={hidden || asked}>
       <Composer
-        mini
+        mini={!opening}
         ariaLabel="Write a message"
         placeholder={placeholder}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
