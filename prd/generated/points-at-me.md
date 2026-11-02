@@ -47,7 +47,7 @@ Actions that reach people in this thing's part-way states:
 | part-way row | answer | rule |
 |---|---|---|
 | chat-thread.ask~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
-| chat-thread.playbook-thread~chat-turn.s.running | keep | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read |
+| chat-thread.playbook-thread~chat-turn.s.running | keep | n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
 | chat-thread.remove~chat-turn.s.running | cascade | chat-thread.remove.r.takes-its-turns |
 | chat-thread.rename~chat-turn.s.running | keep | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list |
 | chat-thread.request-thread~chat-turn.s.running | keep | n/a: this action puts a finished reply in a new conversation and reads no turn of any other |
@@ -169,6 +169,13 @@ None.
 | legal-request.l.playbook | legal-request | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake |
 | obj-lb-playbook-clause.l.playbook | obj-lb-playbook-clause | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
 | obj-lb-playbook-version.l.playbook | obj-lb-playbook-version | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| chat-thread.playbook-thread~obj-lb-playbook.l.chat | keep | chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat |
+| chat-thread.remove~obj-lb-playbook.l.chat | clear | obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id |
 
 ## obj-lb-playbook-clause
 | link | held by | depends on | if deleted | if archived | if merged |

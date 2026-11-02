@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-02: chg.2026-11-02.playbook-chat-follows-part-2 — part 1 now says a playbook's chat is picked by the chat id the playbook keeps (none for a new playbook, a copy, a hand-over or a deleted chat), as part 2 decided; the two written opening turns are marked as never drawn, and deleting the chat clears the id
 - 2026-11-02: chg.2026-11-02.no-member-records — no automation or screen reads member records; people are the app's platform users, legal is the app Legal role, and stored member keys were migrated to user ids (unmatched sample people cleared).
 - 2026-11-02: chg.2026-11-02.review-as-their-changes — Review v<n> as <side>’s Changes is in the code and hidden: a round from two versions, the review page and the response text, with no server part; storage and compare stay open.
 - 2026-11-02: chg.2026-11-02.version-popover — the version list ends, under a rule, with Upload a New Version, which names the version in a dialog as the prototype does; Compare is in the code and hidden.

@@ -54,7 +54,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 22 | 0 | 5 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |
-| [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 3 | 0 | 0 |
+| [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 6 | 0 | 0 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |

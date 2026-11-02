@@ -6,14 +6,14 @@ verb: create
 title: Open the conversation a playbook is changed in
 feature: feat.chat-flows.scope.three-flows
 who_may: [actor.lawyer]
-started_from: [screen.canvas.edit-with-chat]
+started_from: [screen.canvas.edit-with-chat, screen.playbooks-list-screen.edit-with-chat]
 started_by: []
-touches: [chat-thread.l.playbook]
+touches: [chat-thread.l.playbook, obj-lb-playbook.l.chat]
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
 writes_history: []
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written -> chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws, chat-thread.playbook-thread.x.both-halves-of-the-first-exchange-are-written -> chat-thread.playbook-thread.x.the-canvas-writes-turns-nothing-draws]
 ---
 
 # Open the conversation a playbook is changed in
@@ -23,29 +23,104 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A playbook open in the canvas offers to be changed in conversation. Pressing that gives the playbook
-one conversation of its own, named after it and handled by the playbook's id behind the prefix that
-makes the playbook flow answer it, with the playbook docked beside it. Asking for the same playbook
-again returns the conversation that is already there rather than starting a second one, and a
-playbook the store does not know gives nothing at all.
+Edit with chat, on a playbook's canvas or on a row of the Playbooks list, goes to the address
+`/chat/pb-ses-<playbook key>`. That address draws the Clavia agent's chat, with the playbook docked
+beside it. The address names the playbook. It does not name the chat.
 
-The conversation opens with both halves of an exchange already written — a message in the person's
-own bubble that they did not send, and a reply counting the playbook's clauses and sections. What a
-clause, a section and a version mean, and what the flow then does to them, is part-2-playbooks and
-not written.
+**Which chat opens.** Today each browser finds it for itself: the chat named in the address, else
+the one this browser last used for the playbook, else the newest recent chat that is about the
+playbook, else a new one. So another device, or another editor, can open another chat. The PM
+decided against that: the playbook itself will hold its chat's id (obj-lb-playbook.save-chat-id),
+so every editor lands in one shared chat. Four kinds of playbook hold none and get a fresh chat: a
+new one, a copy, one just handed over, and one whose chat was deleted.
+
+**What the canvas also writes.** Edit with chat on the canvas also puts a conversation named after
+the playbook into this browser's chat store, with two written turns. Nothing draws those turns,
+because the address draws the agent's chat.
+
+The agent's edits to the playbook belong to part-2-playbooks.
 
 ## 2. Rules
 
-#### chat-thread.playbook-thread.r.one-conversation-for-each-playbook · A playbook has one conversation, and asking again returns it
-**When** a playbook is asked to be changed in conversation, **the system shall** use the prefix `pb-ses-` followed by that playbook's id as the handle, and **shall** return the conversation already in the list under that handle, unchanged, rather than build a second one.
+#### chat-thread.playbook-thread.r.the-address-names-the-playbook · Edit with chat goes to the playbook's address and draws the agent's chat
+**When** somebody presses Edit with chat on a playbook, **the system shall** go to `/chat/pb-ses-` followed by the playbook's key, and **shall** draw there the Clavia agent's chat, with that playbook docked beside it.
+
+```rule
+id: chat-thread.playbook-thread.r.the-address-names-the-playbook
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.playbook-thread.x.the-address-names-the-playbook]
+proofs: []
+sources:
+  - fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)"
+  - fe:clavia/chat/ThreadScreen.tsx "<PlaybookAgentThread key={pbId} playbookKey={pbId} />"
+  - fe:clavia/chat/ThreadScreen.tsx "if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })"
+```
+
+#### chat-thread.playbook-thread.r.today-each-browser-finds-the-chat · Today each browser finds the playbook's chat for itself
+**When** the playbook's address is opened, **the system shall** open the chat the address names with `?case=`; else the chat this browser last used for the playbook, if it still has messages; else the newest of the person's recent chats whose messages name the playbook; and else start a new chat.
+
+```rule
+id: chat-thread.playbook-thread.r.today-each-browser-finds-the-chat
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.playbook-thread.x.today-another-device-opens-another-chat]
+proofs: []
+sources:
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const asked = params.get('case') ?? undefined"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser so a reopen reads none."
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const { cases, isLoading } = useRecentCases(20, { newChat: false })"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const i = read.findIndex((got) => got?.runtimeContext?.playbookId === playbookKey && got.messages.length > 0)"
+```
+
+This is the code today, and the PM decided against it (see the next rule). It is why
+`f.playbook-chat-keyed-by-playbook-id` is open: after a hand-over, the old owner's browser still
+finds the old chat.
+
+#### chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat · The chat id the playbook keeps decides which chat opens
+**When** somebody presses Edit with chat on a playbook, **the system shall** open the chat named by the chat id the playbook keeps; whoever presses it, and on whichever device, gets that same chat. **If** the playbook keeps no chat id, **then the system shall** start a new chat; obj-lb-playbook.save-chat-id keeps that chat's id once it exists. A playbook keeps no chat id when it is new, when it is a copy, when it was just handed over, and when its chat was deleted.
+
+```rule
+id: chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat
+ears: event
+uses: [chat-thread.f.id, obj-lb-playbook.f.chat-id]
+cases: [link]
+states: []
+status: decided
+decision: dec.2026-11-02.playbook-stored-shape
+questions: [q.obj-lb-playbook-chat-id-stored]
+examples: [chat-thread.playbook-thread.x.the-kept-chat-opens-on-every-device, chat-thread.playbook-thread.x.after-a-hand-over-a-new-chat]
+proofs: []
+sources:
+  - pm:answers.md "store it: the playbook keeps the id of its chat, so any editor on any device opens the same chat"
+  - pm:answers.md "a copy starts fresh with no chat id and starts a new chat; when the chat is deleted the id is cleared and the next Edit with chat starts a new one"
+  - pm:answers.md "a hand-over clears the playbook's chat id, the old chat no longer edits the playbook, and the new owner's first Edit with chat starts a new one"
+```
+
+Not built yet: the playbook has no `chat_id` field today (obj-lb-playbook.f.chat-id). Until it is
+built, chat-thread.playbook-thread.r.today-each-browser-finds-the-chat is what runs.
+
+#### chat-thread.playbook-thread.r.one-conversation-for-each-playbook · A playbook had one conversation, and asking again returned it
+**When** a playbook is asked to be changed in conversation, **the system shall** use the prefix `pb-ses-` followed by that playbook's id as the handle, and **shall** return the conversation already in the list under that handle, unchanged, rather than build a second one. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.playbook-thread.r.one-conversation-for-each-playbook
 ears: event
 uses: [chat-thread.f.id]
-cases: [same-time]
+cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [chat-thread.playbook-thread.x.one-conversation-for-each-playbook]
@@ -55,6 +130,12 @@ sources:
   - fe:clavia/chat/chatStore.ts "const id = pbThreadId(pb.id)"
   - fe:clavia/chat/chatStore.ts "if (get().threads.some((t) => t.id === id)) return id"
 ```
+
+**This no longer says what a person gets.** The address `pb-ses-<key>` now draws the agent's chat,
+and the agent's chat is found as chat-thread.playbook-thread.r.today-each-browser-finds-the-chat
+says. The PM then decided that the playbook keeps its chat's id, and that a copy, a hand-over and a
+deleted chat each start a new chat (chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat).
+One handle per playbook cannot do that, so this rule is removed.
 
 #### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store did not hold used to open nothing
 **If** no playbook in the store has the id asked for, **then the system shall** make no conversation and return nothing, and the screen that asked **shall** stay where it is without saying anything. (This is the superseded behaviour; see below.)
@@ -76,18 +157,14 @@ sources:
 ```
 
 **This is not what the maker does now.** LB-169 removed the lookup this rule described: the maker
-takes the playbook itself rather than an id to search for, so a conversation can only be asked for
-by a screen already holding the record, and a playbook the store does not hold cannot reach it. The
-silent nothing — the one refusal in the part a person could not tell from a control that did not
-register their press — is gone with it, and the refusal that remains is spoken: a turn whose
-playbook editor is closed says so, on chat-thread.ask's page. The two-stores conflict this rule's
-prose pointed at was resolved by the same change; the canvas page records that.
+takes the playbook itself rather than an id to search for, so a playbook the store does not hold
+cannot reach it. The silent nothing is gone with it.
 
-#### chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written · The opening exchange puts words in the person's own bubble
-**When** the conversation is made, **the system shall** write both halves of its first exchange itself: a message in the person's own bubble asking to work on that playbook, which the person did not send, and a reply counting the playbook's clauses and sections and offering to make a new version.
+#### chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws · The canvas writes a conversation whose turns nothing draws
+**When** Edit with chat is pressed on a playbook's canvas, **the system shall** also put into this browser's chat store, once, a conversation named after the playbook, with two written turns: one in the person's bubble asking to work on the playbook, and a reply counting its clauses. No screen **shall** draw those two turns, because the playbook's address draws the agent's chat.
 
 ```rule
-id: chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written
+id: chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws
 ears: event
 uses: [chat-thread.f.messages, chat-thread.f.title]
 cases: []
@@ -95,37 +172,94 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [chat-thread.playbook-thread.x.both-halves-of-the-first-exchange-are-written]
+examples: [chat-thread.playbook-thread.x.the-canvas-writes-turns-nothing-draws]
 proofs: []
 sources:
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)"
   - fe:clavia/chat/chatStore.ts "{ role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },"
-  - fe:clavia/chat/chatStore.ts "steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`"
-  - fe:clavia/playbooks/playbookChat.ts "export function pbSummary(pb: Playbook) {"
+  - fe:clavia/chat/ThreadScreen.tsx "<PlaybookAgentThread key={pbId} playbookKey={pbId} />"
 ```
 
-Three of this part's six conversation shapes do this, and it is the same cost each time: a turn
-marked as the person's is read as something they said, and anybody reading the conversation
-afterwards — including the person themselves on another day — has no way to tell the written half
-from the typed half, because a turn records nothing but who it is attributed to
-(chat-turn.f.role). The reply's one trace step says it read the playbook, and the count of clauses
-in it is read from the record, so that step is the one place in the part where a trace step's count
-is true.
+These turns are written code with no reader, so they are a candidate to remove from the code. The
+rail lists the store's conversations again (`fe:clavia/Shell.tsx "{threads.map((t) => ("`), so the
+playbook's name can show there twice: once for the agent's chat and once for this one. Both open
+the same address.
 
 ## 3. Examples
 
 ```example
+id: chat-thread.playbook-thread.x.the-address-names-the-playbook
+rules: [chat-thread.playbook-thread.r.the-address-names-the-playbook]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana owns the DPA playbook, whose key is "dpa"
+when: Ana presses Edit with Chat on the DPA row of the Playbooks list
+then:
+  - the address is /chat/pb-ses-dpa
+  - the Clavia agent's chat is drawn, with the DPA playbook docked beside it
+  - read back: reloading /chat/pb-ses-dpa draws the same screen
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.today-another-device-opens-another-chat
+rules: [chat-thread.playbook-thread.r.today-each-browser-finds-the-chat]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana worked on the DPA playbook in a chat on her desktop
+  - Ana then had more than twenty newer chats about other things
+when: Ana presses Edit with chat on the DPA playbook on her laptop
+then:
+  - the laptop remembers no chat for the DPA playbook and finds none in her recent chats
+  - a new, empty chat opens
+  - read back: History holds two chats about the DPA playbook
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.the-kept-chat-opens-on-every-device
+rules: [chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat]
+case: link
+states: []
+given:
+  - the DPA playbook keeps the id of Ana's chat
+  - Ben may edit the DPA playbook
+when: Ben presses Edit with chat on the DPA playbook on his own laptop
+then:
+  - Ana's chat opens, with her messages in it
+  - read back: History does not gain a second chat about the DPA playbook
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.after-a-hand-over-a-new-chat
+rules: [chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat]
+case: link
+states: []
+given:
+  - the DPA playbook keeps the id of Ana's chat
+  - an Admin hands the DPA playbook to Ben
+when: Ben presses Edit with chat on the DPA playbook
+then:
+  - a new, empty chat opens
+  - Ben's first message stores the new chat's id on the DPA playbook
+  - read back: Ana's old chat is still in her History, and it no longer edits the DPA playbook
+proof: none
+```
+
+```example
 id: chat-thread.playbook-thread.x.one-conversation-for-each-playbook
 rules: [chat-thread.playbook-thread.r.one-conversation-for-each-playbook]
-case: same-time
+case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana has already opened the DPA playbook in conversation once and asked for two changes in it
 when: Ana opens the DPA playbook from the list again and presses the control that changes it in conversation
 then:
   - the same conversation opens, with her two changes and their replies still in it
-  - the opening exchange has not been written a second time
   - History holds one conversation for the DPA playbook, not two
-  - read back: the rail's History shows a single row for the DPA playbook's conversation
 proof: none
 ```
 
@@ -144,50 +278,49 @@ proof: none
 ```
 
 ```example
-id: chat-thread.playbook-thread.x.both-halves-of-the-first-exchange-are-written
-rules: [chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written]
+id: chat-thread.playbook-thread.x.the-canvas-writes-turns-nothing-draws
+rules: [chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
-  - the DPA playbook has 25 clauses across 4 sections and nothing published
-when: Ana opens it in conversation for the first time
+  - the DPA playbook has 25 clauses, and Ana owns it
+when: Ana presses Edit with chat on the DPA playbook's canvas
 then:
-  - the first turn is in her own bubble and says to work on the DPA playbook, which she did not say
-  - the reply counts its clauses and its sections and says nothing is published yet
-  - the reply's one trace step says it read the playbook and gives the real number of clauses
-  - nothing in the conversation marks either turn as written rather than said
-  - read back: the rail's History holds a row named for the DPA playbook; opening it draws the Clavia agent's conversation for the playbook, not these two turns, because since the playbook's chat became the agent's the address of a pb-ses- conversation is drawn by the agent (`fe:clavia/chat/ThreadScreen.tsx "if (pbId)"`)
+  - this browser's chat store gains one conversation named after the DPA playbook, with the two written turns
+  - the screen draws the Clavia agent's chat, not those two turns
+  - read back: opening the store conversation's row in the rail goes to /chat/pb-ses-dpa and draws the agent's chat again
 proof: none
 ```
 
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.playbook-thread~chat-thread.l.playbook | chat-thread.l.playbook | new-for-all | the playbook's id is written into the conversation's handle when the conversation is made, and never again: because the handle is worked out from the id, one playbook can only ever have one conversation, and a conversation can never be pointed at a different playbook | chat-thread.playbook-thread.r.one-conversation-for-each-playbook | today | see chat-thread.playbook-thread.r.one-conversation-for-each-playbook |
+| chat-thread.playbook-thread~chat-thread.l.playbook | chat-thread.l.playbook | new-for-all | the playbook's key is put in the address when Edit with chat is pressed. The address names the playbook only; which chat opens is chosen apart from it | chat-thread.playbook-thread.r.the-address-names-the-playbook | today | see chat-thread.playbook-thread.r.the-address-names-the-playbook |
+| chat-thread.playbook-thread~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | keep | the chat id the playbook keeps is read and left as it is; a playbook with none gets one from the first message of the new chat (obj-lb-playbook.save-chat-id) | chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat | decided | see chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is interrupted and nothing is started: a reply running elsewhere goes on, and if this playbook's conversation already exists with a reply running in it, that reply is left exactly as it was and the conversation is handed back as it stands | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read | today | fe:clavia/chat/chatStore.ts "if (get().threads.some((t) => t.id === id)) return id" |
+| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is stopped: a reply still running in the playbook's chat goes on, and opening the chat again shows it as it stands | n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns | today | fe:clavia/playbooks/PlaybookAgentThread.tsx "Nothing of the conversation is drawn here" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-thread.playbook-thread.k.same-time | same-time | chat-thread.playbook-thread.r.one-conversation-for-each-playbook |
-| chat-thread.playbook-thread.k.copy | copy | n/a: a conversation is never copied. Copying a playbook is a Playbooks action and is not written; nothing in this part would carry a conversation across to a copy |
-| chat-thread.playbook-thread.k.outside | outside | n/a: nothing leaves the browser. The playbook it reads is the prototype's seeded store, in the page |
+| chat-thread.playbook-thread.k.same-time | same-time | obj-lb-playbook.save-chat-id.r.two-first-chats-at-once |
+| chat-thread.playbook-thread.k.copy | copy | obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat |
+| chat-thread.playbook-thread.k.outside | outside | n/a: nothing leaves the app. The chat is the platform's own record in the same tenant |
 | chat-thread.playbook-thread.k.who-may | who-may | chat-thread.r.who-may |
-| chat-thread.playbook-thread.k.time | time | n/a: the conversation exists the moment the control is pressed, and its opening exchange is written with it rather than played out |
+| chat-thread.playbook-thread.k.time | time | n/a: the chat opens the moment the control is pressed, and nothing waits for a time |
+| chat-thread.playbook-thread.k.deleted-link | deleted-link | obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id |
+| chat-thread.playbook-thread.k.empty-input | empty-input | n/a: Edit with chat takes no typed input; the first message is typed in the chat's own composer, which is chat-thread.ask |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.playbook-thread.t.edit-with-chat | screen.canvas.edit-with-chat | Open the conversation and change this | the conversation opens with the playbook beside it, and what the conversation then changes is the prototype's seeded playbook and not the record the panel beside it is showing | chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing | no |
+| chat-thread.playbook-thread.t.edit-with-chat | screen.canvas.edit-with-chat | Open the conversation and change this | the agent's chat opens with the playbook beside it, and the agent edits that playbook | chat-thread.playbook-thread.r.the-address-names-the-playbook | yes |
 
 ## 8. Open questions
-None of its own. One question reaches it from elsewhere: the canvas page's own question about the
-playbook panel and the conversation beside it reading two different stores, which is what makes
-chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing reachable. Settled
-rather than open is chat-thread.r.a-conversation-is-kept, which this conversation needs more than
-most — it is the one place a playbook's change is discussed, and none of that discussion is kept
-today.
+None. The PM answered which chat a playbook opens (q.obj-lb-playbook-chat-id-stored,
+q.obj-lb-playbook-chat-id-when-copied-or-gone, q.obj-lb-playbook-hand-over-and-the-chat). What is
+left is code: the `chat_id` field is not built, so
+chat-thread.playbook-thread.r.today-each-browser-finds-the-chat still runs.

@@ -21,8 +21,8 @@ a request taking shape — and it belongs to the page it was opened for, so movi
 closes it.
 
 It is a frame and nothing else. What is drawn inside it belongs to the flow: a request's own fields
-are part-4-requests, and a playbook's clauses, versions and publishing are part-2-playbooks, which
-this run does not write. What part-1 says about the canvas is which thing is open, whether it sits
+are part-4-requests, and a playbook's clauses, versions and publishing are part-2-playbooks'.
+What part-1 says about the canvas is which thing is open, whether it sits
 beside the conversation or over it, how wide it is, which version is being read, and what closes it.
 
 Nothing stores any of that. `useArtifactStore` is a plain store in the browser's memory with no
@@ -45,8 +45,7 @@ playbook's and not the frame's.** `flash` is a clause id that was just changed f
 the playbook view scrolls to and marks (`fe:clavia/artifact/artifactStore.ts "A clause just
 changed from chat"`), and `idxHidden` hides the clause list (`fe:clavia/artifact/artifactStore.ts:26
 "Hides the clause list on every playbook"`). Both are facts about a playbook's clause list, so both
-sit with part-2-playbooks, which this run does not write, and so do the two writes that set them —
-see the Actions table below.
+sit with part-2-playbooks, and so do the two writes that set them — see the Actions table below.
 
 **One more field of the open object is not written here either, and it is a playbook's too.**
 `published` is set when a playbook is opened from its link, `/playbooks/<name>/details`
@@ -643,8 +642,8 @@ proof: none
 | full screen | canvas.set-expanded | fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })" |
 | read a version | canvas.set-version | fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open" |
 | resize | canvas.set-width | fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })" |
-| mark a changed clause | n/a: not written, part-2-playbooks. The value is a playbook clause id, written by the chat and read by the playbook view, so what it means belongs with the clause list | fe:clavia/artifact/artifactStore.ts "setFlash: (id) => set({ flash: id })" |
-| hide the clause list | n/a: not written, part-2-playbooks. It hides one playbook's clause list on every playbook, which is a fact about the clause list and not about the frame | fe:clavia/artifact/artifactStore.ts "setIdxHidden: (on) => set({ idxHidden: on })" |
+| mark a changed clause | n/a: part-2-playbooks', which writes no action for it because it saves nothing. The value is a playbook clause id, written by the chat and read by the playbook view, so what it means belongs with the clause list | fe:clavia/artifact/artifactStore.ts "setFlash: (id) => set({ flash: id })" |
+| hide the clause list | n/a: part-2-playbooks', where it is the view-only control screen.playbook-view.index-toggle. It hides one playbook's clause list on every playbook, which is a fact about the clause list and not about the frame | fe:clavia/artifact/artifactStore.ts "setIdxHidden: (on) => set({ idxHidden: on })" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
