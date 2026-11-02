@@ -8,10 +8,11 @@ import { cn } from '@/lib/utils'
  * The bottom sheets the Playbook tab opens, as www draws its two: the grab handle, a title row
  * with a close button, and what it holds scrolling inside it.
  *
- * - `playbooks` (PlaybookSheet, "Run a playbook"): 20px short of the pane on 16px corners, with
- *   nothing dimmed behind it.
+ * - `playbooks` (PlaybookSheet, "Run a playbook"): 20px short of the pane on 16px corners.
  * - `clause` (PlaybookClauseDrawer): as tall as its wordings need, up to 80% of the pane, on 12px
- *   corners over the dimmed review.
+ *   corners.
+ *
+ * Both sit over the same dimmed review (LB-253), so the band above the run sheet reads grey.
  *
  * Styles in review.css, `.word-rv-sheet*`.
  */

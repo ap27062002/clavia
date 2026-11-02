@@ -22,7 +22,7 @@ export default function ClauseRow({
   isOpen: boolean
   isRunning: boolean
   onOpen: (clauseId: string) => void
-  /** Only for a clause with nothing of its own to open. */
+  /** For a clause with nothing of its own to open, or an open one with no suggestion card. */
   onViewPlaybookClause?: () => void
 }) {
   const isUnscored = clause.position === 'unscored'
@@ -43,6 +43,30 @@ export default function ClauseRow({
       </span>
     </>
   )
+
+  if (opens && onViewPlaybookClause) {
+    // An open clause with no suggestion card carries the link on its own heading line, between
+    // the title and the turned chevron, as www's ClauseRow does (LB-248). A button cannot hold a
+    // button, so the row becomes the flex container and the title half is the press.
+    return (
+      <div className="word-rv-row">
+        <button
+          aria-expanded={isOpen}
+          className="word-rv-row-press"
+          onClick={() => {
+            onOpen(clause.id)
+          }}
+          type="button"
+        >
+          {content}
+        </button>
+        <button className="word-rv-link" onClick={onViewPlaybookClause} type="button">
+          View playbook clause
+        </button>
+        <ChevronRight aria-hidden className="word-rv-chevron" data-open={isOpen} />
+      </div>
+    )
+  }
 
   if (opens) {
     return (

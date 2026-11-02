@@ -1,5 +1,7 @@
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+
+import { ClaviaQuill } from '@/clavia/Quill'
 
 /**
  * The one-line box where the reader asks AI to change the wording, as www's RefinePrompt draws it:
@@ -25,7 +27,8 @@ export default function RefinePrompt({
 
   return (
     <div className="word-rv-refine">
-      <Sparkles aria-hidden />
+      {/* the same quill as the closed control, as www passes one AI glyph to both (LB-251) */}
+      <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
       <input
         aria-label="What should change?"
         onChange={(event) => {
