@@ -12,6 +12,8 @@ import {
   hasMoreOf,
   historyListParameters,
   HISTORY_ORDER,
+  HISTORY_QUERY,
+  isCaseListQuery,
   LISTED_SOURCES,
   mergeCaseLists,
   PINNED_ORDER,
@@ -22,6 +24,8 @@ import {
   playbookKeysOf,
   renameParameters,
 } from '@/data/chatCase'
+import { getExecuteWorkflowNodeQueryKey } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 
 describe('callAutomation', () => {
   it('goes through the callables app, synchronously', () => {
@@ -270,5 +274,37 @@ describe('unmark', () => {
   it('drops the marks a search puts around matched words', () => {
     expect(unmark('create **nda** payload')).toBe('create nda payload')
     expect(unmark(undefined)).toBeUndefined()
+  })
+})
+
+// A reply on a playbook's chat read each rail list twice, once per tag, though only the
+// untagged reads can have moved: one reply, one read of each list.
+describe('isCaseListQuery', () => {
+  const LIST = 'list-automation'
+  const rail = (pinned: boolean, chatSource?: string) =>
+    getExecuteWorkflowNodeQueryKey(callAutomation(LIST, caseListParameters({ pinned, chatSource })) as never)
+  const keys = [rail(true), rail(true, NEW_CHAT_SOURCE), rail(false), rail(false, NEW_CHAT_SOURCE)]
+  const history = [HISTORY_QUERY, callAutomation(LIST, historyListParameters({ pinned: false, sort: 'recent' }))]
+
+  it('without a tag, is every case-list read of the list automation', () => {
+    expect(keys.every((k) => isCaseListQuery(k, LIST))).toBe(true)
+    expect(isCaseListQuery(history, LIST)).toBe(true)
+    expect(isCaseListQuery(rail(true), 'another-automation')).toBe(false)
+  })
+
+  it("with a playbook chat's tag (none), is the untagged pinned and recent reads, one of each", () => {
+    const hit = keys.filter((k) => isCaseListQuery(k, LIST, { chatSource: undefined }))
+    expect(hit).toEqual([rail(true), rail(false)])
+  })
+
+  it("with New Chat's tag, is New Chat's reads only", () => {
+    expect(keys.filter((k) => isCaseListQuery(k, LIST, { chatSource: NEW_CHAT_SOURCE }))).toEqual([
+      rail(true, NEW_CHAT_SOURCE),
+      rail(false, NEW_CHAT_SOURCE),
+    ])
+  })
+
+  it('keeps the History page, which reads every tag in one query', () => {
+    expect(isCaseListQuery(history, LIST, { chatSource: undefined })).toBe(true)
   })
 })

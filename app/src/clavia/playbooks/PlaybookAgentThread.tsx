@@ -34,7 +34,7 @@ import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/
 import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, useRefresh, useUpdatePlaybook } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
-import { useRecentCases, useRereadCaseLists } from '@/data/chatCase'
+import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
@@ -70,6 +70,9 @@ function forgetCase(playbookKey: string) {
     // storage blocked: nothing was kept
   }
 }
+
+/** The tag a playbook's chat puts on its conversations: none (its copilot sends no `chatSource`). */
+const PLAYBOOK_CHAT_TAG: CaseListTag = { chatSource: undefined }
 
 const real = (chatId: string | undefined) => (chatId && chatId !== 'new' ? chatId : undefined)
 const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a.at}` : '')
@@ -201,10 +204,12 @@ function PlaybookCopilot({
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
-  // only when a reply starts or ends: the copilot calls this after every render (see generatingChange)
+  // only when a reply starts or ends: the copilot calls this after every render (see generatingChange).
+  // A playbook's conversation carries no tag, so only the untagged reads can have moved: the
+  // New Chat reads are left alone, and each list is read again once, not once per tag.
   const onGeneratingChange = useGeneratingChange((on) => {
     setGenerating(on)
-    if (!on) void reread()
+    if (!on) void reread(PLAYBOOK_CHAT_TAG)
   })
   const host = useRef<HTMLDivElement>(null)
   // what a click on the reply's playbook card does, set by ImportAgentPlaybook

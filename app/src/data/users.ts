@@ -7,13 +7,16 @@
 // record is involved. What the row holds is a user id; this turns it into a name, the way
 // the enterprise chat's Playbooks page does, with the platform's USER lookup.
 //
-// NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a builder account
-// that wrote a row from outside the app (a seed, a test run) is not among them, and `-1` is
-// the platform itself. `userLabel` says "Unknown user" for those rather than printing a number.
+// TWO READS, BECAUSE NEITHER ANSWERS FOR EVERYONE. The ids are read first with a query
+// (`id IN …`): it answers for the users of this app, and a by-key read has been seen to put
+// other users of the app under `inaccessibleObjects`. But the query searches only this app's
+// users, so a builder account that wrote a row from outside the app (a seed, Sujal's test
+// playbook) never comes back from it — seen on orbit on 2026-11-02, `id IN` for seven owners
+// answered three, all with this app's `applicationId`. The ids the query did not answer are
+// then read by key, which does answer for those accounts (the same day, all seven).
 //
-// The ids are read with a query (`id IN …`), not by key: a by-key read answers only for the
-// signed-in user and puts every other user of the app under `inaccessibleObjects`, so the
-// people a playbook is shared with — and the owner of anyone else's row — came back nameless.
+// `-1` is the platform itself, and an id neither read answers is still nobody this app can
+// name: `userLabel` says "Unknown user" for those rather than printing a number.
 
 import { useMemo } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -94,29 +97,49 @@ export function lookupPages(ids: readonly string[], size = USER_LOOKUP_PAGE): st
   return pages
 }
 
-async function lookUpPage(ids: string[]): Promise<unknown> {
+/** One page of the query read: the users of this app among these ids. */
+export const userQueryRequest = (ids: readonly string[]) => ({
+  type: 'ByQuery',
+  lookupType: 'USER',
+  filter: { field: 'id', op: 'IN', values: ids },
+  page: { limit: ids.length, offset: 0 },
+})
+
+/** One page of the by-key read: the ids the query did not answer, a builder account among them. */
+export const userKeysRequest = (ids: readonly string[]) => ({ type: 'ByKeys', lookupType: 'USER', keys: ids })
+
+async function lookUpPage(request: object): Promise<unknown> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: FETCH_CREDENTIALS,
-    body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', filter: { field: 'id', op: 'IN', values: ids }, page: { limit: ids.length, offset: 0 } }),
+    body: JSON.stringify(request),
   })
   if (!response.ok) throw new Error('Could not read the names of these users.')
   return response.json()
 }
 
-async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
-  const answers = await Promise.allSettled(lookupPages(ids).map(lookUpPage))
-  const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
-  // every page refused: say so; a page or two refused costs only their names
-  if (!read.length) throw new Error('Could not read the names of these users.')
+/** Names and emails for these ids: the query first, then by key for the ids it did not answer. */
+export async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
   const names = new Map<string, string>()
   const emails = new Map<string, string>()
-  for (const answer of read) {
-    for (const [id, name] of userNamesOf(answer)) names.set(id, name)
-    for (const [id, email] of userEmailsOf(answer)) emails.set(id, email)
+  const take = (answer: unknown) => {
+    for (const [id, name] of userNamesOf(answer)) if (!names.has(id)) names.set(id, name)
+    for (const [id, email] of userEmailsOf(answer)) if (!emails.has(id)) emails.set(id, email)
   }
-  return { names, emails, partial: read.length < answers.length }
+  const answers = await Promise.allSettled(lookupPages(ids).map((page) => lookUpPage(userQueryRequest(page))))
+  const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  read.forEach(take)
+  // the ids a query page answered without a name, and those a refused page asked for, alike
+  const unanswered = ids.filter((id) => !names.has(id))
+  const byKey = unanswered.length ? await Promise.allSettled(lookupPages(unanswered).map((page) => lookUpPage(userKeysRequest(page)))) : []
+  const keyed = byKey.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  keyed.forEach(take)
+  // every read refused: say so; a page or two refused costs only their names
+  if (!read.length && !keyed.length) throw new Error('Could not read the names of these users.')
+  // partial only while a refused read still leaves somebody nameless: those are worth asking again
+  const refused = read.length < answers.length || keyed.length < byKey.length
+  return { names, emails, partial: refused && ids.some((id) => !names.has(id)) }
 }
 
 /** A partial answer (a page refused) is stale at once and read again shortly, so the people on
