@@ -37,8 +37,8 @@
 // WHO ACTS is the signed-in user: every Legal automation reads the caller's userId /
 // userName / userEmail from the platform. Nothing here passes an actor.
 
-import { useCallback } from 'react'
-import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { useCallback, useMemo } from 'react'
+import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 
@@ -51,6 +51,8 @@ import type {
   LegalDocumentAddInput,
   LegalDeleteRequestResult,
   LegalRefreshSummaryResult,
+  LegalRequestSummary,
+  LegalRequestSummaryResult,
   LegalDocumentChangeInput,
   LegalDocumentChangeResult,
   LegalUpdateFieldName,
@@ -66,6 +68,7 @@ import {
   LEGAL_DOCUMENT_ADD,
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
+  LEGAL_INTAKE_REQUEST_SUMMARY,
   LEGAL_DOCUMENT_CHANGE,
   LEGAL_EMAIL_CREATE,
   LEGAL_EMAIL_REPLY_TO_VERSION,
@@ -77,6 +80,8 @@ import {
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
+import { ENTITY } from './bindings'
+import { readsFrom } from '@/lib/data'
 
 /** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
 const responseOf = <T>(envelope: unknown): T =>
@@ -978,6 +983,35 @@ export function useRefreshSummary() {
   )
 
   return { refreshSummary, isPending, error, reset }
+}
+
+// ─── Legal Intake | Request Summary ──────────────────────────────────────────
+
+// Re-read whenever the page re-reads the request, its thread or its documents after a change:
+// a status, an assignee, a note, an upload, a new version.
+readsFrom(LEGAL_INTAKE_REQUEST_SUMMARY.automationId, ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+
+/**
+ * The AI Summary box of one opened request, as `Legal Intake | Request Summary` writes it for
+ * the signed-in caller. `summary` is undefined while the first answer is on its way and on a
+ * refusal (`ok: false`): the box is left out in both. Only ever called from an opened request.
+ */
+export function useRequestSummary(id: string | undefined): { summary: LegalRequestSummary | undefined; loading: boolean } {
+  // ONE request object per id: a fresh one each render is a new query key each render
+  const request = useMemo(
+    () => ({
+      id: LEGAL_INTAKE_REQUEST_SUMMARY.id,
+      context: LEGAL_INTAKE_REQUEST_SUMMARY.context,
+      inputs: { ...LEGAL_INTAKE_REQUEST_SUMMARY.storedInputs, parameters: { __internals__: internals(), id: id ?? '' } },
+    }),
+    [id],
+  )
+  const { data, isLoading } = useExecuteWorkflowNode(request, { query: { enabled: !!id, retry: false } })
+  const summary = useMemo(() => {
+    const out = responseOf<LegalRequestSummaryResult>(data)
+    return out.ok && out.summary ? out.summary : undefined
+  }, [data])
+  return { summary, loading: isLoading }
 }
 
 /**

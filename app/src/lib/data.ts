@@ -72,6 +72,18 @@ export interface CallableReadBinding {
  */
 const READS_BY_OBJECT = new Map<string, Set<string>>()
 
+/**
+ * Say that a read made outside `useData` (an automation whose answer is not a page of rows)
+ * derives from `objects`, so `useRefresh(...objects)` refetches it too.
+ */
+export function readsFrom(automationId: string, ...objects: string[]) {
+  for (const o of objects) {
+    const ids = READS_BY_OBJECT.get(o) ?? new Set<string>()
+    ids.add(automationId)
+    READS_BY_OBJECT.set(o, ids)
+  }
+}
+
 function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T> {
   const binding = config?.binding ?? null
   if (binding && config) {

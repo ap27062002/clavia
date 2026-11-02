@@ -57,7 +57,7 @@ import {
   type MentionPerson,
   type MentionScan,
 } from './mentions'
-import { gistToShow, requestSummary } from './summary'
+import { gistToShow } from './summary'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
@@ -124,6 +124,7 @@ import {
   usePeople,
   useRefresh,
   useRefreshSummary,
+  useRequestSummary,
   useRequest,
   useWordFile,
   useOpenInWord,
@@ -260,6 +261,8 @@ interface Said {
   external?: boolean
   /** an email line's ids (ev: "email", via: "outlook") */
   email?: RequestActivityRow['email']
+  /** the document version the line is about: drawn as "on v2", a click opens it on the right */
+  ref?: { docId: string; v: number }
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -305,6 +308,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       mentions: row.mentions?.length ? row.mentions : undefined,
       external: external || undefined,
       email: row.email,
+      ref: row.doc_ref ? { docId: row.doc_ref.doc_id, v: row.doc_ref.v } : undefined,
     }
   })
 }
@@ -396,6 +400,9 @@ function Event({
     /** "Add as new version" under an email reply that came with a file; legal only */
     addVersion?: (e: Said, anchor: HTMLElement) => void
     adding?: boolean
+    /** the title of a document on this request, for a line's "on v2" chip; none when it is gone */
+    docTitle?: (docId: string) => string | undefined
+    openRef?: (docId: string, v: number) => void
   }
 }) {
   const said = SAID_KINDS.includes(e.kind)
@@ -419,6 +426,10 @@ function Event({
           ? 'replied'
           : e.what
   const ch = channelByKey(e.via)
+  // a status move draws the status's own glyph before its name, as the badge does (the
+  // prototype's stage ring); a label the screen does not know is said without one
+  const moved = mv ? (Object.keys(STATUS_STYLE) as (keyof typeof STATUS_STYLE)[]).find((k) => labelOf(REQUEST_STATUS_LABEL, k) === mv[1]) : undefined
+  const refTitle = e.ref ? ctx.docTitle?.(e.ref.docId) : undefined
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
     // `data-anchor` is the row id "Show earlier activity" keeps the reader on (scrollAnchor.ts)
@@ -439,13 +450,24 @@ function Event({
           <span className="rqx-who">{name}</span>
           {e.external && <span className="rqx-ext">External</span>} <span className="rqx-what">{what}</span>
           {ch ? <img className="rqx-via" src={ch.logo} alt="" /> : e.via ? <span className="rqx-what"> via {e.via}</span> : null}
-          {mv && <span className="rqx-stage">{mv[1]}</span>}
+          {mv && (
+            <span className="rqx-stage">
+              {moved && <span className="rqx-stage-ic" style={{ color: STATUS_STYLE[moved].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[moved].svg }} />}
+              {mv[1]}
+            </span>
+          )}
           {e.team && e.team.names.length > 1 && (
             <span className="rqx-faces" title={e.team.names.join(', ')}>
               {e.team.names.slice(0, 5).map((n) => (
                 <Face key={n} name={n} className="rqx-fc" />
               ))}
             </span>
+          )}
+          {e.ref && refTitle && (
+            <button className="rqp-ref" type="button" title="Open on the right" onClick={() => ctx.openRef?.(e.ref!.docId, e.ref!.v)}>
+              <span className="rqp-ver-v">v{e.ref.v}</span>
+              <span className="rqp-ref-t">{refTitle}</span>
+            </button>
           )}
           {e.links && (
             <span className="rqx-links">
@@ -743,33 +765,33 @@ export default function RequestPage() {
   const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
 
   /*
-   * THE GIST: the one part of the Overview summary a model writes (LB-174).
+   * THE AI SUMMARY BOX (LB-129, LB-174) IS THE SERVER'S. `Legal Intake | Request Summary`
+   * writes the intro, the points and the stored gist for the signed-in reader, and re-runs
+   * whenever the page re-reads the request, its thread or its documents after a change.
+   * Nothing in the box is composed here.
    *
-   * Everything else in the box is composed on every draw by `requestSummary`. This line is
-   * not: `Legal Intake | Refresh Summary` writes it onto the request, and it is read back
-   * from storage like any other field.
-   *
-   * CALLED UNCONDITIONALLY, ONCE PER REQUEST, rather than deciding here whether the line is
-   * stale. The automation already holds that rule — empty, or older than the newest
-   * MEANINGFUL activity (a submit, a status move, an assignment, a new version, a person's
-   * reply or note) — and answers `fresh` without spending a model call when there is nothing
-   * to redo. Repeating that rule on this side would create a second definition of stale, free
-   * to drift from the one that actually decides, so the cheap call is the honest one.
+   * THE GIST is the one model-written line. `Legal Intake | Refresh Summary` rewrites it, and
+   * is called at most ONCE PER OPEN, and only when Request Summary says the stored line is
+   * stale (`gistStale`, the server's one rule for it). Never again after an edit in the same
+   * visit: the facts are redrawn by Request Summary alone, and each Refresh writes the request.
    *
    * KEYED BY REQUEST ID RATHER THAN CLEARED, because `/intake/:requestId` keeps this component
    * instance when only the param moves. Storing the id the line came from means a reply that
-   * arrives after the reader has moved on cannot show up under a different request, and no
-   * reset effect is needed whose ordering against this one would have to be reasoned about.
+   * arrives after the reader has moved on cannot show up under a different request.
    */
+  const { summary } = useRequestSummary(r?.id)
   const { refreshSummary } = useRefreshSummary()
   const [gist, setGist] = useState<{ id: string; text: string; at?: number } | null>(null)
-  // which request has been asked, so a re-render does not ask again
-  const gistAsked = useRef<string | null>(null)
+  // which request has been DECIDED: on the first summary that comes for it, stale or not. A
+  // later answer that turns stale (after a note in this visit) must not ask again.
+  const gistDecided = useRef<string | null>(null)
+  const gistStale = summary?.gistStale === true
 
   useEffect(() => {
     const id = r?.id
-    if (!id || gistAsked.current === id) return
-    gistAsked.current = id
+    if (!id || !summary || gistDecided.current === id) return
+    gistDecided.current = id
+    if (!gistStale) return
     // NOT cancelled on cleanup: under StrictMode the effect runs twice, and a cleanup that
     // dropped the first reply would leave the second run short-circuited by the ref above,
     // so the line would never arrive in development. A late reply is already harmless
@@ -779,10 +801,9 @@ export default function RequestPage() {
         if (res.gist) setGist({ id, text: res.gist, at: res.gistAt ?? undefined })
       })
       // A REFUSAL IS NOT AN ERROR HERE. `busy`, `fresh`, `failed` and `not_found` all carry
-      // the stored line, and the stored line is what the row already has — so there is
-      // nothing to show the reader and nothing for them to do about it.
+      // the stored line, which Request Summary already gave.
       .catch(() => {})
-  }, [r?.id, refreshSummary])
+  }, [r?.id, summary, gistStale, refreshSummary])
 
   // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
   // instance when only the param moves, so without this a check run on one request leaves
@@ -2027,42 +2048,9 @@ export default function RequestPage() {
   // the documents most recently worked on, newest version first
   const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
   const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
-  /**
-   * THE SUMMARY IS COMPUTED (LB-129). `ai_summary_intro` and `ai_summary_points` are fields on
-   * the request that no automation on the tenant writes, so the block below was gated on a
-   * value that was never there and the Overview's headline feature rendered on no request at
-   * all. The prototype does not store it either — `mxSummary` composes it on every draw.
-   *
-   * A STORED VALUE STILL WINS, so if an automation is written later it takes over without a
-   * change here. `recentDocs` is passed rather than `docs` because it carries the screen's own
-   * newest-first order, and the summary must not name a different document as the latest than
-   * the list two inches below it.
-   */
-  // NOT a `useMemo`: this sits below the early returns that a request still loading takes, so a
-  // hook here would be called conditionally. It is string building over a handful of items.
-  const summary =
-    r.ai_summary_intro
-      ? { intro: r.ai_summary_intro, points: (r.ai_summary_points ?? []).map((p) => ({ lead: p.lead ?? '', text: p.text ?? '' })) }
-      : requestSummary(
-            r,
-            recentDocs.map((d) => ({
-              title: d.title,
-              versions: d.versions.length,
-              latestName: d.versions[d.versions.length - 1]?.name,
-              latestBy: d.versions[d.versions.length - 1]?.by,
-              // `pbWhen` is how the rest of the app says a time, so the summary says it the
-              // same way: "Today, 14:04", "Yesterday, 09:12", "17 Oct".
-              when: d.versions[d.versions.length - 1]?.when ? pbWhen(d.versions[d.versions.length - 1]!.when) : undefined,
-            })),
-            activityRows ?? [],
-            new Date(),
-            // every document, not the three the Overview lists
-            docs.length,
-          )
-
-  // This visit's answer if it came back for THIS request, else the line already on the row.
-  // The id check and the fallback are both in `gistToShow`, where they are tested.
-  const gistLine = gistToShow(r.id, r, gist)
+  // This visit's answer if it came back for THIS request, else the stored line Request
+  // Summary gave. The id check and the fallback are both in `gistToShow`, where they are tested.
+  const gistLine = summary ? gistToShow(r.id, { gist: summary.gist ?? undefined, gist_at: summary.gistAt ?? undefined }, gist) : null
 
   /** The reply's Word file as the next version of `documentId` (or of the one document the email attached). */
   const addReplyVersion = (e: Said, documentId?: string) =>
@@ -2089,6 +2077,11 @@ export default function RequestPage() {
     // "Add as new version" under an email reply: legal only (Legal Email | Reply To Version refuses the rest)
     addVersion: legal ? (e: Said, anchor: HTMLElement) => (e.email && e.email.doc_ids.length > 1 ? setReplyPick({ anchor, e }) : addReplyVersion(e)) : undefined,
     adding: replyGate.busy,
+    docTitle: (id: string) => {
+      const d = docs.find((x) => x.id === id)
+      return d ? shortTitle(d, cpName) : undefined
+    },
+    openRef: (id: string, v: number) => openDoc(id, v),
   }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
@@ -2370,7 +2363,7 @@ export default function RequestPage() {
   const body: Record<Tab, ReactNode> = {
     summary: (
       <>
-        {summary.intro && (
+        {summary?.intro && (
           <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
             <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
               <span className="rqp-ai-star">{SPARK_ONE}</span>
@@ -2389,12 +2382,9 @@ export default function RequestPage() {
                     </li>
                   ))}
                 </ul>
-                {/* THE ONE MODEL-WRITTEN LINE, and the only part of this box that is told
-                    apart from the rest. The points above are composed from fields the reader
-                    can go and check; this is a judgement, so it is attributed and dated and
-                    the reader can weigh it accordingly. Absent until it arrives — there is no
-                    "Updating…" state, because the box is already fully readable without it
-                    and a spinner on a line nobody asked for only draws the eye to a wait. */}
+                {/* THE ONE MODEL-WRITTEN LINE, attributed and dated so the reader can weigh it.
+                    No "Updating…" state while a stale line is rewritten: the box is already
+                    readable without it. */}
                 {gistLine && (
                   <p className="rqp-ai-gist">
                     <b>Where it stands</b> {gistLine.text}
