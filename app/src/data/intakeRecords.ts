@@ -163,7 +163,6 @@ export interface LegalRequestRow {
   dealName?: string
   paper?: string
   templateIds?: string[]
-  summary?: Record<string, unknown>
   purpose?: string
   missing?: string[]
   /** the agent's own verdict on the draft: nothing left that blocks a submit */

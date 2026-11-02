@@ -996,7 +996,13 @@ readsFrom(LEGAL_INTAKE_REQUEST_SUMMARY.automationId, ENTITY.legalRequest, ENTITY
  * the signed-in caller. `summary` is undefined while the first answer is on its way and on a
  * refusal (`ok: false`): the box is left out in both. Only ever called from an opened request.
  */
-export function useRequestSummary(id: string | undefined): { summary: LegalRequestSummary | undefined; loading: boolean } {
+export function useRequestSummary(id: string | undefined): {
+  summary: LegalRequestSummary | undefined
+  loading: boolean
+  /** a read is on its way, a re-read of a cached answer included */
+  fetching: boolean
+  refetch: () => Promise<unknown>
+} {
   // ONE request object per id: a fresh one each render is a new query key each render
   const request = useMemo(
     () => ({
@@ -1006,12 +1012,12 @@ export function useRequestSummary(id: string | undefined): { summary: LegalReque
     }),
     [id],
   )
-  const { data, isLoading } = useExecuteWorkflowNode(request, { query: { enabled: !!id, retry: false } })
+  const { data, isLoading, isFetching, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!id, retry: false } })
   const summary = useMemo(() => {
     const out = responseOf<LegalRequestSummaryResult>(data)
     return out.ok && out.summary ? out.summary : undefined
   }, [data])
-  return { summary, loading: isLoading }
+  return { summary, loading: isLoading, fetching: isFetching, refetch }
 }
 
 /**

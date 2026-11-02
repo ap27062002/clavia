@@ -86,11 +86,7 @@ export function readsFrom(automationId: string, ...objects: string[]) {
 
 function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T> {
   const binding = config?.binding ?? null
-  if (binding && config) {
-    const ids = READS_BY_OBJECT.get(config.object) ?? new Set<string>()
-    ids.add(binding.automationId)
-    READS_BY_OBJECT.set(config.object, ids)
-  }
+  if (binding && config) readsFrom(binding.automationId, config.object)
   const inputs = useMemo(
     () =>
       binding

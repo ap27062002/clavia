@@ -277,7 +277,9 @@ type LiveVersion = DocVersion & { url?: string; position?: number }
  * to say which side somebody is on (dec.2026-10-31.intake-people-are-platform-users), so the
  * request itself says who its requester side is.
  */
-function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Said[] {
+/** `docIds`: the documents on the request now. A line's "on v2" is left to its chip only when the
+ *  chip can be drawn; for a document that is gone the words keep it. */
+function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined, docIds: Set<string>): Said[] {
   const requesterSide = [
     { userId: r?.submitter_user_id, email: r?.submitter_email },
     ...(r?.deal_team ?? [])
@@ -286,7 +288,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
   ]
   return rows.map((row) => {
     const ref = row.doc_ref ? { docId: row.doc_ref.doc_id, v: row.doc_ref.v } : undefined
-    const line = tidyLine(row.what ?? '', row.message_body ?? undefined, ref)
+    const line = tidyLine(row.what ?? '', row.message_body ?? undefined, ref && docIds.has(ref.docId) ? ref : undefined)
     const who = row.who_label ?? 'Clavia'
     const isClavia = /^clavia$/i.test(who)
     const fromRequester = requesterSide.some((p) => samePerson({ userId: row.who_user_id, email: row.who_email }, p))
@@ -782,17 +784,18 @@ export default function RequestPage() {
    * instance when only the param moves. Storing the id the line came from means a reply that
    * arrives after the reader has moved on cannot show up under a different request.
    */
-  const { summary } = useRequestSummary(r?.id)
+  const { summary, fetching: summaryFetching, refetch: refetchSummary } = useRequestSummary(r?.id)
   const { refreshSummary } = useRefreshSummary()
   const [gist, setGist] = useState<{ id: string; text: string; at?: number } | null>(null)
-  // which request has been DECIDED: on the first summary that comes for it, stale or not. A
-  // later answer that turns stale (after a note in this visit) must not ask again.
+  // which request has been DECIDED: on the first FRESH summary that comes for it (never a cached
+  // one still being re-read), stale or not. A later answer that turns stale (after a note in
+  // this visit) must not ask again.
   const gistDecided = useRef<string | null>(null)
   const gistStale = summary?.gistStale === true
 
   useEffect(() => {
     const id = r?.id
-    if (!id || !summary || gistDecided.current === id) return
+    if (!id || !summary || summaryFetching || gistDecided.current === id) return
     gistDecided.current = id
     if (!gistStale) return
     // NOT cancelled on cleanup: under StrictMode the effect runs twice, and a cleanup that
@@ -802,11 +805,14 @@ export default function RequestPage() {
     void refreshSummary({ id })
       .then((res) => {
         if (res.gist) setGist({ id, text: res.gist, at: res.gistAt ?? undefined })
+        // the cached summary still says stale with the old line: read it again, so a later
+        // visit to this request neither shows the old line nor asks a second time
+        void refetchSummary()
       })
       // A REFUSAL IS NOT AN ERROR HERE. `busy`, `fresh`, `failed` and `not_found` all carry
       // the stored line, which Request Summary already gave.
       .catch(() => {})
-  }, [r?.id, summary, gistStale, refreshSummary])
+  }, [r?.id, summary, summaryFetching, gistStale, refreshSummary, refetchSummary])
 
   // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
   // instance when only the param moves, so without this a check run on one request leaves
@@ -1224,7 +1230,7 @@ export default function RequestPage() {
     () => readDocuments(docRows ?? [], versionRows ?? []),
     [docRows, versionRows],
   )
-  const events = useMemo(() => readActivity(activityRows ?? [], r), [activityRows, r])
+  const events = useMemo(() => readActivity(activityRows ?? [], r, new Set(docs.map((d) => d.id))), [activityRows, r, docs])
 
   // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
   // SharePoint sync, every 5 minutes, once the file has been idle 10 —
