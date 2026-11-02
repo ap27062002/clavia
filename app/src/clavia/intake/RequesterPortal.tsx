@@ -29,6 +29,8 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import {
   ENTITY,
   SOURCE_LABEL,
+  isManualSource,
+  sourceLabel,
   failureMessage,
   followerId,
   isLegalUser,
@@ -180,7 +182,8 @@ export default function RequesterPortal() {
     )
   const lastFromLegal = [...said].reverse().find((a) => !isRequester(a))
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
-  const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
+  // a request made in the app came in on no outside channel (MANUAL_SOURCES)
+  const via = isManualSource(r.source) ? 'email' : `${sourceLabel(r.source).toLowerCase()} it came in on`
 
   const send = () => gate.run(sendOnce)
 

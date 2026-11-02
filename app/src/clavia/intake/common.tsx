@@ -32,8 +32,11 @@ import {
   type People,
   type PlatformUser,
   type RequestRow,
+  isManualSource,
+  sourceLabel,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
+import { ClaviaQuill } from '@/clavia/Quill'
 import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
@@ -193,20 +196,23 @@ const CHANNEL: Record<string, { name: string; logo: string }> = {
 /** A channel's name and logo by its key (`outlook`, `slack`…), or null for one with no logo. */
 export const channelByKey = (key?: string | null) => (key && CHANNEL[key.toLowerCase()]) || null
 export const channelOf = (r: RequestRow) => channelByKey(r.source)
-export const sourceName = (r: RequestRow) => labelOf(SOURCE_LABEL, r.source) || 'Manual'
+/** The name on screen: Manual for a request made in the app (MANUAL_SOURCES, in the data layer). */
+export const sourceName = (r: RequestRow) => sourceLabel(r.source)
+
+/** A request made in the app: Clavia's quill on a pale green disc, as the prototype marks Manual. */
+export const ManualMark = ({ className = '' }: { className?: string }) => (
+  <span className={`mx-dlg-q${className ? ` ${className}` : ''}`}>
+    <ClaviaQuill tone="paper" className="mx-dlg-qi" />
+  </span>
+)
 
 export function Source({ r }: { r: RequestRow }) {
   const ch = channelOf(r)
   return (
     <span className="mx-srcc">
-      {ch ? (
-        <img src={ch.logo} alt="" />
-      ) : (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10.6 2.9l2.5 2.5L6 12.5 3 13l.5-3z" />
-        </svg>
-      )}
-      {sourceName(r)}
+      {/* the quill is Manual's own mark; a channel with no logo yet (Jira, ServiceNow) shows its name alone */}
+      {ch ? <img src={ch.logo} alt="" /> : isManualSource(r.source) && <ManualMark />}
+      {sourceLabel(r.source)}
     </span>
   )
 }

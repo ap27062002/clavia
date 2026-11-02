@@ -33,3 +33,4 @@ slice: gaps
 | write-prd | Way 3 step 2 | todo.26 |
 | write-prd | K62 | todo.27 |
 | write-prd | - | none |
+| write-prd | K67 | todo.28 |

@@ -94,6 +94,8 @@ import {
   REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
   SOURCE_LABEL,
+  isManualSource,
+  sourceLabel,
   TEAM_LABEL,
   WAITING_ON_LABEL,
   failureMessage,
@@ -1740,7 +1742,7 @@ export default function RequestPage() {
           )}
           {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
           {cell('Submitted on', longDate(r.created_at))}
-          {cell('Came in on', r.source_where ? `${labelOf(SOURCE_LABEL, r.source)} · ${r.source_where}` : labelOf(SOURCE_LABEL, r.source) || null)}
+          {cell('Came in on', r.source_where ? `${sourceLabel(r.source)} · ${r.source_where}` : sourceLabel(r.source) || null)}
           {/* SEVEN FIELDS THE STORE ALREADY HELD AND NOTHING READ (LB-125). Each is on
               `legal_request` and was simply never adapted through, so the tab showed less
               than the request knew about itself.
@@ -2996,7 +2998,7 @@ export default function RequestPage() {
             <AlertDialogDescription>
               It goes on {r.request_key} as a reply addressed to {first}, who reads it here and
               in their own requester view. Nothing is sent: no email, and no message in{' '}
-              {channel?.name ?? (labelOf(SOURCE_LABEL, r.source) || 'the channel they asked in')}.
+              {channel?.name ?? (isManualSource(r.source) ? 'the channel they asked in' : sourceLabel(r.source))}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <textarea

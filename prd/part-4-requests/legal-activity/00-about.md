@@ -113,8 +113,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Notice kind on Legal request paths (`kind.legal-request-pipe.notice`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Review kind on Legal request paths (`kind.legal-request-pipe.review`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Sign kind on Legal request paths (`kind.legal-request-pipe.sign`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
-| the Chat kind on Where a legal request arrived from (`kind.legal-request-source.chat`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
-| the Form kind on Where a legal request arrived from (`kind.legal-request-source.form`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Manual kind on Where a legal request arrived from (`kind.legal-request-source.chat`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Manual kind on Where a legal request arrived from (`kind.legal-request-source.form`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Gmail kind on Where a legal request arrived from (`kind.legal-request-source.gmail`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Jira kind on Where a legal request arrived from (`kind.legal-request-source.jira`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Manual kind on Where a legal request arrived from (`kind.legal-request-source.manual`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
