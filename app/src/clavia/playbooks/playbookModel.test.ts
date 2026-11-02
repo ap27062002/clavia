@@ -73,6 +73,11 @@ describe("a version's title and when it was taken, as the version menu shows the
   const userName = () => undefined
   const base = { id: 'v', version_key: 'playbook-a-v2', playbook: 'playbook-a', number: 2 }
 
+  it('reads the Enterprise Brain import\'s version as its number, as every version is named (LB-288)', () => {
+    const imported = { ...base, number: 1, name: 'Imported from Enterprise Brain', snapshot: JSON.stringify({ name: 'NDA', clauses: [] }) }
+    expect(toVersion(imported, 'A', userName).name).toBe('Version 1')
+  })
+
   it('is titled by its own name, else the name its snapshot was taken under', () => {
     expect(toVersion({ ...base, name: 'Tighter caps' }, 'A', userName).name).toBe('Tighter caps')
     expect(toVersion({ ...base, snapshot: JSON.stringify({ name: 'Old name', clauses: [] }) }, 'A', userName).name).toBe('Old name')

@@ -208,6 +208,12 @@ export function snapshotClauseKeys(id: string, playbookKey: string): string[] {
   return [id, `${playbookKey}-${id}`]
 }
 
+/**
+ * The name the Enterprise Brain import gives the version it writes. Every version is named
+ * "Version <n>" (lb-playbook-publish), so this one reads as its number does (LB-288).
+ */
+const IMPORTED_NAME = 'Imported from Enterprise Brain'
+
 /** A version row as the version menu and the read-only banner read it. */
 export function toVersion(
   row: PlaybookVersionRow,
@@ -225,7 +231,7 @@ export function toVersion(
     // the version's own title, as the enterprise chat's version menu names a row: the stored
     // name, else the title its snapshot was taken under, else its number — never today's
     // name, which would title every such version alike
-    name: text(row.name) || own.name || `v${row.number}`,
+    name: text(row.name) === IMPORTED_NAME ? `Version ${row.number}` : text(row.name) || own.name || `v${row.number}`,
     when: row.created_at ? whenOf(row.created_at) : '',
     // the comparable instant, beside `when`'s wording: `hasUnpublishedChanges`
     // cannot read "Today, 16:40"

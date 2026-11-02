@@ -2,6 +2,7 @@
 // the Playbooks list's ruled-paper mark in place of the platform's blue glyph (LB-233), and,
 // where the chat says so, a click that opens the playbook beside the chat (LB-217, LB-218),
 // and, where the chat knows it, the playbook's own version in place of the agent copy's (PB-07).
+// A card the chat has moved past is one too: same mark, same click (LB-289).
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { PlaybookMark } from '@/clavia/artifact/components/icons'
@@ -12,13 +13,21 @@ const SUBTITLE = '[data-block-type="Typography"][data-variant="text-xs"]'
 /** The subtitle a playbook card shows for the playbook at this version. */
 export const cardSubtitle = (version: number) => `Playbook · v${version}`
 
+/** What an earlier card of the chat says: the copilot's own count is not the playbook's (LB-289). */
+export const EARLIER_SUBTITLE = 'Playbook · earlier version'
+
 /**
- * A copilot card is a playbook's when its subtitle reads exactly "Playbook · v<n>". The card
- * carries no artifact type in the DOM, so its own subtitle element is matched whole, never a
- * wrapped title line; `textContent` reads it without forcing layout.
+ * A copilot card is a playbook's when its subtitle reads "Playbook · v<n>", or, on a card the
+ * chat has moved past, "Playbook · v<n> · Latest is v<m>" (LB-289). The card carries no
+ * artifact type in the DOM, so its own subtitle element is matched whole, never a wrapped title
+ * line; `textContent` reads it without forcing layout.
  */
-const isPlaybookCard = (card: HTMLElement) =>
-  /^\s*Playbook\s*·\s*v\d+\s*$/.test(card.querySelector(SUBTITLE)?.textContent ?? '')
+const PLAYBOOK_SUB = /^\s*Playbook\s*·\s*v\d+\s*(·\s*Latest is v\d+\s*)?$/
+const subtitleOf = (card: HTMLElement) => card.querySelector(SUBTITLE)?.textContent ?? ''
+export const isPlaybookSubtitle = (text: string) => PLAYBOOK_SUB.test(text)
+const isPlaybookCard = (card: HTMLElement) => isPlaybookSubtitle(subtitleOf(card))
+/** an earlier card: the copilot names a later version as the latest */
+export const isEarlierSubtitle = (text: string) => isPlaybookSubtitle(text) && /Latest is v\d+/.test(text)
 
 /**
  * Shows `text` in place of the card's own subtitle. The copilot's element is left as it is and
@@ -87,7 +96,9 @@ export default function PlaybookCards({
         }
         delete card.dataset.lbOther
         card.dataset.lbPlaybook = ''
-        relabel(card, label)
+        // an earlier card: the agent copy's count ("v1 · Latest is v3") is not the playbook's
+        // own versions, so it says only that it is an earlier one
+        relabel(card, label && (isEarlierSubtitle(subtitleOf(card)) ? EARLIER_SUBTITLE : label))
         const icon = card.querySelector<HTMLElement>('[data-block-type="Icon"]')
         if (!icon) return
         let slot = icon.querySelector<HTMLElement>(':scope > .lb-pbmark-slot')
