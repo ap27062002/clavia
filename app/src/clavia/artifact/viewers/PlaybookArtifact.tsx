@@ -405,6 +405,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <button
                 className="deck-title-btn"
                 type="button"
+                title={pb.name || undefined}
                 aria-haspopup="menu"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -417,7 +418,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             ) : latest ? (
               <NameField pb={pb} onRename={rename} autoFocus={renaming} onDone={() => setRenaming(false)} />
             ) : (
-              <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
+              <span className="deck-title-name" title={pb.name || undefined}>
+                {pb.name || PLACEHOLDER}
+              </span>
             )}
           </div>
           {/* the owner's only, and not there at all for anyone else; it steps aside while the

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  LINK_PATH_AFTER,
+  LINK_PATH_BEFORE,
   NOTHING_TO_PUBLISH,
   audienceChanged,
   audienceOf,
@@ -109,6 +111,12 @@ describe('the link name', () => {
   })
   it('opens /playbooks/<name>/details', () => {
     expect(detailsPath('my-nda-1z26lt')).toBe('/playbooks/my-nda-1z26lt/details')
+  })
+  // The Publish dialog shows [before][name][after]; it must read as the path the link opens,
+  // not /playbooks/<name>, which the app reads as a playbook key and opens nothing.
+  it('is shown in the Publish dialog whole, as the path Copy link opens', () => {
+    const name = 'qa-wt-manual-nda-cqof3q'
+    expect(`${LINK_PATH_BEFORE}${name}${LINK_PATH_AFTER}`).toBe(detailsPath(name))
   })
 })
 

@@ -198,8 +198,14 @@ export function publishedWords(audience: Audience, people: number): string {
 /** A playbook's own page, inside the app, by its key. */
 export const playbookPath = (playbookKey: string) => `/playbooks/${encodeURIComponent(playbookKey)}`
 
+/** The parts of the link's path around its name. The Publish dialog shows them beside the name,
+ *  so what it shows is the path the link opens. */
+export const LINK_PATH_BEFORE = '/playbooks/'
+export const LINK_PATH_AFTER = '/details'
+
 /** The path the link opens, inside the app. */
-export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURIComponent(uniqueName)}/details`
+export const detailsPath = (uniqueName: string) =>
+  `${LINK_PATH_BEFORE}${encodeURIComponent(uniqueName)}${LINK_PATH_AFTER}`
 
 /**
  * What a playbook's link page shows: still reading; broken (no playbook holds the name, or
