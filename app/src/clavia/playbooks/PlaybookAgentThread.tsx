@@ -27,8 +27,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CopilotChat, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
-import { WordCopilotProvider as CopilotProvider } from '@/word/ask/copilotExtras'
+import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, useRefresh, useUpdatePlaybook } from '@/data'
@@ -251,7 +251,7 @@ function PlaybookCopilot({
 }
 
 /** The reply actions: copy, like, dislike. Nothing else the copilot offers. */
-const PLAYBOOK_ADDONS = {
+const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
   responseActions: {
     actions: [
       { enabled: true, id: 'copy', type: 'copy' },
