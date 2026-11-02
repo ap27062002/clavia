@@ -378,26 +378,17 @@ export function positionCards(c: Pick<Clause, 'fallbacks'>): PositionCard[] {
   ]
 }
 
-// ─── The clause list in a narrow playbook (PB-04, PB-05) ───────────────────────────────
+// ─── The clause list in a narrow playbook (PB-04, PB-05, LB-290) ───────────────────────
 
 /**
- * Below this width the playbook cannot hold the clause list (280px) and a readable sheet
- * beside it: the comments pane open at ~1024px, or the playbook docked beside the chat.
+ * Below this width the playbook is narrow: the comments pane open at ~1024px, or the playbook
+ * docked beside the chat. The clause list stays on the left, beside the sheet, open unless the
+ * person hides it (LB-290: never laid over the sheet), only slimmer (`.pbv.is-narrow`).
  */
 export const NARROW_PLAYBOOK_PX = 720
 
-/** Is a playbook this wide too narrow for the clause list beside the sheet? 0 is not measured yet. */
+/** Is a playbook this wide narrow? 0 is not measured yet. */
 export const isNarrowPlaybook = (width: number) => width > 0 && width < NARROW_PLAYBOOK_PX
-
-/**
- * Where the clause list goes. Wide, it is a column the person may hide. Narrow, it steps
- * aside on its own, so the sheet keeps the width; "Show Clause List" lays it over the sheet
- * rather than squeezing the sheet down to a few letters a line.
- */
-export function clauseListLayout(narrow: boolean, hiddenByChoice: boolean, peek: boolean): { hidden: boolean; over: boolean } {
-  if (!narrow) return { hidden: hiddenByChoice, over: false }
-  return { hidden: !peek, over: peek }
-}
 
 /** Below this width the comments pane (at least 380px) would leave the sheet a sliver. */
 export const COMMENTS_BESIDE_MIN_PX = 700

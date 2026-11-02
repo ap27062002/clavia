@@ -15,7 +15,7 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
-import { clauseListLayout, isNarrowPlaybook, positionCards } from '@/clavia/playbooks/playbookModel'
+import { isNarrowPlaybook, positionCards } from '@/clavia/playbooks/playbookModel'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
@@ -205,14 +205,13 @@ export default function PlaybookView({
 }) {
   const editable = vi == null && !readOnly
   const src = vi == null ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
-  // the person's choice for a wide playbook; `listHidden` is what is drawn
-  const idxHidden = useArtifactStore((s) => s.idxHidden)
-  const setIdxChoice = useArtifactStore((s) => s.setIdxHidden)
-  /* a narrow playbook (comments open, or docked beside the chat) puts the clause list aside on
-     its own and lays it over the sheet when asked for, never squeezing the sheet (PB-04, PB-05) */
+  // the clause list, on the left beside the sheet at any width, open unless the person hid it
+  const listHidden = useArtifactStore((s) => s.idxHidden)
+  const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
+  /* a narrow playbook (comments open, or docked beside the chat) keeps the list beside the
+     sheet, slimmer (LB-290; it used to step aside and open over the sheet, PB-04, PB-05) */
   const rootRef = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
-  const [peek, setPeek] = useState(false)
   useLayoutEffect(() => {
     const el = rootRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
@@ -221,13 +220,6 @@ export default function PlaybookView({
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const layout = clauseListLayout(narrow, idxHidden, peek)
-  const listHidden = layout.hidden
-  // narrow, Show and Hide only lay the list over the sheet; the choice made for a wide playbook stands
-  const setIdxHidden = (on: boolean) => (narrow ? setPeek(!on) : setIdxChoice(on))
-  useEffect(() => {
-    if (!narrow) setPeek(false)
-  }, [narrow])
   const flash = useArtifactStore((s) => s.flash)
   const setFlash = useArtifactStore((s) => s.setFlash)
 
@@ -278,8 +270,6 @@ export default function PlaybookView({
     const c = src.clauses.find((x) => x.id === id)
     if (!c) return
     held.current = true
-    // laid over a narrow sheet, the list steps aside once it has taken you somewhere
-    setPeek(false)
     setCur({ id, sec: c.section })
     setIdxFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
     setSecFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
@@ -294,7 +284,6 @@ export default function PlaybookView({
   }
   const goSec = (name: string) => {
     held.current = true
-    setPeek(false)
     setCur((c) => ({ ...c, sec: name }))
     setIdxFolded((s) => new Set([...s].filter((x) => x !== name)))
     requestAnimationFrame(() => scrollToEl(secNode(name)))
@@ -1212,7 +1201,7 @@ export default function PlaybookView({
   return (
     <div
       ref={rootRef}
-      className={`pbv${listHidden ? ' is-idx-hidden' : ''}${narrow ? ' is-narrow' : ''}${layout.over ? ' is-idx-over' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}
+      className={`pbv${listHidden ? ' is-idx-hidden' : ''}${narrow ? ' is-narrow' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}
     >
       <div className="pbv-idx-wrap">{index}</div>
       <div className="pbv-scroll" ref={scroll}>

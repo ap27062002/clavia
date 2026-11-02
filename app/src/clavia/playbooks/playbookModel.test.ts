@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { CLAUSE_FIELDS, MAX_FALLBACKS, UNKNOWN_USER } from '@/data'
 import {
   canAddFallback,
-  clauseListLayout,
   commentsBeside,
   isNarrowPlaybook,
   desiredClauseRows,
@@ -202,18 +201,11 @@ describe('the position cards of a clause', () => {
 })
 
 describe('the clause list in a narrow playbook', () => {
-  // PB-04, PB-05: the comments pane at ~1024px, or the chat beside it, squeezed the sheet
-  it('is a column the person may hide when there is room', () => {
+  // LB-290: narrow (comments open, or docked beside the chat), the list stays beside the sheet
+  // (slimmer, in CSS); only the width decides "narrow"
+  it('is narrow below 720px wide, and not before it is measured', () => {
     expect(isNarrowPlaybook(1000)).toBe(false)
-    expect(clauseListLayout(false, false, false)).toEqual({ hidden: false, over: false })
-    expect(clauseListLayout(false, true, true)).toEqual({ hidden: true, over: false })
-  })
-  it('steps aside on its own when narrow, and is laid over the sheet when asked for', () => {
     expect(isNarrowPlaybook(560)).toBe(true)
-    expect(clauseListLayout(true, false, false)).toEqual({ hidden: true, over: false })
-    expect(clauseListLayout(true, false, true)).toEqual({ hidden: false, over: true })
-  })
-  it('is left as chosen until the width is measured', () => {
     expect(isNarrowPlaybook(0)).toBe(false)
   })
   it('lays the comments over the sheet when both cannot fit side by side', () => {

@@ -72,7 +72,7 @@ export default function ClaviaCopilot({
             the model picker in the enterprise chat's pill (LB-229, LB-274). It sends through the
             copilot's own sendMessage, so a first message still starts the conversation, under
             this mount's chatSource. None for a person who may read but not write. */}
-        <CopilotDock placeholder={placeholder} hidden={!canSend} fresh={!chatId} />
+        <CopilotDock placeholder={placeholder} hidden={!canSend} home fresh={!chatId} />
       </CopilotProvider>
     </div>
   )

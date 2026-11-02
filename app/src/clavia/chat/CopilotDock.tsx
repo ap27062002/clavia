@@ -106,11 +106,18 @@ function useChatBox(
 export default function CopilotDock({
   placeholder = 'Write a message…',
   hidden,
+  home = false,
   fresh = false,
 }: {
   placeholder?: string
   hidden?: boolean
-  /** a new chat (no conversation to resume): it opens on Clavia's home from the first paint */
+  /**
+   * New Chat only: before its first message the dock is Clavia's home. Every other chat (a
+   * playbook's Edit with chat, Submit with AI, Ask about a request) keeps the docked composer
+   * from its first paint, empty or not (LB-292).
+   */
+  home?: boolean
+  /** a new chat (no conversation to resume): with `home`, it opens on Clavia's home from the first paint */
   fresh?: boolean
 }) {
   const { sendMessage, stopResponse } = useCopilotActions()
@@ -119,8 +126,9 @@ export default function CopilotDock({
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
   // before the first message the dock is Clavia's home: the quill, the heading and the tall box
-  const [opening, setOpening] = useState(fresh)
-  useChatBox(dock, setAsked, setOpening)
+  const [empty, setEmpty] = useState(fresh)
+  useChatBox(dock, setAsked, setEmpty)
+  const opening = home && empty
   return (
     <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening home' : ''}`} hidden={hidden || asked}>
       {opening ? (
