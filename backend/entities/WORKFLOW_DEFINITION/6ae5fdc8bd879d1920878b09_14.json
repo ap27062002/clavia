@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
   "version": 14,
-  "cachedAt": "2026-11-02T06:43:45.763Z",
-  "source": "PR #203 rework 3",
+  "cachedAt": "2026-11-02T07:43:38.174Z",
+  "source": "PR 203 deploy",
   "ref": {
     "kind": "automation",
     "id": "6ae5fdc8bd879d1920878b09"
@@ -16,15 +16,15 @@
     ],
     "createdTime": 1793457608111,
     "deleted": false,
-    "deployedVersion": 7,
+    "deployedVersion": 8,
     "deploymentState": {
-      "deployedAt": 1793538883446,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae73b426db84f2d755f9dbb",
-      "deploymentNotes": "Review fixes: legal by role id only; a role read that fails says so; refusals carry a code (no-sharepoint, not-legal).",
+      "deployedAt": 1793605154204,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae83e219ec43c6ee2dd61aa",
+      "deploymentNotes": "PR #203 word-sync-timer-and-session-close: SharePoint v14 (timer/legal gate on sync, failed read never \"gone\", idle session close)",
       "status": "DEPLOYED",
-      "version": 7,
-      "workflowVersion": 7
+      "version": 8,
+      "workflowVersion": 14
     },
     "description": "Open in Word through the workspace's SharePoint library (settings.sharepoint). op open (legal only): one file per document in <library>/<RQ-number> <request title>/, made once from the current version with every comment thread and reused by everyone who opens it; read only while out for signature or signed. op sync: once the file has been idle (default 10 minutes) Word's changes come back (new text is a version 'Edited in Word', comments become threads), and Clavia's comment changes are written into the file when Word has not changed it since.",
     "edges": [
@@ -732,9 +732,9 @@
     "id": "6ae5fdc8bd879d1920878b09",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793601449277,
+    "lastPlatformUpdateOn": 1793605154274,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1793601449277,
+    "modifiedTime": 1793605154274,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {

@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae81b0ba34aee0d4eefa93d",
   "version": 5,
-  "cachedAt": "2026-11-02T06:21:16.163Z",
-  "source": "read",
+  "cachedAt": "2026-11-02T07:43:37.914Z",
+  "source": "PR 203 deploy",
   "ref": {
     "kind": "automation",
     "id": "6ae81b0ba34aee0d4eefa93d"
@@ -14,6 +14,16 @@
     "appsUsed": [],
     "createdTime": 1793596171645,
     "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793605171218,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae83e329594aa458cb946b1",
+      "deploymentNotes": "PR #203 word-sync-timer-and-session-close: Editor Sync v5, 5-minute timer syncing live and closed editor sessions",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 5
+    },
     "description": "Every 5 minutes: counts legal documents not removed, reads at most 20 pages of 500 (all of them when there are 20 pages or fewer, else one window of 20 pages that rotates with the clock so every document is read; truncated: true when windowed), picks live sessions first, then closed not-yet-quiet sessions, then at most 10 quiet closed sessions last synced over 30 minutes ago (closed sessions of unlocked documents only), calls Legal Document | SharePoint op sync for at most 50 of them (least recently synced or tried first in each group; one failure never stops the rest), stamps editorFile.syncTriedAt on each failed one so it goes to the back, then calls Legal Document | Word Comments op sweep once. Book: legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version; dec.2026-11-02.an-editor-session-closes-on-idle section 11.",
     "edges": [
       {
@@ -253,9 +263,9 @@
     "id": "6ae81b0ba34aee0d4eefa93d",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793600055694,
+    "lastPlatformUpdateOn": 1793605171219,
     "lcName": "legal document | editor sync",
-    "modifiedTime": 1793600055694,
+    "modifiedTime": 1793605171219,
     "name": "Legal Document | Editor Sync",
     "nodes": [
       {

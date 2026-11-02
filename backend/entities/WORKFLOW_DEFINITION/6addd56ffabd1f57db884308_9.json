@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6addd56ffabd1f57db884308",
   "version": 9,
-  "cachedAt": "2026-11-02T06:21:16.000Z",
-  "source": "read",
+  "cachedAt": "2026-11-02T07:43:37.954Z",
+  "source": "PR 203 deploy",
   "ref": {
     "kind": "automation",
     "id": "6addd56ffabd1f57db884308"
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182473883,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 4,
     "deploymentState": {
-      "deployedAt": 1793433404514,
-      "deployedBy": 109625,
-      "deployedDefinitionId": "6ae59f3b2d67f044dbf7e270",
-      "deploymentNotes": "LB-95: removes the call to Legal Intake | Mask at completion when a signing moves a request into Done (pm:answers.md:36 \"nothing is masked at all\"). Nothing else changes. [nebula task t_c7d8777a6960]",
+      "deployedAt": 1793605386367,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae83f09f6f76639f8ce7bf8",
+      "deploymentNotes": "PR #203 word-sync-timer-and-session-close: Signing v9 (send refused while an editor session is open; syncs the Word file first)",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 3
+      "version": 4,
+      "workflowVersion": 9
     },
     "description": "Send for signature, sign or record a signature, record a decline, void, remind, resend, change a signer: each send an envelope of documents at the version sent and its signers level by level; keeps the documents' locks, the request's signed count and status, the Activity lines and the signed copies.",
     "edges": [
@@ -330,9 +330,9 @@
     "id": "6addd56ffabd1f57db884308",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793599986176,
+    "lastPlatformUpdateOn": 1793605386368,
     "lcName": "legal intake | signing",
-    "modifiedTime": 1793599986176,
+    "modifiedTime": 1793605386368,
     "name": "Legal Intake | Signing",
     "nodes": [
       {

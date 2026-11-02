@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5dd923687116aedc93336",
   "version": 20,
-  "cachedAt": "2026-11-02T06:43:45.742Z",
-  "source": "PR #203 rework 3",
+  "cachedAt": "2026-11-02T07:43:37.993Z",
+  "source": "PR 203 deploy",
   "ref": {
     "kind": "automation",
     "id": "6ae5dd923687116aedc93336"
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793449362637,
     "deleted": false,
-    "deployedVersion": 16,
+    "deployedVersion": 17,
     "deploymentState": {
-      "deployedAt": 1793531958532,
+      "deployedAt": 1793605132777,
       "deployedBy": 87133,
-      "deployedDefinitionId": "6ae720353687116aed747fe5",
-      "deploymentNotes": "LB-226 (PR #166): Word comment sync backend fixes, user-approved deploy to test tenant.",
+      "deployedDefinitionId": "6ae83e0b9ec43c6ee2dd5b04",
+      "deploymentNotes": "PR #203 word-sync-timer-and-session-close: Word Comments v20 (timer/legal gate, sweep op, no comment read without downloaded file)",
       "status": "DEPLOYED",
-      "version": 16,
-      "workflowVersion": 17
+      "version": 17,
+      "workflowVersion": 20
     },
     "description": "A version's Word comments and the request's comment threads. op read: the comments in the version's .docx become threads (matched by author, words and quoted text; deleted threads stay deleted; a thread's version never changes; a Word author is the Clavia member with that email, else the one member with that exact full name, else external; only the editor timer or a caller who may add a document to the request may read; live: a thread deleted or reopened in the live Word file is deleted or reopened here). op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see; the file's other comments stay; its asset is marked as a Download copy. op sweep (the editor timer or legal): deletes at most 200 marked Download copies older than 24 hours.",
     "edges": [
@@ -600,9 +600,9 @@
     "id": "6ae5dd923687116aedc93336",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793601452863,
+    "lastPlatformUpdateOn": 1793605132778,
     "lcName": "legal document | word comments",
-    "modifiedTime": 1793601452863,
+    "modifiedTime": 1793605132778,
     "name": "Legal Document | Word Comments",
     "nodes": [
       {
