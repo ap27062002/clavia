@@ -22,7 +22,7 @@
 // the gated read (`Legal Intake | List Comments (gated)`) sends someone outside legal only the
 // threads that mention them, never the rest, and they may reply to those here. They never start
 // one: only legal does (`only legal can start a comment thread`).
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -42,6 +42,7 @@ import {
   useRefresh,
   useRequest,
   useRequestActivity,
+  useForgetFailed,
   useRequestDocuments,
   useSignedInUser,
   useDocumentVersions,
@@ -56,6 +57,9 @@ import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+
+/** How many older pages the requester view reads on its own, looking for a first message. */
+const AUTO_READS = 4
 
 const day = (epoch?: number) =>
   typeof epoch === 'number' && Number.isFinite(epoch)
@@ -84,11 +88,40 @@ export default function RequesterPortal() {
     setPagesFor(r?.id)
     setActivityPages(1)
   }
-  const { data: readRows, loading: activityLoading, hasMore: moreActivity } = useRequestActivity(r?.id, activityPages, true)
+  const {
+    data: readRows,
+    loading: activityLoading,
+    error: activityError,
+    hasMore: moreActivity,
+    refetch: refetchActivity,
+  } = useRequestActivity(r?.id, activityPages, true)
+  const forgetFailed = useForgetFailed()
   // a bigger page is a new read, empty while it runs: the messages already shown stay
   const [lastRows, setLastRows] = useState<{ id: string | undefined; rows: typeof readRows }>({ id: undefined, rows: undefined })
   if (readRows && readRows !== lastRows.rows) setLastRows({ id: r?.id, rows: readRows })
   const activityRows = readRows ?? (lastRows.id === r?.id ? lastRows.rows : undefined)
+  // A FAILED READ IS SAID, never shown as "No messages yet" (LB-133). Try again forgets the
+  // failed read first: a refused read is cached, and asking again would hand it straight back.
+  const retryMessages = () => {
+    forgetFailed(ENTITY.legalActivity)
+    refetchActivity()
+  }
+  // A PAGE WITH NO MESSAGE ON IT IS NOT "NO MESSAGES" (LB-133). A page is the newest 50 lines
+  // this reader may see — for a requester the replies plus the safe kinds List Activity v3
+  // sends (status, team, version, field, assign), for legal previewing it every line — and only
+  // the replies are messages here. So its newest 50 can all be status moves and uploads with the
+  // replies further back. While nothing on screen is a message and older lines exist, the next
+  // page is read on its own — at most AUTO_READS times for one request, so a long thread with no
+  // reply in it settles on "No messages yet" with Show earlier messages, never on a loader.
+  const messagesHere = (activityRows ?? []).some((a) => a.portal === true)
+  const [autoRead, setAutoRead] = useState<{ id: string | undefined; steps: number }>({ id: undefined, steps: 0 })
+  const autoSteps = autoRead.id === r?.id ? autoRead.steps : 0
+  const autoPending = !!readRows && !activityError && !messagesHere && !!moreActivity && autoSteps < AUTO_READS
+  useEffect(() => {
+    if (!autoPending) return
+    setAutoRead({ id: r?.id, steps: autoSteps + 1 })
+    setActivityPages((p) => p + 1)
+  }, [autoPending, autoSteps, r?.id])
   // THE DOCUMENT READ IS NOT NARROWED, on purpose. Nobody marks a document shared — the PM
   // took sharing out (pm:answers.md:81 "everyone on a request sees every document on it"),
   // so `legal_document.shared` is a column nothing sets, and filtering on it showed the
@@ -380,7 +413,19 @@ export default function RequesterPortal() {
         <section>
           <h2 className="rqo-h">Messages</h2>
           <div className="rqo-talk">
-            {said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you will show here." />}
+            {!!activityError && said.length === 0 ? (
+              <EmptyState
+                size="box"
+                tone="error"
+                title="The messages could not be loaded"
+                line="Try again in a moment."
+                actions={[{ label: 'Try again', onClick: retryMessages }]}
+              />
+            ) : !activityRows || (said.length === 0 && (activityLoading || autoPending)) ? (
+              <p className="rqp-empty">Loading the messages…</p>
+            ) : (
+              said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you will show here." />
+            )}
             {[...said].reverse().map((a) => {
               const mine = isRequester(a)
               return (
@@ -399,7 +444,15 @@ export default function RequesterPortal() {
               )
             })}
             {/* newest first, so the older messages are asked for at the foot of the list */}
-            {(moreActivity || (activityLoading && activityPages > 1)) && (
+            {!!activityError && said.length > 0 && (
+              <div className="rqx-fail">
+                <EmptyState size="inline" tone="error" line="Some messages could not be loaded." />
+                <button className="pb-btn" type="button" onClick={retryMessages}>
+                  Try again
+                </button>
+              </div>
+            )}
+            {!activityError && !autoPending && !(said.length === 0 && activityLoading) && (moreActivity || (activityLoading && activityPages > 1)) && (
               <button className="pb-btn" type="button" disabled={activityLoading} onClick={() => setActivityPages((p) => p + 1)}>
                 {activityLoading ? 'Loading earlier messages…' : 'Show earlier messages'}
               </button>
