@@ -8,8 +8,9 @@
 // (useChatDraft), so the two never disagree.
 //
 // The copilot's thread is its own DOM. Like PlaybookCards, this never changes the copilot's
-// nodes: it appends one slot of OUR own to the latest reply and portals into it, and moves the
-// slot when a newer reply arrives.
+// nodes: it appends two slots of OUR own to the latest reply, the card's inside the reply and the
+// suggestions' after the reply's copy / like / dislike row, portals into them, and moves them
+// when a newer reply arrives.
 import { useEffect, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -22,7 +23,17 @@ import { useChatDraft } from '@/clavia/assistant/useChatDraft'
 
 /** Clavia's replies: the copilot marks each message row by who wrote it */
 const REPLY = '[data-message-type="brand"] [data-message-id]'
+/** the card's slot: the last child of the reply's body, so above its copy / like / dislike row */
 const SLOT = 'lb-rq-slot'
+/**
+ * The suggestions' slot: the last child of the reply's column, after that row, as the enterprise
+ * chat has them. The row is the body's sibling, not inside it, so a slot in the body put the
+ * suggestions above the thumbs. The row mounts once the reply is done, after this slot, and
+ * `order` (clavia.css, .lb-rq-sugg-slot) keeps the slot last.
+ */
+const SUGG_SLOT = 'lb-rq-sugg-slot'
+const OURS = [SLOT, SUGG_SLOT]
+const OURS_SEL = OURS.map((c) => `.${c}`).join(', ')
 
 const SUGG_AR = (
   <span className="sugg-ar" aria-hidden="true">
@@ -33,9 +44,21 @@ const SUGG_AR = (
   </span>
 )
 
-/** Keeps one slot of ours at the end of the latest reply, and answers it. */
-function useLatestReplySlot(root: RefObject<HTMLDivElement | null>): HTMLElement | null {
-  const [slot, setSlot] = useState<HTMLElement | null>(null)
+type Slots = { card: HTMLElement; sugg: HTMLElement }
+
+/** Our slot `cls` as a child of `host`: the one there, or a new one appended. */
+function slotIn(host: HTMLElement, cls: string): HTMLElement {
+  const there = host.querySelector<HTMLElement>(`:scope > .${cls}`)
+  if (there) return there
+  const slot = document.createElement('div')
+  slot.className = cls
+  host.appendChild(slot)
+  return slot
+}
+
+/** Keeps our two slots on the latest reply, and answers them. */
+function useLatestReplySlots(root: RefObject<HTMLDivElement | null>): Slots | null {
+  const [slots, setSlots] = useState<Slots | null>(null)
   useEffect(() => {
     const el = root.current
     if (!el) return
@@ -44,78 +67,80 @@ function useLatestReplySlot(root: RefObject<HTMLDivElement | null>): HTMLElement
       frame = 0
       const replies = el.querySelectorAll<HTMLElement>(REPLY)
       const last = replies[replies.length - 1]
-      const mine = last?.querySelector<HTMLElement>(`:scope > .${SLOT}`) ?? null
-      // one slot only: a reply that is no longer the latest gives its slot up
-      el.querySelectorAll<HTMLElement>(`.${SLOT}`).forEach((s) => {
-        if (s !== mine) s.remove()
+      const column = last?.closest<HTMLElement>('[data-message-type="brand"]')
+      const next = last && column ? { card: slotIn(last, SLOT), sugg: slotIn(column, SUGG_SLOT) } : null
+      // one pair only: a reply that is no longer the latest gives its slots up
+      el.querySelectorAll<HTMLElement>(OURS_SEL).forEach((s) => {
+        if (s !== next?.card && s !== next?.sugg) s.remove()
       })
-      let next = mine
-      if (last && !next) {
-        next = document.createElement('div')
-        next.className = SLOT
-        last.appendChild(next)
-      }
-      setSlot((prev) => (prev === next ? prev : next))
+      setSlots((prev) => (prev?.card === next?.card && prev?.sugg === next?.sugg ? prev : next))
     }
     const later = () => {
       if (!frame) frame = requestAnimationFrame(scan)
     }
     scan()
+    const ours = (n: Node) => n instanceof HTMLElement && OURS.some((c) => n.classList.contains(c))
     const watch = new MutationObserver((records) => {
-      // our own slot going in or out is not a change worth looking again for
-      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n instanceof HTMLElement && n.classList.contains(SLOT)))) return
+      // our own slots going in or out are not a change worth looking again for
+      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every(ours))) return
       later()
     })
     watch.observe(el, { childList: true, subtree: true })
     return () => {
       watch.disconnect()
       cancelAnimationFrame(frame)
-      el.querySelectorAll(`.${SLOT}`).forEach((s) => s.remove())
+      el.querySelectorAll(OURS_SEL).forEach((s) => s.remove())
     }
   }, [root])
-  return slot
+  return slots
 }
 
 export default function RequestChatCard({ root }: { root: RefObject<HTMLDivElement | null> }) {
-  const slot = useLatestReplySlot(root)
+  const slots = useLatestReplySlots(root)
   const view = useChatDraft()?.view
   const busy = useAssistantBridge((s) => s.busy)
   const send = useAssistantBridge((s) => s.send)
   const navigate = useNavigate()
-  if (!slot || !view || view.state === 'empty') return null
+  if (!slots || !view || view.state === 'empty') return null
   const suggestions = busy ? [] : requestSuggestions(view)
   const open = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
 
-  return createPortal(
-    <div className="lb-rq-chat">
-      <button className="artifact" type="button" onClick={open}>
-        <span className="artifact-ico lb-rq-ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
-        </span>
-        <span className="artifact-text">
-          <span className="artifact-name">{view.title || 'New request'}</span>
-          <span className="artifact-sub">Request</span>
-        </span>
-        <span className="artifact-open">Open</span>
-      </button>
-      {suggestions.length > 0 && (
-        <div className="sugg">
-          <div className="sugg-h">Suggestions</div>
-          {suggestions.map((s) => (
-            <button
-              key={s.text}
-              className="sugg-it"
-              type="button"
-              disabled={s.kind === 'say' && !send}
-              onClick={() => (s.kind === 'open' ? navigate(`/intake/${s.number}`) : send?.(s.text))}
-            >
-              {SUGG_AR}
-              <span>{s.text}</span>
-            </button>
-          ))}
-        </div>
+  return (
+    <>
+      {createPortal(
+        <div className="lb-rq-chat">
+          <button className="artifact" type="button" onClick={open}>
+            <span className="artifact-ico lb-rq-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+            </span>
+            <span className="artifact-text">
+              <span className="artifact-name">{view.title || 'New request'}</span>
+              <span className="artifact-sub">Request</span>
+            </span>
+            <span className="artifact-open">Open</span>
+          </button>
+        </div>,
+        slots.card,
       )}
-    </div>,
-    slot,
+      {suggestions.length > 0 &&
+        createPortal(
+          <div className="lb-rq-chat sugg">
+            <div className="sugg-h">Suggestions</div>
+            {suggestions.map((s) => (
+              <button
+                key={s.text}
+                className="sugg-it"
+                type="button"
+                disabled={s.kind === 'say' && !send}
+                onClick={() => (s.kind === 'open' ? navigate(`/intake/${s.number}`) : send?.(s.text))}
+              >
+                {SUGG_AR}
+                <span>{s.text}</span>
+              </button>
+            ))}
+          </div>,
+          slots.sugg,
+        )}
+    </>
   )
 }

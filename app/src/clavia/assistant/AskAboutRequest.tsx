@@ -16,7 +16,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Copilot,
   CopilotChat,
   CopilotProvider,
   useCopilotActions,
@@ -27,6 +26,7 @@ import {
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
@@ -75,7 +75,8 @@ function AskOnce({
     if (sent.current) return
     let tries = 0
     const t = setInterval(() => {
-      const ready = !!host.current?.querySelector('textarea, [contenteditable="true"]')
+      // the copilot's own (hidden) composer, not ours: ours is there before the copilot is
+      const ready = !!host.current?.querySelector('[data-own-composer="true"] :is(textarea, [contenteditable="true"])')
       if (sent.current || !ready) {
         if (++tries > 200) clearInterval(t)
         return
@@ -179,11 +180,11 @@ export default function AskAboutRequest() {
             // Drawn exactly where and how the copilot draws a user message (measured from
             // its DOM): an 8px thread inset plus the row's 20px, 40px start / 28px end
             // padding plus the thread's 15px scrollbar gutter, a 760px column, and the
-            // bubble right-aligned at most 85% wide, #F7F7F7, 12/16px padding, 12px radius,
-            // 15/24px text. Any difference here shows as a jump when the chat appears.
+            // bubble right-aligned at most 85% wide, #F2F0EE (clavia.css), 12/16px padding,
+            // 12px radius, 15/24px text. Any difference here shows as a jump when the chat appears.
             <div className="pointer-events-none absolute inset-x-0 top-0 pt-[28px] ps-[40px] pe-[43px]">
               <div className="mx-auto flex w-full max-w-[760px] justify-end">
-                <div className="max-w-[85%] rounded-[12px] bg-[#F7F7F7] px-4 py-3 text-[15px] leading-6 text-[rgb(28,28,28)]">
+                <div className="max-w-[85%] rounded-[12px] bg-[#F2F0EE] px-4 py-3 text-[15px] leading-6 text-[#201F1E]">
                   {asking}
                 </div>
               </div>
@@ -195,7 +196,7 @@ export default function AskAboutRequest() {
               agentId={CLAVIA_AGENT_ID}
               runtimeContext={{ legalRequestId: r.id }}
               {...CLAVIA_COPILOT}
-              className="h-full min-h-0"
+              className="flex h-full min-h-0 flex-col"
             >
               <AskOnce
                 question={asking}
@@ -205,7 +206,11 @@ export default function AskAboutRequest() {
                   if (searchParams.get('case') !== id) setSearchParams({ case: id }, { replace: true })
                 }}
               />
-              <CopilotChat />
+              {/* the copilot's own composer is hidden; ours, as every chat has it (CopilotDock) */}
+              <div className="relative min-h-0 flex-1" data-own-composer="true">
+                <CopilotChat />
+              </div>
+              <CopilotDock />
             </CopilotProvider>
           )}
         </div>
@@ -222,7 +227,12 @@ export default function AskAboutRequest() {
         <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
-          <Copilot agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="h-full min-h-0" />
+          <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="flex h-full min-h-0 flex-col">
+            <div className="relative min-h-0 flex-1" data-own-composer="true">
+              <CopilotChat />
+            </div>
+            <CopilotDock />
+          </CopilotProvider>
         </div>
       </Frame>
     )

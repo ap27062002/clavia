@@ -11,6 +11,7 @@ import { useRef, useState } from 'react'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
@@ -56,12 +57,17 @@ export default function ClaviaCopilot({
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
-        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
           {/* once per reply, when it ends: by then the conversation exists and has moved */}
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
+        {/* our composer, as every chat has it: the + menu (files, a folder, tools), dictation and
+            the model picker in the enterprise chat's pill (LB-229, LB-274). It sends through the
+            copilot's own sendMessage, so a first message still starts the conversation, under
+            this mount's chatSource. None for a person who may read but not write. */}
+        <CopilotDock placeholder={placeholder} hidden={!canSend} />
       </CopilotProvider>
     </div>
   )
