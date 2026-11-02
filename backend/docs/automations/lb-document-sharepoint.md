@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
 updatedAt: "2026-11-02T12:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_12.json` (draft v12, not deployed; the deployed v7 is what callers get until it is).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_13.json` (draft v13, not deployed; the deployed v7 is what callers get until it is).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -35,6 +35,14 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 ## op sync (not called by the app)
 
 Every 5 minutes, a file nobody has touched for `idleMinutes` (default 10) is read back: changed text becomes a new version "Edited in Word", new Word comments become threads, and Clavia's comment changes are written into the file when Word has not changed it since. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v13 (2026-11-02, not deployed)
+
+- **A failed SharePoint read is not "gone"**: `n_e37o5` marks a file gone only when SharePoint answers HTTP 404 with "... does not exist." (code `-2130575338`). Any other failure of the file-details call (throttle, outage, expired connection, a 404 with no such text, e.g. a wrong site's "404 FILE NOT FOUND") is action `failed`: one narrow write of `editorFile.syncTriedAt` and the answer `{ok:false, action:"failed", error:"Could not read <file> in SharePoint (<reason>); nothing was changed. The next sync tries again."}`. No gone, no `reclaimedAt`, no `inSharePoint` change, no version. Signing refuses a send on it. Push keeps answering `none`.
+- **A failed download on the pull path** answers the same `failed` (only `syncTriedAt`) instead of `ok:true`.
+- **Open**: an upload whose text hash cannot be read back is refused, nothing written (before, an empty `textHash` made the next idle sync take the unchanged file back as a version). The open path derives no "gone" from a call. `n_up` replaces a file already at the path, which is why a false gone mark used to overwrite unpulled Word edits.
+- **Re-open by the same person** updates that person's `openedBy[].at` (and name), so the band and Signing's refusal name them again after an idle close.
+- Tested: run `6ae82b659ec43c6ee2c303c8` (real 404 -> gone), run `6ae82b539594aa458c9ed3d3` (non-404 failure -> `ok:false`, only `syncTriedAt` changed). A throttle, outage or expired token cannot be caused here: proved by code read.
 
 ## Draft v12 (2026-11-02, not deployed)
 

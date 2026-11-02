@@ -64,3 +64,24 @@ Proved by code read only (no row can drive them with one signed-in test user and
 - Editor Sync's failure stamp (no sync failed in the test runs).
 Known: Signing's pre-send call goes to the DEPLOYED SharePoint (`version: -1`), so the deploy order below matters.
 App: `liveEditorFile` now uses the same test (no 8-hour window, no `openedBy[].at` max); `openInWord.test.ts` 6 pass.
+
+## Rework 2 after the second review (2026-11-02)
+Drafts now: SharePoint v13, Signing v9, Editor Sync v5, Word Comments v19 (unchanged). Nothing deployed.
+
+Test written first: SharePoint r7 (same person re-opens after an idle close; their `openedBy[].at` equals the new `openedAt`, one entry; Signing names them) FAILED on v12 (`editorFile.openedBy.0.at: expected 1793599799560, got 1793599792570`) and passes on v13.
+
+`run_tests.py --mode draft`:
+| automation | draft | summary line |
+|---|---|---|
+| Legal Document \| SharePoint 6ae5fdc8bd879d1920878b09 | v13 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Signing 6addd56ffabd1f57db884308 | v9 | 4 rows: 4 pass, 0 fail, 0 error (draft) |
+| Legal Document \| Word Comments 6ae5dd923687116aedc93336 | v19 | 6 rows: 6 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Change Comment 6add009cf14ba609d4f88640 (unchanged, calls push) | v11 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+
+Editor Sync v5 test trigger `6ae82a3f9ec43c6ee2c29d7d`: `{checked:5, synced:5, failed:0, live:5, closed:0, quiet:0, unconfirmed:0, total:55, windows:1, window:0, startPage:0, pages:1, truncated:false, sweepError:"no such document"}`. Its child calls ran the DEPLOYED SharePoint v7.
+
+Builder runs on QA records (SharePoint v13): `6ae82b659ec43c6ee2c303c8` file truly missing, SharePoint answered 404 "... does not exist." -> marked gone; `6ae82b539594aa458c9ed3d3` a non-404 failure ("Service ConnectionService remote call failure") -> `{ok:false, action:"failed"}`, the record unchanged but `syncTriedAt`. Signing v9 run `6ae82a1b9ec43c6ee2c298f3`: "Vinay has Mutual NDA open in Word. Sending waits ...".
+
+Proved by code read only: a throttle, outage or expired token reading as `failed` (no Name and no 404 "does not exist"); a failed download on the pull path answering `failed`; the open path's hash guard; Editor Sync's window rotation past 20 pages (55 documents on the tenant; arithmetic checked in a scratch script), its closed/quiet ordering (no closed session on the tenant) and the ISO parse of `spModified`; Signing's two- and three-name wording (one test user).
+
+App: `liveEditorFile` adds the `uniqueId` part of the one test (and `gone` stored as text); `vitest run` 99 files, 1103 tests pass; `tsc -b --noEmit` exit 0; `oxlint` on the two changed files: 0 findings.

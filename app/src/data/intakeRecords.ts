@@ -269,6 +269,8 @@ export interface LegalEditorFile {
   desktopUrl?: string
   /** the version the file holds */
   version?: number
+  /** the file's SharePoint id; set once the file is up */
+  uniqueId?: string
   openedBy?: { userId?: string; name?: string; at?: number }[]
   /** epoch ms */
   openedAt?: number
@@ -1527,14 +1529,14 @@ export const lastOpenedAt = (f: LegalEditorFile): number =>
   Math.max(f.openedAt ?? 0, ...(f.openedBy ?? []).map((p) => p.at ?? 0))
 
 /**
- * An editor session that is live: the file is not gone, and it was opened after the session was last
- * closed (`openedAt` later than `reclaimedAt`, or never closed). The same one test Signing, Editor
- * Sync and SharePoint `sync` use (prd: legal-document/reclaim-as-version.md), so the screen shows a
- * session exactly while sending for signature is refused for it. No time window: the timer closes an
- * idle session by stamping `reclaimedAt`.
+ * An editor session that is live: the file is up (`uniqueId`), not gone, and it was opened after the
+ * session was last closed (`openedAt` later than `reclaimedAt`, or never closed). The same one test
+ * Signing, Editor Sync and SharePoint `sync` use (prd: legal-document/reclaim-as-version.md), so the
+ * screen shows a session exactly while sending for signature is refused for it. No time window: the
+ * timer closes an idle session by stamping `reclaimedAt`.
  */
 export const liveEditorFile = (f: LegalEditorFile | undefined): f is LegalEditorFile => {
-  if (!f || f.gone === true) return false
+  if (!f || !f.uniqueId || String(f.gone).toLowerCase() === 'true') return false
   return !f.reclaimedAt || (f.openedAt ?? 0) > f.reclaimedAt
 }
 

@@ -34,16 +34,21 @@ describe('opensReadOnly (r.a-locked-document-opens-read-only), as the server’s
 
 describe('liveEditorFile', () => {
   const now = 10 * 60 * 60_000
-  it('is a file that is there and was opened, not one deleted in SharePoint', () => {
-    expect(liveEditorFile({ webUrl: 'https://x', openedAt: now - 60_000 })).toBe(true)
-    expect(liveEditorFile({ webUrl: 'https://x', openedAt: now - 60_000, gone: true })).toBe(false)
+  const up = { uniqueId: 'u-1', webUrl: 'https://x' }
+  it('is a file that is up and was opened, not one deleted in SharePoint or never put up', () => {
+    expect(liveEditorFile({ ...up, openedAt: now - 60_000 })).toBe(true)
+    expect(liveEditorFile({ ...up, openedAt: now - 60_000, gone: true })).toBe(false)
+    // the server stores gone as text too
+    expect(liveEditorFile({ ...up, openedAt: now - 60_000, gone: 'true' as unknown as boolean })).toBe(false)
+    // no uniqueId: the file is not up, so the session is not live (the same test Signing uses)
+    expect(liveEditorFile({ webUrl: 'https://x', openedAt: now - 60_000 })).toBe(false)
     expect(liveEditorFile(undefined)).toBe(false)
   })
   it('is live exactly while openedAt is later than reclaimedAt, with no time window', () => {
-    expect(liveEditorFile({ openedAt: now - 3_600_000, reclaimedAt: now - 60_000 })).toBe(false)
-    expect(liveEditorFile({ openedAt: now - 60_000, reclaimedAt: now - 3_600_000 })).toBe(true)
+    expect(liveEditorFile({ ...up, openedAt: now - 3_600_000, reclaimedAt: now - 60_000 })).toBe(false)
+    expect(liveEditorFile({ ...up, openedAt: now - 60_000, reclaimedAt: now - 3_600_000 })).toBe(true)
     // an openedBy entry alone does not re-open a closed session: every open re-stamps openedAt
-    expect(liveEditorFile({ openedAt: 1, openedBy: [{ at: now - 60_000 }], reclaimedAt: now - 3_600_000 })).toBe(false)
-    expect(liveEditorFile({ openedAt: 1 })).toBe(true)
+    expect(liveEditorFile({ ...up, openedAt: 1, openedBy: [{ at: now - 60_000 }], reclaimedAt: now - 3_600_000 })).toBe(false)
+    expect(liveEditorFile({ ...up, openedAt: 1 })).toBe(true)
   })
 })

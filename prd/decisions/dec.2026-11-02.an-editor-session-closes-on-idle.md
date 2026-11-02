@@ -88,7 +88,7 @@ Option 1: it is the trigger the book already decided, needs nothing new, and mak
 safe. Two more things keep it from losing edits: Signing asks SharePoint to `sync` the document just
 before it decides (and refuses, with the reason, when that sync fails), and the timer keeps reading a
 closed session's file, so text typed after an idle close is saved as a version and makes the session
-live again until its next idle close. Pre-mortem: "it failed 3 months later because the timer stopped running and every opened document
+live again until its next idle close. A sync that cannot read the file (SharePoint throttled, down, or the connection expired) changes nothing, stamps only its try time and answers not ok, so Signing refuses rather than guess; only SharePoint answering that the file is not found marks it gone. Pre-mortem: "it failed 3 months later because the timer stopped running and every opened document
 was stuck unsignable" - so the timer's runs are watched in the run history, and a failed sync for one
 document never stops the others.
 
@@ -107,8 +107,10 @@ The timer's own bounds, chosen by the developers with this page (two-way: each i
 |---|---|---|
 | syncs per run | 50 documents | each sync is one or more SharePoint calls; 50 at a time keeps one run well inside the 5-minute interval, so runs do not pile up behind each other (the schedule is sequential) |
 | which documents | only those with an editor file, not gone; a closed session only when the document is not locked. The store read can filter only on `removed` today (the automation compiler refuses `editorFile` and `inSharePoint` as filter columns), so the editor-file test runs on each page in code | a document never opened in Word has nothing to sync; a closed one is still read so text typed after an idle close is not lost; a locked one is out for signature and must not change |
-| order | least recently synced or tried first | a document that failed is stamped with its try time and goes to the back, so a few failing files never crowd the others out of the 50 |
-| page size and pages | 500 rows a page, at most 20 pages (10,000 rows) | one read is bounded; past 20 pages the run says `truncated` and the rest wait for a later run |
+| order | live sessions first, then closed sessions not yet confirmed quiet, then quiet closed sessions; inside each group least recently synced or tried first | a live session holds up signing, so it is never crowded out by closed ones; a document that failed is stamped with its try time and goes to the back of its group, so a few failing files never crowd the others out of the 50 |
+| closed sessions leave the queue | a closed session is quiet once a sync after the close succeeded and found no Word change since the close (`syncedAt` later than `reclaimedAt`, the file's last seen change `spModified` not later than `reclaimedAt`, and no failed try since). A quiet session is re-read at most once every 30 minutes, at most 10 a run, after every live and unconfirmed one | a closed session nobody touches would otherwise take a sync slot every run for ever; it is still re-read now and then, and Signing syncs every document with a Word file just before it sends, so text typed in Word after the close is still caught before a send |
+| page size and pages | 500 rows a page, at most 20 pages (10,000 rows) a run | one read is bounded |
+| reach past 20 pages | the run counts the documents first; with more than 20 pages they are cut into windows of 20 pages, and each 5-minute run reads the window `floor(now / 5 min) mod windows`, so every document is read once every `windows` runs (25,000 documents: 3 windows, each read every 15 minutes). The window comes from the clock, so no cursor is stored | before this, every run started at the first row, so documents past the 10,000th were never read; a live session in a later window waits at most `windows` runs, and Signing's own sync before a send covers it meanwhile |
 | deletes per run (Download sweep) | 200 files | set by [dec.2026-11-02.download-copies-are-swept-after-a-day](dec.2026-11-02.download-copies-are-swept-after-a-day.md); repeated here because the same run calls it |
 
 The standing authority for an answer of this kind is
