@@ -889,6 +889,26 @@ button.word-cp-chip[data-open='true'] .word-cp-chip-label {
   background: #f7f5f3;
   color: #8f8a85;
 }
+/* Inside the copilot thread the SDK's reset (.ua-variables :where(...) { border-width: 0 }) loads
+   after this sheet and wins over one class, so "Apply with comment" lost its top rule and the
+   field its border: a bare line of text under the card. Doubled classes win them back. The field
+   is bordered and resizable, with a soft ring on focus, as ChargePoint's add-in draws it. */
+.word-cp-composer.word-cp-composer {
+  border-top: 1px solid #edebe8;
+}
+.word-cp-field.word-cp-field {
+  border: 1px solid #dbd6d1;
+  border-radius: 8px;
+  resize: vertical;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.word-cp-field.word-cp-field:hover {
+  border-color: #c9c4be;
+}
+.word-cp-field.word-cp-field:focus {
+  border-color: #a9a49e;
+  box-shadow: 0 0 0 2px #edebe8;
+}
 .word-cp-composer-actions {
   display: flex;
   justify-content: flex-end;
