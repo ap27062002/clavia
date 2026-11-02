@@ -33,6 +33,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
 import Composer from '@/clavia/chat/Composer'
+import CopilotDock from '@/clavia/chat/CopilotDock'
 import CostButton from '@/clavia/chat/CostButton'
 import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
@@ -128,35 +129,6 @@ function Opening({ onStart }: { onStart: () => void }) {
         />
       </div>
     </>
-  )
-}
-
-/**
- * The composer once the chat has started (LB-274): ours, not the copilot's, so the request chat
- * keeps what the opening's composer has: the + menu (files and tools), dictation and the model
- * picker, as every other chat's composer has them. It sends
- * through the copilot as the opening does, and its send button is Stop while Clavia answers.
- * The copilot's own composer is hidden (`data-own-composer`).
- */
-function Dock() {
-  const { sendMessage, stopResponse } = useCopilotActions()
-  const { isGenerating } = useCopilotStatus()
-  return (
-    <div className="thread-dock">
-      <Composer
-        mini
-        ariaLabel="Write a message"
-        placeholder="Write a message…"
-        copilot={{ agentId: CLAVIA_AGENT_ID }}
-        generating={isGenerating}
-        onStop={stopResponse}
-        onSend={(text, extra) => {
-          if (isGenerating) return false
-          const files = extra?.attachments
-          sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
-        }}
-      />
-    </div>
   )
 }
 
@@ -336,7 +308,8 @@ export default function AssistantScreen() {
           <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
-        {started && <Dock />}
+        {/* the composer once the chat has started (LB-274) */}
+        {started && <CopilotDock />}
       </CopilotProvider>
     </div>
   )

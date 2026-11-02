@@ -36,6 +36,7 @@ import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
+import CopilotDock from '@/clavia/chat/CopilotDock'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
@@ -238,19 +239,33 @@ function PlaybookCopilot({
         {...CLAVIA_COPILOT}
         size="sm"
         // copy, like and dislike under each reply, as the Word add-in's copilot has them
-        // (LB-229); Retry stays off (CLAVIA_COPILOT says why). Dictation is not wired here.
+        // (LB-229); Retry stays off (CLAVIA_COPILOT says why). Dictation is the dock's.
         showMessageActions
         addOns={PLAYBOOK_ADDONS}
         placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}
         runtimeContext={runtimeContext}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
-        <CaseChatHeader onCanSend={setCanSend} onGone={onGone} />
-        <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
+        <CaseChatHeader
+          onCanSend={setCanSend}
+          onGone={onGone}
+          // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
+          // with AI's, the one Clavia has built, brought in first
+          outputs={[
+            {
+              label: isNew ? "Clavia's playbook" : `${playbook?.name || 'Untitled playbook'} · Playbook`,
+              open: () => openCard.current?.(),
+            },
+          ]}
+        />
+        <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={host} />
           <PlaybookCards root={host} onOpen={() => openCard.current?.()} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
+        {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
+            person the chat lets read but not write */}
+        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'} hidden={!canSend} />
         {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />

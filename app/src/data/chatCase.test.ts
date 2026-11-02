@@ -223,7 +223,7 @@ describe('railRowsOf', () => {
 
 describe('reading New Chat conversations as well', () => {
   it("lists the untagged conversations and New Chat's", () => {
-    expect(LISTED_SOURCES).toEqual([undefined, 'new_chat'])
+    expect(LISTED_SOURCES).toEqual([undefined, 'new_chat', 'playbook'])
   })
 
   it('sends chatSource only for a tagged read: no tag reads the untagged ones', () => {
