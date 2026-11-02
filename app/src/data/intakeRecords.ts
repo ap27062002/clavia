@@ -1470,8 +1470,9 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     message_body: said ? row.what : row.msg?.body,
     rule_text: row.rule,
     links: (row.attachments ?? []).flatMap((a) => (a?.name ? [a.name] : [])),
-    // Only a row marked `internal: false` reaches the requester. A row that says nothing
-    // (the automations' own status, assign and submit lines) stays inside legal.
+    // A line of the requester portal's message thread: only a row marked `internal: false`
+    // (a reply to them). Which rows a requester's Activity tab lists is decided on the
+    // server by List Activity (gated): these plus the safe kinds with no flag.
     portal: row.internal === false,
     // The people the line names, in whichever shape the store hands them over (LB-96).
     mentions: readMentions(row.mentions),
