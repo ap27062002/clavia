@@ -103,10 +103,11 @@ export default function RequesterPortal() {
     forgetFailed(ENTITY.legalActivity)
     refetchActivity()
   }
-  // A PAGE WITH NO MESSAGE ON IT IS NOT "NO MESSAGES" (LB-133). A requester is only ever sent
-  // the lines marked for them, but legal previewing this view reads every line and keeps the
-  // marked ones here, so its newest 50 can all be status moves and uploads with the replies
-  // further back. While nothing on screen is a message and older lines exist, the next page is
+  // A PAGE WITH NO MESSAGE ON IT IS NOT "NO MESSAGES" (LB-133). A page is the newest 50 lines
+  // this reader may see — for a requester the replies plus the safe kinds List Activity v3
+  // sends (status, team, version, field, assign), for legal previewing it every line — and only
+  // the replies are messages here. So its newest 50 can all be status moves and uploads with the
+  // replies further back. While nothing on screen is a message and older lines exist, the next page is
   // read on its own — and only while each read brings more lines, so a count that no longer
   // matches the stored rows cannot keep it reading for ever.
   const messagesHere = (activityRows ?? []).some((a) => a.portal === true)
