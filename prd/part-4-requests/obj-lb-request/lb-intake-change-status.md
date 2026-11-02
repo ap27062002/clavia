@@ -24,12 +24,12 @@ old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-
 ## 1. What it does
 **Retired here does not mean gone from the repo.** `LB | intake.change_status` is still on disk at
 saved version 1, which is still the live workflow version
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:25 "workflowVersion"`), and every
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "workflowVersion"`), and every
 quote on this page still resolves against it. The only thing that moved is who calls it: a status
 move is written by `Legal Intake | Update Field` now, through its `status` case
-(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), and the five retired
+(`fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"`), and the five retired
 intake runs are kept on disk until a later ticket removes them
-(`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+(`fe:data/automationTypes.ts "The five retired intake automations"`).
 
 Read `status: removed` on this page as **this is not how Intake moves a status now**. It is the
 record of the run that used to, kept because nine of the rules below carry PM rulings the move did
@@ -57,9 +57,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.marked-completed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1121 "properties.stage_index"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1471 "Log the status activity"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "newIndex = (ladder.indexOf(wantStage)) as Long"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "properties.stage_index"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "Log the status activity"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed · A move the list of allowed moves does not hold is refused
@@ -77,8 +77,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.reopen-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "cannot move to"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "'done': []"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "cannot move to"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "'done': []"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-stage-off-the-ladder · A stage that is not a rung of this pipeline is refused
@@ -96,8 +96,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signing-on-an-advice-ask]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "Allowed stages: "
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "which has no stage ladder"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "Allowed stages: "
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "which has no stage ladder"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
@@ -115,7 +115,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.clavia-moves-it-to-in-progress]
 proofs: []
 sources:
-  - pm:answers.md:13 "Clavia moves it itself when it starts work"
+  - pm:answers.md "Clavia moves it itself when it starts work"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.the-assignee-moves-it-by-hand · On a request a lawyer handles, the assignee moves the status themselves
@@ -133,7 +133,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.the-assignee-moves-it-herself]
 proofs: []
 sources:
-  - pm:answers.md:13 "on a request a lawyer handles, where Clavia never starts, the assignee moves it by hand with the status control"
+  - pm:answers.md "on a request a lawyer handles, where Clavia never starts, the assignee moves it by hand with the status control"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-when-the-status-moved-under-it · A move whose starting status changed while the run was deciding is refused
@@ -151,7 +151,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.second-mover-is-refused]
 proofs: []
 sources:
-  - pm:answers.md:16 "the second run reads the request again just before it writes and refuses when the status has moved under it"
+  - pm:answers.md "the second run reads the request again just before it writes and refuses when the status has moved under it"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.a-stage-moves-one-rung-at-a-time · A stage moves one rung at a time, and the last rung is final
@@ -169,7 +169,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-is-final-once-guarded]
 proofs: []
 sources:
-  - pm:answers.md:20 "a stage may move to the next rung, or back one rung, and the last rung of a ladder is final"
+  - pm:answers.md "a stage may move to the next rung, or back one rung, and the last rung of a ladder is final"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.a-move-backwards-warns-first · Moving a request backwards warns the person first
@@ -187,7 +187,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-step-back-is-warned]
 proofs: []
 sources:
-  - pm:answers.md:20 "any move backwards, of a stage or of a status, warns the person first that they are moving it back"
+  - pm:answers.md "any move backwards, of a stage or of a status, warns the person first that they are moving it back"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.a-stage-may-move-backwards · A stage may be set to any rung of its own ladder, in any direction
@@ -205,9 +205,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-sent-back-to-intake]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - fe:clavia/intake/common.tsx:194 "const move = async (r: RequestRow, status: RequestStatus)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "newIndex = (ladder.indexOf(wantStage)) as Long"
+  - fe:clavia/intake/common.tsx "const move = async (r: RequestRow, status: RequestStatus)"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.needs-something-to-change · A call that would change nothing writes nothing
@@ -225,8 +225,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.same-status-again]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:470 "Give at least one of status, stage or waiting_on"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "Nothing changed."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "Give at least one of status, stage or waiting_on"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "Nothing changed."
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side · A side given is stored, and leaving Waiting clears it
@@ -244,9 +244,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-the-requester, obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantWaiting.isEmpty()) {"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "clearWaiting = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "is not allowed. Use requester or legal"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "} else if (!wantWaiting.isEmpty()) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "clearWaiting = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "is not allowed. Use requester or legal"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.a-side-needs-the-waiting-status · A side may only be stored on a request that is Waiting
@@ -264,7 +264,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-side-on-a-new-request-is-refused]
 proofs: []
 sources:
-  - pm:answers.md:15 "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting"
+  - pm:answers.md "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.the-waiting-side-needs-no-waiting-status · Today a side can be stored on a request nobody has started
@@ -282,8 +282,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantWaiting.isEmpty()) {"
-  - fe:clavia/intake/RequesterPortal.tsx:159 "waiting_on === 'requester'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "} else if (!wantWaiting.isEmpty()) {"
+  - fe:clavia/intake/RequesterPortal.tsx "waiting_on === 'requester'"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two entries, the move and the side let go
@@ -301,7 +301,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.two-entries-on-leaving-waiting]
 proofs: []
 sources:
-  - pm:answers.md:24 "say both, as two entries: one for the status move and one saying who is no longer being waited on"
+  - pm:answers.md "say both, as two entries: one for the status move and one saying who is no longer being waited on"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-reads-as-the-new-status · Today leaving Waiting is logged as the status it moved to and nothing more
@@ -319,9 +319,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "def leavingWaiting = (curStatus == 'waiting' && newStatus != 'waiting')"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "what = 'no longer waiting'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "what = 'moved to ' + (STATUS_LABEL[newStatus]"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "def leavingWaiting = (curStatus == 'waiting' && newStatus != 'waiting')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "what = 'no longer waiting'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "what = 'moved to ' + (STATUS_LABEL[newStatus]"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.stamps-the-finish-time · Becoming Done stamps the finish time
@@ -339,9 +339,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-stamped]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "setCompleted = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1342 "properties.completed_at"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1356 "Stamp completed at"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "setCompleted = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "properties.completed_at"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "Stamp completed at"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.clearing-the-finish-time-is-unreachable · The branch that clears the finish time can never run
@@ -359,9 +359,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-never-cleared]
 proofs: []
 sources:
-  - pm:answers.md:12 "Done is the end, and Reopen is taken off the row menu"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "clearCompleted = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "'done': []]"
+  - pm:answers.md "Done is the end, and Reopen is taken off the row menu"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "clearCompleted = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "'done': []]"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target · Cancelling a request is a target, not something the store can hold
@@ -379,8 +379,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.cancel-today-is-refused]
 proofs: []
 sources:
-  - pm:answers.md:14 "allow it from New, In progress and Waiting but not from Done"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "is not a status. Allowed"
+  - pm:answers.md "allow it from New, In progress and Waiting but not from Done"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "is not a status. Allowed"
 ```
 
 ## 3. Examples
@@ -708,7 +708,7 @@ default_if_no_answer: leave it unguarded, as the code does today, because sendin
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: guard it like the status, with the last rung final, and warn the person first on any move backwards of a stage or of a status (pm:answers.md:20 "any move backwards, of a stage or of a status, warns the person first")
+answer: guard it like the status, with the last rung final, and warn the person first on any move backwards of a stage or of a status (pm:answers.md "any move backwards, of a stage or of a status, warns the person first")
 ```
 
 ```question
@@ -721,7 +721,7 @@ default_if_no_answer: leave it as it is: the new status is what a reader needs, 
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: say both, as two entries: one for the status move and one saying who is no longer being waited on (pm:answers.md:24 "one for the status move and one saying who is no longer being waited on")
+answer: say both, as two entries: one for the status move and one saying who is no longer being waited on (pm:answers.md "one for the status move and one saying who is no longer being waited on")
 ```
 
 ```question
@@ -734,7 +734,7 @@ default_if_no_answer: keep storing it whatever the status, and make the requeste
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: refuse a side unless the same move puts the status into Waiting, or the status is already Waiting (pm:answers.md:15 "refuse a side unless the same move puts the status into Waiting")
+answer: refuse a side unless the same move puts the status into Waiting, or the status is already Waiting (pm:answers.md "refuse a side unless the same move puts the status into Waiting")
 ```
 
 ```question
@@ -747,5 +747,5 @@ default_if_no_answer: the second write wins and both entries stay, as the code d
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the second run reads the request again just before it writes and refuses when the status has moved under it (pm:answers.md:16 "refuses when the status has moved under it")
+answer: the second run reads the request again just before it writes and refuses when the status has moved under it (pm:answers.md "refuses when the status has moved under it")
 ```

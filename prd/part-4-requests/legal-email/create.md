@@ -4,6 +4,7 @@ kind: action
 thing: legal-email
 verb: create
 title: Draft and hand a document email to Outlook
+feature: feat.intake-documents.scope.send-by-outlook
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.email-review-open-in-outlook]
 started_by: []
@@ -51,7 +52,7 @@ questions: []
 examples: [legal-email.create.x.a-stakeholder-does-not-see-the-control, legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control]
 proofs: []
 sources:
-  - pm:answers.md:159 "only the person the request is assigned to, plus a legal admin"
+  - pm:answers.md "only the person the request is assigned to, plus a legal admin"
 ```
 
 **Who is a legal admin.** The screen and `Legal Email | Create` both read it from the signed-in
@@ -108,8 +109,8 @@ questions: []
 examples: [legal-email.create.x.to-is-typed-on-review, legal-email.create.x.a-typed-to-that-is-not-an-address]
 proofs: []
 sources:
-  - pm:request-2026-11-02-email-outlook-no-to.md:11 "I don't want to show from and to here, only subject attachment and remaining thing should be shown"
-  - pm:request-2026-11-02-email-outlook-no-to.md:15 "I would like two to be free-falling input for now. And later will be an drop-down"
+  - pm:request-2026-11-02-email-outlook-no-to.md "I don't want to show from and to here, only subject attachment and remaining thing should be shown"
+  - pm:request-2026-11-02-email-outlook-no-to.md "I would like two to be free-falling input for now. And later will be an drop-down"
 ```
 
 **Replaces the recipient picker, for now.** The 2026-11-01 spec drew a To picker of the deal team
@@ -165,7 +166,7 @@ questions: []
 examples: [legal-email.create.x.an-ineligible-document-is-refused]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:117 "Eligibility: a document can be attached only if it has an approved version; otherwise the checkbox rejects the tick with a toast."
+  - pm:request-2026-11-01-email-with-outlook.md "Eligibility: a document can be attached only if it has an approved version; otherwise the checkbox rejects the tick with a toast."
 ```
 
 ```example
@@ -198,7 +199,7 @@ questions: []
 examples: [legal-email.create.x.redraft-banner-blocks-a-stale-review]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:132 "The most serious issue: once the message is edited, it stops tracking attachments, so the email can describe versions it does not attach."
+  - pm:request-2026-11-01-email-with-outlook.md "The most serious issue: once the message is edited, it stops tracking attachments, so the email can describe versions it does not attach."
 ```
 
 **The gap this closes.** The prototype's own testing found the Review step showing "Mutual NDA, v2"
@@ -239,7 +240,7 @@ questions: []
 examples: [legal-email.create.x.a-failed-attachment-upload-cleans-up]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:209 "On any failure after step 2, DELETE the half-built draft and keep the modal open with an inline error; never leave orphan drafts."
+  - pm:request-2026-11-01-email-with-outlook.md "On any failure after step 2, DELETE the half-built draft and keep the modal open with an inline error; never leave orphan drafts."
 ```
 
 ```example
@@ -273,7 +274,7 @@ questions: []
 examples: [legal-email.create.x.a-successful-handoff]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:208 "Save the email record (status draft) and fire the toast and the"
+  - pm:request-2026-11-01-email-with-outlook.md "Save the email record (status draft) and fire the toast and the"
 ```
 
 ```example
@@ -309,7 +310,7 @@ questions: []
 examples: [legal-email.create.x.a-second-handoff-at-once-is-refused]
 proofs: []
 sources:
-  - pm:answers.md:160 "refuse the second call while the first is still in flight"
+  - pm:answers.md "refuse the second call while the first is still in flight"
 ```
 
 ```example
@@ -386,7 +387,7 @@ default_if_no_answer: the same two roles every document control is gated to: a l
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: only the person the request is assigned to, plus a legal admin, pm:answers.md:159 "only the person the request is assigned to, plus a legal admin". Not the recommended option. Carried by legal-email.create.r.who-may
+answer: only the person the request is assigned to, plus a legal admin, pm:answers.md "only the person the request is assigned to, plus a legal admin". Not the recommended option. Carried by legal-email.create.r.who-may
 ```
 
 ```question
@@ -399,5 +400,5 @@ default_if_no_answer: allowed: two separate legal-email rows and two separate Ou
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: refuse the second call while the first is still in flight, pm:answers.md:160 "refuse the second call while the first is still in flight". Not the recommended option. Carried by legal-email.create.r.a-second-handoff-at-once-is-refused
+answer: refuse the second call while the first is still in flight, pm:answers.md "refuse the second call while the first is still in flight". Not the recommended option. Carried by legal-email.create.r.a-second-handoff-at-once-is-refused
 ```

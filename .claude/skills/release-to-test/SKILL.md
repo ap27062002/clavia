@@ -1,6 +1,7 @@
 ---
 name: release-to-test
 description: Use when UnifyApps Headless has built a slice of the line (every task in build/ is ok) and the build must go onto the test tenant before its proofs run. Step S7 of the line. Releases the build, moves old rows to the new shape with counts, tests the undo, and writes release.md.
+user-invocable: false
 ---
 
 # release-to-test (line step S7)

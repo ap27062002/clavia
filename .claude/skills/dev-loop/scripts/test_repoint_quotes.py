@@ -24,23 +24,23 @@ def run(root, *extra):
 
 
 with tempfile.TemporaryDirectory() as r:
-    setup(r, 'src be:entities/WF/abc_7.json:3 "refuse the delete" end\n',
+    setup(r, 'src be:entities/WF/abc_7.json "refuse the delete" end\n',
           {"ent/WF/abc_8.json": "a\nb\nc\nd\nrefuse the delete here\n"})
     assert run(r).returncode == 1, "planted: old file gone, quote not moved yet -> report must fail"
     assert run(r, "--fix").returncode == 0
     page = open(os.path.join(r, "prd", "page.md")).read()
-    assert 'be:entities/WF/abc_8.json:5 "refuse the delete"' in page, page
+    assert 'be:entities/WF/abc_8.json "refuse the delete"' in page, page
     print("ok  planted: quote moves to the newest file and its new line")
 
 with tempfile.TemporaryDirectory() as r:
-    setup(r, 'src be:entities/WF/abc_7.json:3 "old wording" end\n', {"ent/WF/abc_8.json": "new wording\n"})
+    setup(r, 'src be:entities/WF/abc_7.json "old wording" end\n', {"ent/WF/abc_8.json": "new wording\n"})
     res = run(r, "--fix")
     assert res.returncode == 1 and "CHANGED" in res.stdout, "planted: words gone from new code must be flagged"
     assert "abc_7.json" in open(os.path.join(r, "prd", "page.md")).read(), "a changed quote is never rewritten"
     print("ok  planted: quote whose words left the code is flagged, not rewritten")
 
 with tempfile.TemporaryDirectory() as r:
-    setup(r, 'src be:entities/WF/abc_8.json:1 "x" end\n', {"ent/WF/abc_8.json": "x\n"})
+    setup(r, 'src be:entities/WF/abc_8.json "x" end\n', {"ent/WF/abc_8.json": "x\n"})
     assert run(r).returncode == 0, "a quote on an existing file is left alone"
     print("ok  quote on an existing file is untouched")
 
@@ -49,15 +49,15 @@ with tempfile.TemporaryDirectory() as r:
     # one of them (as sync_items.py --only would for this run's own batch) -- the other item's
     # citation must be left exactly as it was, even though its old file is also missing, because
     # this run never synced a fresh copy of it and has no business judging what its newest is.
-    setup(r, 'a be:entities/WF/mine_7.json:3 "refuse the delete" end\n'
-             'b be:entities/WF/shared_7.json:3 "shared thing" end\n',
+    setup(r, 'a be:entities/WF/mine_7.json "refuse the delete" end\n'
+             'b be:entities/WF/shared_7.json "shared thing" end\n',
           {"ent/WF/mine_8.json": "a\nb\nc\nd\nrefuse the delete here\n",
            "ent/WF/shared_9.json": "w\nx\ny\nshared thing here\n"})
     res = run(r, "--fix", "--scope", "mine")
     assert res.returncode == 0, res.stdout + res.stderr
     page = open(os.path.join(r, "prd", "page.md")).read()
-    assert 'be:entities/WF/mine_8.json:5 "refuse the delete"' in page, page
-    assert 'be:entities/WF/shared_7.json:3 "shared thing"' in page, \
+    assert 'be:entities/WF/mine_8.json "refuse the delete"' in page, page
+    assert 'be:entities/WF/shared_7.json "shared thing"' in page, \
         "planted: an out-of-scope item's citation must not move, even though its old file is gone too"
     print("ok  planted: --scope leaves an unscoped item's stale citation untouched")
 print("all repoint_quotes tests passed")

@@ -41,10 +41,10 @@ plan's §3.7 names the row but not the mechanism.** The fact, as the code has it
 
 - `legal_intake_settings.nextNumber` is the next number to hand out.
 - Before a request is written, the create run raises that column by one with a compare-and-set
-  guarded on the value it had just read (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1130 "properties.nextNumber"`,
+  guarded on the value it had just read (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "properties.nextNumber"`,
   an `INCREMENT` of 1 under a filter on the current value), and retries up to three times when
   another run got there first.
-- The request takes the number that claim returned: `be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "String number = 'RQ-' + next"`.
+- The request takes the number that claim returned: `be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "String number = 'RQ-' + next"`.
 
 So a number is never derived from what exists, and deleting a request — hard or soft — can never put
 its number back in the pool, because nothing reads the stored rows to work the next one out. The
@@ -104,7 +104,7 @@ message with nothing behind it, so there is no happy path to write and a small d
 of refusals." Three of those claims are now false:
 
 - Upload is not a message any more. The request page runs a real upload and passes the uploaded file
-  straight to `Legal Document | Add` (`fe:clavia/intake/RequestPage.tsx:394 "results = await upload.addFiles(picked)"`,
+  straight to `Legal Document | Add` (`fe:clavia/intake/RequestPage.tsx "results = await upload.addFiles(picked)"`,
   `:405 "const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })"`).
 - Compare is not imported nowhere. `Legal Document | Compare` is a deployed automation that writes a
   comparison row with its redline marks on it.
@@ -114,13 +114,13 @@ of refusals." Three of those claims are now false:
   refusal when a document is already out or signed.
 
 Two of the page's claims survive: Email with Outlook is still a message
-(`fe:clavia/intake/RequestPage.tsx:832 "Sending from Outlook comes with the connector, in a later phase."`),
+(`fe:clavia/intake/RequestPage.tsx "Sending from Outlook comes with the connector, in a later phase."`),
 and reading an attached draft is still what works.
 
 What actually keeps documents out today is narrower and sharper than the reason given, and the book
 would be better with it written down: the one door into the whole feature fails before it writes
 anything, because `Legal Document | Add` calls `Legal Document | Doc API` and that answers 404
-(`fe:data/intakeActions.ts:421 "KNOWN TODAY (LB-70): this fails before any write, because its call to Legal Document |"`).
+(`fe:data/intakeActions.ts "KNOWN TODAY (LB-70): this fails before any write, because its call to Legal Document |"`).
 So no document can be created at all, and on top of that nothing ever marks one shared with the
 requester and nothing ever writes a document's contract key — the two gaps in
 `prd-work/findings.md` as `f.nothing-ever-shares-a-document-with-the-requester` and

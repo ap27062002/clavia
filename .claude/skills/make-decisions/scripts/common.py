@@ -490,29 +490,24 @@ def flat(s):
 
 
 def find_quote(src, aliases):
-    """None when the quote is on its line; 'moved' when it is in the file on another line;
-    otherwise the reason it was not found."""
+    """None when the quote is on one line of its file, otherwise the reason it was not found."""
     m = SRC.fullmatch((src or "").strip())
     if not m:
-        return "not a source: alias:path:line \"quote\""
-    alias, path, line, quote = m.groups()
+        return "not a source: alias:path \"quote\""
+    alias, path, quote = m.groups()
     if alias not in aliases:
         return f"alias {alias} is not in the book's alias table"
     full = os.path.join(aliases[alias], path)
     if not os.path.isfile(full):
         return f"no file {full}"
-    lines = read(full).splitlines()
     q = flat(quote)
-    n = int(line)
-    if 1 <= n <= len(lines) and q in flat(lines[n - 1]):
+    if any(q in flat(ln) for ln in read(full).splitlines()):
         return None
-    if q in flat(" ".join(lines)):
-        return "moved"
     return f"quote not in {path}"
 
 
 def ref_path_of(v, ref_alias):
-    """'ref:pages/a/b.md' or 'ref:pages/a/b.md:12 "q"' -> 'pages/a/b.md' (paths relative to the reference root)."""
+    """'ref:pages/a/b.md' or 'ref:pages/a/b.md "q"' -> 'pages/a/b.md' (paths relative to the reference root)."""
     m = re.match(rf"^{re.escape(ref_alias)}:([^\s:\"]+)", (v or "").strip())
     return m.group(1) if m else None
 

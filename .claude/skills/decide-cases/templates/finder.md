@@ -4,7 +4,7 @@ slice: <slice-id>
 status: todo
 ---
 <!-- TEMPLATE for finders/<source>.md. One finder agent writes it, alone.
-     id: <source>.<n>, counting from 1. evidence: a quote in the shape alias:path:line "quote",
+     id: <source>.<n>, counting from 1. evidence: a quote in the shape alias:path "quote",
      or a book id. Use alias "findings" for the findings file and an alias from `reference.aliases` for the reference docs.
      Write only what is true of THIS change. A word from the prompt list alone is not a hard part. -->
 

@@ -12,7 +12,7 @@ this script, so a run is fully testable offline.
 
 issues.json: the tickets as the tracker's list tool returns them (`list_issues` with field
 customFields): `{"key": "TB-901", "title": "...", "status": "Done", "customFields": {"Book id":
-"slice.x"}}`, read by fix-group's `ticket_status_key` and `ticket_book_id`. An issue may also carry `"description"`
+"slice.x"}}`, read by atlas_common's `ticket_status_key` and `ticket_book_id`. An issue may also carry `"description"`
 (the ticket's own text, Tiptap already turned to plain text) -- when it does, `ticket_text_drift`
 below checks it; when it does not, that issue is simply skipped, same "unchecked, not a
 difference" rule as everything else this script cannot read.
@@ -20,8 +20,9 @@ difference" rule as everything else this script cannot read.
 Prints one JSON report to stdout (and to --out, if given):
     {
       "module": "...",
-      "missing_in_atlas":   [slice ids with real gap work (open or closed) and no matching
-                              Atlas issue -- load candidates],
+      "missing_in_atlas":   [slice ids with a confirmed (open) gap row and no matching
+                              Atlas issue -- load candidates; a slice whose rows are all
+                              dropped is never listed],
       "rows_with_no_slice": [gap row ids with no slice id: they belong to no slice, so they
                               are listed here and never counted as a slice in `rows`],
       "ticket_no_gap_row":  [Atlas issue keys whose book_id names a slice with no real gap
@@ -37,7 +38,8 @@ Prints one JSON report to stdout (and to --out, if given):
                               fallen behind the book: a row id it cites that the book now only
                               carries as a retired id, naming the live id; or an option it
                               marks as "the book's answer" that no longer matches the book's
-                              CURRENT decision for that rule (#795) -- reported, never
+                              CURRENT decision for that rule (#795; for a rule decided under the
+                              floor decision, the rule's own text in the book) -- reported, never
                               rewritten; a person fixes the ticket text],
       "blocking_check":     [with --check-report] the current blocking count from write-prd's
                               own check.py, read from a file an agent already made by running
@@ -63,7 +65,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 
 
 def _load_common():
-    # lead-loop's own common.py shares its filename with fix-group's and scan-gaps' common.py.
+    # lead-loop's own common.py shares its filename with scan-gaps' common.py.
     # Loading it by file path, under a name nothing else uses, keeps `import common` (used by
     # scan-gaps' own join.py, called from close_done.py) resolving to scan-gaps' common.py,
     # never to this one.
@@ -170,6 +172,36 @@ def retired_id_map(book):
     return out
 
 
+def rule_own_text(book, rule_id):
+    """The sentence a rule's own block carries in the book (its **If** ... **shall** ... line,
+    bold marks removed, one line), or None when the page has no such text. This is the answer
+    a rule decided under the floor decision stands on: the floor decision's `chosen` is one
+    general sentence shared by every such rule, so it says nothing about this rule."""
+    heading = f"#### {rule_id} "
+    for root, _dirs, files in os.walk(book):
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            with open(os.path.join(root, name), encoding="utf-8", errors="replace") as fh:
+                lines = fh.read().splitlines()
+            for i, line in enumerate(lines):
+                if not line.startswith(heading):
+                    continue
+                body = []
+                for follow in lines[i + 1:]:
+                    if follow.startswith(("```", "#")):
+                        break
+                    body.append(follow)
+                text = " ".join(" ".join(body).replace("**", "").split())
+                return text or None
+    return None
+
+
+def is_floor_decision(decision_id):
+    floor = common.fix_group_common._settings.load().get("reference.floor_decision")
+    return bool(floor and decision_id and (decision_id == floor or decision_id.endswith("." + floor)))
+
+
 def _book_answer_option(options):
     """The option a ticket marks as the book's own answer -- `pm_question.py`'s own
     `is_book_answer` flag (the book rules "one fact, one home": never a second way to detect it
@@ -199,10 +231,22 @@ def ticket_text_drift_of(text, book):
                 continue  # already reported above; a dead id's decision is not live evidence
             meta = common.fix_group_sync_atlas.book_rule_meta(book, cid)
             dmeta = common.fix_group_sync_atlas.decision_meta(book, meta["decision"]) if meta and meta["decision"] else None
-            if dmeta and dmeta.get("chosen") and dmeta["chosen"] not in book_option["text"]:
-                contradicts.append({
-                    "rule_id": cid, "ticket_says": book_option["text"], "book_now_says": dmeta["chosen"],
-                })
+            if not (dmeta and dmeta.get("chosen")):
+                continue
+            option_text = " ".join(book_option["text"].replace("**", "").split())
+            book_now = dmeta["chosen"]
+            # Under the floor decision, `chosen` is the same general sentence for every rule.
+            # The rule's own text is what its ticket should quote.
+            if is_floor_decision(meta["decision"]):
+                own = rule_own_text(book, cid)
+                if not own or own in option_text or book_now in option_text:
+                    continue
+                book_now = own
+            elif book_now in book_option["text"]:
+                continue
+            contradicts.append({
+                "rule_id": cid, "ticket_says": book_option["text"], "book_now_says": book_now,
+            })
 
     if not retired_cited and not contradicts:
         return None
@@ -251,10 +295,10 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
         if sid:
             atlas_by_slice.setdefault(sid, []).append(issue)
 
-    # A slice has real gap work only when gaps_status_of says 'open' or 'closed' -- 'rejected'
-    # (every row a scan-gaps candidate it dropped itself, never confirmed) and 'no-rows' both
-    # mean "nothing to load", for different reasons, and reconcile keeps them apart (see
-    # gaps_status_of's own docstring for the real run this fixes).
+    # A slice still needs a ticket only when gaps_status_of says 'open'. 'closed' work is
+    # done (no sync will make a ticket for it), 'rejected' (every row a scan-gaps candidate it
+    # dropped itself, never confirmed) and 'no-rows' are not work at all. reconcile keeps them
+    # apart (see gaps_status_of's own docstring for the real run this fixes).
     real_work_slices = {sid for sid, rs in gaps_by_slice.items() if gaps_status_of(rs) in ("open", "closed")}
     rejected_slices = {sid for sid, rs in gaps_by_slice.items() if gaps_status_of(rs) == "rejected"}
 
@@ -289,10 +333,10 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
         if not issues:
             atlas_status = "unchecked"
             atlas_key = None
-            if g_status in ("open", "closed"):
+            if g_status == "open":
                 missing_in_atlas.append(sid)
         else:
-            # one slice should map to exactly one live issue; fix-group's own sync is what
+            # one slice should map to exactly one live issue; sync_atlas.py's own sync is what
             # keeps that true -- reconcile only reports when it is not, never merges them.
             issue = issues[0]
             atlas_key = issue.get("key")

@@ -4,10 +4,10 @@
     python3 test_pm_loop.py
 
 Exit 0 only when every real behaviour holds AND every planted fault is caught. Like
-fix-group's own test, every module is imported and called in-process, never run as a
+dev-loop's `test_sync_atlas.py`, every module is imported and called in-process, never run as a
 subprocess with its exit code as the only signal.
 
-The fixtures are a small "widget/gadget" sample, reused from `skills/fix-group/fixtures/`
+The fixtures are a small "widget/gadget" sample, reused from `skills/dev-loop/fixtures/sync-atlas/`
 (copied into `pm-loop/fixtures/work/gaps/gaps.json`, one row added). Atlas ids come from
 `fixtures/product-book.json` (sample app Taskboard, fake ids). The test proves the general
 rule, not a one-off fix.
@@ -23,17 +23,13 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 FIXTURES = os.path.join(os.path.dirname(HERE), "fixtures")
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(HERE), "fixtures", "product-book.json")  # a Taskboard sample, never a real file
 
-# fix-group and pm-loop each have their own `common.py` and (for fix-group) `slices_for.py`.
-# Both use a plain `import common` internally, so this test imports fix-group's modules first,
-# while `sys.modules` has no `common` entry yet, and keeps its own reference to that module --
-# then drops the cache entry before importing pm-loop's own `common.py`, so neither skill's
-# `import common` statement silently resolves to the other skill's file.
-FIX_GROUP_SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "fix-group", "scripts")
+# dev-loop's ticket scripts (`sync_atlas.py`, `slices_for.py`) import their shared file as
+# `atlas_common`, so they never pick up pm-loop's own `common.py`.
+FIX_GROUP_SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "dev-loop", "scripts")
 sys.path.insert(0, FIX_GROUP_SCRIPTS)
 import sync_atlas  # noqa: E402
 import slices_for  # noqa: E402
-fix_group_common = sys.modules["common"]
-del sys.modules["common"]
+fix_group_common = sys.modules["atlas_common"]
 sys.path.remove(FIX_GROUP_SCRIPTS)
 
 sys.path.insert(0, HERE)
@@ -45,7 +41,6 @@ import is_ready  # noqa: E402
 import add_feature  # noqa: E402
 import review_done  # noqa: E402
 import read_ticket  # noqa: E402
-import ask  # noqa: E402
 
 FAILS = []
 
@@ -100,14 +95,14 @@ def test_pm_question():
     check("a PM question heading with no lettered option still names no real question (planted fault)",
           pm_question.find_pm_question(text_heading_no_options) is None)
 
-    # Planted fault: `sync_atlas.py`/`ask.py`'s #841 fix appends provenance inside the same
+    # Planted fault: `sync_atlas.py`'s #841 fix appends provenance inside the same
     # parens as the marker -- "(book's answer -- decided by X)" -- so an exact
     # "(book's answer)" match stops firing the moment a decision names a decider. Without the
     # fix, book_answer_letter comes back None here.
     text_with_provenance = (
         "PM question\nMay we do X?\n"
         "A. Do X as the book decided. (book's answer -- decided by jordan@example.com; book "
-        "cites mk:pages/x.md:1 \"...\")\nB. Do not do X.\n\nHow to check it\n1. ...\n"
+        "cites mk:pages/x.md \"...\")\nB. Do not do X.\n\nHow to check it\n1. ...\n"
     )
     qp = pm_question.find_pm_question(text_with_provenance)
     check("a provenance-bearing book's-answer option is still found as the book's answer "
@@ -133,22 +128,18 @@ def test_tiptap_text():
           common.tiptap_text("plain text") == "plain text")
 
 
-def test_answer_show_and_record():
+def test_answer_record():
     ticket_with_q = os.path.join(FIXTURES, "ticket-fix-1.json")
     ticket_no_q = os.path.join(FIXTURES, "ticket-fix-2-no-question.json")
 
-    out = run_capturing(answer.cmd_show, Args(ticket=ticket_with_q))
-    data = json.loads(out)
-    check("show prints the question even though the book already has an answer",
-          len(data["questions"]) == 1 and len(data["questions"][0]["question"]) > 0)
-    check("show names the book's answer letter", data["questions"][0]["book_answer_letter"] == "A")
-
     raised = False
     try:
-        answer.cmd_show(Args(ticket=ticket_no_q))
+        answer.cmd_record(Args(ticket=ticket_no_q, pick="A", pm="pat@example.com", about="",
+                               book=os.path.join(FIXTURES, "book"), slice="slice.widget-delete",
+                               out_dir=tempfile.mkdtemp(), date="2026-10-19"))
     except SystemExit:
         raised = True
-    check("show refuses a ticket that names no question (the old shape, planted here)", raised)
+    check("record refuses a ticket that names no question (the old shape, planted here)", raised)
 
     with tempfile.TemporaryDirectory() as td:
         out = run_capturing(
@@ -605,31 +596,18 @@ def test_one_question_one_decision():
             return str(exc)
         return None
 
-    msg = refusal(answer.cmd_show, Args(ticket=bundled, book=book))
-    check("show refuses one question over rows that two book questions settle (planted fault)",
-          msg is not None and "q.widget-history-staff-name (who: product owner)" in msg
-          and "q.widget-history-contact-values (who: privacy lead)" in msg)
-    check("that refusal says the two are not decided by the same person",
-          msg is not None and "not even decided by the same person" in msg)
-
     with tempfile.TemporaryDirectory() as td:
         msg = refusal(answer.cmd_record, Args(
             ticket=bundled, pick="A", pm="pat@example.com", book=book,
             slice="slice.widget-history", question="q.widget-history-staff-name",
             out_dir=td, date="2026-10-25"))
         check("record refuses one pick that would answer two book questions (planted fault)",
-              msg is not None and "need 2 decisions" in msg)
+              msg is not None and "need 2 decisions" in msg
+              and "q.widget-history-staff-name (who: product owner)" in msg
+              and "q.widget-history-contact-values (who: privacy lead)" in msg)
+        check("that refusal says the two are not decided by the same person",
+              msg is not None and "not even decided by the same person" in msg)
         check("record wrote no answer file for the refused pick", os.listdir(td) == [])
-
-    data = json.loads(run_capturing(answer.cmd_show, Args(ticket=split, book=book)))
-    check("show prints both questions of a split ticket, each about its own rule",
-          [q["about"] for q in data["questions"]]
-          == ["widget.widget-history.r.staff-name", "widget.widget-history.r.contact-values"])
-
-    clean = run_capturing(answer.cmd_show, Args(ticket=os.path.join(FIXTURES, "ticket-fix-1.json"),
-                                                book=book))
-    check("the clean shape (one question, one book question, one who) is not refused",
-          len(json.loads(clean)["questions"]) == 1)
 
     with tempfile.TemporaryDirectory() as td:
         common_args = dict(ticket=split, pm="pat@example.com", book=book,
@@ -660,99 +638,10 @@ def test_one_question_one_decision():
               and second["still_open"] == [])
 
 
-def test_ask():
-    """#842: a ticket filed by hand states its question only as prose, with no lettered
-    options, so `answer.py show`/`record` refuse it -- the step named in SKILL.md's old "What
-    is left" as not built. `ask.py` drafts the two options from the ticket's own book rule id
-    and writes them onto the ticket's description; the planted faults below are the ones the
-    real incident hit: no rule id anywhere in the ticket, and a ticket that already has
-    options (nothing to draft, and drafting again would duplicate the question)."""
-    book = os.path.join(FIXTURES, "book")
-
-    hand_filed = os.path.join(FIXTURES, "ticket-fix-8-hand-filed-no-options.json")
-    issue_before, text_before = answer.load_ticket(hand_filed)
-    check("the fixture itself names no lettered options yet (that is the bug being fixed)",
-          pm_question.find_pm_question(text_before) is None)
-
-    with tempfile.TemporaryDirectory() as td:
-        out_path = os.path.join(td, "ticket-with-options.json")
-        out = run_capturing(ask.cmd_run, Args(ticket=hand_filed, book=book, out=out_path))
-        data = json.loads(out)
-        check("ask.py writes the amended ticket to --out", os.path.isfile(out_path))
-        check("ask.py names which rule id it drafted the question from",
-              data["drafted_from_rules"] == ["widget.widget-delete.r.in-use"])
-        # #69: the write is one update_issues item by name, carrying the amended text. A
-        # version that only names the old one-by-one update_issue tool fails here.
-        issue_written = json.load(open(out_path))["issue"]
-        check("ask.py prints the update_issues item that writes the amended description",
-              data["update_issues_item"] == {"issue": issue_written["identifier"],
-                                             "description": issue_written["description"]})
-
-        issue_after, text_after = answer.load_ticket(out_path)
-        drafted = pm_question.find_pm_question(text_after)
-        check("the drafted question round-trips through pm_question.py's own reader",
-              drafted is not None and len(drafted["options"]) == 2)
-        check("option A is marked as the book's answer, the same marker a loader-filed "
-              "ticket's option A carries",
-              drafted["book_answer_letter"] == "A")
-        check("the ticket's own identifier and title are kept, only the description changes",
-              issue_after["identifier"] == issue_before["identifier"]
-              and issue_after["title"] == issue_before["title"])
-
-        # The whole point: a step that used to refuse this exact ticket now accepts it.
-        show_out = run_capturing(answer.cmd_show, Args(ticket=out_path))
-        check("answer.py show, which refused the original ticket, accepts the drafted one",
-              json.loads(show_out)["questions"][0]["book_answer_letter"] == "A")
-
-        # Planted fault: a ticket with no book rule id anywhere in its text has nothing to
-        # draft from. A version that invents generic options anyway, instead of refusing,
-        # must fail this check.
-        no_rule_id = os.path.join(FIXTURES, "ticket-fix-2-no-question.json")
-        raised_no_id = False
-        try:
-            ask.cmd_run(Args(ticket=no_rule_id, book=book, out=os.path.join(td, "x.json")))
-        except SystemExit as exc:
-            raised_no_id = True
-            no_id_msg = str(exc)
-        check("a ticket naming no book rule id at all is refused, not given invented options",
-              raised_no_id)
-        check("the refusal names that the rule id is what is missing",
-              "no book rule id" in no_id_msg)
-
-        # Planted fault: a ticket that already has options must not be drafted again --
-        # drafting a second question onto an already-answerable ticket would duplicate it.
-        already_has_options = os.path.join(FIXTURES, "ticket-fix-1.json")
-        raised_dup = False
-        try:
-            ask.cmd_run(Args(ticket=already_has_options, book=book,
-                              out=os.path.join(td, "y.json")))
-        except SystemExit as exc:
-            raised_dup = True
-            dup_msg = str(exc)
-        check("a ticket that already carries lettered options is refused, never re-drafted",
-              raised_dup)
-        check("that refusal points at answer.py show, since there is nothing to draft",
-              "answer.py show" in dup_msg)
-
-        # #920 planted fault: a hand-filed ticket naming two rules got one question drafted
-        # from the first rule only, so the second decision was never asked.
-        two_rules = os.path.join(td, "two-rules.json")
-        with open(two_rules, "w") as fh:
-            json.dump({"issue": {"identifier": "FIX-12", "title": "history rows",
-                                 "description": "About widget.widget-history.r.staff-name and "
-                                                "widget.widget-history.r.contact-values."}}, fh)
-        two_out = os.path.join(td, "two-rules-out.json")
-        run_capturing(ask.cmd_run, Args(ticket=two_rules, book=book, out=two_out))
-        _issue, two_text = answer.load_ticket(two_out)
-        check("ask.py drafts one question per rule id the ticket names, never one for all",
-              [q["about"] for q in pm_question.find_pm_questions(two_text)]
-              == ["widget.widget-history.r.contact-values", "widget.widget-history.r.staff-name"])
-
-
 def main():
     test_pm_question()
     test_tiptap_text()
-    test_answer_show_and_record()
+    test_answer_record()
     test_read_ticket()
     test_intake()
     test_is_ready()
@@ -760,7 +649,6 @@ def main():
     test_review_done()
     test_sync_atlas_pm_question()
     test_one_question_one_decision()
-    test_ask()
 
     print()
     if FAILS:

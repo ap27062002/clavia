@@ -17,7 +17,7 @@ id: dec.2026-11-01.email-with-outlook-is-the-spec
 question: What does Email with Outlook do, and how is it built?
 options: [build exactly what the PM's spec describes — Compose, Review, a drafted-not-sent handoff to Microsoft Graph, Sent Items and Inbox sync — and treat its own listed gap fixes (G1-G11) as decided build items rather than open questions (recommended); treat the spec as a starting proposal and open a question for each of its choices; keep the stub and revisit later]
 chosen: build exactly what the PM's spec describes — Compose, Review, a drafted-not-sent handoff to Microsoft Graph, Sent Items and Inbox sync — and treat its own listed gap fixes (G1-G11) as decided build items rather than open questions
-reason: pm:request-2026-11-01-email-with-outlook.md:15 "Clavia writing the subject, a plain-English" and pm:request-2026-11-01-email-with-outlook.md:149 "Nothing is sent by Clavia itself unless we later add a Send button" settle the shape and the one-way door (draft-only, never a direct send) in the PM's own words, not as options still open. The gap rows (G1-G11) each carry their own "Fix:", which is a decision already made in the text, not a question put to a reader
+reason: pm:request-2026-11-01-email-with-outlook.md "Clavia writing the subject, a plain-English" and pm:request-2026-11-01-email-with-outlook.md "Nothing is sent by Clavia itself unless we later add a Send button" settle the shape and the one-way door (draft-only, never a direct send) in the PM's own words, not as options still open. The gap rows (G1-G11) each carry their own "Fix:", which is a decision already made in the text, not a question put to a reader
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

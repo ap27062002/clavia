@@ -66,7 +66,7 @@ def fixed_reason(ticket_key, date):
 def find_owning_done_file(gaps_dir, row_id):
     """The `done/<part>.json` file that holds this row id, or None. lead-loop never guesses
     which file owns a row -- it scans, the same way scan-gaps' own join.py does, because a
-    row can move between chunk files across scan-gaps runs (fix-group's own join.py comment,
+    row can move between chunk files across scan-gaps runs (scan-gaps' own join.py comment,
     todo.19)."""
     for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
         data = load_json(path)

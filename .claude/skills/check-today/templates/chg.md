@@ -58,7 +58,7 @@ edits_kinds: []
 
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| task.s.done | Done | finished | `status = done` | task.complete | task.reopen | no | app:server/tasks.py:12 "status" |
+| task.s.done | Done | finished | `status = done` | task.complete | task.reopen | no | app:server/tasks.py "status" |
 
 ### part-1-work/task/complete.md, 2. Rules
 

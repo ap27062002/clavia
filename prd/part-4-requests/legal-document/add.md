@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: create
 title: Add a document to a request, or a new version to a document, and only a Word .docx
+feature: feat.intake-documents.scope.first-draft
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
 started_from: [screen.request-page.upload-document, screen.request-page.upload-their-markup, screen.request-page.upload-our-revision, screen.request-form.submit]
 started_by: []
@@ -44,15 +45,15 @@ questions: []
 examples: [legal-document.add.x.a-pdf-is-refused, legal-document.add.x.a-mixed-pick-adds-only-the-docx]
 proofs: []
 sources:
-  - pm:answers.md:91 "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
-  - pm:answers.md:91 "a new version of an existing document must be a .docx too"
-  - pm:answers.md:91 "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "LB-192: a request takes only Word .docx files, as a new document and as a new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "boolean badName = !name.toLowerCase().endsWith('.docx')"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "Only Word .docx files can be added."
-  - fe:data/docxOnly.ts:14 "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
-  - fe:data/docxOnly.ts:35 "export function splitDocx<T extends { name: string }>(picked: T[])"
-  - fe:clavia/intake/RequestPage.tsx:1977 "accept={DOCX_ACCEPT}"
+  - pm:answers.md "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
+  - pm:answers.md "a new version of an existing document must be a .docx too"
+  - pm:answers.md "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Only Word .docx files can be added."
+  - fe:data/docxOnly.ts "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
+  - fe:data/docxOnly.ts "export function splitDocx<T extends { name: string }>(picked: T[])"
+  - fe:clavia/intake/RequestPage.tsx "accept={DOCX_ACCEPT}"
 ```
 
 **Both halves are built.** `Legal Document | Add` refuses a file that is not a .docx as its first
@@ -78,9 +79,9 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "title = doc.title ? str(doc.title) : fname.replaceAll"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:450 "Our revision"
-  - fe:clavia/intake/RequestPage.tsx:861 "await addDocument({ documentId: d.id, file: toLegalFile(f), whose })"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "title = doc.title ? str(doc.title) : fname.replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Our revision"
+  - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose })"
 ```
 
 #### legal-document.add.r.refuses-a-deleted-document-or-a-comparison · No version goes on a deleted document or on a comparison
@@ -98,9 +99,9 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "a comparison is read-only: it takes no new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "which request? give requestId (or the documentId of one of its documents)"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "nothing to add: give templateKey or file"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "a comparison is read-only: it takes no new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "which request? give requestId (or the documentId of one of its documents)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "nothing to add: give templateKey or file"
 ```
 
 ## 3. Examples
@@ -173,7 +174,7 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload Their Markup and Upload Our Revision say <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
-| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx:271 "<span>Upload a Word .docx</span>") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
+| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx "<span>Upload a Word .docx</span>") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 
 ## 8. Open questions
 
@@ -187,7 +188,7 @@ default_if_no_answer: only Word .docx, as a new document and as a new version, r
 door: two-way
 who: Sujal Aggarwal
 status: answered
-answer: only Word .docx, and nothing stored is changed (pm:answers.md:91 "yes it is aligned with the docx we will only take that")
+answer: only Word .docx, and nothing stored is changed (pm:answers.md "yes it is aligned with the docx we will only take that")
 ```
 
 ```question

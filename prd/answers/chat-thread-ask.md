@@ -31,7 +31,7 @@ it is drawing.
 Three controls start it. One is the box docked under the conversation. Another is a suggestion under
 a reply. The third is the Submit button on the request sitting in the canvas, which sends the words
 `Submit the request` as though somebody had typed them
-(`fe:clavia/intake/RequestArtifact.tsx:30 "ask(threadId, 'Submit the request')"`).
+(`fe:clavia/intake/RequestArtifact.tsx "ask(threadId, 'Submit the request')"`).
 
 Where the flows go. The playbook flow bumps a version on the prototype's playbook store and marks a
 clause in the canvas; what a playbook, a version and a clause change are belongs to part-2-playbooks,

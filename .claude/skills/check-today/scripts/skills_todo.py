@@ -37,8 +37,10 @@ LINE_SKILLS = ["scan-gaps", "check-today", "decide-cases", "make-decisions", "wr
                "hand-to-nebula", "release-to-test", "prove", "write-back", "review-pack"]
 # the skills a slice runs before review-pack checks went-wrong.md (S1 to S9)
 SLICE_SKILLS = LINE_SKILLS[1:-1]
-OWNED_ELSEWHERE = ["write-prd", "fix-group", "dev-loop", "pm-loop", "design-loop", "lead-loop",
-                    "improve-loop", "doctor-prd"]  # the persona loops own their own lines, like dev-loop
+OWNED_ELSEWHERE = ["write-prd", "dev-loop", "pm-loop", "design-loop", "lead-loop",
+                    "improve-loop", "doctor-prd", "next-step"]  # the persona loops own their own lines, like dev-loop
+# A skill that was folded into another one. Old rows may still name it; its tests moved too.
+MOVED_SKILLS = {"fix-group": "dev-loop"}
 
 
 def read(p):
@@ -171,14 +173,16 @@ def check(work):
     for r in rows:
         if r["status"].startswith("fixed: "):
             name = r["status"][len("fixed: "):].strip()
-            if r["skill"] not in LINE_SKILLS + OWNED_ELSEWHERE or not fault_in_test(r["skill"], name):
+            skill = MOVED_SKILLS.get(r["skill"], r["skill"])
+            if skill not in LINE_SKILLS + OWNED_ELSEWHERE or not fault_in_test(skill, name):
                 w2.append(f"{r['id']}: fault '{name}' is not in a test of {r['skill']}")
     out.append(("W2", True, "a 'fixed: <fault>' line names a planted fault that is in that skill's test", w2))
     w3 = [f"{r['id']}: '{r['status']}'" for r in rows
           if r["status"] != "open" and not r["status"].startswith("fixed: ")
           and not (r["status"].startswith("not fixing: ") and len(r["status"].split()) >= 5)]
     out.append(("W3", True, "every status is open, 'fixed: <fault name>' or 'not fixing: <why, 3+ words>'", w3))
-    w4 = [f"{r['id']}: skill '{r['skill']}'" for r in rows if r["skill"] not in LINE_SKILLS + OWNED_ELSEWHERE]
+    w4 = [f"{r['id']}: skill '{r['skill']}'" for r in rows
+          if r["skill"] not in LINE_SKILLS + OWNED_ELSEWHERE + list(MOVED_SKILLS)]
     w4 += [f"{r['id']}: empty {k}" for r in rows for k in TODO_HEADER if not r[k].strip()]
     ids = [r["id"] for r in rows]
     w4 += [f"{i}: used twice" for i in sorted(set(ids)) if ids.count(i) > 1]

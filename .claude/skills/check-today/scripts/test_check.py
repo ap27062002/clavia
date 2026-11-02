@@ -33,8 +33,8 @@ def sub(path, old, new):
 # name -> (file, old text, new text, check id that must fire)
 FAULTS = {
     "claim cites an older automation version": (
-        "today.md", 'app:flows/remind_4.json:4 "where status is open and reminder_at has passed" | no',
-        'app:flows/remind_3.json:4 "send the reminder email" | no', "T5"),
+        "today.md", 'app:flows/remind_4.json "where status is open and reminder_at has passed" | no',
+        'app:flows/remind_3.json "send the reminder email" | no', "T5"),
     "claim quote is not in the file": (
         "today.md", '"None  # cancel the reminder"', '"the reminder is deleted now"', "T4"),
     "change note changes an id the book does not have": (
@@ -66,8 +66,8 @@ FAULTS = {
         "today.md", '"None  # cancel the reminder"', '"cancel the"', "T4"),
     # e2e2.30: t.12 got through by quoting help text, not code
     "a claim quotes a description key, not code": (
-        "today.md", 'app:flows/remind_4.json:4 "where status is open and reminder_at has passed" | no',
-        'app:flows/remind_4.json:5 "sends one reminder to each open task" | no', "T4"),
+        "today.md", 'app:flows/remind_4.json "where status is open and reminder_at has passed" | no',
+        'app:flows/remind_4.json "sends one reminder to each open task" | no', "T4"),
     "the checker is the reader": (
         "today-check.md", "checker: today-checker-1", "checker: today-reader-1", "K1"),
     "a sampled claim was not re-opened": (
@@ -107,8 +107,8 @@ FAULTS = {
 PASSES = {
     # e2e2.30: a quote may hold a '"', written as \\"
     "a quote that holds an escaped double quote": (
-        "today.md", 'app:flows/remind_4.json:4 "where status is open and reminder_at has passed" | no',
-        'app:flows/remind_4.json:6 "{\\"limit\\": 50}" | no'),
+        "today.md", 'app:flows/remind_4.json "where status is open and reminder_at has passed" | no',
+        'app:flows/remind_4.json "{\\"limit\\": 50}" | no'),
     "a 2-word quote that is a code token": (
         "today.md", '"None  # cancel the reminder"', '"db.put(TASKS, task)"'),
     # e2e2: t.12 left the sample after the reader fixed it; its old 'holds: no' row must not block K3
@@ -224,9 +224,9 @@ def main():
                 a["calls"] = ["pin-check"]
         inv["automations"] += [
             {"id": "pin-check", "name": "pin check", "version": 2, "writes": [], "reads": ["projects"],
-             "calls": [], "source": 'app:flows/pin_check_2.json:1 "pin check"'},
+             "calls": [], "source": 'app:flows/pin_check_2.json "pin check"'},
             {"id": "project-save", "name": "project save", "version": 0, "writes": ["projects"], "reads": [],
-             "calls": [], "source": 'app:server/projects.py:1 "def save_project"'}]
+             "calls": [], "source": 'app:server/projects.py "def save_project"'}]
         inv2 = os.path.join(tmp, "inventory-calls.json")
         json.dump(inv, open(inv2, "w"))
         out2 = os.path.join(tmp, "calls")

@@ -10,7 +10,10 @@ old code. So every item keeps exactly one file: its highest version.
     python3 one_version.py [--root <backend>/entities]          check: exit 1 if any item has 2+ files
     python3 one_version.py [--root <backend>/entities] --fix    delete every older file, keep the highest
 
-A file that does not end in `_<number>.json` is left alone. `--fix` only deletes files; it prints
+A file that does not end in `_<number>.json` is left alone. Each file that does must be valid JSON
+and must not hold a git conflict marker line (`<<<<<<<`, `=======`, `>>>>>>>`). A merge can leave
+markers in an export, and every other check passes it. Such a file fails both modes with exit 1 and
+its name; `--fix` deletes nothing until it is repaired. `--fix` only deletes files; it prints
 each one, so the change shows up in `git status` for a person to read before committing.
 
 `--fix` refuses while the book still cites a file it is about to delete
@@ -37,6 +40,7 @@ The general rule, which is not about this repo: a script that deletes a file oth
 not be able to finish silently. It either fixes the citations or names what it broke.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -47,6 +51,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import settings  # noqa: E402
 
 NAME = re.compile(r"^(?P<item>.+)_(?P<version>\d+)\.json$")
+
+
+MARKER = re.compile(r"^(<<<<<<<|=======|>>>>>>>)(\s|$)", re.MULTILINE)
+
+
+def find_bad_files(root):
+    """[(path, why)] for every export file (`<id>_<number>.json`) that is not valid JSON."""
+    bad = []
+    for kind in sorted(os.listdir(root)):
+        folder = os.path.join(root, kind)
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            if not NAME.match(name):
+                continue
+            path = os.path.join(folder, name)
+            try:
+                text = open(path, encoding="utf-8").read()
+            except (OSError, UnicodeDecodeError) as e:
+                bad.append((path, f"cannot be read ({e})"))
+                continue
+            marker = MARKER.search(text)
+            if marker:
+                line = text.count("\n", 0, marker.start()) + 1
+                bad.append((path, f"holds a git conflict marker on line {line}"))
+                continue
+            try:
+                json.loads(text)
+            except ValueError as e:
+                bad.append((path, f"is not valid JSON ({e})"))
+    return bad
 
 
 def find_extra_files(root):
@@ -130,9 +165,15 @@ def main():
     if not os.path.isdir(args.root):
         print(f"no folder {args.root}", file=sys.stderr)
         return 2
+    bad = find_bad_files(args.root)
+    if bad:
+        for path, why in bad:
+            print(f"FAIL: {path} {why}")
+        print(f"FAIL: {len(bad)} export file(s) are broken; repair them, nothing was deleted")
+        return 1
     extra = find_extra_files(args.root)
     if not extra:
-        print("ok: every item has one file")
+        print("ok: every item has one file, and every file is valid JSON")
         return 0
     # Before deleting anything, ask the book whether it still quotes these files. A quote that
     # names a deleted file is a K24 failure, and K24 at non-zero stops dev-loop picking any ticket.

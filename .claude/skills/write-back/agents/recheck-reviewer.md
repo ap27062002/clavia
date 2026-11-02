@@ -46,7 +46,7 @@ You must not be the rule updater or the bug converter of this slice.
 
 ## 5. Writes
 - `<slice>/write-back-parts/4-recheck.md`: section 4 rows (one table with section 4's header) with `result` and `note` for every row. `merge_parts.py` puts them into `write-back.md`.
-- `<work>/review/write-back-<slice-id>.md`: one row per finding, `| row | page | what is wrong | evidence (path:line "quote") |`.
+- `<work>/review/write-back-<slice-id>.md`: one row per finding, `| row | page | what is wrong | evidence (path "quote") |`.
 - Rows in `bugs.md` for faults the slice made.
 
 ## 6. Judged by

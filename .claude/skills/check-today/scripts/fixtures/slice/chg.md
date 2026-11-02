@@ -46,13 +46,13 @@ edits_kinds: []
 
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| task.s.done | Done | finished | `status = done` | task.complete | task.reopen | no | app:server/tasks.py:12 "status" |
+| task.s.done | Done | finished | `status = done` | task.complete | task.reopen | no | app:server/tasks.py "status" |
 
 ### part-1-work/task/complete.md, 2. Rules
 
 #### task.complete.r.cancel-reminder · Done cancels the reminder
 **When** a task is marked done, **the system shall** clear its reminder, and the reminder job shall skip it.
-Only the source changes: `app:flows/remind_4.json:4 "where status is open and reminder_at has passed"`.
+Only the source changes: `app:flows/remind_4.json "where status is open and reminder_at has passed"`.
 
 ### part-1-work/task/reopen.md, 5. People part way through
 

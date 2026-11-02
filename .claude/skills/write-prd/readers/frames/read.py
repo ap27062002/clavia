@@ -124,7 +124,7 @@ class Reader:
     def add_line(self, text):
         """Add one line to frames.md and return its source string."""
         self.lines.append(text)
-        return f'{ALIAS}:{FRAMES_FILE}:{len(self.header()) + len(self.lines)} "{text}"'
+        return f'{ALIAS}:{FRAMES_FILE} "{text}"'
 
     @staticmethod
     def header():
@@ -345,7 +345,7 @@ class Reader:
             "things": sorted(things.values(), key=lambda r: r["id"]),
             "actions": sorted(actions.values(), key=lambda r: r["id"]),
             "screen_controls": controls,
-            "screen_texts": sorted(texts, key=lambda r: (r["screen"], line_of(r["source"]))),
+            "screen_texts": sorted(texts, key=lambda r: r["screen"]),
             "automations": [],
             "kinds": [],
             "json_id_paths": [],
@@ -391,10 +391,6 @@ class Reader:
             return None
         aid = f"{thing}.{word}"
         return aid if FULL.match(aid) and shape(aid) == "action" else None
-
-
-def line_of(source):
-    return int(source.split(":")[2].split(" ")[0])
 
 
 def walk(node):

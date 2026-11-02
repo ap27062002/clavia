@@ -20,7 +20,7 @@ id: dec.2026-10-31.simple-request-accessibility
 question: Who may read a request, its thread and its documents, at the row level?
 options: [legal reads every request; the requester and the deal team read only the requests they are on; everyone else reads nothing and is told nothing (recommended); the same, narrowed further so only the specific attorney a request is assigned to may read it, not legal generally; anybody signed in reads everything, which is what the code does today]
 chosen: legal reads every request; the requester and the deal team read only the requests they are on; everyone else reads nothing and is told nothing
-reason: pm:answers.md:110 "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
+reason: pm:answers.md "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-31

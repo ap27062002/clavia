@@ -116,9 +116,9 @@ That gives three ids, every one of them traceable to a line on disk:
 
 | id | the shape it names | source |
 |---|---|---|
-| `chat-thread` | `interface Thread` | `fe:clavia/chat/types.ts:81 "export interface Thread {"` |
-| `chat-turn` | `type Message = UserMessage \| BotMessage` | `fe:clavia/chat/types.ts:79 "export type Message = UserMessage \| BotMessage"` |
-| `canvas` | `interface OpenArtifact` | `fe:clavia/artifact/artifactStore.ts:7 "export interface OpenArtifact {"` |
+| `chat-thread` | `interface Thread` | `fe:clavia/chat/types.ts "export interface Thread {"` |
+| `chat-turn` | `type Message = UserMessage \| BotMessage` | `fe:clavia/chat/types.ts "export type Message = UserMessage \| BotMessage"` |
+| `canvas` | `interface OpenArtifact` | `fe:clavia/artifact/artifactStore.ts "export interface OpenArtifact {"` |
 
 `chat-` prefixes `thread` and `turn` because both words are already load-bearing elsewhere in this
 book in another sense: `thread_ref.thread_id` on the request is *an outside_ chat thread, not one of
@@ -148,7 +148,7 @@ request's activity list, part-4) vs `word.service-hub-case` (the platform's stor
 ## 2. Parts
 
 Part order and folder names are unchanged: the nav rail's own order
-(`fe:clavia/Shell.tsx:23 "const NAV: NavItem[] = ["`). Only part-1's feature ids are new.
+(`fe:clavia/Shell.tsx "const NAV: NavItem[] = ["`). Only part-1's feature ids are new.
 
 | part folder | menu area | order | feature ids |
 |---|---|---|---|
@@ -184,13 +184,13 @@ a default. This mirrors `q.intake-depth`, which the owner answered for part-4 on
 
 | thing id | part folder | owner agent | placed by rule | source |
 |---|---|---|---|---|
-| chat-thread | part-1-chat/chat-thread/ | **chat-writer** | split rule leg 1 (a person renames and deletes one by itself) and leg 2 (an artifact card stores its id). Part by rule 1: every control that writes it is a chat control | fe:clavia/chat/types.ts:81 "export interface Thread {" |
-| chat-turn | part-1-chat/chat-turn/ | **chat-writer** | split rule leg 1 only: five controls act on one turn by itself. Holds no action pages — see §3.2 | fe:clavia/chat/types.ts:79 "export type Message = UserMessage \| BotMessage" |
-| canvas | part-1-chat/canvas/ | **canvas-writer** | split rule leg 1: six controls act on it by itself, and its six writes have no other home. Part by rule 1 | fe:clavia/artifact/artifactStore.ts:7 "export interface OpenArtifact {" |
-| service-hub-case | not written | — | the platform's stored chat, and it is the copilot's, not the master chat's. §4 | be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_0.json:295 "service_hub_case" |
-| service-hub-message | not written | — | the platform's stored turns, the copilot's. §4 | be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_0.json:390 "service_hub_message" |
-| e-ai-agent-conversation-state | not written | — | the platform's record of which agent is in a chat, read by two Legal automations and written by none. §4 | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1082 "e_ai_agent_conversation_state" |
-| e-artifact-detail | not written (**reason reworded**, §9.1) | — | the platform's stored canvas row. Its present reason in `features.md` is wrong twice over. §4 | be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json:574 "e_artifact_detail" |
+| chat-thread | part-1-chat/chat-thread/ | **chat-writer** | split rule leg 1 (a person renames and deletes one by itself) and leg 2 (an artifact card stores its id). Part by rule 1: every control that writes it is a chat control | fe:clavia/chat/types.ts "export interface Thread {" |
+| chat-turn | part-1-chat/chat-turn/ | **chat-writer** | split rule leg 1 only: five controls act on one turn by itself. Holds no action pages — see §3.2 | fe:clavia/chat/types.ts "export type Message = UserMessage \| BotMessage" |
+| canvas | part-1-chat/canvas/ | **canvas-writer** | split rule leg 1: six controls act on it by itself, and its six writes have no other home. Part by rule 1 | fe:clavia/artifact/artifactStore.ts "export interface OpenArtifact {" |
+| service-hub-case | not written | — | the platform's stored chat, and it is the copilot's, not the master chat's. §4 | be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_0.json "service_hub_case" |
+| service-hub-message | not written | — | the platform's stored turns, the copilot's. §4 | be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_0.json "service_hub_message" |
+| e-ai-agent-conversation-state | not written | — | the platform's record of which agent is in a chat, read by two Legal automations and written by none. §4 | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json "e_ai_agent_conversation_state" |
+| e-artifact-detail | not written (**reason reworded**, §9.1) | — | the platform's stored canvas row. Its present reason in `features.md` is wrong twice over. §4 | be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json "e_artifact_detail" |
 
 Three folders. Four `not-written` reasons, of which three are new rows and one is a rewording.
 The other 19 inventory things are untouched by this plan: see §10.
@@ -216,7 +216,7 @@ Leg 1, with five controls that act on one turn by itself, three of which are in 
 
 | control | what it does | source |
 |---|---|---|
-| screen.user-turn.copy | copies that turn's text | `fe:clavia/chat/ThreadScreen.tsx:223 "Copy"` (inventory id, `browser_only: true`) |
+| screen.user-turn.copy | copies that turn's text | `fe:clavia/chat/ThreadScreen.tsx "Copy"` (inventory id, `browser_only: true`) |
 | screen.user-turn.edit | toast "Editing a sent message comes with a live model." | `ThreadScreen.tsx:224` |
 | screen.bot-turn.copy | copies that turn's text | `ThreadScreen.tsx:173 "Copy"` (inventory id) |
 | screen.bot-turn.retry | toast "Retry comes with a live model." | `ThreadScreen.tsx:174` |
@@ -412,13 +412,13 @@ part's screens page, and part-1 must not redefine it.** For part-4 that page is 
 
 | control | starts | source |
 |---|---|---|
-| screen.intake-list.new-with-ai ("Submit with AI") | chat-thread.request-thread | `fe:clavia/intake/IntakeListScreen.tsx:219 "run: () => navigate(\`/chat/${requestThread()}\`)"`. **Already on `prd/screens/part-4-requests.md`** — cite it, do not redefine |
-| the request canvas's Submit | chat-thread.ask (with the literal text `'Submit the request'`) | `fe:clavia/intake/RequestArtifact.tsx:31 "ask(threadId, 'Submit the request')"`. A part-4 control; cite it |
-| the request page's Ask Clavia box | chat-thread.start | `fe:clavia/intake/RequestPage.tsx:421 "navigate(\`/chat/${start(...)}\`)"`, submitted by Enter at `:802`. A part-4 control; cite it. **Not currently on part-4's screens page** — §9.2 |
+| screen.intake-list.new-with-ai ("Submit with AI") | chat-thread.request-thread | `fe:clavia/intake/IntakeListScreen.tsx "run: () => navigate(\`/chat/${requestThread()}\`)"`. **Already on `prd/screens/part-4-requests.md`** — cite it, do not redefine |
+| the request canvas's Submit | chat-thread.ask (with the literal text `'Submit the request'`) | `fe:clavia/intake/RequestArtifact.tsx "ask(threadId, 'Submit the request')"`. A part-4 control; cite it |
+| the request page's Ask Clavia box | chat-thread.start | `fe:clavia/intake/RequestPage.tsx "navigate(\`/chat/${start(...)}\`)"`, submitted by Enter at `:802`. A part-4 control; cite it. **Not currently on part-4's screens page** — §9.2 |
 | Vault: Ask Clavia about a vault, and about a file | chat-thread.start | `fe:clavia/vault/VaultPage.tsx:28`, called at `:293` (the vault) and `:327 "{ label: 'Ask Clavia', onSelect: (f) => ask(v, f) }"` (a file). part-6, not written → the action page's `started_from` names them and the screens page carries a `not-written` pointer |
-| a project's chat | chat-thread.seed | `fe:clavia/projects/ProjectPage.tsx:45 "id: \`proj-ses-${p.id}-${c.id}\`"`. part-8, not written |
-| a template's Create draft | chat-thread.seed | `fe:clavia/templates/TemplatePage.tsx:265 "id: \`tpl-ses-${pbUid('draft')}\`"`. part-3, not written |
-| the canvas's Edit with chat | chat-thread.playbook-thread | `fe:clavia/artifact/ArtifactPanel.tsx:357 "const id = playbookThread(pb.id)"`. part-2, not written |
+| a project's chat | chat-thread.seed | `fe:clavia/projects/ProjectPage.tsx "id: \`proj-ses-${p.id}-${c.id}\`"`. part-8, not written |
+| a template's Create draft | chat-thread.seed | `fe:clavia/templates/TemplatePage.tsx "id: \`tpl-ses-${pbUid('draft')}\`"`. part-3, not written |
+| the canvas's Edit with chat | chat-thread.playbook-thread | `fe:clavia/artifact/ArtifactPanel.tsx "const id = playbookThread(pb.id)"`. part-2, not written |
 
 Because five of these seven live in parts that are not written, the five action pages they start
 carry `started_from` refs that no screens page defines yet. `K44` accepts a value *"named by the
@@ -441,8 +441,8 @@ const turn = planTurn(prompt)                  // :193
 ```
 
 The prefix test is in the helpers, one line each:
-`fe:clavia/playbooks/playbookChat.ts:9 "threadId.startsWith('pb-ses-') ? threadId.slice(7) : null"`
-and `fe:clavia/intake/draftStore.ts:41 "threadId.startsWith('rq-ses-') ? threadId.slice(7) : null"`.
+`fe:clavia/playbooks/playbookChat.ts "threadId.startsWith('pb-ses-') ? threadId.slice(7) : null"`
+and `fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-') ? threadId.slice(7) : null"`.
 `ThreadScreen.tsx:318` tests `'rq-ses-'` a third time, independently, to open the canvas.
 
 Every prefix in the app, and which flow each gets:
@@ -565,7 +565,7 @@ code defect goes in the notes, not the plan's behaviour: the five rows in §8.2.
 
 | id | reason |
 |---|---|
-| service-hub-case | not-written: the platform's Enterprise Chat conversation row, and it is the copilot's, not the master chat's. One Legal automation writes it: `Legal Intake \| Update Draft` renames the case after the draft request (`be:.../6adcfd7f230de622dde3affc_0.json:1051 "Title the chat after the request"`). The master chat has no stored conversation at all; see q.chat-is-not-stored |
+| service-hub-case | not-written: the platform's Enterprise Chat conversation row, and it is the copilot's, not the master chat's. One Legal automation writes it: `Legal Intake \| Update Draft` renames the case after the draft request (`be:.../6adcfd7f230de622dde3affc_0.json "Title the chat after the request"`). The master chat has no stored conversation at all; see q.chat-is-not-stored |
 | service-hub-message | not-written: the platform's stored turns, keyed by case. Read by `Legal Intake \| Before Turn`; written only by a platform automation (`67a31b86addac8605df79166`), never by this app's code |
 | e-ai-agent-conversation-state | not-written: the platform's record of which agent is in a chat. Two Legal automations read `currentAIAgentId` and none writes the row |
 | e-artifact-detail | not-written, **reason reworded** (§9.1): the platform's canvas/artifact record — the doc editor and the playbook viewer. Read by `Legal Intake \| After Turn` as well as by the playbook import, so the present reason ("an import-only shape in Playbooks") is wrong on both counts |

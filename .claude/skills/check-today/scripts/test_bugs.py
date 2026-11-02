@@ -192,6 +192,17 @@ def main():
         if code != 0:
             bad.append(f"fixture skills-todo should pass\n{out}")
 
+        # an old row may name fix-group, which moved into dev-loop: its fault is found in dev-loop's tests
+        wm = os.path.join(tmp, "work-moved")
+        shutil.copytree(work, wm)
+        with open(os.path.join(wm, "notes", "skills-todo.md"), "a") as fh:
+            fh.write("| todo.2 | slice.task-reopen | fix-group | sync | a dropped row was synced | skip dropped rows "
+                     "| fixed: a dropped gap row never appears in any slice's group |\n")
+        code, got, out = fired(todo_cmd("check", "--work", wm))
+        print(f"{'ok' if code == 0 else 'MISSED'}  an old fix-group row is checked against dev-loop's tests")
+        if code != 0:
+            bad.append(f"an old fix-group row should pass W2 and W4\n{out}")
+
         # planted fault (#800): a row naming todo.2 that does not match the strict "| todo.N |"
         # row shape (hand-pasted, reformatted) is invisible to add()'s own counter, which would
         # then pick todo.2 again and silently write a duplicate. add() must refuse instead.

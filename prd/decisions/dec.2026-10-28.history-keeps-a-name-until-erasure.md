@@ -24,7 +24,7 @@ id: dec.2026-10-28.history-keeps-a-name-until-erasure
 question: May a history row keep a person's name, and on what grounds?
 options: [keep every name as it is stored today, and name the ground for it in the keep rule; store no name anywhere: keep the member key on the row, compose the routing sentence with the owner's key in place of their name, and build both names at read time from the member record; keep the name in its own field, where it can be found and erased, but take it out of the composed routing sentence, so no name is buried in free words; keep every name until the keeping period ends, then erase the names and the composed sentence while leaving the rest of each row readable]
 chosen: keep every name until the keeping period ends, then erase the names and the composed sentence while leaving the rest of each row readable
-reason: the PM answered on 2026-10-28, pm:answers.md:7 "keep every name until the keeping period ends". A thread a reader cannot follow is worth little, and the names are what make it followable, so they stay for as long as the record stays. What the answer buys is an end: at the end of the keeping period the names and the composed routing sentence are erased, and the rest of each row stays readable. The option the question recommended, storing no name at all and building every name at read time, was not taken.
+reason: the PM answered on 2026-10-28, pm:answers.md "keep every name until the keeping period ends". A thread a reader cannot follow is worth little, and the names are what make it followable, so they stay for as long as the record stays. What the answer buys is an end: at the end of the keeping period the names and the composed routing sentence are erased, and the rest of each row stays readable. The option the question recommended, storing no name at all and building every name at read time, was not taken.
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-28
@@ -42,7 +42,7 @@ It does not say when that end date is. This answer settles **what** happens at t
 
 ### What was replaced, on 2026-10-29
 The dependency named two paragraphs above was answered, and the answer undid both halves of this decision.
-The keeping period turned out to have no end — pm:answers.md:26 "a request and its activity thread are kept
+The keeping period turned out to have no end — pm:answers.md "a request and its activity thread are kept
 for ever and nothing sweeps them away" — so the erasure this page promised has no date to run on. And a
 member's name is now outside what is masked altogether, because a member is staff acting in their job, so the
 names this page would have erased stay for ever. What is masked at completion is the free text only.

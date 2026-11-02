@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: domain
 title: Reclaim an editor session as a new version
+feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.editor-connector, timer.editor-idle]
 started_from: [timer.editor-idle]
 started_by: []
@@ -46,8 +47,8 @@ questions: []
 examples: [legal-document.reclaim-as-version.x.idle-session-becomes-a-version]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
-  - pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
 ```
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
@@ -65,7 +66,7 @@ questions: []
 examples: [legal-document.reclaim-as-version.x.reclaiming-does-not-disturb-a-pending-approval]
 proofs: []
 sources:
-  - pm:answers.md:114 "a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time"
+  - pm:answers.md "a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time"
 ```
 
 **What this leaves unsettled, on purpose.** The approval was raised against a version number — the
@@ -90,7 +91,7 @@ questions: []
 examples: [legal-document.reclaim-as-version.x.sending-for-signature-is-refused-while-a-session-is-open]
 proofs: []
 sources:
-  - pm:answers.md:104 "the send itself is refused while anybody has the document open for editing, so the two can never race"
+  - pm:answers.md "the send itself is refused while anybody has the document open for editing, so the two can never race"
 ```
 
 **This rule's enforcement belongs to sending for signature, not to this page.** `Legal Intake |
@@ -185,7 +186,7 @@ default_if_no_answer: 10 minutes, the same for both editors, as the spec already
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: 10 minutes, the same for both editors — pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says". Carried by legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version
+answer: 10 minutes, the same for both editors — pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says". Carried by legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version
 ```
 
 ```question
@@ -198,7 +199,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: superseded. First deferred to the approvals pass itself — pm:answers.md:103 "deferred to the approvals pass itself, since neither approve.md nor its mid-flight rules exist yet" — and then answered directly on 2026-10-31 by q.legal-document-approve-and-a-reclaimed-version, the question this one's own deferral minted. See that question for the answer actually carried into the rule
+answer: superseded. First deferred to the approvals pass itself — pm:answers.md "deferred to the approvals pass itself, since neither approve.md nor its mid-flight rules exist yet" — and then answered directly on 2026-10-31 by q.legal-document-approve-and-a-reclaimed-version, the question this one's own deferral minted. See that question for the answer actually carried into the rule
 ```
 
 ```question
@@ -211,7 +212,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit, with whoever writes the approvals pass
 status: answered
-answer: the second option, not the recommended one — pm:answers.md:114 "a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time". Carried by legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval
+answer: the second option, not the recommended one — pm:answers.md "a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time". Carried by legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval
 ```
 
 ```question
@@ -224,7 +225,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the send itself is refused — pm:answers.md:104 "the send itself is refused while anybody has the document open for editing, so the two can never race". Not the recommended option. Carried by legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, whose enforcement belongs to sending for signature rather than to this page
+answer: the send itself is refused — pm:answers.md "the send itself is refused while anybody has the document open for editing, so the two can never race". Not the recommended option. Carried by legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, whose enforcement belongs to sending for signature rather than to this page
 ```
 
 Vinay Khatri's own audit of the live build, dated 2026-11-01
@@ -241,7 +242,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: leave it for devs, pm:answers.md:180 "leave it for devs". Not the recommended option. See dec.2026-11-01.session-close-trigger-is-the-developers-call
+answer: leave it for devs, pm:answers.md "leave it for devs". Not the recommended option. See dec.2026-11-01.session-close-trigger-is-the-developers-call
 ```
 
 ```question
@@ -254,5 +255,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md:182 "reclaimedAt being set is what". No separate field is added; a live session is exactly the absence of reclaimedAt
+answer: the recommended option — pm:answers.md "reclaimedAt being set is what". No separate field is added; a live session is exactly the absence of reclaimedAt
 ```

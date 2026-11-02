@@ -1,6 +1,7 @@
 ---
 name: plan-tasks
 description: Use when one slice of an app with a product book has its cases.md, decisions and proofs.md ready, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
+user-invocable: false
 ---
 
 # plan-tasks

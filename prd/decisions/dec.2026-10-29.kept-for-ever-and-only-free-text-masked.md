@@ -18,7 +18,7 @@ status: agreed
 > reversal: the run that changes one field of a request called `Legal Intake | Mask at completion` when
 > the call was the one that moved the request into Done, up to version 5. LB-95 then took the call out
 > (PR #121), so neither run that can finish a request masks anything now
-> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json:200 "No longer returned: nothing is masked at completion"),
+> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "No longer returned: nothing is masked at completion"),
 > the app reads no masked count, and since 2026-10-31 those are the files on main. That
 > never revived this half of the page: the PM reversed masking on 2026-10-29, on their own ground and not in
 > answer to any code, and the code now does what the decision says.
@@ -33,7 +33,7 @@ id: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
 question: What default keeping period does the product ship with for a request and its activity thread, and what is erased at the end of it?
 options: [as long as the matter it belongs to, and then 6 years, under the customer's own records policy; 6 years from the day the request is done, under the limitation period; 12 months from the day the request is done, with anything that must outlive it carried on the contract the request produced; forever, with the personal values masked once the request is done]
 chosen: forever, with the personal values masked once the request is done
-reason: the PM answered on 2026-10-29, pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away". The answer takes the fourth option and then narrows what "the personal values" means: pm:answers.md:26 "what is masked once the request is done is the free text only, the words a requester typed and the bodies of messages". A member's name is outside that, expressly, pm:answers.md:26 "the name of a member stays, because a member is staff acting in their job" — so the name a status row holds and the name composed into the routing sentence both stay for as long as the row does.
+reason: the PM answered on 2026-10-29, pm:answers.md "a request and its activity thread are kept for ever and nothing sweeps them away". The answer takes the fourth option and then narrows what "the personal values" means: pm:answers.md "what is masked once the request is done is the free text only, the words a requester typed and the bodies of messages". A member's name is outside that, expressly, pm:answers.md "the name of a member stays, because a member is staff acting in their job" — so the name a status row holds and the name composed into the routing sentence both stay for as long as the row does.
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29

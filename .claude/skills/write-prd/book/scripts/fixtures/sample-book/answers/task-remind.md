@@ -60,6 +60,8 @@ History types it writes, and the triggers that listen to them:
 ## 7. Other cases
 
 - **copy**: n/a, tasks are never copied.
+- **deleted-link**: n/a, a deleted task leaves no waiting reminder for the job to find.
+- **empty-input**: n/a, the reminder job takes no input from a person.
 - **outside**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; read back: the run at 09:08 reads T1 as reminded and sends nothing for it.
 - **same-time**: [task.remind.r.send-once](../part-1-work/task/remind.md) · One reminder per task (decided).
 - **time**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; read back: the run at 09:08 reads T1 as reminded and sends nothing for it.

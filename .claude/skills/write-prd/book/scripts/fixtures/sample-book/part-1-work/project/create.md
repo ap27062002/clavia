@@ -4,6 +4,7 @@ kind: action
 thing: project
 verb: create
 title: Create a project
+feature: feat.tasks.scope.projects
 who_may: [actor.member]
 started_from: [screen.project-list.new-project]
 touches: []
@@ -41,7 +42,7 @@ questions: []
 examples: [project.create.x.empty-name]
 proofs: []
 sources:
-  - app:server/projects.py:8 "name is required"
+  - app:server/projects.py "name is required"
 ```
 
 ## 3. Examples
@@ -76,6 +77,8 @@ None: a new project changes no link.
 | project.create.k.outside | outside | n/a: nothing leaves the app |
 | project.create.k.who-may | who-may | project.r.who-may |
 | project.create.k.time | time | n/a: nothing waits for a clock |
+| project.create.k.empty-input | empty-input | project.create.r.name-required |
+| project.create.k.deleted-link | deleted-link | n/a: a new project links to nothing yet |
 
 ## 7. Screen text that must match
 None: the screen says New project and promises nothing more.

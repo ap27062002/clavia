@@ -24,7 +24,7 @@ id: dec.2026-11-01.session-close-trigger-is-the-developers-call
 question: What should actually close an editor session: the idle timeout alone, SharePoint reporting the file closed, or a person ending it explicitly?
 options: [fix the code to match the already-decided idle timeout: fire reclaimedAt on idle regardless of whether text changed (recommended); add SharePoint file-closed detection too; add a person-facing "I'm done" control; leave it for devs]
 chosen: leave it for devs
-reason: pm:answers.md:180 "leave it for devs"
+reason: pm:answers.md "leave it for devs"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

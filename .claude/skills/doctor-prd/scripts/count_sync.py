@@ -72,12 +72,13 @@ def count_sync(root, folders, issues, today):
         out["problem"] = "no gaps.json"
         if issues is None:
             out.update(tickets_read=common.NOT_CHECKED, awaiting_pm=common.NOT_CHECKED,
-                       awaiting_pm_oldest_days=common.NOT_CHECKED)
+                       awaiting_pm_oldest_days=common.NOT_CHECKED, by_status=common.NOT_CHECKED)
         else:
-            out.update(tickets_read=len(issues), **awaiting_pm(rc, issues, today))
+            out.update(tickets_read=len(issues), by_status=by_status(rc, issues), **awaiting_pm(rc, issues, today))
         return out
     if issues is None:
-        return _all_not_checked(CHECKS + ["total", "tickets_read", "awaiting_pm", "awaiting_pm_oldest_days"])
+        return _all_not_checked(CHECKS + ["total", "tickets_read", "awaiting_pm", "awaiting_pm_oldest_days",
+                                          "by_status"])
     rows_now = rc.common.all_gaps_rows(work)
     now = rc.build_report(None, rows_now, issues, {})
     lists = {"missing_ticket": now["missing_in_atlas"], "ticket_no_gap_row": now["ticket_no_gap_row"],
@@ -98,8 +99,18 @@ def count_sync(root, folders, issues, today):
         named |= set(lists.get(k, []))
     out["total"] = len(named)
     out["tickets_read"] = len(issues)
+    out["by_status"] = by_status(rc, issues)
     out.update(awaiting_pm(rc, issues, today))
     return out
+
+
+def by_status(rc, issues):
+    """Tickets per status key, like {"dev-todo": 4, "done": 9}. /next-step picks its step from it."""
+    out = {}
+    for i in issues:
+        key = rc.common.ticket_status_key(i)
+        out[key] = out.get(key, 0) + 1
+    return dict(sorted(out.items()))
 
 
 def awaiting_pm(rc, issues, today):

@@ -27,7 +27,7 @@ status: agreed
                                 It needs no changes list: its rules carry it.
        searched: [<terms or pages>]   when the reason says the reference is silent, list 2 or more
                                 things you searched for (check K52). A wrong "silent" hid real answers.
-     A PM's answer: quote its row in the reason, like pm:answers.md:7 "<words of the answer>".
+     A PM's answer: quote its row in the reason, like pm:answers.md "<words of the answer>".
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # <The choice, as a plain sentence>

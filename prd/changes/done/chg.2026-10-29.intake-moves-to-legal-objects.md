@@ -15,7 +15,7 @@ being written, LB-72 landed on `main` and re-pointed the Intake module at a new 
 frontend now reads `legal_request`, `legal_activity`, `legal_document`, `legal_comment`,
 `legal_intake_settings` and `legal_template`, and writes through the agent team's
 `Legal Intake | …` and `Legal Document | …` automations
-(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team's \"Legal Intake | …\""`).
+(`fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team's \"Legal Intake | …\""`).
 `main` has since been merged into this branch, so the new code is in the tree and the book's
 `fe:` quotes point at files that have changed by 1430 insertions and 617 deletions.
 
@@ -27,7 +27,7 @@ Intake does now. This note is the plan for that.
 
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_3.json:3 "legal_request"` |
+| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_3.json "legal_request"` |
 | legal-request.f.* (58 rows) | added | part-4-requests/legal-request/00-about.md | one field row per top-level property of `legal_request_1.json`, with type, personal mark and meaning |
 | legal-request.s.draft | added | part-4-requests/legal-request/00-about.md | `be:entities/ENTITY_TYPE/legal_request_1.json "const\": \"draft\""` — a state the old record had no value for |
 | legal-request.s.new | added | part-4-requests/legal-request/00-about.md | the opening state |
@@ -50,20 +50,20 @@ Intake does now. This note is the plan for that.
 | legal-request.l.playbook | added | part-4-requests/legal-request/00-about.md | `playbookId -> obj-lb-playbook` |
 | legal-request.history.* | added | part-4-requests/legal-request/00-about.md | K09 wants a history rule; every write goes to `legal_activity`, so the row names that thing |
 | legal-request.keep.* | added | part-4-requests/legal-request/00-about.md | K09 wants a keep-and-erase rule. It must say what `dec.2026-10-29.kept-for-ever-and-only-free-text-masked` decided |
-| legal-activity | added | part-4-requests/legal-activity/00-about.md | the activity thread: `be:entities/ENTITY_TYPE/legal_activity_1.json:5 "legal_activity"` |
+| legal-activity | added | part-4-requests/legal-activity/00-about.md | the activity thread: `be:entities/ENTITY_TYPE/legal_activity_1.json "legal_activity"` |
 | legal-activity.f.* (14 rows) | added | part-4-requests/legal-activity/00-about.md | one row per top-level property. `who.name`, `who.email`, `msg.body` and `what` are personal |
 | legal-activity.l.request | added | part-4-requests/legal-activity/00-about.md | `requestId -> legal-request` |
 | legal-activity.l.who | added | part-4-requests/legal-activity/00-about.md | `who.userId`, `points_to: unknown` — INV3 |
 | legal-activity.l.document | added | part-4-requests/legal-activity/00-about.md | `ref.docId`, `points_to: unknown` — INV3 |
 | legal-activity.l.contract | added | part-4-requests/legal-activity/00-about.md | `contractId -> obj-lb-contract` |
 | legal-activity.history.*, legal-activity.keep.* | added | part-4-requests/legal-activity/00-about.md | K09 |
-| legal-document | added | part-4-requests/legal-document/00-about.md | `be:entities/ENTITY_TYPE/legal_document_5.json:3 "legal_document"` |
+| legal-document | added | part-4-requests/legal-document/00-about.md | `be:entities/ENTITY_TYPE/legal_document_5.json "legal_document"` |
 | legal-document.f.* (13 rows) | added | part-4-requests/legal-document/00-about.md | one row per top-level property, including the `versions[]` array |
 | legal-document.l.request | added | part-4-requests/legal-document/00-about.md | `requestId -> legal-request` |
 | legal-document.l.last-edited-by | added | part-4-requests/legal-document/00-about.md | `lastEdited.userId`, `points_to: unknown` — INV3 |
 | legal-document.l.signing-envelope | added | part-4-requests/legal-document/00-about.md | `signing.envelopeId`, `points_to: unknown` — INV3 |
 | legal-document.history.*, legal-document.keep.* | added | part-4-requests/legal-document/00-about.md | K09 |
-| legal-comment | added | part-4-requests/legal-comment/00-about.md | `be:entities/ENTITY_TYPE/legal_comment_3.json:3 "legal_comment"` |
+| legal-comment | added | part-4-requests/legal-comment/00-about.md | `be:entities/ENTITY_TYPE/legal_comment_3.json "legal_comment"` |
 | legal-comment.f.* (16 rows) | added | part-4-requests/legal-comment/00-about.md | one row per top-level property. `author.*`, `mentions[].name`, `text`, `replies[]` are personal |
 | legal-comment.l.request, .l.document | added | part-4-requests/legal-comment/00-about.md | `requestId`, `documentId` |
 | legal-comment.l.author | added | part-4-requests/legal-comment/00-about.md | `author.userId`, `points_to: unknown` — INV3 |
@@ -71,10 +71,10 @@ Intake does now. This note is the plan for that.
 | legal-comment.l.reply-author | added | part-4-requests/legal-comment/00-about.md | `replies[].author.userId`, `points_to: unknown` — INV3 |
 | legal-comment.l.assignee | added | part-4-requests/legal-comment/00-about.md | `assignee` holds a user id |
 | legal-comment.history.*, legal-comment.keep.* | added | part-4-requests/legal-comment/00-about.md | K09 |
-| legal-intake-settings | added | part-9-settings/legal-intake-settings/00-about.md | the one row that holds Intake's own defaults: `be:entities/ENTITY_TYPE/legal_intake_settings_2.json:3 "legal_intake_settings"` |
+| legal-intake-settings | added | part-9-settings/legal-intake-settings/00-about.md | the one row that holds Intake's own defaults: `be:entities/ENTITY_TYPE/legal_intake_settings_2.json "legal_intake_settings"` |
 | legal-intake-settings.f.* (22 rows) | added | part-9-settings/legal-intake-settings/00-about.md | `nextNumber`, `defaultDueIn`, `cutoff`, `workingDays`, `holidays`, `detailsByType[]`, `design`, `channels`, `signing` and the rest |
 | legal-intake-settings.history.*, .keep.* | added | part-9-settings/legal-intake-settings/00-about.md | K09 |
-| legal-template | added | part-3-templates/legal-template/00-about.md | `be:entities/ENTITY_TYPE/legal_template_0.json:5 "legal_template"` |
+| legal-template | added | part-3-templates/legal-template/00-about.md | `be:entities/ENTITY_TYPE/legal_template_0.json "legal_template"` |
 | legal-template.f.* (9 rows) | added | part-3-templates/legal-template/00-about.md | `key`, `title`, `kind`, `requestType`, `version`, `live`, `description`, `blocks[]`, `fieldList[]` |
 | legal-template.history.*, .keep.* | added | part-3-templates/legal-template/00-about.md | K09 |
 | service-hub-case | added | part-0-front/features.md | not-written row: `defined: false` in the inventory (read only from automation code, no ENTITY_TYPE file); `Legal Intake | Update Draft` writes it |
@@ -86,7 +86,7 @@ Intake does now. This note is the plan for that.
 | legal-activity.legal-intake-change-deal-team | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row, not a page, and the claim in this cell was wrong.** `Legal Intake \| Change Deal Team`, `6add009bf14ba609d4f885d9`, writes `legal_activity` and `legal_request` and nothing calls it, which §3.5 corrects below. The page was written and then taken out again under K13; it is held word for word in `prd-work/notes/uncalled-legal-automations.md` |
 | legal-comment.legal-intake-change-comment | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row, not a page.** `Legal Intake \| Change Comment`, `6add009cf14ba609d4f88640`, writes `legal_activity` and `legal_comment`, and no callable the frontend imports names it, so no operation on a comment thread can be reached. Held with the one above in `prd-work/notes/uncalled-legal-automations.md` |
 | legal-request.legal-intake-update-draft | added | part-4-requests/legal-request/legal-intake-update-draft.md | **APPLIED 2026-10-30.** `Legal Intake \| Update Draft`, `6adcfd7f230de622dde3affc`; writes `legal_request`, `service_hub_case`. No code calls it and the agent does: its only starter is actor.clavia, which is why that row of part-0-front/actors.md gained it. The assistant screen's claim about the canvas was checked at both ends before any rule was written from it (`fe:clavia/assistant/AssistantScreen.tsx:61`) |
-| legal-intake-settings.update | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row; no page was written.** `Legal Intake \| Settings`, `6adde3a9fabd1f57db8a6177`, writes `legal_intake_settings` only, and nothing calls it — the two screens that show these values hold no control that writes (`fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now"`). The verb row for it on the thing page became `n/a` with that reason |
+| legal-intake-settings.update | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row; no page was written.** `Legal Intake \| Settings`, `6adde3a9fabd1f57db8a6177`, writes `legal_intake_settings` only, and nothing calls it — the two screens that show these values hold no control that writes (`fe:clavia/settings/ChannelsPage.tsx "READ-ONLY for now"`). The verb row for it on the thing page became `n/a` with that reason |
 | legal-document.add | added | part-0-front/features.md | not-written row: documents are out, `dec.2026-10-28.intake-documents-out`. The table is still written — `Legal Intake | Create Request` adds a document per attachment |
 | legal-document.change | added | part-0-front/features.md | not-written row: documents are out |
 | legal-document.compare | added | part-0-front/features.md | not-written row: documents are out |
@@ -219,7 +219,7 @@ What changed is one thing only: **the Intake frontend no longer calls them.**
 `LEGAL_ADD_NOTE` and `LEGAL_DOCUMENT_ADD`, whose `automationId` values are `6adca356a9322f77ca4a336b`,
 `6adca4097922217b4163b717`, `6add009a4c0e205463f23018` and `6add049cf14ba609d4f92000` — the Legal
 Intake set. The deletion of the old set is a different ticket:
-`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`.
+`fe:data/automationTypes.ts "the Legal Intake set and LB-74 deletes them"`.
 
 So on a superseded page, `status: removed` means **"this is not what Intake does now"**, not
 "these files are gone". Say that on the page, in the page's own words, under heading 1. A reader who
@@ -380,18 +380,18 @@ page, wrong about one, and already out of date for two. The correction written w
 applied kept Delete without code, and `ae288f3` has since overtaken that too.*
 
 - **Assign** has code: the assignee menus call `Legal Intake | Update Field` with the `assignee`
-  field (`fe:clavia/intake/common.tsx:631 "export function useAssign()"`). It stores a user id and a
+  field (`fe:clavia/intake/common.tsx "export function useAssign()"`). It stores a user id and a
   name, or a name alone, or clears both. Its rules are on legal-activity.legal-intake-update-field.
 - **Follow** and **Add a stakeholder** had already been carried on `main` before this note was
   applied (LB-90 and LB-92): neither page said `ours: no-code-yet` any more. Follow writes the
   request's `followers` list through `Legal Intake | Update Field`; the Deal Team tab calls
   `Legal Intake | Change Deal Team`. The PM answered on 2026-10-29 that the lists are right
-  (`pm:answers.md:28 "the code is right and the two decisions change"`), and
+  (`pm:answers.md "the code is right and the two decisions change"`), and
   dec.2026-10-29.people-are-lists-on-the-request now records that shape.
 - **Delete** has code now too, and it is the delete the decision asked for. When this note was
   applied the only delete in the code was `Legal Intake | Update Field`'s `removed` case, a soft
   delete with an Undo that no Intake screen even sent, and the PM answered that the hard delete
-  stands and the flag is the gap (`pm:answers.md:27 "the decision stands and the code is wrong"`).
+  stands and the flag is the gap (`pm:answers.md "the decision stands and the code is wrong"`).
   `ae288f3` closed that gap on 2026-10-30: `Legal Intake | Delete Request` takes the request, its
   thread, its documents with all their versions and its comments away for good, and the request menu
   and a list row both reach it through a confirming dialog. So legal-request.delete is no longer
@@ -636,7 +636,7 @@ closing warning:**
    "the one automation of the Legal Intake set that the frontend never reaches", which was wrong by at
    least three. That sentence is rewritten. **Change Deal Team has since left the list**: `LB-92`
    gave it the Add-a-stakeholder control and a Remove on each Deal Team row
-   (`fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"`), so it has an action page
+   (`fe:data/callables.ts "export const LEGAL_CHANGE_DEAL_TEAM = {"`), so it has an action page
    rather than a not-written row. Re-read against the merged tree on 2026-10-30, two are still
    caller-less and both keep their row on `part-0-front/features.md`: `Legal Intake | Change Comment`
    (`6add009cf14ba609d4f88640`) and `Legal Intake | Settings` (`6adde3a9fabd1f57db8a6177`), neither id

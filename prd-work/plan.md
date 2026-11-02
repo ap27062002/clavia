@@ -34,8 +34,8 @@ The folders already exist; this run only fills part-4.
 
 | thing id | part folder | owner agent | placed by rule | source |
 |---|---|---|---|---|
-| obj-lb-request | part-4-requests/obj-lb-request/ | request-writer | rule 1: 84 of 84 Intake controls act on it or read it; 4 of the 5 live intake actions write it | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:5 "OBJ_lb_request" |
-| obj-lb-request-activity | part-4-requests/obj-lb-request-activity/ | activity-writer | rule 1: three Intake controls call `post_activity`, which writes it (request-page composer and send button, requester-portal Send Answer) | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:5 "OBJ_lb_request_activity" |
+| obj-lb-request | part-4-requests/obj-lb-request/ | request-writer | rule 1: 84 of 84 Intake controls act on it or read it; 4 of the 5 live intake actions write it | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json "OBJ_lb_request" |
+| obj-lb-request-activity | part-4-requests/obj-lb-request-activity/ | activity-writer | rule 1: three Intake controls call `post_activity`, which writes it (request-page composer and send button, requester-portal Send Answer) | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "OBJ_lb_request_activity" |
 | obj-lb-request-document | not written | — | documents are out this run; see §7 | be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:5 |
 | obj-lb-document-version | not written | — | documents are out this run; see §7 | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:5 |
 | obj-lb-counterparty | not written | — | read by the Details tab; its own page waits for the part that owns parties | be:entities/ENTITY_TYPE/OBJ_lb_counterparty_1.json:5 |
@@ -64,11 +64,11 @@ question, which `CONTRACT.md` allows when the inventory's `points_to` is also un
 
 | name | held in | reason |
 |---|---|---|
-| split_ids[] | obj-lb-request.split_ids | a list of ids with no declared target. One link row `obj-lb-request.l.split-from`, `to: unknown`, naming `q.intake-split-ids-target`. The behaviour that *writes* it (one message asking for several things) is a Channels option in part-9 and is not written this run. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
-| thread_ref.thread_id | obj-lb-request.thread_ref | the outside thread the ask arrived on, not a record of this app. One link row, `to: unknown`, naming `q.intake-thread-ref-target`. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:570 "thread_id" |
-| thread_ref.message_id | obj-lb-request.thread_ref | the one message inside that thread. Second link row on the same field, same question. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 "message_id" |
+| split_ids[] | obj-lb-request.split_ids | a list of ids with no declared target. One link row `obj-lb-request.l.split-from`, `to: unknown`, naming `q.intake-split-ids-target`. The behaviour that *writes* it (one message asking for several things) is a Channels option in part-9 and is not written this run. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json "split_ids" |
+| thread_ref.thread_id | obj-lb-request.thread_ref | the outside thread the ask arrived on, not a record of this app. One link row, `to: unknown`, naming `q.intake-thread-ref-target`. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json "thread_id" |
+| thread_ref.message_id | obj-lb-request.thread_ref | the one message inside that thread. Second link row on the same field, same question. Source: be:entities/ENTITY_TYPE/OBJ_lb_request_2.json "message_id" |
 | the deal team | nowhere yet | the Deal Team tab lists the assignee and the submitter and stores nothing of its own (`fe:clavia/intake/RequestPage.tsx:703-716`). `OBJ_lb_request` has no stakeholder field. The target action `obj-lb-request.add-stakeholder` therefore carries `q.intake-stakeholder-store`: a new field on the request, or a new thing. Not a folder this run. |
-| the acting member's right to touch a request | obj-lb-request.c.may-touch | `LB \| intake.resolve_actor` (automation 6ae1ad46c683b83e43c3378f) writes nothing, so the inventory gives it no action. It is the test every intake action runs first. It becomes one named condition on the thing page, which every action's who-may cell points at, and which holds `actor.link-guesser`'s refusal (K27). Source: be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:80 "LB \| intake.resolve_actor" |
+| the acting member's right to touch a request | obj-lb-request.c.may-touch | `LB \| intake.resolve_actor` (automation 6ae1ad46c683b83e43c3378f) writes nothing, so the inventory gives it no action. It is the test every intake action runs first. It becomes one named condition on the thing page, which every action's who-may cell points at, and which holds `actor.link-guesser`'s refusal (K27). Source: be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json "LB \| intake.resolve_actor" |
 
 ## 4. Actions per owner
 
@@ -196,12 +196,12 @@ Six, as `prd/part-0-front/actors.md` already defines them. The planner adds no a
 
 | actor id | type | from |
 |---|---|---|
-| actor.requester | person | fe:data/intakeActions.ts:27 "a requester may only touch requests they" |
-| actor.lawyer | person (role) | fe:data/intakeActions.ts:28 "admins and lawyers may touch any" |
-| actor.legal-admin | person (role) | fe:data/intakeActions.ts:30 "inputs are ADMIN-ONLY OVERRIDES" |
-| actor.clavia | program (agent) | pm:request-2026-10-28.md:22 "does the first pass on each one" |
-| actor.channel | outside | fe:data/intakeRecords.ts:275 "export const SOURCE_LABEL" |
-| actor.link-guesser | attacker | fe:App.tsx:47 "no rail, nothing internal" |
+| actor.requester | person | fe:data/intakeActions.ts "a requester may only touch requests they" |
+| actor.lawyer | person (role) | fe:data/intakeActions.ts "admins and lawyers may touch any" |
+| actor.legal-admin | person (role) | fe:data/intakeActions.ts "inputs are ADMIN-ONLY OVERRIDES" |
+| actor.clavia | program (agent) | pm:request-2026-10-28.md "does the first pass on each one" |
+| actor.channel | outside | fe:data/intakeRecords.ts "export const SOURCE_LABEL" |
+| actor.link-guesser | attacker | fe:App.tsx "no rail, nothing internal" |
 
 No actor of type **timer**: not one of the 17 automations has a timer trigger (16 are
 `callables_from_automation`, one is `storage_by_unifyapps_on_any_change`). The PM's "within a minute"

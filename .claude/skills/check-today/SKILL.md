@@ -1,6 +1,7 @@
 ---
 name: check-today
 description: "Use when a bug fix or feature on an app with a product book starts, from a request (\"let people edit an archived project\") or from the gap rows of one slice made by scan-gaps, and you need to know what the code does now before anyone decides what to change. Writes today.md (what the code does, every claim with a code quote) and chg.md (a change note draft of the book rows to add, change or remove), step S1 of the line. It is the one way in for bugs and features: it refuses a feature whose rows are not in the book yet, makes every bug say if the book or the code was wrong, and for a book bug asks why the book missed it and starts a similar-misses hunt."
+user-invocable: false
 ---
 
 # check-today
@@ -25,7 +26,7 @@ No code yet (no inventory, no code roots)? There is nothing to compare. Do not s
 
 ## What it reuses
 - **write-prd's book reader.** `scripts/common.py` imports `parse.py`, `ids.py` and `md.py` from `../write-prd/book/scripts/`. If the book shape changes, this skill follows.
-- **write-prd's ids and sources.** Book ids, `alias:path:line "quote"` sources and slice ids are the book's own.
+- **write-prd's ids and sources.** Book ids, `alias:path "quote"` sources and slice ids are the book's own.
 - **write-prd's change note.** `chg.md` has exactly the shape of `write-prd/book/templates/change-note.md`, so write-back (S9) can move it into `<book>/changes/open/` unchanged. As LINE.md asks, it has front matter `slice:` and one `change` block whose `decisions:` starts as `[]`; make-decisions (S3) fills it.
 - **decide-cases' page block.** An action the change adds gets a ```page block in `chg.md`, the shape decide-cases' `list_rows.py` reads.
 - **scan-gaps' gap rows.** Input rows are read from `<work>/gaps/gaps.json` by `slice` and `status: confirmed`.
@@ -240,7 +241,7 @@ Also give the person, in this order:
 - This skill never edits the book and never edits code. `chg.md` is a draft; write-back (S9) applies it.
 
 ## Rules for every agent
-- Every claim cites the code, not the book: `alias:path:line "3 to 8 words"` (2 words only for a code token).
+- Every claim cites the code, not the book: `alias:path "3 to 8 words"` (2 words only for a code token).
 - Read the highest saved version of every automation. Read the code, not its description.
 - One behaviour per claim. One fact, one home: a second mention says `see t.<nn>`.
 - Plain English. Short sentences. One idea per sentence.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Move book quotes from an old backend export file to the newest one.
 
-The book cites backend code as `be:entities/<KIND>/<id>_<version>.json:<line> "<words>"`.
+The book cites backend code as `be:entities/<KIND>/<id>_<version>.json "<words>"`.
 When `one_version.py --fix` deletes `<id>_7.json` because `<id>_8.json` exists, every quote that
 cites `_7` breaks (one run broke 84 quotes). This script moves each such quote to the newest file:
 
-- the quoted words are found in the newest file  -> the source is rewritten to the new file and line;
+- the quoted words are found in the newest file  -> the source is rewritten to the new file;
 - the quoted words are not in the newest file    -> the source is left alone and listed as CHANGED:
   the code really changed, so the rule needs a person or write-back to look again (never hidden).
 
@@ -38,7 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import settings  # noqa: E402
 
-SOURCE = re.compile(r'be:entities/(?P<kind>[A-Z_]+)/(?P<item>[^\s/:]+?)_(?P<ver>\d+)\.json:(?P<line>\d+) "(?P<words>[^"]*)"')
+SOURCE = re.compile(r'be:entities/(?P<kind>[A-Z_]+)/(?P<item>[^\s/:]+?)_(?P<ver>\d+)\.json "(?P<words>[^"]*)"')
 
 
 def newest_files(entities):
@@ -56,14 +56,11 @@ def newest_files(entities):
     return newest
 
 
-def find_line(path, words, cache):
-    """Line of the first match. A quote inside a markdown table writes `|` as `\\|`."""
+def has_words(path, words, cache):
+    """True when one line of the file holds the words. A quote inside a markdown table writes `|` as `\\|`."""
     if path not in cache:
         cache[path] = open(path, encoding="utf-8").read().split("\n")
-    for i, text in enumerate(cache[path], 1):
-        if words in text or words.replace("\\|", "|") in text:
-            return i
-    return None
+    return any(words in text or words.replace("\\|", "|") in text for text in cache[path])
 
 
 def main():
@@ -92,12 +89,11 @@ def main():
                 if os.path.exists(old):
                     return m.group(0)
                 new = newest.get((m.group("kind"), m.group("item")))
-                line = find_line(new[1], m.group("words"), cache) if new else None
-                if line is None:
+                if not new or not has_words(new[1], m.group("words"), cache):
                     changed.append(f"{path}: {m.group(0)[:120]}")
                     return m.group(0)
                 moved += 1
-                return f'be:entities/{m.group("kind")}/{m.group("item")}_{new[0]}.json:{line} "{m.group("words")}"'
+                return f'be:entities/{m.group("kind")}/{m.group("item")}_{new[0]}.json "{m.group("words")}"'
 
             new_text = SOURCE.sub(swap, text)
             if a.fix and new_text != text:

@@ -22,7 +22,7 @@ id: dec.2026-11-01.word-author-exact-name-matching-allowed
 question: May a Word comment's author, with no email match, be matched by an exact full name that only one member shares?
 options: [email only, as today (recommended); allow exact unique-name matching too, the same way the file's own @mention matcher already does for a different field]
 chosen: allow exact unique-name matching too, the same way the file's own @mention matcher already does for a different field
-reason: pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
+reason: pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

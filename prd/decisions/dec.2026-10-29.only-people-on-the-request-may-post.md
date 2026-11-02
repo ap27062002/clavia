@@ -12,7 +12,7 @@ A request's thread is where legal talks to itself, and when this was asked the a
 to it had no idea who was writing. `Legal Intake | Add Note` did not load the request it posts on, so
 there was nothing for it to measure a person against; the single thing it checked before writing was
 that some words were given
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"`). Anybody
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "an empty note"`). Anybody
 signed in to the workspace could therefore post on any request whose id they held.
 
 This was not always so. The automation LB-72 replaced resolved the acting member and turned away
@@ -22,7 +22,7 @@ move to the new layer took a check away without replacing it. Who should be allo
 
 **Since this was decided, the gate has been built.** LB-84 put the missing read and the missing test
 back into `Legal Intake | Add Note`, which is the deployed definition the book now cites
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:22 "LB-84: authority gate"`). That
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "LB-84: authority gate"`). That
 does not unmake this decision: the rule it carries is still the rule, and the code now meets most of
 it. Where the two still part company is set out in §3.
 
@@ -33,7 +33,7 @@ id: dec.2026-10-29.only-people-on-the-request-may-post
 question: Who may post a reply or an internal note on a request, now that the automation doing the writing never reads the request and so tests nobody?
 options: [only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused; anybody signed in to the workspace may post on any request, which is what the code does today; legal may post on any request, and the person who asked may post only on their own, with the deal team left out; only the person a request is assigned to, and legal admins, may post, so a requester answers through their own view alone]
 chosen: only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused
-reason: the PM answered on 2026-10-29, pm:answers.md:30 "only the people on a request may post to it". The answer names the four who may — pm:answers.md:30 "the person who asked, the person it is assigned to, the deal team, and legal" — and then says what to do about the absence of any test for it: pm:answers.md:30 "No code tests this today, so the rule is what the app must do and the missing test is a gap for the developers". So this is the same shape as dec.2026-10-28.delete-is-a-hard-delete: the decision is the rule, and the code is the gap.
+reason: the PM answered on 2026-10-29, pm:answers.md "only the people on a request may post to it". The answer names the four who may — pm:answers.md "the person who asked, the person it is assigned to, the deal team, and legal" — and then says what to do about the absence of any test for it: pm:answers.md "No code tests this today, so the rule is what the app must do and the missing test is a gap for the developers". So this is the same shape as dec.2026-10-28.delete-is-a-hard-delete: the decision is the rule, and the code is the gap.
 door: two-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
@@ -53,8 +53,8 @@ What LB-84 built is a role test, not a membership test. The run reads the reques
 out which member row the signed-in person is, and refuses without writing when they have no member
 row at all; a lawyer or an admin may act on any request, and a requester only on the request they
 submitted
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "verdict: mayAct ? 'allow' : 'deny'"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:446 "{{ n_3ba3q.outputs.result.message }}"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "verdict: mayAct ? 'allow' : 'deny'"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_3ba3q.outputs.result.message }}"`).
 So three of the four the answer names are now enforced — the person who asked, the person it is
 assigned to, and legal, the last two by way of their role. **The deal team is not.** Nobody is
 matched against the request's `dealTeam` list, so a person outside legal who is on the deal team but

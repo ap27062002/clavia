@@ -45,17 +45,23 @@ NEAR = 40   # a limit this many lines from a line an action page cites is on tha
 
 
 def action_lines(B, actions, aliases):
-    """{abs file: {action: [cited lines]}}: the code lines each touched action's own page cites."""
-    out = {}
+    """{abs file: {action: [cited lines]}}: the code lines each touched action's own page cites, found by
+    looking for each quote in its file (a source names no line)."""
+    out, text = {}, {}
     for a in actions:
         x = B["actions"].get(a)
         if not x:
             continue
         for m in SRC.finditer(B["files"][x["rel"]]):
-            root = aliases.get(m.group(1))
-            if root:
-                p = os.path.abspath(os.path.join(root, m.group(2)))
-                out.setdefault(p, {}).setdefault(a, []).append(int(m.group(3)))
+            root = aliases.get(m["alias"])
+            p = os.path.abspath(os.path.join(root, m["path"])) if root else ""
+            if not os.path.isfile(p):
+                continue
+            if p not in text:
+                with open(p, errors="replace") as f:
+                    text[p] = f.read().splitlines()
+            out.setdefault(p, {}).setdefault(a, []).extend(
+                n for n, ln in enumerate(text[p], 1) if m["quote"] in ln)
     return out
 
 

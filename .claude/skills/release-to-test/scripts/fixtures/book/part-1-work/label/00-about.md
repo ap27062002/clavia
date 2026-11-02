@@ -13,4 +13,4 @@ A word a member puts on tasks.
 ## 2. Fields
 | id | name | stored as | meaning | source |
 |---|---|---|---|---|
-| label.f.name | Name | `name` | the word shown on the task | app:server/labels.py:5 "name" |
+| label.f.name | Name | `name` | the word shown on the task | app:server/labels.py "name" |

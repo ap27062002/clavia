@@ -2,8 +2,8 @@
  "stack": "sample",
  "sources": [{"root": "sample-src", "kind": "backend", "alias": "app"}],
  "things": [
-  {"id": "project", "table": "projects", "source": "app:server/projects.py:5 \"db.insert(\"project\""},
-  {"id": "task", "table": "tasks", "source": "app:server/projects.py:18 \"db.find(\"task\""}
+  {"id": "project", "table": "projects", "source": "app:server/projects.py \"db.insert(\"project\""},
+  {"id": "task", "table": "tasks", "source": "app:server/projects.py \"db.find(\"task\""}
  ],
  "actions": [],
  "screen_controls": [
@@ -11,6 +11,6 @@
  ],
  "automations": [
   {"id": "project-crud", "name": "Project CRUD", "version": 2, "writes": ["projects", "tasks"], "reads": ["tasks"],
-   "source": "app:server/projects.py:12 \"def archive_project(pid):\""}
+   "source": "app:server/projects.py \"def archive_project(pid):\""}
  ]
 }

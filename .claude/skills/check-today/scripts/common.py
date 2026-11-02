@@ -102,17 +102,18 @@ def split_sources(cell):
 
 
 # A quote may hold a '"' written as '\\"', for example "\\"limit\\": 50" (the book's SRC cannot hold one).
-SRC_ESCAPED = re.compile(r'([a-z][\w-]*):(\S+?):(\d+) "((?:[^"\\]|\\")*)"')
+SRC_ESCAPED = re.compile(r'([a-z][\w-]*):(\S+?) "((?:[^"\\]|\\")*)"')
 
 
 def source_parts(src):
+    """(alias, path, quote) of one source, or None."""
     m = SRC.fullmatch((src or "").strip())
     if m:
         return m.groups()
     m = SRC_ESCAPED.fullmatch((src or "").strip())
     if m:
-        a, p, n, q = m.groups()
-        return a, p, n, q.replace('\\"', '"')
+        a, p, q = m.groups()
+        return a, p, q.replace('\\"', '"')
     return None
 
 
@@ -121,18 +122,16 @@ HELP_KEY = re.compile(r'"(?:description|help|helpText|help_text|tooltip|summary|
 
 
 def help_text_problem(src, alias_map):
-    """Why a quote is help text, not code, or None. Reads the cited line of the file."""
+    """Why a quote is help text, not code, or None. Reads the lines of the file that hold the quote."""
     p = source_parts(src)
     if not p or p[0] not in alias_map:
         return None
     full = os.path.join(alias_map[p[0]], p[1])
     if not os.path.isfile(full):
         return None
-    lines = read(full).splitlines()
-    n = int(p[2])
-    line = lines[n - 1] if 0 < n <= len(lines) else ""
-    if p[3] in line and HELP_KEY.search(line):
-        return f"quote is help text ({HELP_KEY.search(line).group(0).rstrip(':').strip()}), not code: quote the code"
+    lines = [ln for ln in read(full).splitlines() if p[2] in ln]
+    if lines and all(HELP_KEY.search(ln) for ln in lines):
+        return f"quote is help text ({HELP_KEY.search(lines[0]).group(0).rstrip(':').strip()}), not code: quote the code"
     return None
 
 
@@ -145,8 +144,8 @@ def quote_problem(src, alias_map):
     """None when the quote is found in its file, else why not."""
     p = source_parts(src)
     if not p:
-        return "not a source: alias:path:line \"quote\""
-    alias, path, _line, quote = p
+        return "not a source: alias:path \"quote\""
+    alias, path, quote = p
     base = alias_map.get(alias)
     if not base:
         return f"alias {alias} is not a code root"

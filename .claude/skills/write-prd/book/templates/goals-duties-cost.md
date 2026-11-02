@@ -15,7 +15,7 @@ Numbers a test can fail.
 <!-- EXAMPLE ROW below (made-up projects-and-tasks app). Replace it. -->
 | id | target | number and unit | measured how | proof | source |
 |---|---|---|---|---|---|
-| target.remind-on-time | A due task's reminder goes out soon after its due time | within 5 minutes | time from the due date to the history row of type reminded | n/a: no proof yet | app:server/reminders.py:1 "Runs every 5 minutes." |
+| target.remind-on-time | A due task's reminder goes out soon after its due time | within 5 minutes | time from the due date to the history row of type reminded | n/a: no proof yet | app:server/reminders.py "Runs every 5 minutes." |
 
 ## Duties
 Laws and platform rules the app must follow.
@@ -29,7 +29,7 @@ Laws and platform rules the app must follow.
 <!-- EXAMPLE ROW below. -->
 | id | cost | ceiling | per | who set it | source |
 |---|---|---|---|---|---|
-| cost.email | Reminder emails sent | one per task | task | the product owner | app:server/tasks.py:1 "A task with a due date gets one reminder email." |
+| cost.email | Reminder emails sent | one per task | task | the product owner | app:server/tasks.py "A task with a due date gets one reminder email." |
 
 ## Open questions
 

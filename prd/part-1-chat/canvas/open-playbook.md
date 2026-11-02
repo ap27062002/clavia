@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Open a playbook in the canvas
+feature: feat.chat-canvas.scope.two-kinds
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.bot-turn.artifact-card, screen.thread-screen.artifact-shortcut, screen.canvas.edit-with-chat, screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook]
 started_by: []
@@ -45,8 +46,8 @@ questions: []
 examples: [canvas.open-playbook.x.ties-the-canvas-to-the-page-it-opened-on]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
-  - fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })"
+  - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
+  - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
 ```
 
 #### canvas.open-playbook.r.always-starts-at-the-latest-version · Opening a playbook always starts at the latest version
@@ -64,8 +65,8 @@ questions: []
 examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:201 "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
+  - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
@@ -83,14 +84,14 @@ questions: []
 examples: [canvas.open-playbook.x.a-list-opens-it-full-screen]
 proofs: []
 sources:
-  - fe:clavia/screens/PlaybooksScreen.tsx:21 "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
-  - fe:clavia/screens/PlaybooksScreen.tsx:19 "full: true, fromList: true"
-  - fe:clavia/screens/PlaybooksScreen.tsx:23 "if (gone) return <Navigate"
-  - fe:clavia/projects/ProjectPage.tsx:95 "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:207 "const full = (open.fromList && expanded)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:237 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:475 "{!full && !open.page && ("
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:391 "{full && owner && !renaming && ("
+  - fe:clavia/screens/PlaybooksScreen.tsx "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
+  - fe:clavia/screens/PlaybooksScreen.tsx "full: true, fromList: true"
+  - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate"
+  - fe:clavia/projects/ProjectPage.tsx "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const full = (open.fromList && expanded)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{!full && !open.page && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{full && owner && !renaming && ("
 ```
 
 **The two controls swap, they do not change jobs.** The full-screen control is drawn only while the
@@ -122,13 +123,13 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:242 "if (!owner) return"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "const id = playbookThread(pb)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:244 "const route = `/chat/${id}`"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:246 "openArtifact(playbookArtifact(pb.id), { route })"
-  - fe:data/playbookAccess.ts:225 "if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }"
-  - fe:clavia/playbooks/PlaybookChatGate.tsx:22 "{OWNER_ONLY_CHAT}"
-  - fe:data/playbookAccess.ts:67 "Only the owner of this artifact can start a chat on it. Clone it first."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!owner) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const route = `/chat/${id}`"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "openArtifact(playbookArtifact(pb.id), { route })"
+  - fe:data/playbookAccess.ts "if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "{OWNER_ONLY_CHAT}"
+  - fe:data/playbookAccess.ts "Only the owner of this artifact can start a chat on it. Clone it first."
 ```
 
 **This is the one way in that is two actions and not one.** The control makes or finds the
@@ -137,7 +138,7 @@ on the first having given it an address. The plan for this part had the first st
 it does not — the handler calls both in turn, and the maker of the conversation never touches the
 canvas, so the screens page's cell for this control names two actions rather than one. The maker
 always gives an address now: it returns the conversation it finds, or makes one
-(`fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id"`). Since
+(`fe:clavia/chat/chatStore.ts "if (get().threads.some((t) => t.id === id)) return id"`). Since
 2026-10-31 no screen offers the control to anyone but the owner, so the refusal in words is the chat
 address's own gate and not this control's.
 
@@ -227,8 +228,8 @@ versions and reviews put people part way through is part-2-playbooks', which is 
 | canvas.open-playbook.k.outside | outside | canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation |
 | canvas.open-playbook.k.who-may | who-may | canvas.r.who-may |
 | canvas.open-playbook.k.time | time | n/a: the canvas opens at once and nothing about it is timed; the display pace the chat's turns play out at is a chat rule and reaches no canvas field |
-| canvas.open-playbook.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so nothing another writer does to the playbook reaches the five values this action writes. **The playbook behind the panel is a different matter, and this is the one canvas page where another writer is real:** the panel hands the record to the live playbook editor, which writes every clause edit to the stored clause table. That editor is built for exactly this case — the draft is re-seeded from the records only while nothing is dirty and no write is in flight (`fe:clavia/playbooks/usePlaybookEditor.ts:16 "A refetch must never clobber what someone is typing"`), so another writer's change appears when the person has no unsaved edits and is held off while they have. Opening a second thing starts its editor fresh rather than carrying the first one's draft across, which is canvas.r.one-at-a-time |
-| canvas.open-playbook.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactViewer.tsx:10 "const key = getArtifactRemountKey(artifact)"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel |
+| canvas.open-playbook.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so nothing another writer does to the playbook reaches the five values this action writes. **The playbook behind the panel is a different matter, and this is the one canvas page where another writer is real:** the panel hands the record to the live playbook editor, which writes every clause edit to the stored clause table. That editor is built for exactly this case — the draft is re-seeded from the records only while nothing is dirty and no write is in flight (`fe:clavia/playbooks/usePlaybookEditor.ts "A refetch must never clobber what someone is typing"`), so another writer's change appears when the person has no unsaved edits and is held off while they have. Opening a second thing starts its editor fresh rather than carrying the first one's draft across, which is canvas.r.one-at-a-time |
+| canvas.open-playbook.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactViewer.tsx "const key = getArtifactRemountKey(artifact)"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

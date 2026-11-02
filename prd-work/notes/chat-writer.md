@@ -101,7 +101,7 @@ canvas-writer's own sources and `K36`, which only a `build.py` run clears.
 3. **§5.2 misses the control that starts `chat-thread.playbook-thread`.** It lists the playbook
    header's back, full-screen, close and version-history, and resolves Edit-with-chat into the
    full-screen toggle's second behaviour. There is a button of its own:
-   `fe:clavia/artifact/ArtifactPanel.tsx:487 "title=\"Open the conversation and change this\""`,
+   `fe:clavia/artifact/ArtifactPanel.tsx "title=\"Open the conversation and change this\""`,
    whose `onClick` is `editWithChat`. That is the control, and `ArtifactPanel.tsx:363 toggleFull` is
    a second, indirect way in.
 4. **§5.4's quote for the fallback is one line out.** The sentence "Nothing in our playbooks or
@@ -117,7 +117,7 @@ canvas-writer's own sources and `K36`, which only a `build.py` run clears.
    puzzle.
 7. **§7's `q.chat-cost-is-invented` rests on a false fact, which I carried onto four rows before
    fixing it.** The plan says the two cost tiers `opus` and `sonnet` "name none of the six models
-   offered". `sonnet` **is** one of the six (`fe:clavia/chat/Composer.tsx:89 "sonnet', n: 'Claude Sonnet 5'"`);
+   offered". `sonnet` **is** one of the six (`fe:clavia/chat/Composer.tsx "sonnet', n: 'Claude Sonnet 5'"`);
    only `opus` is offered nowhere. The true version is the worse one, because the cheaper tier is the
    one named after a model a person can pick while the pick reaches nothing, so a short question
    answered at the cheap tier confirms a belief that was never true. The fact now has one home,

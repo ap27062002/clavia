@@ -43,14 +43,14 @@ questions: []
 examples: [task.remind.x.sent-once]
 proofs: []
 sources:
-  - app:server/reminders.py:11 "sent"'''
+  - app:server/reminders.py "sent"'''
 AFTER_RULE = '''status: today
 decision: dec.2026-01-15.reminder-once
 questions: []
 examples: [task.remind.x.sent-once]
 proofs: [proof.remind-once, proof.remind-retry-once]
 sources:
-  - app:server/automations/send-reminders_3.json:4 "marks the reminder sent in the same write"'''
+  - app:server/automations/send-reminders_3.json "marks the reminder sent in the same write"'''
 
 failures = []
 
@@ -152,7 +152,7 @@ def plant_as_built(tmp):
     """An as-built book that was hand-copied before the code reader ran again: it cites the old version."""
     ab = os.path.join(tmp, "sample-book-as-built")
     shutil.copytree(os.path.join(tmp, "sample-book"), ab)
-    replace(os.path.join(ab, "part-1-work/task/remind.md"), "send-reminders_3.json:4", "send-reminders_2.json:4")
+    replace(os.path.join(ab, "part-1-work/task/remind.md"), "send-reminders_3.json \"", "send-reminders_2.json \"")
     replace(os.path.join(tmp, SLICE, "write-back.md"), "as_built: none", f"as_built: {ab}")
     replace(os.path.join(tmp, SLICE, "write-back.md"), "None: no as-built book yet",
             "| folder | reader run at | owners run | result |\n|---|---|---|---|\n"
@@ -254,7 +254,7 @@ def drop_line(path, text):
     write(path, "".join(ln for ln in read(path).splitlines(keepends=True) if text not in ln))
 
 
-PM_QUOTE = 'pm:answers.md:3 "one reminder per task, never two"'
+PM_QUOTE = 'pm:answers.md "one reminder per task, never two"'
 
 
 def pm_confirmed(t, keep=False):
@@ -310,7 +310,7 @@ FAULTS = {
     "WB01": ("the rule a passed proof names is left decided",
              lambda t: replace(os.path.join(t, REMIND), "status: today\ndecision: dec.2026-01-15", "status: decided\ndecision: dec.2026-01-15")),
     "WB02": ("the rule cites an older automation version",
-             lambda t: replace(os.path.join(t, REMIND), "send-reminders_3.json:4", "send-reminders_2.json:4")),
+             lambda t: replace(os.path.join(t, REMIND), "send-reminders_3.json \"", "send-reminders_2.json \"")),
     "WB03": ("a bug becomes only a note",
              lambda t: replace(os.path.join(t, WB), "| check | S9X1 |", "| note | S9X1 |")),
     "WB04": ("a bug's proof is the old proof, not a new one", old_proof_reused),
@@ -450,13 +450,13 @@ def main():
     # apply_rules keeps the ```rule block and the row's status and source
     with tempfile.TemporaryDirectory() as tb:
         write(os.path.join(tb, "book", "p.md"), "#### a.b.r.c · T\nold sentence\n\n```rule\nid: a.b.r.c\nstatus: today\n```\n\n"
-              "| id | link | answer | status | source |\n|---|---|---|---|---|\n| a.b~d.l.e | d.l.e | keep | today | app:x.py:1 \"y\" |\n")
+              "| id | link | answer | status | source |\n|---|---|---|---|---|\n| a.b~d.l.e | d.l.e | keep | today | app:x.py \"y\" |\n")
         write(os.path.join(tb, "s", "chg.md"), "---\nslice: s\n---\n\n## 3. New and changed rows in full\n\n#### a.b.r.c · T\nnew sentence\n\n"
               "| id | link | answer | status | source |\n|---|---|---|---|---|\n| a.b~d.l.e | d.l.e | block | decided | see a.b.r.c |\n")
         items = apply_rules.wanted(read(os.path.join(tb, "s", "chg.md")))
         apply_rules.apply(os.path.join(tb, "book"), items)
         page = read(os.path.join(tb, "book", "p.md"))
-        say("new sentence" in page and "status: today" in page and "| a.b~d.l.e | d.l.e | block | today | app:x.py:1" in page
+        say("new sentence" in page and "status: today" in page and "| a.b~d.l.e | d.l.e | block | today | app:x.py \"y\"" in page
             and not apply_rules.not_in_book(os.path.join(tb, "book"), items),
             "apply_rules writes the sentence and the answer, keeps the block, the status and the source")
 

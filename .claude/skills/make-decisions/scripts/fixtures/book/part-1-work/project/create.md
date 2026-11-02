@@ -40,7 +40,7 @@ questions: []
 examples: [project.create.x.empty-name]
 proofs: []
 sources:
-  - app:server/projects.py:8 "name is required"
+  - app:server/projects.py "name is required"
 ```
 
 ## 3. Examples

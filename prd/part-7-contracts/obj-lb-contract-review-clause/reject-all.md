@@ -4,6 +4,7 @@ kind: action
 thing: obj-lb-contract-review-clause
 verb: domain
 title: Reject every open suggestion on the web Review screen
+feature: feat.web-review-redline.scope.accept-and-reject-all
 who_may: [actor.lawyer]
 started_from: [screen.web-review.reject-all]
 started_by: []
@@ -43,7 +44,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
 examples: [obj-lb-contract-review-clause.reject-all.x.reject-all-on-req-149]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all."
+  - pm:request-2026-11-01-web-review-redline.md "Accept all and Reject all."
 ```
 
 ## 3. Examples

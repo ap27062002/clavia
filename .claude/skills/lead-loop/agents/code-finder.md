@@ -32,7 +32,7 @@ add one kind of thing. Name every copy. A finding here changes no behaviour.
 `<work>/nightly/<date>/found-<job>.json`: a list, one object per finding:
 `{"id": "<job>-<n>", "route": "gap | book-error | code-quality", "kind": "...", "book_id": "...",
 "slice": "...", "target_says": "...", "code_does": "...", "severity": "...",
-"source": "<alias>:<path>:<line> \"<words on that line>\"", "why": "..."}`.
+"source": "<alias>:<path> \"<words on one line of the file>\"", "why": "..."}`.
 - `route: gap` only when a book rule says what the code must do and you name that rule's id.
 - `route: book-error` when the book has no rule for it. Add `missed_by`: the write-prd or
   scan-gaps step that should have caught it.

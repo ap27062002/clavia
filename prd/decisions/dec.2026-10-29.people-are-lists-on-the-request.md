@@ -17,7 +17,7 @@ id: dec.2026-10-29.people-are-lists-on-the-request
 question: Which shape is built for a follower and a deal-team member, now that the code holds both as lists on the request?
 options: [the lists on the request are right and both decisions are replaced, so a follower and a deal-team member are fields of the request, a hard delete takes both away with it, and no record of its own is ever built; the record of its own is right and the lists are the gap, so the code is rewritten to the shape both decisions chose and the two lists are migrated into it; keep the lists for following, which needs only an id, and the record of its own for the deal team, which needs the part a person plays, splitting what the two decisions deliberately joined]
 chosen: the lists on the request are right and both decisions are replaced, so a follower and a deal-team member are fields of the request, a hard delete takes both away with it, and no record of its own is ever built
-reason: the PM answered on 2026-10-29, pm:answers.md:28 "the code is right and the two decisions change". A follower and a deal-team member are held as lists on the request, pm:answers.md:28 "a hard delete then takes both lists with the request, because they are fields of it".
+reason: the PM answered on 2026-10-29, pm:answers.md "the code is right and the two decisions change". A follower and a deal-team member are held as lists on the request, pm:answers.md "a hard delete then takes both lists with the request, because they are fields of it".
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29

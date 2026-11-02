@@ -20,9 +20,9 @@ A short word with a color, put on tasks to group them. An import job makes label
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| label.f.name | name | `name` | text | yes | no | n/a: not an id | the word shown on the task | app:server/labels.py:16 "name" |
-| label.f.color | color | `color` | text | no | no | n/a: not an id | the label's color; grey when the import gives none | app:server/labels.py:16 "grey" |
-| label.f.scope | scope | `scope` | json | no | no | label.l.scope-project, label.l.scope-task, label.l.source | where a label made from a filter came from: its owner, a project or a task, and a source id | app:server/labels.py:20 "owner_kind" |
+| label.f.name | name | `name` | text | yes | no | n/a: not an id | the word shown on the task | app:server/labels.py "name" |
+| label.f.color | color | `color` | text | no | no | n/a: not an id | the label's color; grey when the import gives none | app:server/labels.py "grey" |
+| label.f.scope | scope | `scope` | json | no | no | label.l.scope-project, label.l.scope-task, label.l.source | where a label made from a filter came from: its owner, a project or a task, and a source id | app:server/labels.py "owner_kind" |
 
 ## 3. States
 None: a label has no states.
@@ -38,9 +38,9 @@ One stored id, `scope.owner_id`, names a project or a task, so it has one row pe
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| label.l.scope-project | project | `scope.owner_id` when `scope.owner_kind` is project | one | nothing | id only | n/a: projects are never deleted | unknown q.label-scope-archived | n/a: projects are never merged | n/a: labels cannot be copied | app:server/labels.py:20 "owner_id" |
-| label.l.scope-task | task | `scope.owner_id` when `scope.owner_kind` is task | one | nothing | id only | n/a: tasks are never deleted | n/a: tasks have no archive | n/a: tasks are never merged | n/a: labels cannot be copied | app:server/labels.py:20 "owner_id" |
-| label.l.source | unknown | `scope.source_id` | one | nothing | id only | unknown q.label-source | unknown q.label-source | unknown q.label-source | n/a: labels cannot be copied | app:server/labels.py:18 "Nothing says what source_id names" |
+| label.l.scope-project | project | `scope.owner_id` when `scope.owner_kind` is project | one | nothing | id only | n/a: projects are never deleted | unknown q.label-scope-archived | n/a: projects are never merged | n/a: labels cannot be copied | app:server/labels.py "owner_id" |
+| label.l.scope-task | task | `scope.owner_id` when `scope.owner_kind` is task | one | nothing | id only | n/a: tasks are never deleted | n/a: tasks have no archive | n/a: tasks are never merged | n/a: labels cannot be copied | app:server/labels.py "owner_id" |
+| label.l.source | unknown | `scope.source_id` | one | nothing | id only | unknown q.label-source | unknown q.label-source | unknown q.label-source | n/a: labels cannot be copied | app:server/labels.py "Nothing says what source_id names" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -75,24 +75,24 @@ None: the one label rule belongs to the delete action.
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: labels come from an import job; not written here, see the Not written list on the features page | app:server/labels.py:1 "Labels are made by an import job." |
-| update | n/a: labels cannot be renamed | app:server/labels.py:1 "People can only delete them." |
-| delete | label.delete | app:web/LabelAdmin.tsx:5 "Delete" |
-| archive | n/a: labels have no archive | app:server/labels.py:1 "People can only delete them." |
-| restore | n/a: a deleted label is gone | app:server/labels.py:10 "db.delete(" |
-| move | n/a: labels sit in one flat list | app:server/labels.py:1 "People can only delete them." |
-| copy | n/a: labels cannot be copied | app:server/labels.py:1 "People can only delete them." |
-| merge | n/a: labels are never merged | app:server/labels.py:1 "People can only delete them." |
+| create | n/a: labels come from an import job; not written here, see the Not written list on the features page | app:server/labels.py "Labels are made by an import job." |
+| update | n/a: labels cannot be renamed | app:server/labels.py "People can only delete them." |
+| delete | label.delete | app:web/LabelAdmin.tsx "Delete" |
+| archive | n/a: labels have no archive | app:server/labels.py "People can only delete them." |
+| restore | n/a: a deleted label is gone | app:server/labels.py "db.delete(" |
+| move | n/a: labels sit in one flat list | app:server/labels.py "People can only delete them." |
+| copy | n/a: labels cannot be copied | app:server/labels.py "People can only delete them." |
+| merge | n/a: labels are never merged | app:server/labels.py "People can only delete them." |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| label.history.log | label.delete | one log row | label.f.name | yes: the row keeps the name it copied | no limit | app:server/labels.py:11 "deleted" |
+| label.history.log | label.delete | one log row | label.f.name | yes: the row keeps the name it copied | no limit | app:server/labels.py "deleted" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| label.keep.until-deleted | A label is kept until someone deletes it. Its log row stays after that. | n/a: no duty names labels | app:server/labels.py:10 "db.delete(" |
+| label.keep.until-deleted | A label is kept until someone deletes it. Its log row stays after that. | n/a: no duty names labels | app:server/labels.py "db.delete(" |
 
 ## 13. Conflicts
 None: the sources agree.

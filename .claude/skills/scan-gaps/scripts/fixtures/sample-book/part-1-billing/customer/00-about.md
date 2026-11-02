@@ -19,8 +19,8 @@ A person or company that gets invoices.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| customer.f.name | name | `name` | text | yes | no | n/a: not an id | what the customer is called | app:server/billing.py:10 "name" |
-| customer.f.email | email | `email` | text | yes | yes | n/a: not an id | where invoices go | app:server/billing.py:10 "email" |
+| customer.f.name | name | `name` | text | yes | no | n/a: not an id | what the customer is called | app:server/billing.py "name" |
+| customer.f.email | email | `email` | text | yes | yes | n/a: not an id | where invoices go | app:server/billing.py "email" |
 
 ## 3. States
 None: a customer has no states.
@@ -46,7 +46,7 @@ None: every rule belongs to an action.
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | customer.create | app:web/CustomerList.tsx:3 "New customer" |
+| create | customer.create | app:web/CustomerList.tsx "New customer" |
 
 ## 11. History rule
 None: no history is written.
@@ -54,7 +54,7 @@ None: no history is written.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| customer.keep.forever | Customers are kept until an admin deletes them. | n/a: no duty yet | app:server/billing.py:10 "db.insert(CUSTOMERS" |
+| customer.keep.forever | Customers are kept until an admin deletes them. | n/a: no duty yet | app:server/billing.py "db.insert(CUSTOMERS" |
 
 ## 13. Conflicts
 None: the sources agree.

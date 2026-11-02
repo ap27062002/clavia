@@ -13,8 +13,8 @@ status: open
 ## 1. Rules now in code
 | rule | proof | was | now | source | page |
 |---|---|---|---|---|---|
-| task.create.r.reminder-set | proof.reminder-set-on-create | today | today | app:server/tasks.py:11 "reminder_state" | part-1-work/task/create.md |
-| task.remind.r.send-once | proof.remind-once | decided | today | app:server/automations/send-reminders_3.json:4 "marks the reminder sent in the same write" | part-1-work/task/remind.md |
+| task.create.r.reminder-set | proof.reminder-set-on-create | today | today | app:server/tasks.py "reminder_state" | part-1-work/task/create.md |
+| task.remind.r.send-once | proof.remind-once | decided | today | app:server/automations/send-reminders_3.json "marks the reminder sent in the same write" | part-1-work/task/remind.md |
 
 ## 2. Bugs
 | bug | what | becomes | new id | where | test |

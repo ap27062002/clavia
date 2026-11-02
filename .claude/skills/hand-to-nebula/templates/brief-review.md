@@ -29,4 +29,4 @@ status: draft
 <!-- EXAMPLE ROW below. evidence: a path and a quote a script can find, or a brief id and row id. -->
 | id | brief | kind | evidence | blocking | status |
 |---|---|---|---|---|---|
-| rv1.01 | brief.1 | missing-care | read-limit says n/a, but app:server/billing.py:26 "reminders.list(inv.id, limit=100)" | yes | open |
+| rv1.01 | brief.1 | missing-care | read-limit says n/a, but app:server/billing.py "reminders.list(inv.id, limit=100)" | yes | open |

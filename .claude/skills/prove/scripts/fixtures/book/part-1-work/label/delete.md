@@ -24,7 +24,7 @@ status: today
 examples: []
 proofs: []
 sources:
-  - app:server/labels.py:12 "in_use"
+  - app:server/labels.py "in_use"
 ```
 
 ## 4. Ripple

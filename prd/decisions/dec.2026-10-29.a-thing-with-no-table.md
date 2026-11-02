@@ -58,9 +58,9 @@ Nothing in the checks resists it. The inventory checks run one way only — `CON
 
 | the id it gets | the shape it names | source |
 |---|---|---|
-| chat-thread | `interface Thread` | fe:clavia/chat/types.ts:81 "export interface Thread {" |
-| chat-turn | `type Message` | fe:clavia/chat/types.ts:79 "export type Message = UserMessage" |
-| canvas | `interface OpenArtifact` | fe:clavia/artifact/artifactStore.ts:7 "export interface OpenArtifact {" |
+| chat-thread | `interface Thread` | fe:clavia/chat/types.ts "export interface Thread {" |
+| chat-turn | `type Message` | fe:clavia/chat/types.ts "export type Message = UserMessage" |
+| canvas | `interface OpenArtifact` | fe:clavia/artifact/artifactStore.ts "export interface OpenArtifact {" |
 
 `thread` and `turn` take the `chat-` prefix because both words are already load-bearing in this book in another sense: part-4 calls a request's activity list its thread, and a request stores an outside chat's thread id. `canvas` takes no prefix: it is the PM's own word and nothing else in the book claims it. `OpenArtifact` is deliberately not the id, because "artifact" in this book already means the platform's stored canvas row and the card on a turn as well — three meanings for one word, so the glossary gets rows and the folder takes the word a person would say.
 

@@ -1,6 +1,7 @@
 ---
 name: decide-cases
 description: Use when a change note (chg.md) for one slice exists and you must list every grid row the change touches - ripple, people part way through, step kinds, history, links that depend on a field - give each an answer or a question, and find the hard parts of this exact change. Step S2 of the line, after check-today and before make-decisions.
+user-invocable: false
 ---
 
 # decide-cases

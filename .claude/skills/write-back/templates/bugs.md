@@ -10,7 +10,7 @@ slice: slice.<thing>-<slug>
 
      id: bug.<slug>, plain words, used once.
      step: the step that found it (S1 ... S8, or the skill name).
-     source: alias:path:line "quote", a proof id, or "request".
+     source: alias:path "quote", a proof id, or "request".
      A proof that failed in proof-results.md is a bug too. Its fail row names it: "bug: bug.<slug>: <what>".
      If prove did not add that bug here, the bug converter adds it (step S8), so it has a class (WB12).
 
@@ -41,5 +41,5 @@ slice: slice.<thing>-<slug>
 <!-- EXAMPLE ROWS below: one code bug, one book bug. -->
 | id | step | what | source | class | why missed | book change | stop repeat |
 |---|---|---|---|---|---|---|---|
-| bug.remind-retry-twice | S8 | a failed send was retried a minute later and a second reminder went out | app:server/reminders.py:10 "mail.send(task.assignee_email" | code | book is right: task.remind.r.send-once | n/a | n/a |
+| bug.remind-retry-twice | S8 | a failed send was retried a minute later and a second reminder went out | app:server/reminders.py "mail.send(task.assignee_email" | code | book is right: task.remind.r.send-once | n/a | n/a |
 | bug.label-delete-leaves-tag | S1 | deleting a label left its id in each task's tags list | request | book | write-prd thing-page-writer: it wrote the tags link with no rule for an id kept in a list | chg.2026-01-22.label-delete-untag | todo.4 |

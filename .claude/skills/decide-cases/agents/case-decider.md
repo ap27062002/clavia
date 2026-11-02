@@ -23,7 +23,7 @@ Do not start without these.
 5. **Set the door.** One-way when the row changes what people part way through get, deletes data (a new cascade), copies a personal field, changes stored shape, sends to real people, or touches money, law or permissions. Otherwise two-way. `check.py` enforces the first three, and reads your reason for door words (`DOOR_WORDS`): a reason that says the app sends again, a webhook is called, an outside system is written, or a test run emails real people makes the row one-way.
 6. **One-way rows always name a question.** A row that waits on two answers names both, split by `; ` (`q.a; q.b`); C07 checks each. Put your recommended answer in the row. Write the question block in section 8 with options, a default and `door: one-way`. Read `today.md` section 8 first. Every open point marked one-way there stays one-way: name its `o.<nn>` in the reason of the one-way row that answers it. If you are sure it is two-way, write a line `o.<nn> is two-way: <why>` in section 1 of `cases.md` (C12).
 7. **When the code does not settle it, write `unknown`** and a question. Never guess.
-8. **Source:** a code quote `alias:path:line "3 to 8 words"`, or `see <id>` with a book id. Never a sentence with no id.
+8. **Source:** a code quote `alias:path "3 to 8 words"`, or `see <id>` with a book id. Never a sentence with no id.
 9. **A row you think is missing:** add the action to the table in section 2 with why, then run `list_rows.py` again. Never type a required row by hand.
 
 ## 4. Thinking examples
@@ -36,7 +36,7 @@ Do not start without these.
 
 ### Taskboard: project delete with 800 tasks (scale)
 - **Row:** `project.delete~task.l.project`, book says `block`.
-- **Read:** `project.delete.r.holds-tasks` refuses while any task row names the project. `project.delete.r.task-count-limit` reads only 500 rows (`be:server/tasks.py:42 ": 500,"`).
+- **Read:** `project.delete.r.holds-tasks` refuses while any task row names the project. `project.delete.r.task-count-limit` reads only 500 rows (`be:server/tasks.py ": 500,"`).
 - **Noticed:** the answer word stays `block`. What changes is that the block must now hold for every task row, not 500.
 - **Wrote:** answer `block`, reason "the delete counts every task row that names the project, so a task in row 501 also blocks it", door two-way. The answer matches the book's default for `q.project-delete-task-check`, so no new question.
 

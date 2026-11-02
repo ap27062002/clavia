@@ -1,6 +1,6 @@
 """Shared by every lead-loop script.
 
-lead-loop never reads the book, the gaps file or Atlas a second way: it imports fix-group's
+lead-loop never reads the book, the gaps file or Atlas a second way: it imports dev-loop's
 own constants and helpers (Atlas team/status/field ids, the gaps.json reader, severity rules,
 book_id shapes), and scan-gaps' own `join.py` for the one path that may touch gaps.json.
 """
@@ -13,12 +13,12 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 SKILL = os.path.dirname(HERE)
 SKILLS = os.path.dirname(SKILL)
 
-FIX_GROUP_SCRIPTS = os.path.join(SKILLS, "fix-group", "scripts")
+FIX_GROUP_SCRIPTS = os.path.join(SKILLS, "dev-loop", "scripts")
 
 
 def _load(name, path):
     """Loads a module by file path, not by name search on sys.path -- lead-loop's own
-    scripts/common.py and fix-group's scripts/common.py share the filename "common", so a
+    scripts/common.py and other skills' common.py share the filename "common", so a
     plain `import common` from here would resolve to itself (a circular import) once this
     file's folder is on sys.path too."""
     spec = importlib.util.spec_from_file_location(name, path)
@@ -28,7 +28,7 @@ def _load(name, path):
     return mod
 
 
-fix_group_common = _load("lead_loop_fix_group_common", os.path.join(FIX_GROUP_SCRIPTS, "common.py"))
+fix_group_common = _load("lead_loop_fix_group_common", os.path.join(FIX_GROUP_SCRIPTS, "atlas_common.py"))
 
 PM_LOOP_SCRIPTS = os.path.join(SKILLS, "pm-loop", "scripts")
 
@@ -52,11 +52,11 @@ pm_question = _load_pm_question()
 
 
 def _load_fix_group_sync_atlas():
-    """fix-group's `sync_atlas.py`, for `book_rule_meta` and `decision_meta` -- the live
+    """dev-loop's `sync_atlas.py`, for `book_rule_meta` and `decision_meta` -- the live
     decision text and provenance behind a rule, the same two readers pm-loop's own
     common.py already loads this same way (one fact, one home: a third copy is never
     written here). `sync_atlas.py` does `import common` at module load, so this runs with
-    fix-group's scripts dir on `sys.path` and drops the resulting `common` cache entry
+    dev-loop's scripts dir on `sys.path` and drops the resulting `common` cache entry
     after, the same guard pm-loop's own loader uses."""
     if "fix_group_sync_atlas" in sys.modules:
         return sys.modules["fix_group_sync_atlas"]
@@ -100,7 +100,7 @@ def read_json(p):
 
 
 def all_gaps_rows(work, statuses=None):
-    """Every row of <work>/gaps/gaps.json, regardless of status (unlike fix-group's
+    """Every row of <work>/gaps/gaps.json, regardless of status (unlike atlas_common's
     gaps_rows, which defaults to confirmed only -- lead-loop needs to see dropped rows too,
     to tell 'already closed' from 'never opened'."""
     p = os.path.join(work, "gaps", "gaps.json")

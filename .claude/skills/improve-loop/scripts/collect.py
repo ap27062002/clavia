@@ -237,7 +237,7 @@ def from_prs(prs_path):
         n = pr.get("number")
         files = [f.get("path", "") if isinstance(f, dict) else str(f) for f in pr.get("files") or []]
         author = (pr.get("author") or {}).get("login", "")
-        why = pr_answer.skip_reason(author, files)
+        why = pr_answer.skip_reason(author, files, pr.get("headRefName", ""))
         if why:
             summary["skipped"].append({"number": n, "why": why})
             continue

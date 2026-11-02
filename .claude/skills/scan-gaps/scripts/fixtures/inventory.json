@@ -5,20 +5,20 @@
     {"root": "sample-src", "kind": "backend", "alias": "app"}
   ],
   "things": [
-    {"id": "customer", "table": "customers", "source": "app:server/billing.py:2 \"customers\""},
-    {"id": "invoice", "table": "invoices", "source": "app:server/billing.py:3 \"invoices\""}
+    {"id": "customer", "table": "customers", "source": "app:server/billing.py \"customers\""},
+    {"id": "invoice", "table": "invoices", "source": "app:server/billing.py \"invoices\""}
   ],
   "actions": [
     {"id": "customer.create", "thing": "customer", "verb": "create", "writes": ["customers"], "writes_through_calls": [],
-     "started_from": [{"kind": "screen", "ref": "screen.customer-list.new-customer", "source": "app:web/CustomerList.tsx:3 \"api.createCustomer(name, email)\""}],
-     "source": "app:server/billing.py:7 \"def create_customer(name, email):\""},
+     "started_from": [{"kind": "screen", "ref": "screen.customer-list.new-customer", "source": "app:web/CustomerList.tsx \"api.createCustomer(name, email)\""}],
+     "source": "app:server/billing.py \"def create_customer(name, email):\""},
     {"id": "invoice.create", "thing": "invoice", "verb": "create", "writes": ["invoices"], "writes_through_calls": [],
-     "started_from": [{"kind": "screen", "ref": "screen.invoice-list.new-invoice", "source": "app:web/InvoiceList.tsx:3 \"api.createInvoice(customer.id, amount)\""}],
-     "source": "app:server/billing.py:13 \"def create_invoice(customer_id, amount):\""}
+     "started_from": [{"kind": "screen", "ref": "screen.invoice-list.new-invoice", "source": "app:web/InvoiceList.tsx \"api.createInvoice(customer.id, amount)\""}],
+     "source": "app:server/billing.py \"def create_invoice(customer_id, amount):\""}
   ],
   "screen_controls": [
-    {"id": "screen.customer-list.new-customer", "label": "New customer", "calls": "createCustomer", "source": "app:web/CustomerList.tsx:3 \"New customer\""},
-    {"id": "screen.invoice-list.new-invoice", "label": "New invoice", "calls": "createInvoice", "source": "app:web/InvoiceList.tsx:3 \"New invoice\""}
+    {"id": "screen.customer-list.new-customer", "label": "New customer", "calls": "createCustomer", "source": "app:web/CustomerList.tsx \"New customer\""},
+    {"id": "screen.invoice-list.new-invoice", "label": "New invoice", "calls": "createInvoice", "source": "app:web/InvoiceList.tsx \"New invoice\""}
   ],
   "automations": [],
   "kinds": [],

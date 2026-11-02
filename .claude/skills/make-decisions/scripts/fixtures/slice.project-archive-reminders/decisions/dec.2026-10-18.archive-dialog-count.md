@@ -27,7 +27,7 @@ answers: [q.project-archive-dialog]
 cases: [project.archive.t.confirm]
 row_answer: keep
 changes: [project.archive.t.confirm]
-reference: mk:pages/taskboard/archive-a-project.md:9 "The archive dialog lists how many reminders will be cancelled."
+reference: mk:pages/taskboard/archive-a-project.md "The archive dialog lists how many reminders will be cancelled."
 reference_option: say the number of reminders it cancels
 door_tests:
 - stored data: no, the dialog reads a count; nothing new is stored

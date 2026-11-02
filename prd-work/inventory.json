@@ -17,152 +17,152 @@
   {
    "id": "chargepoint-document-text",
    "table": "chargepoint_document_text",
-   "source": "be:entities/ENTITY_TYPE/chargepoint_document_text_3.json:5 \"chargepoint_document_text\""
+   "source": "be:entities/ENTITY_TYPE/chargepoint_document_text_3.json \"chargepoint_document_text\""
   },
   {
    "id": "chargepoint-legal-playbook-final",
    "table": "chargepoint_legal_playbook_final",
-   "source": "be:entities/ENTITY_TYPE/chargepoint_legal_playbook_final_3.json:5 \"chargepoint_legal_playbook_final\""
+   "source": "be:entities/ENTITY_TYPE/chargepoint_legal_playbook_final_3.json \"chargepoint_legal_playbook_final\""
   },
   {
    "id": "e-ai-agent-conversation-state",
    "table": "e_ai_agent_conversation_state",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1165 \"e_ai_agent_conversation_state\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json \"e_ai_agent_conversation_state\""
   },
   {
    "id": "e-artifact-detail",
    "table": "e_artifact_detail",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json:1094 \"e_artifact_detail\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json \"e_artifact_detail\""
   },
   {
    "id": "e-playbook",
    "table": "e_playbook",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json:1808 \"e_playbook\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json \"e_playbook\""
   },
   {
    "id": "legal-activity",
    "table": "legal_activity",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json:5 \"legal_activity\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"legal_activity\""
   },
   {
    "id": "legal-comment",
    "table": "legal_comment",
-   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json:5 \"legal_comment\""
+   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json \"legal_comment\""
   },
   {
    "id": "legal-document",
    "table": "legal_document",
-   "source": "be:entities/ENTITY_TYPE/legal_document_5.json:5 \"legal_document\""
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"legal_document\""
   },
   {
    "id": "legal-intake-settings",
    "table": "legal_intake_settings",
-   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json:5 \"legal_intake_settings\""
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"legal_intake_settings\""
   },
   {
    "id": "legal-request",
    "table": "legal_request",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:5 \"legal_request\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"legal_request\""
   },
   {
    "id": "legal-template",
    "table": "legal_template",
-   "source": "be:entities/ENTITY_TYPE/legal_template_0.json:5 \"legal_template\""
+   "source": "be:entities/ENTITY_TYPE/legal_template_0.json \"legal_template\""
   },
   {
    "id": "ms-addin-contract-review",
    "table": "ms_addin_contract_review",
-   "source": "be:entities/ENTITY_TYPE/ms_addin_contract_review_0.json:5 \"ms_addin_contract_review\""
+   "source": "be:entities/ENTITY_TYPE/ms_addin_contract_review_0.json \"ms_addin_contract_review\""
   },
   {
    "id": "obj-lb-connector",
    "table": "OBJ_lb_connector",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_connector_1.json:5 \"OBJ_lb_connector\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_connector_1.json \"OBJ_lb_connector\""
   },
   {
    "id": "obj-lb-contract",
    "table": "OBJ_lb_contract",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:5 \"OBJ_lb_contract\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json \"OBJ_lb_contract\""
   },
   {
    "id": "obj-lb-contract-review-clause",
    "table": "OBJ_lb_contract_review_clause",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:5 \"OBJ_lb_contract_review_clause\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json \"OBJ_lb_contract_review_clause\""
   },
   {
    "id": "obj-lb-counterparty",
    "table": "OBJ_lb_counterparty",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_counterparty_1.json:5 \"OBJ_lb_counterparty\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_counterparty_1.json \"OBJ_lb_counterparty\""
   },
   {
    "id": "obj-lb-deal",
    "table": "OBJ_lb_deal",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_deal_1.json:5 \"OBJ_lb_deal\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_deal_1.json \"OBJ_lb_deal\""
   },
   {
    "id": "obj-lb-document-version",
    "table": "OBJ_lb_document_version",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:5 \"OBJ_lb_document_version\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json \"OBJ_lb_document_version\""
   },
   {
    "id": "obj-lb-member",
    "table": "OBJ_lb_member",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_member_2.json:5 \"OBJ_lb_member\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_member_2.json \"OBJ_lb_member\""
   },
   {
    "id": "obj-lb-playbook",
    "table": "OBJ_lb_playbook",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json:5 \"OBJ_lb_playbook\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json \"OBJ_lb_playbook\""
   },
   {
    "id": "obj-lb-playbook-clause",
    "table": "OBJ_lb_playbook_clause",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json:5 \"OBJ_lb_playbook_clause\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json \"OBJ_lb_playbook_clause\""
   },
   {
    "id": "obj-lb-playbook-version",
    "table": "OBJ_lb_playbook_version",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json:5 \"OBJ_lb_playbook_version\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json \"OBJ_lb_playbook_version\""
   },
   {
    "id": "obj-lb-request",
    "table": "OBJ_lb_request",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:5 \"OBJ_lb_request\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"OBJ_lb_request\""
   },
   {
    "id": "obj-lb-request-activity",
    "table": "OBJ_lb_request_activity",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:5 \"OBJ_lb_request_activity\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"OBJ_lb_request_activity\""
   },
   {
    "id": "obj-lb-request-document",
    "table": "OBJ_lb_request_document",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:5 \"OBJ_lb_request_document\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json \"OBJ_lb_request_document\""
   },
   {
    "id": "obj-lb-routing-rule",
    "table": "OBJ_lb_routing_rule",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_routing_rule_1.json:5 \"OBJ_lb_routing_rule\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_routing_rule_1.json \"OBJ_lb_routing_rule\""
   },
   {
    "id": "obj-lb-workspace",
    "table": "OBJ_lb_workspace",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_workspace_1.json:5 \"OBJ_lb_workspace\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_workspace_1.json \"OBJ_lb_workspace\""
   },
   {
    "id": "service-hub-case",
    "table": "service_hub_case",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json:1322 \"service_hub_case\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json \"service_hub_case\""
   },
   {
    "id": "service-hub-message",
    "table": "service_hub_message",
    "defined": false,
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json:962 \"service_hub_message\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json \"service_hub_message\""
   }
  ],
  "actions": [
@@ -181,7 +181,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 \"Legal Intake | Add Note\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json \"Legal Intake | Add Note\""
   },
   {
    "id": "legal-activity.legal-intake-change-deal-team",
@@ -198,7 +198,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 \"Legal Intake | Change Deal Team\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json \"Legal Intake | Change Deal Team\""
   },
   {
    "id": "legal-activity.legal-intake-mask-at-completion",
@@ -215,7 +215,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:205 \"Legal Intake | Mask at completion\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json \"Legal Intake | Mask at completion\""
   },
   {
    "id": "legal-activity.legal-intake-qa-test-records-test-only-activity",
@@ -233,7 +233,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json:331 \"activity\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json \"activity\""
   },
   {
    "id": "legal-activity.legal-intake-qa-test-records-test-only-cleanup",
@@ -251,7 +251,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json:330 \"cleanup\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json \"cleanup\""
   },
   {
    "id": "legal-activity.legal-intake-qa-test-records-test-only-draft",
@@ -269,7 +269,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json:329 \"draft\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json \"draft\""
   },
   {
    "id": "legal-activity.legal-intake-update-field",
@@ -286,7 +286,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:169 \"Legal Intake | Update Field\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json \"Legal Intake | Update Field\""
   },
   {
    "id": "legal-comment.legal-intake-change-comment",
@@ -303,7 +303,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:164 \"Legal Intake | Change Comment\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json \"Legal Intake | Change Comment\""
   },
   {
    "id": "legal-comment.legal-intake-delete-request",
@@ -322,7 +322,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_1.json:269 \"Legal Intake | Delete Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_1.json \"Legal Intake | Delete Request\""
   },
   {
    "id": "legal-document.add",
@@ -339,7 +339,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:390 \"Legal Document | Add\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json \"Legal Document | Add\""
   },
   {
    "id": "legal-document.approval",
@@ -356,7 +356,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:101 \"Legal Document | Approval\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json \"Legal Document | Approval\""
   },
   {
    "id": "legal-document.change",
@@ -373,7 +373,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 \"Legal Document | Change\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json \"Legal Document | Change\""
   },
   {
    "id": "legal-document.compare",
@@ -390,7 +390,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json:209 \"Legal Document | Compare\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json \"Legal Document | Compare\""
   },
   {
    "id": "legal-document.legal-intake-after-turn",
@@ -407,7 +407,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json:201 \"Legal Intake | After Turn\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json \"Legal Intake | After Turn\""
   },
   {
    "id": "legal-document.legal-intake-signing",
@@ -425,7 +425,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_3.json:271 \"Legal Intake | Signing\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_3.json \"Legal Intake | Signing\""
   },
   {
    "id": "legal-document.save-version",
@@ -442,7 +442,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json:229 \"Legal Document | Save Version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json \"Legal Document | Save Version\""
   },
   {
    "id": "legal-intake-settings.legal-intake-create-request",
@@ -464,10 +464,10 @@
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:1543 \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"Create the request through Legal Intake | Create Request; routing is left to Route Request\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:369 \"Legal Intake | Create Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json \"Legal Intake | Create Request\""
   },
   {
    "id": "legal-intake-settings.update",
@@ -483,7 +483,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:85 \"Legal Intake | Settings\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json \"Legal Intake | Settings\""
   },
   {
    "id": "legal-request.legal-intake-check-details",
@@ -499,7 +499,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json:148 \"Legal Intake | Check Details\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json \"Legal Intake | Check Details\""
   },
   {
    "id": "legal-request.legal-intake-create-request-gated",
@@ -518,7 +518,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:602 \"Legal Intake | Create Request (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"Legal Intake | Create Request (gated)\""
   },
   {
    "id": "legal-request.legal-intake-refresh-summary",
@@ -534,7 +534,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_2.json:349 \"Legal Intake | Refresh Summary\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_2.json \"Legal Intake | Refresh Summary\""
   },
   {
    "id": "legal-request.legal-intake-route-request",
@@ -555,10 +555,10 @@
      "kind": "automation",
      "ref": "6ae307518ca2527ac1dab5bb",
      "name": "Legal Intake | Create Request (gated)",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:1927 \"Route the request on the server with Legal Intake | Route Request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"Route the request on the server with Legal Intake | Route Request\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:176 \"Legal Intake | Route Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json \"Legal Intake | Route Request\""
   },
   {
    "id": "legal-request.legal-intake-update-draft",
@@ -575,7 +575,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:219 \"Legal Intake | Update Draft\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json \"Legal Intake | Update Draft\""
   },
   {
    "id": "ms-addin-contract-review.playbook-analyse-document",
@@ -591,7 +591,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6acf2c7d57eccf7a5e14f16b_5.json:210 \"Playbook | Analyse document\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6acf2c7d57eccf7a5e14f16b_5.json \"Playbook | Analyse document\""
   },
   {
    "id": "obj-lb-contract-review-clause.lb-review-decide-clause",
@@ -612,45 +612,45 @@
     {
      "kind": "screen",
      "ref": "screen.ask-tab.apply",
-     "source": "fe:clavia/review/AskTab.tsx:95 \"onClick={() => {\""
+     "source": "fe:clavia/review/AskTab.tsx \"onClick={() => {\""
     },
     {
      "kind": "screen",
      "ref": "screen.ask-tab.apply-all",
-     "source": "fe:clavia/review/AskTab.tsx:76 \"onClick={() => {\""
+     "source": "fe:clavia/review/AskTab.tsx \"onClick={() => {\""
     },
     {
      "kind": "screen",
      "ref": "screen.contract-pane.on-compose",
-     "source": "fe:clavia/review/ContractPane.tsx:163 \"onSave={(text, audience) => board.onCompose(c.clause_key\""
+     "source": "fe:clavia/review/ContractPane.tsx \"onSave={(text, audience) => board.onCompose(c.clause_key\""
     },
     {
      "kind": "screen",
      "ref": "screen.review.apply-all",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:366 \"onApplyAll={applyAll}\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"onApplyAll={applyAll}\""
     },
     {
      "kind": "screen",
      "ref": "screen.review.apply-clause",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:357 \"onApply={applyClause}\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"onApply={applyClause}\""
     },
     {
      "kind": "screen",
      "ref": "screen.review.apply-clause-2",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:365 \"onApply={(c) => applyClause(c, 'tracked')}\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"onApply={(c) => applyClause(c, 'tracked')}\""
     },
     {
      "kind": "screen",
      "ref": "screen.review.compose",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:220 \"onCompose: saveNote,\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"onCompose: saveNote,\""
     },
     {
      "kind": "screen",
      "ref": "screen.review.grade-clause",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:358 \"onGrade={gradeClause}\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"onGrade={gradeClause}\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:227 \"LB | review.decide_clause\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json \"LB | review.decide_clause\""
   },
   {
    "id": "obj-lb-contract-review-clause.lb-review-start",
@@ -671,10 +671,10 @@
     {
      "kind": "screen",
      "ref": "screen.review.start-review",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:327 \"<Button disabled={busy} onClick={() => void start()}>\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"<Button disabled={busy} onClick={() => void start()}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:292 \"LB | review.start\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json \"LB | review.start\""
   },
   {
    "id": "obj-lb-contract.lb-contract-open-from-request",
@@ -694,7 +694,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:283 \"LB | contract.open_from_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json \"LB | contract.open_from_request\""
   },
   {
    "id": "obj-lb-contract.lb-playbook-match-contract",
@@ -714,15 +714,15 @@
      "kind": "automation",
      "ref": "6ae1a1900b29da15b974fb0c",
      "name": "LB | contract.open_from_request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:1886 \"Match a playbook for the new contract\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json \"Match a playbook for the new contract\""
     },
     {
      "kind": "screen",
      "ref": "screen.playbook-picker.run",
-     "source": "fe:clavia/requests/RequestDetailPage.tsx:390 \"onPick={(k) => void run(k || undefined)}\""
+     "source": "fe:clavia/requests/RequestDetailPage.tsx \"onPick={(k) => void run(k || undefined)}\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json:155 \"LB | playbook.match_contract\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json \"LB | playbook.match_contract\""
   },
   {
    "id": "obj-lb-contract.lb-review-complete",
@@ -742,10 +742,10 @@
     {
      "kind": "screen",
      "ref": "screen.review.complete-review",
-     "source": "fe:clavia/screens/ReviewScreen.tsx:286 \"disabled={busy} onClick={() => void complete()}>\""
+     "source": "fe:clavia/screens/ReviewScreen.tsx \"disabled={busy} onClick={() => void complete()}>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:174 \"LB | review.complete\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json \"LB | review.complete\""
   },
   {
    "id": "obj-lb-playbook-version.lb-playbook-publish",
@@ -765,10 +765,10 @@
     {
      "kind": "screen",
      "ref": "screen.publish-playbook-dialog.publish-changes-publish",
-     "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx:427 \"onClick={canPublish ? () => void run() : undefined\""
+     "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"onClick={canPublish ? () => void run() : undefined\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_2.json:190 \"LB | playbook.publish\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_2.json \"LB | playbook.publish\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-archive-archive",
@@ -786,7 +786,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json:358 \"archive\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"archive\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-archive-delete",
@@ -804,7 +804,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json:359 \"delete\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"delete\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-archive-unarchive",
@@ -822,7 +822,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json:360 \"unarchive\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"unarchive\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-duplicate",
@@ -843,10 +843,10 @@
     {
      "kind": "screen",
      "ref": "screen.playbook-chat-gate.clone",
-     "source": "fe:clavia/playbooks/PlaybookChatGate.tsx:28 \"onClick={() =>\""
+     "source": "fe:clavia/playbooks/PlaybookChatGate.tsx \"onClick={() =>\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json:169 \"LB | playbook.duplicate\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json \"LB | playbook.duplicate\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-import-from-eb",
@@ -867,15 +867,15 @@
     {
      "kind": "screen",
      "ref": "screen.playbook-agent-thread.on-load",
-     "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:379 \"useEffect(() => {\""
+     "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"useEffect(() => {\""
     },
     {
      "kind": "screen",
      "ref": "screen.playbook-agent-thread.on-load-2",
-     "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:425 \"useEffect(() => {\""
+     "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"useEffect(() => {\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_1.json:238 \"LB | playbook.import_from_eb\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_1.json \"LB | playbook.import_from_eb\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-on-clause-change",
@@ -891,7 +891,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json:103 \"LB | playbook.on_clause_change\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json \"LB | playbook.on_clause_change\""
   },
   {
    "id": "obj-lb-playbook.lb-playbook-restore-version",
@@ -908,7 +908,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_1.json:198 \"LB | playbook.restore_version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_1.json \"LB | playbook.restore_version\""
   },
   {
    "id": "obj-lb-request-activity.lb-intake-post-activity",
@@ -925,7 +925,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:161 \"LB | intake.post_activity\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json \"LB | intake.post_activity\""
   },
   {
    "id": "obj-lb-request.lb-intake-change-status",
@@ -942,7 +942,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:276 \"LB | intake.change_status\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json \"LB | intake.change_status\""
   },
   {
    "id": "obj-lb-request.lb-intake-check-details",
@@ -962,10 +962,10 @@
      "kind": "automation",
      "ref": "6ae1a4eee88be842a1321ac6",
      "name": "LB | intake.create_request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1892 \"Check the details\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json \"Check the details\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:147 \"LB | intake.check_details\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json \"LB | intake.check_details\""
   },
   {
    "id": "obj-lb-request.lb-intake-create-request",
@@ -984,7 +984,7 @@
    ],
    "writes_through_calls": [],
    "started_from": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:308 \"LB | intake.create_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json \"LB | intake.create_request\""
   },
   {
    "id": "obj-lb-request.lb-intake-route-request",
@@ -1005,10 +1005,10 @@
      "kind": "automation",
      "ref": "6ae1a4eee88be842a1321ac6",
      "name": "LB | intake.create_request",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1923 \"Route the request\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json \"Route the request\""
     }
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:243 \"LB | intake.route_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json \"LB | intake.route_request\""
   }
  ],
  "screen_controls": [
@@ -1024,7 +1024,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/review/AskTab.tsx:95 \"onClick={() => {\""
+   "source": "fe:clavia/review/AskTab.tsx \"onClick={() => {\""
   },
   {
    "id": "screen.ask-tab.apply-all",
@@ -1038,7 +1038,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/review/AskTab.tsx:76 \"onClick={() => {\""
+   "source": "fe:clavia/review/AskTab.tsx \"onClick={() => {\""
   },
   {
    "id": "screen.bot-turn.copy-2",
@@ -1051,7 +1051,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:138 \"Copy\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Copy\""
   },
   {
    "id": "screen.bot-turn.more",
@@ -1064,7 +1064,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:151 \"onClick={(e) => {\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"onClick={(e) => {\""
   },
   {
    "id": "screen.contract-pane.on-compose",
@@ -1078,7 +1078,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/review/ContractPane.tsx:163 \"onSave={(text, audience) => board.onCompose(c.clause_key\""
+   "source": "fe:clavia/review/ContractPane.tsx \"onSave={(text, audience) => board.onCompose(c.clause_key\""
   },
   {
    "id": "screen.playbook-agent-thread.on-load",
@@ -1092,7 +1092,7 @@
    "actions": [
     "obj-lb-playbook.lb-playbook-import-from-eb"
    ],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:379 \"useEffect(() => {\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"useEffect(() => {\""
   },
   {
    "id": "screen.playbook-agent-thread.on-load-2",
@@ -1106,7 +1106,7 @@
    "actions": [
     "obj-lb-playbook.lb-playbook-import-from-eb"
    ],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:425 \"useEffect(() => {\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"useEffect(() => {\""
   },
   {
    "id": "screen.playbook-chat-gate.clone",
@@ -1120,7 +1120,7 @@
    "actions": [
     "obj-lb-playbook.lb-playbook-duplicate"
    ],
-   "source": "fe:clavia/playbooks/PlaybookChatGate.tsx:28 \"onClick={() =>\""
+   "source": "fe:clavia/playbooks/PlaybookChatGate.tsx \"onClick={() =>\""
   },
   {
    "id": "screen.playbook-picker.run",
@@ -1134,7 +1134,7 @@
    "actions": [
     "obj-lb-contract.lb-playbook-match-contract"
    ],
-   "source": "fe:clavia/requests/RequestDetailPage.tsx:390 \"onPick={(k) => void run(k || undefined)}\""
+   "source": "fe:clavia/requests/RequestDetailPage.tsx \"onPick={(k) => void run(k || undefined)}\""
   },
   {
    "id": "screen.playbooks-list-screen.copy-link",
@@ -1147,7 +1147,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx:294 \"{ label: 'Copy Link', icon: 'share', done: 'Copied', onSelect:\""
+   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"{ label: 'Copy Link', icon: 'share', done: 'Copied', onSelect:\""
   },
   {
    "id": "screen.publish-playbook-dialog.publish-changes-publish",
@@ -1161,7 +1161,7 @@
    "actions": [
     "obj-lb-playbook-version.lb-playbook-publish"
    ],
-   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx:427 \"onClick={canPublish ? () => void run() : undefined\""
+   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"onClick={canPublish ? () => void run() : undefined\""
   },
   {
    "id": "screen.request-page.download",
@@ -1174,7 +1174,7 @@
     "download"
    ],
    "actions": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2354 \"Download\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Download\""
   },
   {
    "id": "screen.request-page.open-in-word",
@@ -1187,7 +1187,7 @@
     "download"
    ],
    "actions": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2364 \"onClick={() => download(doc, ver)}>\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"onClick={() => download(doc, ver)}>\""
   },
   {
    "id": "screen.review.apply-all",
@@ -1201,7 +1201,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:366 \"onApplyAll={applyAll}\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"onApplyAll={applyAll}\""
   },
   {
    "id": "screen.review.apply-clause",
@@ -1215,7 +1215,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:357 \"onApply={applyClause}\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"onApply={applyClause}\""
   },
   {
    "id": "screen.review.apply-clause-2",
@@ -1229,7 +1229,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:365 \"onApply={(c) => applyClause(c, 'tracked')}\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"onApply={(c) => applyClause(c, 'tracked')}\""
   },
   {
    "id": "screen.review.complete-review",
@@ -1243,7 +1243,7 @@
    "actions": [
     "obj-lb-contract.lb-review-complete"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:286 \"disabled={busy} onClick={() => void complete()}>\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"disabled={busy} onClick={() => void complete()}>\""
   },
   {
    "id": "screen.review.compose",
@@ -1257,7 +1257,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:220 \"onCompose: saveNote,\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"onCompose: saveNote,\""
   },
   {
    "id": "screen.review.grade-clause",
@@ -1271,7 +1271,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-decide-clause"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:358 \"onGrade={gradeClause}\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"onGrade={gradeClause}\""
   },
   {
    "id": "screen.review.start-review",
@@ -1285,7 +1285,7 @@
    "actions": [
     "obj-lb-contract-review-clause.lb-review-start"
    ],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:327 \"<Button disabled={busy} onClick={() => void start()}>\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"<Button disabled={busy} onClick={() => void start()}>\""
   },
   {
    "id": "screen.share-dialog.back",
@@ -1300,7 +1300,7 @@
     "6ae5d94a9bb47a32e2e92167"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:461 \"Back\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"Back\""
   },
   {
    "id": "screen.share-dialog.copy-link",
@@ -1313,7 +1313,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:436 \"onClick={copy} data-copied={copied}>\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"onClick={copy} data-copied={copied}>\""
   },
   {
    "id": "screen.share-dialog.invite",
@@ -1328,7 +1328,7 @@
     "6ae5d94a9bb47a32e2e92167"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:526 \"disabled={share.isPending} onClick={invite}>\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"disabled={share.isPending} onClick={invite}>\""
   },
   {
    "id": "screen.share-dialog.pick",
@@ -1343,7 +1343,7 @@
     "6ae5d94a9bb47a32e2e92167"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:608 \"onPick: (k) => {\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"onPick: (k) => {\""
   },
   {
    "id": "screen.share-dialog.set-pop",
@@ -1358,7 +1358,7 @@
     "6ae5d94a9bb47a32e2e92167"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:602 \"onClick={(e) => {\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"onClick={(e) => {\""
   },
   {
    "id": "screen.template-page.open-in-word",
@@ -1371,7 +1371,7 @@
     "download"
    ],
    "actions": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:436 \"onClick={toWord}>\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"onClick={toWord}>\""
   },
   {
    "id": "screen.url-field.copied-copy-link",
@@ -1384,7 +1384,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx:572 \"disabled={!copyName} onClick={() => void copy()}>\""
+   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"disabled={!copyName} onClick={() => void copy()}>\""
   },
   {
    "id": "screen.user-turn.copy-2",
@@ -1397,7 +1397,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:236 \"Copy\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Copy\""
   }
  ],
  "screen_texts": [
@@ -1406,21 +1406,21 @@
    "kind": "tooltip",
    "text": "Agents",
    "built_from": [],
-   "source": "fe:App.tsx:138 \"Agents\""
+   "source": "fe:App.tsx \"Agents\""
   },
   {
    "screen": "ask-about-request",
    "kind": "tooltip",
    "text": "This request could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/assistant/AskAboutRequest.tsx:178 \"This request could not be loaded\""
+   "source": "fe:clavia/assistant/AskAboutRequest.tsx \"This request could not be loaded\""
   },
   {
    "screen": "ask-about-request",
    "kind": "tooltip",
    "text": "Request not found",
    "built_from": [],
-   "source": "fe:clavia/assistant/AskAboutRequest.tsx:188 \"Request not found\""
+   "source": "fe:clavia/assistant/AskAboutRequest.tsx \"Request not found\""
   },
   {
    "screen": "ask-about-request",
@@ -1429,7 +1429,7 @@
    "built_from": [
     "request_key"
    ],
-   "source": "fe:clavia/assistant/AskAboutRequest.tsx:288 \"placeholder={`Ask about ${r.request_key}…`}\""
+   "source": "fe:clavia/assistant/AskAboutRequest.tsx \"placeholder={`Ask about ${r.request_key}…`}\""
   },
   {
    "screen": "ask-clause-cards",
@@ -1438,119 +1438,119 @@
    "built_from": [
     "id"
    ],
-   "source": "fe:word/ask/clauseCard/AskClauseCards.tsx:156 \"const row = el.querySelector<HTMLElement>(`[data-message-id=\""
+   "source": "fe:word/ask/clauseCard/AskClauseCards.tsx \"const row = el.querySelector<HTMLElement>(`[data-message-id=\""
   },
   {
    "screen": "ask-tab",
    "kind": "tooltip",
    "text": "Ask me to \"flag the issues\" or \"redraft\"…",
    "built_from": [],
-   "source": "fe:clavia/review/AskTab.tsx:124 \"placeholder='Ask me to\""
+   "source": "fe:clavia/review/AskTab.tsx \"placeholder='Ask me to\""
   },
   {
    "screen": "assistant-screen",
    "kind": "tooltip",
    "text": "Tell legal what you need…",
    "built_from": [],
-   "source": "fe:clavia/assistant/AssistantScreen.tsx:71 \"Tell legal what you need…\""
+   "source": "fe:clavia/assistant/AssistantScreen.tsx \"Tell legal what you need…\""
   },
   {
    "screen": "bot-turn",
    "kind": "tooltip",
    "text": "What this turn cost",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:134 \"What this turn cost\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"What this turn cost\""
   },
   {
    "screen": "bot-turn",
    "kind": "toast",
    "text": "Retry comes with a live model.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:146 \"onClick={() => toast('Retry comes with a live model.')} />\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"onClick={() => toast('Retry comes with a live model.')} />\""
   },
   {
    "screen": "bot-turn",
    "kind": "toast",
    "text": "Moving chats into projects comes with the project page.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:155 \", run: () => toast('Moving chats into projects comes with the project\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \", run: () => toast('Moving chats into projects comes with the project\""
   },
   {
    "screen": "case-controls",
    "kind": "tooltip",
    "text": "Delete Chat",
    "built_from": [],
-   "source": "fe:clavia/chat/caseControls.tsx:97 \"Delete Chat\""
+   "source": "fe:clavia/chat/caseControls.tsx \"Delete Chat\""
   },
   {
    "screen": "channels-page",
    "kind": "tooltip",
    "text": "Channels",
    "built_from": [],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:110 \"Channels\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"Channels\""
   },
   {
    "screen": "channels-page",
    "kind": "tooltip",
    "text": "The channels could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:114 \"The channels could not be loaded\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"The channels could not be loaded\""
   },
   {
    "screen": "channels-page",
    "kind": "tooltip",
    "text": "No channel yet",
    "built_from": [],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:118 \"No channel yet\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"No channel yet\""
   },
   {
    "screen": "channels-page",
    "kind": "tooltip",
    "text": "These settings could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:143 \"These settings could not be loaded\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"These settings could not be loaded\""
   },
   {
    "screen": "channels-page",
    "kind": "tooltip",
    "text": "No intake settings yet",
    "built_from": [],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:147 \"No intake settings yet\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"No intake settings yet\""
   },
   {
    "screen": "chat-row-actions",
    "kind": "toast",
    "text": "Another change to a chat is still being saved. Try again in a moment.",
    "built_from": [],
-   "source": "fe:clavia/history/chatRowActions.tsx:31 \"return void toast('Another change to a chat is still being saved. Try\""
+   "source": "fe:clavia/history/chatRowActions.tsx \"return void toast('Another change to a chat is still being saved. Try\""
   },
   {
    "screen": "clause-list",
    "kind": "tooltip",
    "text": "No matching clauses",
    "built_from": [],
-   "source": "fe:word/review/parts/ClauseList.tsx:102 \"No matching clauses\""
+   "source": "fe:word/review/parts/ClauseList.tsx \"No matching clauses\""
   },
   {
    "screen": "clause-list",
    "kind": "tooltip",
    "text": "No clauses",
    "built_from": [],
-   "source": "fe:word/review/parts/ClauseList.tsx:107 \"No clauses\""
+   "source": "fe:word/review/parts/ClauseList.tsx \"No clauses\""
   },
   {
    "screen": "clause-note-card",
    "kind": "tooltip",
    "text": "Edit",
    "built_from": [],
-   "source": "fe:clavia/review/ClauseNotes.tsx:297 \"Edit\""
+   "source": "fe:clavia/review/ClauseNotes.tsx \"Edit\""
   },
   {
    "screen": "clause-note-card",
    "kind": "tooltip",
    "text": "Delete",
    "built_from": [],
-   "source": "fe:clavia/review/ClauseNotes.tsx:309 \"Delete\""
+   "source": "fe:clavia/review/ClauseNotes.tsx \"Delete\""
   },
   {
    "screen": "clavia-dialog",
@@ -1559,63 +1559,63 @@
    "built_from": [
     "id"
    ],
-   "source": "fe:clavia/shared/ClaviaDialog.tsx:41 \"if (document.querySelector(`[data-own-escape=\""
+   "source": "fe:clavia/shared/ClaviaDialog.tsx \"if (document.querySelector(`[data-own-escape=\""
   },
   {
    "screen": "close-x",
    "kind": "tooltip",
    "text": "Close",
    "built_from": [],
-   "source": "fe:clavia/shared/ClaviaDialog.tsx:61 \"Close\""
+   "source": "fe:clavia/shared/ClaviaDialog.tsx \"Close\""
   },
   {
    "screen": "comment-card",
    "kind": "tooltip",
    "text": "@mention or reply",
    "built_from": [],
-   "source": "fe:clavia/intake/CommentsPane.tsx:758 \"@mention or reply\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"@mention or reply\""
   },
   {
    "screen": "comment-composer",
    "kind": "error",
    "text": "The comment was not added to the document. Try again.",
    "built_from": [],
-   "source": "fe:word/review/parts/CommentComposer.tsx:35 \"(!landed) setError('The comment was not added to the document. Try aga\""
+   "source": "fe:word/review/parts/CommentComposer.tsx \"(!landed) setError('The comment was not added to the document. Try aga\""
   },
   {
    "screen": "comment-composer",
    "kind": "tooltip",
    "text": "Add a comment for the document",
    "built_from": [],
-   "source": "fe:word/review/parts/CommentComposer.tsx:51 \"Add a comment for the document\""
+   "source": "fe:word/review/parts/CommentComposer.tsx \"Add a comment for the document\""
   },
   {
    "screen": "comments-empty",
    "kind": "tooltip",
    "text": "No comments yet",
    "built_from": [],
-   "source": "fe:clavia/intake/CommentsPane.tsx:793 \"No comments yet\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"No comments yet\""
   },
   {
    "screen": "comments-pane",
    "kind": "tooltip",
    "text": "Discard",
    "built_from": [],
-   "source": "fe:clavia/intake/CommentsPane.tsx:1067 \"Discard\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"Discard\""
   },
   {
    "screen": "comments-pane",
    "kind": "tooltip",
    "text": "@mention or comment",
    "built_from": [],
-   "source": "fe:clavia/intake/CommentsPane.tsx:1078 \"@mention or comment\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"@mention or comment\""
   },
   {
    "screen": "comments-pane",
    "kind": "tooltip",
    "text": "Hide comments",
    "built_from": [],
-   "source": "fe:clavia/intake/CommentsPane.tsx:1114 \"Hide comments\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"Hide comments\""
   },
   {
    "screen": "common",
@@ -1625,7 +1625,7 @@
     "request_key",
     "toLowerCase"
    ],
-   "source": "fe:clavia/intake/common.tsx:253 \"s(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLower\""
+   "source": "fe:clavia/intake/common.tsx \"s(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLower\""
   },
   {
    "screen": "compare-dialog",
@@ -1635,7 +1635,7 @@
     "k",
     "k"
    ],
-   "source": "fe:clavia/intake/CompareDialog.tsx:55 \"const autoVer = `Redline of v${a.k + 1} and v${b.k + 1}`\""
+   "source": "fe:clavia/intake/CompareDialog.tsx \"const autoVer = `Redline of v${a.k + 1} and v${b.k + 1}`\""
   },
   {
    "screen": "composer",
@@ -1644,7 +1644,7 @@
    "built_from": [
     "kind"
    ],
-   "source": "fe:clavia/chat/Composer.tsx:368 \"placeholder={`Search ${kind}…`}\""
+   "source": "fe:clavia/chat/Composer.tsx \"placeholder={`Search ${kind}…`}\""
   },
   {
    "screen": "composer",
@@ -1653,28 +1653,28 @@
    "built_from": [
     "label"
    ],
-   "source": "fe:clavia/chat/Composer.tsx:405 \"title={`Remove ${p.label}`} onClick={() => removePill(p)}>\""
+   "source": "fe:clavia/chat/Composer.tsx \"title={`Remove ${p.label}`} onClick={() => removePill(p)}>\""
   },
   {
    "screen": "composer",
    "kind": "toast",
    "text": "File upload comes with the Vault, in a later phase.",
    "built_from": [],
-   "source": "fe:clavia/chat/Composer.tsx:478 \"toast('File upload comes with the Vault, in a later phase\""
+   "source": "fe:clavia/chat/Composer.tsx \"toast('File upload comes with the Vault, in a later phase\""
   },
   {
    "screen": "composer",
    "kind": "tooltip",
    "text": "Stop",
    "built_from": [],
-   "source": "fe:clavia/chat/Composer.tsx:552 \"Stop\""
+   "source": "fe:clavia/chat/Composer.tsx \"Stop\""
   },
   {
    "screen": "confirm-delete-playbook",
    "kind": "tooltip",
    "text": "Delete Playbook",
    "built_from": [],
-   "source": "fe:clavia/playbooks/ConfirmDeletePlaybook.tsx:13 \"Delete Playbook\""
+   "source": "fe:clavia/playbooks/ConfirmDeletePlaybook.tsx \"Delete Playbook\""
   },
   {
    "screen": "connector-detail-page",
@@ -1683,42 +1683,42 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx:68 \"<Section title={`Why connect ${connector.name}`}>\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"<Section title={`Why connect ${connector.name}`}>\""
   },
   {
    "screen": "connector-detail-page",
    "kind": "tooltip",
    "text": "Where it shows up in Clavia",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx:79 \"Where it shows up in Clavia\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"Where it shows up in Clavia\""
   },
   {
    "screen": "connector-detail-page",
    "kind": "tooltip",
    "text": "What Clavia can see and do",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx:90 \"What Clavia can see and do\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"What Clavia can see and do\""
   },
   {
    "screen": "connector-detail-page",
    "kind": "tooltip",
    "text": "How it’s connected",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx:98 \"How it’s connected\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"How it’s connected\""
   },
   {
    "screen": "connectors-list-page",
    "kind": "tooltip",
    "text": "Connectors",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorsListPage.tsx:31 \"Connectors\""
+   "source": "fe:clavia/settings/ConnectorsListPage.tsx \"Connectors\""
   },
   {
    "screen": "detail-page",
    "kind": "tooltip",
    "text": "Add a description",
    "built_from": [],
-   "source": "fe:clavia/shared/DetailPage.tsx:65 \"Add a description\""
+   "source": "fe:clavia/shared/DetailPage.tsx \"Add a description\""
   },
   {
    "screen": "docx-preview",
@@ -1727,56 +1727,56 @@
    "built_from": [
     "status"
    ],
-   "source": "fe:clavia/shared/DocxPreview.tsx:66 \"if (!res.ok) throw new Error(`HTTP ${res.status}`)\""
+   "source": "fe:clavia/shared/DocxPreview.tsx \"if (!res.ok) throw new Error(`HTTP ${res.status}`)\""
   },
   {
    "screen": "docx-preview",
    "kind": "error",
    "text": "not a .docx: no word/document.xml",
    "built_from": [],
-   "source": "fe:clavia/shared/DocxPreview.tsx:70 \"if (!xml) throw new Error('not a .docx: no word/document.xml')\""
+   "source": "fe:clavia/shared/DocxPreview.tsx \"if (!xml) throw new Error('not a .docx: no word/document.xml')\""
   },
   {
    "screen": "draft-canvas",
    "kind": "tooltip",
    "text": "This draft could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/assistant/DraftCanvas.tsx:64 \"This draft could not be loaded\""
+   "source": "fe:clavia/assistant/DraftCanvas.tsx \"This draft could not be loaded\""
   },
   {
    "screen": "draft-canvas",
    "kind": "tooltip",
    "text": "Draft not found",
    "built_from": [],
-   "source": "fe:clavia/assistant/DraftCanvas.tsx:72 \"Draft not found\""
+   "source": "fe:clavia/assistant/DraftCanvas.tsx \"Draft not found\""
   },
   {
    "screen": "forgot-password",
    "kind": "tooltip",
    "text": "Enter your username",
    "built_from": [],
-   "source": "fe:routes/ForgotPassword.tsx:97 \"Enter your username\""
+   "source": "fe:routes/ForgotPassword.tsx \"Enter your username\""
   },
   {
    "screen": "general-page",
    "kind": "tooltip",
    "text": "General",
    "built_from": [],
-   "source": "fe:clavia/settings/GeneralPage.tsx:21 \"General\""
+   "source": "fe:clavia/settings/GeneralPage.tsx \"General\""
   },
   {
    "screen": "history-screen",
    "kind": "tooltip",
    "text": "Search...",
    "built_from": [],
-   "source": "fe:clavia/history/HistoryScreen.tsx:161 \"Search...\""
+   "source": "fe:clavia/history/HistoryScreen.tsx \"Search...\""
   },
   {
    "screen": "home-screen",
    "kind": "tooltip",
    "text": "Ask anything, or hand over a piece of work…",
    "built_from": [],
-   "source": "fe:clavia/home/HomeScreen.tsx:21 \"Ask anything, or hand over a piece of work…\""
+   "source": "fe:clavia/home/HomeScreen.tsx \"Ask anything, or hand over a piece of work…\""
   },
   {
    "screen": "intake-list-screen",
@@ -1785,7 +1785,7 @@
    "built_from": [
     "request_key"
    ],
-   "source": "fe:clavia/intake/IntakeListScreen.tsx:196 \"toast.success(`${row.request_key} is deleted.`, {\""
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"toast.success(`${row.request_key} is deleted.`, {\""
   },
   {
    "screen": "intake-list-screen",
@@ -1794,42 +1794,42 @@
    "built_from": [
     "request_key"
    ],
-   "source": "fe:clavia/intake/IntakeListScreen.tsx:205 \"toast.success(`${row.request_key} is back`)\""
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"toast.success(`${row.request_key} is back`)\""
   },
   {
    "screen": "intake-list-screen",
    "kind": "tooltip",
    "text": "Intake Settings",
    "built_from": [],
-   "source": "fe:clavia/intake/IntakeListScreen.tsx:399 \"Intake Settings\""
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"Intake Settings\""
   },
   {
    "screen": "intake-list-screen",
    "kind": "tooltip",
    "text": "Delete Request",
    "built_from": [],
-   "source": "fe:clavia/intake/IntakeListScreen.tsx:506 \"Delete Request\""
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"Delete Request\""
   },
   {
    "screen": "library-list",
    "kind": "tooltip",
    "text": "Playbooks could not be loaded",
    "built_from": [],
-   "source": "fe:word/review/parts/LibraryList.tsx:111 \"Playbooks could not be loaded\""
+   "source": "fe:word/review/parts/LibraryList.tsx \"Playbooks could not be loaded\""
   },
   {
    "screen": "library-list",
    "kind": "tooltip",
    "text": "No playbooks yet",
    "built_from": [],
-   "source": "fe:word/review/parts/LibraryList.tsx:117 \"No playbooks yet\""
+   "source": "fe:word/review/parts/LibraryList.tsx \"No playbooks yet\""
   },
   {
    "screen": "list-table",
    "kind": "tooltip",
    "text": "This list could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/shared/ListPage.tsx:428 \"This list could not be loaded\""
+   "source": "fe:clavia/shared/ListPage.tsx \"This list could not be loaded\""
   },
   {
    "screen": "list-table",
@@ -1838,7 +1838,7 @@
    "built_from": [
     "query"
    ],
-   "source": "fe:clavia/shared/ListPage.tsx:453 \"title={`Nothing matches “${query}”`} line=\""
+   "source": "fe:clavia/shared/ListPage.tsx \"title={`Nothing matches “${query}”`} line=\""
   },
   {
    "screen": "mark",
@@ -1847,70 +1847,70 @@
    "built_from": [
     "connector_key"
    ],
-   "source": "fe:clavia/settings/ChannelsPage.tsx:56 \"title={`${c.name ?? c.connector_key} logo to come`} aria-hidden=\""
+   "source": "fe:clavia/settings/ChannelsPage.tsx \"title={`${c.name ?? c.connector_key} logo to come`} aria-hidden=\""
   },
   {
    "screen": "members-page",
    "kind": "tooltip",
    "text": "Members",
    "built_from": [],
-   "source": "fe:clavia/settings/MembersPage.tsx:37 \"Members\""
+   "source": "fe:clavia/settings/MembersPage.tsx \"Members\""
   },
   {
    "screen": "members-page",
    "kind": "tooltip",
    "text": "Search",
    "built_from": [],
-   "source": "fe:clavia/settings/MembersPage.tsx:60 \"Search\""
+   "source": "fe:clavia/settings/MembersPage.tsx \"Search\""
   },
   {
    "screen": "more-menu",
    "kind": "tooltip",
    "text": "More Actions",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx:143 \"More Actions\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"More Actions\""
   },
   {
    "screen": "name-field",
    "kind": "tooltip",
    "text": "Rename",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx:86 \"Rename\""
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Rename\""
   },
   {
    "screen": "new-request-page",
    "kind": "tooltip",
    "text": "e.g. Birch Labs sent their NDA for the pilot, can legal take a look?",
    "built_from": [],
-   "source": "fe:clavia/requests/NewRequestPage.tsx:143 \"e.g. Birch Labs sent their NDA for the pilot, can legal take a look?\""
+   "source": "fe:clavia/requests/NewRequestPage.tsx \"e.g. Birch Labs sent their NDA for the pilot, can legal take a look?\""
   },
   {
    "screen": "otp-view",
    "kind": "tooltip",
    "text": "Enter your username",
    "built_from": [],
-   "source": "fe:routes/Login.tsx:415 \"Enter your username\""
+   "source": "fe:routes/Login.tsx \"Enter your username\""
   },
   {
    "screen": "panel-header",
    "kind": "tooltip",
    "text": "Back",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx:469 \"Back\""
+   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"Back\""
   },
   {
    "screen": "password-view",
    "kind": "tooltip",
    "text": "Enter your username",
    "built_from": [],
-   "source": "fe:routes/Login.tsx:339 \"Enter your username\""
+   "source": "fe:routes/Login.tsx \"Enter your username\""
   },
   {
    "screen": "playbook-agent-thread",
    "kind": "toast",
    "text": "Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ?",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:408 \"toast(`Clavia's playbook could not be brought in${result?.sk\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"toast(`Clavia's playbook could not be brought in${result?.sk\""
   },
   {
    "screen": "playbook-agent-thread",
@@ -1919,182 +1919,182 @@
    "built_from": [
     "key"
    ],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:431 \"navigate(`/chat/${pbThreadId(key)}${chatId && chatId !== 'new' ?\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"navigate(`/chat/${pbThreadId(key)}${chatId && chatId !== 'new' ?\""
   },
   {
    "screen": "playbook-agent-thread",
    "kind": "toast",
    "text": "Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ?",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:439 \"toast(`Clavia's playbook could not be brought in${result?.sk\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"toast(`Clavia's playbook could not be brought in${result?.sk\""
   },
   {
    "screen": "playbook-agent-thread",
    "kind": "toast",
    "text": "Thanks for the feedback!",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx:512 \"if (reaction !== 'reset') toast('Thanks for the feedback!')\""
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"if (reaction !== 'reset') toast('Thanks for the feedback!')\""
   },
   {
    "screen": "playbook-artifact",
    "kind": "toast",
    "text": "Couldn't save your last changes, so the playbook was not cloned. Try again.",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx:320 \"Couldn't save your last changes, so the playbook was not cloned. Try a\""
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Couldn't save your last changes, so the playbook was not cloned. Try a\""
   },
   {
    "screen": "playbook-artifact",
    "kind": "toast",
    "text": "Back in drafts.",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx:331 \"toast('Back in drafts.')\""
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"toast('Back in drafts.')\""
   },
   {
    "screen": "playbook-artifact",
    "kind": "tooltip",
    "text": "Close",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx:481 \"Close\""
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Close\""
   },
   {
    "screen": "playbook-create-screen",
    "kind": "tooltip",
    "text": "Describe what the playbook should cover, or add relevant files",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookCreateScreen.tsx:38 \"Describe what the playbook should cover, or add relevant files\""
+   "source": "fe:clavia/playbooks/PlaybookCreateScreen.tsx \"Describe what the playbook should cover, or add relevant files\""
   },
   {
    "screen": "playbook-download",
    "kind": "toast",
    "text": "Couldn't download this playbook. Try again.",
    "built_from": [],
-   "source": "fe:clavia/playbooks/downloadPlaybook.tsx:73 \"Couldn't download this playbook. Try again.\""
+   "source": "fe:clavia/playbooks/downloadPlaybook.tsx \"Couldn't download this playbook. Try again.\""
   },
   {
    "screen": "playbook-picker",
    "kind": "toast",
    "text": "More than one playbook applies. Choose the one to review against.",
    "built_from": [],
-   "source": "fe:clavia/requests/RequestDetailPage.tsx:346 \"toast('More than one playbook applies. Choose the one to revie\""
+   "source": "fe:clavia/requests/RequestDetailPage.tsx \"toast('More than one playbook applies. Choose the one to revie\""
   },
   {
    "screen": "playbook-picker",
    "kind": "tooltip",
    "text": "Search playbooks",
    "built_from": [],
-   "source": "fe:word/review/parts/LibraryList.tsx:31 \"Search playbooks\""
+   "source": "fe:word/review/parts/LibraryList.tsx \"Search playbooks\""
   },
   {
    "screen": "playbook-picker",
    "kind": "tooltip",
    "text": "No matching playbooks",
    "built_from": [],
-   "source": "fe:word/review/parts/LibraryList.tsx:38 \"No matching playbooks\""
+   "source": "fe:word/review/parts/LibraryList.tsx \"No matching playbooks\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Search Clauses ( / )",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1007 \"Search Clauses  ( / )\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Search Clauses  ( / )\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Search clauses",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1018 \"Search clauses\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Search clauses\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Clear Search",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1039 \"Clear Search\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Clear Search\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Add Clause or Section",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1064 \"Add Clause or Section\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Add Clause or Section\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Untitled playbook",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1078 \"Untitled playbook\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Untitled playbook\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "When should this playbook be used? Clavia reads this to pick it for a contract.",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1088 \"When should this playbook be used? Clavia reads this to pick it for a\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"When should this playbook be used? Clavia reads this to pick it for a\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Drag to Reorder",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1111 \"Drag to Reorder\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Drag to Reorder\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Untitled section",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1117 \"Untitled section\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Untitled section\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Delete Section",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1132 \"Delete Section\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Delete Section\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Add Clause",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1137 \"Add Clause\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Add Clause\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "No clause matches that search",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1149 \"No clause matches that search\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"No clause matches that search\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "No clauses yet",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1157 \"No clauses yet\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"No clauses yet\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "No clauses in this version",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1165 \"No clauses in this version\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"No clauses in this version\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Show Clause List",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1180 \"Show Clause List\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Show Clause List\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Delete Section",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:1234 \"Delete Section\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Delete Section\""
   },
   {
    "screen": "playbook-view",
@@ -2103,7 +2103,7 @@
    "built_from": [
     "id"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:253 \"const clauseNode = (id: string) => scroll.current?.querySelector(`.pbv\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"const clauseNode = (id: string) => scroll.current?.querySelector(`.pbv\""
   },
   {
    "screen": "playbook-view",
@@ -2112,7 +2112,7 @@
    "built_from": [
     "clause"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:392 \"toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { lab\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { lab\""
   },
   {
    "screen": "playbook-view",
@@ -2121,28 +2121,28 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:398 \"toast(`Deleted “${name}” and its ${n === 1 ? 'clause' : `${n} clau\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted “${name}” and its ${n === 1 ? 'clause' : `${n} clau\""
   },
   {
    "screen": "playbook-view",
    "kind": "toast",
    "text": "A section with that name already exists.",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:407 \"if (!quiet) toast('A section with that name already exists.')\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"if (!quiet) toast('A section with that name already exists.')\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Hide Clause List",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:780 \"Hide Clause List\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Hide Clause List\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Rename Section",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:833 \"Rename Section\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Rename Section\""
   },
   {
    "screen": "playbook-view",
@@ -2151,7 +2151,7 @@
    "built_from": [
     "label"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:896 \"aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={del\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={del\""
   },
   {
    "screen": "playbook-view",
@@ -2161,35 +2161,35 @@
     "folded",
     "slot"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:912 \"const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Drag to Reorder",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:918 \"Drag to Reorder\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Drag to Reorder\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Untitled clause",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:924 \"Untitled clause\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Untitled clause\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Delete Clause",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:929 \"Delete Clause\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Delete Clause\""
   },
   {
    "screen": "playbook-view",
    "kind": "tooltip",
    "text": "Go to Section Start",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx:994 \"Go to Section Start\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"Go to Section Start\""
   },
   {
    "screen": "playbooks-list-screen",
@@ -2198,28 +2198,28 @@
    "built_from": [
     "updatedByName"
    ],
-   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx:169 \"<span title={`Last updated by ${p.updatedByName}`}>\""
+   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"<span title={`Last updated by ${p.updatedByName}`}>\""
   },
   {
    "screen": "playbooks-list-screen",
    "kind": "tooltip",
    "text": "Playbooks",
    "built_from": [],
-   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx:256 \"Playbooks\""
+   "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"Playbooks\""
   },
   {
    "screen": "project-page",
    "kind": "tooltip",
    "text": "Untitled project",
    "built_from": [],
-   "source": "fe:clavia/projects/ProjectPage.tsx:145 \"Untitled project\""
+   "source": "fe:clavia/projects/ProjectPage.tsx \"Untitled project\""
   },
   {
    "screen": "project-page",
    "kind": "tooltip",
    "text": "Ask about this project",
    "built_from": [],
-   "source": "fe:clavia/projects/ProjectPage.tsx:180 \"Ask about this project\""
+   "source": "fe:clavia/projects/ProjectPage.tsx \"Ask about this project\""
   },
   {
    "screen": "project-page",
@@ -2228,7 +2228,7 @@
    "built_from": [
     "Contract"
    ],
-   "source": "fe:clavia/projects/ProjectPage.tsx:221 \"title={`Add ${{ vaults: 'a Vault', playbooks: 'a Playbook',\""
+   "source": "fe:clavia/projects/ProjectPage.tsx \"title={`Add ${{ vaults: 'a Vault', playbooks: 'a Playbook',\""
   },
   {
    "screen": "projects-list-screen",
@@ -2237,14 +2237,14 @@
    "built_from": [
     "project"
    ],
-   "source": "fe:clavia/projects/ProjectsListScreen.tsx:104 \"toast(`Deleted “${p.name || 'Untitled project'}”`, { actio\""
+   "source": "fe:clavia/projects/ProjectsListScreen.tsx \"toast(`Deleted “${p.name || 'Untitled project'}”`, { actio\""
   },
   {
    "screen": "projects-list-screen",
    "kind": "tooltip",
    "text": "Projects",
    "built_from": [],
-   "source": "fe:clavia/projects/ProjectsListScreen.tsx:83 \"Projects\""
+   "source": "fe:clavia/projects/ProjectsListScreen.tsx \"Projects\""
   },
   {
    "screen": "quill",
@@ -2255,14 +2255,14 @@
     "pp",
     "pp"
    ],
-   "source": "fe:clavia/Quill.tsx:88 \"--u:${f2(u)};transform-origin:${f2(pp[0])}px ${f2(pp[1])}px\""
+   "source": "fe:clavia/Quill.tsx \"--u:${f2(u)};transform-origin:${f2(pp[0])}px ${f2(pp[1])}px\""
   },
   {
    "screen": "refine-prompt",
    "kind": "tooltip",
    "text": "Make it shorter, add a cap…",
    "built_from": [],
-   "source": "fe:word/review/parts/RefinePrompt.tsx:42 \"Make it shorter, add a cap…\""
+   "source": "fe:word/review/parts/RefinePrompt.tsx \"Make it shorter, add a cap…\""
   },
   {
    "screen": "request-artifact",
@@ -2271,42 +2271,42 @@
    "built_from": [
     "reg"
    ],
-   "source": "fe:clavia/intake/RequestArtifact.tsx:71 \"title={`From ${d.co!.regSay === 'the public register' ? 'the public r\""
+   "source": "fe:clavia/intake/RequestArtifact.tsx \"title={`From ${d.co!.regSay === 'the public register' ? 'the public r\""
   },
   {
    "screen": "request-artifact",
    "kind": "tooltip",
    "text": "From Salesforce",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestArtifact.tsx:76 \"From Salesforce\""
+   "source": "fe:clavia/intake/RequestArtifact.tsx \"From Salesforce\""
   },
   {
    "screen": "request-details-page",
    "kind": "tooltip",
    "text": "Request details",
    "built_from": [],
-   "source": "fe:clavia/settings/RequestDetailsPage.tsx:24 \"Request details\""
+   "source": "fe:clavia/settings/RequestDetailsPage.tsx \"Request details\""
   },
   {
    "screen": "request-details-page",
    "kind": "tooltip",
    "text": "These settings could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/settings/RequestDetailsPage.tsx:29 \"These settings could not be loaded\""
+   "source": "fe:clavia/settings/RequestDetailsPage.tsx \"These settings could not be loaded\""
   },
   {
    "screen": "request-details-page",
    "kind": "tooltip",
    "text": "Nothing is asked for yet",
    "built_from": [],
-   "source": "fe:clavia/settings/RequestDetailsPage.tsx:35 \"Nothing is asked for yet\""
+   "source": "fe:clavia/settings/RequestDetailsPage.tsx \"Nothing is asked for yet\""
   },
   {
    "screen": "request-draft-artifact",
    "kind": "tooltip",
    "text": "Close",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:25 \"Close\""
+   "source": "fe:clavia/artifact/viewers/RequestDraftArtifact.tsx \"Close\""
   },
   {
    "screen": "request-form",
@@ -2315,21 +2315,21 @@
    "built_from": [
     "number"
    ],
-   "source": "fe:clavia/intake/RequestForm.tsx:200 \"toast.success(`${number} is submitted`, {\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"toast.success(`${number} is submitted`, {\""
   },
   {
    "screen": "request-form",
    "kind": "error",
    "text": "${failed.length === 1 ? 'A document' :",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx:205 \"`${failed.length === 1 ? 'A document' : `${failed.length} docu\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"`${failed.length === 1 ? 'A document' : `${failed.length} docu\""
   },
   {
    "screen": "request-form",
    "kind": "tooltip",
    "text": "e.g. Fleetwise Mobility — Enterprise MNDA",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx:233 \"e.g. Fleetwise Mobility — Enterprise MNDA\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"e.g. Fleetwise Mobility — Enterprise MNDA\""
   },
   {
    "screen": "request-form",
@@ -2338,35 +2338,35 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestForm.tsx:296 \"st.error(`${f.name} could not be uploaded`, { description: f.error }))\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"st.error(`${f.name} could not be uploaded`, { description: f.error }))\""
   },
   {
    "screen": "request-form",
    "kind": "tooltip",
    "text": "e.g. Northwind EV Infrastructure",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx:306 \"e.g. Northwind EV Infrastructure\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"e.g. Northwind EV Infrastructure\""
   },
   {
    "screen": "request-form",
    "kind": "tooltip",
    "text": "e.g. 14 Calder Street, Leeds LS1 4AB",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx:312 \"e.g. 14 Calder Street, Leeds LS1 4AB\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"e.g. 14 Calder Street, Leeds LS1 4AB\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "This request could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1141 \"This request could not be loaded\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"This request could not be loaded\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Request not found",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1148 \"Request not found\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Request not found\""
   },
   {
    "screen": "request-page",
@@ -2376,7 +2376,7 @@
     "request_key",
     "first"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:1296 \"toast.success(`Recorded on ${r.request_key} for ${first}, who rea\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`Recorded on ${r.request_key} for ${first}, who rea\""
   },
   {
    "screen": "request-page",
@@ -2385,7 +2385,7 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:1358 \"st.error(`${f.name} could not be uploaded`, { description: f.error })\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"st.error(`${f.name} could not be uploaded`, { description: f.error })\""
   },
   {
    "screen": "request-page",
@@ -2395,7 +2395,7 @@
     "name",
     "request_key"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:1363 \"ed.title ?? f.name} is on ${r.request_key}`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"ed.title ?? f.name} is on ${r.request_key}`)\""
   },
   {
    "screen": "request-page",
@@ -2405,7 +2405,7 @@
     "name",
     "request_key"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:1365 \"st.error(`${f.name} could not be added to ${r.request_key}`, {\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"st.error(`${f.name} could not be added to ${r.request_key}`, {\""
   },
   {
    "screen": "request-page",
@@ -2414,133 +2414,133 @@
    "built_from": [
     "download"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:1408 \"toast.success(`“${a.download}” is downloading`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`“${a.download}” is downloading`)\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Set a type",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1462 \"Set a type\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Set a type\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Nobody",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1544 \"Nobody\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Nobody\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Set",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1570 \"Set\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Set\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Who the other side is",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1603 \"Who the other side is\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Who the other side is\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Ltd, Inc, GmbH…",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1613 \"Ltd, Inc, GmbH…\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Ltd, Inc, GmbH…\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Where it is incorporated",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1626 \"Where it is incorporated\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Where it is incorporated\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Its registration number",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1636 \"Its registration number\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Its registration number\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Its registered address",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1648 \"Its registered address\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Its registered address\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Which law governs it",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1659 \"Which law governs it\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Which law governs it\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "What the deal is called",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1676 \"What the deal is called\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"What the deal is called\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Set a stage",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1694 \"Set a stage\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Set a stage\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Set whose paper",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:1739 \"Set whose paper\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Set whose paper\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "No activity yet",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2043 \"No activity yet\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"No activity yet\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Nothing here yet",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2135 \"Nothing here yet\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Nothing here yet\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "No documents yet",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2160 \"No documents yet\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"No documents yet\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "No one on the deal team",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2206 \"No one on the deal team\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"No one on the deal team\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Show document",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2241 \"Show document\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Show document\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "More Actions",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2271 \"More Actions\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"More Actions\""
   },
   {
    "screen": "request-page",
@@ -2549,77 +2549,77 @@
    "built_from": [
     "request_key"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:2325 \"placeholder={`Ask about ${r.request_key}`}\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"placeholder={`Ask about ${r.request_key}`}\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Download",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2354 \"Download\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Download\""
   },
   {
    "screen": "request-page",
    "kind": "toast",
    "text": "Sending from Outlook comes with the connector, in a later phase.",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2360 \"={() => toast.info('Sending from Outlook comes with the connector, in\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"={() => toast.info('Sending from Outlook comes with the connector, in\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Email with Outlook",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2360 \"Email with Outlook\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Email with Outlook\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Comments",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2376 \"Comments\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Comments\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Hide Document",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2387 \"Hide Document\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Hide Document\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "What this version is",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2511 \"What this version is\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"What this version is\""
   },
   {
    "screen": "request-page",
    "kind": "toast",
    "text": "Link copied. Anyone in legal can open it.",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2625 \") => toast.success('Link copied. Anyone in legal can open it.')) },\""
+   "source": "fe:clavia/intake/RequestPage.tsx \") => toast.success('Link copied. Anyone in legal can open it.')) },\""
   },
   {
    "screen": "request-page",
    "kind": "toast",
    "text": "Link copied",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2626 \") => toast.success('Link copied')) },\""
+   "source": "fe:clavia/intake/RequestPage.tsx \") => toast.success('Link copied')) },\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "What this document is called",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2687 \"What this document is called\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"What this document is called\""
   },
   {
    "screen": "request-page",
    "kind": "tooltip",
    "text": "Delete Request",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx:2696 \"Delete Request\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Delete Request\""
   },
   {
    "screen": "request-page",
@@ -2628,7 +2628,7 @@
    "built_from": [
     "first"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:2744 \"placeholder={`Ask ${first} what you need to move this on`}\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"placeholder={`Ask ${first} what you need to move this on`}\""
   },
   {
    "screen": "request-page",
@@ -2637,7 +2637,7 @@
    "built_from": [
     "key"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:771 \"toast.success(`${key} is deleted.`, {\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`${key} is deleted.`, {\""
   },
   {
    "screen": "request-page",
@@ -2646,7 +2646,7 @@
    "built_from": [
     "key"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:783 \"toast.success(`${key} is back`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`${key} is back`)\""
   },
   {
    "screen": "request-page",
@@ -2656,7 +2656,7 @@
     "n",
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:810 \"toast.success(`v${n} is now “${name}”`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`v${n} is now “${name}”`)\""
   },
   {
    "screen": "request-page",
@@ -2665,7 +2665,7 @@
    "built_from": [
     "title"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:822 \"toast.success(`Renamed to ${title}`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`Renamed to ${title}`)\""
   },
   {
    "screen": "request-page",
@@ -2674,7 +2674,7 @@
    "built_from": [
     "title"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:842 \"toast.success(`${title} deleted`, {\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`${title} deleted`, {\""
   },
   {
    "screen": "request-page",
@@ -2683,7 +2683,7 @@
    "built_from": [
     "title"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:854 \"toast.success(`${title} is back`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`${title} is back`)\""
   },
   {
    "screen": "request-page",
@@ -2692,7 +2692,7 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:888 \"st.error(`${f.name} could not be uploaded`, { description: f.error })\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"st.error(`${f.name} could not be uploaded`, { description: f.error })\""
   },
   {
    "screen": "request-page",
@@ -2702,7 +2702,7 @@
     "name",
     "document"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:893 \".success(`${f.name} is now the latest version of ${d.title ?? 'this do\""
+   "source": "fe:clavia/intake/RequestPage.tsx \".success(`${f.name} is now the latest version of ${d.title ?? 'this do\""
   },
   {
    "screen": "request-page",
@@ -2711,21 +2711,21 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx:895 \"toast.error(`${f.name} could not be added`, {\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.error(`${f.name} could not be added`, {\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "This request could not be loaded",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:123 \"This request could not be loaded\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"This request could not be loaded\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "Request not found",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:132 \"Request not found\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"Request not found\""
   },
   {
    "screen": "requester-portal",
@@ -2734,126 +2734,126 @@
    "built_from": [
     "legal"
    ],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:176 \"toast.success(`Sent to ${assignee ? assignee.split(' ')[0] : 'leg\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"toast.success(`Sent to ${assignee ? assignee.split(' ')[0] : 'leg\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "Back to the request in Clavia",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:190 \"Back to the request in Clavia\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"Back to the request in Clavia\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "Your answer",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:243 \"Your answer\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"Your answer\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "No documents yet",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:271 \"No documents yet\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"No documents yet\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "No messages yet",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:278 \"No messages yet\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"No messages yet\""
   },
   {
    "screen": "requester-portal",
    "kind": "tooltip",
    "text": "Not yours to view",
    "built_from": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx:88 \"Not yours to view\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"Not yours to view\""
   },
   {
    "screen": "requests-list-screen",
    "kind": "tooltip",
    "text": "Contracts",
    "built_from": [],
-   "source": "fe:clavia/requests/RequestsListScreen.tsx:105 \"Contracts\""
+   "source": "fe:clavia/requests/RequestsListScreen.tsx \"Contracts\""
   },
   {
    "screen": "review",
    "kind": "toast",
    "text": "Note deleted",
    "built_from": [],
-   "source": "fe:clavia/screens/ReviewScreen.tsx:210 \"toast('Note deleted', {\""
+   "source": "fe:clavia/screens/ReviewScreen.tsx \"toast('Note deleted', {\""
   },
   {
    "screen": "review",
    "kind": "tooltip",
    "text": "Remove Column",
    "built_from": [],
-   "source": "fe:clavia/vault/VaultPage.tsx:128 \"Remove Column\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"Remove Column\""
   },
   {
    "screen": "review",
    "kind": "tooltip",
    "text": "Add Column",
    "built_from": [],
-   "source": "fe:clavia/vault/VaultPage.tsx:140 \"Add Column\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"Add Column\""
   },
   {
    "screen": "review",
    "kind": "tooltip",
    "text": "What do you want to know?",
    "built_from": [],
-   "source": "fe:clavia/vault/VaultPage.tsx:156 \"What do you want to know?\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"What do you want to know?\""
   },
   {
    "screen": "review-body",
    "kind": "tooltip",
    "text": "The review did not finish",
    "built_from": [],
-   "source": "fe:word/review/PlaybookReviewScreen.tsx:228 \"The review did not finish\""
+   "source": "fe:word/review/PlaybookReviewScreen.tsx \"The review did not finish\""
   },
   {
    "screen": "review-head",
    "kind": "tooltip",
    "text": "Search",
    "built_from": [],
-   "source": "fe:word/review/parts/ReviewHead.tsx:80 \"<SearchBox className=\""
+   "source": "fe:word/review/parts/ReviewHead.tsx \"<SearchBox className=\""
   },
   {
    "screen": "routing-rules-page",
    "kind": "tooltip",
    "text": "Routing rules",
    "built_from": [],
-   "source": "fe:clavia/settings/RoutingRulesPage.tsx:139 \"Routing rules\""
+   "source": "fe:clavia/settings/RoutingRulesPage.tsx \"Routing rules\""
   },
   {
    "screen": "screen-error-boundary",
    "kind": "tooltip",
    "text": "The pane stopped working",
    "built_from": [],
-   "source": "fe:word/review/PlaybookReviewScreen.tsx:272 \"The pane stopped working\""
+   "source": "fe:word/review/PlaybookReviewScreen.tsx \"The pane stopped working\""
   },
   {
    "screen": "share-chat",
    "kind": "toast",
    "text": "Could not reach the clipboard.",
    "built_from": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:335 \"() => toast('Could not reach the clipboard.'),\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"() => toast('Could not reach the clipboard.'),\""
   },
   {
    "screen": "share-dialog",
    "kind": "tooltip",
    "text": "Invite people",
    "built_from": [],
-   "source": "fe:clavia/chat/ShareChat.tsx:553 \"Invite people\""
+   "source": "fe:clavia/chat/ShareChat.tsx \"Invite people\""
   },
   {
    "screen": "shell",
    "kind": "tooltip",
    "text": "Settings",
    "built_from": [],
-   "source": "fe:clavia/Shell.tsx:226 \"Settings\""
+   "source": "fe:clavia/Shell.tsx \"Settings\""
   },
   {
    "screen": "status-filter",
@@ -2862,7 +2862,7 @@
    "built_from": [
     "toLowerCase"
    ],
-   "source": "fe:clavia/intake/CommentsPane.tsx:840 \"title={`Show the ${COMMENT_STATUS_LABEL[key].toLowerCase()\""
+   "source": "fe:clavia/intake/CommentsPane.tsx \"title={`Show the ${COMMENT_STATUS_LABEL[key].toLowerCase()\""
   },
   {
    "screen": "template-page",
@@ -2871,49 +2871,49 @@
    "built_from": [
     "template"
    ],
-   "source": "fe:clavia/templates/TemplatePage.tsx:303 \"'Untitled template'}” is downloading for Word`)\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}” is downloading for Word`)\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Field name",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:331 \"Field name\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Field name\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Delete Field",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:336 \"Delete Field\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Delete Field\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "An example value",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:346 \"An example value\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"An example value\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Describe the deal, or attach a document",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:365 \"Describe the deal, or attach a document\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Describe the deal, or attach a document\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Fill from a document in your Vault",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:377 \"Fill from a document in your Vault\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Fill from a document in your Vault\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Fill",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:383 \"Fill\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Fill\""
   },
   {
    "screen": "template-page",
@@ -2922,7 +2922,7 @@
    "built_from": [
     "template"
    ],
-   "source": "fe:clavia/templates/TemplatePage.tsx:430 \"'Untitled template'}” is published`)\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}” is published`)\""
   },
   {
    "screen": "template-page",
@@ -2931,49 +2931,49 @@
    "built_from": [
     "key"
    ],
-   "source": "fe:clavia/templates/TemplatePage.tsx:457 \"if (key) fieldsEl.current?.querySelector<HTMLInputElement>(`input[data\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"if (key) fieldsEl.current?.querySelector<HTMLInputElement>(`input[data\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Untitled template",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:466 \"Untitled template\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Untitled template\""
   },
   {
    "screen": "template-page",
    "kind": "tooltip",
    "text": "Fill from a document",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatePage.tsx:501 \"Fill from a document\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"Fill from a document\""
   },
   {
    "screen": "template-picker",
    "kind": "tooltip",
    "text": "Find a template…",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx:78 \"Find a template…\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"Find a template…\""
   },
   {
    "screen": "templates-list-screen",
    "kind": "tooltip",
    "text": "Templates",
    "built_from": [],
-   "source": "fe:clavia/templates/TemplatesListScreen.tsx:32 \"Templates\""
+   "source": "fe:clavia/templates/TemplatesListScreen.tsx \"Templates\""
   },
   {
    "screen": "thread-screen",
    "kind": "toast",
    "text": "Copied.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:104 \"() => toast('Copied.'),\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"() => toast('Copied.'),\""
   },
   {
    "screen": "thread-screen",
    "kind": "toast",
    "text": "Could not copy.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:105 \"() => toast('Could not copy.'),\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"() => toast('Could not copy.'),\""
   },
   {
    "screen": "thread-view",
@@ -2982,84 +2982,84 @@
    "built_from": [
     "total"
    ],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:498 \"title={`This chat has cost ${usd(total)}`} data-band={costBand(total)\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"title={`This chat has cost ${usd(total)}`} data-band={costBand(total)\""
   },
   {
    "screen": "thread-view",
    "kind": "toast",
    "text": "No files in this conversation yet.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:527 \"return void toast('No files in this conversation yet.')\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"return void toast('No files in this conversation yet.')\""
   },
   {
    "screen": "thread-view",
    "kind": "toast",
    "text": "Moving chats into projects comes with the project page.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:544 \", run: () => toast('Moving chats into projects comes with the project\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \", run: () => toast('Moving chats into projects comes with the project\""
   },
   {
    "screen": "thread-view",
    "kind": "tooltip",
    "text": "Jump to latest",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:566 \"Jump to latest\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Jump to latest\""
   },
   {
    "screen": "thread-view",
    "kind": "tooltip",
    "text": "Write a message…",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:578 \"Write a message…\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Write a message…\""
   },
   {
    "screen": "thread-view",
    "kind": "toast",
    "text": "Clavia is still answering — send that once it lands.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:583 \"toast('Clavia is still answering — send that once it land\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Clavia is still answering — send that once it land\""
   },
   {
    "screen": "title",
    "kind": "toast",
    "text": "Marked unread.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:294 \", run: () => toast('Marked unread.') },\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \", run: () => toast('Marked unread.') },\""
   },
   {
    "screen": "title",
    "kind": "toast",
    "text": "Adding chats to projects comes with the project page.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:301 \", run: () => toast('Adding chats to projects comes with the project pa\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \", run: () => toast('Adding chats to projects comes with the project pa\""
   },
   {
    "screen": "title",
    "kind": "toast",
    "text": "Conversation deleted.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:312 \"toast('Conversation deleted.')\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Conversation deleted.')\""
   },
   {
    "screen": "user-turn",
    "kind": "tooltip",
    "text": "Update message",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:210 \"Update message\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Update message\""
   },
   {
    "screen": "user-turn",
    "kind": "toast",
    "text": "Editing a sent message comes with a live model.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx:250 \"Click={() => toast('Editing a sent message comes with a live model.')}\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Click={() => toast('Editing a sent message comes with a live model.')}\""
   },
   {
    "screen": "vault-list-screen",
    "kind": "tooltip",
    "text": "Vault",
    "built_from": [],
-   "source": "fe:clavia/vault/VaultListScreen.tsx:63 \"Vault\""
+   "source": "fe:clavia/vault/VaultListScreen.tsx \"Vault\""
   },
   {
    "screen": "vault-list-screen",
@@ -3068,7 +3068,7 @@
    "built_from": [
     "vault"
    ],
-   "source": "fe:clavia/vault/VaultListScreen.tsx:84 \"toast(`Deleted “${v.name || 'Untitled vault'}”`, { action:\""
+   "source": "fe:clavia/vault/VaultListScreen.tsx \"toast(`Deleted “${v.name || 'Untitled vault'}”`, { action:\""
   },
   {
    "screen": "vault-page",
@@ -3077,7 +3077,7 @@
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/vault/VaultPage.tsx:239 \"toast(`Removed “${f.name}”`, { action: { label: 'Undo', onClick: (\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"toast(`Removed “${f.name}”`, { action: { label: 'Undo', onClick: (\""
   },
   {
    "screen": "vault-page",
@@ -3086,14 +3086,14 @@
    "built_from": [
     "src"
    ],
-   "source": "fe:clavia/vault/VaultPage.tsx:241 \": string) => toast(`Choosing files from ${src} comes with the connecto\""
+   "source": "fe:clavia/vault/VaultPage.tsx \": string) => toast(`Choosing files from ${src} comes with the connecto\""
   },
   {
    "screen": "vault-page",
    "kind": "tooltip",
    "text": "Untitled vault",
    "built_from": [],
-   "source": "fe:clavia/vault/VaultPage.tsx:272 \"Untitled vault\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"Untitled vault\""
   }
  ],
  "automations": [
@@ -3109,7 +3109,7 @@
     "chargepoint_legal_playbook_final"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_3.json:87 \"Ask Clavia | Get playbook by name\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_3.json \"Ask Clavia | Get playbook by name\""
   },
   {
    "id": "6ad0b3845b46b51bd731c983",
@@ -3121,7 +3121,7 @@
    "writes": [],
    "reads": [],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ad0b3845b46b51bd731c983_2.json:100 \"Chargepoint | Legal Use Case | Doc Suggestions\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ad0b3845b46b51bd731c983_2.json \"Chargepoint | Legal Use Case | Doc Suggestions\""
   },
   {
    "id": "6a6748003e134e549715ae8c",
@@ -3139,7 +3139,7 @@
    "calls": [
     "66dfd76eb70dad256986b784"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json:878 \"Chargepoint | Legal Use Case | Sending Agreement for Analysis\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json \"Chargepoint | Legal Use Case | Sending Agreement for Analysis\""
   },
   {
    "id": "6ab4da6257877b064e8fe265",
@@ -3155,7 +3155,7 @@
    "calls": [
     "66dfd76eb70dad256986b784"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_67.json:193 \"Chargepoint || Refine With AI\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_67.json \"Chargepoint || Refine With AI\""
   },
   {
    "id": "6ae5f8112d67f044db3938c9",
@@ -3169,7 +3169,7 @@
     "service_hub_case"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae5f8112d67f044db3938c9_1.json:146 \"LB | chat.comments\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae5f8112d67f044db3938c9_1.json \"LB | chat.comments\""
   },
   {
    "id": "6ae1a1900b29da15b974fb0c",
@@ -3197,7 +3197,7 @@
    "calls": [
     "6ae1a13d557e6b6abcc046bf"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:283 \"LB | contract.open_from_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json \"LB | contract.open_from_request\""
   },
   {
    "id": "6ae1a2dedd4a2e2af4580aec",
@@ -3217,7 +3217,7 @@
    "calls": [
     "6ae1ad46c683b83e43c3378f"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:276 \"LB | intake.change_status\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json \"LB | intake.change_status\""
   },
   {
    "id": "6ae1a3c8e88be842a131fa90",
@@ -3236,7 +3236,7 @@
     "OBJ_lb_workspace"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:147 \"LB | intake.check_details\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json \"LB | intake.check_details\""
   },
   {
    "id": "6ae1a4eee88be842a1321ac6",
@@ -3259,7 +3259,7 @@
     "6ae1a3f1dd4a2e2af4583dcf",
     "6ae1ad46c683b83e43c3378f"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:308 \"LB | intake.create_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json \"LB | intake.create_request\""
   },
   {
    "id": "6ae1a2d3ee6a624e0e15fa3d",
@@ -3279,7 +3279,7 @@
    "calls": [
     "6ae1ad46c683b83e43c3378f"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:161 \"LB | intake.post_activity\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json \"LB | intake.post_activity\""
   },
   {
    "id": "6ae1ad46c683b83e43c3378f",
@@ -3294,7 +3294,7 @@
     "OBJ_lb_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:80 \"LB | intake.resolve_actor\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json \"LB | intake.resolve_actor\""
   },
   {
    "id": "6ae1a3f1dd4a2e2af4583dcf",
@@ -3317,7 +3317,7 @@
    "calls": [
     "6ae1ad46c683b83e43c3378f"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:243 \"LB | intake.route_request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json \"LB | intake.route_request\""
   },
   {
    "id": "6ae182ccf0959a6e5a711f6f",
@@ -3336,7 +3336,7 @@
     "OBJ_lb_playbook"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json:305 \"LB | playbook.archive\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"LB | playbook.archive\""
   },
   {
    "id": "6ae185aef0959a6e5a716110",
@@ -3356,7 +3356,7 @@
     "OBJ_lb_playbook_version"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json:169 \"LB | playbook.duplicate\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json \"LB | playbook.duplicate\""
   },
   {
    "id": "6ae1a3d90b29da15b98ab40e",
@@ -3377,7 +3377,7 @@
     "e_playbook"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_1.json:238 \"LB | playbook.import_from_eb\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_1.json \"LB | playbook.import_from_eb\""
   },
   {
    "id": "6ae1a13d557e6b6abcc046bf",
@@ -3395,7 +3395,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json:155 \"LB | playbook.match_contract\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json \"LB | playbook.match_contract\""
   },
   {
    "id": "6ae1882cc683b83e439326f7",
@@ -3409,7 +3409,7 @@
    ],
    "reads": [],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json:103 \"LB | playbook.on_clause_change\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json \"LB | playbook.on_clause_change\""
   },
   {
    "id": "6ae185a10b29da15b96fce87",
@@ -3428,7 +3428,7 @@
     "OBJ_lb_playbook_version"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_2.json:190 \"LB | playbook.publish\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_2.json \"LB | playbook.publish\""
   },
   {
    "id": "6ae185a8dd4a2e2af451e16b",
@@ -3448,7 +3448,7 @@
     "OBJ_lb_playbook_version"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_1.json:198 \"LB | playbook.restore_version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_1.json \"LB | playbook.restore_version\""
   },
   {
    "id": "6ae1a2b0ee6a624e0e15f782",
@@ -3469,7 +3469,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:174 \"LB | review.complete\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json \"LB | review.complete\""
   },
   {
    "id": "6ae1a26a0b29da15b9799184",
@@ -3490,7 +3490,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:227 \"LB | review.decide_clause\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json \"LB | review.decide_clause\""
   },
   {
    "id": "6ae1a21ce88be842a131aa2f",
@@ -3516,7 +3516,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:292 \"LB | review.start\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json \"LB | review.start\""
   },
   {
    "id": "6add049cf14ba609d4f92000",
@@ -3536,7 +3536,7 @@
     "legal_template"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:390 \"Legal Document | Add\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json \"Legal Document | Add\""
   },
   {
    "id": "6addd575fabd1f57db8843f2",
@@ -3554,7 +3554,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:101 \"Legal Document | Approval\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json \"Legal Document | Approval\""
   },
   {
    "id": "6add049ef14ba609d4f9200e",
@@ -3571,7 +3571,7 @@
     "legal_document"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 \"Legal Document | Change\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json \"Legal Document | Change\""
   },
   {
    "id": "6add049d4c0e205463f2d4de",
@@ -3589,7 +3589,7 @@
     "legal_intake_settings"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json:209 \"Legal Document | Compare\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json \"Legal Document | Compare\""
   },
   {
    "id": "6adf4d01dc9159704c386e3d",
@@ -3601,7 +3601,7 @@
    "writes": [],
    "reads": [],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json:85 \"Legal Document | Doc API\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json \"Legal Document | Doc API\""
   },
   {
    "id": "6add049f4c0e205463f2d4f5",
@@ -3616,7 +3616,7 @@
     "legal_intake_settings"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_0.json:189 \"Legal Document | Export\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_0.json \"Legal Document | Export\""
   },
   {
    "id": "6adf4d0a923f9d23880fb640",
@@ -3637,7 +3637,7 @@
    "calls": [
     "689aed17aebbc06353598193"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json:229 \"Legal Document | Save Version\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json \"Legal Document | Save Version\""
   },
   {
    "id": "6add009a4c0e205463f23018",
@@ -3655,7 +3655,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 \"Legal Intake | Add Note\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json \"Legal Intake | Add Note\""
   },
   {
    "id": "6adf523fdc9159704c39f9f3",
@@ -3675,7 +3675,7 @@
     "service_hub_case"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json:201 \"Legal Intake | After Turn\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json \"Legal Intake | After Turn\""
   },
   {
    "id": "6adcef0b3eb44e40e00be9a4",
@@ -3701,7 +3701,7 @@
     "67a48d37f8f1744841dabb63",
     "6ab251e5b3c7c06edc0519c4"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json:357 \"Legal Intake | Before Turn\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_2.json \"Legal Intake | Before Turn\""
   },
   {
    "id": "6add009cf14ba609d4f88640",
@@ -3719,7 +3719,7 @@
     "legal_document"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:164 \"Legal Intake | Change Comment\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json \"Legal Intake | Change Comment\""
   },
   {
    "id": "6add009bf14ba609d4f885d9",
@@ -3736,7 +3736,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 \"Legal Intake | Change Deal Team\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json \"Legal Intake | Change Deal Team\""
   },
   {
    "id": "6ae30f909f98372f255c3544",
@@ -3754,7 +3754,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json:148 \"Legal Intake | Check Details\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json \"Legal Intake | Check Details\""
   },
   {
    "id": "6adca356a9322f77ca4a336b",
@@ -3774,7 +3774,7 @@
     "legal_template"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:369 \"Legal Intake | Create Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json \"Legal Intake | Create Request\""
   },
   {
    "id": "6ae307518ca2527ac1dab5bb",
@@ -3798,7 +3798,7 @@
     "6adca356a9322f77ca4a336b",
     "6ae3110f56c6807dc1e6dbdf"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:602 \"Legal Intake | Create Request (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"Legal Intake | Create Request (gated)\""
   },
   {
    "id": "6ae43df83687116aedfd403d",
@@ -3821,7 +3821,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_1.json:269 \"Legal Intake | Delete Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_1.json \"Legal Intake | Delete Request\""
   },
   {
    "id": "6adca357a9322f77ca4a339d",
@@ -3840,7 +3840,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_4.json:151 \"Legal Intake | Get Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_4.json \"Legal Intake | Get Request\""
   },
   {
    "id": "6adca4087922217b4163b707",
@@ -3855,7 +3855,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_0.json:115 \"Legal Intake | List Requests\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_0.json \"Legal Intake | List Requests\""
   },
   {
    "id": "6add09274c0e205463f33859",
@@ -3869,7 +3869,7 @@
     "legal_template"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_0.json:59 \"Legal Intake | List Templates\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_0.json \"Legal Intake | List Templates\""
   },
   {
    "id": "6ae378a375c9f421854882ed",
@@ -3887,7 +3887,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:205 \"Legal Intake | Mask at completion\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json \"Legal Intake | Mask at completion\""
   },
   {
    "id": "6ae34f098ca2527ac107ac01",
@@ -3905,7 +3905,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json:281 \"Legal Intake | QA test records (test only)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_3.json \"Legal Intake | QA test records (test only)\""
   },
   {
    "id": "6ae500e33687116aedcd57db",
@@ -3928,7 +3928,7 @@
    "calls": [
     "66dfd76eb70dad256986b784"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_2.json:349 \"Legal Intake | Refresh Summary\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_2.json \"Legal Intake | Refresh Summary\""
   },
   {
    "id": "6ae3110f56c6807dc1e6dbdf",
@@ -3948,7 +3948,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:176 \"Legal Intake | Route Request\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json \"Legal Intake | Route Request\""
   },
   {
    "id": "6adde3a9fabd1f57db8a6177",
@@ -3964,7 +3964,7 @@
     "legal_intake_settings"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:85 \"Legal Intake | Settings\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json \"Legal Intake | Settings\""
   },
   {
    "id": "6addd56ffabd1f57db884308",
@@ -3984,7 +3984,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_3.json:271 \"Legal Intake | Signing\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_3.json \"Legal Intake | Signing\""
   },
   {
    "id": "6adcfd7f230de622dde3affc",
@@ -4005,7 +4005,7 @@
    "calls": [
     "689aed17aebbc06353598193"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:219 \"Legal Intake | Update Draft\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json \"Legal Intake | Update Draft\""
   },
   {
    "id": "6adca4097922217b4163b717",
@@ -4023,7 +4023,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:169 \"Legal Intake | Update Field\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json \"Legal Intake | Update Field\""
   },
   {
    "id": "6acf2c7d57eccf7a5e14f16b",
@@ -4042,7 +4042,7 @@
    "calls": [
     "66dfd76eb70dad256986b784"
    ],
-   "source": "be:entities/WORKFLOW_DEFINITION/6acf2c7d57eccf7a5e14f16b_5.json:210 \"Playbook | Analyse document\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6acf2c7d57eccf7a5e14f16b_5.json \"Playbook | Analyse document\""
   }
  ],
  "kinds": [
@@ -4051,378 +4051,378 @@
    "value": "contract_review",
    "id": "kind.obj-lb-contract-type.contract-review",
    "from": "pick list OBJ_lb_contract.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:78 \"contract_review\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json \"contract_review\""
   },
   {
    "list": "obj-lb-contract-type",
    "value": "new_contract",
    "id": "kind.obj-lb-contract-type.new-contract",
    "from": "pick list OBJ_lb_contract.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:82 \"new_contract\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json \"new_contract\""
   },
   {
    "list": "obj-lb-contract-type",
    "value": "legal_question",
    "id": "kind.obj-lb-contract-type.legal-question",
    "from": "pick list OBJ_lb_contract.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:86 \"legal_question\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json \"legal_question\""
   },
   {
    "list": "obj-lb-contract-type",
    "value": "signature",
    "id": "kind.obj-lb-contract-type.signature",
    "from": "pick list OBJ_lb_contract.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:90 \"signature\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json \"signature\""
   },
   {
    "list": "obj-lb-request-due-source",
    "value": "requester",
    "id": "kind.obj-lb-request-due-source.requester",
    "from": "pick list OBJ_lb_request.due_source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:591 \"requester\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"requester\""
   },
   {
    "list": "obj-lb-request-due-source",
    "value": "rule",
    "id": "kind.obj-lb-request-due-source.rule",
    "from": "pick list OBJ_lb_request.due_source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:595 \"rule\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"rule\""
   },
   {
    "list": "obj-lb-request-due-source",
    "value": "default",
    "id": "kind.obj-lb-request-due-source.default",
    "from": "pick list OBJ_lb_request.due_source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:599 \"default\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"default\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "teams",
    "id": "kind.obj-lb-request-source.teams",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:337 \"teams\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"teams\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "slack",
    "id": "kind.obj-lb-request-source.slack",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:341 \"slack\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"slack\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "outlook",
    "id": "kind.obj-lb-request-source.outlook",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:345 \"outlook\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"outlook\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "gmail",
    "id": "kind.obj-lb-request-source.gmail",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:349 \"gmail\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"gmail\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "jira",
    "id": "kind.obj-lb-request-source.jira",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:353 \"jira\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"jira\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "servicenow",
    "id": "kind.obj-lb-request-source.servicenow",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:357 \"servicenow\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"servicenow\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "salesforce",
    "id": "kind.obj-lb-request-source.salesforce",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:361 \"salesforce\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"salesforce\""
   },
   {
    "list": "obj-lb-request-source",
    "value": "manual",
    "id": "kind.obj-lb-request-source.manual",
    "from": "pick list OBJ_lb_request.source",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:365 \"manual\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"manual\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "nda",
    "id": "kind.obj-lb-request-type.nda",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:97 \"nda\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"nda\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "contract_review",
    "id": "kind.obj-lb-request-type.contract-review",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:101 \"contract_review\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"contract_review\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "drafting",
    "id": "kind.obj-lb-request-type.drafting",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:105 \"drafting\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"drafting\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "advice",
    "id": "kind.obj-lb-request-type.advice",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:109 \"advice\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"advice\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "termination",
    "id": "kind.obj-lb-request-type.termination",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:113 \"termination\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"termination\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "privacy",
    "id": "kind.obj-lb-request-type.privacy",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:117 \"privacy\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"privacy\""
   },
   {
    "list": "obj-lb-request-type",
    "value": "signature",
    "id": "kind.obj-lb-request-type.signature",
    "from": "pick list OBJ_lb_request.type",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:121 \"signature\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"signature\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "event",
    "id": "kind.obj-lb-request-activity-kind.event",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:94 \"event\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"event\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "comment",
    "id": "kind.obj-lb-request-activity-kind.comment",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 \"comment\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"comment\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "note",
    "id": "kind.obj-lb-request-activity-kind.note",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 \"note\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"note\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "reply",
    "id": "kind.obj-lb-request-activity-kind.reply",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:106 \"reply\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"reply\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "version",
    "id": "kind.obj-lb-request-activity-kind.version",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:110 \"version\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"version\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "status",
    "id": "kind.obj-lb-request-activity-kind.status",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:114 \"status\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"status\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "assign",
    "id": "kind.obj-lb-request-activity-kind.assign",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:118 \"assign\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"assign\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "email",
    "id": "kind.obj-lb-request-activity-kind.email",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:122 \"email\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"email\""
   },
   {
    "list": "obj-lb-request-activity-kind",
    "value": "clavia",
    "id": "kind.obj-lb-request-activity-kind.clavia",
    "from": "pick list OBJ_lb_request_activity.kind",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:126 \"clavia\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json \"clavia\""
   },
   {
    "list": "legal-document-kind",
    "value": "document",
    "id": "kind.legal-document-kind.document",
    "from": "pick list legal_document.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_document_5.json:82 \"document\""
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"document\""
   },
   {
    "list": "legal-document-kind",
    "value": "comparison",
    "id": "kind.legal-document-kind.comparison",
    "from": "pick list legal_document.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_document_5.json:86 \"comparison\""
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"comparison\""
   },
   {
    "list": "legal-request-source",
    "value": "slack",
    "id": "kind.legal-request-source.slack",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:263 \"slack\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"slack\""
   },
   {
    "list": "legal-request-source",
    "value": "teams",
    "id": "kind.legal-request-source.teams",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:267 \"teams\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"teams\""
   },
   {
    "list": "legal-request-source",
    "value": "outlook",
    "id": "kind.legal-request-source.outlook",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:271 \"outlook\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"outlook\""
   },
   {
    "list": "legal-request-source",
    "value": "gmail",
    "id": "kind.legal-request-source.gmail",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:275 \"gmail\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"gmail\""
   },
   {
    "list": "legal-request-source",
    "value": "jira",
    "id": "kind.legal-request-source.jira",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:279 \"jira\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"jira\""
   },
   {
    "list": "legal-request-source",
    "value": "servicenow",
    "id": "kind.legal-request-source.servicenow",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:283 \"servicenow\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"servicenow\""
   },
   {
    "list": "legal-request-source",
    "value": "salesforce",
    "id": "kind.legal-request-source.salesforce",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:287 \"salesforce\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"salesforce\""
   },
   {
    "list": "legal-request-source",
    "value": "form",
    "id": "kind.legal-request-source.form",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:291 \"form\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"form\""
   },
   {
    "list": "legal-request-source",
    "value": "manual",
    "id": "kind.legal-request-source.manual",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:295 \"manual\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"manual\""
   },
   {
    "list": "legal-request-source",
    "value": "chat",
    "id": "kind.legal-request-source.chat",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:299 \"chat\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"chat\""
   },
   {
    "list": "legal-request-type",
    "value": "NDA",
    "id": "kind.legal-request-type.nda",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:125 \"NDA\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"NDA\""
   },
   {
    "list": "legal-request-type",
    "value": "Contract review",
    "id": "kind.legal-request-type.contract-review",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:129 \"Contract review\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Contract review\""
   },
   {
    "list": "legal-request-type",
    "value": "Drafting",
    "id": "kind.legal-request-type.drafting",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:133 \"Drafting\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Drafting\""
   },
   {
    "list": "legal-request-type",
    "value": "Advice",
    "id": "kind.legal-request-type.advice",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:137 \"Advice\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Advice\""
   },
   {
    "list": "legal-request-type",
    "value": "Termination",
    "id": "kind.legal-request-type.termination",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:141 \"Termination\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Termination\""
   },
   {
    "list": "legal-request-type",
    "value": "Privacy",
    "id": "kind.legal-request-type.privacy",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:145 \"Privacy\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Privacy\""
   },
   {
    "list": "legal-request-type",
    "value": "Signature",
    "id": "kind.legal-request-type.signature",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:149 \"Signature\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Signature\""
   },
   {
    "list": "legal-template-kind",
    "value": "agreement",
    "id": "kind.legal-template-kind.agreement",
    "from": "pick list legal_template.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_template_0.json:63 \"agreement\""
+   "source": "be:entities/ENTITY_TYPE/legal_template_0.json \"agreement\""
   },
   {
    "list": "legal-template-kind",
    "value": "addendum",
    "id": "kind.legal-template-kind.addendum",
    "from": "pick list legal_template.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_template_0.json:67 \"addendum\""
+   "source": "be:entities/ENTITY_TYPE/legal_template_0.json \"addendum\""
   },
   {
    "list": "legal-template-kind",
    "value": "order_form",
    "id": "kind.legal-template-kind.order-form",
    "from": "pick list legal_template.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_template_0.json:71 \"order_form\""
+   "source": "be:entities/ENTITY_TYPE/legal_template_0.json \"order_form\""
   },
   {
    "list": "legal-template-kind",
    "value": "letter",
    "id": "kind.legal-template-kind.letter",
    "from": "pick list legal_template.kind",
-   "source": "be:entities/ENTITY_TYPE/legal_template_0.json:75 \"letter\""
+   "source": "be:entities/ENTITY_TYPE/legal_template_0.json \"letter\""
   }
  ],
  "json_id_paths": [
@@ -4431,119 +4431,119 @@
    "field": "split_ids",
    "path": "split_ids[]",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:471 \"split_ids\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"split_ids\""
   },
   {
    "holder": "obj-lb-request",
    "field": "thread_ref",
    "path": "thread_ref.thread_id",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:570 \"thread_id\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"thread_id\""
   },
   {
    "holder": "obj-lb-request",
    "field": "thread_ref",
    "path": "thread_ref.message_id",
    "points_to": "service-hub-message",
-   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:573 \"message_id\""
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"message_id\""
   },
   {
    "holder": "legal-activity",
    "field": "ref",
    "path": "ref.docId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json:171 \"docId\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"docId\""
   },
   {
    "holder": "legal-activity",
    "field": "who",
    "path": "who.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json:72 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"userId\""
   },
   {
    "holder": "legal-comment",
    "field": "author",
    "path": "author.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json:132 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json \"userId\""
   },
   {
    "holder": "legal-comment",
    "field": "mentions",
    "path": "mentions[].userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json:159 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json \"userId\""
   },
   {
    "holder": "legal-comment",
    "field": "replies",
    "path": "replies[].author.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json:225 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json \"userId\""
   },
   {
    "holder": "legal-comment",
    "field": "word",
    "path": "word.importedBy.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json:310 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_comment_3.json \"userId\""
   },
   {
    "holder": "legal-document",
    "field": "lastEdited",
    "path": "lastEdited.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_document_5.json:141 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"userId\""
   },
   {
    "holder": "legal-document",
    "field": "signing",
    "path": "signing.envelopeId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_document_5.json:118 \"envelopeId\""
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"envelopeId\""
   },
   {
    "holder": "legal-request",
    "field": "contact",
    "path": "contact.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:807 \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.ownerUserId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:568 \"ownerUserId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"ownerUserId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:571 \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "dealTeam",
    "path": "dealTeam[].userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:446 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "submitter",
    "path": "submitter.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:321 \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "templateIds",
    "path": "templateIds[]",
    "points_to": "legal-template",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json:601 \"templateIds\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"templateIds\""
   }
  ],
  "gaps": {
@@ -4584,7 +4584,7 @@
    {
     "automation_id": "6ae5d9479bb47a32e2e92165",
     "binding": "CHAT_ROLES",
-    "source": "fe:data/chatShare.ts:34 \"{ id: '6ae5d9479bb47a32e2e92165', label: 'Admin' },\"",
+    "source": "fe:data/chatShare.ts \"{ id: '6ae5d9479bb47a32e2e92165', label: 'Admin' },\"",
     "controls": [
      "screen.share-dialog.back",
      "screen.share-dialog.invite",
@@ -4595,7 +4595,7 @@
    {
     "automation_id": "6ae5d9499bb47a32e2e92166",
     "binding": "CHAT_ROLES",
-    "source": "fe:data/chatShare.ts:35 \"{ id: '6ae5d9499bb47a32e2e92166', label: 'Contributor' },\"",
+    "source": "fe:data/chatShare.ts \"{ id: '6ae5d9499bb47a32e2e92166', label: 'Contributor' },\"",
     "controls": [
      "screen.share-dialog.back",
      "screen.share-dialog.invite",
@@ -4606,7 +4606,7 @@
    {
     "automation_id": "6ae5d94a9bb47a32e2e92167",
     "binding": "CHAT_ROLES",
-    "source": "fe:data/chatShare.ts:36 \"{ id: '6ae5d94a9bb47a32e2e92167', label: 'Commenter' },\"",
+    "source": "fe:data/chatShare.ts \"{ id: '6ae5d94a9bb47a32e2e92167', label: 'Commenter' },\"",
     "controls": [
      "screen.share-dialog.back",
      "screen.share-dialog.invite",
@@ -4628,8 +4628,8 @@
    "screen.user-turn.copy-2"
   ],
   "control_ids_kept_apart": [
-   "screen.bot-turn.copy-2: screen.bot-turn.copy named another control in the previous inventory (fe:clavia/chat/ThreadScreen.tsx:173 \"Copy\")",
-   "screen.user-turn.copy-2: screen.user-turn.copy named another control in the previous inventory (fe:clavia/chat/ThreadScreen.tsx:223 \"Copy\")"
+   "screen.bot-turn.copy-2: screen.bot-turn.copy named another control in the previous inventory (fe:clavia/chat/ThreadScreen.tsx \"Copy\")",
+   "screen.user-turn.copy-2: screen.user-turn.copy named another control in the previous inventory (fe:clavia/chat/ThreadScreen.tsx \"Copy\")"
   ]
  }
 }

@@ -1,6 +1,6 @@
 # Answers from the PM team
 
-One row per answer. Copy the answer line from questions.md, then fill in who, the date and the answer.
+One row per answer, written by pm-loop's session (`save_answer.py`). Do not edit by hand.
 
 | question | who | date | answer |
 |---|---|---|---|

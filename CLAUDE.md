@@ -23,7 +23,7 @@ owns it. Everything else is built from it.
   does not invent it. It asks, or writes a question in the book.
 - **The PM team is the reference.** Legal Brain copies no other product. A rule becomes `decided`
   only when a PM answer confirms it. PM answers live in `prd-work/pm/answers.md` and are quoted as
-  `pm:answers.md:<line> "<words>"`.
+  `pm:answers.md "<words>"`. A source names the file and the words, never a line number.
 - **Every rule gets a plain-words test and a proof.** `write-proofs` writes the expected result
   before anything is built. `prove` runs it and saves the evidence. A rule with no proof is not done.
 - **What we lack is written down.** Not built yet: `ours: no-code-yet`. Open: `unknown` with a
@@ -37,10 +37,12 @@ owns it. Everything else is built from it.
    word for word in `prd-work/pm/request-<date>.md`.
 2. **Agents write the book pages.** Things, actions, rules, links, screens. Every fact they are
    not sure of becomes a question.
-3. **The PM answers the questions.** `pm_questions.py` writes them to `prd-work/pm/questions.md`.
-   The PM answers in `prd-work/pm/answers.md`, or through `pm-loop` from Atlas.
+3. **The PM answers the questions in one place.** `/next-step` shows them as question cards
+   (pm-loop `session`), and saves each answer in `prd-work/pm/answers.md`.
 4. **The book is ready** when `check.py prd --done` exits 0 (see "Ready" below).
-5. **The work is planned.** The line skills (`.claude/skills/LINE.md`) cut the book into
+5. **The work is planned, feature by feature.** A feature is one row of a feature page's "In and
+   out" table. Every action page names its home feature (`feature:` in its front matter). Run
+   `/next-step`: the line skills inside it (`.claude/skills/LINE.md`) cut the book into
    slices. `plan-tasks` turns each slice into sized developer tasks. Each task names its book rows
    and proofs.
 6. **Tasks go to Atlas.** Team "Legal BRAIN", ticket prefix `LB`.
@@ -48,7 +50,7 @@ owns it. Everything else is built from it.
 ## The prototype shows screens. The PM decides behaviour.
 
 `prototype/` is where the team tries ideas fast and shares them on Vercel. The book reads it as
-a **screens source**, quoted as `proto:<path>:<line> "<words>"`.
+a **screens source**, quoted as `proto:<path> "<words>"`.
 
 - **What a quote from the prototype can say:** which screens exist, their buttons and controls,
   what starts an action, and the text on the screen.
@@ -56,8 +58,8 @@ a **screens source**, quoted as `proto:<path>:<line> "<words>"`.
   who can see it. Each of these becomes a question for the PM, with the prototype's way as the
   recommended option. The `check.py` check K67 blocks a decided rule that quotes only the prototype.
 - **Sample data is never a rule.** The people, contracts and numbers in the prototype are made up.
-- **The prototype keeps changing.** When a quoted line moves, `check.py` shows it, and the book
-  page is updated.
+- **The prototype keeps changing.** When quoted words change or go away, `check.py` shows it, and
+  the book page is updated.
 
 Run it locally with `node dev-server.mjs` in `prototype/` (port 4325). `node build.mjs` builds
 `prototype/dist/`, which is what Vercel serves. See `prototype/README.md`.
@@ -134,7 +136,7 @@ Legal Brain's backend lives on orbit, in the solution "Legal Brain" (`e_6ad809ea
 
 ## How bugs and features go through the book
 
-- **Every feature goes through the book first.** Then the line runs S1 to S10.
+- **Every feature goes through the book first.** Then `/next-step` takes it through the line (S1 to S10).
 - **No bug fix before we know why the book missed it.** `check-today` gives every bug a class:
   - code error: the book is right and the code is wrong. Fix the code.
   - book error: the book is wrong or says nothing. Fix the book first through `write-prd`.
@@ -149,3 +151,39 @@ The skills' home is `unify-apps/product-book`, not this repo. They are shared wi
 
 - Fix them in `unify-apps/product-book`, in general words, never Legal Brain words.
 - Anything app-specific goes in `product-book.json`, never in a skill.
+
+<!-- product-book:start. Written by copy_to_app.py; do not edit by hand. -->
+## Working with the product book (from product-book 0.19.2)
+
+This part is written by the product-book skills and updated with each new version. Do not edit
+it here. Change `templates/claude-md.md` in `unify-apps/product-book`. Write this app's own
+rules above or below it.
+
+- **Start with `/next-step`.** It is the one command. It reads where the app stands and runs the
+  next step. The other product-book skills are steps inside it.
+- **The book decides.** Every design, plan, piece of code and test starts from the book pages
+  it touches. If the book does not say it, do not invent it. Ask, or write a question in the book.
+- **Settings come from `product-book.json`.** The issue tracker's team, project, statuses and
+  fields are there. Never guess an id, and never copy one from an old ticket.
+- **Never edit `.claude/skills/` or `.claude/scripts/`.** They are a copy. `git push` refuses a
+  copy edited by hand.
+
+### Tickets
+
+A ticket is read first by someone who has not read the book, such as a lead or a new developer.
+They must understand it in 10 seconds.
+
+- **Never write a ticket or a comment straight into the issue tracker.** Not with its MCP
+  tools, and not by hand. Write the ticket as JSON, then run
+  `python3 .claude/skills/dev-loop/scripts/sync_atlas.py ticket --ticket <file> --book <book>`
+  and make exactly the call it prints. A comment goes through `sync_atlas.py comment`.
+- **The script puts the ticket in this app's team and project.** It refuses a ticket that is
+  hard to read: book ids, code or raw ids in the top part, no "done when", or too many words.
+  Fix the ticket. Do not work around the script.
+- **The shape.** A title in plain words. Why it matters: who it is for and what goes wrong for
+  them. What changes. Done when: checks a person can do in the app. Where it stands. Notes for
+  the developer. Book ids last.
+- **Keep tickets true.** When work moves, update the ticket's "where it stands" line through
+  `ticket`, rather than adding a long comment. Before a loop ends, run `sync_atlas.py audit`
+  and fix what it lists.
+<!-- product-book:end -->

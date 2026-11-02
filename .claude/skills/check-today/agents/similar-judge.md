@@ -16,7 +16,7 @@ Do not read the finders' notes. Their one-line why is in the merged list; that i
 1. **Write your name** in the front matter: `judge: <name>`.
 2. **For each row, open the book page of the place.** Does it say what should happen in the same case as the bug?
 3. **Then open the code.** Does the code do something the book does not say, or the opposite?
-4. **Confirm** when the book is wrong or silent in the same way. Evidence: the page and section, and a code quote `alias:path:line "words"`.
+4. **Confirm** when the book is wrong or silent in the same way. Evidence: the page and section, and a code quote `alias:path "words"`.
 5. **Reject** when the book already covers it, or the case cannot happen. Write `rejected: <why, 3 or more words>` and the evidence that shows it.
 6. **Do not fix.** Leave `becomes` and `status` for the fix step. Each confirmed row later becomes a book change (or a question), a gap row, and a proof or skill-todo line.
 7. **A place that is a one-way door** (stored data shape, sends to real people, people part way through, deleting data, money, law, privacy, permissions): confirm it, and say "one-way" in the evidence. Its book change goes to the person through write-prd.

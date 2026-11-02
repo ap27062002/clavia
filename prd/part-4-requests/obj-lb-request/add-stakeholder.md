@@ -66,8 +66,8 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.adds-the-sales-owner]
 proofs: []
 sources:
-  - pm:answers.md:9 "carrying the part they play"
-  - pm:request-2026-10-28.md:96 "The people involved, plus"
+  - pm:answers.md "carrying the part they play"
+  - pm:request-2026-10-28.md "The people involved, plus"
 ```
 
 #### obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today · A stakeholder is written into a list the request itself keeps, from a control on the Deal Team tab
@@ -85,18 +85,18 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1688 "const teamNames: TeamRow[] = ["
-  - fe:clavia/intake/RequestPage.tsx:1700 "role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:1702 "role: `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:2007 "onPick={(id) => void changeTeam('add', id)}"
-  - fe:clavia/intake/RequestPage.tsx:1749 "They asked for this request, so they stay on it."
-  - fe:clavia/intake/RequestPage.tsx:1693 "...(r.deal_team ?? [])"
-  - fe:clavia/intake/RequestPage.tsx:1698 "remove: p.user_id ? { userId: p.user_id } : null"
-  - fe:clavia/intake/RequestPage.tsx:1978 "Nobody is on this request yet."
-  - fe:clavia/intake/RequestPage.tsx:1988 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:713 "return people.users.filter((u) => !already.has(u.id))"
-  - fe:data/intakeActions.ts:646 "export function useChangeDealTeam()"
-  - fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"
+  - fe:clavia/intake/RequestPage.tsx "const teamNames: TeamRow[] = ["
+  - fe:clavia/intake/RequestPage.tsx "role: 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx "role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}"
+  - fe:clavia/intake/RequestPage.tsx "They asked for this request, so they stay on it."
+  - fe:clavia/intake/RequestPage.tsx "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx "remove: p.user_id ? { userId: p.user_id } : null"
+  - fe:clavia/intake/RequestPage.tsx "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx "return people.users.filter((u) => !already.has(u.id))"
+  - fe:data/intakeActions.ts "export function useChangeDealTeam()"
+  - fe:data/callables.ts "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
 
 **The id and the heading keep the words of the thing this rule used to say, because
@@ -135,8 +135,8 @@ examples: [obj-lb-request.add-stakeholder.x.a-stakeholder-may-read-it]
 old_ids: []
 proofs: []
 sources:
-  - pm:answers.md:21 "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:396 "may not act on it"
+  - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "may not act on it"
 ```
 
 ## 3. Examples
@@ -227,7 +227,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a new record, one row per person per request, carrying the part they play, which is the same record that stores a follower (dec.2026-10-28.stakeholder-is-a-person-row, pm:answers.md:9 "carrying the part they play")
+answer: a new record, one row per person per request, carrying the part they play, which is the same record that stores a follower (dec.2026-10-28.stakeholder-is-a-person-row, pm:answers.md "carrying the part they play")
 ```
 
 ```question
@@ -240,7 +240,7 @@ default_if_no_answer: read the request and its replies, and nothing more
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note (pm:answers.md:21 "never see a comment or an internal note")
+answer: read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note (pm:answers.md "never see a comment or an internal note")
 ```
 
 ```question
@@ -253,5 +253,5 @@ default_if_no_answer: yes: the requester view resolves who is asking and refuses
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so nobody new is put on an ungated page (pm:answers.md:39 "before any stakeholder is given a seat on it")
+answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so nobody new is put on an ungated page (pm:answers.md "before any stakeholder is given a seat on it")
 ```

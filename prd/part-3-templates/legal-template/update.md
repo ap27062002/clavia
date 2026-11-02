@@ -4,6 +4,7 @@ kind: action
 thing: legal-template
 verb: update
 title: Edit a template's wording, or approve it
+feature: feat.templates-library.scope.the-stored-record
 who_may: [actor.legal-admin]
 started_from: [screen.templates-list.edit-template, screen.templates-list.publish]
 started_by: []
@@ -46,7 +47,7 @@ questions: [q.legal-template-update-editing-a-live-template]
 examples: [legal-template.update.x.editing-a-live-template]
 proofs: []
 sources:
-  - pm:answers.md:143 "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
+  - pm:answers.md "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
 ```
 
 #### legal-template.update.r.approve-sets-live-and-nothing-else · Approve sets live true or false, and writes nothing else
@@ -64,7 +65,7 @@ questions: []
 examples: [legal-template.update.x.publish-makes-it-live]
 proofs: []
 sources:
-  - pm:answers.md:143 "a legal admin approves a template by making it live"
+  - pm:answers.md "a legal admin approves a template by making it live"
 ```
 
 #### legal-template.update.r.who-may · Only a legal admin may edit or approve a template
@@ -82,7 +83,7 @@ questions: [q.legal-template-create-who-else-may]
 examples: [legal-template.update.x.a-lawyer-does-not-see-publish]
 proofs: []
 sources:
-  - pm:answers.md:143 "a legal admin approves a template by making it live"
+  - pm:answers.md "a legal admin approves a template by making it live"
 ```
 
 ## 3. Examples
@@ -164,7 +165,7 @@ default_if_no_answer: yes: a live template's edit takes effect at once, and a le
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred to the Templates chapter — pm:answers.md:147 "that we would take up in templates". The recommended option stands in the meantime, since it was already the default and this is a two-way door: takes effect at once, unpublish-edit-republish for staging. Not reopened as part of this pass
+answer: deferred to the Templates chapter — pm:answers.md "that we would take up in templates". The recommended option stands in the meantime, since it was already the default and this is a two-way door: takes effect at once, unpublish-edit-republish for staging. Not reopened as part of this pass
 ```
 
 ```question
@@ -177,5 +178,5 @@ default_if_no_answer: acceptable, for the same reason the document rename race i
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md:148 "acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it"
+answer: the recommended option — pm:answers.md "acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it"
 ```

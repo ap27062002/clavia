@@ -7,7 +7,7 @@ verdict: pass
 task_count: 3
 range: 3 to 4
 cost: 1 reader run, 41000 tokens, 14 minutes
-judged: 4ef66251e61eebf2924eab2ed70f9d84eed744c9d12b22b28e1d7e29f59080e7
+judged: 62a4590eb88bf1a507fd9f18384ad2c164736f3b1d43d4c641a6f0195be4a06b
 ---
 
 # Size check: slice.project-archive
@@ -22,7 +22,7 @@ judged: 4ef66251e61eebf2924eab2ed70f9d84eed744c9d12b22b28e1d7e29f59080e7
 ## 2. Rows I opened
 | id | row | task | does the task really build or re-check it | evidence |
 |---|---|---|---|---|
-| s.1 | project.archive~task.s.reminder-due | task:archive-cancels-every-reminder | yes: the task removes the 200 cap | app:server/projects.py:18 "cancelled" |
+| s.1 | project.archive~task.s.reminder-due | task:archive-cancels-every-reminder | yes: the task removes the 200 cap | app:server/projects.py "cancelled" |
 
 ## 3. Send back
 None: nothing to send back.

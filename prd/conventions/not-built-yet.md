@@ -40,7 +40,7 @@ different ways:
    nothing and takes no press. It gets no control row, because a row on a screens index is a promise
    that a person can find the thing, and nobody can find an element that draws nothing. It is named
    in prose with its line and asked about as a question. The chat has one: the empty slot in the
-   conversation's header (fe:clavia/chat/ThreadScreen.tsx:513 "<div className=").
+   conversation's header (fe:clavia/chat/ThreadScreen.tsx "<div className=").
 
 One rule each, below, and the fourth is the one to read if you are about to add a row for something
 you cannot see on screen.
@@ -62,9 +62,9 @@ questions: []
 examples: [conv.not-built-yet.x.a-stub-says-what-it-waits-for]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:139 "Retry comes with a live model."
-  - fe:clavia/chat/ThreadScreen.tsx:243 "Editing a sent message comes with a live model."
-  - fe:clavia/chat/Composer.tsx:464 "File upload comes with the Vault, in a later phase."
+  - fe:clavia/chat/ThreadScreen.tsx "Retry comes with a live model."
+  - fe:clavia/chat/ThreadScreen.tsx "Editing a sent message comes with a live model."
+  - fe:clavia/chat/Composer.tsx "File upload comes with the Vault, in a later phase."
 ```
 
 **Eight controls of the master chat are stubs of this shape, and they show seven different
@@ -73,17 +73,17 @@ verbatim and because the repetitions are themselves a finding:
 
 | the words shown | the control that shows them | source |
 |---|---|---|
-| Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx:139 "Retry comes with a live model." |
-| Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx:243 "Editing a sent message comes with a live model." |
-| File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx:464 "File upload comes with the Vault, in a later phase." |
-| No files in this conversation yet. | screen.thread-screen.more-view-files, and only while the conversation has carded nothing | fe:clavia/chat/ThreadScreen.tsx:543 "No files in this conversation yet." |
-| Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx:318 "run: () => toast('Marked unread.')" |
-| Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx:560 "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx:148 "Moving chats into projects comes with the project page." |
-| Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx:329 "Adding chats to projects comes with the project page." |
+| Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx "Retry comes with a live model." |
+| Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx "Editing a sent message comes with a live model." |
+| File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx "File upload comes with the Vault, in a later phase." |
+| No files in this conversation yet. | screen.thread-screen.more-view-files, and only while the conversation has carded nothing | fe:clavia/chat/ThreadScreen.tsx "No files in this conversation yet." |
+| Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" |
+| Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." |
+| Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx "Adding chats to projects comes with the project page." |
 
 **Three of the eight are going.** Putting a chat in a project is dropped from every menu, in every
 wording, until the Projects part is written
-(pm:answers.md:62 "drop it everywhere until the Projects part is written, so no menu offers it in any wording"),
+(pm:answers.md "drop it everywhere until the Projects part is written, so no menu offers it in any wording"),
 which takes screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project and
 screen.title.add-to-project with it, and with them two of the seven sentences above. The rows and the
 sentences stay in the book until the code catches up, because a person can still press all three
@@ -94,9 +94,9 @@ shape and not this one (conv.not-built-yet.r.a-control-that-changes-only-what-is
 two `Pinned.` items and the one `Archived.` item, which had confirmed in the past tense something that
 was never done, are now drawn off in a conversation of the chat store: each is shown, cannot be
 picked, and gives its reason as its tooltip
-(fe:clavia/chat/ThreadScreen.tsx:555 "disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.'").
+(fe:clavia/chat/ThreadScreen.tsx "disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.'").
 In a conversation the agent answers, the same three items act on the platform case behind it
-(fe:clavia/chat/caseControls.tsx:84 "pinned ? 'Chat unpinned.' : 'Chat pinned.'"). **The reason is not
+(fe:clavia/chat/caseControls.tsx "pinned ? 'Chat unpinned.' : 'Chat pinned.'"). **The reason is not
 true where it is shown.** A conversation of the chat store already has a message in it, and sending
 another does not save it or make the three items pickable, because nothing in this surface is kept
 (chat-thread.r.nothing-is-stored); the tooltip is written for a new agent conversation before its
@@ -119,36 +119,36 @@ questions: []
 examples: [conv.not-built-yet.x.a-control-that-changes-only-what-is-on-screen]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:524 "setModel(m.id)"
-  - fe:clavia/chat/Composer.tsx:242 "const submit = () => {"
-  - fe:clavia/chat/Composer.tsx:338 "onClick={() => setApps((xs) => xs.map"
+  - fe:clavia/chat/Composer.tsx "setModel(m.id)"
+  - fe:clavia/chat/Composer.tsx "const submit = () => {"
+  - fe:clavia/chat/Composer.tsx "onClick={() => setApps((xs) => xs.map"
 ```
 
 Two controls of the master chat are this shape. The first two confirm a choice in words that make a
 claim about the workspace rather than about the box. **Both went to the developers on 2026-10-29**, so this
 rule is the record of what they do and not of what they should do: whether the model picker stays,
 carries the choice onto the record, or comes out is theirs
-(pm:answers.md:58 "whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"),
+(pm:answers.md "whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"),
 and so is what the Apps menu shows and whether it claims anything about being connected
-(pm:answers.md:57 "what the Apps menu shows and whether it claims anything about being connected is theirs to settle").
+(pm:answers.md "what the Apps menu shows and whether it claims anything about being connected is theirs to settle").
 Both were put as product choices about what a person reads, and both were left with the developers
 knowingly.
 
 - **screen.composer.model-pick.** Six models are offered, the chosen one is ticked, and the button
-  keeps its name on screen (fe:clavia/chat/Composer.tsx:510 "{MODELS.find((m) => m.id === model)!.n}").
+  keeps its name on screen (fe:clavia/chat/Composer.tsx "{MODELS.find((m) => m.id === model)!.n}").
   The function that sends the message never reads the choice, so every message is answered the same
   way whichever model is showing (chat-thread.ask.r.the-model-choice-never-reaches-the-turn). What
   should happen instead is q.chat-model-picker-does-nothing.
 - **screen.composer.app-toggle.** Five apps are toggled and the menu above them counts them:
-  `<n> connected` (fe:clavia/chat/Composer.tsx:476 "connected"). Four of the five arrive ticked, with
-  only Google Drive off (fe:clavia/chat/Composer.tsx:82 "id: 'drive', name: 'Google Drive', on: false"),
+  `<n> connected` (fe:clavia/chat/Composer.tsx "connected"). Four of the five arrive ticked, with
+  only Google Drive off (fe:clavia/chat/Composer.tsx "id: 'drive', name: 'Google Drive', on: false"),
   so a box that has never been touched already claims four connections. Nothing outside that menu
   reads the toggles and the whole set is forgotten when the box is next drawn
   (chat-thread.ask.r.the-apps-menu-connects-nothing). **Connected is a claim about the workspace**,
   and it is being made by five pieces of state that live for as long as one box is on screen. What a
   tick should mean is q.chat-apps-toggles-connect-nothing.
 Share was the third control of this shape until 2026-10-31, when it became real: it now writes
-grants through the platform (fe:data/chatShare.ts:274 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
+grants through the platform (fe:data/chatShare.ts "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
 so it has left this list. How it works is dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.
 
 #### conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three · A control with nothing bound to it tells a person nothing at all
@@ -166,18 +166,18 @@ questions: [q.chat-see-all-has-no-screen]
 examples: [conv.not-built-yet.x.a-control-with-no-handler-is-the-worst-of-the-three]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:173 "<button className="
-  - fe:clavia/Shell.tsx:174 "See All"
+  - fe:clavia/Shell.tsx "<button className="
+  - fe:clavia/Shell.tsx "See All"
 ```
 
 **No control in the master chat is this shape any more.** The one that was, screen.rail.history-see-all,
 had a class, a type and its words, and no handler of any kind — not a navigation, not a message.
 q.chat-see-all-has-no-screen was answered on 2026-10-29: a History screen is built
-(pm:answers.md:63 "a History screen is built, and its design is the developers' call"), and the PM
+(pm:answers.md "a History screen is built, and its design is the developers' call"), and the PM
 asked again on 2026-10-31 that See All open it
-(pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint").
+(pm:request-2026-10-31-chat-history-chargepoint-parity.md "clicking on see all, the history page should open just like chargepoint").
 Since the History parity pass of that day the button navigates to the History page
-(fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"), so the rule above no longer applies
+(fe:clavia/Shell.tsx "onClick={() => navigate('/history')}"), so the rule above no longer applies
 to it; the two lines it quotes are the same button, now with its handler. The rule stays, as the
 convention for the next control that is drawn before anything is bound to it.
 
@@ -196,7 +196,7 @@ questions: [q.chat-presence-is-empty]
 examples: [conv.not-built-yet.x.a-reserved-element-draws-nothing-and-gets-no-row]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:513 "<div className="
+  - fe:clavia/chat/ThreadScreen.tsx "<div className="
 ```
 
 This is the fourth shape, and it is the only one of the four that is **not** a control. The master
@@ -211,7 +211,7 @@ a conversation that is in fact complete.
 **This rule is the record of today and not a requirement, and the difference matters here.**
 q.chat-presence-is-empty, asked below, was answered on 2026-10-29 by handing the choice to the
 developers: removing the slot, showing who is reading, or showing the answering agent are theirs to
-settle (pm:answers.md:60 "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle").
+settle (pm:answers.md "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle").
 So nobody has said what should appear there. It was put to the PM that a reserved slot is a **thing a
 person sees**, different in kind from a storage mechanism, and that leaving it with the developers
 puts a product choice in an engineer's hands; the delegation was made with that in front of them, and
@@ -301,7 +301,7 @@ default_if_no_answer: nothing: the button is removed, and the rail's fold is the
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a History screen of its own is built, and its design is the developers' call (pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the recommendation is taken on the substance — See All opens a screen rather than being removed — and what that screen holds is left open on purpose. The book owes no further answer here. Since 2026-10-31 the screen is built and has its rows, as screen.history-screen on screens/part-1-chat.md, and its rules on chat-thread/00-about.md.
+answer: a History screen of its own is built, and its design is the developers' call (pm:answers.md "a History screen is built, and its design is the developers' call"). So the recommendation is taken on the substance — See All opens a screen rather than being removed — and what that screen holds is left open on purpose. The book owes no further answer here. Since 2026-10-31 the screen is built and has its rows, as screen.history-screen on screens/part-1-chat.md, and its rules on chat-thread/00-about.md.
 ```
 
 Why that recommendation. The fold shows every conversation there is today only because there are
@@ -321,7 +321,7 @@ default_if_no_answer: nobody: the slot is removed until a conversation can be sh
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: none of the three options was chosen. The PM declined to choose and handed the choice to the developers: whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle (pm:answers.md:60 "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle"). This answer therefore settles who decides and nothing about what a person sees. conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row stands unchanged as the record of today — the slot draws nothing and has no control row — and it is not a statement of what should happen, because that has not been settled by anybody. It was put to the PM that a reserved slot is a thing a person sees, different in kind from a storage mechanism, and that leaving it with the developers puts a product choice in an engineer's hands; the delegation was made with that in front of them.
+answer: none of the three options was chosen. The PM declined to choose and handed the choice to the developers: whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle (pm:answers.md "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle"). This answer therefore settles who decides and nothing about what a person sees. conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row stands unchanged as the record of today — the slot draws nothing and has no control row — and it is not a statement of what should happen, because that has not been settled by anybody. It was put to the PM that a reserved slot is a thing a person sees, different in kind from a storage mechanism, and that leaving it with the developers puts a product choice in an engineer's hands; the delegation was made with that in front of them.
 ```
 
 Why that recommendation, and what the third option is already sitting on. The slot is named for

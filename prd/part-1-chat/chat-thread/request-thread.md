@@ -19,12 +19,12 @@ old_ids: []
 
 **This is not what Submit with AI does now.** Since LB-99, the Submit with AI control opens the
 real Clavia Intake agent at `/assistant`
-(`fe:clavia/intake/IntakeListScreen.tsx:333 "k === 'ai' ? navigate('/assistant')"`), under
+(`fe:clavia/intake/IntakeListScreen.tsx "k === 'ai' ? navigate('/assistant')"`), under
 [dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
 The maker this page describes is still in the code, whole and uncalled
-(`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`) — no screen, hook or store reaches it
+(`fe:clavia/chat/chatStore.ts "requestThread: () => {"`) — no screen, hook or store reaches it
 anywhere in the frontend source, and the comment above the old control says why it was left
-(`fe:clavia/intake/IntakeListScreen.tsx:328 "It used to open a /chat thread whose request turn was a simulation"`).
+(`fe:clavia/intake/IntakeListScreen.tsx "It used to open a /chat thread whose request turn was a simulation"`).
 This page is kept at `status: removed` as the record of what the simulated flow did, because a page
 that leaves the book outright marks its change note half-applied for ever; the fuller working notes
 are in `prd-work/notes/unreached-submit-with-ai-thread.md`, to be picked up the day a caller lands.
@@ -63,9 +63,9 @@ questions: []
 examples: [chat-thread.request-thread.x.the-draft-comes-first-and-names-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:265 "const draftId = useDraftStore.getState().create()"
-  - fe:clavia/chat/chatStore.ts:266 "const id = `rq-ses-${draftId}`"
-  - fe:clavia/intake/draftStore.ts:27 "const id = `request-draft-${Date.now().toString(36)}${++n}`"
+  - fe:clavia/chat/chatStore.ts "const draftId = useDraftStore.getState().create()"
+  - fe:clavia/chat/chatStore.ts "const id = `rq-ses-${draftId}`"
+  - fe:clavia/intake/draftStore.ts "const id = `request-draft-${Date.now().toString(36)}${++n}`"
 ```
 
 The draft's id is the clock in base thirty-six and a counter, so two drafts made in the same
@@ -89,10 +89,10 @@ questions: []
 examples: [chat-thread.request-thread.x.it-opens-with-a-written-greeting-and-runs-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:275 "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
-  - fe:clavia/chat/chatStore.ts:276 "suggest: STARTS,"
-  - fe:clavia/intake/requestDraft.ts:21 "export const STARTS = ["
-  - fe:clavia/chat/chatStore.ts:269 "title: 'New request',"
+  - fe:clavia/chat/chatStore.ts "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
+  - fe:clavia/chat/chatStore.ts "suggest: STARTS,"
+  - fe:clavia/intake/requestDraft.ts "export const STARTS = ["
+  - fe:clavia/chat/chatStore.ts "title: 'New request',"
 ```
 
 The conversation is called New request until the intake flow works out a title for the draft and
@@ -140,7 +140,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts:215 "messages: [" |
+| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts "messages: [" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

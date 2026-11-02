@@ -21,7 +21,7 @@ import re
 import sys
 from collections import Counter
 
-from common import (SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_slice_id, kind_id, load_json, md,
+from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_slice_id, kind_id, load_json, md,
                     parse, quote_found, row, save_json, sections, settings, thing_of, work_dir)
 import join
 import seed
@@ -206,6 +206,15 @@ class Finder:
             sid = "slice." + re.sub(r"[^a-z0-9]+", "-", bid.lower()).strip("-")
         return sid
 
+    def feature_of(self, bid):
+        """The home feature of the row's slice: the `feature` of its trigger action in slices.md,
+        else of the row's own action, so every row of one slice gets the same one. Blank when no
+        action holds the row: the confirmer picks one (G12)."""
+        sid = self.slice_of(bid, None)
+        trigger = next((t for s, t, _ in self.slices if s == sid), None)
+        act = trigger if trigger in self.target_actions else self.action_for(bid)
+        return (self.target_actions.get(act) or {}).get("feature", "")
+
     def action_for(self, bid):
         """The action a row belongs to: itself, the action of a rule or ripple id, or what a control calls."""
         if bid in self.target_actions or bid in self.inv_actions:
@@ -270,7 +279,8 @@ class Finder:
 
     def new(self, kind, bid, target_says, code_does, source="", rid=None, promised=""):
         self.add(row(kind, bid, self.part_of(bid), target_says, code_does, source=source,
-                     severity=self.guess_severity(kind, bid, promised), slice_=self.slice_of(bid, kind), rid=rid))
+                     severity=self.guess_severity(kind, bid, promised), slice_=self.slice_of(bid, kind),
+                     feature=self.feature_of(bid), rid=rid))
 
     def promised(self, r):
         """What a screen-text row tells a person happens: its own words and the rule it cites."""
@@ -723,12 +733,11 @@ class Finder:
             if not code or '"' in code:
                 sys.exit(f"platform.hazards: {says!r} needs a 'code' text with no double quote in it")
             for alias, path, lines in files:
-                for n, line in enumerate(lines, 1):
-                    if code in line:
-                        self.add(row("rule-differs", "", UNPLACED, f"known hazard (platform.hazards): {says}",
-                                     f"this line uses {code}, the code the hazard names",
-                                     source=f'{alias}:{path}:{n} "{code}"', hint="platform.hazards",
-                                     rid=f"seed:hazard-{seed.slug(says)}@{alias}:{path}:{n}"))
+                if any(code in line for line in lines):
+                    self.add(row("rule-differs", "", UNPLACED, f"known hazard (platform.hazards): {says}",
+                                 f"this file uses {code}, the code the hazard names",
+                                 source=f'{alias}:{path} "{code}"', hint="platform.hazards",
+                                 rid=f"seed:hazard-{seed.slug(says)}@{alias}:{path}"))
 
     def ids_gone(self):
         """An id kept inside a stored value (the inventory's json_id_paths) whose link row says
@@ -790,6 +799,32 @@ class Finder:
                      f"so two presses send two writes",
                      source=c["source"], rid=f"rule-differs:{cid}.second-press")
 
+    def not_ok_answers(self):
+        """One row per screen that calls something: what it shows when an answer is not a plain
+        success (#91). Every other pass reads the good answer only, so a refusal shown as an empty
+        list, a failed count shown as 0, or old values kept live after a scope change were never
+        listed. A script cannot see a screen, so this row is a list of questions; the confirmer
+        answers each one (check.py G11)."""
+        screens = {}
+        for cid, c in sorted(self.inv_controls.items()):
+            if not c.get("calls") and not c.get("actions"):
+                continue
+            sid = ".".join(cid.split(".")[:2])
+            screens.setdefault(sid if sid in self.T["defs"] else cid, []).append(cid)
+        asks = " ".join(f"{q} {why}." for q, why in NOT_OK_QUESTIONS.items())
+        for sid, cids in sorted(screens.items()):
+            first = cids[0]
+            calls = sorted({self.inv_controls[c].get("calls") or "" for c in cids} - {""})
+            kind = "rule-differs"
+            self.add(row(kind, sid, self.part_of(first),
+                         f"for every call this screen makes ({', '.join(calls) or ', '.join(cids)}), "
+                         f"the screen tells the truth when the answer is not a plain success. {asks}",
+                         "not read yet: find.py cannot see what a screen shows",
+                         source=self.inv_controls[first].get("source", ""),
+                         severity=self.guess_severity(kind, first, ""), slice_=self.slice_of(first, kind),
+                         feature=self.feature_of(first),
+                         rid=f"{kind}:{sid}{NOT_OK_SUFFIX}"))
+
     def stored_shapes(self):
         """A reader that handles one shape of a stored value, when a writer makes another.
 
@@ -828,20 +863,19 @@ class Finder:
                 if not missed:
                     continue
                 alias, path = where
-                fid, (n, line) = sorted(got.items())[0]
+                fid, (_n, line) = sorted(got.items())[0]
                 name = next(nm for f, nm, _v in shapes if f == fid)
                 plain = line.strip()
                 quote = plain[:60] if '"' not in plain and plain else name
                 for miss in missed:
                     value = next(v for f, _nm, v in shapes if f == miss)
                     w_alias, w_path = written[miss]
-                    w_n = writes[written[miss]][miss][0]
                     self.new("reader-misses-shape", miss,
                              f"{mode_fid} picks which field holds the content; when it is {value}, "
                              f"the content is in {miss}. Every reader handles every shape.",
                              f"{alias}:{path} reads {fid} but never {miss}, which "
-                             f"{w_alias}:{w_path}:{w_n} fills -- so a value in that shape reads as empty here",
-                             source=f'{alias}:{path}:{n} "{quote}"',
+                             f"{w_alias}:{w_path} fills -- so a value in that shape reads as empty here",
+                             source=f'{alias}:{path} "{quote}"',
                              rid=f"reader-misses-shape:{miss}@{alias}:{path}")
 
     def run(self):
@@ -856,6 +890,7 @@ class Finder:
         self.sibling_concerns()
         self.stored_shapes()
         self.second_press()
+        self.not_ok_answers()
         self.ids_gone()
         self.hazard_lines()
         if self.A:

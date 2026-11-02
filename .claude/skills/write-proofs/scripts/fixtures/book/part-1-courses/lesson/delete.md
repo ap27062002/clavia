@@ -36,7 +36,7 @@ questions: []
 examples: [lesson.delete.x.gone]
 proofs: []
 sources:
-  - app:server/lessons.py:9 "db.delete("
+  - app:server/lessons.py "db.delete("
 ```
 
 ## 3. Examples

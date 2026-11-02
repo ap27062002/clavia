@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Open a request draft in the canvas
+feature: feat.chat-canvas.scope.two-kinds
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.thread-screen.request-canvas, screen.bot-turn.artifact-card]
 started_by: []
@@ -49,9 +50,9 @@ questions: []
 examples: [canvas.open-request.x.a-request-conversation-opens-its-own-draft]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:356 "sits beside its conversation from the start"
-  - fe:clavia/chat/ThreadScreen.tsx:358 "threadId?.startsWith('rq-ses-') ? threadId.slice(7)"
-  - fe:clavia/chat/ThreadScreen.tsx:359 "if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })"
+  - fe:clavia/chat/ThreadScreen.tsx "sits beside its conversation from the start"
+  - fe:clavia/chat/ThreadScreen.tsx "threadId?.startsWith('rq-ses-') ? threadId.slice(7)"
+  - fe:clavia/chat/ThreadScreen.tsx "if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })"
 ```
 
 **Which draft is opened is read out of the conversation's own id, by cutting the first seven
@@ -75,9 +76,9 @@ questions: []
 examples: [canvas.open-request.x.never-full-screen-and-never-from-a-list]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:50 "{ route, full = false, fromList = false, published = false"
-  - fe:clavia/chat/ThreadScreen.tsx:359 "openArtifact(requestDraftArtifact(draft), { route: pathname })"
-  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/artifactStore.ts "{ route, full = false, fromList = false, published = false"
+  - fe:clavia/chat/ThreadScreen.tsx "openArtifact(requestDraftArtifact(draft), { route: pathname })"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "onClick={() => setExpanded(!expanded)}"
 ```
 
 Since the canvas has one open call for both kinds, this holds because no way of opening a request
@@ -103,9 +104,9 @@ questions: []
 examples: [canvas.open-request.x.an-empty-draft-says-the-request-takes-shape-here]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestArtifact.tsx:48 "if (!d.type)"
-  - fe:clavia/intake/RequestArtifact.tsx:57 "Your request takes shape here"
-  - fe:clavia/intake/RequestArtifact.tsx:58 "As you talk, the details fill in"
+  - fe:clavia/intake/RequestArtifact.tsx "if (!d.type)"
+  - fe:clavia/intake/RequestArtifact.tsx "Your request takes shape here"
+  - fe:clavia/intake/RequestArtifact.tsx "As you talk, the details fill in"
 ```
 
 **This is the one piece of what is inside a request canvas that part-1 writes, and the reason is
@@ -180,7 +181,7 @@ this action reaches no field of it.
 | canvas.open-request.k.who-may | who-may | canvas.r.who-may |
 | canvas.open-request.k.time | time | n/a: the canvas opens as the page draws and nothing about it is timed |
 | canvas.open-request.k.changed-while-open | changed-while-open | n/a: a request draft lives in a browser store with no persist and one writer per visit, the intake flow in the conversation beside it, and the frame keeps only the handle (canvas.r.the-frame-never-checks-what-it-points-at) — so there is no second writer anywhere outside this page that could change the draft under an open canvas, and no stored row for one to change. This is where the request canvas parts company with the playbook canvas beside it, whose panel hands a real record to a real editor (canvas.open-playbook.k.changed-while-open). Nothing can start this action at all since LB-99, which is feat.chat-flows.scope.the-intake-flow-has-no-door |
-| canvas.open-request.k.input-while-busy | input-while-busy | n/a: nothing leaves the browser on either side of this one. The request panel imports two zustand stores and no data hook (`fe:clavia/intake/RequestArtifact.tsx:21 "const st = useDraftStore((s) => s.drafts[draftId])"`), the open itself is one write of the frame, and the conversation it sits beside calls no model (`fe:clavia/chat/chatStore.ts:30 "There is no model behind this"`) — so there is no call to be busy during. What a person does while a turn is playing out on its display timer is the conversation's, under chat-thread.ask.r.one-typed-message-at-a-time |
+| canvas.open-request.k.input-while-busy | input-while-busy | n/a: nothing leaves the browser on either side of this one. The request panel imports two zustand stores and no data hook (`fe:clavia/intake/RequestArtifact.tsx "const st = useDraftStore((s) => s.drafts[draftId])"`), the open itself is one write of the frame, and the conversation it sits beside calls no model (`fe:clavia/chat/chatStore.ts "There is no model behind this"`) — so there is no call to be busy during. What a person does while a turn is playing out on its display timer is the conversation's, under chat-thread.ask.r.one-typed-message-at-a-time |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

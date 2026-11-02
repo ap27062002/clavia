@@ -16,7 +16,7 @@ old_ids: []
 
 ## 1. What it is
 One conversation in the master chat — the surface the PM says every AI flow begins in, including
-Submit with AI (`pm:request-2026-10-29-chat.md:15 "even submit with ai starts with that chat"`). It
+Submit with AI (`pm:request-2026-10-29-chat.md "even submit with ai starts with that chat"`). It
 carries a handle, a name, a line of text the rail shows where a time would go, and the turns in
 order. A person renames one and deletes one. Until 2026-10-31 the rail's History listed them all,
 newest at the top; since the History parity pass it lists none of them, only the person's
@@ -39,20 +39,20 @@ that makes a conversation composes its own.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Six shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `ses-<slug>` for the five seeds; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook worked on in chat; `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/chatStore.ts:254 "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts:41 "threadId.startsWith('rq-ses-')" |
-| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it (the rail showed them too until 2026-10-31, when it stopped listing this store's conversations). A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {" |
-| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/chatStore.ts:256 "meta: 'now'" · fe:clavia/chat/sessions.ts:11 "meta: '12m'" |
-| chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts:96 "messages: Message[]" · fe:clavia/chat/types.ts:89 "export type Message = UserMessage" |
-| chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts:32 "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts:36 "export const costBand = (n: number)" |
+| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Six shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `ses-<slug>` for the five seeds; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook worked on in chat; `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/chatStore.ts "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-')" |
+| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it (the rail showed them too until 2026-10-31, when it stopped listing this store's conversations). A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/planner.ts "export function titleFor(text: string) {" |
+| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/chatStore.ts "meta: 'now'" · fe:clavia/chat/sessions.ts "meta: '12m'" |
+| chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts "messages: Message[]" · fe:clavia/chat/types.ts "export type Message = UserMessage" |
+| chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts "export const costBand = (n: number)" |
 
 ## 3. States
 None: a conversation holds no state. `interface Thread` declares four fields — a handle, a name, the
 rail's line of text and the turns — and not one of them records where the conversation has got to
-(fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" ·
-fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]"). The rail used to mark the open one
+(fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" ·
+fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]"). The rail used to mark the open one
 from the address in the browser; since 2026-10-31 it draws none of this store's conversations, and
 the row it marks is an agent conversation's, picked from the address
-(`fe:clavia/Shell.tsx:95 "here={openCase === c.caseId}"`). Pin, Mark as
+(`fe:clavia/Shell.tsx "here={openCase === c.caseId}"`). Pin, Mark as
 unread and Archive look like states and are not: see
 chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold.
 
@@ -64,13 +64,13 @@ thing's actions meet it.
 ## 5. Part-way things that reach it
 | id | part-way states | through link | source |
 |---|---|---|---|
-| chat-thread.reach.running-turn | chat-turn.s.running | n/a: a turn is kept inside the conversation's own turn list and is joined to it by position, not by a stored id — see chat-turn.r.a-turn-has-no-id | fe:clavia/chat/chatStore.ts:215 "messages: [...x.messages, thinking]" · fe:clavia/chat/ThreadScreen.tsx:398 "const busy = thread.messages.some((m)" |
+| chat-thread.reach.running-turn | chat-turn.s.running | n/a: a turn is kept inside the conversation's own turn list and is joined to it by position, not by a stored id — see chat-turn.r.a-turn-has-no-id | fe:clavia/chat/chatStore.ts "messages: [...x.messages, thinking]" · fe:clavia/chat/ThreadScreen.tsx "const busy = thread.messages.some((m)" |
 
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| chat-thread.l.draft | n/a: the request being put together, which is `useDraftStore` — a browser store with no record of its own, and no inventory thing. The request it turns into is obj-lb-request, whose own create action is obj-lb-request.lb-intake-create-request in part-4-requests | `id` on `Thread`, everything after the `rq-ses-` prefix | one | nothing | id only | n/a: nothing deletes a draft; `useDraftStore` has a create and a patch and no way to remove one | n/a: a draft has no archive and no archived state | n/a: drafts are never merged | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/chat/chatStore.ts:266 "const id = `rq-ses-${draftId}`" · fe:clavia/intake/draftStore.ts:17 "interface DraftStore {" |
-| chat-thread.l.playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `id` on `Thread`, everything after the `pb-ses-` prefix | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action merges one | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/playbooks/playbookChat.ts:14 "export const pbThreadId = (pbId: string)" |
+| chat-thread.l.draft | n/a: the request being put together, which is `useDraftStore` — a browser store with no record of its own, and no inventory thing. The request it turns into is obj-lb-request, whose own create action is obj-lb-request.lb-intake-create-request in part-4-requests | `id` on `Thread`, everything after the `rq-ses-` prefix | one | nothing | id only | n/a: nothing deletes a draft; `useDraftStore` has a create and a patch and no way to remove one | n/a: a draft has no archive and no archived state | n/a: drafts are never merged | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/chat/chatStore.ts "const id = `rq-ses-${draftId}`" · fe:clavia/intake/draftStore.ts "interface DraftStore {" |
+| chat-thread.l.playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `id` on `Thread`, everything after the `pb-ses-` prefix | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action merges one | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string)" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -93,8 +93,8 @@ Nothing on another thing reaches it.
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| chat-thread.c.runs-a-flow | this conversation runs one of the two flows | the handle begins `pb-ses-`, which runs the playbook flow, or `rq-ses-`, which runs the intake flow. Every other handle is answered by the written planner, and no third prefix is tested anywhere | fe:clavia/chat/chatStore.ts:217 "const pbId = pbIdOfThread(threadId)" · fe:clavia/chat/chatStore.ts:219 "const draftId = draftIdOfThread(threadId)" |
-| chat-thread.c.there-is-something-to-send | the send button will take what is in the box | words have been typed, or at least one pill is sitting above the box. An empty box with one pill in it sends, and so does a box with words and no pill | fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() \|\| sorted.length > 0" · fe:clavia/chat/Composer.tsx:426 "if (!t && !sorted.length" |
+| chat-thread.c.runs-a-flow | this conversation runs one of the two flows | the handle begins `pb-ses-`, which runs the playbook flow, or `rq-ses-`, which runs the intake flow. Every other handle is answered by the written planner, and no third prefix is tested anywhere | fe:clavia/chat/chatStore.ts "const pbId = pbIdOfThread(threadId)" · fe:clavia/chat/chatStore.ts "const draftId = draftIdOfThread(threadId)" |
+| chat-thread.c.there-is-something-to-send | the send button will take what is in the box | words have been typed, or at least one pill is sitting above the box. An empty box with one pill in it sends, and so does a box with words and no pill | fe:clavia/chat/Composer.tsx "const canSend = !!text.trim() \|\| sorted.length > 0" · fe:clavia/chat/Composer.tsx "if (!t && !sorted.length" |
 
 ## 9. Always-true rules
 
@@ -113,16 +113,16 @@ questions: [q.chat-is-not-stored]
 examples: [chat-thread.x.nothing-is-stored]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {"
-  - fe:clavia/chat/chatStore.ts:252 "threads: SEED_THREADS,"
-  - fe:clavia/chat/sessions.ts:7 "export const SEED_THREADS: Thread[] = ["
+  - fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {"
+  - fe:clavia/chat/chatStore.ts "threads: SEED_THREADS,"
+  - fe:clavia/chat/sessions.ts "export const SEED_THREADS: Thread[] = ["
 ```
 
 This is the fact that shapes the whole part, and it is worth saying what it is not. It is not that
 the chat is unfinished in places: it is that there is no record anywhere of a conversation held in
 this surface. No call leaves the browser from the chat layer, no store in it carries persistence,
 and the code says in its own words that nothing answers
-(`fe:clavia/chat/chatStore.ts:30 "There is no model behind this, so"`). What the PM has settled is
+(`fe:clavia/chat/chatStore.ts "There is no model behind this, so"`). What the PM has settled is
 only that this surface is the one the product must have, not that it stores anything today.
 The requirement that replaces this one is chat-thread.r.a-conversation-is-kept, settled by the PM on
 2026-10-29; what it deliberately does not settle is which store carries it.
@@ -142,8 +142,8 @@ questions: []
 examples: [chat-thread.x.a-conversation-is-kept]
 proofs: []
 sources:
-  - pm:answers.md:32 "a conversation survives a reload: that is the requirement"
-  - pm:answers.md:32 "Which shape carries it is the developers' call, not a product decision"
+  - pm:answers.md "a conversation survives a reload: that is the requirement"
+  - pm:answers.md "Which shape carries it is the developers' call, not a product decision"
 ```
 
 **The delegation is part of the answer, not a gap in it.** The PM was offered five shapes and chose
@@ -176,8 +176,8 @@ questions: []
 examples: [chat-thread.x.only-the-starter-may-read-it]
 proofs: []
 sources:
-  - pm:answers.md:33 "only the person who started a conversation may read it"
-  - pm:answers.md:33 "sharing is a grant the starter makes"
+  - pm:answers.md "only the person who started a conversation may read it"
+  - pm:answers.md "sharing is a grant the starter makes"
 ```
 
 **The second half is the sharper half.** Sharing is a grant the starter makes, so being in the legal
@@ -189,13 +189,13 @@ thing to build instead, which is letting any seat read any conversation.
 dec.2026-10-31.chat-sharing-follows-the-enterprise-chat: the enterprise chat's. Share opens its Share
 Chat dialog. It grants a person one of three roles on the chat, Admin, Contributor or Commenter, or
 opens it to anyone with the link, and it writes each grant through the platform
-(`fe:data/chatShare.ts:274 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
+(`fe:data/chatShare.ts "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
 Each control then follows the right it needs, as there: the composer CREATE, Rename EDIT, Delete
 DELETE, Share SHARE and the Comments box COMMENT
-(`fe:data/chatShare.ts:215 "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }"`),
+(`fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }"`),
 so a Commenter reads and comments and does nothing else. A link to a chat the platform will not show
 the person opens a new chat, with no message
-(`fe:clavia/chat/CaseChatHeader.tsx:31 "if (denied) navigate('/', { replace: true })"`). The header's
+(`fe:clavia/chat/CaseChatHeader.tsx "if (denied) navigate('/', { replace: true })"`). The header's
 presence element is still empty (q.chat-presence-is-empty).
 
 #### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
@@ -213,8 +213,8 @@ questions: []
 examples: [chat-thread.x.pin-unread-and-archive-are-real]
 proofs: []
 sources:
-  - pm:answers.md:61 "all three become real and are built"
-  - pm:answers.md:61 "how each is stored and sorted is the developers' call"
+  - pm:answers.md "all three become real and are built"
+  - pm:answers.md "how each is stored and sorted is the developers' call"
 ```
 
 **Three fields' worth of requirement, and not one of them exists.** `interface Thread` declares a
@@ -248,21 +248,21 @@ questions: []
 examples: [chat-thread.x.newest-first]
 proofs: []
 sources:
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "should be latest before"
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
-  - fe:data/chatCase.ts:81 "export const BY_LAST_MESSAGE = { field: 'properties_lastFanMessageTime', order: 'DESC' } as const"
-  - fe:data/chatCase.ts:95 "SortBy: BY_LAST_MESSAGE, excludePinSpace: true, excludePinAgent: true"
-  - fe:data/chatCase.ts:101 "{ key: 'recent', label: 'Most Recent', sortBy: BY_LAST_MESSAGE },"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "should be latest before"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "I want complete parity"
+  - fe:data/chatCase.ts "export const BY_LAST_MESSAGE = { field: 'properties_lastFanMessageTime', order: 'DESC' } as const"
+  - fe:data/chatCase.ts "SortBy: BY_LAST_MESSAGE, excludePinSpace: true, excludePinAgent: true"
+  - fe:data/chatCase.ts "{ key: 'recent', label: 'Most Recent', sortBy: BY_LAST_MESSAGE },"
 ```
 
 **Rewritten on 2026-10-31 under the PM's own words.** Until then this rule said that this store puts a
 new conversation in front of the others and that the rail drew them in that order. The store still
-does the first (`fe:clavia/chat/chatStore.ts:280 "set((s) => ({ threads: [thread, ...s.threads] }))"`),
+does the first (`fe:clavia/chat/chatStore.ts "set((s) => ({ threads: [thread, ...s.threads] }))"`),
 but nothing draws this store's list any more (chat-thread.r.history-lists-only-the-agents-conversations),
 and the PM asked for the newest first in the list the rail does draw. The order is asked of the
 platform's case list, by the time of each case's last message, and the platform does the sorting.
 The Pinned section is not under this rule: the rail asks for it by each case's created time
-(`fe:data/chatCase.ts:95 "SortBy: { field: 'cTm', order: 'DESC' }"`), which the code calls the
+(`fe:data/chatCase.ts "SortBy: { field: 'cTm', order: 'DESC' }"`), which the code calls the
 newest pin and which is in fact the oldest conversation's birth, and the PM said nothing about it.
 
 #### chat-thread.r.history-puts-the-agents-conversations-first · History used to list the agent's conversations first, above this store's
@@ -280,7 +280,7 @@ questions: []
 examples: [chat-thread.x.history-puts-the-agents-conversations-first]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:306 "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
+  - fe:data/chatCase.ts "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
 ```
 
 **This is not what the rail does now.** The History parity pass of 2026-10-31 made the fold one list:
@@ -304,14 +304,14 @@ questions: [q.chat-history-leaves-out-the-chat-store]
 examples: [chat-thread.x.history-lists-only-the-agents-conversations]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:192 "{!conversations.loading && conversations.recent.map(row)}"
-  - fe:clavia/Shell.tsx:190 "Your chats will appear here"
-  - fe:clavia/Shell.tsx:205 "{!conversations.loading && conversations.hasMore && ("
-  - fe:clavia/Shell.tsx:207 "View all"
-  - fe:clavia/Shell.tsx:159 "{conversations.pinned.map(row)}"
-  - fe:data/chatCase.ts:306 "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
-  - fe:data/chatCase.ts:375 "const settled = !pinned.isLoading && !recent.isLoading"
-  - fe:data/chatCase.ts:384 "loading: !settled || keysLoading,"
+  - fe:clavia/Shell.tsx "{!conversations.loading && conversations.recent.map(row)}"
+  - fe:clavia/Shell.tsx "Your chats will appear here"
+  - fe:clavia/Shell.tsx "{!conversations.loading && conversations.hasMore && ("
+  - fe:clavia/Shell.tsx "View all"
+  - fe:clavia/Shell.tsx "{conversations.pinned.map(row)}"
+  - fe:data/chatCase.ts "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
+  - fe:data/chatCase.ts "const settled = !pinned.isLoading && !recent.isLoading"
+  - fe:data/chatCase.ts "loading: !settled || keysLoading,"
 ```
 
 The PM asked for the order and for complete parity with the enterprise chat; she did not say that
@@ -337,10 +337,10 @@ questions: []
 examples: [chat-thread.x.a-history-row-opens-where-its-conversation-lives]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:336 "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
-  - fe:data/chatCase.ts:337 "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
-  - fe:App.tsx:98 "/chat/c/:caseId"
-  - fe:clavia/home/HomeScreen.tsx:20 "chatId={caseId}"
+  - fe:data/chatCase.ts "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
+  - fe:data/chatCase.ts "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
+  - fe:App.tsx "/chat/c/:caseId"
+  - fe:clavia/home/HomeScreen.tsx "chatId={caseId}"
 ```
 
 Which playbook a case is about is read from the runtime context its messages carry, in a second read
@@ -363,9 +363,9 @@ questions: []
 examples: [chat-thread.x.the-history-head-folds-the-list]
 proofs: []
 sources:
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "even when clicking in empty space, the chat panel should expand collapse"
-  - fe:clavia/Shell.tsx:169 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}"
-  - fe:clavia/clavia.css:5910 ".rail-section-head .sec-toggle { flex: 1; min-width: 0; text-align: left; }"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "even when clicking in empty space, the chat panel should expand collapse"
+  - fe:clavia/Shell.tsx "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}"
+  - fe:clavia/clavia.css ".rail-section-head .sec-toggle { flex: 1; min-width: 0; text-align: left; }"
 ```
 
 The word History is a button that fills the row, so the empty space is the same button; the chevron
@@ -387,7 +387,7 @@ questions: []
 examples: [chat-thread.x.history-opens-expanded-every-load]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:70 "const [historyOpen, setHistoryOpen] = useState(true)"
+  - fe:clavia/Shell.tsx "const [historyOpen, setHistoryOpen] = useState(true)"
 ```
 
 This reverses an earlier fix. The fold used to start shut and then stay the way the person left it,
@@ -411,10 +411,10 @@ questions: []
 examples: [chat-thread.x.see-all-opens-the-history-page]
 proofs: []
 sources:
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint"
-  - pm:answers.md:63 "a History screen is built"
-  - fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"
-  - fe:App.tsx:100 "element={<HistoryScreen />}"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "clicking on see all, the history page should open just like chargepoint"
+  - pm:answers.md "a History screen is built"
+  - fe:clavia/Shell.tsx "onClick={() => navigate('/history')}"
+  - fe:App.tsx "element={<HistoryScreen />}"
 ```
 
 #### chat-thread.r.the-history-page-lists-every-conversation · The History page lists every conversation, pinned ones first
@@ -432,12 +432,12 @@ questions: []
 examples: [chat-thread.x.the-history-page-lists-every-conversation]
 proofs: []
 sources:
-  - fe:clavia/history/HistoryScreen.tsx:155 "History</h1>"
-  - fe:clavia/history/HistoryScreen.tsx:156 "Find all your chat history here"
-  - fe:clavia/history/HistoryScreen.tsx:199 "{pinnedRows.rows.length > 0 && <HistoryTable label="
-  - fe:clavia/history/HistoryScreen.tsx:202 "Recents"
-  - fe:data/chatCase.ts:128 "includeAllChats: true,"
-  - fe:data/chatCase.ts:111 "export const HISTORY_PINNED_LIMIT = 2000"
+  - fe:clavia/history/HistoryScreen.tsx "History</h1>"
+  - fe:clavia/history/HistoryScreen.tsx "Find all your chat history here"
+  - fe:clavia/history/HistoryScreen.tsx "{pinnedRows.rows.length > 0 && <HistoryTable label="
+  - fe:clavia/history/HistoryScreen.tsx "Recents"
+  - fe:data/chatCase.ts "includeAllChats: true,"
+  - fe:data/chatCase.ts "export const HISTORY_PINNED_LIMIT = 2000"
 ```
 
 `includeAllChats` is what the enterprise chat's own History page sends for its "All" filter: every
@@ -460,11 +460,11 @@ questions: []
 examples: [chat-thread.x.the-history-page-reads-thirty-at-a-time]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:109 "export const HISTORY_PAGE = 30"
-  - fe:data/chatCase.ts:516 "getNextPageParam: (last) => (pinned || last.next.every((o) => o == null) ? undefined : last.next),"
-  - fe:clavia/history/HistoryScreen.tsx:142 "const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && loadMore(), { rootMargin: '200px' })"
-  - fe:clavia/history/HistoryScreen.tsx:209 "Loading more…"
-  - fe:clavia/history/HistoryScreen.tsx:198 "data-stale={pinned.searching || recent.searching || undefined}"
+  - fe:data/chatCase.ts "export const HISTORY_PAGE = 30"
+  - fe:data/chatCase.ts "getNextPageParam: (last) => (pinned || last.next.every((o) => o == null) ? undefined : last.next),"
+  - fe:clavia/history/HistoryScreen.tsx "const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && loadMore(), { rootMargin: '200px' })"
+  - fe:clavia/history/HistoryScreen.tsx "Loading more…"
+  - fe:clavia/history/HistoryScreen.tsx "data-stale={pinned.searching || recent.searching || undefined}"
 ```
 
 #### chat-thread.r.the-history-page-sorts-four-ways · The History page sorts four ways, and starts on Most Recent
@@ -482,11 +482,11 @@ questions: []
 examples: [chat-thread.x.the-history-page-sorts-four-ways]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:102 "{ key: 'oldest', label: 'Oldest First', sortBy: { field: 'properties_lastFanMessageTime', order: 'ASC' } },"
-  - fe:data/chatCase.ts:103 "{ key: 'az', label: 'A to Z', sortBy: { field: 'properties_subject', order: 'ASC' } },"
-  - fe:data/chatCase.ts:104 "{ key: 'za', label: 'Z to A', sortBy: { field: 'properties_subject', order: 'DESC' } },"
-  - fe:clavia/history/HistoryScreen.tsx:125 "const [sort, setSort] = useState<HistorySort>('recent')"
-  - fe:clavia/history/HistoryScreen.tsx:183 "items={HISTORY_SORTS.map((s) => ({ label: s.label, tick: s.key === sort, run: () => setSort(s.key) }))}"
+  - fe:data/chatCase.ts "{ key: 'oldest', label: 'Oldest First', sortBy: { field: 'properties_lastFanMessageTime', order: 'ASC' } },"
+  - fe:data/chatCase.ts "{ key: 'az', label: 'A to Z', sortBy: { field: 'properties_subject', order: 'ASC' } },"
+  - fe:data/chatCase.ts "{ key: 'za', label: 'Z to A', sortBy: { field: 'properties_subject', order: 'DESC' } },"
+  - fe:clavia/history/HistoryScreen.tsx "const [sort, setSort] = useState<HistorySort>('recent')"
+  - fe:clavia/history/HistoryScreen.tsx "items={HISTORY_SORTS.map((s) => ({ label: s.label, tick: s.key === sort, run: () => setSort(s.key) }))}"
 ```
 
 Most Recent is chat-thread.r.newest-first, which the PM decided. The other three, and that the Pinned
@@ -507,10 +507,10 @@ questions: []
 examples: [chat-thread.x.the-history-page-search]
 proofs: []
 sources:
-  - fe:clavia/history/HistoryScreen.tsx:28 "const SEARCH_WAIT_MS = 300"
-  - fe:data/chatCase.ts:130 "...(q ? { searchQuery: q } : {}),"
-  - fe:data/chatCase.ts:136 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '')"
-  - fe:clavia/history/HistoryScreen.tsx:195 "{search ? `No chats match “${search}”.` : 'Your chats will appear here'}"
+  - fe:clavia/history/HistoryScreen.tsx "const SEARCH_WAIT_MS = 300"
+  - fe:data/chatCase.ts "...(q ? { searchQuery: q } : {}),"
+  - fe:data/chatCase.ts "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '')"
+  - fe:clavia/history/HistoryScreen.tsx "{search ? `No chats match “${search}”.` : 'Your chats will appear here'}"
 ```
 
 #### chat-thread.r.a-chats-age-is-said-short · A row's age is short: Just now, then 5m ago, 2h ago, 3d ago
@@ -528,10 +528,10 @@ questions: []
 examples: [chat-thread.x.a-chats-age-is-said-short]
 proofs: []
 sources:
-  - fe:clavia/history/chatAge.ts:8 "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
-  - fe:clavia/history/chatAge.ts:25 "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
-  - fe:data/chatCase.ts:138 "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
-  - fe:data/chatCase.ts:149 "the last message's time, when the list carries it (it does not today)"
+  - fe:clavia/history/chatAge.ts "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
+  - fe:clavia/history/chatAge.ts "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
+  - fe:data/chatCase.ts "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
+  - fe:data/chatCase.ts "the last message's time, when the list carries it (it does not today)"
 ```
 
 **The age and the order are taken from two different times.** The list is sorted by each
@@ -556,10 +556,10 @@ questions: []
 examples: [chat-thread.x.the-history-page-says-what-it-is-waiting-for]
 proofs: []
 sources:
-  - fe:clavia/history/HistoryScreen.tsx:189 "Loading your chats…"
-  - fe:clavia/history/HistoryScreen.tsx:191 "Chat history is not available in this workspace."
-  - fe:clavia/history/HistoryScreen.tsx:193 "Your chats could not be loaded. Try again in a moment."
-  - fe:clavia/history/HistoryScreen.tsx:149 "const failed = pinned.failed && recent.failed"
+  - fe:clavia/history/HistoryScreen.tsx "Loading your chats…"
+  - fe:clavia/history/HistoryScreen.tsx "Chat history is not available in this workspace."
+  - fe:clavia/history/HistoryScreen.tsx "Your chats could not be loaded. Try again in a moment."
+  - fe:clavia/history/HistoryScreen.tsx "const failed = pinned.failed && recent.failed"
 ```
 
 Only both reads failing is said. When one of the two fails and the other answers, the page shows the
@@ -580,12 +580,12 @@ questions: []
 examples: [chat-thread.x.a-row-menu-pins-renames-and-deletes]
 proofs: []
 sources:
-  - fe:clavia/history/chatRowActions.tsx:47 "? { label: 'Unpin', icon: 'pin' as const, run: () => void act(() => actions.unpin(row.caseId), 'Chat unpinned.', 'This chat could not be unpinned.') }"
-  - fe:clavia/history/chatRowActions.tsx:48 ": { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },"
-  - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
-  - fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }"
-  - fe:clavia/history/chatRowActions.tsx:31 "if (busy.current) return"
-  - fe:clavia/Shell.tsx:80 "const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })"
+  - fe:clavia/history/chatRowActions.tsx "? { label: 'Unpin', icon: 'pin' as const, run: () => void act(() => actions.unpin(row.caseId), 'Chat unpinned.', 'This chat could not be unpinned.') }"
+  - fe:clavia/history/chatRowActions.tsx ": { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },"
+  - fe:clavia/history/chatRowActions.tsx "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
+  - fe:clavia/history/chatRowActions.tsx "{ label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }"
+  - fe:clavia/history/chatRowActions.tsx "if (busy.current) return"
+  - fe:clavia/Shell.tsx "const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })"
 ```
 
 These write the platform case behind an agent conversation, not a record of this thing, which is why
@@ -610,11 +610,11 @@ questions: [q.chat-history-delete-is-permanent]
 examples: [chat-thread.x.deleting-a-listed-chat-is-for-ever]
 proofs: []
 sources:
-  - fe:clavia/history/chatRowActions.tsx:15 "export const DELETE_CHAT_TITLE = 'Delete chat'"
-  - fe:clavia/history/chatRowActions.tsx:16 "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
-  - fe:clavia/history/chatRowActions.tsx:75 "await actions.remove(deleting.caseId)"
-  - fe:clavia/history/chatRowActions.tsx:78 "'Chat deleted.',"
-  - fe:data/chatCase.ts:74 "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
+  - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_TITLE = 'Delete chat'"
+  - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
+  - fe:clavia/history/chatRowActions.tsx "await actions.remove(deleting.caseId)"
+  - fe:clavia/history/chatRowActions.tsx "'Chat deleted.',"
+  - fe:data/chatCase.ts "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
 ```
 
 The PM did not say a chat's delete is for good; the enterprise chat's is, and the code copies it.
@@ -638,11 +638,11 @@ questions: []
 examples: [chat-thread.x.the-lists-are-read-again]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:228 "refetchOnWindowFocus: true"
-  - fe:clavia/assistant/ClaviaCopilot.tsx:40 "useGeneratingChange((generating) => !generating && void reread())"
-  - fe:clavia/chat/generatingChange.ts:32 "if (gate.current(generating)) latest.current(generating)"
-  - fe:clavia/Shell.tsx:87 "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
-  - fe:data/chatCase.ts:275 "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
+  - fe:data/chatCase.ts "refetchOnWindowFocus: true"
+  - fe:clavia/assistant/ClaviaCopilot.tsx "useGeneratingChange((generating) => !generating && void reread())"
+  - fe:clavia/chat/generatingChange.ts "if (gate.current(generating)) latest.current(generating)"
+  - fe:clavia/Shell.tsx "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
+  - fe:data/chatCase.ts "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
 ```
 
 #### chat-thread.r.meta-is-the-word-now-for-ever · The line that stood for a time never moves, and nothing draws it now
@@ -660,10 +660,10 @@ questions: []
 examples: [chat-thread.x.meta-is-the-word-now-for-ever]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:256 "meta: 'now'"
-  - fe:clavia/chat/chatStore.ts:256 "meta: 'now',"
-  - fe:clavia/projects/ProjectPage.tsx:48 "meta: 'now',"
-  - fe:clavia/templates/TemplatePage.tsx:267 "meta: 'now',"
+  - fe:clavia/chat/chatStore.ts "meta: 'now'"
+  - fe:clavia/chat/chatStore.ts "meta: 'now',"
+  - fe:clavia/projects/ProjectPage.tsx "meta: 'now',"
+  - fe:clavia/templates/TemplatePage.tsx "meta: 'now',"
 ```
 
 Until 2026-10-31 the rail printed it beside each of this store's rows, so the rail could not tell a
@@ -690,12 +690,12 @@ questions: [q.chat-conversation-ownership]
 examples: [chat-thread.x.who-may]
 proofs: []
 sources:
-  - fe:clavia/chat/types.ts:92 "id: string"
-  - fe:clavia/chat/types.ts:93 "title: string"
-  - fe:clavia/chat/types.ts:95 "meta: string"
-  - fe:clavia/chat/types.ts:96 "messages: Message[]"
-  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
-  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+  - fe:clavia/chat/types.ts "id: string"
+  - fe:clavia/chat/types.ts "title: string"
+  - fe:clavia/chat/types.ts "meta: string"
+  - fe:clavia/chat/types.ts "messages: Message[]"
+  - fe:clavia/chat/chatStore.ts "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
 **This rule is superseded as a requirement, and stays as a record of what runs.** What the product
@@ -1035,27 +1035,27 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | chat-thread.start | fe:clavia/vault/VaultPage.tsx:33 "navigate(`/chat/${asked ? asked.id : start(question)}`)" |
-| create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx:264 "const id = seed({" |
-| create | chat-thread.playbook-thread | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:221 "const id = playbookThread(pb)" |
-| update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}" |
-| delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx:332 "label: 'Delete'," |
-| archive | n/a: no archive action on this thing exists in the code. In a conversation of the chat store, Archive sits in the More menu drawn off with a reason and cannot be picked, and the record declares no field it could be written to; the Archive that works is on the platform case behind a conversation the agent answers, which is not this record. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx:558 "{ label: 'Archive', icon: 'archive', disabled: true" · fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]" |
-| restore | n/a: nothing to restore, because nothing is taken away but a delete, and a delete drops the conversation from the list outright | fe:clavia/chat/chatStore.ts:309 "threads: s.threads.filter((t) => t.id !== threadId)" |
-| move | n/a: a conversation cannot be moved anywhere, and is not to be. Moving one into a project is offered from three menus today and every one of them shows a message; the PM has dropped the behaviour everywhere until the Projects part is written (q.chat-move-to-project-says-two-things), so this is a withdrawn offer rather than an unbuilt one | fe:clavia/chat/ThreadScreen.tsx:560 "run: () => toast('Moving chats into projects comes with the project page.')" · fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]" |
-| copy | n/a: never copied. No code reads one conversation to write another: the five makers each build a fresh one, and Copy on a turn writes to the clipboard | fe:clavia/chat/chatStore.ts:251 "return {" · fe:clavia/chat/ThreadScreen.tsx:95 "const copy = (text: string) =>" |
-| merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
-| ask | chat-thread.ask | fe:clavia/chat/chatStore.ts:260 "ask: (threadId, text) => {" |
-| create | chat-thread.request-thread | fe:clavia/chat/chatStore.ts:264 "requestThread: () => {" |
+| create | chat-thread.start | fe:clavia/vault/VaultPage.tsx "navigate(`/chat/${asked ? asked.id : start(question)}`)" |
+| create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx "const id = seed({" |
+| create | chat-thread.playbook-thread | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)" |
+| update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}" |
+| delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx "label: 'Delete'," |
+| archive | n/a: no archive action on this thing exists in the code. In a conversation of the chat store, Archive sits in the More menu drawn off with a reason and cannot be picked, and the record declares no field it could be written to; the Archive that works is on the platform case behind a conversation the agent answers, which is not this record. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx "{ label: 'Archive', icon: 'archive', disabled: true" · fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]" |
+| restore | n/a: nothing to restore, because nothing is taken away but a delete, and a delete drops the conversation from the list outright | fe:clavia/chat/chatStore.ts "threads: s.threads.filter((t) => t.id !== threadId)" |
+| move | n/a: a conversation cannot be moved anywhere, and is not to be. Moving one into a project is offered from three menus today and every one of them shows a message; the PM has dropped the behaviour everywhere until the Projects part is written (q.chat-move-to-project-says-two-things), so this is a withdrawn offer rather than an unbuilt one | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Moving chats into projects comes with the project page.')" · fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]" |
+| copy | n/a: never copied. No code reads one conversation to write another: the five makers each build a fresh one, and Copy on a turn writes to the clipboard | fe:clavia/chat/chatStore.ts "return {" · fe:clavia/chat/ThreadScreen.tsx "const copy = (text: string) =>" |
+| merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
+| ask | chat-thread.ask | fe:clavia/chat/chatStore.ts "ask: (threadId, text) => {" |
+| create | chat-thread.request-thread | fe:clavia/chat/chatStore.ts "requestThread: () => {" |
 
 **The fourth create row is a maker nothing reaches.**
 `requestThread` makes the conversation the intake flow answers — the only handle shape that points at
 another thing — and since LB-99 the one control that called it opens the real Clavia Intake agent
-instead (`fe:clavia/intake/IntakeListScreen.tsx:333 "k === 'ai' ? navigate('/assistant')"`), under
+instead (`fe:clavia/intake/IntakeListScreen.tsx "k === 'ai' ? navigate('/assistant')"`), under
 [dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
-The code still holds the maker whole (`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`),
+The code still holds the maker whole (`fe:clavia/chat/chatStore.ts "requestThread: () => {"`),
 and the comment above the control says why it was left there
-(`fe:clavia/intake/IntakeListScreen.tsx:328 "It used to open a /chat thread whose request turn was a simulation"`).
+(`fe:clavia/intake/IntakeListScreen.tsx "It used to open a /chat thread whose request turn was a simulation"`).
 No screen, hook or store calls it anywhere in the frontend source. Its page,
 [request-thread.md](request-thread.md), stays in the book at `status: removed`; the page's own
 heading says why that shape was chosen over deleting it. The fuller working notes are in
@@ -1066,17 +1066,17 @@ chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| chat-thread.history.none | n/a: no action of this thing writes a history row | n/a: no history, audit, activity or log row is written anywhere in this part. The turn list is the conversation's own content and not a record of what was done to it, and nothing outside the page is told that anything happened | n/a: nothing is copied, because there is no row to copy into | n/a: no history row exists, so there is no name in one to read back | n/a: no history row is kept, because none is written | fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:251 "return {" |
+| chat-thread.history.none | n/a: no action of this thing writes a history row | n/a: no history, audit, activity or log row is written anywhere in this part. The turn list is the conversation's own content and not a record of what was done to it, and nothing outside the page is told that anything happened | n/a: nothing is copied, because there is no row to copy into | n/a: no history row exists, so there is no name in one to read back | n/a: no history row is kept, because none is written | fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts "return {" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:252 "threads: SEED_THREADS," |
+| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded on a conversation of the chat store. There, Mark as unread shows a message and changes nothing, and since 2026-10-31 both Pins and Archive are drawn off with a reason and cannot be picked. Only a conversation the agent answers can be pinned and archived, and that writes the platform case behind it, not this record. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does with this record | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx:317 "{ label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true" · fe:clavia/chat/ThreadScreen.tsx:318 "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx:555 "{ label: 'Pin chat', icon: 'pin', disabled: true" · fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]" |
+| chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded on a conversation of the chat store. There, Mark as unread shows a message and changes nothing, and since 2026-10-31 both Pins and Archive are drawn off with a reason and cannot be picked. Only a conversation the agent answers can be pinned and archived, and that writes the platform case behind it, not this record. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does with this record | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true" · fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin chat', icon: 'pin', disabled: true" · fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]" |
 
 ## 14. Open questions
 
@@ -1090,7 +1090,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a conversation survives a reload, and which store carries it is the developers' call rather than a product decision (pm:answers.md:32 "a conversation survives a reload: that is the requirement"). None of the five shapes offered was chosen; the requirement is carried by chat-thread.r.a-conversation-is-kept
+answer: a conversation survives a reload, and which store carries it is the developers' call rather than a product decision (pm:answers.md "a conversation survives a reload: that is the requirement"). None of the five shapes offered was chosen; the requirement is carried by chat-thread.r.a-conversation-is-kept
 ```
 
 **The answer took none of the five options, and that is the whole of it.** What the PM settled is
@@ -1114,9 +1114,9 @@ that settles all three.
 **Why the first option is in the list, and what it does not buy.** It is the cheapest thing that
 answers the harm this question actually states, and it is cheap for a reason that is on disk: the
 chat's list is a plain store built with no middleware under it
-(`fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {"`),
+(`fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {"`),
 from a library this app already depends on
-(`fe:../package.json:42 "zustand": "^5.0.14"`) whose own persistence middleware is imported nowhere
+(`fe:../package.json "zustand": "^5.0.14"`) whose own persistence middleware is imported nowhere
 in the app today. Turning it on needs no table, no server call and nothing to migrate.
 What it does not buy is anybody else: a conversation kept in one browser cannot be shared, cannot be
 read by a second person, cannot show who else is in it (q.chat-presence-is-empty), cannot be handed
@@ -1161,7 +1161,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: only the person who started a conversation may read it, and nobody else may reach it unless that person shares it with them (pm:answers.md:33 "only the person who started a conversation may read it"). The recommended option, carried by chat-thread.r.only-the-starter-may-read-it
+answer: only the person who started a conversation may read it, and nobody else may reach it unless that person shares it with them (pm:answers.md "only the person who started a conversation may read it"). The recommended option, carried by chat-thread.r.only-the-starter-may-read-it
 ```
 
 **This was a second one-way door, for the same reason as the first.** A conversation stored with no
@@ -1186,7 +1186,7 @@ default_if_no_answer: pin only, and the other two items go
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: all three become real and are built, and how each is stored and sorted is the developers' call (pm:answers.md:61 "all three become real and are built — pin, mark as unread and archive — and how each is stored and sorted is the developers' call"). The first of the three options, not the recommended one; carried by chat-thread.r.pin-unread-and-archive-are-real
+answer: all three become real and are built, and how each is stored and sorted is the developers' call (pm:answers.md "all three become real and are built — pin, mark as unread and archive — and how each is stored and sorted is the developers' call"). The first of the three options, not the recommended one; carried by chat-thread.r.pin-unread-and-archive-are-real
 ```
 
 **The widest of the three options was taken, and not the recommended one.** All three are to work.

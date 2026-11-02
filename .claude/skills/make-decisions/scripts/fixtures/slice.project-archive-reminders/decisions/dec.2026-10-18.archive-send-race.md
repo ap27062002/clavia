@@ -57,7 +57,7 @@ The assignee of each task in the project, who gets a reminder for work that is o
 Silent. archive-a-project.md says archive cancels reminders, but not what happens at the same moment. task-reminders.md does not say either.
 
 ### 4. What our code does today
-project.archive.r.stop-reminders cancels waiting reminders. The job has no lock, see app:server/projects.py:18 "cancelled".
+project.archive.r.stop-reminders cancels waiting reminders. The job has no lock, see app:server/projects.py "cancelled".
 
 ### 5. Options
 Read the archive state just before each send. Keep no lock.

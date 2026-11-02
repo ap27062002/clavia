@@ -19,5 +19,5 @@ status: decided
 decision: dec.fixture.widget-in-use-live
 questions: []
 sources:
-  - mk:pages/fixture/widget-in-use.md:12 "a widget held by a run cannot be removed"
+  - mk:pages/fixture/widget-in-use.md "a widget held by a run cannot be removed"
 ```

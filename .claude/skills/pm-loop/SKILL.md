@@ -1,6 +1,6 @@
 ---
 name: pm-loop
-description: "Use when the PM needs to work the app's book-gap tickets without opening the repo -- listing what is waiting on them in Atlas, answering many book questions in one session without waiting, answering a ticket's one-way-door question, checking a ticket is ready for a dev or designer to start, adding a new feature book-first, or accepting work that reached Done. It is the PM's own loop: the PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
+description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session (the one place a person answers a question), checking a ticket is ready for a dev or designer to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
 ---
 
 # pm-loop
@@ -11,17 +11,21 @@ The PM never opens `<frontend>/` or `<backend>/`. Every `pm-loop` command reads 
 Folder names like `<book>/`, `<work>/`, `<frontend>/` and `<backend>/` come from `product-book.json`
 (`folders.*`). Atlas ids come from its `atlas.*` keys. `<plugin>` is the folder of this plugin.
 
+A person does not call this skill by name. `/next-step` runs its stages when the PM is needed.
+
 In three sentences:
-1. `/pm-loop` lists the PM's Awaiting Customer tickets in the book-gaps project (`atlas.project_name`),
-   oldest first, grouped by whether the ticket already names its question.
-2. `/pm-loop answer <TICKET>` shows that question and the book's suggested option every time, the
-   PM picks one, and the pick is filed as a book decision (`sync_atlas.py decision`) with the
-   PM's own name as `decided_by` -- never an agent's guess.
-3. `/pm-loop is-ready`, `add-feature` and `review-done` are the PM's own gates before a dev or
+1. `session` is the one queue of questions: the PM answers book questions and slice questions as
+   cards, one at a time, and a background run carries the answers into the book and onto the
+   tickets that asked them.
+2. Intake (`/pm-loop`) lists the PM's Awaiting Customer tickets, so a ticket whose questions are
+   all answered moves on and a question no ticket carries is still asked.
+3. `is-ready`, `add-feature` and `review-done` are the PM's own gates before a dev or
    designer starts, before a feature becomes a ticket, and before Done work is accepted: a
    script count decides each one, never a feeling.
 
-Card shape and the one-write-surface rule copy `skills/fix-group/SKILL.md`. Never opens `skills/write-prd/eval/`.
+There is no other way to answer. The PM never types rows into `answers.md` by hand, and there is
+no per-ticket `answer` command: both are gone, so every answer has one shape and one path.
+Never opens `skills/write-prd/eval/`.
 
 ## Job
 
@@ -36,9 +40,9 @@ book, never from the repo.
 | the PM's tickets | Atlas, the project in `atlas.project_id`, the team in `atlas.team_id`; `list_issues` on the project (with `teamId`) filtered to `status IN [<atlas.statuses.awaiting-pm>]`, with `fields: [customFields, createdAt]`, sorted by created, oldest first. A row holds the status name and custom fields by field name |
 | each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan`, see "Known gap this skill fixes" below) |
 | the book's decisions | `<book>/decisions/dec.<date>.<slug>.md` -- whether a one-way door is already decided, and by whom |
-| the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through `fix-group`'s own `common.py`, never copied) |
+| the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through dev-loop's `atlas_common.py`, never copied) |
 | a slice's own work | `<work>/slices/<slice-id>/proofs.md`, `proof-results.md`, `review.md` |
-| the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, design-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule `fix-group` follows |
+| the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, design-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule dev-loop's `sync_atlas.py` follows |
 
 ## Method
 
@@ -63,56 +67,6 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
    `nothing_owed`: carry the answer in, do not ask the PM again. Every open question that no
    ticket carries is listed in `open_not_on_ticket`: put it on a ticket, or ask it.
 4. A ticket with no Book id field at all is reported in `no_book_id`, never silently dropped.
-
-### `answer <TICKET>`
-1. `fetch_issue_details <TICKET>`, then Stage 0 (`read_ticket.py --out ticket.json`).
-2. `python3 <plugin>/skills/pm-loop/scripts/answer.py show --ticket ticket.json` prints the question and every option,
-   book's answer letter named. **Refuses** (exit non-zero) if the ticket names no question with
-   lettered options. For a ticket filed by hand, with the question stated only as prose, run
-   `python3 <plugin>/skills/pm-loop/scripts/ask.py --ticket ticket.json --book <book> --out ticket.json` first:
-   it drafts the two options from the ticket's own book rule id and writes them onto the
-   ticket's description and prints `update_issues_item`. Send that item with `update_issues`,
-   so the tracker's description matches, before running `show` again. `ask.py` itself refuses, naming exactly what is missing, when the ticket already has
-   options (nothing to draft) or names no book rule id anywhere in its text (nothing to draft
-   from -- a person adds the real id by hand).
-   Pass `--book <book>` to `show`. A ticket holds one question per decision. `show` refuses a
-   question whose rows need two book questions, and names each one with its `who:`.
-3. The PM picks a letter for each question. `python3 <plugin>/skills/pm-loop/scripts/answer.py record --ticket ticket.json --pick <A|B>
-   [--about <book id>] --pm "<pm name>" --book <book> --slice <slice-id> --out-dir <work>/slices/<slice-id> --date
-   <today>` writes the PM's own words to a small answer file and prints: the Atlas comment text,
-   the exact `sync_atlas.py decision` command to run, and the status to move the ticket to.
-   Run `record` once per question, with `--about` naming it. The ticket moves on only after the
-   last one; until then `record` prints `move_to_status: null` and the questions still open.
-   Three rules it will not bend:
-   - **Design Todo only when there is something to design.** A "Screen" line may name a control
-     and in the same breath say nothing visible changes ("not a new control"). Naming a screen
-     and having something to design are two different facts; when they disagree the words win,
-     so a pure implementation ticket goes to Dev Todo (`NOTHING_TO_DESIGN` in `answer.py`), and
-     the Atlas comment names the exact phrase that decided it.
-   - **The question must be one the book carries.** `record` refuses a `q.<id>` the book has no
-     page for -- a decision answering an id that does not exist answers nothing -- and names the
-     questions the ticket's own rule ids point at, so the PM picks the real one.
-   - **A pick that only confirms is not a new decision.** When the chosen option is the one the
-     ticket marks `(book's answer)`, that door is already decided; pass
-     `--confirms <dec.<date>.<slug>>` and `record` writes the PM's words, the Atlas comment and
-     the ledger row pointing at the existing decision, and **no second decision page** (one
-     fact, one home).
-   - **An off-menu answer is never forced onto a letter.** When the PM's real answer matches
-     none of the ticket's lettered options, pass `--own-words "<their answer>"` instead of
-     `--pick` (never both, never neither). `record` writes a new decision page whose options
-     are the ticket's own plus this one, with `chosen:` the PM's words verbatim -- never the
-     nearest letter with a reference the PM did not actually pick.
-4. Run the printed `sync_atlas.py decision` command for real (a confirmation prints none) -- it
-   writes `<book>/decisions/dec.<date>.<slug>.md` with `decided_by: <pm name>`. Then make the two
-   Atlas calls in `record`'s printed `atlas_write_order`, in that order, never reversed:
-   **send `record`'s printed `update_issues_item` first**, with `update_issues`. That one item
-   moves the status, clears the PM as assignee and sets Dev Category to `UI+BE`, all by name
-   (the ticket was assigned to the PM and stamped "Product" while it sat in their own Awaiting
-   Customer queue, and both are stale the moment it moves to Dev Todo or Design Todo);
-   **post the comment last**. Posting the comment first bumps the ticket's version, so a
-   status move made afterwards with the version read before it fails with a version
-   conflict -- nothing follows the comment that needs that version, so posting it last is
-   always safe.
 
 ### `session` (answer many questions, never wait)
 The PM answers one card at a time. A script saves each answer in about a second. A background
@@ -174,7 +128,7 @@ sends back a one-way door whose decision page is not decided by a person.
    `skills/write-prd/SKILL.md`): a change note, `build.py`, `check.py`.
 2. `python3 <plugin>/skills/pm-loop/scripts/add_feature.py check --book <book> --change-note chg.<date>.<slug>` refuses a
    ticket until the change note has no `unknown` row and `check.py` reports 0 blocking.
-3. Only once it prints `ready:` does `fix-group`'s own `sync_atlas.py plan` get to file tickets
+3. Only once it prints `ready:` does dev-loop's `sync_atlas.py plan` get to file tickets
    for it.
 
 ### `review-done`
@@ -197,12 +151,12 @@ sends back a one-way door whose decision page is not decided by a person.
 
 - **A ticket whose text already answers itself.** A ticket for `slice.task-delete` blocks a
   one-way-door delete in six new ways. Its own description already has "PM question... A.
-  Build it as the book decided... (book's answer)... B. Keep today's behaviour...". `answer
-  show` must still print the whole question and both options, every time -- never collapse
-  straight to "confirm A?" just because the book already picked a side (SKILL.md risk: a PM who
-  never reads the question is rubber-stamping, not deciding). The PM reads it, picks A, and only
-  then does a decision file get written with their own name.
-- **A ticket that names no question at all.** A ticket can have this shape: nine gaps listed, no lettered option, no PM question heading. `answer`
+  Build it as the book decided... (book's answer)... B. Keep today's behaviour...". The session
+  card must still show the whole question and both options, every time -- never collapse
+  straight to "confirm A?" just because the book already picked a side (a PM who never reads the
+  question is rubber-stamping, not deciding). The PM reads it, picks A, and only then does the
+  carry-in run write a decision file with their own name.
+- **A ticket that names no question at all.** A ticket can have this shape: nine gaps listed, no lettered option, no PM question heading. `answer.py record`
   must refuse outright rather than inventing one from the gap rows -- a question an agent wrote
   for the PM to "confirm" is not the PM deciding. The fix below, in `sync_atlas.py`, keeps
   new tickets from reaching this shape. The refusal path is still proven with a planted fixture.
@@ -215,15 +169,15 @@ sends back a one-way door whose decision page is not decided by a person.
   all -- maybe someone moved the Atlas status by hand. `review-done` puts it in `no_evidence`,
   not `acceptable`: "a script count decides done" (the book rules) means no evidence is not evidence
   of success, and a PM accepting it anyway would be the same rubber-stamp risk as skipping the
-  question text in `answer`.
+  question text on a card.
 
 ## Writes
 
 | File | Where |
 |---|---|
-| `<book>/decisions/dec.<date>.<slug>.md` | by `sync_atlas.py decision`, called from `answer record`'s printed command; `decided_by` is always the PM's real name; refused rather than written if it would be missing a key check.py's K05 treats as blocking |
-| the PM's own words | `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer record` |
-| an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`) |
+| `<book>/decisions/dec.<date>.<slug>.md` | by `sync_atlas.py decision`, called from `answer.py record`'s printed command (the carry-in run); `decided_by` is always the PM's real name; refused rather than written if it would be missing a key check.py's K05 treats as blocking |
+| the PM's own words | `<work>/pm/answers.md` or the slice's `questions.md`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
+| an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer.py record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`) |
 | the ticket file every later step reads | `read_ticket.py`'s own `--out` path (Stage 0); never Atlas, never the book |
 | `<work>/notes/skills-todo.md` | one line per run that stops (a missing question, a failed `is-ready` point, a ticket with no `review.md`), same shape every line skill uses (LINE.md rule 8) |
 
@@ -240,7 +194,7 @@ questions answered, the same new questions found, the same rules decided, the sa
 pages. It plants a forgotten answer, a one-way door decided by `agent`, a rule left unknown, and
 every refusal. On make-decisions' fixture book and 2 copies of its slice, it mixes 2 slice questions
 with 3 book questions in one batch, sends back a slice one-way door decided by `agent`, and checks
-that answering the 5 one at a time ends with the same files as one batch. `fix-group`'s own `scripts/test_fix_group.py` still passes unchanged after this skill's edits,
+that answering the 5 one at a time ends with the same files as one batch. dev-loop's `scripts/test_sync_atlas.py` still passes unchanged after this skill's edits,
 and adds its own planted fault for a decision page missing a required key.
 
 ## Decides alone
@@ -251,7 +205,7 @@ real control (Design Todo) or none (Dev Todo); which proof round is the one that
 
 ## Must ask
 
-Every one-way door: the PM picks the option in `answer`, never this skill. A ticket that names
+Every one-way door: the PM picks the option on a session card, never this skill. A ticket that names
 no question is refused, never answered with a guessed default. `add-feature` refuses a ticket
 for any change note still carrying an `unknown` row -- that one-way door goes back to the PM
 through write-prd, not through this skill's own words.
@@ -260,11 +214,11 @@ through write-prd, not through this skill's own words.
 
 `sync_atlas.py plan`'s old `slice_description()` wrote only a gap list for a PM slice, with no
 explicit question -- the shape that left a PM with nothing to pick (gaps listed, nothing to pick
-from). This skill adds `pm_question_for()` to `skills/fix-group/scripts/sync_atlas.py`: every PM
+from). This skill adds `pm_question_for()` to `skills/dev-loop/scripts/sync_atlas.py`: every PM
 slice's own Atlas description now carries one explicit "PM question" with lettered options,
 option A always the book's answer first (marked `(book's answer)`), option B always "keep
 today's behaviour", and option C ("do some but not others") when the slice has more than one
-gap. `answer`'s refusal path and this round-trip are both proven by planted fixtures in
+gap. `answer.py record`'s refusal path and this round-trip are both proven by planted fixtures in
 `<plugin>/skills/pm-loop/scripts/test_pm_loop.py` (never a live ticket, so the test stays true even after a
 real ticket is fixed by hand).
 
@@ -278,12 +232,11 @@ real ticket is fixed by hand).
 
 | Path | What it is |
 |---|---|
-| `scripts/common.py` | shared constants and readers; loads `fix-group`'s own `common.py` under a distinct module name so neither skill's plain `import common` ever resolves to the other's file |
+| `scripts/common.py` | shared constants and readers; loads dev-loop's `atlas_common.py` under a distinct module name, so one fact is read one way |
 | `scripts/read_ticket.py` | Stage 0 -- turns a `fetch_issue_details` result into the ticket file every step below reads |
 | `scripts/pm_question.py` | reads every PM question a ticket's text carries, each with the book id it is about, or returns `[]` |
 | `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id; with `--book`, lists tickets owed nothing and open questions on no ticket |
-| `scripts/ask.py` | `ask` -- drafts lettered options onto a hand-filed ticket that states its question only as prose |
-| `scripts/answer.py` | `answer show` / `answer record` -- Stage 1 |
+| `scripts/answer.py` | `record` -- the carry-in run puts one session answer onto the ticket that asked it |
 | `scripts/next_questions.py` | `session` -- the questions the PM can answer now (book and slice `questions.md`): returned, ready, held, waiting |
 | `scripts/question_card.py` | `session` -- one question as a card with lettered options |
 | `scripts/save_answer.py` | `session` -- saves one answer as an `answers.md` row and prints the next card |
@@ -294,4 +247,4 @@ real ticket is fixed by hand).
 | `scripts/add_feature.py` | `add-feature` -- the book-first gate before a ticket is filed |
 | `scripts/review_done.py` | `review-done` -- reads `proof-results.md`'s own column |
 | `scripts/test_pm_loop.py` | fixture tests for every script above, with planted faults |
-| `fixtures/` | a small "widget" sample, a Taskboard `product-book.json` with fake Atlas ids, (reused from `fix-group/fixtures/`, one gap row added) plus pm-loop's own ticket, decision and proof-result fixtures -- never a real app |
+| `fixtures/` | a small "widget" sample, a Taskboard `product-book.json` with fake Atlas ids, (reused from `dev-loop/fixtures/sync-atlas/`, one gap row added) plus pm-loop's own ticket, decision and proof-result fixtures -- never a real app |

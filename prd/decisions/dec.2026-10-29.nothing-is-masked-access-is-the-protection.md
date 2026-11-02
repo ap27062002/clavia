@@ -17,7 +17,7 @@ id: dec.2026-10-29.nothing-is-masked-access-is-the-protection
 question: Which of the request's other personal values does the masking at completion reach?
 options: [all of them: anything personal on the request is masked once it is done, and the named two were examples rather than the list; the typed address and the seeded source state as well, because both hold words a person typed, and not the AI summary, which is the record of what Clavia decided; only the two named, and the other four stay for ever like a member's name]
 chosen: none of the three: nothing is masked at all, and the access rules are made real instead
-reason: the PM answered on 2026-10-29, pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped". Their ground is that masking and access control were two protections done partly, and that the second is the one that matters: pm:answers.md:36 "Who may reach a request is the protection, so the access rules are to be made real instead". So the free text that was to be masked at completion is not masked either, and what replaces it is an authority check on the requester view and a check on who is posting.
+reason: the PM answered on 2026-10-29, pm:answers.md "nothing is masked at all: masking is the wrong tool and it is dropped". Their ground is that masking and access control were two protections done partly, and that the second is the one that matters: pm:answers.md "Who may reach a request is the protection, so the access rules are to be made real instead". So the free text that was to be masked at completion is not masked either, and what replaces it is an authority check on the requester view and a check on who is posting.
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
@@ -32,7 +32,7 @@ may_change_if: the access rules are built and found not to be enough on their ow
 [dec.2026-10-29.kept-for-ever-and-only-free-text-masked](dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) was made by the same person hours earlier. **Its masking half is replaced and its retention half stands.**
 
 - **Replaced:** that a request's free text is masked once the request is done. Nothing is masked now, at completion or ever.
-- **Standing:** that a request and its activity thread are kept for ever and nothing sweeps them away; and that a member's name stays, which `q.obj-lb-request-member-name-erasure` then confirmed outright on pm:answers.md:34 "nothing takes a name out: it stays".
+- **Standing:** that a request and its activity thread are kept for ever and nothing sweeps them away; and that a member's name stays, which `q.obj-lb-request-member-name-erasure` then confirmed outright on pm:answers.md "nothing takes a name out: it stays".
 
 Its `may_change_if` read "a staff erasure request has to be met and no erase exists to meet it with". That is not what happened — this change removes a protection rather than adding one — so this is a replacement of the masking half, not that decision moving under its own terms.
 

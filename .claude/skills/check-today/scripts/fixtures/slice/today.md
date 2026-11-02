@@ -44,12 +44,12 @@ Seeds given to find_touched.py: task.complete.
 ## 4. What the code does now
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
-| t.01 | Marking a done task done again changes nothing and writes no row. | task.complete.k.same-time | app:server/tasks.py:11 "already done: nothing changes" | yes |
-| t.02 | Marking a task done clears its reminder time. | task.complete.r.cancel-reminder | app:server/tasks.py:13 "None  # cancel the reminder" | yes |
-| t.03 | The reminder job, version 4, sends only to open tasks whose time has passed. | task.complete.r.cancel-reminder | app:flows/remind_4.json:4 "where status is open and reminder_at has passed" | no |
-| t.04 | The done history row keeps only the task id, not its name. | task.history.done | app:server/tasks.py:15 "the history row keeps only the id" | yes |
-| t.05 | The only screen control that changes status is Mark done; nothing sets a task back to open. | task.s.done | app:web/TaskBoard.tsx:3 "onClick={() => api.completeTask(task.id)}>Mark done</button>" | yes |
-| t.06 | A project keeps pinned task ids inside a JSON field, with no table link. | project.l.pinned-task | app:server/tasks.py:3 "keeps its pinned task ids inside a JSON field" | yes |
+| t.01 | Marking a done task done again changes nothing and writes no row. | task.complete.k.same-time | app:server/tasks.py "already done: nothing changes" | yes |
+| t.02 | Marking a task done clears its reminder time. | task.complete.r.cancel-reminder | app:server/tasks.py "None  # cancel the reminder" | yes |
+| t.03 | The reminder job, version 4, sends only to open tasks whose time has passed. | task.complete.r.cancel-reminder | app:flows/remind_4.json "where status is open and reminder_at has passed" | no |
+| t.04 | The done history row keeps only the task id, not its name. | task.history.done | app:server/tasks.py "the history row keeps only the id" | yes |
+| t.05 | The only screen control that changes status is Mark done; nothing sets a task back to open. | task.s.done | app:web/TaskBoard.tsx "onClick={() => api.completeTask(task.id)}>Mark done</button>" | yes |
+| t.06 | A project keeps pinned task ids inside a JSON field, with no table link. | project.l.pinned-task | app:server/tasks.py "keeps its pinned task ids inside a JSON field" | yes |
 
 ## 5. Hidden links
 
@@ -66,9 +66,9 @@ Seeds given to find_touched.py: task.complete.
 ### Found
 | id | kind | from | to | stored at | what breaks | book id | source |
 |---|---|---|---|---|---|---|---|
-| h.01 | json | project | task | `pinned.task_ids[]` | nothing for reopen; the id stays pinned | project.l.pinned-task | app:server/tasks.py:3 "keeps its pinned task ids inside a JSON field" |
-| h.02 | history | task_done log row | task | log row `task_id` | done, reopen, done again leaves two rows with no name and no reopen row | task.history.done | app:server/tasks.py:15 "the history row keeps only the id" |
-| h.03 | timer | remind job | task | `status`, `reminder_at` | a reopened task gets no reminder unless reminder_at is set again | task.complete.r.cancel-reminder | app:flows/remind_4.json:4 "where status is open and reminder_at has passed" |
+| h.01 | json | project | task | `pinned.task_ids[]` | nothing for reopen; the id stays pinned | project.l.pinned-task | app:server/tasks.py "keeps its pinned task ids inside a JSON field" |
+| h.02 | history | task_done log row | task | log row `task_id` | done, reopen, done again leaves two rows with no name and no reopen row | task.history.done | app:server/tasks.py "the history row keeps only the id" |
+| h.03 | timer | remind job | task | `status`, `reminder_at` | a reopened task gets no reminder unless reminder_at is set again | task.complete.r.cancel-reminder | app:flows/remind_4.json "where status is open and reminder_at has passed" |
 
 ## 6. Book and code disagree
 | id | claim | book id | book says | code does | kind |

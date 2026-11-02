@@ -19,8 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (RAN_WORDS, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_TEST_AGENT, BRIEF_KEYS,  # noqa: E402
                     BRIEF_SECTIONS, CARES, EXTRA_CARES, KEEP_AS_IS, KINDS_OF_AGENT, PLACEHOLDER, READS_OF_AGENT,
                     RELEASE_KINDS, SCREEN_TEST_AGENT, SIDE_OF_AGENT, SIDES, SIDES_OF_AGENT, SRC, TABLE_OF,
-                    PASS_WORDS, REVIEW_CLOSED, SAVE_ONLY_READS, BookText, entity_kind, id_list, is_na, norm, read_briefs, read_proof_tests,
-                    read_proofs, read_tasks)
+                    PASS_WORDS, REVIEW_CLOSED, SAVE_ONLY_READS, BookText, entity_kind, id_list, is_na, limit_care, limits_for,
+                    norm, read_briefs, read_limits, read_proof_tests, read_proofs, read_tasks)
 # H16 reads the agent rule from the files itself: the tasks.md agent cell and the proofs.md oracle, setup and
 # action cells. It never calls test_agents, which draft.py uses (LINE.md, lesson 9).
 
@@ -39,6 +39,8 @@ def run(slice_dir, book_dir, results=None, after_release=False):
 
     briefs = doc["briefs"]
     hazards = {h["id"]: h for h in doc["hazards"]}
+    limits = read_limits(slice_dir)
+    limit_ids = {lim["id"].strip() for lim in limits}
     meta = {b["head_id"]: b["meta"] for b in briefs}
     home = {}
     twice = []
@@ -171,7 +173,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
             if c not in got:
                 bad.append(f"{b['head_id']}: no {c} row")
         for r in rows:
-            if r["care"] in hazards:
+            if r["care"] in hazards or r["care"] in limit_ids:
                 continue
             if r["care"] not in CARES and r["care"] not in EXTRA_CARES:
                 bad.append(f"{b['head_id']}: care '{r['care']}' is not on the list")
@@ -302,6 +304,19 @@ def run(slice_dir, book_dir, results=None, after_release=False):
                     r["source"].strip() != f"search: {h['search'].strip()}":
                 bad.append(f"{b['head_id']}: {hid} row is not the hazard and 'search: {h['search'].strip()}' word for word")
     add("H18", "a brief does not carry a known hazard with its exact search", bad)
+
+    # H19 every brief carries every row of <work>/tool-limits.md whose tool its agent uses, word for word (#9)
+    bad = []
+    for b in briefs:
+        have = {r["care"]: r for r in rows_of(b, "What to take care of")}
+        for lim in limits_for(b["meta"].get("agent", ""), limits):
+            care, line, src = limit_care(lim)
+            r = have.get(care)
+            if not r:
+                bad.append(f"{b['head_id']}: no {care} row ({lim['tool'].strip()} limit)")
+            elif norm(r["for this build"]) != norm(line) or norm(r["source"]) != norm(src):
+                bad.append(f"{b['head_id']}: {care} row is not the limit, 'Do instead' and '{src}' word for word")
+    add("H19", "a brief does not carry a recorded limit of a tool it uses", bad)
 
     # H13 one scenario per test brief; one app per code app brief
     bad = []

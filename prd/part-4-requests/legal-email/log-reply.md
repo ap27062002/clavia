@@ -4,6 +4,7 @@ kind: action
 thing: legal-email
 verb: domain
 title: Log a counterparty's reply on the request's thread
+feature: feat.intake-documents.scope.send-by-outlook
 who_may: [actor.outlook-connector]
 started_from: [actor.outlook-connector]
 started_by: []
@@ -47,7 +48,7 @@ questions: []
 examples: [legal-email.log-reply.x.a-reply-is-logged]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:215 "Inbox: match conversationId to a known email → log"
+  - pm:request-2026-11-01-email-with-outlook.md "Inbox: match conversationId to a known email → log"
 ```
 
 ```example
@@ -81,8 +82,8 @@ questions: []
 examples: [legal-email.log-reply.x.a-docx-reply-offers-a-new-version, legal-email.log-reply.x.a-docx-reply-asks-which-document]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:215 "If the reply carries a .docx, offer"
-  - pm:answers.md:164 "ask the person which of the attached documents the reply's file is a new version of, rather than guessing"
+  - pm:request-2026-11-01-email-with-outlook.md "If the reply carries a .docx, offer"
+  - pm:answers.md "ask the person which of the attached documents the reply's file is a new version of, rather than guessing"
 ```
 
 ```example
@@ -133,7 +134,7 @@ questions: []
 examples: [legal-email.log-reply.x.a-redelivered-webhook-is-a-no-op]
 proofs: []
 sources:
-  - pm:answers.md:163 "yes — keep the inbox message's own id on the activity line, and refuse to log it a second time"
+  - pm:answers.md "yes — keep the inbox message's own id on the activity line, and refuse to log it a second time"
 ```
 
 ```example
@@ -187,7 +188,7 @@ default_if_no_answer: yes: keep the inbox message's own id on the activity line,
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: yes, keep the inbox message's own id on the activity line, and refuse to log it a second time, pm:answers.md:163 "yes — keep the inbox message's own id on the activity line, and refuse to log it a second time". The recommended option. Carried by legal-email.log-reply.r.a-redelivered-webhook-is-a-no-op
+answer: yes, keep the inbox message's own id on the activity line, and refuse to log it a second time, pm:answers.md "yes — keep the inbox message's own id on the activity line, and refuse to log it a second time". The recommended option. Carried by legal-email.log-reply.r.a-redelivered-webhook-is-a-no-op
 ```
 
 ```question
@@ -200,5 +201,5 @@ default_if_no_answer: ask the person which of the attached documents the reply's
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: ask the person which of the attached documents the reply's file is a new version of, rather than guessing, pm:answers.md:164 "ask the person which of the attached documents the reply's file is a new version of, rather than guessing". The recommended option. Carried by legal-email.log-reply.r.a-docx-reply-offers-a-new-version
+answer: ask the person which of the attached documents the reply's file is a new version of, rather than guessing, pm:answers.md "ask the person which of the attached documents the reply's file is a new version of, rather than guessing". The recommended option. Carried by legal-email.log-reply.r.a-docx-reply-offers-a-new-version
 ```

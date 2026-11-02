@@ -37,7 +37,7 @@ questions: []
 examples: [task.archive.x.main]
 proofs: []
 sources:
-  - app:server/tasks.py:10 "task.archived = true"
+  - app:server/tasks.py "task.archived = true"
 ```
 
 #### task.archive.r.already-archived · Archiving twice is refused
@@ -55,7 +55,7 @@ questions: []
 examples: [task.archive.x.twice]
 proofs: []
 sources:
-  - app:server/tasks.py:14 "already archived"
+  - app:server/tasks.py "already archived"
 ```
 
 ## 3. Examples

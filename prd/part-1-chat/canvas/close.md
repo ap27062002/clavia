@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Close the canvas
+feature: feat.chat-canvas.scope.the-frame
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.canvas.close, screen.canvas.back, screen.canvas.route-change, screen.canvas.escape]
 started_by: []
@@ -29,8 +30,8 @@ anything at all — by a move to any other page.
 
 Nothing is asked and nothing is recorded. The one thing closing does **not** lose is a clause edit
 that had not yet been saved: the live playbook editor flushes what is pending when it comes off the
-screen (`fe:clavia/playbooks/usePlaybookEditor.ts:20 "The unmount effect flushes."`,
-`fe:clavia/playbooks/usePlaybookEditor.ts:335 "if (dirtyRef.current) void flushRef.current()"`).
+screen (`fe:clavia/playbooks/usePlaybookEditor.ts "The unmount effect flushes."`,
+`fe:clavia/playbooks/usePlaybookEditor.ts "if (dirtyRef.current) void flushRef.current()"`).
 That is part-2-playbooks' behaviour, named here because it is what makes closing safe.
 
 ## 2. Rules
@@ -50,9 +51,9 @@ questions: []
 examples: [canvas.close.x.any-route-change-closes-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:15 "moving to another page closes it"
-  - fe:clavia/artifact/ArtifactPanel.tsx:19 "if (o && pathname !== o.route) close()"
-  - fe:clavia/artifact/ArtifactPanel.tsx:16 "opening for a route the router has not reached yet is not one"
+  - fe:clavia/artifact/ArtifactPanel.tsx "moving to another page closes it"
+  - fe:clavia/artifact/ArtifactPanel.tsx "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/ArtifactPanel.tsx "opening for a route the router has not reached yet is not one"
 ```
 
 **This is the rule the canvas's one contradiction with the PM runs through.** The target is that the
@@ -84,10 +85,10 @@ questions: []
 examples: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:213 "const doClose = () => {"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:215 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:367 "onClick={doClose}>"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:464 "onClick={doClose}>"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const doClose = () => {"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
 ```
 
 A playbook opened from a list is the only canvas with two controls for one job: the back arrow in
@@ -110,12 +111,12 @@ questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.close.x.escape-closes-only-a-playbook]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "Escape leaves full screen, then closes"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:246 "closest?.('textarea, input, [contenteditable]')"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:280 "if (publishing || open.page) return"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:250 "if (expanded && !open.fromList) setExpanded(false)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:251 "else doClose()"
-  - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "closest?.('textarea, input, [contenteditable]')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (publishing || open.page) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (expanded && !open.fromList) setExpanded(false)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "else doClose()"
+  - pm:answers.md "Escape closes nothing: the Close control is the only way out"
 ```
 
 **Superseded as a requirement on 2026-10-29, and still what the code does.** The PM settled that the
@@ -144,8 +145,8 @@ questions: [q.chat-is-not-stored]
 examples: [canvas.close.x.closing-records-nothing-and-asks-nothing]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:19 "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })"
+  - fe:clavia/artifact/ArtifactPanel.tsx "if (o && pathname !== o.route) close()"
 ```
 
 What closing leaves behind is the subject of
@@ -167,9 +168,9 @@ questions: []
 examples: [canvas.close.x.a-second-close-changes-nothing]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:19 "if (o && pathname !== o.route) close()"
-  - fe:clavia/artifact/artifactStore.ts:41 "export const useArtifactStore = create<ArtifactStore>((set) => ({"
+  - fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })"
+  - fe:clavia/artifact/ArtifactPanel.tsx "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/artifactStore.ts "export const useArtifactStore = create<ArtifactStore>((set) => ({"
 ```
 
 Two clicks on Close cannot both land: the first takes the panel, and the button with it, off the
@@ -278,7 +279,7 @@ canvas closed, which is said in the ripple row above and not repeated as a rule.
 | canvas.close.k.outside | outside | canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list |
 | canvas.close.k.who-may | who-may | canvas.r.who-may |
 | canvas.close.k.time | time | n/a: the canvas closes at once, and nothing about it is timed |
-| canvas.close.k.changed-while-open | changed-while-open | n/a: the close reads nothing of the frame before it clears it, so it does the same thing whatever another writer did to the frame first. The frame does have a second writer while it is open — a turn in the conversation beside it puts the version back to the latest, which is canvas.set-version.r.the-chat-puts-it-back-to-the-latest — and a close after that closes the same canvas. Unsaved edits are not the exception they look like: the playbook editor behind the panel does write real records, and its unmount effect flushes a pending save when the close takes the panel away, so the last keystrokes are written rather than dropped (`fe:clavia/playbooks/usePlaybookEditor.ts:335 "if (dirtyRef.current) void flushRef.current()"`) |
+| canvas.close.k.changed-while-open | changed-while-open | n/a: the close reads nothing of the frame before it clears it, so it does the same thing whatever another writer did to the frame first. The frame does have a second writer while it is open — a turn in the conversation beside it puts the version back to the latest, which is canvas.set-version.r.the-chat-puts-it-back-to-the-latest — and a close after that closes the same canvas. Unsaved edits are not the exception they look like: the playbook editor behind the panel does write real records, and its unmount effect flushes a pending save when the close takes the panel away, so the last keystrokes are written rather than dropped (`fe:clavia/playbooks/usePlaybookEditor.ts "if (dirtyRef.current) void flushRef.current()"`) |
 | canvas.close.k.input-while-busy | input-while-busy | n/a: the close writes one browser store and calls nothing, so it has no call of its own to be busy during. The call that can be in flight is the playbook editor's, in the panel being closed: nothing blocks the close while one runs and nothing needs to, for the reason in the row above |
 
 ## 7. Screen text that must match

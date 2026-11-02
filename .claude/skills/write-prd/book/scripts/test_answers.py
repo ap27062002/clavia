@@ -38,13 +38,13 @@ ANSWER = "answers/task-remind.md"
 PLAIN_ROW = (
     "| kind.task-event.reminded | `reminded` | Reminder sent | built "
     "| n/a: a history row calls nothing | n/a: it names its task only | no "
-    "| n/a: a history row is not a trigger | app:server/store.py:9 \"HISTORY_TYPES\" |"
+    "| n/a: a history row is not a trigger | app:server/store.py \"HISTORY_TYPES\" |"
 )
 TRIGGER_ROW = (
     "| kind.task-event.reminded | `trigger:task_was_reminded` → type id 42 | Reminder sent | built "
     "| n/a: a trigger type calls no action by itself | n/a: the type id is a fixed number, not a stored link | no "
     "| n/a: it fires on history rows whose type id is 42; a trigger type is subscribed to by its id "
-    "| app:server/store.py:9 \"HISTORY_TYPES\" |"
+    "| app:server/store.py \"HISTORY_TYPES\" |"
 )
 # The same trigger type, not built yet. Nothing can subscribe to it, so claiming a subscriber
 # would be the first fault in the other direction.

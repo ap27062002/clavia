@@ -13,7 +13,7 @@ A learner's place in a course.
 ## 4. Part-way states
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| enrolment.s.mid-course | mid-course | `current_lesson_id` | finishes the first lesson | finishes the last lesson | app:server/enrol.py:2 "current_lesson_id" |
+| enrolment.s.mid-course | mid-course | `current_lesson_id` | finishes the first lesson | finishes the last lesson | app:server/enrol.py "current_lesson_id" |
 
 ## 9. Always-true rules
 
@@ -32,5 +32,5 @@ questions: []
 examples: []
 proofs: []
 sources:
-  - app:server/enrol.py:2 "current_lesson_id"
+  - app:server/enrol.py "current_lesson_id"
 ```

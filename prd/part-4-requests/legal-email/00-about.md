@@ -24,7 +24,7 @@ in-memory state until then, modelled as the one JSON object the PM's spec gives
 row until the handoff succeeds.
 
 This is the real build the document viewer's Outlook icon owes. Today the icon is only a toast stub
-with no store behind it at all (`fe:clavia/intake/RequestPage.tsx:2143 "Email with Outlook"`);
+with no store behind it at all (`fe:clavia/intake/RequestPage.tsx "Email with Outlook"`);
 [dec.2026-11-01.email-with-outlook-is-the-spec](../../decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md)
 names what the stub owes and is what turns it into this thing and its one real action,
 [legal-email.create](create.md).
@@ -32,25 +32,25 @@ names what the stub owes and is what turns it into this thing and its one real a
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-email.f.request-id | request | `requestId` | id | no | no | legal-email.l.request | the request this email was sent from. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:122 "requestId" |
-| legal-email.f.document-id | document | `documentId` | id | no | no | legal-email.l.document | the document the email's attachments were chosen from when the modal was opened — the one open in the viewer. Not the only document the email may carry: see legal-email.f.attachments. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:15 "the current document versions to the counterparty" |
-| legal-email.f.to | recipients | `to` | json | no | yes | n/a: keys are name, email, none an id | who the draft is addressed to, each as a name and an email address copied at the moment the draft was made, not a live reference. Since 2026-11-02 it holds the addresses typed in To on the Review step, each with the address as its name (legal-email.create.r.to-is-typed-on-review). Before that, the picker that fills this list draws on legal-request.f.deal-team and legal-request.f.contact, narrower than the spec's own dropdown, which also offered the submitter and the assignee — settled by pm:answers.md:156. Personal, because it carries full names and email addresses in clear. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:123 "contact_omar" |
-| legal-email.f.subject | subject | `subject` | text | no | no | n/a: not an id | the subject line as it stood when Open in Outlook was pressed: built by Clavia from the counterparty's short name and each attached document's name and version until the person types in it, after which it stops rebuilding. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:107 "subject, summary and message are derived from it until the user takes ownership of a field" |
-| legal-email.f.message | message | `message` | text | no | yes | n/a: not an id | the body as it stood when sent, drafted by Clavia from the first recipient's first name, the what-changed summary and the sender's first name until the person types in it. Personal: it is addressed to a named person and signed by a named person. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:107 "subject, summary and message are derived from it until the user takes ownership of a field" |
-| legal-email.f.attachments | attachments | `attachments` | json | no | no | legal-email.l.attachment-document | which documents were attached and at which version, one entry per ticked row: the document's id and the version number chosen on its pill. A document with no approved version cannot be ticked at all — see legal-email.create.r.only-an-approved-version-may-be-attached. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:125 "doc_mnda" |
-| legal-email.f.status | status | `status` | choice | no | no | n/a: not an id | where the email stands: `draft` once Outlook has the draft, `sent` once the Sent Items sync has seen it go. The three stored values are the states in section 3. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:208 "Save the email record (status draft) and fire the toast and the" |
-| legal-email.f.provider | provider | `provider` | choice | no | no | n/a: not an id | which outside mail service the draft went through. One value today, `microsoft_outlook`: the spec names no second provider. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:171 "microsoft_outlook" |
-| legal-email.f.external-id | Clavia email id | `claviaEmailId` | text | no | no | n/a: an outside handle this book's store does not enforce, named `em_4471` in the spec's own example | the id this row stamps on the Outlook message as an extended property when the draft is created, so the sent-detection sync can find this row again from the message Outlook actually sent. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:200 "ClaviaEmailId" |
-| legal-email.f.internet-message-id | Outlook message id | `internetMessageId` | text | no | no | n/a: an outside handle, Outlook's own, not a record this app stores | the sent message's own id, read back from Outlook once the Sent Items sync sees it; empty while the row is still a draft. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:214 "mark the record sent, store internetMessageId and conversationId" |
-| legal-email.f.conversation-id | Outlook conversation id | `conversationId` | text | no | no | n/a: an outside handle, Outlook's own | the email thread's id, read back the same way, and what a later reply is matched against to log it against this row rather than starting a new one. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:214 "mark the record sent, store internetMessageId and conversationId" · pm:request-2026-11-01-email-with-outlook.md:215 "Inbox: match conversationId to a known email" |
-| legal-email.f.sent-at | sent at | `sentAt` | date | no | no | n/a: not an id | when the Sent Items sync saw the message leave; empty while the row is a draft, and never set if the draft is deleted in Outlook instead of sent. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:149 "watches Sent Items and Inbox to log what was actually sent and replied to" |
-| legal-email.f.created-by | drafted by | `createdBy` | json | no | yes | legal-email.l.created-by | the signed-in person who pressed Open in Outlook, as a platform user id and name, which is also whose mailbox the draft was created in. Personal: it names a person. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md:149 "creates the draft in the user's own mailbox" |
+| legal-email.f.request-id | request | `requestId` | id | no | no | legal-email.l.request | the request this email was sent from. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "requestId" |
+| legal-email.f.document-id | document | `documentId` | id | no | no | legal-email.l.document | the document the email's attachments were chosen from when the modal was opened — the one open in the viewer. Not the only document the email may carry: see legal-email.f.attachments. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "the current document versions to the counterparty" |
+| legal-email.f.to | recipients | `to` | json | no | yes | n/a: keys are name, email, none an id | who the draft is addressed to, each as a name and an email address copied at the moment the draft was made, not a live reference. Since 2026-11-02 it holds the addresses typed in To on the Review step, each with the address as its name (legal-email.create.r.to-is-typed-on-review). Before that, the picker that fills this list draws on legal-request.f.deal-team and legal-request.f.contact, narrower than the spec's own dropdown, which also offered the submitter and the assignee — settled by pm:answers.md:156. Personal, because it carries full names and email addresses in clear. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "contact_omar" |
+| legal-email.f.subject | subject | `subject` | text | no | no | n/a: not an id | the subject line as it stood when Open in Outlook was pressed: built by Clavia from the counterparty's short name and each attached document's name and version until the person types in it, after which it stops rebuilding. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "subject, summary and message are derived from it until the user takes ownership of a field" |
+| legal-email.f.message | message | `message` | text | no | yes | n/a: not an id | the body as it stood when sent, drafted by Clavia from the first recipient's first name, the what-changed summary and the sender's first name until the person types in it. Personal: it is addressed to a named person and signed by a named person. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "subject, summary and message are derived from it until the user takes ownership of a field" |
+| legal-email.f.attachments | attachments | `attachments` | json | no | no | legal-email.l.attachment-document | which documents were attached and at which version, one entry per ticked row: the document's id and the version number chosen on its pill. A document with no approved version cannot be ticked at all — see legal-email.create.r.only-an-approved-version-may-be-attached. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "doc_mnda" |
+| legal-email.f.status | status | `status` | choice | no | no | n/a: not an id | where the email stands: `draft` once Outlook has the draft, `sent` once the Sent Items sync has seen it go. The three stored values are the states in section 3. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "Save the email record (status draft) and fire the toast and the" |
+| legal-email.f.provider | provider | `provider` | choice | no | no | n/a: not an id | which outside mail service the draft went through. One value today, `microsoft_outlook`: the spec names no second provider. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "microsoft_outlook" |
+| legal-email.f.external-id | Clavia email id | `claviaEmailId` | text | no | no | n/a: an outside handle this book's store does not enforce, named `em_4471` in the spec's own example | the id this row stamps on the Outlook message as an extended property when the draft is created, so the sent-detection sync can find this row again from the message Outlook actually sent. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "ClaviaEmailId" |
+| legal-email.f.internet-message-id | Outlook message id | `internetMessageId` | text | no | no | n/a: an outside handle, Outlook's own, not a record this app stores | the sent message's own id, read back from Outlook once the Sent Items sync sees it; empty while the row is still a draft. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "mark the record sent, store internetMessageId and conversationId" |
+| legal-email.f.conversation-id | Outlook conversation id | `conversationId` | text | no | no | n/a: an outside handle, Outlook's own | the email thread's id, read back the same way, and what a later reply is matched against to log it against this row rather than starting a new one. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "mark the record sent, store internetMessageId and conversationId" · pm:request-2026-11-01-email-with-outlook.md "Inbox: match conversationId to a known email" |
+| legal-email.f.sent-at | sent at | `sentAt` | date | no | no | n/a: not an id | when the Sent Items sync saw the message leave; empty while the row is a draft, and never set if the draft is deleted in Outlook instead of sent. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "watches Sent Items and Inbox to log what was actually sent and replied to" |
+| legal-email.f.created-by | drafted by | `createdBy` | json | no | yes | legal-email.l.created-by | the signed-in person who pressed Open in Outlook, as a platform user id and name, which is also whose mailbox the draft was created in. Personal: it names a person. Not built yet (`ours: no-code-yet`) | pm:request-2026-11-01-email-with-outlook.md "creates the draft in the user's own mailbox" |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-email.s.draft | Draft | Outlook holds the draft; it has not been sent, and may never be | `status = draft` | legal-email.create, when the handoff to Outlook succeeds; not built yet (`ours: no-code-yet`) | legal-email.mark-sent, when the Sent Items sync sees the message go; not built yet (`ours: no-code-yet`) | no | pm:request-2026-11-01-email-with-outlook.md:208 "Save the email record (status draft) and fire the toast and the" |
-| legal-email.s.sent | Sent | the message has actually left the sender's mailbox | `status = sent` | legal-email.mark-sent; not built yet (`ours: no-code-yet`) | n/a: once sent an email is not unsent | yes | pm:request-2026-11-01-email-with-outlook.md:214 "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent" |
+| legal-email.s.draft | Draft | Outlook holds the draft; it has not been sent, and may never be | `status = draft` | legal-email.create, when the handoff to Outlook succeeds; not built yet (`ours: no-code-yet`) | legal-email.mark-sent, when the Sent Items sync sees the message go; not built yet (`ours: no-code-yet`) | no | pm:request-2026-11-01-email-with-outlook.md "Save the email record (status draft) and fire the toast and the" |
+| legal-email.s.sent | Sent | the message has actually left the sender's mailbox | `status = sent` | legal-email.mark-sent; not built yet (`ours: no-code-yet`) | n/a: once sent an email is not unsent | yes | pm:request-2026-11-01-email-with-outlook.md "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent" |
 
 ## 4. Part-way states
 None: an email holds nobody part way through anything that moves on its own; it waits for Outlook's own sync, which is an outside actor's own timing, not a part-way state of a person.
@@ -61,10 +61,10 @@ None: no link carries a wait from another thing into an email, and this thing ha
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-email.l.request | legal-request | `requestId` | one | nothing | id only | keep legal-email.r.an-email-survives-its-request | n/a: a request has no archived state | n/a: requests are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md:122 "requestId" |
-| legal-email.l.document | legal-document | `documentId` | one | nothing | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md:15 "the current document versions to the counterparty" |
-| legal-email.l.attachment-document | legal-document | `attachments[].docId` | many | nothing | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md:125 "doc_mnda" |
-| legal-email.l.created-by | n/a: the platform's own `USER` table, which is not an object of this app and has no page in this book | `createdBy.userId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md:149 "creates the draft in the user's own mailbox" |
+| legal-email.l.request | legal-request | `requestId` | one | nothing | id only | keep legal-email.r.an-email-survives-its-request | n/a: a request has no archived state | n/a: requests are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md "requestId" |
+| legal-email.l.document | legal-document | `documentId` | one | nothing | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md "the current document versions to the counterparty" |
+| legal-email.l.attachment-document | legal-document | `attachments[].docId` | many | nothing | id only | keep legal-email.r.an-email-outlives-its-document | n/a: documents have no archive | n/a: documents are never merged | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md "doc_mnda" |
+| legal-email.l.created-by | n/a: the platform's own `USER` table, which is not an object of this app and has no page in this book | `createdBy.userId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: an email is never copied | pm:request-2026-11-01-email-with-outlook.md "creates the draft in the user's own mailbox" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -112,7 +112,7 @@ questions: []
 examples: [legal-email.x.never-sends-only-drafts]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:149 "Nothing is sent by Clavia itself unless we later add a Send button"
+  - pm:request-2026-11-01-email-with-outlook.md "Nothing is sent by Clavia itself unless we later add a Send button"
 ```
 
 ```example
@@ -146,7 +146,7 @@ questions: []
 examples: [legal-email.x.an-email-outlives-its-document]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:15 "logs every attachment sent to the request's Activity"
+  - pm:request-2026-11-01-email-with-outlook.md "logs every attachment sent to the request's Activity"
 ```
 
 ```example
@@ -180,7 +180,7 @@ questions: []
 examples: [legal-email.x.an-email-survives-its-request]
 proofs: []
 sources:
-  - pm:answers.md:154 "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted"
+  - pm:answers.md "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted"
 ```
 
 ```example
@@ -201,34 +201,34 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | legal-email.create | pm:request-2026-11-01-email-with-outlook.md:15 "ends by handing a ready draft to Outlook" |
-| update | n/a: an email's own row is never changed by a person once drafted; the only writes afterwards are legal-email.mark-sent, started by the Outlook connector | pm:request-2026-11-01-email-with-outlook.md:149 "watches Sent Items and Inbox to log what was actually sent and replied to" |
-| delete | n/a: nothing in the spec deletes this row; a draft deleted inside Outlook stays a `draft` row here for ever, which is legal-email.mark-sent's own note | pm:request-2026-11-01-email-with-outlook.md:149 "watches Sent Items and Inbox to log what was actually sent and replied to" |
+| create | legal-email.create | pm:request-2026-11-01-email-with-outlook.md "ends by handing a ready draft to Outlook" |
+| update | n/a: an email's own row is never changed by a person once drafted; the only writes afterwards are legal-email.mark-sent, started by the Outlook connector | pm:request-2026-11-01-email-with-outlook.md "watches Sent Items and Inbox to log what was actually sent and replied to" |
+| delete | n/a: nothing in the spec deletes this row; a draft deleted inside Outlook stays a `draft` row here for ever, which is legal-email.mark-sent's own note | pm:request-2026-11-01-email-with-outlook.md "watches Sent Items and Inbox to log what was actually sent and replied to" |
 | archive | n/a: an email has no archive; its two states are the whole of its life | n/a: no action to source |
 | restore | n/a: nothing archives an email, so nothing restores one | n/a: no action to source |
-| move | n/a: an email belongs to the request it was sent from and moves nowhere | pm:request-2026-11-01-email-with-outlook.md:122 "requestId" |
+| move | n/a: an email belongs to the request it was sent from and moves nowhere | pm:request-2026-11-01-email-with-outlook.md "requestId" |
 | copy | n/a: an email is never copied; a second send is a second row | n/a: no action to source |
 | merge | n/a: emails are never merged | n/a: no action to source |
-| mark as sent | legal-email.mark-sent | pm:request-2026-11-01-email-with-outlook.md:214 "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent" |
-| log a reply | legal-email.log-reply | pm:request-2026-11-01-email-with-outlook.md:215 "Inbox: match conversationId to a known email → log" |
+| mark as sent | legal-email.mark-sent | pm:request-2026-11-01-email-with-outlook.md "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent" |
+| log a reply | legal-email.log-reply | pm:request-2026-11-01-email-with-outlook.md "Inbox: match conversationId to a known email → log" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-email.history.activity-line | legal-email.create, legal-email.mark-sent, legal-email.log-reply | one `legal_activity` line each, reusing the existing `email` event value `kind.legal-activity-ev.email` already writes for signing and approval mail — see legal-email.conflict.reuses-the-email-ev-value | legal-email.f.to, legal-email.f.attachments | yes, for ever: the line keeps the recipient names and the document names and versions it copied, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, the same ground legal-document's own version lines stand on, carried into this new thing by dec.2026-11-01.email-with-outlook-is-the-spec | for ever, until the request is deleted, which takes the thread with it under dec.2026-10-28.delete-is-a-hard-delete | pm:request-2026-11-01-email-with-outlook.md:15 "logs every attachment sent to the request's Activity" |
+| legal-email.history.activity-line | legal-email.create, legal-email.mark-sent, legal-email.log-reply | one `legal_activity` line each, reusing the existing `email` event value `kind.legal-activity-ev.email` already writes for signing and approval mail — see legal-email.conflict.reuses-the-email-ev-value | legal-email.f.to, legal-email.f.attachments | yes, for ever: the line keeps the recipient names and the document names and versions it copied, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, the same ground legal-document's own version lines stand on, carried into this new thing by dec.2026-11-01.email-with-outlook-is-the-spec | for ever, until the request is deleted, which takes the thread with it under dec.2026-10-28.delete-is-a-hard-delete | pm:request-2026-11-01-email-with-outlook.md "logs every attachment sent to the request's Activity" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-email.keep.with-request | An email is kept as long as the request it was sent from, for ever: nothing sweeps a row away on a timer, and no action deletes one. The recipients' names and email addresses, and the sender's own name, stay in clear for as long as the row exists, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, the same ground every other thread record in this part stands on | n/a: no duty on the goals page names an email | pm:request-2026-11-01-email-with-outlook.md:15 "logs every attachment sent to the request's Activity" |
+| legal-email.keep.with-request | An email is kept as long as the request it was sent from, for ever: nothing sweeps a row away on a timer, and no action deletes one. The recipients' names and email addresses, and the sender's own name, stay in clear for as long as the row exists, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, the same ground every other thread record in this part stands on | n/a: no duty on the goals page names an email | pm:request-2026-11-01-email-with-outlook.md "logs every attachment sent to the request's Activity" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| legal-email.conflict.reuses-the-email-ev-value | the spec's own Activity lines are three different sentences — "Draft created", "You emailed v<n> of <Doc> to <recipient>", "<Name> replied" — which reads like three different kinds of line | `legal_activity.ev` is a closed, declared list of eleven values on a live backend object (`be:entities/ENTITY_TYPE/legal_activity_1.json:92 "single-select"`), and adding a twelfth value is a stored-data-shape change, a one-way door, rather than something this page can assume. The list already has one value, `email`, that signing and approval reuse for different-shaped lines today | settled: reuse `email`, with the three sentences carried in the line's own words rather than in three new `ev` values — q.legal-email-own-ev-value, pm:answers.md:157 | be:entities/ENTITY_TYPE/legal_activity_1.json:115 "email" · pm:request-2026-11-01-email-with-outlook.md:258 "on inbound (G10)" |
-| legal-email.conflict.recipients-are-wider-than-contact | the picker in the spec offers internal deal people (submitter, assignee, team) and the external contact together in one "+ Add" dropdown | `legal-request` stores exactly one external contact (`legal-request.f.contact`) and a deal team (`legal-request.f.deal-team`), but no field at all for "every deal person, addressable" including the submitter and the assignee | settled: narrow the picker to the deal team and the contact only, both of which resolve against existing fields; the submitter and the assignee are dropped from the picker rather than given a new stored list — q.legal-email-recipient-picker-source, pm:answers.md:156 | pm:answers.md:156 "narrow the picker for now: drop the submitter and the assignee, offering only the deal team and the external contact" |
-| legal-email.conflict.to-key-is-shared-with-activity | `legal-activity` already stores a field at `to` (text, the address a reply names, legal-activity.f.to) | `legal-email` stores a different field at `to` (json, the list of recipients copied onto the email, legal-email.f.to), on its own backend object, `legal_email`, never `legal_activity` | settled: the two keys live on two different stored objects and share nothing but the name; no rename is proposed, so this is not a stored-data-shape change for a person to decide, only a record that the name is incidental | be:entities/ENTITY_TYPE/legal_activity_1.json:159 "to" |
-| legal-email.conflict.attachments-key-is-shared-with-activity | `legal-activity` already stores a field at `attachments` (json, the files a line carries, legal-activity.f.attachments) | `legal-email` stores a different field at `attachments` (json, the documents and versions ticked for this email, legal-email.f.attachments), on its own backend object, `legal_email`, never `legal_activity` | settled: the two keys live on two different stored objects; see legal-email.conflict.to-key-is-shared-with-activity for the same reasoning | be:entities/ENTITY_TYPE/legal_activity_1.json:199 "attachments" |
+| legal-email.conflict.reuses-the-email-ev-value | the spec's own Activity lines are three different sentences — "Draft created", "You emailed v<n> of <Doc> to <recipient>", "<Name> replied" — which reads like three different kinds of line | `legal_activity.ev` is a closed, declared list of eleven values on a live backend object (`be:entities/ENTITY_TYPE/legal_activity_1.json "single-select"`), and adding a twelfth value is a stored-data-shape change, a one-way door, rather than something this page can assume. The list already has one value, `email`, that signing and approval reuse for different-shaped lines today | settled: reuse `email`, with the three sentences carried in the line's own words rather than in three new `ev` values — q.legal-email-own-ev-value, pm:answers.md:157 | be:entities/ENTITY_TYPE/legal_activity_1.json "email" · pm:request-2026-11-01-email-with-outlook.md "on inbound (G10)" |
+| legal-email.conflict.recipients-are-wider-than-contact | the picker in the spec offers internal deal people (submitter, assignee, team) and the external contact together in one "+ Add" dropdown | `legal-request` stores exactly one external contact (`legal-request.f.contact`) and a deal team (`legal-request.f.deal-team`), but no field at all for "every deal person, addressable" including the submitter and the assignee | settled: narrow the picker to the deal team and the contact only, both of which resolve against existing fields; the submitter and the assignee are dropped from the picker rather than given a new stored list — q.legal-email-recipient-picker-source, pm:answers.md:156 | pm:answers.md "narrow the picker for now: drop the submitter and the assignee, offering only the deal team and the external contact" |
+| legal-email.conflict.to-key-is-shared-with-activity | `legal-activity` already stores a field at `to` (text, the address a reply names, legal-activity.f.to) | `legal-email` stores a different field at `to` (json, the list of recipients copied onto the email, legal-email.f.to), on its own backend object, `legal_email`, never `legal_activity` | settled: the two keys live on two different stored objects and share nothing but the name; no rename is proposed, so this is not a stored-data-shape change for a person to decide, only a record that the name is incidental | be:entities/ENTITY_TYPE/legal_activity_1.json "to" |
+| legal-email.conflict.attachments-key-is-shared-with-activity | `legal-activity` already stores a field at `attachments` (json, the files a line carries, legal-activity.f.attachments) | `legal-email` stores a different field at `attachments` (json, the documents and versions ticked for this email, legal-email.f.attachments), on its own backend object, `legal_email`, never `legal_activity` | settled: the two keys live on two different stored objects; see legal-email.conflict.to-key-is-shared-with-activity for the same reasoning | be:entities/ENTITY_TYPE/legal_activity_1.json "attachments" |
 
 ## 14. Open questions
 
@@ -242,7 +242,7 @@ default_if_no_answer: leave it to Settings' own connector infrastructure, the sa
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: leave it to Settings' own connector infrastructure, the same way the editor connection was, pm:answers.md:153 "leave it to Settings' own connector infrastructure, the same way the editor connection was". The recommended option. See dec.2026-11-01.outlook-connection-lives-in-settings
+answer: leave it to Settings' own connector infrastructure, the same way the editor connection was, pm:answers.md "leave it to Settings' own connector infrastructure, the same way the editor connection was". The recommended option. See dec.2026-11-01.outlook-connection-lives-in-settings
 ```
 
 ```question
@@ -255,7 +255,7 @@ default_if_no_answer: a computed list at read time, built from the existing fiel
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: narrow the picker to the deal team and the contact only, dropping the submitter and the assignee from the list, pm:answers.md:156 "narrow the picker for now: drop the submitter and the assignee, offering only the deal team and the external contact". Not the recommended option. legal-email.f.to's picker now reads only legal-request's deal team and its one external contact, both of which this book's links can already resolve, so legal-email.conflict.recipients-are-wider-than-contact is closed rather than left open
+answer: narrow the picker to the deal team and the contact only, dropping the submitter and the assignee from the list, pm:answers.md "narrow the picker for now: drop the submitter and the assignee, offering only the deal team and the external contact". Not the recommended option. legal-email.f.to's picker now reads only legal-request's deal team and its one external contact, both of which this book's links can already resolve, so legal-email.conflict.recipients-are-wider-than-contact is closed rather than left open
 ```
 
 ```question
@@ -268,7 +268,7 @@ default_if_no_answer: no: keep reusing `email`, and tell the three apart by the 
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: no, keep reusing `email`, and tell the three apart by the line's own words, as this page does now, pm:answers.md:157 "no — keep reusing `email`, and tell the three apart by the line's own words". The recommended option
+answer: no, keep reusing `email`, and tell the three apart by the line's own words, as this page does now, pm:answers.md "no — keep reusing `email`, and tell the three apart by the line's own words". The recommended option
 ```
 
 ```question
@@ -281,7 +281,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: no, an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted, pm:answers.md:154 "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted". Not the recommended option. See dec.2026-11-01.an-email-survives-a-request-delete, carried by legal-email.r.an-email-survives-its-request
+answer: no, an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted, pm:answers.md "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted". Not the recommended option. See dec.2026-11-01.an-email-survives-a-request-delete, carried by legal-email.r.an-email-survives-its-request
 ```
 
 ```question
@@ -294,7 +294,7 @@ default_if_no_answer: ship the viewer icon only for now, and add the other two e
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: ship the viewer icon only for now, and add the other two entry points in a later slice, since G11 is marked Low severity, pm:answers.md:158 "ship the viewer icon only for now; the Documents row menu and the request's own ⋯ menu wait for a later slice". Not the recommended option
+answer: ship the viewer icon only for now, and add the other two entry points in a later slice, since G11 is marked Low severity, pm:answers.md "ship the viewer icon only for now; the Documents row menu and the request's own ⋯ menu wait for a later slice". Not the recommended option
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:131 "Gaps and bugs in the prototype"
+  - pm:request-2026-11-01-email-with-outlook.md "Gaps and bugs in the prototype"
 ```

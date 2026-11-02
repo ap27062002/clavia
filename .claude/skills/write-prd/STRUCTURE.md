@@ -35,7 +35,8 @@ prd/
       00-about.md           what it is, fields, states, part-way states, links it stores,
                             conditions, always-true rules, history rule, keep and erase rule, conflicts
       <action>.md           one file per action: rules, examples, ripple, people part way through,
-                            other cases, screen text that must match, open questions
+                            other cases, screen text that must match, open questions; its front
+                            matter names its one home feature (feature: feat.<page>.scope.<row>)
     kinds-<list>.md         closed lists (flow step kinds, filter kinds, activity types); each kind calls action ids
 
   screens/<menu area>.md    every screen control and the one action it calls (an index at the back)
@@ -49,7 +50,7 @@ prd/
     questions.md            open questions, one-way doors first, with what each blocks
     points-at-me.md         every link into each thing, every action that reaches it
     grid.md                 every (action, link) and (action, part-way state) pair, with its answer
-    action-index.md         each action: features, screens, kinds, timers that start it
+    action-index.md         each action: its home feature, screens, kinds, timers that start it
     screen-text.md          every place the screen says something the system does not do
     recheck.md              rows to re-read after a decision, rename or split
     coverage.md             counts per page and per part

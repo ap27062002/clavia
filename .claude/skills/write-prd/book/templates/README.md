@@ -33,7 +33,7 @@ Each part opens with its feature pages. Then comes one folder per thing: `00-abo
 - A new feature comes as a change note in `changes/open/`, with added, changed and removed rows by id.
 
 ### Sources
-A source is `<alias>:<path>:<line> "<3 to 8 words copied from that line>"`. Several sources in one cell are split by ` · `.
+A source is `<alias>:<path> "<3 to 8 words copied from one line of the file>"`. Several sources in one cell are split by ` · `.
 A path in the table may start with `~`, be a full path, or be relative to this book's folder.
 
 Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the request), `fig` (frames.md from the frames reader), `proto` (a clickable prototype's folder), `shot` (notes of what was seen in the real product), `web` (saved help pages). Any other alias is code or reference docs. Only code makes a rule `today`.

@@ -4,6 +4,7 @@ kind: action
 thing: chat-thread
 verb: update
 title: Rename a conversation
+feature: feat.chat-threads.scope.rename
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.rename-chat.update, screen.rename-chat.enter]
 started_by: []
@@ -34,8 +35,8 @@ only one anybody can undo, by typing the old name back.
 
 The same dialog opens from a conversation the agent answers, and from the ⋯ or ⋮ of a row in the
 rail's History and Pinned and on the History page; there it renames the platform case behind the
-conversation instead (`fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"`,
-`fe:clavia/history/chatRowActions.tsx:63 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
+conversation instead (`fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"`,
+`fe:clavia/history/chatRowActions.tsx "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
 which is not this record and not this action. Only the header of a conversation of the chat store
 reaches this action now: the rail no longer lists those conversations.
 
@@ -56,12 +57,12 @@ questions: []
 examples: [chat-thread.rename.x.the-menu-item-only-opens-the-box]
 proofs: []
 sources:
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
-  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:18 "check beehaviour here if not done and then match completely"
-  - fe:clavia/chat/ThreadScreen.tsx:299 "run: () => setRenaming(true)"
-  - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
-  - fe:clavia/chat/RenameChatDialog.tsx:9 "export const RENAME_CHAT_TITLE = 'Rename Chat'"
-  - fe:clavia/chat/RenameChatDialog.tsx:57 "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "I want complete parity"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md "check beehaviour here if not done and then match completely"
+  - fe:clavia/chat/ThreadScreen.tsx "run: () => setRenaming(true)"
+  - fe:clavia/history/chatRowActions.tsx "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
+  - fe:clavia/chat/RenameChatDialog.tsx "export const RENAME_CHAT_TITLE = 'Rename Chat'"
+  - fe:clavia/chat/RenameChatDialog.tsx "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"
 ```
 
 Rewritten on 2026-10-31. Before, the menu item turned the title into a box with the name selected;
@@ -86,11 +87,11 @@ questions: []
 examples: [chat-thread.rename.x.sets-the-name]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:24 "const next = value.trim()"
-  - fe:clavia/chat/RenameChatDialog.tsx:33 "await onSave(next)"
-  - fe:clavia/chat/RenameChatDialog.tsx:60 "if (e.key === 'Enter') void save()"
-  - fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"
-  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/RenameChatDialog.tsx "const next = value.trim()"
+  - fe:clavia/chat/RenameChatDialog.tsx "await onSave(next)"
+  - fe:clavia/chat/RenameChatDialog.tsx "if (e.key === 'Enter') void save()"
+  - fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"
+  - fe:clavia/chat/chatStore.ts "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
 ```
 
 The dialog no longer compares the new name with the old one: saving the very name the conversation
@@ -111,9 +112,9 @@ questions: []
 examples: [chat-thread.rename.x.a-blank-name-is-not-saved]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:25 "const canSave = !!next && !saving"
-  - fe:clavia/chat/RenameChatDialog.tsx:28 "if (!canSave) return"
-  - fe:clavia/chat/RenameChatDialog.tsx:67 "disabled={!canSave} onClick={() => void save()}"
+  - fe:clavia/chat/RenameChatDialog.tsx "const canSave = !!next && !saving"
+  - fe:clavia/chat/RenameChatDialog.tsx "if (!canSave) return"
+  - fe:clavia/chat/RenameChatDialog.tsx "disabled={!canSave} onClick={() => void save()}"
 ```
 
 Before 2026-10-31 an empty box closed and said nothing, which read as though the empty name had been
@@ -134,7 +135,7 @@ questions: []
 examples: [chat-thread.rename.x.enter-or-clicking-away-saves]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:60 "if (e.key === 'Enter') void save()"
+  - fe:clavia/chat/RenameChatDialog.tsx "if (e.key === 'Enter') void save()"
 ```
 
 **This is not what the rename does now.** On 2026-10-31 the box gave way to the Rename Chat dialog,
@@ -157,10 +158,10 @@ questions: []
 examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
-  - fe:clavia/shared/ClaviaDialog.tsx:44 "else close()"
-  - fe:clavia/shared/ClaviaDialog.tsx:54 "onClick={(e) => backdrop && e.target === e.currentTarget && close()}"
-  - fe:clavia/chat/RenameChatDialog.tsx:46 "<CloseX onClick={close} />"
-  - fe:clavia/chat/RenameChatDialog.tsx:64 "disabled={saving} onClick={close}"
+  - fe:clavia/shared/ClaviaDialog.tsx "else close()"
+  - fe:clavia/shared/ClaviaDialog.tsx "onClick={(e) => backdrop && e.target === e.currentTarget && close()}"
+  - fe:clavia/chat/RenameChatDialog.tsx "<CloseX onClick={close} />"
+  - fe:clavia/chat/RenameChatDialog.tsx "disabled={saving} onClick={close}"
 ```
 
 #### chat-thread.rename.r.update-waits-for-the-save · While a name is being saved, the dialog waits
@@ -178,10 +179,10 @@ questions: []
 examples: [chat-thread.rename.x.update-waits-for-the-save]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:31 "setSaving(true)"
-  - fe:clavia/chat/RenameChatDialog.tsx:36 "onClose()"
-  - fe:clavia/shared/ClaviaDialog.tsx:33 "if (busy) return"
-  - fe:clavia/chat/caseControls.tsx:95 "act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch())"
+  - fe:clavia/chat/RenameChatDialog.tsx "setSaving(true)"
+  - fe:clavia/chat/RenameChatDialog.tsx "onClose()"
+  - fe:clavia/shared/ClaviaDialog.tsx "if (busy) return"
+  - fe:clavia/chat/caseControls.tsx "act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch())"
 ```
 
 For a conversation of the chat store the save is a write in the page and is over at once, so the
@@ -202,8 +203,8 @@ questions: []
 examples: [chat-thread.rename.x.a-typed-name-is-not-cut]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
-  - fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {"
+  - fe:clavia/chat/chatStore.ts "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/planner.ts "export function titleFor(text: string) {"
 ```
 
 So two conversations can be named by two different rules: one cut at 38 characters, one typed at
@@ -325,7 +326,7 @@ never rewritten.
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.rename~chat-turn.s.running | chat-turn.s.running | keep | a reply still running is untouched: it goes on drawing into its own position while the name changes above it, and nothing about the rename reaches a turn. Renaming a conversation in the middle of a reply is safe, and the only oddity is that the intake flow may write its own title over the new name a moment later | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list | today | fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"  |
+| chat-thread.rename~chat-turn.s.running | chat-turn.s.running | keep | a reply still running is untouched: it goes on drawing into its own position while the name changes above it, and nothing about the rename reaches a turn. Renaming a conversation in the middle of a reply is safe, and the only oddity is that the intake flow may write its own title over the new name a moment later | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list | today | fe:clavia/chat/chatStore.ts "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"  |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -335,7 +336,7 @@ never rewritten.
 | chat-thread.rename.k.outside | outside | n/a: for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed |
 | chat-thread.rename.k.who-may | who-may | chat-thread.r.who-may |
 | chat-thread.rename.k.time | time | n/a: the name changes at once, in the header |
-| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:308 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the dialog was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
+| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the dialog was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
 | chat-thread.rename.k.input-while-busy | input-while-busy | chat-thread.rename.r.update-waits-for-the-save |
 
 ## 7. Screen text that must match

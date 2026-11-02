@@ -4,6 +4,7 @@ kind: action
 thing: task
 verb: create
 title: Add a task
+feature: feat.tasks.scope.tasks
 who_may: [actor.member]
 started_from: [screen.task-board.add-task]
 touches: [task.l.project, task.l.labels]
@@ -41,7 +42,7 @@ questions: []
 examples: [task.create.x.archived-project]
 proofs: []
 sources:
-  - app:server/tasks.py:9 "project is archived"
+  - app:server/tasks.py "project is archived"
 ```
 
 #### task.create.r.reminder-set · A due date sets a reminder
@@ -59,7 +60,7 @@ questions: []
 examples: [task.create.x.with-due-date]
 proofs: []
 sources:
-  - app:server/tasks.py:11 "reminder_state"
+  - app:server/tasks.py "reminder_state"
 ```
 
 ## 3. Examples
@@ -97,7 +98,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | task.create~task.l.project | task.l.project | block | an archived project refuses the new task | task.create.r.project-active | today | see task.create.r.project-active |
-| task.create~task.l.labels | task.l.labels | keep | each label is only pointed at and does not change | n/a: nothing changes on the label | today | app:server/tasks.py:10 "label_id" |
+| task.create~task.l.labels | task.l.labels | keep | each label is only pointed at and does not change | n/a: nothing changes on the label | today | app:server/tasks.py "label_id" |
 
 ## 5. People part way through
 None: no reach row names this thing. A new task with a due date starts to wait; see task.create.r.reminder-set.
@@ -110,6 +111,8 @@ None: no reach row names this thing. A new task with a due date starts to wait; 
 | task.create.k.outside | outside | n/a: nothing leaves the app when a task is added |
 | task.create.k.who-may | who-may | project.r.who-may |
 | task.create.k.time | time | task.create.r.reminder-set |
+| task.create.k.empty-input | empty-input | n/a: the Add task form keeps Add turned off while the title is blank |
+| task.create.k.deleted-link | deleted-link | n/a: projects are archived, never deleted; the archived case has its own rule |
 
 ## 7. Screen text that must match
 None: the screen says Add task and promises nothing more.

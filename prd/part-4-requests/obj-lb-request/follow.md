@@ -58,8 +58,8 @@ questions: []
 examples: [obj-lb-request.follow.x.follow-from-the-row-menu]
 proofs: []
 sources:
-  - pm:answers.md:10 "a new record, one row per person per request"
-  - pm:answers.md:52 "the same updates the person who asked gets: picked up, waiting on you, and done"
+  - pm:answers.md "a new record, one row per person per request"
+  - pm:answers.md "the same updates the person who asked gets: picked up, waiting on you, and done"
 ```
 
 #### obj-lb-request.follow.r.the-same-control-stops-following · The same item takes the mark off again
@@ -77,7 +77,7 @@ questions: []
 examples: [obj-lb-request.follow.x.stop-following]
 proofs: []
 sources:
-  - pm:request-2026-10-28.md:38 "Follow (get updates on it)"
+  - pm:request-2026-10-28.md "Follow (get updates on it)"
 ```
 
 #### obj-lb-request.follow.r.one-mark-for-everybody-today · Following is a list of people kept on the request, and one button on the request page writes it
@@ -95,12 +95,12 @@ questions: []
 examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:55 "followed"
-  - fe:data/intakeRecords.ts:888 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
-  - fe:clavia/intake/RequestPage.tsx:2094 "NO FOLLOW BUTTON (LB-90)."
-  - fe:clavia/intake/IntakeListScreen.tsx:481 "NO FOLLOW (LB-90)."
-  - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
-  - pm:answers.md:89 "no Follow control is to be built"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_3.json "followed"
+  - fe:data/intakeRecords.ts "export function followerId(me: Pick<SignedInUser, 'userId'>)"
+  - fe:clavia/intake/RequestPage.tsx "NO FOLLOW BUTTON (LB-90)."
+  - fe:clavia/intake/IntakeListScreen.tsx "NO FOLLOW (LB-90)."
+  - pm:answers.md "a follower and a deal-team member are held as lists on the request itself"
+  - pm:answers.md "no Follow control is to be built"
 ```
 
 **Removed by LB-90 (PR #120): the button is gone, and this rule is what it did.** **What the code did until LB-90, kept as history.** The button, a `FollowButton` on the request page and a Follow item on the row menu, toggled the person's id in the list and filtered the Following view on `properties.followers`; none of that is in the code now. **One accessor, so the button and the view could not disagree.** The id written was the signed-in
@@ -200,7 +200,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a new record, one row per person per request, the same record that stores a stakeholder, with the part they play in a column (dec.2026-10-28.follower-is-a-person-row, pm:answers.md:10 "the same record that stores a stakeholder")
+answer: a new record, one row per person per request, the same record that stores a stakeholder, with the part they play in a column (dec.2026-10-28.follower-is-a-person-row, pm:answers.md "the same record that stores a stakeholder")
 ```
 
 ```question
@@ -212,7 +212,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the lists on the request are right and both decisions are replaced (pm:answers.md:28 "the code is right and the two decisions change"). A follower and a deal-team member are held as lists on the request itself, not as rows of a record of their own, and a hard delete then takes both lists with the request because they are fields of it. The decision page that records the replacing shape is dec.2026-10-29.people-are-lists-on-the-request, and both older decision pages point forward to it.
+answer: the lists on the request are right and both decisions are replaced (pm:answers.md "the code is right and the two decisions change"). A follower and a deal-team member are held as lists on the request itself, not as rows of a record of their own, and a hard delete then takes both lists with the request because they are fields of it. The decision page that records the replacing shape is dec.2026-10-29.people-are-lists-on-the-request, and both older decision pages point forward to it.
 ```
 
 ```question
@@ -225,5 +225,5 @@ default_if_no_answer: the same updates the person who asked gets: picked up, wai
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the same updates the person who asked gets: picked up, waiting on you, and done (pm:answers.md:52 "picked up, waiting on you, and done")
+answer: the same updates the person who asked gets: picked up, waiting on you, and done (pm:answers.md "picked up, waiting on you, and done")
 ```

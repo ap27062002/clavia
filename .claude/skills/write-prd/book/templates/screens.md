@@ -14,8 +14,10 @@ status: draft
      leaves out, its cap, and what it shows when a value or its default is missing), before-first-answer
      (what shows before the first read answers: the same layout, or a named placeholder), loads-in-pieces
      (the order the pieces come in, and what it shows before the last one). When loads-in-pieces is not
-     n/a, also direct-link (what is open and loaded when a link opens one item) and filter-cleared (what
-     comes back when a filter is cleared).
+     n/a, also direct-link (what is open and loaded when a link opens one item), filter-cleared (what
+     comes back when a filter is cleared), partly-loaded (what the loading sign does once some rows are
+     drawn and more are still coming) and piece-fails (what each piece shows when its read fails or is
+     refused).
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index
@@ -26,14 +28,14 @@ Every screen control, with the one action it calls. Find the words you see in th
 <!-- EXAMPLE ROW below. -->
 | id | screen | where | source |
 |---|---|---|---|
-| screen.task-board | Task board | one project's page | app:web/TaskBoard.tsx:2 "export function TaskBoard" |
+| screen.task-board | Task board | one project's page | app:web/TaskBoard.tsx "export function TaskBoard" |
 
 ## Controls
 <!-- EXAMPLE ROWS below. -->
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.task-board.add-task | Add task | top of the board | task.create | actor.member | app:web/TaskBoard.tsx:5 "Add task" |
-| screen.task-board.export | Export | bottom of the board | no action: the button is always off | actor.member | app:web/TaskBoard.tsx:11 "Button disabled" |
+| screen.task-board.add-task | Add task | top of the board | task.create | actor.member | app:web/TaskBoard.tsx "Add task" |
+| screen.task-board.export | Export | bottom of the board | no action: the button is always off | actor.member | app:web/TaskBoard.tsx "Button disabled" |
 
 ## Screen cases
 <!-- EXAMPLE ROWS below. -->

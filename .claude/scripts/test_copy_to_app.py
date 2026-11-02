@@ -3,6 +3,7 @@ a removed file and an added file are each caught."""
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,8 +39,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the copied script checks its own repo", r.returncode == 0)
 
     # a copied skill finds its scripts through <plugin> = .claude/
-    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.claude/skills/fix-group/scripts'); "
-                        "import common; print('ok')"], cwd=app, capture_output=True, text=True,
+    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.claude/skills/dev-loop/scripts'); "
+                        "import atlas_common; print('ok')"], cwd=app, capture_output=True, text=True,
                        env=dict(os.environ, PRODUCT_BOOK_SETTINGS=str(HERE.parent / "examples/new-app.product-book.json")))
     check("a copied skill's script imports settings from .claude/scripts", r.stdout.strip() == "ok")
 
@@ -59,11 +60,43 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     check("PLANTED FAULT caught: a repo with no copy", copy_to_app.check_copy(Path(tmp)) != [])
 
+# the product-book part of CLAUDE.md
+with tempfile.TemporaryDirectory() as tmp:
+    app = Path(tmp)
+    md = app / "CLAUDE.md"
+    md.write_text("# Taskboard\n\nOur own rule.\n")
+    _, record = copy_to_app.write_copy(app)
+    text = md.read_text()
+    check("the app's own CLAUDE.md text is kept", text.startswith("# Taskboard\n\nOur own rule.\n"))
+    check("the product-book part is added with the plugin's version",
+          copy_to_app.CLAUDE_MD_START in text and "from product-book %s" % record["version"] in text)
+    check("a fresh copy with its CLAUDE.md part passes the check", copy_to_app.check_copy(app) == [])
+    md.write_text(text + "\nA rule added later.\n")
+    copy_to_app.write_copy(app)
+    again = md.read_text()
+    check("copying again replaces the part, does not add a second one, and keeps text after it",
+          again.count(copy_to_app.CLAUDE_MD_START) == 1 and again.endswith("A rule added later.\n"))
+    md.write_text(again.replace("The book decides.", "The book suggests."))
+    check("PLANTED FAULT caught: the CLAUDE.md part edited by hand",
+          any("CLAUDE.md" in p and "edited" in p for p in copy_to_app.check_copy(app)))
+    md.write_text("# Taskboard\n")
+    check("PLANTED FAULT caught: the CLAUDE.md part removed",
+          any("CLAUDE.md" in p and "missing" in p for p in copy_to_app.check_copy(app)))
+
+with tempfile.TemporaryDirectory() as tmp:
+    copy_to_app.write_copy(Path(tmp))
+    check("a repo with no CLAUDE.md gets one holding only the part",
+          (Path(tmp) / "CLAUDE.md").read_text().startswith(copy_to_app.CLAUDE_MD_START))
+
+template = (HERE.parent / copy_to_app.CLAUDE_MD_TEMPLATE).read_text()
+check("the CLAUDE.md part names no single app", not re.search(r"Legal|Marketwise|Clavia|\bLB-|\bMAR-", template))
+
 
 def step_script(workflow, name):
     """The `run: |` block of the step called name, as the shell gets it."""
     lines = workflow.splitlines()
-    i = next(n for n, ln in enumerate(lines) if ln.strip() == "- name: " + name) + 1
+    start = next(n for n, ln in enumerate(lines) if ln.strip() == "- name: " + name)
+    i = next(n for n in range(start, len(lines)) if lines[n].strip() == "run: |")
     indent = len(lines[i]) - len(lines[i].lstrip())
     block = []
     for ln in lines[i + 1:]:
@@ -118,6 +151,134 @@ code, out = run_parse_step({EXPORT: '{"a": 1,}\n'})
 check("PLANTED FAULT caught: an export file that is not valid JSON", code == 1 and "not valid JSON" in out)
 code, out = run_parse_step({"app/page.ts": "<<<<<<< HEAD\nx\n>>>>>>> b\n"})
 check("PLANTED FAULT caught: conflict markers in a code file", code == 1 and "page.ts" in out)
+
+
+# The sample app Taskboard, with a real copy of the skills. Its check.py stands in for the real one: on
+# main it fails nothing. A skills update brings K99, which fails one item; a narrowed run finds no page
+# that quotes check.py, so it checks nothing and passes, as the real narrowed run does on a skills update.
+book_step = step_script((HERE.parent / "templates/pr-check.yml").read_text(),
+                        "The book check, on the whole book when the skills change")
+CHECK = ".claude/skills/write-prd/book/scripts/check.py"
+CHECK_TODAY = "print('K01 block 0')\n"
+CHECK_WITH_K99 = ("import sys\n"
+                  "if '--changed-since' in sys.argv:\n    print('K99 block 0'); sys.exit(0)\n"
+                  "print('K01 block 0'); print('K99 block 1 tasks.md'); sys.exit(1)\n")
+CHECK_WITH_K99_WARNING = "print('K01 block 0'); print('K99 warn 1 tasks.md')\n"
+
+
+def run_book_step(files):
+    """Run the PR check's book step in the sample app, for a PR that writes these files."""
+    with tempfile.TemporaryDirectory() as tmp:
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", tmp]
+        subprocess.run(git + ["init", "-q"], check=True)
+        copy_to_app.write_copy(Path(tmp))
+        base = {"product-book.json": '{"folders": {"book": "prd"}}\n', CHECK: CHECK_TODAY, "prd/tasks.md": "# Tasks\n"}
+        for rel, body in base.items():
+            Path(tmp, rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(tmp, rel).write_text(body)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        subprocess.run(git + ["update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        for rel, body in files.items():
+            Path(tmp, rel).write_text(body)
+        subprocess.run(git + ["commit", "-qam", "pr"], check=True)
+        r = subprocess.run(["bash", "-e", "-c", book_step], cwd=tmp, capture_output=True, text=True,
+                           env=dict(os.environ, RUNNER_TEMP=tmp + "/runner"))
+        return r.returncode, r.stdout + r.stderr
+
+
+code, out = run_book_step({"prd/tasks.md": "# Tasks\nmore\n"})
+check("a PR that changes only a page gets the narrowed book check", code == 0 and "whole book" not in out)
+code, out = run_book_step({CHECK: CHECK_WITH_K99})
+check("PLANTED FAULT caught: a skills update that adds blocking items fails the PR check",
+      code == 1 and "K99 block 1" in out and "main: 0" in out)
+code, out = run_book_step({CHECK: CHECK_WITH_K99_WARNING})
+check("a skills update whose new check only warns passes the PR check",
+      code == 0 and "blocks on 0 items on main and 0 here" in out)
+
+
+# The copy brings the Taskboard book up to the new skills: sources lose their line numbers, and a check
+# that is new to the book and fails it is listed, so it warns. The real check.py runs on the sample book.
+FIXTURES = HERE.parent / "skills/write-prd/book/scripts/fixtures"
+
+
+def taskboard_app(tmp):
+    app = Path(tmp)
+    app.mkdir()
+    (app / "product-book.json").write_text('{"folders": {"book": "prd", "work": "prd-work"}}\n')
+    shutil.copytree(FIXTURES / "sample-book", app / "prd")
+    shutil.copytree(FIXTURES / "sample-src", app / "sample-src")
+    (app / "prd-work").mkdir()
+    copy_to_app.write_copy(app)
+    return app
+
+
+def edit(path, old, new):
+    text = path.read_text()
+    assert old in text, (path, old)
+    path.write_text(text.replace(old, new, 1))
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    main = taskboard_app(Path(tmp) / "main")
+    app = taskboard_app(Path(tmp) / "app")
+    scripts = app / ".claude" / copy_to_app.BOOK_SCRIPTS
+    first = copy_to_app.run_book_check(scripts, app / "prd")
+    check("the sample book blocks on nothing", sum(copy_to_app.blocking(first).values()) == 0)
+    page = app / "prd/part-1-work/task/create.md"
+    edit(page, 'app:server/tasks.py "project is archived"', 'app:server/tasks.py:3 "project is archived"')
+    (app / "prd-work/today.md").write_text('The code: app:server/tasks.py:3 "project is archived".\n')
+    edit(app / "prd/part-2-labels/label/delete.md", "rules: [label.delete.r.untag]", "rules: []")
+    (app / "prd/generated/action-index.md").write_text("built by an older copy of the skills\n")
+    before = {cid: v for cid, v in first.items() if cid != "K22"}   # the old copy had no K22
+    new = copy_to_app.bring_book_up(app, before)
+    check("the copy builds the built pages again, so a page an older copy built does not block K36",
+          "older copy" not in (app / "prd/generated/action-index.md").read_text()
+          and copy_to_app.blocking(copy_to_app.run_book_check(scripts, app / "prd")).get("K36", 0) == 0)
+    check("the copy drops the line number from a source in the book and in the work folder",
+          'app:server/tasks.py "project is archived"' in page.read_text()
+          and "tasks.py:3" not in (app / "prd-work/today.md").read_text())
+    known = json.loads((app / "prd/known-faults.json").read_text())
+    check("a check new to the book that fails it is listed with its count, so it warns",
+          new == ["K22"] and known.get("K22") == 2)
+    rose, on_main, here = copy_to_app.rises(main, app)
+    check("the PR check passes a copy whose only new faults are a listed new check",
+          rose == [] and on_main == 0 and here == 0)
+    edit(app / "prd/part-1-work/task/complete.md", "rules: [task.complete.r.cancel-reminder]", "rules: []")
+    rose, _, _ = copy_to_app.rises(main, app)
+    check("PLANTED FAULT caught: a listed check above its count blocks the PR check",
+          [r.split()[0] for r in rose] == ["K22"])
+    edit(app / "prd/part-1-work/task/complete.md", "rules: []", "rules: [task.complete.r.cancel-reminder]")
+    edit(page, 'app:server/tasks.py "project is archived"', 'app:server/tasks.py "a sentence not there"')
+    rose, _, _ = copy_to_app.rises(main, app)
+    r = subprocess.run([sys.executable, str(app / ".claude/scripts/copy_to_app.py"), "--no-worse-than", str(main)],
+                       capture_output=True, text=True)
+    check("PLANTED FAULT caught: an old check that fails more items than on main blocks the PR check",
+          [x.split()[0] for x in rose] == ["K24"] and r.returncode == 1 and "K24 block 1" in r.stderr)
+
+
+merge_step = step_script((HERE.parent / ".github/workflows/copy-to-apps.yml").read_text(), "Merge the PR")
+
+
+def run_merge_step(bucket):
+    """Run the copy Action's merge step with a stand-in gh that reports this product-book check result."""
+    with tempfile.TemporaryDirectory() as tmp:
+        gh = Path(tmp, "gh")
+        gh.write_text("#!/bin/sh\necho \"$*\" >> %s/calls\n"
+                      "[ \"$2\" = checks ] && echo %s\nexit 0\n" % (tmp, bucket))
+        gh.chmod(0o755)
+        r = subprocess.run(["bash", "-e", "-c", merge_step], capture_output=True, text=True,
+                           env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                                    PR="7", REPO="example/taskboard", GH_TOKEN="x"))
+        calls = Path(tmp, "calls").read_text()
+        return r.returncode, "pr merge" in calls, r.stdout + r.stderr
+
+
+code, merged, out = run_merge_step("pass")
+check("the copy PR merges once the app's product-book check passed", code == 0 and merged)
+code, merged, out = run_merge_step("fail")
+check("PLANTED FAULT caught: the copy PR is not merged when the app's product-book check fails",
+      code == 1 and not merged and "product-book check failed" in out)
 
 print("\nall copy_to_app tests passed" if not errs else "\nFAILED: %s" % errs)
 sys.exit(1 if errs else 0)

@@ -21,7 +21,7 @@ id: dec.2026-11-01.an-email-survives-a-request-delete
 question: Does deleting a request also destroy its emails?
 options: [yes: a request delete destroys every email sent or drafted from it too, the same cascade as documents and comments (recommended); no: an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted]
 chosen: no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted
-reason: pm:answers.md:154 "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted"
+reason: pm:answers.md "no — an email is a record of something that may already have reached the counterparty, and stays as evidence after the request is deleted"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

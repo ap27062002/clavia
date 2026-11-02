@@ -33,7 +33,7 @@ Do not start without these.
 - **Checked:** the automation's newest version (v12) writes `status = 'withdrawn'`. v11 wrote `cancelled`. The inventory names v12.
 - **Chose:** 6 state rows. `withdrawn` enters by `leave-request.expire`, which is an inventory action started by that automation.
 - **Also noticed:** the `reason` field holds free text. People write medical reasons there. Marked `personal: yes`. The audit row copies `reason`. That breaks the "history never copies personal data" rule.
-- **Wrote:** `leave-request.s.withdrawn` with source `be:automations/expire-unanswered_12.json:40 "status = 'withdrawn'"`. And a conflict row: the audit copies a personal field. Question `q.leave-request-audit-reason` with options: stop copying it, mask it, keep it with a legal reason.
+- **Wrote:** `leave-request.s.withdrawn` with source `be:automations/expire-unanswered_12.json "status = 'withdrawn'"`. And a conflict row: the audit copies a personal field. Question `q.leave-request-audit-reason` with options: stop copying it, mask it, keep it with a legal reason.
 
 ### Law-firm matters app
 - **Read:** `json_id_paths` row `matter: parties[].contact_id -> contact`.

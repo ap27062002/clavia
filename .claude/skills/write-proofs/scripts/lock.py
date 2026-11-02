@@ -148,24 +148,22 @@ def is_ignored(path):
 
 
 def source_of(B, proofs_md, pid, lock_hash):
-    """A book source for the proof's lock row: <alias>:<path>:<line> "<hash>", so the book's own check finds it.
-    The line is found by the proof id each time lock.py runs, never kept from an older run: proofs added later
-    move the lock rows (the second run broke 29 sources by 6 lines). Every run rewrites every source.
+    """A book source for the proof's lock row: <alias>:<path> "<hash>", so the book's own check finds it.
+    It names no line: proofs added later move the lock rows (one run broke 29 sources by 6 lines).
     With no book alias above the slice folder: an n/a line that still names the file and the hash.
     A slice file that git ignores is scratch and is never committed, so a link to it breaks on every other
     laptop, so every other laptop would see a broken link. Then the book row itself is the lasting copy: n/a, with the hash."""
     full = os.path.abspath(proofs_md)
     if is_ignored(full):
         return f"n/a: the slice file is scratch, not in git; this row is the lasting copy; lock hash {lock_hash}"
-    line = next((n for n, ln in enumerate(read(full).splitlines(), 1)
-                 if ln.startswith(f"| {pid} | {lock_hash} |")), 0)
+    found = any(ln.startswith(f"| {pid} | {lock_hash} |") for ln in read(full).splitlines())
     best = None
     for alias, base in B["aliases"].items():
         base = os.path.abspath(base)
         if full.startswith(base + os.sep) and (best is None or len(base) > len(best[1])):
             best = (alias, base)
-    if best and line:
-        return f'{best[0]}:{os.path.relpath(full, best[1])}:{line} "{lock_hash}"'
+    if best and found:
+        return f'{best[0]}:{os.path.relpath(full, best[1])} "{lock_hash}"'
     return f"n/a: no book alias holds the work folder; {full} lock hash {lock_hash}"
 
 

@@ -21,7 +21,7 @@ When <situation>, I want to <do something>, so I can <get a result>.
 <!-- EXAMPLE ROW below. -->
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates | app:server/reminders.py:1 "Sends one reminder email per due task." |
+| feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates | app:server/reminders.py "Sends one reminder email per due task." |
 
 ## 3. How a user does it
 <!-- EXAMPLE ROW below. One row per journey step: the screen control pressed and the one action it calls. -->

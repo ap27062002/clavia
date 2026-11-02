@@ -12,7 +12,7 @@ date: <yyyy-mm-dd>
      A question block with asked_by: release-to-test is the release step's move question; this skill skips it.
      One "## <q id>" section per question: one question block, then the ten steps.
      The q id comes from cases.md section 8. Make a new one (q.<thing>-<slug>) only for a question S2 did not ask.
-     reference: a quote <alias>:<path>:<line> "<exact words>", or "silent: <what you looked for>" plus read: one line
+     reference: a quote <alias>:<path> "<exact words>", or "silent: <what you looked for>" plus read: one line
        per page you opened ("- mk:<path>"). check.py D6 reads read: on questions too.
      recommended: the option you would pick. default_if_no_answer: what stays while nobody answers.
        For a one-way door the default is the option that changes nothing that cannot be undone,
@@ -41,7 +41,7 @@ ask: When a project is archived, should the reminders of its open tasks still go
 options: [cancel waiting reminders; still send waiting reminders]
 recommended: cancel waiting reminders
 default_if_no_answer: cancel waiting reminders
-reference: mk:pages/taskboard/archive-a-project.md:7 "Archiving a project cancels every reminder that has not been sent yet."
+reference: mk:pages/taskboard/archive-a-project.md "Archiving a project cancels every reminder that has not been sent yet."
 reference_option: cancel waiting reminders
 <!-- a silent reference instead:
 reference: silent: what archive does to a reminder already due

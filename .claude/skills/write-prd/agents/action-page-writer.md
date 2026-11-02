@@ -10,6 +10,7 @@ Do not start without these.
 - `<work>/plan.md`: your action ids, your folders.
 - `<work>/inventory.json`: your actions, their `started_from`, `screen_controls`, `automations` (with version), `kinds`.
 - Every `00-about.md` in the book. Your ripple and part-way rows use their link, state and reach ids.
+- Every `feature-<name>.md` in the book. Its "2. In and out" table holds the feature rows your pages name.
 - The code each `started_from` row points to: the screen control's handler, and the automation it calls, at the version the inventory names.
 - With no code: `frames.md` (from frames), the request and `pm/answers.md`, or the reference pages (`shot`, `web`, docs) named in the README alias table.
 
@@ -27,7 +28,9 @@ Do not start without these.
    - An ordering rule's example has one row from every source the screen draws at that level, so a sort run before other rows join shows.
 5. **Ripple:** one row per link in `touches`. The required rows are: end-of-life verbs (delete, archive, merge) times every link pointing in; copy times every link pointing out; plus every link the action names. Each answer is one word from the fixed list, plus the rule that says it.
 6. **People part way through:** one row for each state named in a reach row of your thing. For an edit of a flow or a sequence, also one row per step kind that has an outside effect.
-7. **Other cases:** same-time, copy, outside, who-may, time. Ask each case in every form, not only the first one you find.
+7. **Other cases:** same-time, copy, outside, who-may, time, empty-input, deleted-link. Ask each case in every form, not only the first one you find.
+   - `empty-input`: what happens when an input is empty, blank or missing (no title, no file, no choice). An action that takes no input says `n/a: <why>`.
+   - `deleted-link`: what happens when an item this action links to or reads is gone by the time it runs (the project was deleted, the person left). Look at `touches` and `reads`.
    - `same-time`: when `outside` is answered (the action sends something out of the app), `n/a` is not an answer. Two calls at once can send twice.
    - `part-done` and `call-fails`, when `writes_fields` names fields on more than one thing (your own plus at least one other). `part-done`: a later step is refused. `call-fails`: a later step throws, times out or never answers. For each: what state does the half-finished run leave behind, and what version does the record it already wrote now stand at? An action that only ever writes its own thing skips both.
    - `scope`, when the verb is `read`: which caller scope the read reads in (a workspace, a team, an account). When the scope field can hold many values, the rule says which value, or all of them. Never "the first one".
@@ -41,15 +44,19 @@ Do not start without these.
     - Code (an app that runs): `today`, with a code quote (K48).
     - Reference docs, `web` pages or `shot` notes (a copy of a product): `decided`, `decision:` the floor decision, and a quote that says this rule (K46). A detail only we have gets `ours: yes`, never a borrowed quote.
     - Frames (`fig`), a prototype (`proto`) or the request: `unknown`, with a question. Your guess is the recommended option. A frame or a prototype gives the start and the screen text, never the behaviour.
-    - A PM answer row: `decided`, `decision: dec.<date>.pm-is-the-reference`, source `pm:answers.md:<line> "<words from the answer>"` (K47).
+    - A PM answer row: `decided`, `decision: dec.<date>.pm-is-the-reference`, source `pm:answers.md "<words from the answer>"` (K47).
     - Two sources disagree: `conflict`, with a question. The higher source is the recommended option: pm, then shot, then docs and web, then fig and proto, then your guess.
     - A one-way door always marks a recommended option and says why. Its default is `wait` (K49).
-12. **Test each quote.** Does it say this rule, not only the topic? Is it the same action at the same moment? Is it a server rule, not a click step or a picker tip? A read cap in code ("first 500") is a bug candidate, not a product rule.
+12. **Name the one home feature.** Write `feature: feat.<page>.scope.<row>` in the front matter: the one row marked `in`, in section 2 of a feature page, whose work this action does. People get tickets feature by feature, so each action needs exactly one home.
+    - One value, never a list. When 2 features use the action, pick the one that owns the record it writes. A step on the other feature page still calls it.
+    - An action with no user step (a timer, a background job) still names the feature whose work it does.
+    - No row fits: write it in your notes and ask the front-pages writer for a new `in` row. Do not point at an `out` row.
+13. **Test each quote.** Does it say this rule, not only the topic? Is it the same action at the same moment? Is it a server rule, not a click step or a picker tip? A read cap in code ("first 500") is a bug candidate, not a product rule.
 
 ### Wave 3: kinds lists and screens page
 - **Kinds list:** one row per inventory `kinds` value for your list. Each row names the actions it calls. A kind never owns an action. Mark `outside effect: yes` when it reaches something outside the app.
 - **Screens page:** one row per inventory `screen_controls` row in your menu area. Each row names the action it calls. A control that calls one of two actions by state or row kind says `a or b`; a control that runs both says `a, b`. A control that calls nothing says why.
-- **Screen cases:** for each screen, what it works out for itself from what it reads (K72). `figures`: one rule per number or total it shows, saying which rows it counts, which it leaves out, its cap, and what it shows when a value or its default is missing. `before-first-answer`: the layout before the first read answers, the same as after or a named placeholder. `loads-in-pieces`: the order the pieces come in and what it shows before the last one; then also `direct-link` and `filter-cleared`. Write each rule on the page of the thing it reads.
+- **Screen cases:** for each screen, what it works out for itself from what it reads (K72). `figures`: one rule per number or total it shows, saying which rows it counts, which it leaves out, its cap, and what it shows when a value or its default is missing. `before-first-answer`: the layout before the first read answers, the same as after or a named placeholder. `loads-in-pieces`: the order the pieces come in and what it shows before the last one; then also `direct-link`, `filter-cleared`, `partly-loaded` (what the loading sign does once some rows are drawn and more are still coming: it stays, moves, or goes) and `piece-fails` (what each piece shows when its read fails or is refused, and what stays of the rows already drawn). Write each rule on the page of the thing it reads.
 - Never add a kind or a control the inventory lacks. Never leave one out.
 
 ## 4. Thinking examples
@@ -80,6 +87,7 @@ Do not start without these.
 - **Noticed:** two versions exist. Version 36 reminded by position. Version 37 gives "the first UNTICKED item".
 - **Checked:** the file timestamps. 37 was saved during the run. The inventory was made after it, so it names 37.
 - **Chose:** write rules only from 37. A rule from 36 would be wrong for every task that is part way through.
+- **Home feature:** no person starts it; a timer does. It does the work of the reminders row, so `feature: feat.tasks.scope.reminders`, not `feat.tasks.scope.tasks`.
 - **Part-way rows:** open, all-ticked, paused. Each says what the person gets at the next reminder, and names the rule.
 - **Lesson kept:** an older test book had a label Archive page with no start in the code. Readers believed it. So I never write a page without an inventory `started_from`.
 
@@ -94,7 +102,7 @@ Do not start without these.
 
 ### HR leave approvals app: a PM answer carried in
 - **Read:** `pm/answers.md` line 9: `| q.leave-request-cancel-refund-taken | Priya (PM) | 2026-10-20 | only days not yet taken |`.
-- **Changed:** rule `leave-request.cancel.r.refund-untaken` to `decided`, `decision: dec.2026-10-20.pm-is-the-reference`, source `pm:answers.md:9 "only days not yet taken"`.
+- **Changed:** rule `leave-request.cancel.r.refund-untaken` to `decided`, `decision: dec.2026-10-20.pm-is-the-reference`, source `pm:answers.md "only days not yet taken"`.
 - **Checked:** the rule says only what Priya said. "Also tell payroll" is not in her answer. That became a new question.
 - **Set:** the question `status: answered`. It is a one-way door, so it also got its own decision page, with all 3 rows in `changes`.
 - **Checked the blocked rows:** the rule, the ripple row on `leave-balance.l.request`, the part-way row for `leave-request.s.started`. Each now names the decision. None still waits (K50).
@@ -107,14 +115,14 @@ Do not start without these.
 
 ## 5. Writes
 - `<part>/<thing>/<action>.md` for each action you own, in the action template's headings and order.
-- Front matter: `id`, `kind: action`, `status`, `thing`, `verb`, `title`, `who_may`, `started_from`, `started_by` (optional), `not_started_from` (optional), `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`.
+- Front matter: `id`, `kind: action`, `status`, `thing`, `verb`, `title`, `feature`, `who_may`, `started_from`, `started_by` (optional), `not_started_from` (optional), `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`.
 - When a decision lands on your page: the rule that now holds the choice names the decision. Check each row the answered question blocked; one that still waits gets a new question. If the rule's id names the old bug (`email.r.sends-twice`), give it a new id for the fix and put the old one in `old_ids`, with the new id after an arrow: `old_ids: [email.r.sends-twice -> email.r.sends-once]`. Never list an id that is still defined. Then move every gap row in `<work>/gaps/` that cites the old id to the new one (K74 lists them).
 - A removed page keeps `status: removed`. Give its rules `status: removed`, or move them, with their ids, to the page that holds them now.
 - Wave 3: `<part>/kinds-<list>.md` and `screens/<menu area>.md`.
 - `notes/<your name>.md`: missing ids, actions you think the inventory missed (with source), questions.
 
 ## 6. Judged by
-- `check.py --inventory`: every page has a `started_from` that is in the inventory; every inventory action has a page or a `not-written` reason; every required ripple and part-way row exists; every rule has an example; no rule text appears on 2 pages; K46 to K51 on sources, answers and one-way doors.
+- `check.py --inventory`: every page has a `started_from` that is in the inventory; every page names one home feature that is an `in` scope row (K78); every inventory action has a page or a `not-written` reason; every required ripple and part-way row exists; every rule has an example; no rule text appears on 2 pages; K46 to K51 on sources, answers and one-way doors.
 - The reviewer: opens 100% of your `started_from` sources, samples `today` rules, and tries to write an example your rules do not answer.
 
 ## 7. Decides alone
