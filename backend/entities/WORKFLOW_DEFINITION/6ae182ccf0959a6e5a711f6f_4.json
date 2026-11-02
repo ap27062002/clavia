@@ -3,32 +3,54 @@
   "key": "WORKFLOW_DEFINITION:6ae182ccf0959a6e5a711f6f",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae182ccf0959a6e5a711f6f",
-  "version": 1,
-  "cachedAt": "2026-10-31T09:44:05.663Z",
-  "source": "solution-refresh",
+  "version": 4,
+  "cachedAt": "2026-11-02T23:33:50.125Z",
+  "source": "read",
   "ref": {
-    "id": "6ae182ccf0959a6e5a711f6f",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "kind": "automation",
+    "id": "6ae182ccf0959a6e5a711f6f"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793163980268,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793438682888,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae5b3da3687116aeda8d452",
-      "deploymentNotes": "Owner-only archive, unarchive and delete (ownerUserId == run user).",
+      "deployedAt": 1793662156343,
+      "deployedBy": 109625,
+      "deployedDefinitionId": "6ae91ccc9be7ac5b07996ca5",
+      "deploymentNotes": "LB-301/303/304: refuse re-archive, unarchive goes to draft, paged delete. Deployed on Sujal's go.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 3,
+      "workflowVersion": 4
     },
     "description": "Archives, unarchives or deletes a playbook safely, for its owner only. A delete runs only when the playbook was never published and no contract references it; otherwise it is downgraded to an archive.",
     "edges": [
       {
         "fromNodeId": "n_gnnmw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4hr6u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4hr6u",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q6rqp",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4hr6u",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ofs9q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q6rqp",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_ofs9q",
@@ -175,7 +197,7 @@
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_7jjbl",
+        "toNodeId": "n_2dk76",
         "type": "if"
       },
       {
@@ -183,32 +205,25 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_hu0qf",
+        "toNodeId": "n_7jjbl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2dk76",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7jjbl",
         "type": "next"
       },
       {
         "fromNodeId": "n_7jjbl",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_xp4cc",
+        "toNodeId": "n_xqv8c",
         "type": "next"
       },
       {
-        "fromNodeId": "n_xp4cc",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_d8a1c",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_hu0qf",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3aozy",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_3aozy",
+        "fromNodeId": "n_xqv8c",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_d8a1c",
@@ -219,7 +234,7 @@
         "name": "yes",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_yde2w",
+        "toNodeId": "n_yx4s2",
         "type": "if"
       },
       {
@@ -227,18 +242,106 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_nzwga",
+        "toNodeId": "n_jd6pt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yx4s2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w9p5m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w9p5m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yde2w",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_w9p5m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92qa2",
         "type": "next"
       },
       {
         "fromNodeId": "n_yde2w",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_zcwmr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zcwmr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j8qzh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j8qzh",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w9p5m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_92qa2",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_lk35z",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_92qa2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_exu6j",
         "type": "next"
       },
       {
         "fromNodeId": "n_lk35z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9sbw6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9sbw6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eedh8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eedh8",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92qa2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_exu6j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qfytc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_exu6j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jr4bp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qfytc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_jr4bp",
@@ -256,6 +359,29 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_d8a1c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jd6pt",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lx7kk",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_jd6pt",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nzwga",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lx7kk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nzwga",
         "type": "next"
       },
       {
@@ -297,11 +423,11 @@
       }
     ],
     "id": "6ae182ccf0959a6e5a711f6f",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793438682889,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793662156344,
     "lcName": "lb | playbook.archive",
-    "modifiedTime": 1793438682889,
+    "modifiedTime": 1793662156344,
     "name": "LB | playbook.archive",
     "nodes": [
       {
@@ -390,8 +516,94 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
-        "id": "n_ofs9q",
+        "id": "n_4hr6u",
         "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a guest or a run with no real signed-in user",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4hr6u@om7dp-1@y",
+        "id": "n_q6rqp",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Not signed in. Nothing was written.",
+            "playbook_key": "=\"\"",
+            "action_taken": "none",
+            "open_contracts": 0,
+            "downgraded_to": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_ofs9q",
+        "index": 4,
         "inputs": {
           "filters": [
             {
@@ -431,7 +643,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ofs9q@om7dp-1@y",
         "id": "n_ww8qs",
-        "index": 3,
+        "index": 5,
         "inputs": {
           "result": {
             "success": false,
@@ -463,7 +675,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_xx8cy",
-        "index": 4,
+        "index": 6,
         "inputs": {
           "filters": [
             {
@@ -511,7 +723,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_xx8cy@om7dp-1@y",
         "id": "n_fambx",
-        "index": 5,
+        "index": 7,
         "inputs": {
           "result": {
             "success": false,
@@ -543,7 +755,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_rds4g",
-        "index": 6,
+        "index": 8,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -592,7 +804,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_z6ka3",
-        "index": 7,
+        "index": 9,
         "inputs": {
           "filters": [
             {
@@ -626,7 +838,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_z6ka3@om7dp-1@y",
         "id": "n_pbxw9",
-        "index": 8,
+        "index": 10,
         "inputs": {
           "result": {
             "success": false,
@@ -658,7 +870,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_wci0k",
-        "index": 9,
+        "index": 11,
         "inputs": {
           "filters": [
             {
@@ -692,7 +904,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_wci0k@om7dp-1@y",
         "id": "n_0gqj3",
-        "index": 10,
+        "index": 12,
         "inputs": {
           "result": {
             "success": false,
@@ -724,7 +936,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_twm7e",
-        "index": 11,
+        "index": 13,
         "inputs": {
           "triggerInputCondition": {
             "operator": "OR",
@@ -768,7 +980,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_8swjb",
-        "index": 12,
+        "index": 14,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -843,7 +1055,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_b7c9o",
-        "index": 13,
+        "index": 15,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -944,7 +1156,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_7bxxa",
-        "index": 14,
+        "index": 16,
         "inputs": {
           "filters": [
             {
@@ -978,13 +1190,14 @@
         "fallbackMode": "STOP",
         "groupId": "n_7bxxa@om7dp-1@y",
         "id": "n_k3830",
-        "index": 15,
+        "index": 17,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_rds4g.outputs.objects[0].properties.published_version }}",
+              "property": "{{ n_rds4g.outputs.objects[0].properties.status }}",
               "filter": {
-                "operator": "MISSING"
+                "operator": "NOT_EQUAL",
+                "value": "archived"
               }
             }
           ],
@@ -996,9 +1209,41 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Never published?",
+        "subTitle": "Not archived?",
         "title": "Condition",
         "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@y",
+        "id": "n_2dk76",
+        "index": 18,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Playbook {{ n_gnnmw.outputs.playbook_key }} is not archived, so there is nothing to unarchive. Nothing was written.",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "action_taken": "none",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "downgraded_to": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse an unarchive of a playbook that is not archived",
+        "title": "Respond to automation",
+        "type": "STOP"
       },
       {
         "context": {
@@ -1009,9 +1254,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@y",
+        "groupId": "n_7bxxa@om7dp-1@y",
         "id": "n_7jjbl",
-        "index": 16,
+        "index": 19,
         "inputs": {
           "recordId": "{{ n_rds4g.outputs.objects[0].id }}",
           "writeThroughSessionVariables": false,
@@ -1052,9 +1297,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@y",
-        "id": "n_xp4cc",
-        "index": 17,
+        "groupId": "n_7bxxa@om7dp-1@y",
+        "id": "n_xqv8c",
+        "index": 20,
         "inputs": {
           "variables": [
             {
@@ -1067,7 +1312,7 @@
             },
             {
               "source": "{{ n_b7c9o.outputs.message }}",
-              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was unarchived to draft, because it has no published version."
+              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was unarchived and restored to drafts."
             }
           ]
         },
@@ -1083,87 +1328,6 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@n",
-        "id": "n_hu0qf",
-        "index": 18,
-        "inputs": {
-          "recordId": "{{ n_rds4g.outputs.objects[0].id }}",
-          "writeThroughSessionVariables": false,
-          "object_type": "OBJ_lb_playbook",
-          "skipIfBlank": false,
-          "skipPermissionCheck": false,
-          "updateFields": [
-            {
-              "fieldName": "properties.status",
-              "actionType": "SET",
-              "setValue": "live"
-            },
-            {
-              "fieldName": "properties.updated_at",
-              "actionType": "SET",
-              "setValue": "{{ __RUN__.outputs.currentTime }}"
-            }
-          ],
-          "skipSchemaValidation": true,
-          "unsetIfNull": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Put the playbook back to live",
-        "title": "Update an existing record's fields",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_update_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@n",
-        "id": "n_3aozy",
-        "index": 19,
-        "inputs": {
-          "variables": [
-            {
-              "source": "{{ n_b7c9o.outputs.action_taken }}",
-              "value": "unarchive"
-            },
-            {
-              "source": "{{ n_b7c9o.outputs.success }}",
-              "value": true
-            },
-            {
-              "source": "{{ n_b7c9o.outputs.message }}",
-              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was unarchived to live, at published version {{ n_rds4g.outputs.objects[0].properties.published_version }}."
-            }
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Record the live outcome",
-        "title": "Update variables",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
@@ -1173,7 +1337,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_7bxxa@om7dp-1@n",
         "id": "n_uztzd",
-        "index": 20,
+        "index": 21,
         "inputs": {
           "filters": [
             {
@@ -1211,6 +1375,138 @@
       },
       {
         "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_yx4s2",
+        "index": 22,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "clauses_left": {
+                "type": "integer",
+                "default": 1,
+                "title": "Clauses left"
+              },
+              "versions_left": {
+                "type": "integer",
+                "default": 1,
+                "title": "Versions left"
+              },
+              "passes": {
+                "type": "integer",
+                "default": 0,
+                "title": "Passes"
+              }
+            },
+            "required": [
+              "clauses_left",
+              "versions_left",
+              "passes"
+            ]
+          }
+        },
+        "inputs": {
+          "clauses_left": 1,
+          "passes": 0,
+          "versions_left": 1
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "clauses_left": {
+                "type": "integer",
+                "default": 1,
+                "title": "Clauses left"
+              },
+              "versions_left": {
+                "type": "integer",
+                "default": 1,
+                "title": "Versions left"
+              },
+              "passes": {
+                "type": "integer",
+                "default": 0,
+                "title": "Passes"
+              }
+            },
+            "required": [
+              "clauses_left",
+              "versions_left",
+              "passes"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Track the clause and version rows still to remove",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_w9p5m",
+        "index": 23,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_yx4s2.outputs.clauses_left }}",
+                "filter": {
+                  "operator": "GT",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.passes }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 200
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While clause rows are left",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
           "appName": "storage_by_unifyapps",
           "resourceName": "storage_by_unifyapps_delete_records",
           "type": "APPLICATION"
@@ -1218,9 +1514,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
         "id": "n_yde2w",
-        "index": 21,
+        "index": 24,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1248,9 +1544,131 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Remove its clause rows",
+        "subTitle": "Remove a page of its clause rows",
         "title": "Delete records",
         "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_zcwmr",
+        "index": 25,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_playbook_clause"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the clause rows still left",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_j8qzh",
+        "index": 26,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_yx4s2.outputs.clauses_left }}",
+              "value": "{{ n_zcwmr.outputs.count }}"
+            },
+            {
+              "source": "{{ n_yx4s2.outputs.passes }}",
+              "value": "=SUM({{ n_yx4s2.outputs.passes }},1)"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Carry the clause count forward",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_92qa2",
+        "index": 27,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_yx4s2.outputs.versions_left }}",
+                "filter": {
+                  "operator": "GT",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.clauses_left }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.passes }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 400
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While version rows are left",
+        "title": "While loop",
+        "type": "LOOP"
       },
       {
         "context": {
@@ -1261,9 +1679,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
         "id": "n_lk35z",
-        "index": 22,
+        "index": 28,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1291,9 +1709,153 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Remove its version rows",
+        "subTitle": "Remove a page of its version rows",
         "title": "Delete records",
         "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_9sbw6",
+        "index": 29,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_playbook_version"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the version rows still left",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_eedh8",
+        "index": 30,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_yx4s2.outputs.versions_left }}",
+              "value": "{{ n_9sbw6.outputs.count }}"
+            },
+            {
+              "source": "{{ n_yx4s2.outputs.passes }}",
+              "value": "=SUM({{ n_yx4s2.outputs.passes }},1)"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Carry the version count forward",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_exu6j",
+        "index": 31,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_yx4s2.outputs.clauses_left }}",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ n_yx4s2.outputs.versions_left }}",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rows still left after the page limit?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_exu6j@n_uztzd@n_7bxxa@om7dp-1@n@y@y",
+        "id": "n_qfytc",
+        "index": 32,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Playbook {{ n_gnnmw.outputs.playbook_key }} was not deleted: some of its clause or version rows are still left. Delete again to finish.",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "action_taken": "none",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "downgraded_to": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse to remove the playbook row while rows still name it",
+        "title": "Respond to automation",
+        "type": "STOP"
       },
       {
         "context": {
@@ -1306,7 +1868,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
         "id": "n_jr4bp",
-        "index": 23,
+        "index": 33,
         "inputs": {
           "writeThroughSessionVariables": false,
           "object_type": "OBJ_lb_playbook",
@@ -1333,7 +1895,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
         "id": "n_15odz",
-        "index": 24,
+        "index": 34,
         "inputs": {
           "variables": [
             {
@@ -1362,6 +1924,79 @@
       },
       {
         "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
+        "id": "n_jd6pt",
+        "index": 35,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "archive"
+              }
+            },
+            {
+              "property": "{{ n_rds4g.outputs.objects[0].properties.status }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "archived"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Archiving a playbook that is already archived?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_jd6pt@n_uztzd@n_7bxxa@om7dp-1@n@n@y",
+        "id": "n_lx7kk",
+        "index": 36,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Playbook {{ n_gnnmw.outputs.playbook_key }} is already archived. Nothing was written.",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "action_taken": "none",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "downgraded_to": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse to archive it again",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
           "appName": "storage_by_unifyapps",
           "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
           "type": "APPLICATION"
@@ -1371,7 +2006,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
         "id": "n_nzwga",
-        "index": 25,
+        "index": 37,
         "inputs": {
           "recordId": "{{ n_rds4g.outputs.objects[0].id }}",
           "writeThroughSessionVariables": false,
@@ -1414,7 +2049,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
         "id": "n_c7up4",
-        "index": 26,
+        "index": 38,
         "inputs": {
           "filters": [
             {
@@ -1448,7 +2083,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c7up4@n_uztzd@n_7bxxa@om7dp-1@n@n@y",
         "id": "n_swg64",
-        "index": 27,
+        "index": 39,
         "inputs": {
           "variables": [
             {
@@ -1490,7 +2125,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c7up4@n_uztzd@n_7bxxa@om7dp-1@n@n@n",
         "id": "n_azbad",
-        "index": 28,
+        "index": 40,
         "inputs": {
           "variables": [
             {
@@ -1528,7 +2163,7 @@
         "fallbackMode": "STOP",
         "groupId": "om7dp-1",
         "id": "n_d8a1c",
-        "index": 29,
+        "index": 41,
         "inputs": {
           "result": {
             "success": "{{ n_b7c9o.outputs.success }}",
@@ -1565,7 +2200,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 4,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
