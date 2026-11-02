@@ -13,7 +13,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { AssigneeFilter, CommentCard, CommentsEmpty, Composer, PaneTabs, StatusFilter } from './CommentsPane'
-import type { CommentRow, CommentStatus, People } from '@/data'
+import { shownReplies, type CommentRow, type CommentStatus, type People } from '@/data'
 
 const meta: Meta = { title: 'Intake/Comments pane' }
 export default meta
@@ -101,11 +101,19 @@ function Head() {
 /** A card wired to real `open` state, so clicking one in the story opens it as it would. */
 function Cards({ rows }: { rows: CommentRow[] }) {
   const [focus, setFocus] = useState<string | null>(null)
+  // A reply's Delete marks it `deleted` and the reader hides it (LB-278); here the mark is kept
+  // in the story and run through the same `shownReplies` the data layer uses.
+  const [gone, setGone] = useState<Set<string>>(() => new Set())
+  const shown = rows.map((c) => ({
+    ...c,
+    replies: shownReplies(c.replies.map((r) => ({ ...r, deleted: gone.has(`${c.id}/${r.id}`) }))),
+  }))
   return (
     <div className="rqp-cp-list">
-      {rows.map((c) => (
+      {shown.map((c) => (
         <CommentCard
           key={c.id}
+          onDeleteReply={(replyId) => setGone((s) => new Set(s).add(`${c.id}/${replyId}`))}
           comment={c}
           people={people}
           open={focus === c.id}
@@ -240,7 +248,8 @@ export const WholePane: StoryObj = {
 }
 
 /** Yours and someone else's, side by side: only the author's ⋯ offers Edit and Delete thread,
- *  and only the author's own reply offers Edit (never Delete — see commentWays.ts). */
+ *  and only the author's own reply offers Edit and Delete reply (a delete hides it and keeps its
+ *  words — LB-278, see commentWays.ts). */
 export const EditAndDelete: StoryObj = {
   name: 'Edit and Delete — offered to the author only',
   render: () => (
