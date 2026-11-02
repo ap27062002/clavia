@@ -62,6 +62,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 7. Other cases
 
 - **copy**: n/a, labels cannot be copied.
+- **deleted-link**: n/a, a task deleted before the label has no tag left to remove.
+- **empty-input**: n/a, Delete takes no input; it acts on the label it sits on.
 - **outside**: n/a, nothing leaves the app.
 - **same-time**: n/a, the tag removal and the delete run in one call.
 - **time**: n/a, the delete takes effect at once.

@@ -4,6 +4,7 @@
 // History opens a conversation that is about no playbook.
 import { lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
+import { NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 
 // Lazy for the same reason as /assistant: `<Copilot>` is large, and only this screen
 // needs it on first load.
@@ -19,7 +20,7 @@ export default function HomeScreen() {
         key={caseId ?? 'new'}
         chatId={caseId}
         placeholder="Ask anything, or hand over a piece of work…"
-        chatSource="new_chat"
+        chatSource={NEW_CHAT_SOURCE}
         header
       />
     </Suspense>

@@ -9,7 +9,7 @@ status: draft
 
 Every redline control on the web Review screen, with the one action it calls. Behaviour is never written here; it is on the action page.
 
-**This page holds only the redline targets.** Review is at route `/review`, opened with the contract's key (fe:App.tsx:146 "element={<ReviewScreen />}"). Its controls today, Start review, Apply, Grade and Complete review, call actions that are not-written rows on [features.md](../part-0-front/features.md), so they get rows here when their pages are written. Every row below is a target with no code yet. Its words come from the request of 2026-11-01, never from code. The prototype artifact the request names is not saved in this repo, so no `proto` quote is possible. The Word add-in's pane is another session's, and is not indexed here.
+**This page holds only the redline targets.** Review is at route `/review`, opened with the contract's key (fe:App.tsx "element={<ReviewScreen />}"). Its controls today, Start review, Apply, Grade and Complete review, call actions that are not-written rows on [features.md](../part-0-front/features.md), so they get rows here when their pages are written. Every row below is a target with no code yet. Its words come from the request of 2026-11-01, never from code. The prototype artifact the request names is not saved in this repo, so no `proto` quote is possible. The Word add-in's pane is another session's, and is not indexed here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 **What happens when you press it.** Each control's action has one answer page.
@@ -90,23 +90,23 @@ Every redline control on the web Review screen, with the one action it calls. Be
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.web-review | Review (web) | one contract read against its playbook, route /review?contract=<key> | fe:clavia/screens/ReviewScreen.tsx:55 "const contractKey = params.get('contract') ?? undefined" |
+| screen.web-review | Review (web) | one contract read against its playbook, route /review?contract=<key> | fe:clavia/screens/ReviewScreen.tsx "const contractKey = params.get('contract') ?? undefined" |
 
 ## Controls
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.web-review.suggestion-accept | Accept | target, no code yet: on each suggestion card | obj-lb-contract-review-clause.accept-suggestion | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject." |
-| screen.web-review.suggestion-reject | Reject | target, no code yet: on each suggestion card, beside Accept | obj-lb-contract-review-clause.reject-suggestion | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject." |
-| screen.web-review.accept-all | Accept all | target, no code yet: above the suggestion cards | obj-lb-contract-review-clause.accept-all | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all." |
-| screen.web-review.reject-all | Reject all | target, no code yet: beside Accept all | obj-lb-contract-review-clause.reject-all | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all." |
-| screen.web-review.show-changes | Show changes, on or off | target, no code yet: above the contract text | no action: it changes only what is drawn, the marked-up text or the clean text, and saves nothing | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:16 "Show changes on or off: the marked-up text or the clean text." |
-| screen.web-review.track-changes | Track changes, on or off | target, no code yet: above the contract text | no action: it sets how the next saved edit is kept; see obj-lb-contract-review-clause.edit-clause.r.track-changes-decides-what-an-edit-becomes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:17 "Track changes on or off" |
-| screen.web-review.clause-edit | Edit | target, no code yet: on each clause, off while the clause has open changes | no action: it opens the clause's words for editing; see obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:18 "Edit per clause, disabled while that clause has open changes." |
-| screen.web-review.clause-edit-save | Save | target, no code yet: under a clause being edited | obj-lb-contract-review-clause.edit-clause | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:18 "Edit per clause" |
-| screen.web-review.history | History | target, no code yet: beside the suggestion cards | no action: it opens the list of every accept, reject, edit and restore, newest first, which obj-lb-contract-review-clause.history.redline-line describes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:19 "History of decisions." |
-| screen.web-review.restore-original | Restore original | target, no code yet: where it sits waits on q.obj-lb-contract-review-clause-what-restore-original-undoes | obj-lb-contract-review-clause.restore-original | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:20 "Restore original." |
-| screen.web-review.finish-review | Finish review | target, no code yet: the screen's header | obj-lb-document-version.finish-review | actor.lawyer | pm:request-2026-11-01-web-review-redline.md:21 "Finish review." |
+| screen.web-review.suggestion-accept | Accept | target, no code yet: on each suggestion card | obj-lb-contract-review-clause.accept-suggestion | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Suggestion cards with Accept and Reject." |
+| screen.web-review.suggestion-reject | Reject | target, no code yet: on each suggestion card, beside Accept | obj-lb-contract-review-clause.reject-suggestion | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Suggestion cards with Accept and Reject." |
+| screen.web-review.accept-all | Accept all | target, no code yet: above the suggestion cards | obj-lb-contract-review-clause.accept-all | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Accept all and Reject all." |
+| screen.web-review.reject-all | Reject all | target, no code yet: beside Accept all | obj-lb-contract-review-clause.reject-all | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Accept all and Reject all." |
+| screen.web-review.show-changes | Show changes, on or off | target, no code yet: above the contract text | no action: it changes only what is drawn, the marked-up text or the clean text, and saves nothing | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Show changes on or off: the marked-up text or the clean text." |
+| screen.web-review.track-changes | Track changes, on or off | target, no code yet: above the contract text | no action: it sets how the next saved edit is kept; see obj-lb-contract-review-clause.edit-clause.r.track-changes-decides-what-an-edit-becomes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Track changes on or off" |
+| screen.web-review.clause-edit | Edit | target, no code yet: on each clause, off while the clause has open changes | no action: it opens the clause's words for editing; see obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Edit per clause, disabled while that clause has open changes." |
+| screen.web-review.clause-edit-save | Save | target, no code yet: under a clause being edited | obj-lb-contract-review-clause.edit-clause | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Edit per clause" |
+| screen.web-review.history | History | target, no code yet: beside the suggestion cards | no action: it opens the list of every accept, reject, edit and restore, newest first, which obj-lb-contract-review-clause.history.redline-line describes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "History of decisions." |
+| screen.web-review.restore-original | Restore original | target, no code yet: where it sits waits on q.obj-lb-contract-review-clause-what-restore-original-undoes | obj-lb-contract-review-clause.restore-original | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Restore original." |
+| screen.web-review.finish-review | Finish review | target, no code yet: the screen's header | obj-lb-document-version.finish-review | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Finish review." |
 
 ## Screen cases
 | id | case | rule, example or reason |
@@ -114,5 +114,7 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.web-review.k.figures | figures | q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | screen.web-review.k.before-first-answer | before-first-answer | n/a: today the screen shows "Loading the review…" until the contract answers, and the redline adds no read of its own until q.obj-lb-contract-review-clause-where-redline-work-is-saved is answered |
 | screen.web-review.k.loads-in-pieces | loads-in-pieces | obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version |
+| screen.web-review.k.partly-loaded | partly-loaded | n/a: the contract pane says Loading the contract… only while both the text and the clauses are out, and the clause panel says Loading the review… until its clauses answer |
+| screen.web-review.k.piece-fails | piece-fails | n/a: failed clauses show their own error line in the clause panel while the text still shows, and a failed text read is not said: the pane draws the clauses one by one instead |
 | screen.web-review.k.direct-link | direct-link | obj-lb-contract-review-clause.x.theirs-v3-is-shown |
 | screen.web-review.k.filter-cleared | filter-cleared | n/a: the Review screen has no filter to clear |

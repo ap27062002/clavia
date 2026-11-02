@@ -123,7 +123,7 @@ def fake_carry(book, batch, fault=None):
         words = row["answer"]
         start = t.index(f"id: {qid}\n")
         t = t[:start] + t[start:].replace(
-            "status: open\nanswer: none", f"status: answered\nanswer: {words} (pm:answers.md:{row['line']} \"{words}\")", 1)
+            "status: open\nanswer: none", f"status: answered\nanswer: {words} (pm:answers.md \"{words}\")", 1)
         rid = re.search(rf"id: {re.escape(qid)}\nblocks: \[([^\]]+)\]", t).group(1)
         rule = re.search(rf"```rule\nid: {re.escape(rid)}\nstatus: (\w+)\ndecision: (\S+)\nquestions: \[([^\]]*)\]\n```", t)
         qs = [q.strip() for q in rule.group(3).split(",")]
@@ -375,7 +375,7 @@ def carry_book_question(book, qid, row):
     mdc, _ = next_questions.make_decisions()
     path = file_of(book, qid)
     t = open(path).read()
-    t = mdc.set_question(t, qid, "answered", f"{row['answer']} (pm:answers.md:{row['line']} \"{row['answer']}\")")
+    t = mdc.set_question(t, qid, "answered", f"{row['answer']} (pm:answers.md \"{row['answer']}\")")
     for m in list(re.finditer(r"```rule\n(?:(?!```)[\s\S])*?```", t)):
         if re.search(rf"^questions: \[[^\]]*\b{re.escape(qid)}\b", m.group(0), re.M):
             t = t.replace(m.group(0), m.group(0).replace("status: unknown", "status: decided"))

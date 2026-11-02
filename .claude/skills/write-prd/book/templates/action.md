@@ -4,6 +4,7 @@ kind: action
 thing: <thing>
 verb: domain
 title: <What a reader would search for, in plain words>
+feature: feat.<page>.scope.<row>
 who_may: [actor.<who>]
 started_from: [<screen control id or automation id from inventory.json>]
 started_by: []
@@ -17,6 +18,9 @@ old_ids: []
 ---
 <!-- TEMPLATE for part-<n>-<menu area>/<thing>/<action>.md. The file name is the action; the id is <thing>.<action>.
      verb: create, update, delete, archive, restore, move, copy, merge, read, or domain.
+     feature: the one row of a feature page's "2. In and out" table that this action belongs to, marked in.
+     One value, never a list. A step on another feature page may still call this action. An action with no
+     user step (a timer, a background job) still names one: the feature whose work it does (check K78).
      started_from: where the code starts this action, as a screen control id or an automation id
      that the inventory lists. An action nobody starts must not be written (check INV1).
      started_by: action ids of other actions that start this one (an automation that calls another
@@ -69,7 +73,7 @@ questions: []
 examples: [project.archive.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/projects.py:18 "cancelled"
+  - app:server/projects.py "cancelled"
 ```
 
 ## 3. Examples
@@ -107,7 +111,10 @@ proof: none
 | project.archive~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled; no email goes | project.archive.r.stop-reminders | today | see project.archive.r.stop-reminders |
 
 ## 6. Other cases
-<!-- Five cases, always: same-time, copy, outside, who-may, time. same-time may not be n/a when
+<!-- Seven cases, always: same-time, copy, outside, who-may, time, empty-input, deleted-link.
+     empty-input: what happens when an input is empty, blank or missing (check K77).
+     deleted-link: what happens when an item this action links to or reads is gone by the time it runs
+     (check K77). same-time may not be n/a when
      outside is answered: a second call at once can send twice. Two more, part-done (a later step
      is refused) and call-fails (a later step throws or never answers), are required when
      writes_fields names fields on more than one thing (this one, plus at least one other): what
@@ -130,6 +137,8 @@ proof: none
 | project.archive.k.time | time | n/a: the archive takes effect at once |
 | project.archive.k.changed-while-open | changed-while-open | n/a: the project list reloads the row after any write, and the row has no edits to lose |
 | project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
+| project.archive.k.empty-input | empty-input | n/a: Archive takes no input; it acts on the open project |
+| project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
 
 ## 7. Screen text that must match
 <!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->
@@ -142,7 +151,7 @@ proof: none
 <!-- EXAMPLE question below. Mark your best guess as recommended (a one-way door must: check K49).
      Default: the guess for a two-way door; "wait" for a one-way door.
      When the PM answers: status answered, and answer quotes the row, like
-     answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go") -->
+     answer: yes, one email may still go (pm:answers.md "yes, one email may still go") -->
 ```question
 id: q.archive-while-sending
 blocks: [project.archive.r.stop-reminders]

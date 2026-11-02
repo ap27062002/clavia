@@ -22,7 +22,7 @@ id: dec.2026-11-01.reads-go-through-gated-automations
 question: Where is the read test enforced for legal_request, legal_activity, legal_document and legal_comment?
 options: [option 1 — gated read automations for every read, then object permissions take direct read and write of the legal objects away from every role but legal's (recommended); option 2 — gated read automations only, leaving the generic data source open, so a hand-made call still reads every row; option 3 — leave the generic data source as it is]
 chosen: option 1 — gated read automations for every read, then object permissions take direct read and write of the legal objects away from every role but legal's (recommended)
-reason: pm:answers.md:174 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation"
+reason: pm:answers.md "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation"
 door: one-way
 decided_by: Sujal Aggarwal
 date: 2026-11-01

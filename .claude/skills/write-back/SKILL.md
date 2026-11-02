@@ -1,6 +1,7 @@
 ---
 name: write-back
 description: Use after the proofs of a slice have passed (line step S9), to bring the product book up to date so it stays the only source of truth - rules that now run in code become today with a code source, each bug found in the slice becomes a check, a proof or a rule, fixed gap rows are closed, and the change note is merged.
+user-invocable: false
 ---
 
 # write-back

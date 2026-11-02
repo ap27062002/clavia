@@ -21,7 +21,7 @@ Do the 10 steps for each open question. Write them under `### 1.` to `### 10.` h
 
 1. **Restate the case.** One trigger, one actor, one result. Use small named records (Ana, E1, S1). Name every row and hard part the question covers.
 2. **Who is hurt, and how many.** Each kind of person or record. Give a number, a cap from the book, or "unknown: count on the tenant".
-3. **What the reference product does.** Quote the exact words, with path and line: `<alias>:<path>:<line> "<words>"`. If two quotes pull apart, quote both and say which one states the rule. If no page covers the case, write `silent`, list every page you opened, and say why none covers it. Never guess what the reference does.
+3. **What the reference product does.** Quote the exact words, with path and line: `<alias>:<path> "<words>"`. If two quotes pull apart, quote both and say which one states the rule. If no page covers the case, write `silent`, list every page you opened, and say why none covers it. Never guess what the reference does.
 4. **What our code does today.** A book rule id with status `today`, or a code quote. Read the code if the book is unsure.
 5. **Options.** At least 2. One is the reference product's way. "Keep today" is an option when today differs from the reference.
 6. **Cost to people part way through.** For each part-way state the case touches (for example a task assigned, a reminder waiting to go, a project half archived): what that person gets under each option.

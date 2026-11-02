@@ -4,6 +4,7 @@ kind: action
 thing: customer
 verb: create
 title: Add a customer
+feature: feat.billing.scope.customers
 who_may: [actor.clerk]
 started_from: [screen.customer-list.new-customer]
 touches: []
@@ -36,7 +37,7 @@ questions: []
 examples: [customer.create.x.no-email]
 proofs: []
 sources:
-  - app:server/billing.py:9 "a customer needs an email"
+  - app:server/billing.py "a customer needs an email"
 ```
 
 ## 3. Examples

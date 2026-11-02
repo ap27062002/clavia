@@ -90,17 +90,17 @@ the request was assigned to, the request is left with nobody holding it. Either 
 added to the request's story saying what was done.
 
 The automation is `Legal Intake | Change Deal Team`
-(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 "Legal Intake | Change Deal Team"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "Legal Intake | Change Deal Team"`),
 at saved version 0, which is what the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:24 "workflowVersion"`). It loads
+(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "workflowVersion"`). It loads
 the request, asks the platform for the named user, decides in code what to change, and then writes
 the request and the story line in that order.
 
 ### Nothing starts it
 **This action has no caller.** The automation is built and deployed, and no screen, no other
 automation and no agent reaches it. The front end declares a callable for four of the Legal Intake
-set and this is not one of them (`fe:data/intakeActions.ts:51 "LEGAL_ADD_NOTE,"` names the four it
-imports, and `fe:data/automationTypes.ts:36 "entries below are what the app calls now"` says the
+set and this is not one of them (`fe:data/intakeActions.ts "LEGAL_ADD_NOTE,"` names the four it
+imports, and `fe:data/automationTypes.ts "entries below are what the app calls now"` says the
 same of the typed inputs beside them). The Deal Team tab reads the list back and offers no control
 of any kind to change it: `screen.request-page.add-stakeholder` is a row the book keeps as a target
 and not a control a person can find. So `started_from` on this page is empty on purpose, and
@@ -121,7 +121,7 @@ which an action nothing starts cannot answer. All three are recorded in
 `prd-work/notes/action-writer-legal-intake.md`, and the shape they are missing is a finding.
 
 **Where the Deal Team tab gets what it draws.** It reads the stored list beside the assignee and the
-person who asked (`fe:clavia/intake/RequestPage.tsx:568 "...(r.deal_team ?? [])"`), so the list this
+person who asked (`fe:clavia/intake/RequestPage.tsx "...(r.deal_team ?? [])"`), so the list this
 action writes is already on screen. Only the writing is out of reach.
 
 ## 2. Rules
@@ -141,9 +141,9 @@ questions: [q.legal-activity-change-deal-team-has-no-caller]
 examples: [legal-activity.legal-intake-change-deal-team.x.the-write-exists-and-nothing-starts-it]
 proofs: []
 sources:
-  - fe:data/intakeActions.ts:51 "LEGAL_ADD_NOTE,"
-  - fe:data/automationTypes.ts:36 "entries below are what the app calls now"
-  - fe:clavia/intake/RequestPage.tsx:568 "...(r.deal_team ?? [])"
+  - fe:data/intakeActions.ts "LEGAL_ADD_NOTE,"
+  - fe:data/automationTypes.ts "entries below are what the app calls now"
+  - fe:clavia/intake/RequestPage.tsx "...(r.deal_team ?? [])"
 ```
 
 The same is true of `Legal Intake | Change Comment` and of the whole `legal_comment` store
@@ -165,16 +165,16 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.an-added-person-is-kept-with-their-part-and-their-side]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "ev: 'team'"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:380 "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "ev: 'team'"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "legal_activity"
 ```
 
 The name is the platform's own answer for that user and not a value the caller may set
 (`:287 "String name = str(u.name) ?: str(u.username)"`), so the entry cannot be made to say somebody
 else. The part they play is free text with no list behind it, and the automation's own input calls
 it their title on this deal
-(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:148 "add: their title on this deal, e.g. Account Executive"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "add: their title on this deal, e.g. Account Executive"`).
 The whole list is written back each time rather than appended to, so two runs landing together can
 lose one another's entry; that is the `same-time` case below.
 
@@ -193,8 +193,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.a-side-is-legal-only-when-it-is-asked-for-by-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:142 "add: business (default) | legal"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "add: business (default) | legal"
 ```
 
 The two words are not a declared list anywhere: the object keeps the deal team as free JSON, so
@@ -217,14 +217,14 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.the-deal-team-is-platform-users-and-nobody-else]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "userId: the deal team is made of UnifyApps users"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "no UnifyApps user "
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:202 "standard_entities_fetch_user"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "userId: the deal team is made of UnifyApps users"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "no UnifyApps user "
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "standard_entities_fetch_user"
 ```
 
 **This is stricter than the assignee beside it, and the difference is worth seeing.** A request may
 be held by somebody on the legal team the tenant has no platform user for, by name alone
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:154 "someone on the legal team known by name only"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json "someone on the legal team known by name only"`),
 and a deal team entry may not. The fetch of the user is allowed to fail without stopping the run
 (`:207 "CONTINUE"`), which is what lets the code turn an empty answer into this refusal rather than
 an error.
@@ -244,8 +244,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.refuses-somebody-already-on-the-deal-team]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "is already on the deal team"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "Map was = team.find { str(it.userId) == uid }"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "is already on the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "Map was = team.find { str(it.userId) == uid }"
 ```
 
 The test is on the platform key alone, so the same person cannot be added twice under two different
@@ -267,16 +267,16 @@ questions: [q.legal-activity-change-deal-team-unassign-leaves-the-name]
 examples: [legal-activity.legal-intake-change-deal-team.x.removing-the-person-holding-the-request-leaves-nobody-holding-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "removing the assignee also unassigns the request (the prototype's rule)"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:353 "n_plan.outputs.result.updates"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "removing the assignee also unassigns the request (the prototype's rule)"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "n_plan.outputs.result.updates"
 ```
 
 **It clears the key and leaves the name.** The run unsets the key only; the owner's name beside it
 is a field of its own (legal-request.f.assignee-name) and no part of this run touches it. So a
 request can come out of this with nobody's key and somebody's name still on it, which the list and
 the header both read. The one other place a request is unassigned clears both together
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:272 "act('unassigned this', 'assign')"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json "act('unassigned this', 'assign')"`),
 so the two paths disagree. That is
 q.legal-activity-change-deal-team-unassign-leaves-the-name, and it is also
 `f.unassigning-through-the-deal-team-leaves-the-name` for the developers.
@@ -300,8 +300,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.refuses-taking-off-somebody-who-is-not-on-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "that person is not on the deal team"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "if (op == 'remove') {"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "that person is not on the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "if (op == 'remove') {"
 ```
 
 This refusal does not ask the platform whether the user exists, so taking off a person the tenant no
@@ -322,8 +322,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.refuses-an-instruction-that-is-neither-add-nor-remove]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "op must be add or remove"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:137 "add | remove"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "op must be add or remove"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "add | remove"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.refuses-when-the-request-is-not-there · No request, nothing written
@@ -341,9 +341,9 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.refuses-when-the-request-is-not-there]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "no such request"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:195 "The request"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:331 "Allowed?"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "no such request"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "The request"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "Allowed?"
 ```
 
 Unlike legal-activity.legal-intake-add-note, this run does fetch the request before it writes, so it
@@ -365,9 +365,9 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.the-line-is-recorded-as-the-signed-in-person]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "by: str(me.name)"
-  - fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "by: str(me.name)"
+  - fe:data/intakeActions.ts "WHO ACTS is the signed-in user"
 ```
 
 This run has no agent form: unlike add-note and the comment automation, its input declares no chat
@@ -389,9 +389,9 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.a-deal-team-member-is-an-entry-on-the-request-carrying-their-part]
 proofs: []
 sources:
-  - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
-  - pm:answers.md:28 "a hard delete then takes both lists with the request, because they are fields of it"
-  - pm:answers.md:9 "carrying the part they play"
+  - pm:answers.md "a follower and a deal-team member are held as lists on the request itself"
+  - pm:answers.md "a hard delete then takes both lists with the request, because they are fields of it"
+  - pm:answers.md "carrying the part they play"
 ```
 
 **This rule carries two rulings at once, and one of them was reversed by the other.** On 2026-10-28
@@ -427,8 +427,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.a-deal-team-member-takes-part-and-never-owns-the-work]
 proofs: []
 sources:
-  - pm:answers.md:21 "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
-  - pm:answers.md:30 "the person who asked, the person it is assigned to, the deal team, and legal"
+  - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
+  - pm:answers.md "the person who asked, the person it is assigned to, the deal team, and legal"
 ```
 
 A successor to obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own, on the
@@ -719,7 +719,7 @@ Why that recommendation, and what it costs. A story line is the request's whole 
 taken off a deal. The recommendation accepts that cost because the alternative is worse: taking a
 change back out means a second write that can fail in turn, and the PM has already ruled once, on
 the posting run, that nothing a person did is undone because a second write failed
-(`pm:answers.md:45 "nothing a person wrote is taken back out because a timestamp failed"`). The third
+(`pm:answers.md "nothing a person wrote is taken back out because a timestamp failed"`). The third
 option is named because it would make the two runs one shape, which is worth something on its own.
 
 ---
@@ -759,11 +759,11 @@ answer it, settle it, open it again, set where it stands, change its words, take
 or take away one answer inside it.
 
 The automation is `Legal Intake | Change Comment`
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:179 "Legal Intake | Change Comment"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Legal Intake | Change Comment"`),
 and the definition on disk is version 0, the live one
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:24 "workflowVersion"`). It splits
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "workflowVersion"`). It splits
 in two at the top on whether the instruction is `add`
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:324 "A new thread?"`): one side
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "A new thread?"`): one side
 reads a document and creates a thread, the other reads a thread and updates it. Both sides may write
 a line on the request's story, and one side of one branch decides whether to.
 
@@ -804,9 +804,9 @@ questions: [q.legal-comment-has-no-caller]
 examples: [legal-comment.legal-intake-change-comment.x.the-nine-instructions-exist-and-nothing-reaches-them]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:258 "add | reply | resolve | reopen | status | edit | delete | editReply | deleteReply"
-  - fe:data/bindings.ts:37 "legalComment: 'legal_comment',"
-  - fe:data/intakeActions.ts:51 "LEGAL_ADD_NOTE,"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "add | reply | resolve | reopen | status | edit | delete | editReply | deleteReply"
+  - fe:data/bindings.ts "legalComment: 'legal_comment',"
+  - fe:data/intakeActions.ts "LEGAL_ADD_NOTE,"
 ```
 
 #### legal-comment.legal-intake-change-comment.r.a-new-thread-is-fixed-to-one-version-of-one-document · A new thread is pinned to the words it is about, on one version of one document
@@ -824,9 +824,9 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.a-new-thread-is-fixed-to-one-version-of-one-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map c = [requestId: str(doc.requestId), documentId: doc.id"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "quote: str(p.quote).take(400)"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:483 "legal_comment"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Map c = [requestId: str(doc.requestId), documentId: doc.id"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "quote: str(p.quote).take(400)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "legal_comment"
 ```
 
 Taking the request from the document and not from the caller is what makes a thread impossible to
@@ -849,8 +849,8 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.the-version-is-the-one-asked-for-then-the-documents-own-then-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "int v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:280 "op add: the version (default the latest)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "int v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "op add: the version (default the latest)"
 ```
 
 Nothing checks the number against the document's versions, so a thread can be hung on a version that
@@ -871,9 +871,9 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.the-first-person-named-is-given-the-thread-unless-somebody-else-is-chosen]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "if (str(asg.userId)) { c.assignee = str(asg.userId); c.assigneeName = str(asg.name) }"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "else if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:249 "op add: the first one gets the thread unless assignTo says otherwise"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "if (str(asg.userId)) { c.assignee = str(asg.userId); c.assigneeName = str(asg.name) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "else if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "op add: the first one gets the thread unless assignTo says otherwise"
 ```
 
 An answer may hand the thread on to somebody else, which is legal-comment.r.a-reply-moves-the-thread-to-replied.
@@ -896,9 +896,9 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.a-thread-needs-a-document-and-some-words]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "if (!doc.id) return [ok: false, error: 'no such document']"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "if (!text) return [ok: false, error: 'an empty comment']"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:462 "Allowed?"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "if (!doc.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "if (!text) return [ok: false, error: 'an empty comment']"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Allowed?"
 ```
 
 An answer with no words and an edit to no words are refused the same way
@@ -920,8 +920,8 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.a-status-is-open-replied-or-resolved-and-nothing-else]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "status must be open, replied or resolved"
-  - be:entities/ENTITY_TYPE/legal_comment_0.json:193 "oneOf"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "status must be open, replied or resolved"
+  - be:entities/ENTITY_TYPE/legal_comment_0.json "oneOf"
 ```
 
 This is the only value anywhere in the run that is checked against the list the store declares, and
@@ -944,8 +944,8 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.refuses-an-instruction-outside-the-nine]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "String op = str(p.op) ?: 'reply'"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "String op = str(p.op) ?: 'reply'"
 ```
 
 **An instruction left out altogether becomes an answer.** The run takes `reply` as its default, so a
@@ -970,8 +970,8 @@ questions: [q.legal-comment-change-comment-reply-ids-collide]
 examples: [legal-comment.legal-intake-change-comment.x.an-answer-is-given-an-id-the-store-did-not-issue]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "Map hit = replies.find { str(it.id) == str(p.replyId) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Map hit = replies.find { str(it.id) == str(p.replyId) }"
 ```
 
 An answer is not a row of its own, so the store issued none of these ids and nothing can be unique
@@ -994,9 +994,9 @@ questions: [q.legal-comment-change-comment-silent-instructions]
 examples: [legal-comment.legal-intake-change-comment.x.four-of-the-nine-instructions-leave-nothing-on-the-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "writeActivity: what != ''"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:767 "Worth an Activity line?"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('text', str(p.text)); set('editedAt', now)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "writeActivity: what != ''"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Worth an Activity line?"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "set('text', str(p.text)); set('editedAt', now)"
 ```
 
 The run decides it by whether the sentence it composed is empty, and those four compose none. The
@@ -1020,9 +1020,9 @@ questions: [q.legal-comment-change-comment-silent-instructions]
 examples: [legal-comment.legal-intake-change-comment.x.an-edit-keeps-no-trace-of-what-the-words-were]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('text', str(p.text)); set('editedAt', now)"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "hit.text = str(p.text); hit.edited = true"
-  - be:entities/ENTITY_TYPE/legal_comment_0.json:258 "editedAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "set('text', str(p.text)); set('editedAt', now)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "hit.text = str(p.text); hit.edited = true"
+  - be:entities/ENTITY_TYPE/legal_comment_0.json "editedAt"
 ```
 
 An answer is treated the same way and keeps even less: it is marked as edited and carries no moment
@@ -1047,9 +1047,9 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.a-line-carries-the-comment-and-the-name-in-front-of-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "ev: 'event'"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "ref: [docId: doc.id, v: v]"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "ev: 'event'"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "ref: [docId: doc.id, v: v]"
 ```
 
 The kind it writes is `event` and not a comment kind of its own: there is no comment value in
@@ -1073,9 +1073,9 @@ questions: [q.legal-comment-change-comment-who-may]
 examples: [legal-comment.legal-intake-change-comment.x.nobody-is-asked-whether-they-may-touch-the-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "def isMine = { Object author -> Map a = asMap(author); meId"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:585 "legal_comment"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "Map c = row(binding.hasVariable('comment') ? comment : null)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "def isMine = { Object author -> Map a = asMap(author); meId"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "legal_comment"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Map c = row(binding.hasVariable('comment') ? comment : null)"
 ```
 
 Which four of the nine the authorship test covers is legal-comment.r.only-its-author-may-edit-or-delete-it,
@@ -1100,9 +1100,9 @@ questions: []
 examples: [legal-comment.legal-intake-change-comment.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "[name: 'Clavia', agent: true, onBehalfOf: me]"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json "meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId)"
 ```
 
 **The agent form and the authorship test fit together in a way worth seeing.** A thread the agent
@@ -1368,7 +1368,7 @@ answer: none
 ```
 
 Why that recommendation, and why it is asked here rather than taken as read. The posting answer
-(`pm:answers.md:30 "only the people on a request may post to it"`) was given about a request's own
+(`pm:answers.md "only the people on a request may post to it"`) was given about a request's own
 thread, and a comment hangs on a document rather than on the request, so reading it across would be
 the book deciding rather than the PM. The third option is named because
 q.legal-comment-internal-mark on the thing page may be answered in a way that makes it the only
@@ -1390,7 +1390,7 @@ answer: none
 
 Why that recommendation. A comment thread is where the two sides of a contract disagree in writing,
 and the PM has already settled that a request and its thread are kept for ever with nothing masked
-and nothing erased (`pm:answers.md:26 "kept for ever and nothing sweeps them away"`) — a record kept
+and nothing erased (`pm:answers.md "kept for ever and nothing sweeps them away"`) — a record kept
 for ever that can be rewritten without trace is a weaker thing than it looks. The default is the
 cheaper half of the recommendation rather than the whole of it, because keeping every earlier wording
 is a change to the stored shape and the other half is not.
@@ -1413,7 +1413,7 @@ state and is a change to the stored shape, which is a one-way door; the default 
 that closes the losing half without moving any data, so a workspace with threads already in it is not
 waiting on a migration. The PM settled the same shape of question for a request's own thread on
 2026-10-29 by having the store hand out the number
-(`pm:answers.md:47 "the number is taken from a counter the store keeps"`), which is the recommendation
+(`pm:answers.md "the number is taken from a counter the store keeps"`), which is the recommendation
 here in another form.
 
 ```question

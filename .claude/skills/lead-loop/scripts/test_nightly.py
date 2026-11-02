@@ -119,7 +119,7 @@ def test_code_findings_rows_pass_the_gap_check():
         dict(gap, id="d1", severity="one-way-door", book_id="task.task-delete.r.d1"),
         dict(gap, id="d2", severity="one-way-door", book_id="task.task-delete.r.d2",
              reason="cannot undo: the task and its comments are gone for good"),
-        dict(gap, id="q1", book_id="task.task-delete.r.q1", source='fe:pages/tasks.tsx:7 "<span title="Delete task">"'),
+        dict(gap, id="q1", book_id="task.task-delete.r.q1", source='fe:pages/tasks.tsx "<span title="Delete task">"'),
         dict(gap, id="v1", severity="urgent", book_id="task.task-delete.r.v1"),
     ]
     got = cf.route(findings, nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
@@ -359,6 +359,38 @@ def test_pr_body():
     check("a missing report file is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
 
 
+def test_pr_body_review_floor():
+    """#93: N3's book review read 31 of 310 today rows (10%, half its floor) and the PR was ready.
+    A missed floor, or no review at all, is now a failed step and makes the PR a draft."""
+    td = tempfile.mkdtemp(prefix="nightly-floor-")
+    rep = _write_report(td, {"date": "2026-10-31", "part": "part-2-tasks", "counts": {"gap_rows": 1}})
+
+    def night(review=None, name="review.md"):
+        for n in ("review.md", "review-facts.md"):
+            if os.path.exists(os.path.join(td, n)):
+                os.remove(os.path.join(td, n))
+        if review is not None:
+            with open(os.path.join(td, name), "w") as fh:
+                fh.write("# Book review, part-2-tasks\n\n" + review + "\n\n| id | page | kind | evidence | blocking |\n")
+        return run_cli(td, os.path.join(HERE, "pr_body.py"), "--report", rep).stdout
+
+    out = night("- today rows sampled: 31 of 310")
+    check("planted: a review header with 10% read makes the PR body a draft",
+          out.splitlines()[1:2] == ["draft"] and "**Failed steps**" in out and "31 of 310" in out)
+    check("a review at the floor (62 of 310) is ready", night("today rows sampled: 62 of 310").splitlines()[1:2] == ["ready"])
+    check("a small part needs every row, not 30 (12 of 12 is ready, 11 of 12 a draft)",
+          night("today rows sampled: 12 of 12").splitlines()[1:2] == ["ready"]
+          and night("today rows sampled: 11 of 12").splitlines()[1:2] == ["draft"])
+    check("planted: a night with no review file is a draft", night().splitlines()[1:2] == ["draft"])
+    check("planted: a review with no sampled line is a draft", "no line 'today rows sampled" in night("10 rows read"))
+    check("a split pass 4 is read from review-facts.md",
+          night("today rows sampled: 70 of 310", "review-facts.md").splitlines()[1:2] == ["ready"])
+    sun = _write_report(td, {"date": "2026-11-01", "part": "cleanup-only", "counts": {}})
+    r = run_cli(td, os.path.join(HERE, "pr_body.py"), "--report", sun).stdout
+    check("a cleanup-only night has no review and stays ready", r.splitlines()[1:2] == ["ready"])
+    shutil.rmtree(td)
+
+
 def test_pick_part_report():
     td = tempfile.mkdtemp(prefix="nightly-report-")
     rep = os.path.join(td, "nightly", "2026-10-27", "report.json")
@@ -491,7 +523,7 @@ def test_new_candidates_confirm():
     check("planted: another part's todo file left by find.py is removed", "part-3-people.json" not in todo_ids)
     # what the confirm agents and scan-gaps' join.py leave in the scratch folder
     joined = [dict(cands[0], status="confirmed"),
-              dict(cands[1], status="confirmed", code_does="x", source='fe:a.tsx:1 "y"', slice="slice.task-edit"),
+              dict(cands[1], status="confirmed", code_does="x", source='fe:a.tsx "y"', slice="slice.task-edit"),
               dict(cands[2], status="dropped", reason="same rule on both"),
               cands[3], dict(cands[4], status="confirmed", part="part-4-labels"), dict(cands[5], status="confirmed"),
               {"id": "access:task.edit", "part": "part-2-tasks", "status": "confirmed"}]
@@ -505,7 +537,7 @@ def test_new_candidates_confirm():
     kept = {x["id"]: x for x in json.load(open(out))["rows"]}
     counts = json.load(open(rep))["counts"]
     check("keep copies the checked new rows, whole", r.returncode == 0 and sorted(kept) == sorted([cands[1]["id"], cands[2]["id"], cands[4]["id"], "access:task.edit"])
-          and kept[cands[1]["id"]]["source"] == 'fe:a.tsx:1 "y"')
+          and kept[cands[1]["id"]]["source"] == 'fe:a.tsx "y"')
     check("planted: a row still `candidate` is never copied", cands[3]["id"] not in kept)
     check("planted: a seeded row the agent placed in another part is still copied", cands[4]["id"] in kept)
     check("planted: a row an agent added is copied", "access:task.edit" in kept)
@@ -602,6 +634,8 @@ def test_one_night():
         check("one night: N5.3 removes slice scratch and keeps evidence.md",
               r53.returncode == 0 and not os.path.exists(os.path.join(work, "slices", "slice.a", "today.md"))
               and os.path.exists(os.path.join(work, "slices", "slice.a", "evidence.md")))
+        with open(os.path.join(os.path.dirname(rep), "review.md"), "w") as fh:
+            fh.write("# Book review, part-2-tasks\n\ntoday rows sampled: 30 of 120\n")
         r7 = run_cli(repo, s("pr_body.py"), "--report", rep)
         out = r7.stdout.splitlines()
         counts = json.load(open(rep))["counts"]

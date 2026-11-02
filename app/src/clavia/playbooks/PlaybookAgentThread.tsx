@@ -39,6 +39,7 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
@@ -79,7 +80,8 @@ const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a
  * are read for the playbook their runtime context names (the list rows may not carry it).
  */
 function useLatestCase(playbookKey: string, skip: boolean): string | null | undefined {
-  const { cases, isLoading } = useRecentCases()
+  // a playbook's chat is never New Chat's: only the untagged conversations can be it
+  const { cases, isLoading } = useRecentCases(20, { newChat: false })
   const readConversation = useReadConversation()
   // a conversation can only be read once the copilot's config names the automation that reads it
   const { isLoading: configLoading } = useCopilotConfig(CopilotConfigType.AIAgent)
@@ -199,6 +201,11 @@ function PlaybookCopilot({
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
+  // only when a reply starts or ends: the copilot calls this after every render (see generatingChange)
+  const onGeneratingChange = useGeneratingChange((on) => {
+    setGenerating(on)
+    if (!on) void reread()
+  })
   const host = useRef<HTMLDivElement>(null)
   // what a click on the reply's playbook card does, set by ImportAgentPlaybook
   const openCard = useRef<() => void>(undefined)
@@ -235,12 +242,7 @@ function PlaybookCopilot({
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
           <ClaviaAvatars root={host} />
           <PlaybookCards root={host} onOpen={() => openCard.current?.()} />
-          <CopilotChat
-            onGeneratingResponseChange={(on) => {
-              setGenerating(on)
-              if (!on) void reread()
-            }}
-          />
+          <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
         {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />

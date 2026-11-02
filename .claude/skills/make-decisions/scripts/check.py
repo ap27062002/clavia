@@ -133,7 +133,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     add("D5", True, "every outcome writes all ten steps", d5)
 
     # D6: the reference product, quoted where it covers the case
-    d6, moved = [], []
+    d6 = []
     for o in outs:
         ref = o["b"].get("reference", "").strip()
         if ref.startswith("silent"):
@@ -152,12 +152,10 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
             if not ref.startswith(ref_alias + ":"):
                 d6.append(f"{o['id']}: reference quote does not use the alias {ref_alias}")
             why = find_quote(ref, aliases)
-            if why == "moved":
-                moved.append(f"{o['id']}: {ref[:80]}")
-            elif why:
+            if why:
                 d6.append(f"{o['id']}: {why}")
         else:
-            d6.append(f"{o['id']}: reference is neither a quote ({ref_alias}:path:line \"quote\") nor 'silent: ...'")
+            d6.append(f"{o['id']}: reference is neither a quote ({ref_alias}:path \"quote\") nor 'silent: ...'")
     add("D6", True, "every outcome quotes the reference product, or says it is silent after reading every page "
         "a search finds", d6)
 
@@ -409,7 +407,6 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
               if SRC.fullmatch(o["b"].get("reference", "").strip())
               and norm(o["b"].get("reference_option")) != norm(o["pick"])]
     add("R1", False, "outcomes whose pick is not the reference's option (each must be rare and explained)", differ)
-    add("R2", False, "reference quotes found in the file but not on the line given", moved)
     bad_standing = [f"{o['id']}: standing {x}" for o in outs
                     for x in re.findall(r"\d+", o["b"].get("standing", "")) if int(x) not in standing]
     add("R3", False, "standing answers cited that the standing file does not have", bad_standing)

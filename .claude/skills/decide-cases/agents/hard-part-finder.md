@@ -24,7 +24,7 @@ Do not start without these.
 2. **Read your source fully**, not a sample. For the code, follow every call the touched action makes.
 3. **Go through the prompt list once.** For each prompt, ask "does my source show this for this change?" Most prompts will have nothing. That is fine.
 4. **Then look past the list.** Ask what is special about this feature: its timers, its outside systems, what a person sees, what old rows exist.
-5. **Write one row per hard part.** "hard part" says what goes wrong, with the thing and the number. "why it is hard for this change" says why this change meets it. Evidence is a quote `alias:path:line "3 to 8 words"` or a book id. Use alias `findings` for the findings file and an alias from `reference.aliases` for the reference docs.
+5. **Write one row per hard part.** "hard part" says what goes wrong, with the thing and the number. "why it is hard for this change" says why this change meets it. Evidence is a quote `alias:path "3 to 8 words"` or a book id. Use alias `findings` for the findings file and an alias from `reference.aliases` for the reference docs.
 6. **A row with no evidence is not a row.** A word from the prompt list alone ("scale", "permissions") is not a row; `check.py` H04 drops it.
 7. **Set `status: done`** in the front matter when you finish, even with 0 rows.
 
@@ -46,7 +46,7 @@ Do not start without these.
 ### Source findings, Taskboard webhook delete
 - **Read:** findings line "Webhook delete never finds an automation that calls it: automation save and edge rebuild never write a webhook used-by entry".
 - **Noticed:** the link from an automation step to a webhook lives inside the step JSON. No used-by edge is written. So a delete check that reads edges will never see it.
-- **Wrote:** `findings.1`: "a webhook called from a live automation step can be deleted, because the id sits only in the step JSON", evidence `findings:<file>.md:<line> "Webhook delete never finds an automation"`.
+- **Wrote:** `findings.1`: "a webhook called from a live automation step can be deleted, because the id sits only in the step JSON", evidence `findings:<file>.md "Webhook delete never finds an automation"`.
 
 ### Source code, Taskboard reorder tasks in an active project
 - **Read:** the reminder job v37: "the first UNSENT enabled reminder". The field help says the job moves forward from the stored place.

@@ -4,6 +4,7 @@ kind: action
 thing: legal-comment
 verb: domain
 title: Sync a comment with Word or Google Docs
+feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.editor-connector, timer.editor-idle]
 started_from: [6add009cf14ba609d4f88640, timer.editor-idle]
 started_by: []
@@ -51,7 +52,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-native-comment-becomes-a-thread]
 proofs: []
 sources:
-  - pm:answers.md:175 "match the code: no"
+  - pm:answers.md "match the code: no"
 ```
 
 #### legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one · A Clavia comment on a document with a live session becomes a native one, held while Word has unsaved changes
@@ -69,7 +70,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-clavia-comment-becomes-a-native-one]
 proofs: []
 sources:
-  - pm:answers.md:175 "and push waits while Word has unsaved changes"
+  - pm:answers.md "and push waits while Word has unsaved changes"
 ```
 
 #### legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways · A reply, a resolve or a delete on either side reaches the other, on each direction's own timing
@@ -87,7 +88,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia]
 proofs: []
 sources:
-  - pm:answers.md:175 "pull waits for the same 10-minute idle window reclaim already uses"
+  - pm:answers.md "pull waits for the same 10-minute idle window reclaim already uses"
 ```
 
 #### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is shown by name and email, tagged External
@@ -105,8 +106,8 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-counterparty-comment-is-tagged-external]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
-  - pm:answers.md:100 "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it"
 ```
 
 #### legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name · A Word author with no email match may still be matched by an exact, unambiguous full name
@@ -124,14 +125,14 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:27 "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
-  - pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
+  - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
 **Built in the draft, not yet deployed.** `Legal Document | Word Comments` draft v19's `memberOf`
 matches by email first, then by the full name (trimmed, inner spaces collapsed, any case) when exactly
 one member has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:2216 "initials; a name two or more members share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "initials; a name two or more members share, or nobody has, or an empty name: external."`).
 The file's `@mention` matcher, which also takes a first name only one member has, is unchanged.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
@@ -149,7 +150,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.commented-text-removed-in-the-editor]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-comment.sync-comment.r.token-expiry-pauses-sync-and-queues-changes · A connector token expiring pauses the sync and queues what happens meanwhile
@@ -167,7 +168,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.token-expiry-pauses-sync]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 ## 3. Examples
@@ -339,7 +340,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: match the code, pm:answers.md:175 "match the code: no". The recommended option. See dec.2026-11-01.sync-timing-matches-the-code
+answer: match the code, pm:answers.md "match the code: no". The recommended option. See dec.2026-11-01.sync-timing-matches-the-code
 ```
 
 ```question
@@ -352,7 +353,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: accept the risk for now, pm:answers.md:176 "accept the risk for now". Not the recommended option. See dec.2026-11-01.sharepoint-library-privacy-risk-accepted
+answer: accept the risk for now, pm:answers.md "accept the risk for now". Not the recommended option. See dec.2026-11-01.sharepoint-library-privacy-risk-accepted
 ```
 
 ```question
@@ -365,7 +366,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: allow exact unique-name matching too, pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous". Not the recommended option. See dec.2026-11-01.word-author-exact-name-matching-allowed, carried by legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name
+answer: allow exact unique-name matching too, pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous". Not the recommended option. See dec.2026-11-01.word-author-exact-name-matching-allowed, carried by legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name
 ```
 
 ```question
@@ -378,7 +379,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: leave it for devs, pm:answers.md:181 "leave it for devs". Not the recommended option. See dec.2026-11-01.editor-sync-who-may-is-the-developers-call
+answer: leave it for devs, pm:answers.md "leave it for devs". Not the recommended option. See dec.2026-11-01.editor-sync-who-may-is-the-developers-call
 ```
 
 ```question
@@ -391,5 +392,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: build it now, pm:answers.md:177 "build it now, completing the scope dec.2026-10-31.comment-word-sync-in-full already decided". The recommended option — this page's own rules already describe both editors; only the Google half of the build is owed
+answer: build it now, pm:answers.md "build it now, completing the scope dec.2026-10-31.comment-word-sync-in-full already decided". The recommended option — this page's own rules already describe both editors; only the Google half of the build is owed
 ```

@@ -1,6 +1,7 @@
 ---
 name: write-proofs
 description: Use at step S4 of the line, after a slice has cases.md (decide-cases) and its decisions (make-decisions), and before tasks are planned. Writes a locked expected result for every touched rule, grid row and decision of the slice, by an agent that will not build it, into the slice's proofs.md and the book's proofs.md. Also use when write-back must change a locked proof.
+user-invocable: false
 ---
 
 # write-proofs

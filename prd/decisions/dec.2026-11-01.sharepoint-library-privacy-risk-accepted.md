@@ -22,7 +22,7 @@ id: dec.2026-11-01.sharepoint-library-privacy-risk-accepted
 question: Should the SharePoint library behind Word sync be restricted to legal, should the file itself be filtered, or is the current risk accepted?
 options: [restrict the library to legal only; filter the file itself to only the threads the opener may read, mirroring legal-document.download.r.the-copy-holds-only-threads-the-person-may-read (recommended); both; accept the risk for now]
 chosen: accept the risk for now
-reason: pm:answers.md:176 "accept the risk for now"
+reason: pm:answers.md "accept the risk for now"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

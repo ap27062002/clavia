@@ -17,7 +17,7 @@ id: dec.2026-10-30.documents-are-docx-only
 question: Which files may be added to a request as a document or as a new version of one?
 options: [only Word .docx, as a new document and as a new version, refused on the screen and on the server, with what is already stored left as it is; every format the pickers offered before (.docx, .doc, .pdf, .rtf, .txt, .odt); .docx and .pdf, the pdf as a read-only document]
 chosen: only Word .docx, as a new document and as a new version, refused on the screen and on the server, with what is already stored left as it is
-reason: aligned with the docx editing the app supports. The owner answered on 2026-10-30, pm:answers.md:91 "yes it is aligned with the docx we will only take that", and confirmed the scope point by point in the same chat: pm:answers.md:91 "a new version of an existing document must be a .docx too", pm:answers.md:91 "only new uploads and new versions are restricted, so nothing stored is changed or deleted", and pm:answers.md:91 "it is enforced on the screen and on the server"
+reason: aligned with the docx editing the app supports. The owner answered on 2026-10-30, pm:answers.md "yes it is aligned with the docx we will only take that", and confirmed the scope point by point in the same chat: pm:answers.md "a new version of an existing document must be a .docx too", pm:answers.md "only new uploads and new versions are restricted, so nothing stored is changed or deleted", and pm:answers.md "it is enforced on the screen and on the server"
 door: two-way
 decided_by: Sujal Aggarwal
 date: 2026-10-30

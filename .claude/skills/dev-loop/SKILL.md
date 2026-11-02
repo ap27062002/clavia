@@ -60,6 +60,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` and `proof.md` for each short-path slice in the batch, so write-back can read it. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --slice-dir <dir>` (`--rows-only` before the build) | refuses a screen row with no address, a built message with a branch missing, and an evidence row with no text seen or a pass whose text does not hold the expected text. | `test`, before the build and after the browser check |
 | `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, and a changed script with a home-folder default path. | `review`, before ready or merge |
+| `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan` takes `slices_for.py`'s output for a module and prints the tracker calls; `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
 
 ## Test rows: `tests/automations/` and `scripts/run_tests.py`
@@ -106,8 +107,8 @@ deletes the project. The duplicate-name row creates "QA <run> Same Name", then a
 "qa <run> same name", and expects `status: invalid` with the word "name" in the reason, so a
 case-blind name check is proved, not assumed.
 
-`dev-loop` does not redo S1-S5 of `<plugin>/skills/LINE.md` when they already ran upstream (the PM loop or
-`fix-group`): if `tasks.md`, `proofs.md` and `nebula-brief.md` already exist in the slice folder,
+`dev-loop` does not redo S1-S5 of `<plugin>/skills/LINE.md` when they already ran upstream (an earlier batch, or the PM
+loop): if `tasks.md`, `proofs.md` and `nebula-brief.md` already exist in the slice folder,
 `pick` reads them and skips straight to `build`. When they do not exist yet — the common case for
 a ticket filed straight from a gap row — `pick` decides,
 by script, whether this ticket takes the **short path** or the **full line**.
@@ -271,6 +272,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     briefs whose files you think have it. The hazard list is everything known to go wrong before the split, each
     with the exact search that finds it (`grep -rn "limit: 100" <frontend>/src`). A full-line ticket's
     `nebula-brief.md` holds it as its `Known hazards` table, and hand-to-nebula's H18 checks every brief carries it.
+    Also paste every row of `<work>/tool-limits.md` whose tool the brief's builder uses (the lasting list of
+    tool limits, hand-to-nebula's "Inputs"). In `nebula-brief.md`, draft.py writes those rows and H19 checks them.
     If the script exits 2 for an action, the brief
     says so, and the builder reads that automation with `open_workflow` itself. The main thread
     never reads an automation. A gap row whose own `work` is `ui` inside a backend group was seen in
@@ -328,7 +331,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Judged by:** a script diff of changed files against the task's own file list (full line) or
   against `today.md`'s "Code read" table (short path) — any file outside that list fails the
   stage; for backend, the builder agent's own test-run result, read back, not claimed; and
-  `one_version.py` (no `--fix`) exits 0 — any item with two export files fails the stage.
+  `one_version.py` (no `--fix`) exits 0 — any item with two export files, or an export file that is not valid JSON or holds a git conflict marker, fails the stage.
 - **Decides alone:** the exact wording of a two-way-door text fix (no stored data, no send, no
   door word) — this is a two-way door, an agent may pick it, as long as it matches the book rule's
   intent and does not regress an unrelated case (see the short-path example above).
@@ -388,6 +391,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   touched rule, is a blocking finding. So is a diff that removes a line a gap row's `keep_near` names
   (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included.
   A report whose test data set a stored field directly, instead of calling its writer, is blocking too.
+  **Words must match the code.** A test title, a PR description or a code comment that says how the
+  app behaves is a claim. A PR once said a page turn dims the rows, but the branch ran only while a
+  flag was true that is always false at that moment, and the comment beside it said the same wrong
+  thing. A test "rewrite" once changed only its title, and its checks still tested the old limit.
+  So for each claim the reviewer:
+  1. finds the `file:line` that decides it. A claim with no such line is blocking.
+  2. checks that line's condition can be true for the input the claim describes. A branch the
+     claim's own input can never reach is blocking.
+  3. for a test the PR calls rewritten or fixed, checks the diff changed its checks (expected values,
+     pass or fail lines), not only its title or a note. A title-only rewrite is blocking.
+  4. reads each comment beside a branch against the branch. A comment that says the opposite is blocking.
+  The review comment lists each claim with its `file:line`.
   The reviewer also writes `<slice-dir>/rules-in-code.md`: one row `| code | what it does | source |` for each
   rule the diff makes the app follow. A rule is anything the app now refuses, limits, waits for, fills in or
   hides: a cap, a quota, a threshold, an approval step, a timeout, a default value, a filter, a check that
@@ -396,7 +411,12 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   A rule with no source is blocking: no person asked for it. It goes back to `build` to be taken out, or to
   `book-error` when it may be right, so a person decides it. A limit that only an agent's decision backs
   is blocking too. A thing or action id is not a source, because it names no rule. Runs the frontend's own test and lint commands when `<frontend>/` changed
-  (read from `<frontend>/package.json`, never guessed); checks CI (`gh pr checks`). Then, before
+  (read from `<frontend>/package.json`, never guessed). **When one of them fails, compare with the
+  merge base, read now.** Run the same command on the merge base (`git merge-base origin/<main> HEAD`,
+  checked out in a separate worktree) in the same session. Sort both lists of errors and diff them.
+  Only an error the branch adds is a blocking finding. Never compare against an error count from a
+  note or an earlier run: one review was told the main branch had 49 errors when it had 50.
+  Checks CI (`gh pr checks`). Then, before
   ready or merge, save the PR thread (`gh pr view <n> --comments > <work>/pr-thread.txt`, not
   committed) and run
   `python3 <plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <each ticket's slice dir> --results <work>/test-runs/latest/results.json --thread <work>/pr-thread.txt --changed <each file in gh pr diff --name-only>`.
@@ -565,11 +585,14 @@ Every run is a batch: one ticket is a batch of one, through the same
 steps, files and scripts. There is no separate single-ticket path to keep in step. Batch mode is
 `pick` given one or more tickets — `/dev-loop pick TB-1 TB-2 TB-3`, or `/dev-loop pick --module
 <name>` for every Dev Todo ticket of that module — so a developer working through a module does
-not open a separate branch, PR, review and browser sign-in for each small ticket one by one. It
-is one piece flow like `fix-group`'s (`<plugin>/skills/fix-group/SKILL.md`, "one slice fully done before
-the next starts"), but the unit fix-group finishes one at a time is here finished **together**
-up through review, then split apart again at `test` so one ticket's failure never holds up
-another's.
+not open a separate branch, PR, review and browser sign-in for each small ticket one by one.
+`/next-step` starts it with `pick --module <name>` whenever tickets wait in Dev Todo.
+
+This is the one way to run a slice. The old `fix-group` skill ran the line over a module's gaps; it
+is folded in here. A module's gaps become tickets through lead-loop's sync (`sync_atlas.py plan`,
+stage 2), and this batch mode runs them. A slice with two gaps is one ticket, so it runs once.
+The tickets of a batch are finished **together** up through review, then split apart again at
+`test` so one ticket's failure never holds up another's.
 
 ### 1. Decide which tickets go together — `<plugin>/skills/dev-loop/scripts/batch_plan.py`
 
@@ -578,7 +601,7 @@ follows for short vs. full). `pick` runs `check-today` (S1) for every named tick
 as the single-ticket path — a batch still needs a real `today.md`/`chg.md` per ticket, because
 a build must never start from a guess — then feeds `<plugin>/skills/dev-loop/scripts/size_slice.py`'s answer, each
 ticket's slice severity (the worst of its confirmed gap rows, the same rule
-`fix-group/scripts/common.py`'s `slice_severity` already uses) and each ticket's open-PM-question
+`atlas_common.py`'s `slice_severity` already uses) and each ticket's open-PM-question
 flag into:
 
 ```
@@ -595,7 +618,7 @@ Two tickets may share a batch only when **all** of these hold:
 - neither has an open PM question (no `Awaiting Customer` status, no unanswered `question`
   block) — refused alone, same as `pick`'s single-ticket rule 1;
 - neither slice's severity is `law`, `one-way-door`, `privacy` or `part-way` — the same door
-  severities `fix-group` already treats as "needs a PM"; a door ticket never shares a branch
+  severities `atlas_common.DOOR_SEVERITIES` treats as "needs a PM"; a door ticket never shares a branch
   with anything, because a one-way door's own review and sign-off must not be diluted by riding
   along with easier work;
 - they are the same module, **or** they name at least one shared code file;
@@ -634,7 +657,9 @@ version another ticket in the same batch still needs to diff against).
 
 One fresh agent (did not write any of the batch's code) reviews the whole diff at once, against
 every ticket's own book rule in turn — not one review per ticket. It checks the diff removes no line a
-gap row's `keep_near` names, and writes each ticket's `rules-in-code.md` for `check_rule_sources.py`. The same scope check applies
+gap row's `keep_near` names, and writes each ticket's `rules-in-code.md` for `check_rule_sources.py`.
+It also does `review`'s "words must match the code" checks and its merge-base compare for a failing
+test or lint command. The same scope check applies
 per ticket (`check_scope.py` against each ticket's own `today.md`), so a batch cannot let one
 ticket's change spill into a file only another ticket named.
 

@@ -12,7 +12,7 @@ status: draft
      Section 2: one row per object, automation, page or data move that must change.
        entity: <kind>: <name>. kind: object, automation, code-app, app, page, record.
        layer: object, automation, page, data move.
-       source: alias:path:line "quote", copied from the file. P06 opens the file and looks for the quote.
+       source: alias:path "quote", copied from the file. P06 opens the file and looks for the quote.
        inventory id: the item's id, copied from <work>/inventory.json, never typed from memory: a thing id for
        object or record, an automation id, a screen or control id for page or app, a source alias for code-app.
        An item that does not exist yet: "new, searched: <pattern> in <folders>".
@@ -32,7 +32,7 @@ status: draft
        waits on: q. ids of a person's answer the task waits for, or "none".
        A task that makes a new helper, function, hook or component says in its task cell
        "searched: <pattern> in <folders>": the search you ran for one that already does the job.
-     Section 4: rows the code already does as cases.md answers. source: alias:path:line "quote", or "see <book row id>".
+     Section 4: rows the code already does as cases.md answers. source: alias:path "quote", or "see <book row id>".
        input that makes it run: the record, route or test that makes that code run. Code read alone is not proof.
        test task: the test task that re-checks the row.
      Section 5: start.py lists every read limit; the planner fills "handled by": a task id whose scale names
@@ -62,7 +62,7 @@ status: draft
 <!-- EXAMPLE ROW below. -->
 | entity | layer | why it is touched | source | inventory id |
 |---|---|---|---|---|
-| automation: Project CRUD | automation | the archive must cancel waiting reminders | app:server/projects.py:40 "def archive_project(" | project-crud |
+| automation: Project CRUD | automation | the archive must cancel waiting reminders | app:server/projects.py "def archive_project(" | project-crud |
 
 ## 3. Tasks
 <!-- EXAMPLE ROWS below. -->

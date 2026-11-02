@@ -23,7 +23,7 @@ import re
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SCAN = os.path.join(HERE, "..", "..", "scan-gaps", "scripts", "common.py")
-QUOTED = re.compile(r'([a-z]+:[^\s:"]+:\d+) "(.*)"', re.S)
+QUOTED = re.compile(r'([a-z]+:[^\s:"]+) "(.*)"', re.S)
 ROUTE_ORDER = {"gap": 0, "book-error": 1, "code-quality": 2}
 
 

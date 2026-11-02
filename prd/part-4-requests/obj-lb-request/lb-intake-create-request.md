@@ -24,12 +24,12 @@ old_ids: []
 ## 1. What it does
 **This page is retired, and the automation it describes is not.** `LB | intake.create_request` is
 still in the repo, still at saved version 3, and still the version the platform holds live
-(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:25 "workflowVersion"`). Not a node
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "workflowVersion"`). Not a node
 of it changed. What changed is the caller: Submit Request now reaches
 `Legal Intake | Create Request` instead
-(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), so nothing in the app
+(`fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"`), so nothing in the app
 starts this run any more. Taking it off disk is a later ticket that has not happened
-(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+(`fe:data/automationTypes.ts "the Legal Intake set and LB-74 deletes them"`).
 
 So `status: removed` here means **no screen starts this run now** — it does not mean the automation
 was deleted. Anybody who opens the workflow folder will find it, and that is the expected state
@@ -62,10 +62,10 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.nda-on-our-paper]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "long highest = 1037L"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "return 'RQ-' + (highest + 1L)"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "pipeline = 'draft'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "stage: 'intake'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "long highest = 1037L"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "return 'RQ-' + (highest + 1L)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "pipeline = 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "stage: 'intake'"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.refuses-a-bad-payload · A payload the object cannot hold is refused before anything is written
@@ -83,18 +83,18 @@ questions: [q.obj-lb-request-create-due-zero]
 examples: [obj-lb-request.lb-intake-create-request.x.no-title, obj-lb-request.lb-intake-create-request.x.no-submitter-and-no-actor]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "title is required"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "type must be one of"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "title must be at most 500 characters"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "source must be one of"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "paper must be ours or theirs"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "team must be one of"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "urgent must be true or false"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "submitter_member_key is required, and no acting member could be resolved to default it to"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "must be an object"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "side must be ours or theirs"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "due must be a date in epoch milliseconds"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:982 "Payload rejected?"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "title is required"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "type must be one of"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "title must be at most 500 characters"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "source must be one of"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "paper must be ours or theirs"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "team must be one of"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "urgent must be true or false"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "submitter_member_key is required, and no acting member could be resolved to default it to"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "must be an object"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "side must be ours or theirs"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "due must be a date in epoch milliseconds"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "Payload rejected?"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.requester-files-for-themselves · A requester may only file for themselves
@@ -112,8 +112,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.files-for-somebody-else]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "a requester may only file a request for themselves"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "if (submitter == '') { submitter = actorKey }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "a requester may only file a request for themselves"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "if (submitter == '') { submitter = actorKey }"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.due-date-and-where-it-came-from · A date the caller gives wins over the provisional one
@@ -131,11 +131,11 @@ questions: [q.obj-lb-request-create-due-zero]
 examples: [obj-lb-request.lb-intake-create-request.x.provisional-due-date, obj-lb-request.lb-intake-create-request.x.due-of-zero]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "dueDays = urgent ? 1 : 5"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "atTime(17, 0)"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "if (dueRaw != null && text(dueRaw) != '' && text(dueRaw) != '0') {"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "dueSource = 'requester'"
-  - pm:answers.md:48 "treat zero as no date, carry on as today"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "dueDays = urgent ? 1 : 5"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "atTime(17, 0)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "if (dueRaw != null && text(dueRaw) != '' && text(dueRaw) != '0') {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "dueSource = 'requester'"
+  - pm:answers.md "treat zero as no date, carry on as today"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.takes-the-next-number-again · A number already taken is given up and a new one taken
@@ -153,9 +153,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.two-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "highest = 1037L"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1286 "Allocate the next key again"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1369 "Create the request after a key collision"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "highest = 1037L"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "Allocate the next key again"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "Create the request after a key collision"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.stores-each-attachment · Each attachment becomes a document with a first version
@@ -173,8 +173,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.their-paper-attached]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1821 "Store its first version"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1687 "document_key: dk.toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "Store its first version"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "document_key: dk.toString()"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.ends-by-checking-and-routing · The row is checked and routed in the same run
@@ -192,8 +192,8 @@ questions: [q.obj-lb-request-create-half-done]
 examples: [obj-lb-request.lb-intake-create-request.x.routing-did-not-finish]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:2064 "The detail check did not complete"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:2064 "Routing did not complete"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "The detail check did not complete"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "Routing did not complete"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind · A run that cannot finish leaves no request anybody can see
@@ -211,8 +211,8 @@ questions: [q.obj-lb-request-create-undo-is-achievable]
 examples: [obj-lb-request.lb-intake-create-request.x.a-failed-run-is-undone]
 proofs: []
 sources:
-  - pm:answers.md:18 "undo everything and tell the person the submission failed"
-  - pm:answers.md:44 "the request is written last, after the documents and the thread entry"
+  - pm:answers.md "undo everything and tell the person the submission failed"
+  - pm:answers.md "the request is written last, after the documents and the thread entry"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.a-date-the-person-asked-for-must-be-captured · A date the person asked for is resolved to a working day and recorded as theirs
@@ -230,8 +230,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.a-date-asked-for-is-kept]
 proofs: []
 sources:
-  - pm:answers.md:11 "a phrase like next week is resolved to a definite working day when the request is submitted"
-  - fe:clavia/intake/RequestForm.tsx:147 "Create Request decides the number"
+  - pm:answers.md "a phrase like next week is resolved to a definite working day when the request is submitted"
+  - fe:clavia/intake/RequestForm.tsx "Create Request decides the number"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real · Submitting from the conversation calls this automation
@@ -249,7 +249,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.the-conversation-stores-it]
 proofs: []
 sources:
-  - pm:answers.md:43 "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
+  - pm:answers.md "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
@@ -267,9 +267,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:143 "add(makeRequest(d, id, tpl))"
-  - fe:clavia/intake/RequestForm.tsx:114 "useCreateRequest()"
-  - fe:clavia/intake/RequestArtifact.tsx:30 "Submit the request"
+  - fe:clavia/chat/chatStore.ts "add(makeRequest(d, id, tpl))"
+  - fe:clavia/intake/RequestForm.tsx "useCreateRequest()"
+  - fe:clavia/intake/RequestArtifact.tsx "Submit the request"
 ```
 
 ## 3. Examples
@@ -474,11 +474,11 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx:149 "the legal request keeps it as text, not as a lookup" |
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal row is not written; the request stores its key when the caller gives one | n/a: the deal row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:425 "deal_key" |
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | the member row is read to work out who is filing, and is never written | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:409 "objects[0].properties.member_key" |
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread | obj-lb-request.l.thread | keep | nothing of this app is written: the thread handle is stored on the request as it was given | n/a: the thread lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:482 "thread_id" |
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread-message | obj-lb-request.l.thread-message | keep | nothing of this app is written: the message handle is stored on the request as it was given | n/a: the message lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:486 "message_id" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx "the legal request keeps it as text, not as a lookup" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal row is not written; the request stores its key when the caller gives one | n/a: the deal row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "deal_key" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | the member row is read to work out who is filing, and is never written | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "objects[0].properties.member_key" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread | obj-lb-request.l.thread | keep | nothing of this app is written: the thread handle is stored on the request as it was given | n/a: the thread lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "thread_id" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread-message | obj-lb-request.l.thread-message | keep | nothing of this app is written: the message handle is stored on the request as it was given | n/a: the message lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "message_id" |
 
 ## 5. People part way through
 None: a request is made here, so nobody is yet part way through it. The two waits on the thing page are written by obj-lb-request.lb-intake-change-status.
@@ -513,7 +513,7 @@ default_if_no_answer: no date: carry on as today, and say so in the connector co
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: treat zero as no date, carry on as today, and say so in the connector contract so nobody sends zero meaning the epoch (pm:answers.md:48 "treat zero as no date, carry on as today, and say so in the connector contract")
+answer: treat zero as no date, carry on as today, and say so in the connector contract so nobody sends zero meaning the epoch (pm:answers.md "treat zero as no date, carry on as today, and say so in the connector contract")
 ```
 
 ```question
@@ -526,7 +526,7 @@ default_if_no_answer: leave what was written and report what was left undone, as
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: undo everything and tell the person the submission failed (pm:answers.md:18 "undo everything and tell the person the submission failed")
+answer: undo everything and tell the person the submission failed (pm:answers.md "undo everything and tell the person the submission failed")
 ```
 
 ```question
@@ -539,7 +539,7 @@ default_if_no_answer: no: the run deletes what it wrote itself, in reverse order
 door: two-way
 who: whoever builds the automations, with the PM
 status: answered
-answer: no rollback is needed: the request is written last, after the documents and the thread entry, so a failure before that point leaves no request for anybody to see and there is nothing half-made to undo (pm:answers.md:44 "the request is written last, after the documents and the thread entry")
+answer: no rollback is needed: the request is written last, after the documents and the thread entry, so a failure before that point leaves no request for anybody to see and there is nothing half-made to undo (pm:answers.md "the request is written last, after the documents and the thread entry")
 ```
 
 ```question
@@ -552,5 +552,5 @@ default_if_no_answer: the conversation calls the create automation when the pers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the conversation calls the create automation when the person submits, and the number it shows them is the stored one (pm:answers.md:43 "the number it shows them is the stored one"). Carried into dec.2026-10-29.submit-with-ai-opens-the-agent as a two-way door, and shipped under LB-99: Submit with AI opens the Clavia Intake agent, whose submit tool calls Create Request.
+answer: the conversation calls the create automation when the person submits, and the number it shows them is the stored one (pm:answers.md "the number it shows them is the stored one"). Carried into dec.2026-10-29.submit-with-ai-opens-the-agent as a two-way door, and shipped under LB-99: Submit with AI opens the Clavia Intake agent, whose submit tool calls Create Request.
 ```

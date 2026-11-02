@@ -17,7 +17,7 @@ id: dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
 question: Who may see and change a playbook, and what does Publish decide?
 options: [the enterprise chat's artifact model: the owner alone sees a draft and alone changes, publishes, deletes or chats on it; Publish gives it a link name and an audience, everyone at the workspace or only named people, and anyone in that audience reads the published version and may clone it; every user sees and changes every playbook, as before]
 chosen: the enterprise chat's artifact model: the owner alone sees a draft and alone changes, publishes, deletes or chats on it; Publish gives it a link name and an audience, everyone at the workspace or only named people, and anyone in that audience reads the published version and may clone it
-reason: asked for on 2026-10-31, pm:request-2026-10-31-playbook-sharing.md:13 "publish flow, I want to keep it same as the ChargePoint case" and pm:request-2026-10-31-playbook-sharing.md:13 "Follow the same pattern as ChargePoint". The owner is the signed-in creator (dec.2026-10-31.playbook-owner-is-the-signed-in-user), so "only the owner" needs nothing new stored.
+reason: asked for on 2026-10-31, pm:request-2026-10-31-playbook-sharing.md "publish flow, I want to keep it same as the ChargePoint case" and pm:request-2026-10-31-playbook-sharing.md "Follow the same pattern as ChargePoint". The owner is the signed-in creator (dec.2026-10-31.playbook-owner-is-the-signed-in-user), so "only the owner" needs nothing new stored.
 door: one-way
 decided_by: Harshal Kotti
 date: 2026-10-31

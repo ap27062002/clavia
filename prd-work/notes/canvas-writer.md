@@ -27,20 +27,20 @@ is `id | control (words shown) | where | action | who sees it | source`.
 
 | control id | action cell | source | note |
 |---|---|---|---|
-| screen.bot-turn.artifact-card | canvas.open-playbook or canvas.open-request | fe:clavia/chat/ThreadScreen.tsx:110 "onClick={() => openArtifact(a)}>" | the same control navigates away for `template`, `contract` and `doc`, so the cell may need a third branch; see q.chat-three-card-kinds-leave-the-chat |
-| screen.thread-screen.artifact-shortcut | canvas.open-playbook or canvas.open-request | fe:clavia/chat/ThreadScreen.tsx:436 "onClick={() => openArtifact(a)}>" | same handler as the card |
-| screen.thread-screen.request-canvas | canvas.open-request | fe:clavia/chat/ThreadScreen.tsx:319 "if (draft) openRequest(draft, pathname)" | `event: auto`; nobody clicks it |
-| screen.canvas.edit-with-chat | chat-thread.playbook-thread, canvas.open-playbook | fe:clavia/artifact/ArtifactPanel.tsx:487 "onClick={editWithChat}>" | two actions, not `a or b` — see §3.1 |
-| screen.canvas.close | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx:680 "onClick={close}>" | the request panel's Close; the playbook header's at `:544` is the same row |
-| screen.canvas.back | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx:456 "onClick={doClose}>" | Back to Playbooks, only on a from-a-list canvas |
-| screen.canvas.route-change | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx:626 "if (o && pathname !== o.route) close()" | `event: auto` |
-| screen.canvas.escape | canvas.close or canvas.set-expanded | fe:clavia/artifact/ArtifactPanel.tsx:377 "document.addEventListener('keydown', key)" | `event: auto`, keyboard. One of the two per press, never both — see §3.2. **Not in the plan's §5.2 list** |
-| screen.canvas.full-screen | canvas.set-expanded | fe:clavia/artifact/ArtifactPanel.tsx:677 "onClick={() => setExpanded(!expanded)}" | the playbook header's at `:540` is the same row |
-| screen.canvas.version-pick | canvas.set-version | fe:clavia/artifact/ArtifactPanel.tsx:585 "onPick={(i) => setVersion(i" | |
-| screen.canvas.back-to-latest | canvas.set-version | fe:clavia/artifact/ArtifactPanel.tsx:565 "onClick={() => setVersion(null)}>" | **Not in the plan's §5.2 list** — see §3.2 |
-| screen.canvas.resize | canvas.set-width | fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag} />" | |
-| screen.playbooks-list-screen.open-playbook | canvas.open-playbook | fe:clavia/screens/PlaybooksScreen.tsx:13 "if (playbookId) openPlaybook(playbookId" | `event: auto`, `other part: part-2-playbooks`. **Not in the plan** — §3.2 |
-| screen.project-page.open-playbook | canvas.open-playbook | fe:clavia/projects/ProjectPage.tsx:94 "openPlaybook(it.ref, { route:" | `other part: part-8-projects`. **Not in the plan** — §3.2 |
+| screen.bot-turn.artifact-card | canvas.open-playbook or canvas.open-request | fe:clavia/chat/ThreadScreen.tsx "onClick={() => openArtifact(a)}>" | the same control navigates away for `template`, `contract` and `doc`, so the cell may need a third branch; see q.chat-three-card-kinds-leave-the-chat |
+| screen.thread-screen.artifact-shortcut | canvas.open-playbook or canvas.open-request | fe:clavia/chat/ThreadScreen.tsx "onClick={() => openArtifact(a)}>" | same handler as the card |
+| screen.thread-screen.request-canvas | canvas.open-request | fe:clavia/chat/ThreadScreen.tsx "if (draft) openRequest(draft, pathname)" | `event: auto`; nobody clicks it |
+| screen.canvas.edit-with-chat | chat-thread.playbook-thread, canvas.open-playbook | fe:clavia/artifact/ArtifactPanel.tsx "onClick={editWithChat}>" | two actions, not `a or b` — see §3.1 |
+| screen.canvas.close | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx "onClick={close}>" | the request panel's Close; the playbook header's at `:544` is the same row |
+| screen.canvas.back | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx "onClick={doClose}>" | Back to Playbooks, only on a from-a-list canvas |
+| screen.canvas.route-change | canvas.close | fe:clavia/artifact/ArtifactPanel.tsx "if (o && pathname !== o.route) close()" | `event: auto` |
+| screen.canvas.escape | canvas.close or canvas.set-expanded | fe:clavia/artifact/ArtifactPanel.tsx "document.addEventListener('keydown', key)" | `event: auto`, keyboard. One of the two per press, never both — see §3.2. **Not in the plan's §5.2 list** |
+| screen.canvas.full-screen | canvas.set-expanded | fe:clavia/artifact/ArtifactPanel.tsx "onClick={() => setExpanded(!expanded)}" | the playbook header's at `:540` is the same row |
+| screen.canvas.version-pick | canvas.set-version | fe:clavia/artifact/ArtifactPanel.tsx "onPick={(i) => setVersion(i" | |
+| screen.canvas.back-to-latest | canvas.set-version | fe:clavia/artifact/ArtifactPanel.tsx "onClick={() => setVersion(null)}>" | **Not in the plan's §5.2 list** — see §3.2 |
+| screen.canvas.resize | canvas.set-width | fe:clavia/artifact/ArtifactPanel.tsx "tabIndex={0} onPointerDown={drag} />" | |
+| screen.playbooks-list-screen.open-playbook | canvas.open-playbook | fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId) openPlaybook(playbookId" | `event: auto`, `other part: part-2-playbooks`. **Not in the plan** — §3.2 |
+| screen.project-page.open-playbook | canvas.open-playbook | fe:clavia/projects/ProjectPage.tsx "openPlaybook(it.ref, { route:" | `other part: part-8-projects`. **Not in the plan** — §3.2 |
 
 One id I did **not** mint, because the inventory already has it:
 `screen.playbook-artifact.restore-this-version` (`fe:clavia/artifact/ArtifactPanel.tsx:568`). It is
@@ -94,8 +94,8 @@ Plan §5.2's "Canvas frame" group is 6 rows and §6's `started_from` cells miss 
    brief, missing from the plan's §6.
 3. **Escape** starts `canvas.set-expanded` **or** `canvas.close` — one of the two per press and
    never both, because the handler is a single branch:
-   `fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)"`
-   and `fe:clavia/artifact/ArtifactPanel.tsx:375 "else doClose()"`. The screens cell is therefore
+   `fe:clavia/artifact/ArtifactPanel.tsx "if (expanded && !open.fromList) setExpanded(false)"`
+   and `fe:clavia/artifact/ArtifactPanel.tsx "else doClose()"`. The screens cell is therefore
    `canvas.close or canvas.set-expanded`, not `canvas.close, canvas.set-expanded`. Not a row in
    §5.2 at all. **Corrected on 2026-10-29**: an earlier draft of this note read the branch as two
    writes, which came from the brief this agent was given; both rules on the pages
@@ -113,7 +113,7 @@ The brief asked me to establish whether `idxHidden` has a consumer. **It does, a
 canvas frame.** `fe:clavia/playbooks/PlaybookView.tsx:148` reads it, `:446` and `:837` draw from it,
 and two controls write it: Hide Clause List (`:460`) and Show Clause List (`:842`). It is one value
 for the whole app, not one per playbook, exactly as its own comment says
-(`fe:clavia/artifact/artifactStore.ts:26 "Hides the clause list on every playbook"`), and nothing
+(`fe:clavia/artifact/artifactStore.ts "Hides the clause list on every playbook"`), and nothing
 puts it back when a canvas closes. Written on the thing page under the Fields table and carried by
 `canvas.r.the-width-and-the-hidden-clause-list-outlive-it`. The field and its write stay
 `not-written: part-2-playbooks`, as the plan has them.
@@ -153,7 +153,7 @@ with the canvas's half of it; the other three are new.
 | id | kind | what |
 |---|---|---|
 | f.chat-playbook-flow-writes-the-seed-beside-a-live-canvas | code | already in the plan's §13. The canvas's half, which the plan does not have: the turn also calls `setVersion(null)` (`fe:clavia/chat/chatStore.ts:71`), so the frame is put back to a "latest" that does not hold the change the turn has just claimed. Carried as `canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not` (status `conflict`) and `canvas.set-version.r.the-chat-puts-it-back-to-the-latest` (status `conflict`) |
-| f.canvas-toggle-full-has-a-dead-branch | code | `fe:clavia/artifact/ArtifactPanel.tsx:365 "if (open.fromList) return editWithChat()"` cannot run; §3.5 traces why. Delete it, or draw the control it was written for |
+| f.canvas-toggle-full-has-a-dead-branch | code | `fe:clavia/artifact/ArtifactPanel.tsx "if (open.fromList) return editWithChat()"` cannot run; §3.5 traces why. Delete it, or draw the control it was written for |
 | f.canvas-resize-separator-answers-no-key | code | the separator is given `tabIndex={0}`, `role="separator"` and the name Resize artifact panel, and the only handler on it is `onPointerDown` (`fe:clavia/artifact/ArtifactPanel.tsx:651`). A person working without a pointer is told the canvas resizes and has no key that resizes it. `q.canvas-the-resize-line-answers-no-key` |
 | f.canvas-escape-is-registered-every-render | code | the Escape effect at `fe:clavia/artifact/ArtifactPanel.tsx:370-379` has no dependency array, so the listener is removed and added again on every render of the playbook canvas. Harmless today and not written as behaviour; recorded because it is the kind of thing that stops being harmless |
 | f.canvas-hides-the-clause-list-for-every-playbook | code | `idxHidden` is one value for the whole app and is never put back when a canvas closes (§3.3), so hiding the clause list on one playbook hides it on the next, on a canvas nobody has hidden it on. Behaviour belongs to part-2-playbooks; the frame's share of it is `canvas.r.the-width-and-the-hidden-clause-list-outlive-it` |
@@ -188,7 +188,7 @@ run's six summary-borne errors.
 | r1.06 | yes | `00-about.md` `canvas.x.on-a-narrow-window-it-covers-the-conversation` | the false line "the resize separator takes no pointer" is gone. The example now says the separator **keeps** the pointer at this width, that a drag can be started, and that the drag changes nothing visible because the narrow layout does not read the dragged width |
 | r1.22 | yes | `set-version.md` | the restore half of `r.back-to-latest-and-a-restore-both-clear-it` is narrowed to a restore "that finishes without failing", and a new rule carries the failure path: `canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen`, `today`, sourced on `:428`, `:437`, `:438`, with its own example and a `match: no` screen-text row. The early refusal at `:417` is written in the prose under the first rule |
 | r1.23 | no | `00-about.md` `r.the-frame-never-checks-what-it-points-at` | "only its kind, its handle and the page" is replaced by all five fields of `OpenArtifact`, and "says on screen when there is none" by the three messages the panel really has. A paragraph now names the four outcomes (`:604`, `:610`, `:612`, and drawing the playbook) and says plainly that a failed read and a missing record are told apart. The field id is `canvas.f.vi`, not `canvas.f.version` as the review has it |
-| r1.24 | no | three pages | the substring quote `fe:clavia/clavia.css:1443 ".split { pointer-events: none; }"` stays, because the parser cannot carry a quote with a `"` in it, but it can no longer be read as universal: it is dropped entirely from the narrow-window rule, which it never supported, and on `set-expanded.md` and `set-width.md` a paragraph beside it names both selectors and both states |
+| r1.24 | no | three pages | the substring quote `fe:clavia/clavia.css ".split { pointer-events: none; }"` stays, because the parser cannot carry a quote with a `"` in it, but it can no longer be read as universal: it is dropped entirely from the narrow-window rule, which it never supported, and on `set-expanded.md` and `set-width.md` a paragraph beside it names both selectors and both states |
 
 **The pointer-events rule, written down once so it is not misread again.** The separator loses the
 pointer in exactly two states, by two selectors spread over `fe:clavia/clavia.css:1442-1443`: the

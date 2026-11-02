@@ -8,6 +8,7 @@ Do not start without these.
 - `<skill-folder>/SKILL.md`, sections "The gap row", "Kinds" and "Severity".
 - Your list: `<work>/gaps/todo/<part>.json`.
 - The target book pages of your part. For each row, open the page of its `book_id` first.
+- The feature pages of the target book (`feature-<name>.md`). Their "2. In and out" table holds the feature ids a row may name.
 - The as-built book pages of the same ids, to see what the code was written down as doing.
 - `<work>/inventory.json`: the action, its automation and version, its `started_from` sources.
 - The code at the inventory's source roots. Only the highest saved version of each automation.
@@ -25,14 +26,26 @@ Take the rows in your list in order. For each one:
    - a stored result (a step log, a status) is written from what the caller planned, not from what the callee answered;
    - a filter option's words do not match the cell text of the rows it picks.
    Each one you find is a row of its own (step 7), quoting the handler line.
+   For a `<screen>.not-ok-answer` row, read the whole screen file: every call it makes, on load and from each control. Answer each question with the line that shows it:
+   - `refused:` what shows when a call is refused. The reason, never an empty list, a 0 or a blank table.
+   - `failed:` what shows when a call fails or times out. An error, never old or zero values shown as true.
+   - `no status:` what happens with an answer that has no status. It is not success; the screen must not say "saved" or "removed".
+   - `new scope:` for a screen that reads in a scope (a workspace, a project, a filter): what shows while the new scope loads. Never the old scope's values with controls that still write.
+   - `dialog input:` for a dialog with typed input: it stays open, with the input, after a failed or unclear answer.
+   Write `n/a: <why>` for a question that does not apply. Confirm the row when any answer is wrong, and write every answer in `code_does`. Drop it when all are right, and write every answer in `reason`. `check.py` G11 blocks a row that skips one.
 3. **Compare.** Does the code do what the target says, for every case the target names? A gap is a difference a user, a customer or a person in the data would notice. A different word in a log is not a gap.
 4. **Write the row.**
-   - Keep near: if your 20-line read shows a guard, an early return or a comment saying why, that the quoted line does not explain, add it to `keep_near` as `alias:path:line "quote"`. It may be a fix someone made on purpose. A builder who reads only the quoted line could undo it.
-   - Confirmed: set `status: confirmed`. Write `code_does` in one or two plain sentences. Set `source` to `alias:path:line "3 to 8 words from that line"`, with no `"` in the quote, and really on that one line (`show_code.py --check` first, for a quote from inside an automation's code; see "Reads"). For something missing, quote the nearest code that shows it is missing (the list of statuses, the job switch, the menu items).
+   - Keep near: if your 20-line read shows a guard, an early return or a comment saying why, that the quoted line does not explain, add it to `keep_near` as `alias:path "quote"`. It may be a fix someone made on purpose. A builder who reads only the quoted line could undo it.
+   - Confirmed: set `status: confirmed`. Write `code_does` in one or two plain sentences. Set `source` to `alias:path "3 to 8 words from one line of the file"`, with no `"` in the quote, and really on that one line (`show_code.py --check` first, for a quote from inside an automation's code; see "Reads"). For something missing, quote the nearest code that shows it is missing (the list of statuses, the job switch, the menu items).
    - Dropped: set `status: dropped` and `reason`. Good reasons: "code does what the target says at <quote>"; "same as <id>"; "the target row is a book question, not a code gap"; "fixed: the newest version <n> does it". A bad reason: anything that only repeats the row's own `code_does` ("the as-built book has no such rule, so the code does not do it") or starts "as-built [" — that text argues the gap is real, not that it should be dropped, and `check.py` (G8) blocks it.
 5. **Fix the kind and severity.** A seeded `bug` may really be `access` or `privacy`. Change the row's `kind`, never its `id`: the id stays `<old kind>:<book id>` even after the kind changes, so `join.py` still matches it to the candidate it came from (a renamed id leaves the old candidate id stuck as `candidate` forever, and `check.py` G7 never passes). Pick the first severity that fits, worst first: one-way-door, money, privacy, law, part-way, normal. `one-way-door` only when the code does something that cannot be undone (a send to real people, data lost with no restore, stored shape changed); write `reason: cannot undo: <what>` (G10). A delete the target refuses is not one-way by itself: a delete the person can restore, or a link the fix can repair, is `normal` or `part-way`. A screen that tells a person an effect happened (sent, synced, deleted) when the code never does it takes the severity of that effect, never `normal`. Harm from a later step still counts at that later severity, even when the code this row quotes looks harmless by itself (SKILL.md "Severity"); the same goes for a loss only a setting, once turned on, triggers.
 6. **Check the slice.** Keep the slice `find.py` gave, unless the row clearly belongs to another slice in `slices.md`. A seeded row has none: use the book's slice for its action, or suggest `slice.<thing>-<action>`.
-7. **Add what you find.** A new gap of your part gets a new row with id `<kind>:<book id>` and `found_by: <your name>`. A gap of another part goes in your notes, for that part's agent.
+7. **Check the feature.** Each confirmed row names its one home feature: `feature: feat.<page>.scope.<row>`, a row marked `in` in section 2 of a feature page. People get tickets feature by feature, and every row of one slice names the same feature.
+   - Keep the feature `find.py` gave. It is the home feature of the slice's action.
+   - A row with a blank feature (a rule on a thing, a seeded row, a screen control with no action, an action the target book lacks) gets one from you: the `in` row whose work the gap breaks. When the slice already has other rows, use theirs.
+   - Rows of one slice that need 2 features belong in 2 slices. Give the odd row its own slice, `slice.<thing>-<slug>`, and its own feature.
+   - No `in` row fits: write it in your notes as book work, and pick the nearest `in` row. Never an `out` row. `check.py` G12 blocks a confirmed row with no feature, a dead or `out` one, and a slice with 2.
+8. **Add what you find.** A new gap of your part gets a new row with id `<kind>:<book id>`, `found_by: <your name>`, and a `feature` (step 7). A gap of another part goes in your notes, for that part's agent.
 
 Two cases agents judged differently, so say them here:
 - **The only code for a row is an automation that calls another automation with no saved file.** Confirm it: `kind: missing-automation-file`, `source` is the calling quote (the node in the saved automation that calls the missing one), `code_does` names which automation calls it.
@@ -49,7 +62,7 @@ Two cases agents judged differently, so say them here:
 - **Checked:** the inventory has no void action. `billing.py` line 4 lists statuses `["open", "paid"]`. No job sets anything else.
 - **Noticed:** without void, clerks fix wrong invoices by editing the amount to 0. The customer statement then shows a 0 invoice.
 - **Decided:** confirmed. Severity `money`: what the customer owes is wrong on paper.
-- **Wrote:** `source: app:server/billing.py:4 "INVOICE_STATUSES = ["`, `slice: slice.invoice-void`.
+- **Wrote:** `source: app:server/billing.py "INVOICE_STATUSES = ["`, `slice: slice.invoice-void`, `feature: feat.billing.scope.invoices` (kept from `find.py`).
 
 ### HR leave app: a rule that differs for people part way through
 - **Read:** candidate `rule-differs:leave-request.cancel.r.refund-days-left`. Target (decided): cancelling leave that already started gives back only the days not yet taken.
@@ -66,13 +79,23 @@ Two cases agents judged differently, so say them here:
 ### Taskboard (example only): a candidate that is already fixed
 - **Read:** seeded row "Archive never marks the task row".
 - **Checked:** the inventory names the archive automation at version 9. Version 9 reads the task id from the request and marks the row.
-- **Decided:** dropped. `reason: fixed: archive v9 marks the task row at be:...:212 "mark the task row"`.
+- **Decided:** dropped. `reason: fixed: archive v9 marks the task row at be:... "mark the task row"`.
 
 ### Taskboard: a button that saves twice
 - **Read:** candidate `rule-differs:screen.task-list.save.second-press`. `find.py` saw no busy state in the control's file.
 - **Checked:** `TaskList.tsx:40 "onClick={() => api.saveTask(task)}"`. The button has no `disabled`; the handler sets no flag. Two fast clicks make two tasks. Then line 41 shows "Saved" before `saveTask` answers, and a refused save still says "Saved".
 - **Decided:** confirmed the second press. Added `rule-differs:screen.task-list.save.success-before-answer` for line 41.
 - **Wrote:** severity `normal`; a second task can be deleted.
+
+### Taskboard: a rule on a thing, with no feature
+- **Read:** candidate `rule-differs:task.r.in-a-project`, slice `slice.task-rules`, feature blank. The rule belongs to the task thing, not to one action, so `find.py` had no action to copy a feature from.
+- **Checked:** `tasks.py:22 "project_id=None"` saves a task with no project. Two `in` rows are near: `feat.tasks.scope.projects` and `feat.tasks.scope.tasks`.
+- **Chose:** `feature: feat.tasks.scope.tasks`. The gap breaks adding a task, not making a project. The slice had no other rows, so nothing else had to match.
+
+### Taskboard: a screen that shows a refusal as an empty list
+- **Read:** candidate `rule-differs:screen.task-list.not-ok-answer`.
+- **Checked:** `TaskList.tsx:12 "setTasks(res.items ?? [])"`. A refused read has no `items`, so the list is empty with no reason. The new-task dialog calls `close()` at line 30 before it reads the answer, so an unclear answer loses the typed title.
+- **Decided:** confirmed. `code_does: refused: shows an empty list, not the reason; failed: an error line; no status: treated as failed; new scope: n/a, one project only; dialog input: closes and loses the title`.
 
 ### Taskboard: a rule we added beyond the reference
 - **Read:** `task.delete.r.check-again` is `decided` and marked `ours: yes`. The as-built book has no such rule.
@@ -86,7 +109,7 @@ Two cases agents judged differently, so say them here:
 - Nothing else. Never edit `candidates.json`, `gaps.json`, `gaps.md`, the book, or the code.
 
 ## 6. Judged by
-- `check.py` passes on your rows: book id, source quote, kind, severity, slice, reason for every drop.
+- `check.py` passes on your rows: book id, source quote, kind, severity, slice, home feature, reason for every drop.
 - No row of your list is left as `candidate`.
 - The fresh reviewer re-checks a random 20% of confirmed rows. A row it refutes counts against you.
 - Every quote is found again in its file (R1 is 0 for your rows).
@@ -94,7 +117,7 @@ Two cases agents judged differently, so say them here:
 
 ## 7. Decides alone
 - Confirm or drop, with the evidence.
-- The kind, the source quote, the slice.
+- The kind, the source quote, the slice, the home feature of a row `find.py` left blank.
 - Severity `normal` or `part-way`.
 
 ## 8. Must ask

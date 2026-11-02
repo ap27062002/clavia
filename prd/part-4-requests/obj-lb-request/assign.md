@@ -43,8 +43,8 @@ questions: []
 examples: [obj-lb-request.assign.x.picked-from-the-menu]
 proofs: []
 sources:
-  - pm:answers.md:50 "a hand-picked owner is kept and running the rules again leaves the request alone entirely"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:37 "assignee"
+  - pm:answers.md "a hand-picked owner is kept and running the rules again leaves the request alone entirely"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_3.json "assignee"
 ```
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
@@ -62,9 +62,9 @@ questions: []
 examples: [obj-lb-request.assign.x.a-requester-cannot-be-given-it]
 proofs: []
 sources:
-  - pm:answers.md:51 "any member on the legal side, and the picker offers nobody else"
-  - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json:93 "side"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:396 "side = lower(effective.side)"
+  - pm:answers.md "any member on the legal side, and the picker offers nobody else"
+  - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json "side"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "side = lower(effective.side)"
 ```
 
 #### obj-lb-request.assign.r.unassign-is-the-same-control · The same picker takes a request off somebody
@@ -82,8 +82,8 @@ questions: []
 examples: [obj-lb-request.assign.x.put-back-to-nobody]
 proofs: []
 sources:
-  - fe:clavia/intake/common.tsx:758 "Unassigned"
-  - pm:request-2026-10-28.md:153 "a person, or leave it in Unassigned"
+  - fe:clavia/intake/common.tsx "Unassigned"
+  - pm:request-2026-10-28.md "a person, or leave it in Unassigned"
 ```
 
 ## 3. Examples
@@ -137,7 +137,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.assign~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member picked, or at nobody; the member row is read to show their name and is never written, and a later routing run leaves the pointer alone | obj-lb-request.assign.r.points-it-at-the-person-picked | decided | pm:request-2026-10-28.md:90 "An assignee picker that searches" |
+| obj-lb-request.assign~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member picked, or at nobody; the member row is read to show their name and is never written, and a later routing run leaves the pointer alone | obj-lb-request.assign.r.points-it-at-the-person-picked | decided | pm:request-2026-10-28.md "An assignee picker that searches" |
 
 ## 5. People part way through
 None: picking an owner does not touch the status, so nobody's wait starts or ends because of it. The two waits on the thing page belong to obj-lb-request.lb-intake-change-status.
@@ -172,7 +172,7 @@ default_if_no_answer: a hand-picked owner is kept and the rules may still change
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a hand-picked owner is kept and running the rules again leaves the request alone entirely, unless somebody asks for it to be overwritten, so the rules change neither the owner nor the handling nor the due date (pm:answers.md:50 "leaves the request alone entirely")
+answer: a hand-picked owner is kept and running the rules again leaves the request alone entirely, unless somebody asks for it to be overwritten, so the rules change neither the owner nor the handling nor the due date (pm:answers.md "leaves the request alone entirely")
 ```
 
 ```question
@@ -185,5 +185,5 @@ default_if_no_answer: any member on the legal side, and the picker offers nobody
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: any member on the legal side, and the picker offers nobody else (pm:answers.md:51 "any member on the legal side, and the picker offers nobody else")
+answer: any member on the legal side, and the picker offers nobody else (pm:answers.md "any member on the legal side, and the picker offers nobody else")
 ```

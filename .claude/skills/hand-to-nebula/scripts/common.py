@@ -144,6 +144,10 @@ MAP_HEADER = ["task", "side", "brief"]
 # One list per slice or batch of what is known to go wrong before the briefs are split. Every brief
 # carries every row, so a builder whose files were not thought to have it still runs the search.
 HAZARD_HEADER = ["id", "hazard", "search"]
+# <work>/tool-limits.md: one lasting list of what a tool we do not own answers wrongly or leaves out (#9).
+# It sits beside the slice folders, not in one run's notes, so the next brief that uses the tool carries it.
+LIMIT_HEADER = ["id", "tool", "wrong answer", "date", "do instead"]
+LIMITS_FILE = "tool-limits.md"
 BRIEF_KEYS = ["id", "agent", "side", "wave", "tasks", "proofs", "waits_on"]
 PLACEHOLDER = re.compile(r"<fill\b|\bTBD\b|\bTODO\b")
 KEEP_AS_IS = "keep as is"
@@ -340,6 +344,28 @@ def read_proofs(path):
             if r["id"].startswith("proof."):
                 out[r["id"]] = r.get(col, "")
     return out
+
+
+# ---------------------------------------------------------------- tool-limits.md
+def read_limits(slice_dir):
+    """The rows of <work>/tool-limits.md. A slice folder is <work>/slices/<slice-id>."""
+    work = os.path.dirname(os.path.dirname(os.path.abspath(slice_dir)))
+    path = os.path.join(work, LIMITS_FILE)
+    if not os.path.exists(path):
+        return []
+    return [r for tb in md.tables(read(path)) if tb["header"] == LIMIT_HEADER for r in tb["rows"]]
+
+
+def limits_for(agent, limits):
+    """The limits a brief for this agent must carry: the tool is the agent or one of the reads it has."""
+    tools = {agent} | READS_OF_AGENT.get(agent, set())
+    return [lim for lim in limits if tools & set(id_list(lim["tool"]))]
+
+
+def limit_care(lim):
+    """The care row a brief carries for one limit: (care, for this build, source)."""
+    return (lim["id"].strip(), f"{lim['wrong answer'].strip()} Do instead: {lim['do instead'].strip()}",
+            f"{LIMITS_FILE}, {lim['date'].strip()}")
 
 
 # ---------------------------------------------------------------- nebula-brief.md

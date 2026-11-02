@@ -518,7 +518,7 @@ def run(d, book, as_built, inventory, gaps, final):
     add("R4", False, "claims whose book id is only in the target book; agree must compare with the as-built book",
         target_only)
     add("R1", False, "quotes longer than 12 words (the book asks for 3 to 8)",
-        [f"{i}" for i, s in sourced if source_parts(s) and len(source_parts(s)[3].split()) > 12])
+        [f"{i}" for i, s in sourced if source_parts(s) and len(source_parts(s)[2].split()) > 12])
     add("R2", False, "touched rows with role changes that are not in the as-built book (new since it was made)",
         [r["id"] for r in trows if A and r.get("role") == "changes" and r["id"] not in known_ids(A)])
     add("R3", False, "counts, not faults",

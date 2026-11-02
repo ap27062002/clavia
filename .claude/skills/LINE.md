@@ -3,6 +3,11 @@
 These skills fix bugs and add features on an app that has a product book (made by `write-prd`).
 Each skill does one step. Each step reads the files the step before it wrote.
 
+A person runs one command, `/next-step` (`<plugin>/skills/next-step/`). It reads where the app
+stands, picks the next step by script, and runs it. The steps below run inside it; a person never
+calls them by name. dev-loop's batch mode is the one way to run a slice, and pm-loop's session is
+the one place a person answers a question.
+
 Folders in this file (`<book>/`, `<work>/`, `<as-built>/`, `<backend>/`, `<frontend>/`, `<reference-docs>/`) come from
 the app's `product-book.json`, as `<plugin>/SETTINGS.md` says. `<plugin>` is this plugin's folder.
 Run commands from the app repo root.
@@ -20,7 +25,7 @@ Run commands from the app repo root.
 
 The line needs a book. write-prd makes it, in one of these ways:
 - an app someone built: from its code (as-built book), then a target book from a reference (the docs of the product it copies, in `<reference-docs>/`, with the aliases in `reference.aliases`);
-- a new app from a text request, or from Figma frames (`<plugin>/skills/write-prd/readers/frames/read.py`): the PM team is the reference. Their answers are quoted as `pm:answers.md:<line> "<words>"`.
+- a new app from a text request, or from Figma frames (`<plugin>/skills/write-prd/readers/frames/read.py`): the PM team is the reference. Their answers are quoted as `pm:answers.md "<words>"`.
 
 The book step ends only when `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --done` exits 0. No slice starts before that.
 The book also holds `journeys.md`: long user stories that write-prd's journey writer writes by hand, for testers to run end to end.
@@ -29,6 +34,7 @@ The floor decision (the slug in `reference.floor_decision`) names the reference 
 ## One way in for bugs and features
 
 Every bug and every feature enters the line here, in this order. There is no other way in.
+`/next-step` with the person's words starts both: a feature goes to write-prd first, and a bug becomes a ticket that S1 classes.
 
 **A feature:**
 1. write-prd's way for a feature changes the book first: pages, rules, links, ripple, and every question answered or decided. It writes one change note.
@@ -116,7 +122,9 @@ One file, one maker. Another step may change a file only where this table says s
 12. **Doubts go in the findings file.** Bugs, gaps, doubts and open choices found outside a slice go in `<work>/findings/<part>.md`, the file for the book part. The person reviews them later. scan-gaps reads it.
 13. **Time limits.** Every card says how long its step may take. macOS has no `timeout`; run a script that may hang as `perl -e 'alarm shift; exec @ARGV' <seconds> python3 <script> ...`. A reviewer writes its file first, with only its front matter and `status: started`, and fills it as it goes, so a session restart does not lose the work.
 14. **Review files have one name shape.** A step's review file is `<thing>-review.md` (the newest round) and `<thing>-review-round-<n>.md` (older rounds), for example `decisions-review.md`, `proof-review.md`, `tasks-review.md`.
-15. **Every loop ends with `/improve-loop`.** `<plugin>/skills/improve-loop` groups this run's open `<work>/notes/skills-todo.md` lines and "what went wrong" sections by root cause and files one GitHub issue per cause, labelled `self-improve`. `lead-loop`'s own stage 6 ("learn") runs it over the whole file, nightly; `pm-loop`, `design-loop` and `dev-loop` each call it as their own last stage. A skill-todo line is never left to pile up unfiled.
+15. **Every loop ends with `improve-loop`.** `<plugin>/skills/improve-loop` groups this run's open `<work>/notes/skills-todo.md` lines and "what went wrong" sections by root cause and files one GitHub issue per cause, labelled `self-improve`. `lead-loop`'s own stage 6 ("learn") runs it over the whole file, nightly; `pm-loop`, `design-loop` and `dev-loop` each call it as their own last stage. A skill-todo line is never left to pile up unfiled.
+
+16. **Every ticket goes through one script.** A skill never types a ticket or a comment straight into the issue tracker. It writes the ticket as JSON and runs `dev-loop/scripts/sync_atlas.py ticket` (or `plan` for slices, `comment` for a comment), then makes exactly the call it prints. The script puts the ticket in the app's team and project from `product-book.json`, and refuses a ticket someone who has not read the book could not follow: the top says why it matters, what changes and how to tell it is done, in plain words. Book ids go last. `sync_atlas.py audit` lists tickets that have drifted from the book or the project.
 
 ## Lessons from the runs
 

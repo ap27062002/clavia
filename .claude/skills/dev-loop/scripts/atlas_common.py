@@ -1,11 +1,12 @@
-"""Shared by every fix-group script.
+"""Shared by dev-loop's ticket scripts (`sync_atlas.py`, `slices_for.py`) and the loops that load them.
 
-fix-group never reads the book or the gaps file a second way: it imports write-prd's book
+They never read the book or the gaps file a second way: it imports write-prd's book
 reader the same as every other line skill, and it reads `<work>/gaps/gaps.json` the same
 shape `scan-gaps` writes.
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -131,16 +132,37 @@ class _AtlasMap(dict):
         raise AtlasKeyMissing(missing_message("%s.%s" % (self._key, name), self._how))
 
 
+# A tracker id: an optional short prefix and a long run of hex digits, with no space. The board
+# never shows a status, field or option name like that.
+_ID_SHAPE = re.compile(r"^(?:[A-Za-z]{1,4}_)?[0-9a-fA-F]{16,}$")
+_HOLDS_NAMES = set(_ATLAS_KEYS) - {"ATLAS_TEAM_ID", "ATLAS_TEAM_PREFIX", "PM_LOOP_PROJECT_ID"}
+
+
+class AtlasSettingIsId(SystemExit):
+    """Stops the run when a setting that holds a board name still holds an id (the old form)."""
+
+
+def _refuse_ids(key, how, value):
+    pairs = value.items() if isinstance(value, dict) else [(None, value)]
+    for k, v in pairs:
+        if isinstance(v, str) and _ID_SHAPE.match(v.strip()):
+            where = key if k is None else "%s.%s" % (key, k)
+            raise AtlasSettingIsId(
+                "Setting '%s' in product-book.json holds '%s', which looks like an id. This setting "
+                "now holds the name the board shows, not the id, so an id matches no ticket. Put the "
+                "name there: %s in the tracker. SETTINGS.md says what the key means." % (where, v, how))
+
+
 def atlas_setting(constant):
     """The value of one ATLAS_* constant, read from product-book.json each time."""
     key, how, kind = _ATLAS_KEYS[constant]
     s = _settings.load()
-    if kind == "optional map":
-        return _AtlasMap(s.get(key) or {}, key, how)
-    value = s.get(key)
-    if value in (None, "", {}, []):
+    value = (s.get(key) or {}) if kind == "optional map" else s.get(key)
+    if kind != "optional map" and value in (None, "", {}, []):
         raise AtlasKeyMissing(missing_message(key, how))
-    return _AtlasMap(value, key, how) if kind == "map" else value
+    if constant in _HOLDS_NAMES:
+        _refuse_ids(key, how, value)
+    return _AtlasMap(value, key, how) if kind in ("map", "optional map") else value
 
 
 def __getattr__(name):  # module-level, read when first used (PEP 562)
@@ -176,7 +198,7 @@ def area_option_for(gap_rows):
     """The Area option name for a slice, from its gaps' own book `part`.
 
     A slice's gaps all come from `scan-gaps`, which already stamps each row with the book
-    part it was found in; fix-group never re-derives the part from the module name, because
+    part it was found in; this never re-derives the part from the module name, because
     two modules can share a part and one module's slices are not guaranteed to agree if a
     row's part were guessed instead of read.
     """
@@ -227,18 +249,20 @@ def module_of(book_id):
 
 
 def slices_in_module(work, module, statuses=("confirmed",)):
-    """Group this module's confirmed gap rows by slice id.
+    """Group the confirmed gap rows of this module's slices by slice id.
 
-    Returns {slice_id: [gap_row, ...]}, in the order the rows are first seen, each row's
-    `book_id` starting with `<module>.` or equal to `<module>` so a thing-level rule counts
-    but a different thing with the same prefix text does not.
+    Returns {slice_id: [gap_row, ...]}, in the order the rows are first seen. A slice is this
+    module's when any of its rows has a `book_id` starting with `<module>.` or equal to
+    `<module>` (a thing-level rule counts, a different thing with the same prefix text does
+    not). The slice then keeps ALL its rows, even one whose book id names another module, so
+    two module runs build the same ticket body for the same slice.
     """
+    rows = gaps_rows(work, statuses)
+    mine = {r["slice"] for r in rows if module_of(r.get("book_id", "")) == module}
     out = {}
-    for r in gaps_rows(work, statuses):
-        bid = r.get("book_id", "")
-        if module_of(bid) != module:
-            continue
-        out.setdefault(r["slice"], []).append(r)
+    for r in rows:
+        if r["slice"] in mine:
+            out.setdefault(r["slice"], []).append(r)
     return out
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fixture tests for fix-group's scripts, with planted faults each must catch.
+"""Fixture tests for `sync_atlas.py` and `slices_for.py`, with planted faults each must catch.
 
-    python3 test_fix_group.py
+    python3 test_sync_atlas.py
 
 Exit 0 only when every real behaviour holds AND every planted fault is caught by at least one
 assertion (the test imports the module and calls it directly, in-process, so a planted fault
@@ -13,14 +13,14 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(HERE), "fixtures", "product-book.json")  # a Taskboard sample, never a real file
+os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "product-book.json")  # a Taskboard sample, never a real file
 sys.path.insert(0, HERE)
-import common  # noqa: E402
+import atlas_common as common  # noqa: E402
 import slices_for  # noqa: E402
 import sync_atlas  # noqa: E402
 
-FIXTURE_WORK = os.path.join(os.path.dirname(HERE), "fixtures", "work")
-FIXTURE_BOOK = os.path.join(os.path.dirname(HERE), "fixtures", "book")
+FIXTURE_WORK = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "work")
+FIXTURE_BOOK = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "book")
 
 FAILS = []
 
@@ -178,7 +178,7 @@ def main():
 
     # ---- sync_atlas.py plan --live-fields: a name copied once from the board must still be live ----
     # (#6: the "Bug" choice was dropped on the board; all 53 creates were refused by the tracker)
-    live_path = os.path.join(os.path.dirname(HERE), "fixtures", "live-fields.json")
+    live_path = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "live-fields.json")
 
     def live(change=None):
         pages = json.load(open(live_path))
@@ -468,7 +468,7 @@ def main():
     check("option A names the person who decided it",
           "decided by jordan@example.com" in pmq_with_book[0]["options"][0]["text"])
     check("option A cites the book's own reference quote, so the PM can check it",
-          "mk:pages/fixture/widget-in-use.md:12" in pmq_with_book[0]["options"][0]["text"])
+          'mk:pages/fixture/widget-in-use.md "' in pmq_with_book[0]["options"][0]["text"])
     check("the question text itself also carries the live decision, not the stale paraphrase",
           "Block the delete and name every holder of the widget." in pmq_with_book[0]["question"])
 
@@ -529,6 +529,141 @@ def main():
               "atlas.statuses" in msgs[1] and "fetch_statuses" in msgs[1])
         check("a missing field id stops and names the key and fetch_custom_fields",
               "atlas.fields.severity" in msgs[2] and "fetch_custom_fields" in msgs[2])
+
+    # ---- ticket: one ticket by hand, plain on top --------------------------------------------
+    good = {
+        "kind": "build",
+        "title": "Only the owner can delete a task list",
+        "why": "Today anyone on the board can delete a task list that holds other people's tasks, and the tasks are lost.",
+        "change": ["The owner and a board admin can delete a list.", "Anyone else is refused and nothing is deleted."],
+        "done_when": ["Signed in as a member who is not the owner, Delete is refused and the list stays."],
+        "now": "Not started.",
+        "details": ["The delete runs in the Delete List automation."],
+        "book": ["widget.delete.r.in-use-locks"],
+    }
+
+    def refused(t, book=None):
+        try:
+            sync_atlas.ticket_call(t, book=book)
+        except sync_atlas.ShapeError as e:
+            return str(e)
+        return ""
+
+    call = sync_atlas.ticket_call(good, book=FIXTURE_BOOK)
+    item = call["args"]["issues"][0]
+    check("a plain ticket becomes one create_issues call", call["tool"] == "create_issues" and not refused(good))
+    check("the ticket's team and project come from product-book.json",
+          item["team"] == "fake-team-1" and item["project"] == "fake-project-1")
+    body = item["description"]
+    check("the body starts with why it matters, and the book ids come last",
+          body.startswith(sync_atlas.WHY_HEAD) and body.rstrip().endswith("`widget.delete.r.in-use-locks`"))
+    check("a ticket with an issue key becomes an update, still in the app's project",
+          sync_atlas.ticket_call(dict(good, issue="TB-9"))["args"]["updates"][0]["project"] == "fake-project-1")
+    check("a ticket cannot pick its own project", "project" not in good and
+          sync_atlas.ticket_call(dict(good, project="other"))["args"]["issues"][0]["project"] == "fake-project-1")
+
+    planted = {
+        "a book id in the why is refused": dict(good, why="widget.delete.r.in-use-locks is not built yet."),
+        "code in backticks in a change is refused": dict(good, change=["Add a gate to `deleteList`."]),
+        "a raw id in the title is refused": dict(good, title="Gate 6ae1ad46c683b83e43c3378f"),
+        "a ticket with no done-when is refused": dict(good, done_when=[]),
+        "a why over the word limit is refused": dict(good, why="word " * (sync_atlas.WHY_MAX_WORDS + 1)),
+        "details over the word limit are refused": dict(good, details=["word " * (sync_atlas.DETAILS_MAX_WORDS + 1)]),
+        "a title over the length limit is refused": dict(good, title="x" * (sync_atlas.TITLE_MAX_CHARS + 1)),
+        "a question with one option is refused": dict(good, kind="question", question="Who may delete a list?", options=["Owner"]),
+        "a book entry that is not a book id is refused": dict(good, book=["see the delete page"]),
+        "a why sentence over 25 words is refused": dict(good, why="Today anyone on the board can delete a task list that holds other people's tasks and every one of those tasks is lost for good with no way back."),
+    }
+    for name, t in planted.items():
+        check(name, bool(refused(t)))
+
+    with tempfile.TemporaryDirectory() as book:
+        with open(os.path.join(book, "page.md"), "w", encoding="utf-8") as fh:
+            fh.write("```rule\nid: widget.delete.r.gone\nstatus: removed\n```\n"
+                     "```rule\nid: widget.delete.r.live\nstatus: decided\n```\n")
+        check("a book id the book has removed is refused", "removed" in refused(dict(good, book=["widget.delete.r.gone"]), book=book))
+        check("a book id the book does not hold is refused", "missing" in refused(dict(good, book=["widget.delete.r.never"]), book=book))
+        check("a live book id passes", not refused(dict(good, book=["widget.delete.r.live"]), book=book))
+
+        rows = [
+            {"key": "TB-1", "statusCategory": "started", "project": {"id": "fake-project-1"},
+             "description": sync_atlas.ticket_body(dict(good, book=["widget.delete.r.gone"]))},
+            {"key": "TB-2", "statusCategory": "started", "project": {"id": "release-1"},
+             "description": "**Rules:** `widget.delete.r.live`"},
+            {"key": "TB-3", "statusCategory": "completed", "project": {"id": "fake-project-1"},
+             "parent": {"key": "TB-2"}, "description": sync_atlas.ticket_body(dict(good, book=["widget.delete.r.live"]))},
+            {"key": "TB-4", "statusCategory": "started", "project": {"id": "fake-project-1"},
+             "description": sync_atlas.ticket_body(dict(good, book=["widget.delete.r.live"]))},
+        ]
+        report = sync_atlas.audit_tickets(rows, book=book)
+        by_key = {p["key"]: " | ".join(p["problems"]) for p in report["problems"]}
+        check("audit lists a ticket pointing at a removed book id", "removed" in by_key.get("TB-1", ""))
+        check("audit lists a ticket outside the app's project", "not in the app's project" in by_key.get("TB-2", ""))
+        check("audit lists a ticket not in the ticket shape", "ticket shape" in by_key.get("TB-2", ""))
+        check("audit lists an open parent whose children are all closed", "children are closed" in by_key.get("TB-2", ""))
+        check("audit leaves a good ticket alone", "TB-4" not in by_key and "TB-3" not in by_key)
+        check("audit prints only the project move as a call",
+              report["calls"] == [{"tool": "update_issues", "args": {"updates": [{"issue": "TB-2", "project": "fake-project-1"}]}}])
+
+    check("a short comment becomes one create_comments call",
+          sync_atlas.comment_call("TB-4", "Delete now refuses a member.")["tool"] == "create_comments")
+    try:
+        sync_atlas.comment_call("TB-4", "word " * (sync_atlas.COMMENT_MAX_WORDS + 1))
+        check("a long comment is refused", False)
+    except sync_atlas.ShapeError:
+        check("a long comment is refused", True)
+
+    # ---- PLANTED: a settings file still in the old form (ids where names are now held) ----
+    with tempfile.TemporaryDirectory() as td:
+        old = common.read_json(os.environ["PRODUCT_BOOK_SETTINGS"])
+        old["atlas"]["statuses"]["done"] = "e_0123456789abcdef01234567"
+        old["atlas"]["fields"]["severity"] = "e_1111222233334444aaaabbbb"
+        old["atlas"]["options"]["area_by_part"]["part-2-tasks"] = "e_aaaabbbbccccdddd00001111"
+        path = os.path.join(td, "product-book.json")
+        with open(path, "w") as fh:
+            json.dump(old, fh)
+        saved = os.environ["PRODUCT_BOOK_SETTINGS"]
+        os.environ["PRODUCT_BOOK_SETTINGS"] = path
+        try:
+            msgs = []
+            for read in (lambda: common.ticket_status_key({"status": "Done"}),
+                         lambda: common.ATLAS_SEVERITY_FIELD,
+                         lambda: common.area_option_for([{"part": "part-2-tasks"}]),
+                         lambda: common.ATLAS_TEAM_ID):
+                try:
+                    msgs.append(repr(read()))
+                except SystemExit as stop:
+                    msgs.append("stop: " + str(stop))
+        finally:
+            os.environ["PRODUCT_BOOK_SETTINGS"] = saved
+        check("PLANTED: an id-shaped status stops the status reader and names atlas.statuses.done",
+              msgs[0].startswith("stop: ") and "'atlas.statuses.done'" in msgs[0] and "looks like an id" in msgs[0])
+        check("PLANTED: an id-shaped field stops and names atlas.fields.severity",
+              msgs[1].startswith("stop: ") and "'atlas.fields.severity'" in msgs[1])
+        check("PLANTED: an id-shaped option stops and names atlas.options.area_by_part.part-2-tasks",
+              msgs[2].startswith("stop: ") and "atlas.options.area_by_part.part-2-tasks" in msgs[2])
+        check("a setting that is an id by design (atlas.team_id) is still read",
+              msgs[3] == repr("fake-team-1"))
+
+    # ---- one slice over two modules: both module runs build the same body ----------------
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "gaps"))
+        data = common.read_json(os.path.join(FIXTURE_WORK, "gaps", "gaps.json"))
+        clone_row = next(r for r in data["rows"] if r["slice"] == "slice.widget-clone")
+        data["rows"].append(dict(clone_row, id="rule-differs:gadget.delete.r.clone-link",
+                                 book_id="gadget.delete.r.clone-link"))
+        with open(os.path.join(tmp, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        by_id = {r["id"]: r for r in common.gaps_rows(tmp)}
+        bodies = []
+        for mod in ("widget", "gadget"):
+            res = slices_for.to_result(mod, common.slices_in_module(tmp, mod))
+            made = sync_atlas.plan_calls(mod, res, [], "proj-1", "test", by_id)
+            bodies.append(item_for(made["creates"], "slice.widget-clone")["description"])
+        check("a slice over two modules gets the same ticket body from either module's run",
+              bodies[0] == bodies[1])
+        check("that body lists the row from the other module too",
+              "gadget.delete.r.clone-link" in bodies[0] and "widget.clone.r.name-unique" in bodies[0])
 
     print()
     if FAILS:

@@ -37,7 +37,7 @@ It prints the count of each section, then three kinds of gap.
 
 The shape is in `CONTRACT.md`. On top of it:
 
-- **Every row has a `source`**: `<alias>:<path>:<line> "<quote>"`.
+- **Every row has a `source`**: `<alias>:<path> "<quote>"`.
   The alias names a root in `sources`. The quote is an exact piece of that line, with no `"` in it.
   `<plugin>/skills/write-prd/book/scripts/parse.py` reads this shape and nothing else.
 - **Every `sources[].root` is relative to the folder `inventory.json` is in**, never an absolute path.
@@ -96,7 +96,7 @@ python3 <plugin>/skills/write-prd/readers/frames/read.py <frames-dir> --out <dir
 
 It reads every `*.json` file under `<frames-dir>`, sub folders too.
 It writes `frames.md` (one line per screen, control and screen text) and `inventory.json`.
-Every source points at a line of `frames.md`: `fig:frames.md:<line> "<the whole line>"`.
+Every source points at a line of `frames.md`: `fig:frames.md "<the whole line>"`.
 
 **Get the frames out of Figma.** Save the file as JSON with the REST API:
 

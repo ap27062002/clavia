@@ -23,7 +23,7 @@ id: dec.2026-11-01.editor-sync-who-may-is-the-developers-call
 question: Should sync and read widen who_may to the person whose own action triggers them, tested by the automation?
 options: [widen who_may and test the caller the same way other document actions do (recommended); keep who_may as actor.editor-connector only, and leave the person-triggered calls unmodeled; leave it for devs]
 chosen: leave it for devs
-reason: pm:answers.md:181 "leave it for devs"
+reason: pm:answers.md "leave it for devs"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

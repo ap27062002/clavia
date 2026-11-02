@@ -9,7 +9,7 @@ status: done
 
 ## 1. Why
 
-The PM dropped masking on 2026-10-29: pm:answers.md:36 "nothing is masked at all: masking is the
+The PM dropped masking on 2026-10-29: pm:answers.md "nothing is masked at all: masking is the
 wrong tool and it is dropped" (dec.2026-10-29.nothing-is-masked-access-is-the-protection). LB-95 had
 already built masking for the decision that answer replaced
 (dec.2026-10-29.kept-for-ever-and-only-free-text-masked): a move into Done called

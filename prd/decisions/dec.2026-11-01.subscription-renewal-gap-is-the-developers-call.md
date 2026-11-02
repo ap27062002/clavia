@@ -20,7 +20,7 @@ id: dec.2026-11-01.subscription-renewal-gap-is-the-developers-call
 question: What happens to emails sent or replied to during a failed subscription-renewal gap?
 options: [queue the gap: once the connection is reconnected, run a delta query covering the whole gap before resuming live webhooks, so every "Emailed" and reply line eventually lands, just late (recommended); accept the gap: anything sent while the subscription was down is never logged, and reconnecting only resumes live events from that point on; leave it for devs]
 chosen: leave it for devs
-reason: pm:answers.md:155 "leave it for devs"
+reason: pm:answers.md "leave it for devs"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

@@ -11,7 +11,7 @@ status: agreed
 [dec.2026-10-31.legal-template-is-the-library](dec.2026-10-31.legal-template-is-the-library.md)
 made `legal_template` the real library a legal admin writes. Giving it the same Open in Word
 feature documents have — the PM's own request
-(`pm:request-2026-10-31-sharepoint.md:14 "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft"`)
+(`pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft"`)
 — needs the same two questions documents already answered: where does the outside file live, and
 what happens to version history when a save comes from Word instead of from the screen. A
 template has no request to group a folder under, and today it has one version number on the row
@@ -24,7 +24,7 @@ id: dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder
 question: Where does a template's editor file live, and does opening one in Word and saving create a real version?
 options: [one shared workspace-level Templates folder holding every template's file, with a real appended versions list replacing the single version number (recommended); one folder per template, each holding that one template's file, with a real versions list; one shared folder, keeping the single-version overwrite model with no history]
 chosen: one shared workspace-level Templates folder holding every template's file, with a real appended versions list replacing the single version number
-reason: pm:answers.md:144 "one shared library folder, one file per template" and pm:answers.md:145 "real version history, like documents"
+reason: pm:answers.md "one shared library folder, one file per template" and pm:answers.md "real version history, like documents"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-31

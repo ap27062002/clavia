@@ -32,17 +32,17 @@ persistence, so a reload leaves no canvas open and no width behind
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| canvas.f.kind | what kind of thing is open | `open.artifact.type` | choice | yes | no | n/a: not an id; it decides which of the two links below the id belongs to | one of two values, `Playbook` or `RequestDraft`, and the whole of what the frame knows about what it is showing. One switch reads it and nothing else does: a playbook draws the live playbook editor, a request draft draws the request panel, and any other value draws nothing. The closed list is kind.canvas. A turn's own artifact card has **five** kinds, and the three the canvas has no value for leave the conversation instead of opening in it — see canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | fe:clavia/artifact/types.ts:7 "export const CanvasType = {" · fe:clavia/artifact/ArtifactViewer.tsx:11 "switch (artifact.type) {" |
-| canvas.f.id | what it points at | `open.artifact.props.entityId` for a playbook, `open.artifact.props.draftId` for a request draft | id | yes | no | canvas.l.playbook, canvas.l.request-draft | the handle of the thing being shown. Which record it names depends on canvas.f.kind: for a playbook it is a `playbook_key`, the handle the whole app and all four playbook automations use rather than a stored row id; for a request it is the id of a draft that lives only in the browser. The frame never checks that a record with this handle exists (canvas.r.the-frame-never-checks-what-it-points-at) | fe:clavia/artifact/types.ts:14 "`entityId` is its playbook_key" · fe:clavia/artifact/types.ts:17 "props: { draftId: string }" |
-| canvas.f.vi | version being read | `open.vi` | number | no | no | n/a: not an id; it is a position in the thing's own version list | which version of the open thing is on screen, as a position in the list, with empty meaning the latest. Only a playbook has versions, so only a playbook canvas can carry a value here; the request panel is drawn with its read-only flag hardcoded off and has no version list to point into | fe:clavia/artifact/artifactStore.ts:11 "The version being read; null is the latest." · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:7 "its name, Submit, full screen and close" |
-| canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts:13 "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route" |
-| canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a playbook's link `/playbooks/<name>/details`, or from a project page's own item. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner | fe:clavia/artifact/artifactStore.ts:15 "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:209 "open.fromList && expanded" |
-| canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts:43 "expanded: false" · fe:clavia/artifact/artifactStore.ts:48 "expanded: full" |
-| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 54% of the main area. It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts:25 "The panel's width in px once dragged" · fe:clavia/clavia.css:1426 "--artifact-w: 54%" |
+| canvas.f.kind | what kind of thing is open | `open.artifact.type` | choice | yes | no | n/a: not an id; it decides which of the two links below the id belongs to | one of two values, `Playbook` or `RequestDraft`, and the whole of what the frame knows about what it is showing. One switch reads it and nothing else does: a playbook draws the live playbook editor, a request draft draws the request panel, and any other value draws nothing. The closed list is kind.canvas. A turn's own artifact card has **five** kinds, and the three the canvas has no value for leave the conversation instead of opening in it — see canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/artifact/ArtifactViewer.tsx "switch (artifact.type) {" |
+| canvas.f.id | what it points at | `open.artifact.props.entityId` for a playbook, `open.artifact.props.draftId` for a request draft | id | yes | no | canvas.l.playbook, canvas.l.request-draft | the handle of the thing being shown. Which record it names depends on canvas.f.kind: for a playbook it is a `playbook_key`, the handle the whole app and all four playbook automations use rather than a stored row id; for a request it is the id of a draft that lives only in the browser. The frame never checks that a record with this handle exists (canvas.r.the-frame-never-checks-what-it-points-at) | fe:clavia/artifact/types.ts "`entityId` is its playbook_key" · fe:clavia/artifact/types.ts "props: { draftId: string }" |
+| canvas.f.vi | version being read | `open.vi` | number | no | no | n/a: not an id; it is a position in the thing's own version list | which version of the open thing is on screen, as a position in the list, with empty meaning the latest. Only a playbook has versions, so only a playbook canvas can carry a value here; the request panel is drawn with its read-only flag hardcoded off and has no version list to point into | fe:clavia/artifact/artifactStore.ts "The version being read; null is the latest." · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "its name, Submit, full screen and close" |
+| canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
+| canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a playbook's link `/playbooks/<name>/details`, or from a project page's own item. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
+| canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts "expanded: false" · fe:clavia/artifact/artifactStore.ts "expanded: full" |
+| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 54% of the main area. It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: 54%" |
 
 **Two more fields of the same store are not written here, and the reason is that they are a
 playbook's and not the frame's.** `flash` is a clause id that was just changed from the chat, which
-the playbook view scrolls to and marks (`fe:clavia/artifact/artifactStore.ts:24 "A clause just
+the playbook view scrolls to and marks (`fe:clavia/artifact/artifactStore.ts "A clause just
 changed from chat"`), and `idxHidden` hides the clause list (`fe:clavia/artifact/artifactStore.ts:26
 "Hides the clause list on every playbook"`). Both are facts about a playbook's clause list, so both
 sit with part-2-playbooks, which this run does not write, and so do the two writes that set them —
@@ -50,16 +50,16 @@ see the Actions table below.
 
 **One more field of the open object is not written here either, and it is a playbook's too.**
 `published` is set when a playbook is opened from its link, `/playbooks/<name>/details`
-(`fe:clavia/artifact/artifactStore.ts:17 "Opened from its link"`), and the playbook viewer then shows
+(`fe:clavia/artifact/artifactStore.ts "Opened from its link"`), and the playbook viewer then shows
 the published version read-only to everybody, the owner included
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:186 "const owner = !!row && canEdit(row, me.userId) && !open.published"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId) && !open.published"`).
 Who may change a playbook is part-2-playbooks', so the frame only carries the flag.
 
 **`idxHidden` does have a consumer, and it is not in the canvas frame at all.** The reader of it is
-the playbook view (`fe:clavia/playbooks/PlaybookView.tsx:218 "const idxHidden = useArtifactStore"`),
+the playbook view (`fe:clavia/playbooks/PlaybookView.tsx "const idxHidden = useArtifactStore"`),
 which hides its clause list on it and offers two controls that write it: Hide Clause List
-(`fe:clavia/playbooks/PlaybookView.tsx:789 "onClick={() => setIdxHidden(true)}>"`) and Show Clause
-List (`fe:clavia/playbooks/PlaybookView.tsx:1189 "onClick={() => setIdxHidden(false)}>"`). It is one
+(`fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setIdxHidden(true)}>"`) and Show Clause
+List (`fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setIdxHidden(false)}>"`). It is one
 value for the whole app rather than one per playbook, which is what the field's own comment says —
 "on every playbook" — and it is never put back when a canvas closes, which is the second half of
 canvas.r.the-width-and-the-hidden-clause-list-outlive-it.
@@ -67,15 +67,15 @@ canvas.r.the-width-and-the-hidden-clause-list-outlive-it.
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| canvas.s.closed | Closed | no canvas at all: the conversation has the whole of the main area, and the resize separator is there but takes no pointer | `open` is empty | canvas.close | canvas.open-playbook, canvas.open-request | no | fe:clavia/artifact/artifactStore.ts:42 "open: null" · fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}" |
-| canvas.s.beside | Beside the conversation | the main area is split in two: the conversation on the left, the canvas on the right at its own width | `open` is set and `expanded` is false | canvas.open-request, canvas.open-playbook, canvas.set-expanded | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css:1444 "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)" · fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}" |
-| canvas.s.full-screen | Full screen over the conversation | the canvas takes the whole main area and the conversation's column is given no width at all, so the conversation is not on screen | `open` is set and `expanded` is true | canvas.set-expanded, canvas.open-playbook | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css:1445 "grid-template-columns: 0 0 minmax(0, 1fr)" · fe:clavia/Shell.tsx:220 "data-expanded={String(!!artifact && expanded)}" |
-| canvas.s.older-version | Reading an older version | the canvas is showing a version that is not the owner's latest, which makes what it draws read-only and says nothing more: no banner, no way back but the version list, no restore. Anyone but the owner is always in this state: they open on the published version and may pick any other, all read-only | `open.vi` is set, or the person is not the owner | canvas.set-version | canvas.set-version, canvas.close | no | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:459 "data-readonly={String(!latest)}" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:203 "const latest = owner && current === last" |
+| canvas.s.closed | Closed | no canvas at all: the conversation has the whole of the main area, and the resize separator is there but takes no pointer | `open` is empty | canvas.close | canvas.open-playbook, canvas.open-request | no | fe:clavia/artifact/artifactStore.ts "open: null" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
+| canvas.s.beside | Beside the conversation | the main area is split in two: the conversation on the left, the canvas on the right at its own width | `open` is set and `expanded` is false | canvas.open-request, canvas.open-playbook, canvas.set-expanded | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)" · fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}" |
+| canvas.s.full-screen | Full screen over the conversation | the canvas takes the whole main area and the conversation's column is given no width at all, so the conversation is not on screen | `open` is set and `expanded` is true | canvas.set-expanded, canvas.open-playbook | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css "grid-template-columns: 0 0 minmax(0, 1fr)" · fe:clavia/Shell.tsx "data-expanded={String(!!artifact && expanded)}" |
+| canvas.s.older-version | Reading an older version | the canvas is showing a version that is not the owner's latest, which makes what it draws read-only and says nothing more: no banner, no way back but the version list, no restore. Anyone but the owner is always in this state: they open on the published version and may pick any other, all read-only | `open.vi` is set, or the person is not the owner | canvas.set-version | canvas.set-version, canvas.close | no | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last" |
 
 ## 4. Part-way states
 None: the canvas holds nobody part way through anything. It moves only when somebody acts on it or
 leaves the page, nothing about it runs on its own, and it has no clock
-(`fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({"`). The waiting a flow
+(`fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({"`). The waiting a flow
 puts a person in belongs to the flow's own thing: a request's waits are on part-4-requests.
 
 ## 5. Part-way things that reach it
@@ -84,8 +84,8 @@ None: this thing has no part-way state, so nothing reaches one through it.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| canvas.l.playbook | n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md | `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts:6 "props: { entityId: playbookKey }" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:527 "`entityId` is a `playbook_key`" |
-| canvas.l.request-draft | n/a: a request draft, which is a row of `useDraftStore` in the browser's memory and not a stored record at all; the request it becomes is part-4-requests' | `open.artifact.props.draftId`, while `open.artifact.type` is `RequestDraft` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: a draft has no archive and no archived state; it is submitted, which makes a request, or it is lost on reload | n/a: drafts are never merged; nothing folds two drafts into one | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts:8 "props: { draftId }" · fe:clavia/artifact/ArtifactViewer.tsx:15 "draftId={artifact.props.draftId}" |
+| canvas.l.playbook | n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md | `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { entityId: playbookKey }" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "`entityId` is a `playbook_key`" |
+| canvas.l.request-draft | n/a: a request draft, which is a row of `useDraftStore` in the browser's memory and not a stored record at all; the request it becomes is part-4-requests' | `open.artifact.props.draftId`, while `open.artifact.type` is `RequestDraft` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: a draft has no archive and no archived state; it is submitted, which makes a request, or it is lost on reload | n/a: drafts are never merged; nothing folds two drafts into one | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { draftId }" · fe:clavia/artifact/ArtifactViewer.tsx "draftId={artifact.props.draftId}" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -112,8 +112,8 @@ Nothing on another thing reaches it.
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| canvas.c.kind-opens-beside | the thing on a card is one the canvas takes | the card's kind is `playbook` and its address matches `/playbooks/<id>`, or its kind is `request` and its address matches `/chat/rq-ses-<id>`. Both halves must hold: a kind the canvas takes whose address does not match the shape fails the test as surely as a kind it does not take, and the card then navigates away instead | fe:clavia/artifact/getArtifactState.ts:16 "case 'playbook': {" · fe:clavia/artifact/getArtifactState.ts:20 "case 'request': {" · fe:clavia/chat/ThreadScreen.tsx:60 "else navigate(a.href)" |
-| canvas.c.on-its-own-page | the canvas is on the page it was opened for | the address the router is on is the same text as `open.route`. It is a comparison of two strings and nothing more: the test knows nothing of threads, playbooks or drafts, so a canvas opened for one conversation does not survive a move to another even when the same thing would be shown | fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route" |
+| canvas.c.kind-opens-beside | the thing on a card is one the canvas takes | the card's kind is `playbook` and its address matches `/playbooks/<id>`, or its kind is `request` and its address matches `/chat/rq-ses-<id>`. Both halves must hold: a kind the canvas takes whose address does not match the shape fails the test as surely as a kind it does not take, and the card then navigates away instead | fe:clavia/artifact/getArtifactState.ts "case 'playbook': {" · fe:clavia/artifact/getArtifactState.ts "case 'request': {" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" |
+| canvas.c.on-its-own-page | the canvas is on the page it was opened for | the address the router is on is the same text as `open.route`. It is a comparison of two strings and nothing more: the test knows nothing of threads, playbooks or drafts, so a canvas opened for one conversation does not survive a move to another even when the same thing would be shown | fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 
 ## 9. Always-true rules
 
@@ -132,9 +132,9 @@ questions: []
 examples: [canvas.x.one-at-a-time]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:42 "open: null"
-  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
-  - fe:clavia/artifact/ArtifactViewer.tsx:10 "const key = getArtifactRemountKey(artifact)"
+  - fe:clavia/artifact/artifactStore.ts "open: null"
+  - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
+  - fe:clavia/artifact/ArtifactViewer.tsx "const key = getArtifactRemountKey(artifact)"
 ```
 
 #### canvas.r.the-frame-never-checks-what-it-points-at · The frame keeps a handle, not a record
@@ -152,9 +152,9 @@ questions: []
 examples: [canvas.x.the-frame-never-checks-what-it-points-at]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:553 "This playbook no longer exists."
-  - fe:clavia/intake/RequestArtifact.tsx:44 "This request draft is gone."
+  - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."
+  - fe:clavia/intake/RequestArtifact.tsx "This request draft is gone."
 ```
 
 This is the one home of every end-of-life answer on both links in section 6. Whatever happens to the
@@ -164,16 +164,16 @@ person.
 
 **The playbook panel has five outcomes, not two**, and the difference matters to anybody reading a
 message off the screen: a failed read says the playbook could not be loaded and to check the
-connection (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:537 "This playbook could not be loaded."`),
+connection (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook could not be loaded."`),
 a playbook this person may not see draws the blocked page instead
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:542 "return <ArtifactBlocked kind="`), a read still running
-says it is opening (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:551 "Opening the playbook"`), a
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "return <ArtifactBlocked kind="`), a read still running
+says it is opening (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Opening the playbook"`), a
 record that is not there says it no longer exists
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:553 "This playbook no longer exists."`), and only the
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."`), and only the
 fifth draws the playbook. **So "no longer exists" is what the person is shown for a handle with nothing
 behind it, and it is not what they are shown for a read that failed** — the two are told apart, and
 neither closes the canvas. The request panel has two outcomes and no loading state of its own
-(`fe:clavia/intake/RequestArtifact.tsx:44 "This request draft is gone."`).
+(`fe:clavia/intake/RequestArtifact.tsx "This request draft is gone."`).
 
 The six values the rule names are the whole of what is kept; what is **not** kept is any claim about
 the record. Which of the six the panel then reads is its own business: `canvas.f.vi`,
@@ -194,19 +194,19 @@ questions: []
 examples: [canvas.x.who-may]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:32 "openArtifact: (artifact: ArtifactState, opts: { route: string;"
-  - fe:clavia/screens/PlaybooksScreen.tsx:21 "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
-  - fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:496 "!canSee(row, me.userId)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:186 "const owner = !!row && canEdit(row, me.userId) && !open.published"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:201 "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
+  - fe:clavia/artifact/artifactStore.ts "openArtifact: (artifact: ArtifactState, opts: { route: string;"
+  - fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
+  - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId) && !open.published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```
 
 The address `/playbooks/<id>` opens a canvas on mount, so the frame is reachable by typing an
 address, which is actor.link-guesser's whole method. **The frame still asks nothing; the playbook
 viewer inside it now does.** It reads the playbook and, when the signed-in person may not see it,
 draws the blocked page in place of the playbook
-(`fe:clavia/playbooks/ArtifactBlocked.tsx:7 "You need access to this artifact"`). Who may see and who
+(`fe:clavia/playbooks/ArtifactBlocked.tsx "You need access to this artifact"`). Who may see and who
 may change a playbook is part-2-playbooks' to write; what this page says is where the check sits —
 inside the viewer, after the frame has opened, and never in the frame itself.
 
@@ -225,14 +225,14 @@ questions: [q.chat-is-not-stored]
 examples: [canvas.x.nothing-stores-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({"
-  - fe:clavia/artifact/artifactStore.ts:42 "open: null"
-  - fe:clavia/artifact/artifactStore.ts:44 "width: null"
+  - fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({"
+  - fe:clavia/artifact/artifactStore.ts "open: null"
+  - fe:clavia/artifact/artifactStore.ts "width: null"
 ```
 
 One address is the exception that proves the shape: `/playbooks/<id>` puts a playbook back in the
 canvas on mount, because the handle is in the address and not in a record
-(`fe:clavia/screens/PlaybooksScreen.tsx:11 "A playbook opened from the list takes the window"`). A
+(`fe:clavia/screens/PlaybooksScreen.tsx "A playbook opened from the list takes the window"`). A
 canvas opened beside a conversation has no address of its own, so there is nothing to put it back
 from. q.chat-is-not-stored is where that is decided for the whole of the master chat, and this rule
 is the canvas's share of it.
@@ -252,8 +252,8 @@ questions: [q.chat-three-card-kinds-leave-the-chat]
 examples: [canvas.x.the-canvas-follows-the-flow]
 proofs: []
 sources:
-  - pm:request-2026-10-29-chat.md:15 "the canvas evrything remains according to the flow"
-  - pm:request-2026-10-29-chat.md:15 "all the ai flows start there"
+  - pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow"
+  - pm:request-2026-10-29-chat.md "all the ai flows start there"
 ```
 
 This is the PM's own sentence about the canvas and it is the target the rest of this page is measured
@@ -278,11 +278,11 @@ questions: [q.chat-three-card-kinds-leave-the-chat]
 examples: [canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card]
 proofs: []
 sources:
-  - fe:clavia/artifact/types.ts:7 "export const CanvasType = {"
-  - fe:clavia/artifact/getArtifactState.ts:11 "or `undefined` when no viewer shows it"
-  - fe:clavia/chat/types.ts:55 "kind: 'playbook' | 'template' | 'contract' | 'doc' | 'request'"
-  - fe:clavia/chat/ThreadScreen.tsx:60 "else navigate(a.href)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route"
+  - fe:clavia/artifact/types.ts "export const CanvasType = {"
+  - fe:clavia/artifact/getArtifactState.ts "or `undefined` when no viewer shows it"
+  - fe:clavia/chat/types.ts "kind: 'playbook' | 'template' | 'contract' | 'doc' | 'request'"
+  - fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"
+  - fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route"
 ```
 
 **Said plainly, because it is the one place this part contradicts the PM.** The target above is that
@@ -314,10 +314,10 @@ questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.x.the-playbook-panel-is-live-and-the-chat-beside-it-is-not]
 proofs: []
 sources:
-  - fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"
-  - fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)"
-  - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
-  - pm:answers.md:65 "which store carries that is the data layer's part to play"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause"
+  - fe:clavia/chat/chatStore.ts "editor.change(spec.change)"
+  - fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)"
+  - pm:answers.md "which store carries that is the data layer's part to play"
 ```
 
 **This defect is fixed, and the rule stays as its record.** LB-169 rewired the playbook turn to
@@ -343,15 +343,15 @@ questions: []
 examples: [canvas.x.the-chat-and-the-panel-must-work-on-the-same-records]
 proofs: []
 sources:
-  - pm:answers.md:65 "a conversation and the panel beside it work on the same records"
-  - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
-  - fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)"
-  - fe:clavia/chat/chatStore.ts:79 "const editor = livePlaybookEditor(pbKey)"
+  - pm:answers.md "a conversation and the panel beside it work on the same records"
+  - pm:answers.md "a change asked for in the chat is the change the panel shows"
+  - fe:clavia/chat/chatStore.ts "editor.change(spec.change)"
+  - fe:clavia/chat/chatStore.ts "const editor = livePlaybookEditor(pbKey)"
 ```
 
 **What this rule deliberately does not say.** It names no store, no table and no automation. The PM's
 answer settles the requirement and hands the mechanism to whoever builds the data layer
-(`pm:answers.md:65 "not a product decision"`), so the book must not read that silence as a choice of
+(`pm:answers.md "not a product decision"`), so the book must not read that silence as a choice of
 either store. What it does settle is that one screen reading two sets of records is not an
 arrangement the product may keep, whichever set survives — and that is the whole of why
 canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is a defect and not a design.
@@ -359,7 +359,7 @@ canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is a defect an
 It also reaches further than the playbook flow it was asked about. The rule is written of the canvas
 and not of playbooks, because every flow that puts something in the canvas beside its conversation is
 in the same position: a request conversation and its request canvas already read one store
-(`fe:clavia/intake/draftStore.ts:2 "The draft's conversation is"`), and meet this rule by accident
+(`fe:clavia/intake/draftStore.ts "The draft's conversation is"`), and meet this rule by accident
 rather than by anybody deciding it.
 
 #### canvas.r.escape-answers-nothing · Escape does nothing to the canvas, and Close is the only way out
@@ -377,8 +377,8 @@ questions: []
 examples: [canvas.x.escape-answers-nothing]
 proofs: []
 sources:
-  - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"
-  - pm:answers.md:66 "so one key never does two different things"
+  - pm:answers.md "Escape closes nothing: the Close control is the only way out"
+  - pm:answers.md "so one key never does two different things"
 ```
 
 **This is not the option this book recommended, and the reason it was not is worth keeping.** The
@@ -408,9 +408,9 @@ questions: []
 examples: [canvas.x.the-width-and-the-hidden-clause-list-outlive-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })"
-  - fe:clavia/artifact/artifactStore.ts:44 "width: null"
-  - fe:clavia/artifact/artifactStore.ts:29 "Hides the clause list on every playbook"
+  - fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })"
+  - fe:clavia/artifact/artifactStore.ts "width: null"
+  - fe:clavia/artifact/artifactStore.ts "Hides the clause list on every playbook"
 ```
 
 The width is the harmless half and the clause list is not. Hiding the clause list is written as one
@@ -435,9 +435,9 @@ questions: []
 examples: [canvas.x.on-a-narrow-window-it-covers-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/clavia.css:1521 "@media (max-width: 1000px) {"
-  - fe:clavia/clavia.css:1522 "grid-template-columns: 0 minmax(0, 1fr)"
-  - fe:clavia/clavia.css:1444 "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)"
+  - fe:clavia/clavia.css "@media (max-width: 1000px) {"
+  - fe:clavia/clavia.css "grid-template-columns: 0 minmax(0, 1fr)"
+  - fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)"
 ```
 
 **What the narrow window changes and what it leaves alone.** The media rule replaces the three-column
@@ -445,8 +445,8 @@ layout above it with two, and the conversation's column is the one set to zero, 
 is off the screen with the canvas merely open rather than full screen. It changes the columns and
 nothing else: the separator still takes a pointer at this width, because the two rules that take the
 pointer off it name the closed state and the full-screen state, and this is neither
-(`fe:clavia/clavia.css:1447 ".main[data-artifact=" ` names the first selector and
-`fe:clavia/clavia.css:1448 ".split { pointer-events: none; }"` the second, with the rule spread
+(`fe:clavia/clavia.css ".main[data-artifact=" ` names the first selector and
+`fe:clavia/clavia.css ".split { pointer-events: none; }"` the second, with the rule spread
 across the two lines).
 What a drag cannot do here is give the conversation its width back, because the layout at this width
 does not read the dragged width at all.
@@ -624,27 +624,27 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: nothing creates a canvas record; there is one canvas and opening something puts it in it | fe:clavia/artifact/artifactStore.ts:42 "open: null" |
-| update | n/a: the canvas has no one update; the four things that can change about it each have their own action below — canvas.set-expanded, canvas.set-version, canvas.set-width, and opening something else | fe:clavia/artifact/artifactStore.ts:50 "setExpanded: (on) => set({ expanded: on })" |
-| delete | n/a: nothing is deleted; closing the canvas is canvas.close, and it destroys no record because there is none | fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })" |
-| archive | n/a: a canvas has no archive and no archived state; it is open or it is not | fe:clavia/artifact/artifactStore.ts:42 "open: null" |
-| restore | n/a: nothing to restore. Nothing records that a canvas was open, so a closed one cannot be put back — see canvas.r.nothing-stores-it | fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({" |
-| move | n/a: a canvas cannot move to another page. It is tied to one address, and a move to another address closes it instead | fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route" |
-| copy | n/a: a canvas is never copied; there is only ever one, and opening a second thing replaces the first | fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published" |
-| merge | n/a: canvases are never merged; nothing anywhere folds two into one | fe:clavia/artifact/artifactStore.ts:42 "open: null" |
-| open a playbook | canvas.open-playbook | fe:clavia/artifact/getArtifactState.ts:6 "export const playbookArtifact = (playbookKey: string)" |
-| open a request | canvas.open-request | fe:clavia/artifact/getArtifactState.ts:8 "export const requestDraftArtifact = (draftId: string)" |
-| close | canvas.close | fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })" |
-| full screen | canvas.set-expanded | fe:clavia/artifact/artifactStore.ts:50 "setExpanded: (on) => set({ expanded: on })" |
-| read a version | canvas.set-version | fe:clavia/artifact/artifactStore.ts:51 "setVersion: (vi) => set((s) => (s.open" |
-| resize | canvas.set-width | fe:clavia/artifact/artifactStore.ts:52 "setWidth: (w) => set({ width: w })" |
-| mark a changed clause | n/a: not written, part-2-playbooks. The value is a playbook clause id, written by the chat and read by the playbook view, so what it means belongs with the clause list | fe:clavia/artifact/artifactStore.ts:53 "setFlash: (id) => set({ flash: id })" |
-| hide the clause list | n/a: not written, part-2-playbooks. It hides one playbook's clause list on every playbook, which is a fact about the clause list and not about the frame | fe:clavia/artifact/artifactStore.ts:54 "setIdxHidden: (on) => set({ idxHidden: on })" |
+| create | n/a: nothing creates a canvas record; there is one canvas and opening something puts it in it | fe:clavia/artifact/artifactStore.ts "open: null" |
+| update | n/a: the canvas has no one update; the four things that can change about it each have their own action below — canvas.set-expanded, canvas.set-version, canvas.set-width, and opening something else | fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })" |
+| delete | n/a: nothing is deleted; closing the canvas is canvas.close, and it destroys no record because there is none | fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
+| archive | n/a: a canvas has no archive and no archived state; it is open or it is not | fe:clavia/artifact/artifactStore.ts "open: null" |
+| restore | n/a: nothing to restore. Nothing records that a canvas was open, so a closed one cannot be put back — see canvas.r.nothing-stores-it | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" |
+| move | n/a: a canvas cannot move to another page. It is tied to one address, and a move to another address closes it instead | fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
+| copy | n/a: a canvas is never copied; there is only ever one, and opening a second thing replaces the first | fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published" |
+| merge | n/a: canvases are never merged; nothing anywhere folds two into one | fe:clavia/artifact/artifactStore.ts "open: null" |
+| open a playbook | canvas.open-playbook | fe:clavia/artifact/getArtifactState.ts "export const playbookArtifact = (playbookKey: string)" |
+| open a request | canvas.open-request | fe:clavia/artifact/getArtifactState.ts "export const requestDraftArtifact = (draftId: string)" |
+| close | canvas.close | fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
+| full screen | canvas.set-expanded | fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })" |
+| read a version | canvas.set-version | fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open" |
+| resize | canvas.set-width | fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })" |
+| mark a changed clause | n/a: not written, part-2-playbooks. The value is a playbook clause id, written by the chat and read by the playbook view, so what it means belongs with the clause list | fe:clavia/artifact/artifactStore.ts "setFlash: (id) => set({ flash: id })" |
+| hide the clause list | n/a: not written, part-2-playbooks. It hides one playbook's clause list on every playbook, which is a fact about the clause list and not about the frame | fe:clavia/artifact/artifactStore.ts "setIdxHidden: (on) => set({ idxHidden: on })" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width | none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts:49 "close: () => set({ open: null, expanded: false })" |
+| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width | none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
 
 **Nothing in the canvas is personal**, so none of the four privacy traps this book checks for can
 reach it: the seven fields are two choices, two handles, an address, a flag and a number, and the
@@ -655,14 +655,14 @@ and it cannot be audited either.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| canvas.keep.lives-in-the-browser | A canvas is kept for as long as the page is open and no longer. Closing it, moving to another page, or reloading ends it, and there is nothing left behind: no row, no log, no history. It holds no personal value, so there is nothing to erase and no erase to build — and if q.chat-is-not-stored is answered any way but "it stays a prototype", a keep rule will have to be written for whatever then records a conversation, and this row says nothing about that | n/a: no duty names the canvas; the duties on part-0-front/goals-duties-cost.md are about a request's record, and the canvas writes none | fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route" |
+| canvas.keep.lives-in-the-browser | A canvas is kept for as long as the page is open and no longer. Closing it, moving to another page, or reloading ends it, and there is nothing left behind: no row, no log, no history. It holds no personal value, so there is nothing to erase and no erase to build — and if q.chat-is-not-stored is answered any way but "it stays a prototype", a keep rule will have to be written for whatever then records a conversation, and this row says nothing about that | n/a: no duty names the canvas; the duties on part-0-front/goals-duties-cost.md are about a request's record, and the canvas writes none | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| canvas.conflict.five-card-kinds-two-canvas-kinds | the canvas takes two kinds of thing, a playbook and a request draft, and the viewer switches on nothing else | a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So for three of the five the canvas does not follow the flow, it leaves it, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere, so two of the three arise in practice | q.chat-three-card-kinds-leave-the-chat | fe:clavia/artifact/types.ts:7 "export const CanvasType = {" · fe:clavia/chat/types.ts:55 "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx:60 "else navigate(a.href)" · pm:request-2026-10-29-chat.md:15 "the canvas evrything remains according to the flow" |
-| canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources disagreed in the code while agreeing about what ought to be. **Closed on 2026-10-30 by LB-169**: the turn now writes through the live playbook editor itself (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records is `today`), and this row is kept as the record of the gap and of its closing | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause" · fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)" · fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)" |
-| canvas.conflict.escape-closes-only-one-of-the-two-kinds | the code's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook viewer, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the playbook viewer cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "Escape leaves full screen, then closes" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:253 "document.addEventListener('keydown', key)" · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:8 "export default function RequestDraftArtifact({ draftId }" |
+| canvas.conflict.five-card-kinds-two-canvas-kinds | the canvas takes two kinds of thing, a playbook and a request draft, and the viewer switches on nothing else | a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So for three of the five the canvas does not follow the flow, it leaves it, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere, so two of the three arise in practice | q.chat-three-card-kinds-leave-the-chat | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/chat/types.ts "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow" |
+| canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources disagreed in the code while agreeing about what ought to be. **Closed on 2026-10-30 by LB-169**: the turn now writes through the live playbook editor itself (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records is `today`), and this row is kept as the record of the gap and of its closing | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause" · fe:clavia/chat/chatStore.ts "editor.change(spec.change)" · fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)" |
+| canvas.conflict.escape-closes-only-one-of-the-two-kinds | the code's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook viewer, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the playbook viewer cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "document.addEventListener('keydown', key)" · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "export default function RequestDraftArtifact({ draftId }" |
 
 ## 14. Open questions
 
@@ -689,7 +689,7 @@ default_if_no_answer: the live records: the turn calls the same playbook runs th
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the playbook flow
 status: answered
-answer: a conversation and the panel beside it work on the same records, so a change asked for in the chat is the change the panel shows (pm:answers.md:65 "a conversation and the panel beside it work on the same records"), and which store carries them is the data layer's part rather than a product decision (pm:answers.md:65 "not a product decision"). Carried by canvas.r.the-chat-and-the-panel-must-work-on-the-same-records under dec.2026-10-27.pm-is-the-reference; canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is kept as the record of today
+answer: a conversation and the panel beside it work on the same records, so a change asked for in the chat is the change the panel shows (pm:answers.md "a conversation and the panel beside it work on the same records"), and which store carries them is the data layer's part rather than a product decision (pm:answers.md "not a product decision"). Carried by canvas.r.the-chat-and-the-panel-must-work-on-the-same-records under dec.2026-10-27.pm-is-the-reference; canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is kept as the record of today
 ```
 
 ```question
@@ -702,5 +702,5 @@ default_if_no_answer: Escape is the canvas's, so it leaves full screen and then 
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: Escape closes nothing, and the Close control is the only way out (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"), so one key never does two different things (pm:answers.md:66 "so one key never does two different things"). **Not the recommended option**, which would have moved the handler to the frame. Carried by canvas.r.escape-answers-nothing under dec.2026-10-27.pm-is-the-reference
+answer: Escape closes nothing, and the Close control is the only way out (pm:answers.md "Escape closes nothing: the Close control is the only way out"), so one key never does two different things (pm:answers.md "so one key never does two different things"). **Not the recommended option**, which would have moved the handler to the frame. Carried by canvas.r.escape-answers-nothing under dec.2026-10-27.pm-is-the-reference
 ```

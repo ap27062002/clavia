@@ -42,9 +42,9 @@ questions: []
 examples: [conv.money.x.a-money-figure-is-a-dollar-sign-and-two-decimals]
 proofs: []
 sources:
-  - fe:clavia/chat/cost.ts:37 "n < 0.01 && n > 0 ? '<$0.01'"
-  - fe:clavia/chat/ThreadScreen.tsx:172 "{usd(costOf(m))}"
-  - fe:clavia/chat/CostButton.tsx:35 "{total.toFixed(2)}"
+  - fe:clavia/chat/cost.ts "n < 0.01 && n > 0 ? '<$0.01'"
+  - fe:clavia/chat/ThreadScreen.tsx "{usd(costOf(m))}"
+  - fe:clavia/chat/CostButton.tsx "{total.toFixed(2)}"
 ```
 
 This much is true of both places a sum of money is drawn, and they get there by different routes: the
@@ -67,18 +67,18 @@ questions: []
 examples: [conv.money.x.a-sum-under-a-cent-is-never-rounded-to-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/cost.ts:37 "n < 0.01 && n > 0 ? '<$0.01'"
-  - fe:clavia/chat/ThreadScreen.tsx:172 "{usd(costOf(m))}"
-  - fe:clavia/chat/CostButton.tsx:30 "This chat has cost ${usd(total)}"
+  - fe:clavia/chat/cost.ts "n < 0.01 && n > 0 ? '<$0.01'"
+  - fe:clavia/chat/ThreadScreen.tsx "{usd(costOf(m))}"
+  - fe:clavia/chat/CostButton.tsx "This chat has cost ${usd(total)}"
 ```
 
 **The rule is scoped to those two places because there is a third that does not keep it, and the
 scope is the honest way to say so.** The conversation's header draws a single button. Its tooltip is
 built with the shared formatter, so a total above zero and under a cent reads
-`This chat has cost <$0.01` (fe:clavia/chat/CostButton.tsx:30 "This chat has cost ${usd(total)}").
+`This chat has cost <$0.01` (fe:clavia/chat/CostButton.tsx "This chat has cost ${usd(total)}").
 The figure on the face of that same button does not use the formatter at all: it draws its own dollar
 sign and prints the total to two decimals with no guard
-(fe:clavia/chat/CostButton.tsx:35 "{total.toFixed(2)}"). So one control, at one moment, shows
+(fe:clavia/chat/CostButton.tsx "{total.toFixed(2)}"). So one control, at one moment, shows
 `$0.00` and says under a cent.
 
 **Why this rule is scoped and `today` rather than a conflict waiting to be settled.** It carried
@@ -109,9 +109,9 @@ questions: []
 examples: [conv.money.x.a-money-figure-is-also-drawn-as-a-band-against-five-dollars]
 proofs: []
 sources:
-  - fe:clavia/chat/cost.ts:35 "n < 2 ? 'low' : n < 5 ? 'mid' : 'high'"
-  - fe:clavia/chat/cost.ts:34 "past it, start a new one."
-  - fe:clavia/chat/CostButton.tsx:9 "data-band={costBand(total)}"
+  - fe:clavia/chat/cost.ts "n < 2 ? 'low' : n < 5 ? 'mid' : 'high'"
+  - fe:clavia/chat/cost.ts "past it, start a new one."
+  - fe:clavia/chat/CostButton.tsx "data-band={costBand(total)}"
 ```
 
 #### conv.money.r.nothing-meters-a-money-figure-in-the-chat · No money figure in the chat is metered by anything
@@ -129,18 +129,18 @@ questions: [q.chat-cost-is-invented]
 examples: [conv.money.x.nothing-meters-a-money-figure-in-the-chat]
 proofs: []
 sources:
-  - fe:clavia/chat/cost.ts:6 "const TIER = {"
-  - fe:clavia/chat/cost.ts:18 "const words = m.text.split(/\s+/).filter(Boolean).length"
-  - fe:clavia/chat/chatStore.ts:30 "There is no model behind this"
+  - fe:clavia/chat/cost.ts "const TIER = {"
+  - fe:clavia/chat/cost.ts "const words = m.text.split(/\s+/).filter(Boolean).length"
+  - fe:clavia/chat/chatStore.ts "There is no model behind this"
 ```
 
 Who decides whether this figure is shown at all is the developers', under the answer in §4; this
 rule stays `status: today` because it describes what the product does now, not what anybody owes.
 
 The two tiers the arithmetic prices against are named `opus` and `sonnet`
-(fe:clavia/chat/cost.ts:7 "opus: { in: 15, out: 75 }", fe:clavia/chat/cost.ts:8 "sonnet: { in: 3, out: 15 }").
+(fe:clavia/chat/cost.ts "opus: { in: 15, out: 75 }", fe:clavia/chat/cost.ts "sonnet: { in: 3, out: 15 }").
 **One of those two names is a model the composer offers and the other is offered nowhere**:
-screen.composer.model-pick lists Claude Sonnet 5 (fe:clavia/chat/Composer.tsx:89 "sonnet', n: 'Claude Sonnet 5'")
+screen.composer.model-pick lists Claude Sonnet 5 (fe:clavia/chat/Composer.tsx "sonnet', n: 'Claude Sonnet 5'")
 and offers nothing called Opus. Which tier a turn is priced at is decided by whether the reply
 produced a card or claimed more than four result rows, never by what anybody picked — the pick does
 not reach the turn at all (chat-thread.ask.r.the-model-choice-never-reaches-the-turn). So the cheaper
@@ -218,7 +218,7 @@ field rather than here.
 **It was answered by delegation, and that is worth stating rather than passing over.** The PM settled
 on 2026-10-29 that whether a reply shows a money figure, a measure of use or nothing at all is the
 developers' call
-(pm:answers.md:59 "whether a money figure, a measure of use or nothing at all is shown for a reply is theirs to settle").
+(pm:answers.md "whether a money figure, a measure of use or nothing at all is shown for a reply is theirs to settle").
 The choice was put to them as a product one — a price in dollars worked out from word counts is a
 thing a person reads, quotes and plans around, which is different in kind from a mechanism nobody
 sees — and they left it with the developers knowingly. So what this page now records is the whole of

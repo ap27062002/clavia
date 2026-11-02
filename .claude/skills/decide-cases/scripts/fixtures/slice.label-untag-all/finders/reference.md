@@ -8,4 +8,4 @@ status: done
 
 | id | hard part | why it is hard for this change | evidence |
 |---|---|---|---|
-| reference.1 | the reference product removes the label from all tasks before the delete | our rule must match it for every task, at any count | docs:delete-a-label.md:3 "removed from all of them" |
+| reference.1 | the reference product removes the label from all tasks before the delete | our rule must match it for every task, at any count | docs:delete-a-label.md "removed from all of them" |

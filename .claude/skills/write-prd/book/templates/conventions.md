@@ -37,7 +37,7 @@ questions: []
 examples: [conv.screens.x.deleted-label]
 proofs: []
 sources:
-  - pm:answers.md:9 "show the last name, marked deleted"
+  - pm:answers.md "show the last name, marked deleted"
 ```
 
 ## 3. Examples

@@ -4,6 +4,7 @@ kind: action
 thing: task
 verb: domain
 title: Mark a task done
+feature: feat.tasks.scope.tasks
 who_may: [actor.member]
 started_from: [screen.task-board.mark-done]
 touches: []
@@ -41,7 +42,7 @@ questions: []
 examples: [task.complete.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/tasks.py:20 "cancelled"
+  - app:server/tasks.py "cancelled"
 ```
 
 ## 3. Examples
@@ -79,6 +80,8 @@ None: marking a task done changes no link.
 | task.complete.k.time | time | n/a: the change takes effect at once |
 | task.complete.k.changed-while-open | changed-while-open | n/a: the card shows only the done flag, and the board reloads every card after any write |
 | task.complete.k.input-while-busy | input-while-busy | n/a: Mark done turns off until the call ends |
+| task.complete.k.empty-input | empty-input | n/a: Mark done takes no input; it acts on the card it sits on |
+| task.complete.k.deleted-link | deleted-link | n/a: the app never deletes a project, only archives it, so a task's project is always there |
 
 ## 7. Screen text that must match
 None: the screen says Mark done and promises nothing more.

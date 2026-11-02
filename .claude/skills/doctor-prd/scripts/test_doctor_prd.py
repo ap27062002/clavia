@@ -211,7 +211,9 @@ def test_build_page():
     check("page has a title", "<title>Taskboard book health</title>" in page)
     check("page shows the serious gaps tile", 'data-k="tiles.serious_gaps">2<' in page)
     check("page lists the jobs", "privacy gap on task archive" in page)
-    check("page has all 9 sections", page.count('<section') == 9)
+    check("page has all 10 sections", page.count('<section') == 10)
+    check("page shows the steps the person took", 'data-k="progress.person_steps">' in page)
+    check("page shows tickets by status", 'data-k="sync.by_status.dev-todo">' in page)
     check("page names the main commit", h["run"]["main_commit"] in page)
     check("same input, same page", page == bp.build_page(h, jobs, "Taskboard"))
     h["last"] = {"tiles": {"serious_gaps": 5}}
@@ -408,6 +410,46 @@ def test_last_run_skips_broken():
     last = mh.last_run(work, TODAY)
     check("last run skips a broken health.json (planted)", last.get("run", {}).get("date") == "2026-10-27"
           and last["tiles"]["serious_gaps"] == 9)
+
+
+def test_progress_and_next_step_numbers():
+    """The three numbers each version is measured by, and the counts /next-step picks from."""
+    root, tracker = make_repo()
+    work = os.path.join(root, "prd-work")
+    os.makedirs(os.path.join(work, "next-step"))
+    with open(os.path.join(work, "next-step", "log.jsonl"), "w") as fh:
+        fh.write('{"run": "r1", "step": "start", "count": 0, "person": true}\n')
+        fh.write('{"run": "r1", "step": "build", "count": 2, "person": false}\n')
+        fh.write('{"run": "r1", "step": "questions", "count": 3, "person": true}\n')
+    sd = os.path.join(work, "slices", "slice.task-create")
+    os.makedirs(sd)
+    with open(os.path.join(sd, "questions.md"), "w") as fh:
+        fh.write("```question\nid: q.a\nstatus: answered\nanswer: keep it (person: Ann, 2026-10-29)\n```\n"
+                 "```question\nid: q.b\nstatus: open\nanswer: none\n```\n"
+                 "```question\nid: q.c\nstatus: answered\nanswer: decided by the agent\n```\n")
+    with open(os.path.join(sd, "proof-results.md"), "w") as fh:
+        fh.write("| proof | round | result | evidence | kind | rule | bug |\n|---|---|---|---|---|---|---|\n"
+                 "| p1 | 1 | pass | e | new | r | none |\n"
+                 "| p2 | 1 | fail | e | new | r | bug: bug.x |\n"
+                 "| p2 | 2 | pass | e | new | r | none |\n"
+                 "| p3 | 1 | not-run | e | new | r | not-run: waits |\n")
+    mh = _load("doctor_prd_make_health", os.path.join(HERE, "make_health.py"))
+    h = mh.make_health(root, FOLDERS, TODAY, tracker, "K01 block 0\n", "git:abc")
+    p = h["progress"]
+    check("progress: steps a person took are the log lines marked person", p["person_steps"] == 2)
+    check("progress: questions asked are answer rows plus slice answers by a person", p["questions_asked"] == 3)
+    check("progress: a proof that passed only in round 2 is not a first-time pass (planted)",
+          p["proofs_first_time"] == 1 and p["proofs_run"] == 2)
+    check("sync: tickets per status key", isinstance(h["sync"]["by_status"], dict)
+          and sum(h["sync"]["by_status"].values()) == h["sync"]["tickets_read"])
+    check("pm: ready_to_answer is a number or not checked with a reason",
+          isinstance(h["pm"]["ready_to_answer"], int)
+          or (h["pm"]["ready_to_answer"] == "not checked" and h["pm"]["ready_problem"]))
+    bad = os.path.join(root, "tracker-bad.json")
+    with open(bad, "w") as fh:
+        json.dump({"unchecked": "sign-in failed", "fetched_at": "2026-10-30T08:00:00Z"}, fh)
+    h2 = mh.make_health(root, FOLDERS, TODAY, bad, "K01 block 0\n", "git:abc")
+    check("sync: a failed tracker read makes by_status not checked", h2["sync"]["by_status"] == "not checked")
 
 
 def main():

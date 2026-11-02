@@ -9,7 +9,8 @@
    - a target rule changes from today to decided, with a new number   -> rule-differs
    find.py must find all 3, and nothing else.
 3. Confirms the 3 the way an agent would (done/<part>.json). check.py must pass.
-4. Breaks one row at a time: no source quote (G2), a book id nobody has (G1), no slice id (G5).
+4. Breaks one row at a time: no source quote (G2), a book id nobody has (G1), no slice id (G5),
+   a home feature that is blank, not a live `in` scope row, or not the one its slice names (G12).
    check.py must fail each time.
 5. Seeds from fixtures/findings-sample.md. Each finding must become a candidate row.
 
@@ -26,6 +27,11 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # the Taskboard sample
 FIX = os.path.join(HERE, "fixtures")
 PLANTED = {"missing-action:invoice.void", "stale-code:customer.merge", "rule-differs:invoice.create.r.due-in-30"}
+# One row per screen that calls something, always (#91): a script cannot see what a screen shows
+# when an answer is not a plain success, so the confirmer answers each question.
+SCREEN_ROWS = {"rule-differs:screen.customer-list.not-ok-answer", "rule-differs:screen.invoice-list.not-ok-answer"}
+SCREEN_ANSWERS = ("refused: the screen shows the refusal's reason; failed: an error line; "
+                  "no status: treated as failed; new scope: n/a, the screen reads no scope; dialog input: n/a, no dialog")
 
 VOID_PAGE = """---
 id: invoice.void
@@ -33,6 +39,7 @@ kind: action
 thing: invoice
 verb: domain
 title: Void an invoice
+feature: feat.billing.scope.invoices
 who_may: [actor.clerk]
 started_from: [screen.invoice-list.void]
 touches: []
@@ -66,7 +73,7 @@ questions: []
 examples: []
 proofs: []
 sources:
-  - ref:billing-guide.md:12 "Only open invoices can be voided"
+  - ref:billing-guide.md "Only open invoices can be voided"
 ```
 """
 
@@ -125,17 +132,17 @@ def main():
 
         # 1. clean
         code, out = run(*find)
-        expect(code == 0 and ids(gaps) == set(), "clean fixture gives 0 candidates", out)
+        expect(code == 0 and ids(gaps) == SCREEN_ROWS, "clean fixture gives 0 candidates, but one per screen", out)
 
         # 2. plant 3 gaps
         with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
             fh.write(VOID_PAGE)
         edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
-             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md \"voided\" |\n| create | invoice.create |")
         with open(inv) as fh:
             data = json.load(fh)
         data["actions"].append({"id": "customer.merge", "thing": "customer", "verb": "merge", "started_from": [],
-                                "source": "app:server/billing.py:21 \"def merge_customers(keep_id, drop_id):\""})
+                                "source": "app:server/billing.py \"def merge_customers(keep_id, drop_id):\""})
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
@@ -144,25 +151,35 @@ def main():
         code, out = run(*find)
         found = ids(gaps)
         expect(PLANTED <= found, f"all 3 planted gaps found (missing: {sorted(PLANTED - found)})", out)
-        expect(found == PLANTED, f"nothing else found (extra: {sorted(found - PLANTED)})", out)
+        expect(found == PLANTED | SCREEN_ROWS, f"nothing else found (extra: {sorted(found - PLANTED - SCREEN_ROWS)})", out)
         with open(os.path.join(gaps, "gaps.json")) as fh:
             rows = {r["id"]: r for r in json.load(fh)["rows"]}
         want = {"rule-differs:invoice.create.r.due-in-30": "slice.bill-a-customer",
                 "missing-action:invoice.void": "slice.invoice-void", "stale-code:customer.merge": "slice.customer-merge"}
-        got = {i: r.get("slice") for i, r in rows.items()}
+        got = {i: r.get("slice") for i, r in rows.items() if i not in SCREEN_ROWS}
         expect(got == want, f"each gap gets its book slice, or a suggested slice.<thing>-<slug> (got {got})")
+        homes = {i: r.get("feature") for i, r in rows.items() if i not in SCREEN_ROWS}
+        expect(homes == {"rule-differs:invoice.create.r.due-in-30": "feat.billing.scope.invoices",
+                         "missing-action:invoice.void": "feat.billing.scope.invoices",
+                         "stale-code:customer.merge": ""},
+               f"each gap gets its action's home feature; a gap whose action the book lacks gets none (got {homes})")
         expect(all(r["part"] == "part-1-billing" for r in rows.values()), "every planted gap is put in its part")
         expect(os.path.isfile(os.path.join(gaps, "todo", "part-1-billing.json")), "todo file written for the part")
         code, out = run("check.py", gaps)
-        expect(code == 1 and check_line(out, "G7") == 3, "check fails while 3 candidates are left (G7)", out)
+        expect(code == 1 and check_line(out, "G7") == 5, "check fails while 3 candidates and 2 screen rows are left (G7)", out)
 
         # 3. confirm the 3, as an agent would
-        src = {"missing-action:invoice.void": "app:server/billing.py:4 \"INVOICE_STATUSES = [\"",
-               "stale-code:customer.merge": "app:server/billing.py:21 \"def merge_customers(keep_id, drop_id):\"",
-               "rule-differs:invoice.create.r.due-in-30": "app:server/billing.py:17 \"due_days = 30\""}
+        src = {"missing-action:invoice.void": "app:server/billing.py \"INVOICE_STATUSES = [\"",
+               "stale-code:customer.merge": "app:server/billing.py \"def merge_customers(keep_id, drop_id):\"",
+               "rule-differs:invoice.create.r.due-in-30": "app:server/billing.py \"due_days = 30\""}
         done = []
         for rid, r in rows.items():
+            if rid in SCREEN_ROWS:
+                done.append(dict(r, status="dropped", reason=SCREEN_ANSWERS, found_by="test-agent"))
+                continue
             r = dict(r, status="confirmed", source=src[rid], found_by="test-agent")
+            if not r["feature"]:                  # the book has no customer.merge page: the confirmer picks
+                r["feature"] = "feat.billing.scope.customers"
             if r["kind"] == "missing-action":
                 r["code_does"] = "invoice statuses are open and paid only; nothing voids an invoice"
                 r["severity"] = "money"
@@ -259,6 +276,43 @@ def main():
         with open(done_path, "w") as fh:
             json.dump(done, fh, indent=1)
 
+        # 4d. every confirmed row names one home feature, shared by its whole slice
+        merge = "stale-code:customer.merge"
+        for what, change in (("a blank feature", {"feature": ""}),
+                             ("a scope row no feature page has", {"feature": "feat.billing.scope.gone"}),
+                             ("a scope row marked out", {"feature": "feat.billing.scope.refunds"}),
+                             ("a slice whose rows name 2 features", {"slice": "slice.invoice-void"})):
+            with open(done_path, "w") as fh:
+                json.dump([dict(r, **change) if r["id"] == merge else r for r in done], fh, indent=1)
+            code, out = run("check.py", done_path)
+            expect(code == 1 and check_line(out, "G12") == 1, f"G12 fires on {what}", out)
+        old_rows = [{k: v for k, v in r.items() if k != "feature"} for r in done]
+        with open(done_path, "w") as fh:
+            json.dump(old_rows, fh, indent=1)
+        code, out = run("check.py", done_path)
+        expect(code == 0 and check_line(out, "G12") == 0 and check_line(out, "R3") == 3,
+               "a row with no feature key, confirmed before rows had one, is listed by R3 and not blocked", out)
+        run("join.py", gaps)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            joined = {r["id"]: r for r in json.load(fh)["rows"]}
+        expect(joined["missing-action:invoice.void"].get("feature") == "feat.billing.scope.invoices",
+               "join.py takes the candidate's feature when the done row has none")
+        cand_path = os.path.join(gaps, "candidates.json")
+        with open(cand_path) as fh:
+            cand_data = json.load(fh)
+        with open(cand_path, "w") as fh:
+            json.dump(dict(cand_data, rows=[{k: v for k, v in r.items() if k != "feature"} for r in cand_data["rows"]]),
+                      fh, indent=1)
+        run("join.py", gaps)
+        code, out = run("check.py", gaps)
+        expect(code == 0 and check_line(out, "R3") == 3,
+               "an old gap list, rows and candidates with no feature key, still joins and passes; R3 lists its rows", out)
+        with open(cand_path, "w") as fh:
+            json.dump(cand_data, fh, indent=1)
+        with open(done_path, "w") as fh:
+            json.dump(done, fh, indent=1)
+        run("join.py", gaps)
+
         # 5. seed from a findings file
         code, out = run(*find, "--seed", os.path.join(FIX, "findings-sample.md"))
         seeded = {i for i in ids(gaps) if i.startswith("seed:")}
@@ -331,6 +385,8 @@ def main():
     test_join_also()
     test_old_versions()
     test_id_gone()
+    test_not_ok_answers()
+    test_slice_feature()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -368,7 +424,7 @@ ALWAYS_RULE = (
     "examples: []\n"
     "proofs: []\n"
     "sources:\n"
-    "  - app:server/billing.py:20 \"invoice_number =\"\n"
+    "  - app:server/billing.py \"invoice_number =\"\n"
     "```"
 )
 
@@ -435,12 +491,12 @@ def test_more_fixes():
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
         edit(page,
              '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
-             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |',
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |',
              '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
-             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |\n'
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |\n'
              '| invoice.create~invoice.l.customer-extra | invoice.l.customer | cascade | a second effect '
              'that follows the same rule | invoice.create.r.due-in-30 | decided | '
-             'app:server/billing.py:17 "due_days = 30" |')
+             'app:server/billing.py "due_days = 30" |')
         code, out = run(*find, "--only", "invoice.create")
         got = cand(gaps)
         expect("rule-differs:invoice.create.r.due-in-30" in got, "the rule itself is still a candidate", out)
@@ -458,13 +514,13 @@ def test_more_fixes():
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
         edit(page,
              '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
-             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |',
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |',
              '| invoice.create~invoice.l.customer | invoice.l.customer | keep | the customer id is stored and '
-             'never changes | n/a: no rule cited | decided | app:server/billing.py:16 "no such customer" |')
+             'never changes | n/a: no rule cited | decided | app:server/billing.py "no such customer" |')
         bpage = os.path.join(built, "part-1-billing", "invoice", "create.md")
         edit(bpage,
              '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
-             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |\n',
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |\n',
              '')  # the as-built book never had a row for this link
         code, out = run(*find, "--only", "invoice.create~invoice.l.customer")
         expect("ripple-differs:invoice.create~invoice.l.customer" not in cand(gaps),
@@ -512,13 +568,13 @@ def test_more_fixes():
     try:
         edit(os.path.join(book, "screens", "index.md"),
              '| screen.invoice-list.new-invoice | New invoice | top of the list | invoice.create | '
-             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |',
+             'actor.clerk | app:web/InvoiceList.tsx "New invoice" |',
              '| screen.invoice-list.new-invoice | New invoice | top of the list | invoice.create | '
-             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |\n'
+             'actor.clerk | app:web/InvoiceList.tsx "New invoice" |\n'
              '| screen.invoice-list.new-invoice-2 | New invoice | top of the list | invoice.create | '
-             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |\n'
+             'actor.clerk | app:web/InvoiceList.tsx "New invoice" |\n'
              '| screen.invoice-list.ghost-button | Ghost button | top of the list | invoice.create | '
-             'actor.clerk | app:web/InvoiceList.tsx:3 "This text is not in the file" |')
+             'actor.clerk | app:web/InvoiceList.tsx "This text is not in the file" |')
         code, out = run(*find, "--only", "screen.invoice-list")
         got = cand(gaps)
         expect("missing-screen-control:screen.invoice-list.new-invoice-2" not in got,
@@ -561,7 +617,7 @@ def test_more_fixes():
             data = json.load(fh)
         data["automations"].append({"id": "auto-known", "name": "Known caller", "version": 1, "trigger": [],
                                     "writes": [], "reads": [], "calls": ["auto-missing"],
-                                    "source": "app:server/billing.py:1 \"known\""})
+                                    "source": "app:server/billing.py \"known\""})
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         code, out = run(*find)
@@ -619,7 +675,7 @@ def test_more_fixes():
              "id: invoice.create.r.visible-now\n"
              "ears: event\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
              "questions: []\nexamples: []\nproofs: []\n"
-             "sources:\n  - app:server/billing.py:17 \"due_days = 30\"\n"
+             "sources:\n  - app:server/billing.py \"due_days = 30\"\n"
              "```\n\n## 3. Examples")
         edit(page, "## 7. Screen text that must match\nNone: the button says New invoice and nothing more.",
              "## 7. Screen text that must match\n"
@@ -653,13 +709,13 @@ def test_more_fixes():
         with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
             fh.write(VOID_PAGE)
         edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
-             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md \"voided\" |\n| create | invoice.create |")
         with open(inv) as fh:
             data = json.load(fh)
         # something else in the code happens to share this exact id -- the absence check
         # alone (missing_actions) would call the not-built page covered by this
         data["actions"].append({"id": "invoice.void", "thing": "invoice", "verb": "domain", "started_from": [],
-                                "source": "app:server/billing.py:30 \"def unrelated_void_helper():\""})
+                                "source": "app:server/billing.py \"def unrelated_void_helper():\""})
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         code, out = run(*find, "--only", "invoice.void")
@@ -777,7 +833,7 @@ ROLLBACK_RULE = (
     "examples: []\n"
     "proofs: []\n"
     "sources:\n"
-    "  - app:server/billing.py:17 \"due_days = 30\"\n"
+    "  - app:server/billing.py \"due_days = 30\"\n"
     "```\n\n"
     "#### invoice.create.r.due-in-30"
 )
@@ -900,8 +956,8 @@ def test_join_fixes():
 
         # same border id confirmed differently by two chunk files of one part: the
         # later one (part-1-billing-2) wins, not a refused write
-        row_v1 = dict(a, status="confirmed", source='app:x.py:1 "one"', reason="")
-        row_v2 = dict(a, status="confirmed", source='app:x.py:1 "one"', code_does="the final word", reason="")
+        row_v1 = dict(a, status="confirmed", source='app:x.py "one"', reason="")
+        row_v2 = dict(a, status="confirmed", source='app:x.py "one"', code_does="the final word", reason="")
         with open(os.path.join(done, "part-1-billing-1.json"), "w") as fh:
             json.dump([row_v1], fh)
         with open(os.path.join(done, "part-1-billing-2.json"), "w") as fh:
@@ -974,7 +1030,7 @@ def test_check_g8():
         expect(code == 1 and check_line(out, "G8") == 1,
                "todo.21: a drop reason starting 'as-built [' is blocked too", out)
 
-        write("fixed: the newest version 9 does it, see app:server/billing.py:12 \"fixed\"")
+        write("fixed: the newest version 9 does it, see app:server/billing.py \"fixed\"")
         code, out = run("check.py", gaps)
         expect(code == 0 and check_line(out, "G8") == 0, "a real drop reason still passes", out)
     finally:
@@ -1024,9 +1080,9 @@ def test_screen_texts_built():
         data["screen_texts"] = [
             {"screen": "invoice-list", "kind": "error", "built_from": ["count"],
              "text": "This customer has <count> open invoices and cannot be deleted",
-             "source": "app:web/InvoiceList.tsx:3 \"New invoice\""},
+             "source": "app:web/InvoiceList.tsx \"New invoice\""},
             {"screen": "invoice-list", "kind": "toast", "built_from": [], "text": "Invoice saved",
-             "source": "app:web/InvoiceList.tsx:3 \"New invoice\""},
+             "source": "app:web/InvoiceList.tsx \"New invoice\""},
         ]
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
@@ -1067,9 +1123,9 @@ def test_merge_keeps_worse_severity():
 
 
 NOTE_FIELDS = (
-    '| invoice.f.note-mode | note mode | `note_mode` | choice | yes | no | n/a: not an id | short or long: which field holds the note | app:server/notes.py:3 "note_mode" |\n'
-    '| invoice.f.note | note | `note` | text | when invoice.f.note-mode = short | no | n/a: not an id | the note, when it is short | app:server/notes.py:5 "note" |\n'
-    '| invoice.f.long-note | long note | `long_note` | text | when invoice.f.note-mode = long | no | n/a: not an id | the note, when it is long | app:server/notes.py:4 "long_note" |\n'
+    '| invoice.f.note-mode | note mode | `note_mode` | choice | yes | no | n/a: not an id | short or long: which field holds the note | app:server/notes.py "note_mode" |\n'
+    '| invoice.f.note | note | `note` | text | when invoice.f.note-mode = short | no | n/a: not an id | the note, when it is short | app:server/notes.py "note" |\n'
+    '| invoice.f.long-note | long note | `long_note` | text | when invoice.f.note-mode = long | no | n/a: not an id | the note, when it is long | app:server/notes.py "long_note" |\n'
 )
 NOTE_WRITER = """def save_note(invoice, text):
     if len(text) > 200:
@@ -1113,7 +1169,7 @@ def test_stored_shapes():
         if want in rows:
             r = rows[want]
             expect(r["kind"] == "reader-misses-shape" and r["book_id"] == "invoice.f.long-note"
-                   and "server/notes.py" in r["code_does"] and r["source"].startswith("app:web/InvoiceNote.tsx:2 "),
+                   and "server/notes.py" in r["code_does"] and r["source"].startswith("app:web/InvoiceNote.tsx "),
                    f"#32: the row names the reader, the writer and the missed shape (got {r})")
         sys.path.insert(0, HERE)
         from common import KINDS
@@ -1136,7 +1192,7 @@ def add_void_page(book, rule_status="decided"):
     with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
         fh.write(VOID_PAGE.replace("status: decided\ndecision: dec", f"status: {rule_status}\ndecision: dec"))
     edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
-         "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+         "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md \"voided\" |\n| create | invoice.create |")
 
 
 def edit_inventory(inv, change):
@@ -1154,8 +1210,8 @@ def test_marked_not_built():
     any other page's. With no start in the inventory, the page stays a missing action."""
     void_action = {"id": "invoice.void", "thing": "invoice", "verb": "domain", "writes": ["invoices"],
                    "started_from": [{"kind": "screen", "ref": "screen.invoice-list.void",
-                                     "source": "app:web/InvoiceList.tsx:3 \"New invoice\""}],
-                   "source": "app:server/billing.py:4 \"INVOICE_STATUSES = [\""}
+                                     "source": "app:web/InvoiceList.tsx \"New invoice\""}],
+                   "source": "app:server/billing.py \"INVOICE_STATUSES = [\""}
 
     # a. a start in the code: the mark is wrong, and the rules are compared
     tmp, book, built, inv, gaps, find = fresh_book()
@@ -1206,7 +1262,7 @@ SHOWS_AT_ONCE_RULE = (
     "id: invoice.create.r.shows-at-once\n"
     "ears: event\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
     "questions: []\nexamples: []\nproofs: []\n"
-    "sources:\n  - app:web/InvoiceList.tsx:3 \"New invoice\"\n"
+    "sources:\n  - app:web/InvoiceList.tsx \"New invoice\"\n"
     "```\n\n"
     "#### invoice.create.r.due-in-30"
 )
@@ -1267,7 +1323,7 @@ def test_sibling_more_concerns():
         with open(os.path.join(book, "part-1-billing", "customer", "import.md"), "w") as fh:
             fh.write(IMPORT_PAGE)
         edit(os.path.join(book, "part-1-billing", "customer", "00-about.md"),
-             "| create | customer.create |", "| create | customer.create |\n| create | customer.import | ref:billing-guide.md:12 \"import\" |")
+             "| create | customer.create |", "| create | customer.create |\n| create | customer.import | ref:billing-guide.md \"import\" |")
         code, out = run(*find)
         got = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
         expect("sibling-differs:customer.create.shows-at-once" in got,
@@ -1287,7 +1343,7 @@ DUPLICATE_RULE = (
     "id: invoice.create.r.one-per-press\n"
     "ears: unwanted\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
     "questions: []\nexamples: []\nproofs: []\n"
-    "sources:\n  - app:web/InvoiceList.tsx:3 \"New invoice\"\n"
+    "sources:\n  - app:web/InvoiceList.tsx \"New invoice\"\n"
     "```\n\n"
     "#### invoice.create.r.due-in-30"
 )
@@ -1298,7 +1354,7 @@ ESCAPE_RULE = (
     "id: customer.create.r.name-escaped\n"
     "ears: event\nuses: [customer.f.name]\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
     "questions: []\nexamples: []\nproofs: []\n"
-    "sources:\n  - app:server/billing.py:10 \"name\"\n"
+    "sources:\n  - app:server/billing.py \"name\"\n"
     "```\n\n"
     "#### customer.create.r.email-needed"
 )
@@ -1310,7 +1366,7 @@ SHARED_ROLLBACK_RULE = (
     "id: customer.r.one-write\n"
     "ears: ubiquitous\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
     "questions: []\nexamples: []\nproofs: []\n"
-    "sources:\n  - app:server/billing.py:10 \"db.insert(CUSTOMERS\"\n"
+    "sources:\n  - app:server/billing.py \"db.insert(CUSTOMERS\"\n"
     "```"
 )
 
@@ -1396,7 +1452,7 @@ def test_second_press():
         want = "rule-differs:screen.invoice-list.new-invoice.second-press"
         expect(want in got, f"#58: a save button with no guard against a second press is listed (got {sorted(got)})", out)
         r = got.get(want) or {}
-        expect(r.get("book_id") == "screen.invoice-list.new-invoice" and r.get("source", "").startswith("app:web/InvoiceList.tsx:3 "),
+        expect(r.get("book_id") == "screen.invoice-list.new-invoice" and r.get("source", "").startswith("app:web/InvoiceList.tsx "),
                f"#58: the row names the control and quotes its line (got {r})")
         edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
              "| invoice.create.k.time |",
@@ -1425,7 +1481,7 @@ def test_hazards():
         p = subprocess.run([sys.executable, *find], cwd=HERE, capture_output=True, text=True,
                            env=dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path))
         rows = [r for r in cand(gaps).values() if r["id"].startswith("seed:hazard-")]
-        expect(len(rows) == 1 and rows[0]["source"] == 'app:server/reminders.py:2 "is_empty("',
+        expect(len(rows) == 1 and rows[0]["source"] == 'app:server/reminders.py "is_empty("',
                f"#59: the guard a settings hazard names is a candidate (got {rows})", p.stdout + p.stderr)
         if rows:
             expect("is false for a list" in rows[0]["target_says"] and rows[0]["part"] == "unplaced",
@@ -1472,12 +1528,12 @@ def test_old_versions():
             with open(os.path.join(flows, f"invoice-create_{v}.json"), "w") as fh:
                 fh.write('{"name": "create invoice"}\n')
         edit_inventory(inv, lambda d: d["actions"][1].update(
-            automation="invoice-create", version=4, source='app:server/flows/invoice-create_4.json:1 "create invoice"'))
+            automation="invoice-create", version=4, source='app:server/flows/invoice-create_4.json "create invoice"'))
         code, out = run(*find)
         expect("warning:" in out and "invoice.create" in out and "invoice-create_7.json" in out,
                "#76: an inventory naming v4 with v7 on disk prints a warning", out)
         edit_inventory(inv, lambda d: d["actions"][1].update(
-            version=7, source='app:server/flows/invoice-create_7.json:1 "create invoice"'))
+            version=7, source='app:server/flows/invoice-create_7.json "create invoice"'))
         code, out = run(*find)
         expect("warning:" not in out, "#76: no warning when the inventory names the newest version", out)
     finally:
@@ -1486,7 +1542,7 @@ def test_old_versions():
 
 FILTER_LINK = ("| invoice.l.filter-customer | customer | `filter.customer_ids[]` | many | code | id only | {deleted} | "
                "n/a: customers have no archive | n/a: customers are never merged | n/a: invoices are never copied | "
-               "app:server/billing.py:14 \"db.get(CUSTOMERS, customer_id)\" |\n")
+               "app:server/billing.py \"db.get(CUSTOMERS, customer_id)\" |\n")
 
 
 def test_id_gone():
@@ -1498,7 +1554,7 @@ def test_id_gone():
              "| invoice.l.customer |", FILTER_LINK.format(deleted=deleted) + "| invoice.l.customer |")
         edit_inventory(inv, lambda d: d["json_id_paths"].append(
             {"holder": "invoice", "field": "filter", "path": "filter.customer_ids[]", "points_to": "customer",
-             "source": "app:server/billing.py:14 \"db.get(CUSTOMERS, customer_id)\""}))
+             "source": "app:server/billing.py \"db.get(CUSTOMERS, customer_id)\""}))
 
     want = "rule-differs:invoice.l.filter-customer.target-gone"
     tmp, book, built, inv, gaps, find = fresh_book()
@@ -1526,6 +1582,76 @@ def test_id_gone():
         plant(book, inv, "clear")
         code, out = run(*find)
         expect(want not in cand(gaps), "#79: an id cleared when its target is deleted cannot be gone", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_not_ok_answers():
+    """Issue #91: no pass asked what a screen shows when an answer is not a plain success, so a
+    refusal shown as an empty table and a dialog that closed on an unclear answer were never listed.
+    A script cannot see a screen. So find.py lists one row per screen that calls something, with the
+    questions, and check.py G11 blocks a checked row that skips one."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        code, out = run(*find)
+        got = cand(gaps)
+        expect(set(got) == SCREEN_ROWS, f"#91: one row per screen that calls something (got {sorted(got)})", out)
+        r = got.get("rule-differs:screen.invoice-list.not-ok-answer") or {}
+        expect(r.get("book_id") == "screen.invoice-list" and "createInvoice" in r.get("target_says", "")
+               and all(q in r.get("target_says", "") for q in ("refused:", "failed:", "no status:", "new scope:", "dialog input:")),
+               f"#91: the row names the screen, its calls and every question (got {r})")
+        with open(inv) as fh:
+            data = json.load(fh)
+        for c in data["screen_controls"]:
+            if c["id"] == "screen.customer-list.new-customer":
+                c.pop("calls")
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        expect("rule-differs:screen.customer-list.not-ok-answer" not in cand(gaps),
+               "#91: a screen that calls nothing gets no row", out)
+
+        rows = list(cand(gaps).values())
+        empty_table = dict(rows[0], status="confirmed", found_by="test-agent",
+                           source="app:web/InvoiceList.tsx \"New invoice\"",
+                           code_does="refused: a refused read shows as an empty table, not the reason; "
+                                     "failed: an error line; no status: treated as failed; new scope: n/a, no scope")
+        os.makedirs(os.path.join(gaps, "done"))
+        done = os.path.join(gaps, "done", "part-1-billing.json")
+        with open(done, "w") as fh:
+            json.dump([empty_table], fh)
+        code, out = run("check.py", done, "--draft")
+        expect(code == 1 and check_line(out, "G11") == 1 and "dialog input:" in out,
+               "#91: a confirmed screen row that skips the dialog question is blocked", out)
+        closes = dict(empty_table, status="dropped", code_does=rows[0]["code_does"],
+                      reason="refused: shows the reason; failed: an error line; new scope: n/a, no scope; "
+                             "dialog input: the dialog stays open with the typed name")
+        with open(done, "w") as fh:
+            json.dump([closes], fh)
+        code, out = run("check.py", done, "--draft")
+        expect(code == 1 and check_line(out, "G11") == 1 and "no status:" in out,
+               "#91: a dropped screen row that skips the no-status question is blocked", out)
+        empty_table["code_does"] += "; dialog input: the dialog closes on an unclear answer and loses the input"
+        with open(done, "w") as fh:
+            json.dump([empty_table], fh)
+        code, out = run("check.py", done, "--draft")
+        expect(code == 0 and check_line(out, "G11") == 0, "#91: a screen row that answers every question passes", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_slice_feature():
+    """A slice in slices.md takes the home feature of its trigger, so every row of the slice
+    names the same one, even a row whose own action has another home."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "slices.md"), "| invoice.create.r.due-in-30 |",
+             "| invoice.create.r.due-in-30, customer.create |")
+        code, out = run(*find)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            row_ = {r["id"]: r for r in json.load(fh)["rows"]}["rule-differs:screen.customer-list.not-ok-answer"]
+        expect(row_["slice"] == "slice.bill-a-customer" and row_["feature"] == "feat.billing.scope.invoices",
+               f"a row of a slices.md slice gets its trigger's feature, not its own action's (got {row_})", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

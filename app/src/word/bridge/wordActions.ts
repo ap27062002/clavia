@@ -28,10 +28,20 @@ async function actOnPassage(code: string, done: 'replaced' | 'placed', missing: 
 
 function documentText() {
   // the whole body, never get_doc_overview: on a large document that answers an outline, and the
-  // analysis would confidently review the fraction that fitted
+  // analysis would confidently review the fraction that fitted.
+  // The document as it stands, as Word's "No Markup" view shows it: `body.text` keeps the text of
+  // every pending tracked DELETION, so a counterparty's "three (3)" -> "ten (10)" read as
+  // "three (3)ten (10)" and the analysis called it a drafting error. getReviewedText("Current")
+  // (WordApi 1.4) leaves deletions out; an older host reads `body.text`. Support is asked up front, so
+  // a real failure (a lost context, a failed sync) still fails the read instead of silently
+  // reviewing the text with its deletions.
   return runOfficeJs(
-    'context.document.body.load("text");\nawait context.sync();\n' +
-      'var text = context.document.body.text || "";\nreturn { text: text, length: text.length };',
+    'var body = context.document.body;\nbody.load("text");\n' +
+      'var reviewed = Office.context.requirements.isSetSupported("WordApi", "1.4")\n' +
+      '  ? body.getReviewedText("Current")\n  : null;\n' +
+      'await context.sync();\n' +
+      'var text = reviewed ? reviewed.value : body.text || "";\n' +
+      'return { text: text, length: text.length };',
   );
 }
 

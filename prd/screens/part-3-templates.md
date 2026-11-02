@@ -96,8 +96,8 @@ browser-only list today, under legal-template.conflict.screens-read-another-stor
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.templates-list | Templates list | the Templates item in the nav rail, route /templates | fe:App.tsx:87 "element={<TemplatesScreen />}" · fe:clavia/screens/TemplatesScreen.tsx:8 "element={<TemplatesListScreen />}" |
-| screen.template-page | One template's own edit screen | route /templates/:templateId | fe:clavia/screens/TemplatesScreen.tsx:9 "element={<TemplatePage />}" |
+| screen.templates-list | Templates list | the Templates item in the nav rail, route /templates | fe:App.tsx "element={<TemplatesScreen />}" · fe:clavia/screens/TemplatesScreen.tsx "element={<TemplatesListScreen />}" |
+| screen.template-page | One template's own edit screen | route /templates/:templateId | fe:clavia/screens/TemplatesScreen.tsx "element={<TemplatePage />}" |
 
 ## Controls
 
@@ -109,10 +109,10 @@ decided to make the real library.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.templates-list.new-template | "New Template" | top right of the Templates list | legal-template.create | actor.legal-admin | fe:clavia/templates/TemplatesListScreen.tsx:33 "New Template" |
-| screen.templates-list.edit-template | "Edit" | the row menu on the Templates list | legal-template.update | actor.legal-admin | fe:clavia/templates/TemplatesListScreen.tsx:50 "Edit" |
-| screen.templates-list.publish | "Publish" | one template's own screen, next to Open in Word | legal-template.update | actor.legal-admin | fe:clavia/templates/TemplatePage.tsx:433 "Publish" |
-| screen.templates-list.open-in-word | "Open in Word" | one template's own screen | legal-template.open-in-editor | actor.legal-admin | fe:clavia/templates/TemplatePage.tsx:438 "Open in Word" |
+| screen.templates-list.new-template | "New Template" | top right of the Templates list | legal-template.create | actor.legal-admin | fe:clavia/templates/TemplatesListScreen.tsx "New Template" |
+| screen.templates-list.edit-template | "Edit" | the row menu on the Templates list | legal-template.update | actor.legal-admin | fe:clavia/templates/TemplatesListScreen.tsx "Edit" |
+| screen.templates-list.publish | "Publish" | one template's own screen, next to Open in Word | legal-template.update | actor.legal-admin | fe:clavia/templates/TemplatePage.tsx "Publish" |
+| screen.templates-list.open-in-word | "Open in Word" | one template's own screen | legal-template.open-in-editor | actor.legal-admin | fe:clavia/templates/TemplatePage.tsx "Open in Word" |
 
 ## Screen cases
 | id | case | rule, example or reason |

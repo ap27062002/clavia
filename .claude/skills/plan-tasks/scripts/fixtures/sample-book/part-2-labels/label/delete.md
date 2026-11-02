@@ -4,6 +4,7 @@ kind: action
 thing: label
 verb: delete
 title: Delete a label
+feature: feat.labels.scope.delete
 who_may: [actor.member]
 started_from: [screen.label-admin.delete]
 touches: []
@@ -40,8 +41,8 @@ questions: []
 examples: [label.delete.x.untag]
 proofs: []
 sources:
-  - app:server/labels.py:7 "tags.label_id"
-  - app:server/labels.py:10 "db.delete("
+  - app:server/labels.py "tags.label_id"
+  - app:server/labels.py "db.delete("
 ```
 
 ## 3. Examples

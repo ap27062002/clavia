@@ -10,4 +10,4 @@ slice_kind: bug
 
 ## 1. What the code does now
 Archiving a project does not stop the reminder job. A reminder already picked by the job still goes out.
-Source: app:server/reminders.py:22 "for task in due_tasks(batch)".
+Source: app:server/reminders.py "for task in due_tasks(batch)".

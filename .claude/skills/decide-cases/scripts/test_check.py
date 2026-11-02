@@ -94,7 +94,7 @@ FAULTS = [
     ("S2 starts on a slice that does not say bug or feature", "C13",
      lambda d: edit(f"{d}/today.md", "slice_kind: bug\n", "")),
     ("a required ripple row is missing", "C03",
-     lambda d: edit(f"{d}/cases.md", "| label.delete~task.l.labels | ripple | task.l.labels | clear | clear | every task loses the label, with paging past 500 | none | two-way | app:server.py:3 \"limit=500\" |\n", "")),
+     lambda d: edit(f"{d}/cases.md", "| label.delete~task.l.labels | ripple | task.l.labels | clear | clear | every task loses the label, with paging past 500 | none | two-way | app:server.py \"limit=500\" |\n", "")),
     ("an answer is still todo", "C05",
      lambda d: edit(f"{d}/cases.md", "| keep | completing a task", "| todo | completing a task")),
     ("a row has no reason and no question", "C06",
@@ -113,7 +113,7 @@ FAULTS = [
      lambda d: edit(f"{d}/cases.md", "| two-way | see task.complete~task.l.project |", "| two-way | trust me |")),
     ("a finder row is in no hard part", "H02",
      lambda d: (edit(f"{d}/finders/scale.md", "| scale.2 |",
-                     "| scale.3 | the task list reads 1000 rows | a list read in the same file | app:server.py:3 \"limit=500\" |\n| scale.2 |"),
+                     "| scale.3 | the task list reads 1000 rows | a list read in the same file | app:server.py \"limit=500\" |\n| scale.2 |"),
                 edit(f"{d}/hard-parts.md", "| finders/scale.md | 2 |", "| finders/scale.md | 3 |"))),
     ("a finder file's row count is wrong", "H01",
      lambda d: edit(f"{d}/hard-parts.md", "| finders/code.md | 1 |", "| finders/code.md | 4 |")),
@@ -201,7 +201,7 @@ def main():
         # a changed link row touches only the actions of the columns that change
         B = check.parse(BOOK)
         from common import touched_from_change
-        row = "| task.l.project | project | `project_id` | one | foreign key | id only | {} | n/a: no archive | n/a: no merge | n/a: no copy | app:server.py:11 \"project.steps = steps\" |"
+        row = "| task.l.project | project | `project_id` | one | foreign key | id only | {} | n/a: no archive | n/a: no merge | n/a: no copy | app:server.py \"project.steps = steps\" |"
         head = "| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
         for name, cells, want in (("end-of-life column", ("block project.delete.r.x", "one"), False),
                                   ("how many column", ("n/a: projects are never deleted", "many"), True)):

@@ -122,7 +122,7 @@ screen really matches it.
   for a nightly job, like closing tasks that were done long ago) is started only by a
   timer, never a screen control. `touched.py` sees no `screen.*` in `started_from` and exits
   SKIP before anyone opens a states file — the ticket goes straight to Dev Todo with a comment,
-  the same way `fix-group` never makes a slice wait on a person it does not need.
+  the same way dev-loop's batch mode never makes a slice wait on a person it does not need.
 - **A state the book cannot reach gets `n/a`, not a blank.** Deleting a label
   (`label.delete`) does not make the task screen show a "deleted" state — the ripple
   row answer is `keep` (the page keeps serving the old copy). `design.md`'s `deleted-item` row

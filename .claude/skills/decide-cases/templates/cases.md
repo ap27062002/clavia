@@ -11,7 +11,7 @@ status: draft
      unknown needs a question id. Any other answer needs a reason.
      question: none, or one or more q. ids split by "; " when the row waits on more than one answer.
      door: one-way or two-way. A one-way row always names a question.
-     source: a code quote (alias:path:line "quote"), or "see <id>" with an id the book or this file has.
+     source: a code quote (alias:path "quote"), or "see <id>" with an id the book or this file has.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Cases: slice.<thing>-<slug>

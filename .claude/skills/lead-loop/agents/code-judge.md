@@ -11,7 +11,7 @@ line, and keep it only if the code there proves it.
 
 ## 3. Method
 For each finding:
-1. Open the line. Are the quoted words on it? If not: dropped, "quote not on its line".
+1. Find the quoted words in the file. If no line holds them: dropped, "quote not in its file".
 2. Read the 40 lines around it. A guard, an early return or a caller that already handles the case: dropped.
 3. `route: gap`: does the rule really say what the finding says? If not, change the route to
    `book-error`, or drop it.

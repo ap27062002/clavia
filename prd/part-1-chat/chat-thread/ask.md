@@ -4,6 +4,7 @@ kind: action
 thing: chat-thread
 verb: domain
 title: Send a message in a conversation, and get the turn it runs
+feature: feat.chat-ask.scope.composer
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit]
 started_by: []
@@ -32,7 +33,7 @@ it is drawing.
 Three controls start it. One is the box docked under the conversation. Another is a suggestion under
 a reply. The third is the Submit button on the request sitting in the canvas, which sends the words
 `Submit the request` as though somebody had typed them
-(`fe:clavia/intake/RequestArtifact.tsx:30 "ask(threadId, 'Submit the request')"`).
+(`fe:clavia/intake/RequestArtifact.tsx "ask(threadId, 'Submit the request')"`).
 
 Where the flows go. The playbook flow bumps a version on the prototype's playbook store and marks a
 clause in the canvas; what a playbook, a version and a clause change are belongs to part-2-playbooks,
@@ -59,9 +60,9 @@ questions: []
 examples: [chat-thread.ask.x.appends-and-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:261 "append(threadId, { role: 'user', text })"
-  - fe:clavia/chat/chatStore.ts:262 "run(threadId, text)"
-  - fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }"
+  - fe:clavia/chat/chatStore.ts "append(threadId, { role: 'user', text })"
+  - fe:clavia/chat/chatStore.ts "run(threadId, text)"
+  - fe:clavia/chat/chatStore.ts "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }"
 ```
 
 #### chat-thread.ask.r.dispatch-is-by-prefix · Which flow answers is decided by the first letters of the handle
@@ -79,16 +80,16 @@ questions: []
 examples: [chat-thread.ask.x.dispatch-is-by-prefix]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:217 "const pbId = pbIdOfThread(threadId)"
-  - fe:clavia/chat/chatStore.ts:219 "const draftId = draftIdOfThread(threadId)"
-  - fe:clavia/playbooks/playbookChat.ts:15 "export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)"
-  - fe:clavia/intake/draftStore.ts:41 "export const draftIdOfThread = (threadId: string) => (threadId.startsWith('rq-ses-') ? threadId.slice(7) : null)"
+  - fe:clavia/chat/chatStore.ts "const pbId = pbIdOfThread(threadId)"
+  - fe:clavia/chat/chatStore.ts "const draftId = draftIdOfThread(threadId)"
+  - fe:clavia/playbooks/playbookChat.ts "export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)"
+  - fe:clavia/intake/draftStore.ts "export const draftIdOfThread = (threadId: string) => (threadId.startsWith('rq-ses-') ? threadId.slice(7) : null)"
 ```
 
 **The test is a string, in three places, and nobody chose it as a design.** Each of the two prefix
 tests is one line in the helper beside the flow it belongs to, and the request conversation's
 prefix is tested a third time, on its own, by the screen that puts the request in the canvas
-(`fe:clavia/chat/ThreadScreen.tsx:358 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
+(`fe:clavia/chat/ThreadScreen.tsx "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
 Two of those three cut seven characters off the front by a written number rather than by the length
 of the prefix, so a prefix could not be renamed without finding all three. Both the prefix and the
 number of characters are the kind of thing a reader would expect to find declared once, and they
@@ -109,8 +110,8 @@ questions: []
 examples: [chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:82 "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"
-  - fe:clavia/chat/chatStore.ts:79 "const editor = livePlaybookEditor(pbKey)"
+  - fe:clavia/chat/chatStore.ts "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"
+  - fe:clavia/chat/chatStore.ts "const editor = livePlaybookEditor(pbKey)"
 ```
 
 **The id names the trap this rule replaced, and the trap is fixed.** Before LB-169 the empty reply
@@ -137,9 +138,9 @@ questions: []
 examples: [chat-thread.ask.x.a-project-or-template-conversation-has-no-flow]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:222 "const turn = planTurn(prompt)"
-  - fe:clavia/projects/ProjectPage.tsx:46 "id: `proj-ses-${p.id}-${c.id}`,"
-  - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
+  - fe:clavia/chat/chatStore.ts "const turn = planTurn(prompt)"
+  - fe:clavia/projects/ProjectPage.tsx "id: `proj-ses-${p.id}-${c.id}`,"
+  - fe:clavia/templates/TemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
 ```
 
 Both conversations arrive with an opening exchange their own screen wrote, which reads as though
@@ -164,9 +165,9 @@ questions: []
 examples: [chat-thread.ask.x.the-plan-is-the-first-written-one-that-matches]
 proofs: []
 sources:
-  - fe:clavia/chat/planner.ts:228 "const q = prompt.toLowerCase()"
-  - fe:clavia/chat/planner.ts:229 "return (PLANS.find((p) => p.match.test(q))?.turn ?? FALLBACK)"
-  - fe:clavia/chat/planner.ts:40 "const PLANS: { match: RegExp; turn: Turn }[] = ["
+  - fe:clavia/chat/planner.ts "const q = prompt.toLowerCase()"
+  - fe:clavia/chat/planner.ts "return (PLANS.find((p) => p.match.test(q))?.turn ?? FALLBACK)"
+  - fe:clavia/chat/planner.ts "const PLANS: { match: RegExp; turn: Turn }[] = ["
 ```
 
 Order decides, and the patterns overlap. A message naming Acme matches the first plan if it also
@@ -190,10 +191,10 @@ questions: []
 examples: [chat-thread.ask.x.the-trace-is-written-into-the-code]
 proofs: []
 sources:
-  - fe:clavia/chat/planner.ts:2 "// planFor / answerFor (app.js). There is no model behind this yet: a plan is"
-  - fe:clavia/chat/planner.ts:21 "rows: ["
-  - fe:clavia/chat/planner.ts:27 "{ source: 'skill', query: 'Negotiation reply — position first, one offer, no new promises', count: 'applied' },"
-  - fe:clavia/chat/planner.ts:80 "cites: [{ source: 'sharepoint', title: 'Signing authority matrix 2026.xlsx', label: 'Signing matrix' }],"
+  - fe:clavia/chat/planner.ts "// planFor / answerFor (app.js). There is no model behind this yet: a plan is"
+  - fe:clavia/chat/planner.ts "rows: ["
+  - fe:clavia/chat/planner.ts "{ source: 'skill', query: 'Negotiation reply — position first, one offer, no new promises', count: 'applied' },"
+  - fe:clavia/chat/planner.ts "cites: [{ source: 'sharepoint', title: 'Signing authority matrix 2026.xlsx', label: 'Signing matrix' }],"
 ```
 
 This is the rule that keeps the rest of the part honest, so it is worth being exact about what the
@@ -202,7 +203,7 @@ iManage's logo, lists three documents and says how many it found, and iManage wa
 Twenty-two systems can be named this way and every one of them is unreachable — see
 [kind.trace-source](../kinds-trace-source.md). The code gives its own reason for the trace looking
 like work rather than like one fixed list: *one fixed trace under every answer is the tell that
-nothing was looked up* (`fe:clavia/chat/planner.ts:4 "things, because one fixed trace under every answer is the tell that nothing"`).
+nothing was looked up* (`fe:clavia/chat/planner.ts "things, because one fixed trace under every answer is the tell that nothing"`).
 
 #### chat-thread.ask.r.the-fallback-says-it-found-nothing · An unmatched message is answered by an answer that admits it found nothing
 **When** a message matches none of the written plans, **the system shall** answer it with the written fallback, which says that nothing in the company's own playbooks or vaults answers the question directly, names the one playbook it always names, and asks for a contract or a counterparty.
@@ -219,9 +220,9 @@ questions: []
 examples: [chat-thread.ask.x.the-fallback-says-it-found-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/planner.ts:207 "const FALLBACK: Turn = {"
-  - fe:clavia/chat/planner.ts:222 "Nothing in our playbooks or vaults answers that directly."
-  - fe:clavia/chat/planner.ts:219 "{ source: 'think', query: 'Nothing in our paper answers it directly.' },"
+  - fe:clavia/chat/planner.ts "const FALLBACK: Turn = {"
+  - fe:clavia/chat/planner.ts "Nothing in our playbooks or vaults answers that directly."
+  - fe:clavia/chat/planner.ts "{ source: 'think', query: 'Nothing in our paper answers it directly.' },"
 ```
 
 It is the most truthful reply in the part, and it is still a written one: the three steps above it
@@ -243,9 +244,9 @@ questions: []
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:398 "const busy = thread.messages.some((m)"
-  - fe:clavia/chat/ThreadScreen.tsx:599 "toast('Clavia is still answering — send that once it lands.')"
-  - fe:clavia/chat/Composer.tsx:247 "if (sent === false) return"
+  - fe:clavia/chat/ThreadScreen.tsx "const busy = thread.messages.some((m)"
+  - fe:clavia/chat/ThreadScreen.tsx "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/Composer.tsx "if (sent === false) return"
 ```
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
@@ -263,9 +264,9 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:385 "const onAsk = (t: string) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:388 "if (thread) ask(thread.id, t)"
-  - fe:clavia/chat/ThreadScreen.tsx:153 "{m.suggest?.length && !suggestUsed ? ("
+  - fe:clavia/chat/ThreadScreen.tsx "const onAsk = (t: string) => {"
+  - fe:clavia/chat/ThreadScreen.tsx "if (thread) ask(thread.id, t)"
+  - fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? ("
 ```
 
 Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
@@ -290,10 +291,10 @@ questions: []
 examples: [chat-thread.ask.x.the-pace-is-a-display-decision]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:31 "the pace is a design decision: a run you cannot read is not a trace. */"
-  - fe:clavia/chat/chatStore.ts:33 "lead: 1400, // before the first call goes out"
-  - fe:clavia/chat/chatStore.ts:224 "turn.steps.forEach((step, i) => {"
-  - fe:clavia/chat/chatStore.ts:233 "at += PACE.answer"
+  - fe:clavia/chat/chatStore.ts "the pace is a design decision: a run you cannot read is not a trace. */"
+  - fe:clavia/chat/chatStore.ts "lead: 1400, // before the first call goes out"
+  - fe:clavia/chat/chatStore.ts "turn.steps.forEach((step, i) => {"
+  - fe:clavia/chat/chatStore.ts "at += PACE.answer"
 ```
 
 The waits are 1400, 2800 and 1500 milliseconds per step and 1200 before the answer, so a reply with
@@ -316,10 +317,10 @@ questions: []
 examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:245 "const m = sorted.length ? sorted.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx:439 "const sent = onSend(m ? `${m} — ${t}` : t"
-  - fe:clavia/chat/Composer.tsx:254 "setPills([])"
-  - fe:clavia/chat/Composer.tsx:113 "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
+  - fe:clavia/chat/Composer.tsx "const m = sorted.length ? sorted.map((p) => p.label).join"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${t}` : t"
+  - fe:clavia/chat/Composer.tsx "setPills([])"
+  - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
 ```
 
 A pill is one of five kinds — something to make, a colleague or agent, a skill, a project, or a
@@ -327,8 +328,8 @@ source such as the web — and none of the five is a thing or even a field of on
 line is composed they are all thrown away. The two source pills are no exception: ticking Web search
 or Deep research puts `Web search` or `Deep research` into that same line of labels and does nothing
 else at all, and both ticks are cleared with the pills once the message has gone
-(`fe:clavia/chat/Composer.tsx:163 "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
-`fe:clavia/chat/Composer.tsx:255 "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent or skill is its name in
+(`fe:clavia/chat/Composer.tsx "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
+`fe:clavia/chat/Composer.tsx "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent or skill is its name in
 the first few words of what the person is recorded as having said. The names a pill can carry are
 written lists in the box itself: six skills, seven agents and the seeded projects.
 
@@ -347,9 +348,9 @@ questions: []
 examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:426 "if (!t && !sorted.length"
-  - fe:clavia/chat/Composer.tsx:439 "const sent = onSend(m ? `${m} — ${t}` : t"
-  - fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() || sorted.length > 0"
+  - fe:clavia/chat/Composer.tsx "if (!t && !sorted.length"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${t}` : t"
+  - fe:clavia/chat/Composer.tsx "const canSend = !!text.trim() || sorted.length > 0"
 ```
 
 So a person who picks an agent from the plus menu and presses send without typing has asked
@@ -371,20 +372,20 @@ questions: [q.chat-model-picker-does-nothing]
 examples: [chat-thread.ask.x.the-model-choice-never-reaches-the-turn]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:151 "const [model, setModel] = useState('auto')"
-  - fe:clavia/chat/Composer.tsx:510 "{MODELS.find((m) => m.id === model)!.n}"
-  - fe:clavia/chat/Composer.tsx:242 "const submit = () => {"
+  - fe:clavia/chat/Composer.tsx "const [model, setModel] = useState('auto')"
+  - fe:clavia/chat/Composer.tsx "{MODELS.find((m) => m.id === model)!.n}"
+  - fe:clavia/chat/Composer.tsx "const submit = () => {"
 ```
 
 Some boxes offer no model at all. The menu is drawn only when the box was not asked to leave it
 out, and a project's own ask box is asked to leave it out, on the grounds that one thing is
-answering there (`fe:clavia/chat/Composer.tsx:497 "{!noModel && <div"`,
-`fe:clavia/chat/Composer.tsx:131 "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
+answering there (`fe:clavia/chat/Composer.tsx "{!noModel && <div"`,
+`fe:clavia/chat/Composer.tsx "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
 What answers a project's conversation is the written planner either way, so the box that hides the
 picker is the honest one.
 
 The choice dies with the box, which is thrown away and built again whenever a different conversation
-is opened (`fe:clavia/chat/ThreadScreen.tsx:512 "key={thread.id}"`), so it does not even last
+is opened (`fe:clavia/chat/ThreadScreen.tsx "key={thread.id}"`), so it does not even last
 across conversations. Meanwhile the chip under every reply prices that reply at one of two written
 tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and one of the two carries
 the name of a model this picker offers — which turns an inert control into a misleading one, for the
@@ -405,10 +406,10 @@ questions: [q.chat-apps-toggles-connect-nothing]
 examples: [chat-thread.ask.x.the-apps-menu-connects-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:147 "const [apps, setApps] = useState(APPS)"
-  - fe:clavia/chat/Composer.tsx:338 "onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}"
-  - fe:clavia/chat/Composer.tsx:385 "const appCount = apps.filter((a) => a.on).length"
-  - fe:clavia/chat/Composer.tsx:476 "{appCount ? `${appCount} connected` : ''}"
+  - fe:clavia/chat/Composer.tsx "const [apps, setApps] = useState(APPS)"
+  - fe:clavia/chat/Composer.tsx "onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}"
+  - fe:clavia/chat/Composer.tsx "const appCount = apps.filter((a) => a.on).length"
+  - fe:clavia/chat/Composer.tsx "{appCount ? `${appCount} connected` : ''}"
 ```
 
 The word on screen is the problem rather than the tick. *Connected* is a claim about the workspace,
@@ -431,9 +432,9 @@ questions: []
 examples: [chat-thread.ask.x.a-create-pill-only-changes-the-words]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:490 "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
-  - fe:clavia/chat/Composer.tsx:96 "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
-  - fe:clavia/chat/Composer.tsx:648 "(hinted?.hint ?? placeholder)"
+  - fe:clavia/chat/Composer.tsx "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
+  - fe:clavia/chat/Composer.tsx "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
+  - fe:clavia/chat/Composer.tsx "(hinted?.hint ?? placeholder)"
 ```
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
@@ -451,9 +452,9 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:386 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
-  - fe:clavia/chat/ThreadScreen.tsx:387 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
-  - fe:clavia/chat/chatStore.ts:145 "Submitted. **${id}** is with legal now"
+  - fe:clavia/chat/ThreadScreen.tsx "const open = /^open (rq-\d+)$/i.exec(t.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
+  - fe:clavia/chat/chatStore.ts "Submitted. **${id}** is with legal now"
 ```
 
 The test is on the words of the suggestion and not on what produced it, so it is the one place in
@@ -476,8 +477,8 @@ questions: []
 examples: [chat-thread.ask.x.the-intake-flow-renames-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:206 "if (d.title) set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, title: d.title! } : x)) }))"
-  - fe:clavia/chat/chatStore.ts:269 "title: 'New request',"
+  - fe:clavia/chat/chatStore.ts "if (d.title) set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, title: d.title! } : x)) }))"
+  - fe:clavia/chat/chatStore.ts "title: 'New request',"
 ```
 
 ## 3. Examples
@@ -805,7 +806,7 @@ default_if_no_answer: take the picker out until a model really answers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md:58 "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs
 ```
 
 **The answer is a delegation, and it must not be read as a choice.** The PM declined to pick between
@@ -844,7 +845,7 @@ default_if_no_answer: the menu reads the workspace's own connectors and shows th
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md:57 "the developers' call: what the Apps menu shows and whether it claims anything about being connected is theirs to settle"), so this book fixes no behaviour for the Apps menu and chat-thread.ask.r.the-apps-menu-connects-nothing stands as the record of what runs
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: what the Apps menu shows and whether it claims anything about being connected is theirs to settle"), so this book fixes no behaviour for the Apps menu and chat-thread.ask.r.the-apps-menu-connects-nothing stands as the record of what runs
 ```
 
 **This is the same delegation as the model picker's, and the same caution applies**: nothing about

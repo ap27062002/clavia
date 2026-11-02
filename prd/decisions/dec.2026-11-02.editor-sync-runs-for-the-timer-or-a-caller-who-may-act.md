@@ -11,7 +11,7 @@ status: agreed
 `q.legal-document-editor-sync-who-may` asked who may start `Legal Document | SharePoint`'s `sync` and
 `Legal Document | Word Comments`' `read`, since the real calls run under a person's own session and
 neither tests the caller today (`f.editor-sync-who-may-has-no-platform-caller`). The PM left it to the
-developers (`pm:answers.md:181 "leave it for devs"`, recorded on
+developers (`pm:answers.md "leave it for devs"`, recorded on
 [dec.2026-11-01.editor-sync-who-may-is-the-developers-call](dec.2026-11-01.editor-sync-who-may-is-the-developers-call.md)).
 This page is the developers' choice.
 
@@ -23,7 +23,7 @@ slice: slice.word-sync-timer-and-session-close
 question: Who may start the Word sync and the Word comment read?
 options: [the editor timer, plus a signed-in caller who may already act on the document - legal for sync, and for read whoever Document Add already lets add a document to that request; anyone signed in, as today; the editor timer only]
 chosen: the editor timer, plus a signed-in caller who may already act on the document - legal for sync, and for read whoever Document Add already lets add a document to that request
-reason: the PM left it to the developers, pm:answers.md:181 "leave it for devs". The test widens nothing: sync is allowed to exactly the people legal-document.open-in-editor already lets open the document in Word (pm:answers.md:101 "keep it lawyer and legal admin only"), and read to exactly the people legal-document.add already lets upload the file it reads; a run with no signed-in person is the editor timer. Document Add keeps working because its own caller already passed Add's test.
+reason: the PM left it to the developers, pm:answers.md "leave it for devs". The test widens nothing: sync is allowed to exactly the people legal-document.open-in-editor already lets open the document in Word (pm:answers.md "keep it lawyer and legal admin only"), and read to exactly the people legal-document.add already lets upload the file it reads; a run with no signed-in person is the editor timer. Document Add keeps working because its own caller already passed Add's test.
 door: one-way
 decided_by: the developers (Vinay Khatri's dev-loop, word-sync-timer-and-session-close), delegated by Apoorva Ankit on 2026-11-01 (pm:answers.md:181); step: recommended
 date: 2026-11-02

@@ -17,7 +17,7 @@ Start at `part-1-billing/invoice/00-about.md`.
 
 ## How to write in it
 ### Sources
-A source is `<alias>:<path>:<line> "<3 to 8 words copied from that line>"`.
+A source is `<alias>:<path> "<3 to 8 words copied from one line of the file>"`.
 
 | alias | path |
 |---|---|

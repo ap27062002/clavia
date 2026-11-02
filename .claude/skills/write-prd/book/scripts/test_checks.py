@@ -51,7 +51,7 @@ def lock_on_complete(s, case="locked", how="task.complete, from open"):
             "**While** a task is in this state, **the system shall** refuse Mark done and change nothing.\n\n"
             "```rule\nid: task.complete.r.done-locked\nears: state\nuses: [task.f.done]\ncases: [" + case + "]\n"
             "states: [" + s + "]\nstatus: today\ndecision: none\nquestions: []\nexamples: [task.complete.x.done-locked]\n"
-            "proofs: []\nsources:\n  - app:server/tasks.py:20 \"True\"\n```\n\n## 3. Examples\n")
+            "proofs: []\nsources:\n  - app:server/tasks.py \"True\"\n```\n\n## 3. Examples\n")
     example = ("## 3. Examples\n\n```example\nid: task.complete.x.done-locked\nrules: [task.complete.r.done-locked]\n"
                "case: " + case + "\nstates: [" + s + "]\ngiven:\n  - task T1 is in this state\nwhen: Ana marks T1 done\n"
                "then:\n  - the call is refused as locked\n  - T1 does not change\nproof: none\n```\n")
@@ -66,6 +66,7 @@ kind: action
 thing: project
 verb: read
 title: List projects
+feature: feat.tasks.scope.projects
 who_may: [actor.member]
 started_from: [screen.project-list.open]
 touches: []
@@ -99,7 +100,7 @@ questions: []
 examples: [project.list.x.own-workspace]
 proofs: []
 sources:
-  - app:server/projects.py:1 "Projects: create and archive."
+  - app:server/projects.py "Projects: create and archive."
 ```
 
 ## 3. Examples
@@ -131,6 +132,8 @@ None: a read moves nobody.
 | project.list.k.outside | outside | n/a: nothing leaves the app |
 | project.list.k.who-may | who-may | project.r.who-may |
 | project.list.k.time | time | n/a: nothing waits for a clock |
+| project.list.k.empty-input | empty-input | n/a: the list takes no input |
+| project.list.k.deleted-link | deleted-link | n/a: a deleted project is not in the list |
 {scope}
 ## 7. Screen text that must match
 None: the list promises nothing.
@@ -143,9 +146,9 @@ None: nothing is open.
 def list_page(scope_row=LIST_ROW):
     return [("NEW:" + P + "list.md", LIST_PAGE_TEXT.replace("{scope}\n", scope_row), None),
             (P + "00-about.md", "| create | project.create |",
-             "| read | project.list | app:web/ProjectList.tsx:2 \"export function ProjectList\" |\n| create | project.create |"),
+             "| read | project.list | app:web/ProjectList.tsx \"export function ProjectList\" |\n| create | project.create |"),
             ("screens/index.md", "| screen.project-list.new-project | New project | top of the list |",
-             "| screen.project-list.open | Projects | the main menu | project.list | actor.member | app:web/ProjectList.tsx:2 \"export function ProjectList\" |\n"
+             "| screen.project-list.open | Projects | the main menu | project.list | actor.member | app:web/ProjectList.tsx \"export function ProjectList\" |\n"
              "| screen.project-list.new-project | New project | top of the list |"),
             ("INVENTORY", "screen_controls", {"id": "screen.project-list.open", "label": "Projects", "calls": "listProjects",
                                               "source": "web/ProjectList.tsx:2 \"export function ProjectList\""}),
@@ -175,7 +178,9 @@ PROJECT_PAGES = [PROJECT_PAGES_Q,
                  ("screens/index.md", "| screen.project-list.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every project |",
                   "| screen.project-list.k.loads-in-pieces | loads-in-pieces | q.project-list-pages |\n"
                   "| screen.project-list.k.direct-link | direct-link | q.project-list-pages |\n"
-                  "| screen.project-list.k.filter-cleared | filter-cleared | q.project-list-pages |")]
+                  "| screen.project-list.k.filter-cleared | filter-cleared | q.project-list-pages |\n"
+                  "| screen.project-list.k.partly-loaded | partly-loaded | q.project-list-pages |\n"
+                  "| screen.project-list.k.piece-fails | piece-fails | q.project-list-pages |")]
 LIST_NARROWING = (P + "list.md", "list only the projects of the workspace the member is signed in to.",
                   "list only the projects of the workspace the member is signed in to. It follows the screen's "
                   "search and filters, and reads the whole result, up to 500 rows.")
@@ -208,6 +213,10 @@ answer: none
 """)
 DIRECT_LINK = "| screen.task-board.k.direct-link | direct-link | q.board-pages |\n"
 FILTER_CLEARED = "| screen.task-board.k.filter-cleared | filter-cleared | n/a: the board has no filter |\n"
+# #98: a screen that loads in pieces must also say what its loading sign does once some cards are
+# drawn, and what each page shows when its read fails or is refused
+PARTLY_LOADED = "| screen.task-board.k.partly-loaded | partly-loaded | q.board-pages |\n"
+PIECE_FAILS = "| screen.task-board.k.piece-fails | piece-fails | q.board-pages |\n"
 
 # #61: the reminder state picks which field a reminder needs. Two of its three values say a shape;
 # the third says nothing, so a value left out and a value with no field look the same.
@@ -228,7 +237,7 @@ FAULTS = {
     "K08": [(T + "create.md", "status: today\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project]",
              "status: maybe\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project]")],
     "K08b": [(T + "00-about.md", "| one | foreign key |", "| one | magic |")],
-    "K09": [(L + "00-about.md", "| label.history.log | label.delete | one log row | label.f.name | yes: the row keeps the name it copied | no limit | app:server/labels.py:11 \"deleted\" |\n", "")],
+    "K09": [(L + "00-about.md", "| label.history.log | label.delete | one log row | label.f.name | yes: the row keeps the name it copied | no limit | app:server/labels.py \"deleted\" |\n", "")],
     "K12": [(P + "00-about.md", "| merge | n/a: projects are never merged |", "| combine | n/a: projects are never merged |")],
     "K13": [("part-0-front/actors.md", "| send a second reminder for one task | task.remind |",
              "| send a second reminder for one task | n/a: forgot |")],
@@ -247,6 +256,11 @@ FAULTS = {
     "K23": [(P + "00-about.md", "blocks: [project.s.archived]", "blocks: [project.s.ghost]")],
     "K24": [(T + "create.md", '"project is archived"', '"a sentence that is not there"')],
     "K26": [(L + "delete.md", "| label.delete.k.time | time |", "| label.delete.k.later | time |")],
+    # #94: an action page with no row for empty input or for a linked item that is gone
+    "K77": [(L + "delete.md", "| label.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the label it sits on |\n", ""),
+            (L + "delete.md", "| label.delete.k.deleted-link | deleted-link | n/a: a task deleted before the label has no tag left to remove |\n", "")],
+    # every live action names its one home feature: a scope row marked in, on a live feature page
+    "K78": [(L + "delete.md", "feature: feat.labels.scope.delete\n", "")],
     "K27": [(P + "00-about.md", "case: who-may\nstates: []\ngiven:\n  - Sam's", "case: link\nstates: []\ngiven:\n  - Sam's")],
     "K28": [(T + "remind.md", "options: [try again at the next run, a few times; give up and mark the reminder failed; keep it due forever (today, by accident)]",
              "options: [try again]")],
@@ -284,17 +298,17 @@ LABEL = "part-2-labels/label/00-about.md"
 SOURCE_ROW = "| unknown q.label-source | unknown q.label-source | unknown q.label-source |"
 NO_REMIND_START = ("part-0-front/actors.md", "| send a second reminder for one task | task.remind |",
                    "| send a second reminder for one task | n/a: the job only finds due tasks |")
-TASK_VERBS = [(T + "00-about.md", "| update | n/a: editing a task is not written yet; see the Not written list on the features page | app:server/tasks.py:1 \"Tasks live in one project.\" |\n",
-               "| update | task.complete | app:web/TaskBoard.tsx:8 \"Mark done\" |\n"
-               "| update | task.remind | app:server/reminders.py:1 \"Sends one reminder email per due task.\" |\n"),
-              (T + "00-about.md", "| complete | task.complete | app:web/TaskBoard.tsx:8 \"Mark done\" |\n", ""),
-              (T + "00-about.md", "| remind | task.remind | app:server/reminders.py:1 \"Sends one reminder email per due task.\" |\n", ""),
+TASK_VERBS = [(T + "00-about.md", "| update | n/a: editing a task is not written yet; see the Not written list on the features page | app:server/tasks.py \"Tasks live in one project.\" |\n",
+               "| update | task.complete | app:web/TaskBoard.tsx \"Mark done\" |\n"
+               "| update | task.remind | app:server/reminders.py \"Sends one reminder email per due task.\" |\n"),
+              (T + "00-about.md", "| complete | task.complete | app:web/TaskBoard.tsx \"Mark done\" |\n", ""),
+              (T + "00-about.md", "| remind | task.remind | app:server/reminders.py \"Sends one reminder email per due task.\" |\n", ""),
               (T + "complete.md", "verb: domain", "verb: update"),
               (T + "remind.md", "verb: domain", "verb: update")]
 
 OWNER_CONFLICT = ("| project.conflict.log-copies-owner | the owner name is marked personal | the create log row "
                   "(project.history.log) copies the owner name | q.project-history-personal | "
-                  "app:server/projects.py:9 \"owner_name\" · app:server/projects.py:10 \"the log keeps the owner name too\" |\n")
+                  "app:server/projects.py \"owner_name\" · app:server/projects.py \"the log keeps the owner name too\" |\n")
 
 DEC = DEC_PATH
 DEC_SLICE_IDS = (DEC, "answers: []\n", "answers: []\nslice: slice.task-remind-ghost\n"
@@ -322,24 +336,24 @@ DONE = ("DONE", None, None)                     # run the checks with --done; th
 # who confirms a fact: the PM answer file and the request file sit outside the book, in fixtures/sample-src/pm
 ANSWERS_FILE = "../sample-src/pm/answers.md"
 REQUEST_FILE = "../sample-src/pm/request-2026-01-10.md"
-PM_SOURCES = ('  - pm:request-2026-01-10.md:8 "Archiving a project must stop its reminders."\n'
-              '  - pm:answers.md:7 "yes, one email may still go"\n')
+PM_SOURCES = ('  - pm:request-2026-01-10.md "Archiving a project must stop its reminders."\n'
+              '  - pm:answers.md "yes, one email may still go"\n')
 ARCHIVE_Q = "door: two-way\nwho: product owner\nstatus: answered"
-UNTAG_SOURCES = '  - app:server/labels.py:7 "tags.label_id"\n  - app:server/labels.py:10 "db.delete("'
+UNTAG_SOURCES = '  - app:server/labels.py "tags.label_id"\n  - app:server/labels.py "db.delete("'
 ARCHIVE_RIPPLE = "| keep | each task keeps its project; the board shows the project as archived | project.archive.r.tasks-stay | today |"
 FAULTS.update({
     "K46": [(P + "archive.md", PM_SOURCES, "")],
     "K47": [(ANSWERS_FILE, "| 2026-01-20 |", "| 20 Jan 2026 |")],
-    "K48": [(L + "delete.md", UNTAG_SOURCES, '  - pm:request-2026-01-10.md:8 "Archiving a project"')],
+    "K48": [(L + "delete.md", UNTAG_SOURCES, '  - pm:request-2026-01-10.md "Archiving a project"')],
     "K49": [(P + "00-about.md", "keep only the owner's id (recommended)]", "keep only the owner's id]")],
     "K50": [(T + "remind.md", "status: open\nanswer: none", "status: answered\nanswer: give up and mark the reminder failed")],
     "K51": [(P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: open")],
     "K52": [(DEC_PATH, "reason: daily emails were seen as noise in the first trial", "reason: the reference is silent on reminders")],
-    "K67": [(P + "archive.md", '  - app:server/projects.py:18 "cancelled"\n' + PM_SOURCES,
-             '  - proto:src/projects.js:12 "Archive project"\n')],
+    "K67": [(P + "archive.md", '  - app:server/projects.py "cancelled"\n' + PM_SOURCES,
+             '  - proto:src/projects.js "Archive project"\n')],
     "K53": [(P + "archive.md", "| task.l.project | keep |", "| task.l.project | block |")],
     "D1": [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: answered"),
-           (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go")',
+           (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
             "answer: yes, one email may still go")],
     "D4": [DONE, ("EMPTY-BOOK", None, None)],
     "D2": [DONE, (DEC_PATH, "changes: [task.remind.r.send-once]", "changes: []")],
@@ -361,11 +375,11 @@ GAPS_OLD_DONE = ("GAPS:done/part-2-labels.json", json.dumps([GAP_ROW]), None)
 # the 4 kinds of miss from review round 3; fault names are plain text,
 # so a skill-todo line can say "fixed: <fault name>"
 UNTAG_RIPPLE = "| label.delete~task.l.labels | task.l.labels | clear | every task that held the label loses it | label.delete.r.untag | today | see label.delete.r.untag |\n"
-STOP_CODE = '  - app:server/projects.py:18 "cancelled"\n'
+STOP_CODE = '  - app:server/projects.py "cancelled"\n'
 TASK_KEEP = "Tasks are kept as long as their project, which is never deleted. History rows go after a year."
 OWNER_LINK = ("| task.l.owner | person | `owner_id` | one | nothing | id only | cascade person.delete.r.gone | "
               "n/a: people have no archive | n/a: people are never merged | n/a: tasks are never copied | "
-              "app:server/tasks.py:12 \"title\" |\n")
+              "app:server/tasks.py \"title\" |\n")
 PERSON_PAGE = ("NEW:part-1-work/person/00-about.md",
                "---\nid: person\nkind: thing\ntitle: Person\nstatus: draft\n---\n\n# Person\n", None)
 PERSON_DELETE = ("NEW:part-1-work/person/delete.md",
@@ -375,7 +389,7 @@ PERSON_DELETE = ("NEW:part-1-work/person/delete.md",
                  "|---|---|---|---|---|---|---|\n"
                  "| person.delete~task.l.owner | task.l.owner | cascade | the person's tasks go | person.delete.r.gone | "
                  "today | n/a: planted |\n", None)
-FILTER_FIELD = "| {t}.f.filter | filter | `filter_tree` | json | no | {p} | n/a: keys are kind, value | the saved filter | app:server/tasks.py:12 \"title\" |\n"
+FILTER_FIELD = "| {t}.f.filter | filter | `filter_tree` | json | no | {p} | n/a: keys are kind, value | the saved filter | app:server/tasks.py \"title\" |\n"
 FAULTS.update({
     "K54": [(L + "delete.md", "touches: [task.l.labels]", "touches: []"), (L + "delete.md", UNTAG_RIPPLE, "")],
     "K55": [(T + "00-about.md", "| n/a: projects are never deleted | keep project.archive.r.tasks-stay |",
@@ -427,7 +441,7 @@ CONV_PAGE = ("NEW:conventions/screens.md",
              "**While** a screen lists tasks, **the system shall** show each task's title on its card.\n\n"
              "```rule\nid: conv.screens.r.card-title\nears: state\nuses: [task.f.title]\ncases: []\nstates: []\n"
              "status: today\ndecision: none\nquestions: []\nexamples: [conv.screens.x.card-title]\nproofs: []\nsources:\n"
-             "  - app:web/TaskBoard.tsx:7 \"title={t.title}\"\n```\n\n## 3. Examples\n\n"
+             "  - app:web/TaskBoard.tsx \"title={t.title}\"\n```\n\n## 3. Examples\n\n"
              "```example\nid: conv.screens.x.card-title\nrules: [conv.screens.r.card-title]\ncase: link\nstates: []\n"
              "given:\n  - task T1 is called Write the report\nwhen: Ana opens the board\nthen:\n  - T1's card reads Write the report\n"
              "proof: none\n```\n\n## 4. Open questions\nNone: nothing is open.\n", None)
@@ -462,6 +476,14 @@ IB_TASK = "| task.complete.k.input-while-busy | input-while-busy | n/a: Mark don
 IB_ARCHIVE = "| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |\n"
 
 EXTRA_FAULTS = [
+    ("K78", "an action names a scope row no feature page has",
+     [(L + "delete.md", "feature: feat.labels.scope.delete", "feature: feat.labels.scope.gone")]),
+    ("K78", "an action names a scope row marked out",
+     [(L + "delete.md", "feature: feat.labels.scope.delete", "feature: feat.labels.scope.create")]),
+    ("K78", "an action names two home features",
+     [(L + "delete.md", "feature: feat.labels.scope.delete", "feature: [feat.labels.scope.delete, feat.tasks.scope.tasks]")]),
+    ("K78", "an action names a row of a removed feature page",
+     [("part-2-labels/feature-labels.md", "depth: small\nstatus: draft", "depth: small\nstatus: removed")]),
     ("J1", "a journey step names an action page that is removed",
      [(T + "complete.md", "status: draft\nold_ids", "status: removed\nold_ids")]),
     ("J2", "a journey step has no wait cell",
@@ -478,7 +500,7 @@ EXTRA_FAULTS = [
     ("K55", "an archive cell says n/a while an archived state is entered by an action that is not a delete",
      [(T + "00-about.md", "| task.s.done | Done |",
        "| task.s.archived | Archived | hidden from the board | `archived = true` | task.complete | n/a: final | yes | "
-       "app:server/tasks.py:20 \"True\" |\n| task.s.done | Done |")]),
+       "app:server/tasks.py \"True\" |\n| task.s.done | Done |")]),
     ("K03", "a link says to unknown and names no question",
      [(LABEL, SOURCE_ROW, "| n/a: not known | n/a: not known | n/a: not known |")]),
     ("K03", "an action page names a hard part id (hp.) that only a decision page may name",
@@ -521,10 +543,12 @@ EXTRA_FAULTS = [
     ("K08", "a live part-way row names a removed rule",
      [(T + "complete.md", CANCEL_RULE, CANCEL_RULE.replace("status: today", "status: removed"))]),
     ("K24", "a source cites a page of the book itself",
-     [(T + "create.md", 'app:server/tasks.py:9 "project is archived"', 'app:../sample-book/README.md:9 "This is a made-up sample book"')]),
+     [(T + "create.md", 'app:server/tasks.py "project is archived"', 'app:../sample-book/README.md "This is a made-up sample book"')]),
     ("K24", "a quote in prose, not in a source cell, is not in its file",
      [("part-0-front/overview.md", "## What it is not",
-       'The code says so: app:server/labels.py:11 "a sentence that is not there".\n\n## What it is not')]),
+       'The code says so: app:server/labels.py "a sentence that is not there".\n\n## What it is not')]),
+    ("K24", "a source still has a line number (the shape before upgrade_book.py)",
+     [(T + "create.md", 'app:server/tasks.py "project is archived"', 'app:server/tasks.py:3 "project is archived"')]),
     ("F2", "a history record that is the thing's own row keeps a personal field its writer writes",
      [(T + "00-about.md", TASK_HISTORY, "| the task row itself, with a type from kind.task-event |")]),
     ("F2", "a history row's record text names a personal field",
@@ -535,13 +559,13 @@ EXTRA_FAULTS = [
     ("K47", "a PM answer row answers a question the book does not have",
      [(ANSWERS_FILE, "| q.archive-while-sending |", "| q.archive-while-mailing |")]),
     ("K47", "the pm: quote is on the row, but not in its answer cell",
-     [(P + "archive.md", 'pm:answers.md:7 "yes, one email may still go"', 'pm:answers.md:7 "Priya (product manager)"')]),
+     [(P + "archive.md", 'pm:answers.md "yes, one email may still go"', 'pm:answers.md "Priya (product manager)"')]),
     ("K47", "a request file with no who: in its front matter",
      [(REQUEST_FILE, "who: Priya (product manager)\n", "")]),
     ("K47", "a pm: source, and the README alias table has no pm row",
      [("README.md", "| pm | ../sample-src/pm |\n", "")]),
     ("K48", "a ripple row is today, and its only source is a PM answer",
-     [(P + "archive.md", "| today | see project.archive.r.tasks-stay |", '| today | pm:answers.md:7 "yes, one email may still go" |')]),
+     [(P + "archive.md", "| today | see project.archive.r.tasks-stay |", '| today | pm:answers.md "yes, one email may still go" |')]),
     ("K51", "a ripple row is decided, and names an open one-way door",
      [(P + "archive.md", ARCHIVE_RIPPLE,
        "| keep | each task keeps its project; see q.project-history-personal | project.archive.r.tasks-stay | decided |")]),
@@ -553,7 +577,7 @@ EXTRA_FAULTS = [
      [(CHANGE_NOTE, "removed: []\n", "removed: []\nbug: the reminder bug\n")]),
     ("D1", "a one-way door answered by a decision an agent made alone",
      [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: answered"),
-      (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go")',
+      (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
        "answer: yes, one email may still go (decided in dec.2026-01-15.reminder-once)"),
       (DEC_PATH, "decided_by: product owner\n", "decided_by: agent (write-prd)\n")]),
 
@@ -600,6 +624,9 @@ EXTRA_FAULTS = [
      [(P + "archive.md", IB_ARCHIVE, "")]),
     ("K72", "a screen that loads in pieces says nothing about a direct link or a cleared filter",
      [(SC,) + PIECES, BOARD_PAGES_Q]),
+    ("K72", "a screen that loads in pieces names only the order, a direct link and a cleared filter: "
+            "nothing on the loading sign once some cards are drawn, or on a page whose read fails",
+     [(SC,) + PIECES, BOARD_PAGES_Q, (SC, PIECES[1] + "\n", PIECES[1] + "\n" + DIRECT_LINK + FILTER_CLEARED)]),
     ("K72", "a screen case names something that is not a rule, example, question or n/a: reason",
      [(SC, "| n/a: the board shows cards only, no count |", "| the open count |")]),
     ("K73", "a field's required cell names a value its mode field does not list",
@@ -631,8 +658,6 @@ REPORT_FAULTS = [
     ("R36", "an important reader whose inputs are all changes",
      [(L + "delete.md", "reads: [task]\n", "reads: []\nstarted_by: [project.archive, task.remind]\n")]),
     ("R37", "a book with no journeys page", [NO_JOURNEYS]),
-    ("R02", "a quote in prose sits on another line of its file",
-     [("part-0-front/overview.md", "## What it is not", 'The code says so: app:server/labels.py:1 "deleted".\n\n## What it is not')]),
     ("R15", "a renamed rule: a link row on another page still names its old id", RENAME),
     ("R16", "a decision with an empty changes list", [(DEC, "changes: [task.remind.r.send-once]", "changes: []")]),
     ("R17", "a second decision changes a rule that still names the first decision", [DEC_TWO]),
@@ -646,18 +671,18 @@ REPORT_FAULTS = [
     ("R21", "a refusal rule whose only quote is a button on the screen",
      [(L + "delete.md", "remove it from the tags of every task that has it, then delete the label.",
        "refuse while any task has it."),
-      (L + "delete.md", UNTAG_SOURCES, '  - app:web/LabelAdmin.tsx:5 "Button onClick"')]),
+      (L + "delete.md", UNTAG_SOURCES, '  - app:web/LabelAdmin.tsx "Button onClick"')]),
     ("R30", "a ripple row that clears stored data is decided and nothing quotes code",
      [(L + "delete.md", "| label.delete.r.untag | today | see label.delete.r.untag |",
        "| label.delete.r.untag | decided | see label.delete.r.untag |"),
-      (L + "delete.md", '  - app:server/labels.py:7 "tags.label_id"\n  - app:server/labels.py:10 "db.delete("',
-       '  - pm:answers.md:3 "the label leaves every task that had it"')]),
+      (L + "delete.md", '  - app:server/labels.py "tags.label_id"\n  - app:server/labels.py "db.delete("',
+       '  - pm:answers.md "the label leaves every task that had it"')]),
     ("R32", "a source quotes a data file's description field instead of a line that runs",
-     [(T + "remind.md", 'app:server/reminders.py:11 "sent"',
-       'app:server/reminder_job.json:3 "never a second one"')]),
+     [(T + "remind.md", 'app:server/reminders.py "sent"',
+       'app:server/reminder_job.json "never a second one"')]),
     ("R34", "a source quotes a definition saved ahead of the deployed one",
-     [(T + "remind.md", 'app:server/reminders.py:11 "sent"',
-       'app:server/reminder_job.json:14 "store.mark_reminded"')]),
+     [(T + "remind.md", 'app:server/reminders.py "sent"',
+       'app:server/reminder_job.json "store.mark_reminded"')]),
     ("R23", "an ours: no-code-yet page that INV1 skips is listed",
      [REMIND_NO_CODE, ("INVENTORY-DEL", "actions", "task.remind")]),
     ("R24", "a ripple row gives the link row's answer under another rule",
@@ -680,6 +705,10 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("a request file quotes the words in a summary table too: the plain line with who: and date: still counts",
+     [(REQUEST_FILE, "Archiving a project must stop its reminders.\n",
+       "Archiving a project must stop its reminders.\n\n| # | what | said |\n|---|---|---|\n"
+       "| 1 | archive | Archiving a project must stop its reminders. |\n")], []),
     ("K69 fixed: the lock example refuses Mark done on a task already done, not on the open task Mark done leaves",
      lock_on_complete("task.s.done"), []),
     ("K69: a refusal that is not a lock rule (case outside) in the from-state is not two answers",
@@ -704,6 +733,11 @@ PASSES = [
      [NO_REMIND_START, ("INVENTORY-SET", "actions", ("task.complete", "automation", "send-reminders"))], []),
     ("inventory kind values with underscores match dashed kind ids",
      [("INVENTORY", "kinds", {"list": "task_event", "value": "done", "source": "x:1 \"y\""})], ["R11"]),
+    # a real book had "(fe:data/landing.ts, "a failure here ...")" in prose: a file and a quote with a
+    # comma between them is a note, not a source, so K24 does not open a file named "landing.ts,"
+    ("prose that names a file, a comma, then a quote (not a source)",
+     [("part-0-front/overview.md", "## What it is not",
+       'The code says so (app:server/nothing.py, "words no file holds").\n\n## What it is not')], []),
     # journeys.md goes too: its steps run task.remind, and a step that names a removed page fails J1
     ("a removed action page that nothing starts (K13 skips it)",
      [NO_REMIND_START, (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids"), NO_JOURNEYS], []),
@@ -716,8 +750,10 @@ PASSES = [
      list_page() + PROJECT_PAGES + [LIST_NARROWING], []),
     ("#68: a rename names its live id, and the gap rows cite the live id", RENAME_TO + [GAPS_LIVE], []),
     ("#61: a mode field lists every value, and marks the one that picks no field", mode_values("none (none), due, sent"), []),
-    ("#55: a screen that loads in pieces says what a direct link opens and what a cleared filter brings back",
-     [(SC,) + PIECES, BOARD_PAGES_Q, (SC, PIECES[1] + "\n", PIECES[1] + "\n" + DIRECT_LINK + FILTER_CLEARED)], []),
+    ("#55, #98: a screen that loads in pieces says what a direct link opens, what a cleared filter brings back, "
+     "what the loading sign does once some cards are drawn, and what a page shows when its read fails",
+     [(SC,) + PIECES, BOARD_PAGES_Q, (SC, PIECES[1] + "\n", PIECES[1] + "\n" + DIRECT_LINK + FILTER_CLEARED
+                                       + PARTLY_LOADED + PIECE_FAILS)], []),
     ("#78: an action that writes 2 things answers part-done and call-fails",
      [(T + "create.md",
        "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]",
@@ -774,7 +810,7 @@ PASSES = [
       (L + "00-about.md", "## 13. Conflicts\nNone: the sources agree.",
        "## 13. Conflicts\n| id | source a says | source b says | question | source |\n|---|---|---|---|---|\n"
        "| label.conflict.name-type | label.f.name is a choice from a fixed list | project.f.name is free text | "
-       "q.label-source | app:server/labels.py:16 \"name\" |")], []),
+       "q.label-source | app:server/labels.py \"name\" |")], []),
 ]
 
 
@@ -1057,8 +1093,9 @@ def test_narrow_code_change():
 
 
 def test_known_faults():
-    """An old fault listed in known-faults.json reports and does not block. A new fault still blocks,
-    also a new fault of a listed check. A later --write-known drops fixed items and refuses new ones."""
+    """A check listed in known-faults.json warns while its count is at or below the listed count. An unlisted
+    check still blocks, and so does a listed check above its count. A full run that sees a listed check at 0
+    takes it off the list, so it blocks for good. A list of items (the old shape) stops the run."""
     tmp, book, inv = copy_book()
     errs = []
     try:
@@ -1078,39 +1115,50 @@ def test_known_faults():
 
         (where, old, new), = FAULTS["K22"]
         edit(where, old, new)
+        count = len(check.run(book, inv)["K22"]["items"])
         if cli()[0] != 1:
             errs.append("the planted K22 fault did not block before it was listed")
-        if cli("--write-known", "K22")[0] != 0:
-            errs.append("--write-known K22 did not write the list and pass")
+        if cli("--write-known", "K22")[0] != 0 or check.read_known(book) != {"K22": count}:
+            errs.append(f"--write-known K22 did not list K22 with its count, {count}")
         code, out = cli()
-        if code != 0 or "K22 known " not in out:
-            errs.append("PLANTED FAULT: a fault listed in known-faults.json still blocked, or was not reported")
+        if code != 0 or f"K22 warn {count} " not in out:
+            errs.append("PLANTED FAULT: a check listed in known-faults.json still blocked, or did not warn")
 
         (where2, old2, new2), = FAULTS["K05"]
         edit(where2, old2, new2)
         if cli()[0] != 1:
-            errs.append("PLANTED FAULT: a new fault of an unlisted check passed")
+            errs.append("PLANTED FAULT: a fault of an unlisted check passed")
         edit(where2, new2, old2)
 
         second = (T + "complete.md", "rules: [task.complete.r.cancel-reminder]", "rules: []")
         edit(*second)
-        if not check.run(book, inv)["K22"]["items"]:
-            errs.append("known-faults test: the second planted change no longer makes a K22 fault")
-        if cli()[0] != 1:
-            errs.append("PLANTED FAULT: a new fault of a listed check passed")
+        if len(check.run(book, inv)["K22"]["items"]) <= count:
+            errs.append("known-faults test: the second planted change no longer makes a second K22 fault")
+        code, out = cli()
+        if code != 1 or f"K22 block {len(check.run(book, inv)['K22']['items']) - count} " not in out:
+            errs.append("PLANTED FAULT: a listed check above its listed count passed, or did not block on "
+                        "the extra items only")
         if cli("--write-known", "K22")[0] != 1:
-            errs.append("PLANTED FAULT: --write-known added a new fault to an existing list")
+            errs.append("PLANTED FAULT: --write-known raised a listed count")
         edit(second[0], second[2], second[1])
 
-        edit(where, new, old)
-        code, out = cli()
-        if code != 0 or "listed are fixed now" not in out:
-            errs.append("a fixed item on the list was not reported as fixed")
-        if cli("--write-known", "K22")[0] != 0 or check.read_known(book).get("K22"):
-            errs.append("--write-known did not drop a fixed item")
         if cli("--changed", where, "--write-known", "K22")[0] != 2:
             errs.append("--write-known ran on a narrow run")
-        print(f"known  {'ok' if not errs else 'FAILED'}   known-faults.json stops old faults, never new ones")
+        edit(where, new, old)
+        code, out = cli()
+        if code != 0 or "K22" in check.read_known(book) or "K22 reached 0" not in out:
+            errs.append("a full run that saw K22 at 0 did not take it off the list")
+        edit(where, old, new)
+        if cli()[0] != 1:
+            errs.append("PLANTED FAULT: a check that reached 0 warned again instead of blocking")
+        edit(where, new, old)
+
+        with open(os.path.join(book, check.KNOWN_FILE), "w") as f:
+            json.dump({"K22": ["an item"]}, f)
+        code, out = cli()
+        if code != 2 or "upgrade_book.py" not in out:
+            errs.append("PLANTED FAULT: a known-faults.json that lists items (the old shape) did not stop the run")
+        print(f"known  {'ok' if not errs else 'FAILED'}   a listed check warns until it reaches 0, never above its count")
         return errs
     finally:
         shutil.rmtree(tmp)

@@ -16,10 +16,11 @@ The answer is written in many shapes, so the reader accepts any of them:
   "**Found by the book:** ..." / "Missed by the book (layout) ..."
   "Found by the book, or missed? The book missed it."
 
-    python3 pr_answer.py check --body-file body.md [--author <login>] [--files-file files.txt]
+    python3 pr_answer.py check --body-file body.md [--author <login>] [--files-file files.txt] [--branch <name>]
 
-Prints the answer and exits 0, or prints what is missing and exits 1. A PR from a bot, or one
-that changes only files under .claude/ (the skills copy), is skipped and exits 0.
+Prints the answer and exits 0, or prints what is missing and exits 1. A PR from a bot, one that
+changes only files under .claude/, or the skills copy's own PR (branch product-book/update-skills)
+is skipped and exits 0.
 """
 import argparse
 import re
@@ -36,6 +37,9 @@ SYSTEM_FIX = re.compile(
 
 # Files a PR may change and still be skipped: the skills copy every app carries.
 COPY_PREFIX = ".claude/"
+# The branch the copy Action pushes. Its PR also upgrades the book, so it changes more than
+# .claude/, and it is opened with a person's token, so it does not look like a bot's PR.
+COPY_BRANCH = "product-book/update-skills"
 
 
 def _strip(text):
@@ -76,8 +80,10 @@ def _result(answer, text, body):
     return {"answer": answer, "text": text[:400], "system_fix": fixes}
 
 
-def skip_reason(author, files):
+def skip_reason(author, files, branch=""):
     """Why a PR needs no answer, or "" when it does."""
+    if branch == COPY_BRANCH:
+        return f"the skills copy ({COPY_BRANCH})"
     login = (author or "").lower()
     if login.endswith("[bot]") or login.startswith("app/"):
         return f"opened by a bot ({author})"
@@ -93,13 +99,14 @@ def main():
     c.add_argument("--body-file", required=True)
     c.add_argument("--author", default="")
     c.add_argument("--files-file", help="one changed file path per line")
+    c.add_argument("--branch", default="", help="the PR's head branch")
     args = ap.parse_args()
 
     body = open(args.body_file, encoding="utf-8").read()
     files = []
     if args.files_file:
         files = [x.strip() for x in open(args.files_file, encoding="utf-8") if x.strip()]
-    why = skip_reason(args.author, files)
+    why = skip_reason(args.author, files, args.branch)
     if why:
         print(f"skipped: {why}")
         return 0

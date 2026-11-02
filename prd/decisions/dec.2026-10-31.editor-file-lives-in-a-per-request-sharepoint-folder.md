@@ -13,8 +13,8 @@ own editable-doc record. Opening a document in real Word or Google Docs, and syn
 ways, needs a second, outside file — a `.docx` a person's own Microsoft or Google account can
 open — and nothing in the store says where that file lives, who made it, or how a document's row
 finds it again the second time somebody opens it. The PM asked for this to be solved now
-(`pm:request-2026-10-31-sharepoint.md:12 "You will have to store the request in SharePoint, then the documents in SharePoint per request"` ·
-`pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there"`),
+(`pm:request-2026-10-31-sharepoint.md "You will have to store the request in SharePoint, then the documents in SharePoint per request"` ·
+`pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there"`),
 which settles where the file lives and in what shape — the one-way door
 [dec.2026-10-31.comment-word-sync-in-full](dec.2026-10-31.comment-word-sync-in-full.md) left open.
 
@@ -25,7 +25,7 @@ id: dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder
 question: Where does a document's editor file live, what does a request need to hold it, and what does a document need to find its own file inside it?
 options: [one folder per request, on the workspace's SharePoint site or Google shared drive, holding every document's file for that request; the file for that folder named from the PM's own words today (recommended); one folder per document instead of per request, so two documents on the same request never share a folder; no folder of any kind — one file per document, dropped loose at the root of the connected drive]
 chosen: one folder per request, on the workspace's SharePoint site or Google shared drive, holding every document's file for that request
-reason: pm:request-2026-10-31-sharepoint.md:12 "the documents in SharePoint per request" names the request as the folder and the documents as what sits inside it, which is also what the 2026-10-30 Intake spec's section 9.9 had already sketched (prd-work/notes/spec-vs-book-2026-10-30.md:168) — a Clavia folder per request, one SharePoint site and one Google shared drive for the whole workspace
+reason: pm:request-2026-10-31-sharepoint.md "the documents in SharePoint per request" names the request as the folder and the documents as what sits inside it, which is also what the 2026-10-30 Intake spec's section 9.9 had already sketched (prd-work/notes/spec-vs-book-2026-10-30.md:168) — a Clavia folder per request, one SharePoint site and one Google shared drive for the whole workspace
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-31
@@ -68,7 +68,7 @@ the four actions behave rule by rule — that is
 [legal-document/reconnect-editor.md](../part-4-requests/legal-document/reconnect-editor.md), each
 written alongside this decision and each still carrying its own open questions. Templates were
 named in the same PM message
-(`pm:request-2026-10-31-sharepoint.md:14 "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft"`)
+(`pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft"`)
 and are deliberately **not** covered here: `part-3-templates` has no book pages at all yet, so
 giving a template the same shape needs that part read and planned first, not guessed from the
 documents side. `f.templates-need-the-same-editor-shape` in `prd-work/findings.md` keeps that from

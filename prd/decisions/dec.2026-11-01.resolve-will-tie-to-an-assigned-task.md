@@ -20,7 +20,7 @@ id: dec.2026-11-01.resolve-will-tie-to-an-assigned-task
 question: Should resolving a comment thread also tick off its assigned task, and the reverse?
 options: [no such link exists today and none is added; resolving and the assignee stay as they are (recommended); add the link, once a task record this app tracks separately from the comment exists to tie it to]
 chosen: add the link, once a task record this app tracks separately from the comment exists to tie it to
-reason: pm:answers.md:169 "add the link, once a task record this app tracks separately from the comment exists to tie it to"
+reason: pm:answers.md "add the link, once a task record this app tracks separately from the comment exists to tie it to"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

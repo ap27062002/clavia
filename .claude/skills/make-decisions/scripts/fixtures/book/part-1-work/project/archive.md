@@ -41,7 +41,7 @@ questions: []
 examples: [project.archive.x.tasks-stay]
 proofs: []
 sources:
-  - app:server/projects.py:17 "open tasks keep their project_id"
+  - app:server/projects.py "open tasks keep their project_id"
 ```
 
 #### project.archive.r.stop-reminders · Archiving cancels waiting reminders
@@ -59,7 +59,7 @@ questions: [q.archive-while-sending]
 examples: [project.archive.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/projects.py:18 "cancelled"
+  - app:server/projects.py "cancelled"
 ```
 
 ## 3. Examples

@@ -4,6 +4,7 @@ kind: action
 thing: legal-activity
 verb: domain
 title: Say something on a request: a reply the person who asked will read, or a note that stays inside legal
+feature: feat.intake-work.scope.say
 who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
 started_from: [screen.request-page.say-box, screen.request-page.say-send, screen.request-page.more-message, screen.requester-portal.send-answer]
 started_by: []
@@ -28,9 +29,9 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake | Add Note"`), at
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Legal Intake | Add Note"`), at
 saved version 1, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:25 "workflowVersion"`). Its graph:
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "workflowVersion"`). Its graph:
 read the request being acted on, read the team, work out who is calling and whether they may act on
 that request, refuse them without writing if not, build the line in code, ask whether anything came
 in to post, create the line, write the one field on the request, answer the caller. A single run
@@ -52,16 +53,16 @@ where the old one knew three, and that is still true. The gate is not: the re-po
 one, which this page recorded as a regression, and it has since been built — the run now reads the
 request, reads the team, resolves the acting member and refuses a caller who may not act on that
 request before it writes anything
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:456 "Refuse without writing anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Refuse without writing anything"`).
 So `f.add-note-is-not-gated` is closed and the sentence that said nothing in the code does this is
 gone. What the gate tests and what the PM asked for are not the same thing yet, and the two rules
 that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
 **The app reaches six of the automation's eight inputs.** The callable declares all eight
-(`fe:data/callables.ts:405 "overridable"`), and the wrapper the two screens call declares the
+(`fe:data/callables.ts "overridable"`), and the wrapper the two screens call declares the
 request, the kind, the words, who a reply is to, the channel it goes out on and — since LB-96 — the
-people the note names (`fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"`). It was
+people the note names (`fe:data/intakeActions.ts "const params: LegalAddNoteInput = {"`). It was
 five until then. A document reference and a file are still stored by nothing a person can press,
 which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
@@ -82,9 +83,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "Map a = [requestId: str(p.id)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:627 "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Map a = [requestId: str(p.id)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "properties.lastActivityAt"
 ```
 
 The moment is read once, at the top of the run (`:243 "def nowMs = { System.currentTimeMillis() }"`),
@@ -107,14 +108,14 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-kind-and-who-may-read-it-come-from-one-test]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"
-  - fe:data/intakeActions.ts:401 "kind: 'reply' | 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "ev: reply ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "internal: !reply"
+  - fe:data/intakeActions.ts "kind: 'reply' | 'note'"
 ```
 
 Those are the only two of the eleven values of kind.legal-activity-ev that a person can put on a
 request. The composer offers exactly the same two
-(`fe:clavia/intake/RequestPage.tsx:206 "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
+(`fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
 beside the box is what chooses between them.
 
 #### legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note · A kind the run does not know is stored as a note and is not refused
@@ -132,9 +133,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.anything-that-is-not-a-reply-lands-as-a-note]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "boolean reply = str(p.kind) == 'reply'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
-  - fe:data/automationTypes.ts:317 "no error is"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "boolean reply = str(p.kind) == 'reply'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "ev: reply ? 'reply' : 'note'"
+  - fe:data/automationTypes.ts "no error is"
 ```
 
 **Which way this fails is worth knowing, because it is the safe way.** Since the kind and the
@@ -158,9 +159,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:553 "{{ n_plan.outputs.result.ok }}"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:689 "n_plan.outputs.result.error"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "an empty note"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_plan.outputs.result.ok }}"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "n_plan.outputs.result.error"
 ```
 
 This is the whole of what the run asks before it writes. A post carrying a named file and no words
@@ -183,23 +184,23 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "role == 'admin' || role == 'lawyer'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "is a requester and did not submit this request, so they may not act on it. Nothing was recorded."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "You have no member record in this workspace"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:456 "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "role == 'admin' || role == 'lawyer'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "is a requester and did not submit this request, so they may not act on it. Nothing was recorded."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "You have no member record in this workspace"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Refuse without writing anything"
 ```
 
 **How the caller is matched to a member, and what happens when nothing matches.** The run reads the
 team and looks for a member row whose platform user id is the signed-in one, falling back to a match
 on email address when no id matches
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "resolvedBy = 'email'"`). A
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "resolvedBy = 'email'"`). A
 caller it cannot place is refused with words meant for a person to read, naming what it looked for
 and telling them an administrator must add them to the team. The refusal happens before the line is
 built, so nothing is written and the request's last-active moment does not move.
 
 **A requester is matched to the request by the submitter it stores.** The run compares the caller
 against the submitter's user id, and against the submitter's email address when the stored submitter
-has no id (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "ownerEmail != '' && ownerEmail == email"`),
+has no id (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "ownerEmail != '' && ownerEmail == email"`),
 so a requester may post on their own request and on nobody else's. That is the half of the PM's
 answer this gate meets; the half it does not is the rule below.
 
@@ -218,8 +219,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request]
 proofs: []
 sources:
-  - pm:answers.md:30 "only the people on a request may post to it"
-  - pm:answers.md:30 "the person who asked, the person it is assigned to, the deal team, and legal"
+  - pm:answers.md "only the people on a request may post to it"
+  - pm:answers.md "the person who asked, the person it is assigned to, the deal team, and legal"
 ```
 
 **This rule is a successor and not a copy.** The same answer was written against the superseded
@@ -230,7 +231,7 @@ writing. Nothing of what the person decided is changed by the move.
 
 **The gate that shipped meets three of the four lists and not the fourth.** The PM named four kinds
 of person who may post: the one who asked, the one it is assigned to, the deal team, and legal.
-`pm:answers.md:30 "No code tests this today, so the rule is what the app must do and the missing test is a gap for the developers"`
+`pm:answers.md "No code tests this today, so the rule is what the app must do and the missing test is a gap for the developers"`
 was true when the answer was given and is now only partly true. Legal is covered, because an admin
 and a lawyer may post on any request; the person who asked is covered by the submitter match in
 legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked; the assignee is covered in
@@ -241,7 +242,7 @@ in `prd-work/findings.md` is what remains of the gap this rule used to name whol
 
 **Since masking was dropped this is one of two protections and the only one on the write side.** The
 PM took masking out altogether and made reach the whole of the protection instead
-(`pm:answers.md:36 "Who may reach a request is the protection"`), and a story line is kept whole and
+(`pm:answers.md "Who may reach a request is the protection"`), and a story line is kept whole and
 for ever (legal-activity.r.a-thread-row-is-kept-whole-and-for-ever). So a thread that holds every
 word anybody ever typed has this rule and the read half beside it between it and anybody who can
 guess a request id, and neither is built. The read half is
@@ -263,9 +264,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "[name: 'Clavia', agent: true, onBehalfOf: me]"
-  - fe:data/intakeActions.ts:37 "WHO ACTS is the signed-in user"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
+  - fe:data/intakeActions.ts "WHO ACTS is the signed-in user"
 ```
 
 What decides between the two is whether a chat id came with the call
@@ -289,9 +290,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "if (reply && str(p.to)) a.to = str(p.to)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "if (reply && str(p.via)) a.via = str(p.via)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:206 "reply: the channel it goes out on (outlook, teams, slack, ...)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "if (reply && str(p.to)) a.to = str(p.to)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "if (reply && str(p.via)) a.via = str(p.via)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "reply: the channel it goes out on (outlook, teams, slack, ...)"
 ```
 
 Neither value is checked against anything. The channel the superseded composer held to a list of
@@ -314,9 +315,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-mention-a-document-and-a-file-reach-no-screen]
 proofs: []
 sources:
-  - fe:data/callables.ts:405 "overridable"
-  - fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "mentions: asList(p.mentions).collect { asMap(it) }"
+  - fe:data/callables.ts "overridable"
+  - fe:data/intakeActions.ts "const params: LegalAddNoteInput = {"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "mentions: asList(p.mentions).collect { asMap(it) }"
 ```
 
 **The mention is no longer one of them.** It was until LB-96, which widened the wrapper and put an at
@@ -349,9 +350,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-leaves-the-app]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:27 "posts an internal note with mentions, or a reply to the person who asked"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:627 "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "posts an internal note with mentions, or a reply to the person who asked"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "properties.lastActivityAt"
 ```
 
 The run's whole effect is the two writes named in those last two quotes. There is no connector node
@@ -374,8 +375,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-reply-is-delivered-where-the-person-asked]
 proofs: []
 sources:
-  - pm:answers.md:67 "a reply is sent back to the original thread the person asked in"
-  - pm:answers.md:67 "a comment and an internal note never are"
+  - pm:answers.md "a reply is sent back to the original thread the person asked in"
+  - pm:answers.md "a comment and an internal note never are"
 ```
 
 This is a successor to obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread,
@@ -401,11 +402,11 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.naming-a-colleague-offers-the-team-and-tells-them]
 proofs: []
 sources:
-  - pm:answers.md:69 "the box offers the legal team and the deal team to pick from"
-  - pm:answers.md:69 "the name is stored, and the person named is told"
-  - fe:clavia/intake/mentions.ts:89 "export function mentionRows"
-  - fe:clavia/intake/RequestPage.tsx:1158 "kind: sayKind, text, mentions"
-  - proto:src/modules-work.js:2712 "Mention someone"
+  - pm:answers.md "the box offers the legal team and the deal team to pick from"
+  - pm:answers.md "the name is stored, and the person named is told"
+  - fe:clavia/intake/mentions.ts "export function mentionRows"
+  - fe:clavia/intake/RequestPage.tsx "kind: sayKind, text, mentions"
+  - proto:src/modules-work.js "Mention someone"
 ```
 
 A successor to obj-lb-request-activity.lb-intake-post-activity.r.mentions, which keeps the same
@@ -446,11 +447,11 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-tag-outside-the-deal-team]
 proofs: []
 sources:
-  - pm:request-2026-11-01-teams-roles-visibility.md:30 "during their replies they can also mention anyone from the deal team and thus the receiver acc to"
-  - pm:request-2026-11-01-teams-roles-visibility.md:31 "if someone is tagged outside the deal team the non legal cannot do"
-  - pm:request-2026-11-01-teams-roles-visibility.md:32 "that but when someone from legal tag someone outside the deal team they get a alert to add them the"
-  - pm:request-2026-11-01-teams-roles-visibility.md:33 "deal tem then they can add"
-  - pm:answers.md:113 "legal, and the person the request is assigned to, and nobody else"
+  - pm:request-2026-11-01-teams-roles-visibility.md "during their replies they can also mention anyone from the deal team and thus the receiver acc to"
+  - pm:request-2026-11-01-teams-roles-visibility.md "if someone is tagged outside the deal team the non legal cannot do"
+  - pm:request-2026-11-01-teams-roles-visibility.md "that but when someone from legal tag someone outside the deal team they get a alert to add them the"
+  - pm:request-2026-11-01-teams-roles-visibility.md "deal tem then they can add"
+  - pm:answers.md "legal, and the person the request is assigned to, and nobody else"
 ```
 
 **The boundary is the deal team, and the alert is a deal-team change the book already allows.** A
@@ -479,15 +480,15 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-failed-stamp-never-takes-the-line-back]
 proofs: []
 sources:
-  - pm:answers.md:45 "the row stands and the stamp is retried"
-  - pm:answers.md:45 "nothing a person wrote is taken back out because a timestamp failed"
+  - pm:answers.md "the row stands and the stamp is retried"
+  - pm:answers.md "nothing a person wrote is taken back out because a timestamp failed"
 ```
 
 A successor to obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row,
 and the order of the two writes is the same on this layer as on the old one: the line is created
 first (`:307` above) and the request is stamped second (`:339`). No node retries, and every node of
 the run stops on failure
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:440 "fallbackMode"`), so what the
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "fallbackMode"`), so what the
 run leaves behind is the line with a request whose last-active moment is behind it. Keeping the line
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
@@ -748,11 +749,11 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:1164 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:176 "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
+| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 
 ## 8. Open questions

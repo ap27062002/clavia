@@ -20,11 +20,11 @@ status: done
 ## 2. Hard parts
 | id | hard part | why it is hard for this change | found by | evidence | becomes | status |
 |---|---|---|---|---|---|---|
-| hp.untag-past-500 | the untag read stops at 500 tasks, so labels on later tasks stay | the fix must page through every task | scale.1, reference.1 | app:server.py:3 "limit=500" | label.delete~task.l.labels | kept |
-| hp.untag-reads-500 | label delete reads only 500 tasks | same bug seen twice | scale.2 | app:server.py:3 "limit=500" | same as hp.untag-past-500 | merged |
-| hp.tag-during-untag | a task tagged during the untag pass keeps the dead label | read and delete are not held together | code.1 | app:server.py:3 "limit=500" | label.delete.k.same-time | kept |
+| hp.untag-past-500 | the untag read stops at 500 tasks, so labels on later tasks stay | the fix must page through every task | scale.1, reference.1 | app:server.py "limit=500" | label.delete~task.l.labels | kept |
+| hp.untag-reads-500 | label delete reads only 500 tasks | same bug seen twice | scale.2 | app:server.py "limit=500" | same as hp.untag-past-500 | merged |
+| hp.tag-during-untag | a task tagged during the untag pass keeps the dead label | read and delete are not held together | code.1 | app:server.py "limit=500" | label.delete.k.same-time | kept |
 | hp.kind-change-filters | a label kind change changes what task filters find | task.l.labels depends on label.f.kind | book.1 | task.l.labels | label.update~task.l.labels | kept |
-| hp.done-row-copies-email | done history rows copy the assignee email | the history row is in scope and must stop copying it | findings.1 | findings:for-the-owner.md:5 "Done history rows copy the assignee email" | task.complete~task.history.events | kept |
+| hp.done-row-copies-email | done history rows copy the assignee email | the history row is in scope and must stop copying it | findings.1 | findings:for-the-owner.md "Done history rows copy the assignee email" | task.complete~task.history.events | kept |
 
 ## 3. Prompt list
 | prompt | hard parts it led to, or why it does not apply |

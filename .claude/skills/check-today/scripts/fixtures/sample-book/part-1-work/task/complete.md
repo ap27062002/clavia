@@ -36,7 +36,7 @@ questions: []
 examples: [task.complete.x.reminder-gone]
 proofs: []
 sources:
-  - app:flows/remind_3.json:4 "send the reminder email"
+  - app:flows/remind_3.json "send the reminder email"
 ```
 
 ## 3. Examples
@@ -57,7 +57,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| task.complete~project.l.pinned-task | project.l.pinned-task | keep | a done task stays pinned | n/a: no rule needed | today | app:server/tasks.py:3 "pinned.task_ids" |
+| task.complete~project.l.pinned-task | project.l.pinned-task | keep | a done task stays pinned | n/a: no rule needed | today | app:server/tasks.py "pinned.task_ids" |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

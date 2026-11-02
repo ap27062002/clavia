@@ -5,27 +5,27 @@
     {"root": "sample-src", "kind": "backend", "alias": "app"}
   ],
   "things": [
-    {"id": "project", "table": "projects", "source": "app:server/tasks.py:2 \"PROJECTS = \""},
-    {"id": "task", "table": "tasks", "source": "app:server/tasks.py:1 \"TASKS = \""}
+    {"id": "project", "table": "projects", "source": "app:server/tasks.py \"PROJECTS = \""},
+    {"id": "task", "table": "tasks", "source": "app:server/tasks.py \"TASKS = \""}
   ],
   "actions": [
     {"id": "task.complete", "thing": "task", "verb": "update", "automation": "complete-task",
-     "started_from": [{"kind": "screen", "ref": "screen.task-board.mark-done", "source": "app:web/TaskBoard.tsx:3 \"api.completeTask(task.id)\""}],
-     "source": "app:server/tasks.py:6 \"def complete_task(db, task_id, user):\""},
+     "started_from": [{"kind": "screen", "ref": "screen.task-board.mark-done", "source": "app:web/TaskBoard.tsx \"api.completeTask(task.id)\""}],
+     "source": "app:server/tasks.py \"def complete_task(db, task_id, user):\""},
     {"id": "task.remind", "thing": "task", "verb": "domain", "automation": "remind",
-     "started_from": [{"kind": "automation", "ref": "remind", "source": "app:flows/remind_4.json:2 \"remind\""}],
-     "source": "app:flows/remind_4.json:4 \"send the reminder email\""}
+     "started_from": [{"kind": "automation", "ref": "remind", "source": "app:flows/remind_4.json \"remind\""}],
+     "source": "app:flows/remind_4.json \"send the reminder email\""}
   ],
   "screen_controls": [
-    {"id": "screen.task-board.mark-done", "label": "Mark done", "calls": "completeTask", "source": "app:web/TaskBoard.tsx:3 \"Mark done\""}
+    {"id": "screen.task-board.mark-done", "label": "Mark done", "calls": "completeTask", "source": "app:web/TaskBoard.tsx \"Mark done\""}
   ],
   "automations": [
-    {"id": "complete-task", "name": "complete task", "version": 0, "writes": ["tasks"], "reads": ["tasks"], "source": "app:server/tasks.py:6 \"def complete_task\""},
-    {"id": "remind", "name": "remind", "version": 4, "writes": [], "reads": ["tasks"], "source": "app:flows/remind_4.json:2 \"remind\""}
+    {"id": "complete-task", "name": "complete task", "version": 0, "writes": ["tasks"], "reads": ["tasks"], "source": "app:server/tasks.py \"def complete_task\""},
+    {"id": "remind", "name": "remind", "version": 4, "writes": [], "reads": ["tasks"], "source": "app:flows/remind_4.json \"remind\""}
   ],
   "kinds": [],
   "json_id_paths": [
-    {"holder": "project", "field": "pinned", "path": "pinned.task_ids[]", "points_to": "task", "source": "app:server/tasks.py:3 \"pinned.task_ids\""}
+    {"holder": "project", "field": "pinned", "path": "pinned.task_ids[]", "points_to": "task", "source": "app:server/tasks.py \"pinned.task_ids\""}
   ],
   "gaps": {"actions_with_no_start": [], "frontend_ids_with_no_automation": [], "controls_with_unmatched_job": []}
 }

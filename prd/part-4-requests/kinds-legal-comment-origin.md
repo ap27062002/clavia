@@ -17,9 +17,9 @@ does: a thread made in Clavia before this pass had no other kind to be.
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.legal-comment-origin.internal | `internal` | written in Clavia | planned | n/a: a thread LB-162 starts today has no origin column to be given at all; the value is what the comment sync (owed, see below) writes on a thread it did not make | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | pm:request-2026-10-31.md:11 "is just UI and nothing else" |
-| kind.legal-comment-origin.in-word | `in-word` | in Word | planned | n/a: the comment sync has no action page yet, owed under dec.2026-10-31.comment-word-sync-in-full | n/a: it is a value on the record, and stores no id | yes | n/a: it is not a trigger | pm:request-2026-10-31.md:12 "fetching, for a particular version, the comments that are in Word for that version" |
-| kind.legal-comment-origin.in-google | `in-google` | in Google Docs | planned | n/a: the same sync, owed under dec.2026-10-31.comment-word-sync-in-full | n/a: it is a value on the record, and stores no id | yes | n/a: it is not a trigger | pm:answers.md:99 "full two-way, both editors" |
+| kind.legal-comment-origin.internal | `internal` | written in Clavia | planned | n/a: a thread LB-162 starts today has no origin column to be given at all; the value is what the comment sync (owed, see below) writes on a thread it did not make | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | pm:request-2026-10-31.md "is just UI and nothing else" |
+| kind.legal-comment-origin.in-word | `in-word` | in Word | planned | n/a: the comment sync has no action page yet, owed under dec.2026-10-31.comment-word-sync-in-full | n/a: it is a value on the record, and stores no id | yes | n/a: it is not a trigger | pm:request-2026-10-31.md "fetching, for a particular version, the comments that are in Word for that version" |
+| kind.legal-comment-origin.in-google | `in-google` | in Google Docs | planned | n/a: the same sync, owed under dec.2026-10-31.comment-word-sync-in-full | n/a: it is a value on the record, and stores no id | yes | n/a: it is not a trigger | pm:answers.md "full two-way, both editors" |
 | kind.legal-comment-origin.external | `external` | External | planned | n/a: the same sync, owed under dec.2026-10-31.comment-word-sync-in-full | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | see legal-comment.r.origin-does-not-change-who-may-read-it |
 
 ## 3. Open questions
@@ -34,5 +34,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: unchanged, the recommended option — pm:answers.md:100 "unchanged: an External comment is marked by who wrote it and nothing more" and pm:answers.md:100 "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it". Carried by legal-comment.r.origin-does-not-change-who-may-read-it
+answer: unchanged, the recommended option — pm:answers.md "unchanged: an External comment is marked by who wrote it and nothing more" and pm:answers.md "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it". Carried by legal-comment.r.origin-does-not-change-who-may-read-it
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve a module name, slice ids, or Atlas issue titles to the slices fix-group must run.
+"""Resolve a module name, slice ids, or Atlas issue titles to the slices a batch must run.
 
     python3 slices_for.py --work <work> --module task-list
     python3 slices_for.py --work <work> --slice slice.task-list-clone,slice.task-list-delete
@@ -8,7 +8,7 @@
 `--atlas-titles` reads a small JSON file of {issue_key: issue_title} (an agent makes this with
 list_issues; this script has no network call of its own, so it never guesses an Atlas fact). A
 title holding `[slice.<id>]` resolves to that slice; a title with no bracket is skipped and
-printed to stderr, so a caller can see an issue that fix-group cannot resolve.
+printed to stderr, so a caller can see an issue that cannot be resolved.
 
 Prints one JSON object to stdout:
     {
@@ -28,7 +28,7 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-import common  # noqa: E402
+import atlas_common as common  # noqa: E402
 
 TITLE_RE = re.compile(r"\[(slice\.[a-z0-9-]+)\]")
 
@@ -40,33 +40,31 @@ def slices_from_module(work, module):
     return grouped
 
 
-def slices_from_ids(work, slice_ids, module_hint=None):
+def slices_from_ids(work, slice_ids):
     out = {}
     all_rows = common.gaps_rows(work)
     for sid in slice_ids:
         rows = [r for r in all_rows if r["slice"] == sid]
-        if module_hint:
-            rows = [r for r in rows if common.module_of(r["book_id"]) == module_hint]
         if not rows:
             sys.exit(f"no confirmed gaps for slice {sid!r} in {work}/gaps/gaps.json")
         out[sid] = rows
     return out
 
 
-def slices_from_atlas_titles(work, titles_path, module_hint=None):
+def slices_from_atlas_titles(work, titles_path):
     with open(titles_path, encoding="utf-8") as fh:
         titles = json.load(fh)
     slice_ids = []
     for key, title in titles.items():
         m = TITLE_RE.search(title)
         if not m:
-            print(f"fix-group: cannot resolve Atlas issue {key} (title has no [slice.*]): {title}",
+            print(f"slices_for: cannot resolve Atlas issue {key} (title has no [slice.*]): {title}",
                   file=sys.stderr)
             continue
         slice_ids.append(m.group(1))
     if not slice_ids:
         sys.exit("no Atlas title resolved to a slice id")
-    return slices_from_ids(work, slice_ids, module_hint)
+    return slices_from_ids(work, slice_ids)
 
 
 def to_result(module, grouped):

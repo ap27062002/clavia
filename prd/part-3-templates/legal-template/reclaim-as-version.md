@@ -4,6 +4,7 @@ kind: action
 thing: legal-template
 verb: domain
 title: Reclaim an editor session as a new template version
+feature: feat.templates-library.scope.the-stored-record
 who_may: [actor.editor-connector, timer.editor-idle]
 started_from: [timer.editor-idle]
 started_by: []
@@ -49,8 +50,8 @@ questions: []
 examples: [legal-template.reclaim-as-version.x.idle-session-becomes-a-version]
 proofs: []
 sources:
-  - pm:answers.md:145 "real version history, like documents"
-  - pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
+  - pm:answers.md "real version history, like documents"
+  - pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
 ```
 
 #### legal-template.reclaim-as-version.r.field-list-is-re-derived-from-the-edited-paragraphs · The field list is rebuilt from whatever blanks the edited wording still names
@@ -68,8 +69,8 @@ questions: [q.legal-template-reclaim-field-list-rederivation-ambiguity]
 examples: [legal-template.reclaim-as-version.x.a-blank-is-renamed-in-word]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/legal_template_0.json:156 "fieldList"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "def fill = { String t -> (t ?: '').replaceAll"
+  - be:entities/ENTITY_TYPE/legal_template_0.json "fieldList"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "def fill = { String t -> (t ?: '').replaceAll"
 ```
 
 **The one piece of this shape with no document-side precedent.** A document's own reclaim copies
@@ -149,5 +150,5 @@ default_if_no_answer: every changed key starts over as a fresh, unbound blank; s
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' call — pm:answers.md:150 "leave it for devs". None of the three listed options is chosen. This book asserts neither detection, nor the fresh-start default, nor a stable blank id: whoever builds this reclaim decides, and should record which way it goes
+answer: the developers' call — pm:answers.md "leave it for devs". None of the three listed options is chosen. This book asserts neither detection, nor the fresh-start default, nor a stable blank id: whoever builds this reclaim decides, and should record which way it goes
 ```

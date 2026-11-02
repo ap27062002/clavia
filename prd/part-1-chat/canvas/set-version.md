@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Read an older version in the canvas
+feature: feat.chat-canvas.scope.version
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.canvas.version-pick]
 started_by: [chat-thread.ask]
@@ -53,10 +54,10 @@ questions: []
 examples: [canvas.set-version.x.an-older-version-is-read-only]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:217 "setVersion(owner && i === last ? null : i)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:203 "const latest = owner && current === last"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:459 "data-readonly={String(!latest)}"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:11 "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "setVersion(owner && i === last ? null : i)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
 ```
 
 **The latest is written as "no version" rather than as the last position, but only for the owner.**
@@ -66,7 +67,7 @@ its position, because for them no version is editable and "no version" means the
 
 **Where the switcher is drawn.** In the header, beside a conversation, and on the full page for
 anyone who is not the owner, and only once there are two versions to switch between
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:350 "const switcher = versions.length >= 2 && !open.published && (!full || !owner)"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const switcher = versions.length >= 2 && !open.published && (!full || !owner)"`).
 The owner on the full page reaches the same list from the name menu instead. Never on the link page,
 which is one version.
 
@@ -85,12 +86,12 @@ questions: []
 examples: [canvas.set-version.x.an-unreadable-version-is-not-opened]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:215 "if (versions[i]?.snap.unreadable) return void toast(OPEN_VERSION_FAILED)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:36 "Couldn't open this version"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (versions[i]?.snap.unreadable) return void toast(OPEN_VERSION_FAILED)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Couldn't open this version"
 ```
 
 Picking the version already on screen does nothing and says nothing
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:214 "if (i === current) return"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (i === current) return"`).
 
 #### canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it · Back to latest, and a restore that succeeded, used to put the canvas back to the latest
 **When** somebody chose Back to latest in the banner, or a restore of the version being read finished without failing, **the system shall** put the canvas back to reading the latest. (This is the superseded behaviour; see below.)
@@ -107,11 +108,11 @@ questions: []
 examples: [canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:11 "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
 ```
 
 **This is not what the canvas does now.** The playbook parity pass of 2026-10-31
-(pm:request-2026-10-31-playbook-chargepoint-parity.md:19 "Versioning correctly or not.") took the banner away, and Back to latest and
+(pm:request-2026-10-31-playbook-chargepoint-parity.md "Versioning correctly or not.") took the banner away, and Back to latest and
 Restore this version went with it. The latest is reached by picking it from the version list, which
 is canvas.set-version.r.an-older-version-is-read-only. Whether a restore should come back at all is
 the PM's (f.playbook-restore-has-no-equivalent).
@@ -131,7 +132,7 @@ questions: []
 examples: [canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:11 "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
 ```
 
 **There is no restore on the canvas any more**, so it cannot fail there. The control went on
@@ -152,13 +153,13 @@ questions: []
 examples: [canvas.set-version.x.with-nothing-open-it-changes-nothing]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:51 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
+  - fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
 ```
 
 No caller reaches this guard today. The playbook viewer is on the screen only while a playbook is
 open, and a turn in a playbook's conversation finds no editor to write through when the canvas is
 closed, so it says so and sets no version
-(`fe:clavia/chat/chatStore.ts:82 "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"`). The
+(`fe:clavia/chat/chatStore.ts "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"`). The
 guard is kept because the store is the frame's, and it holds whoever calls it.
 
 #### canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version · A request canvas has no versions, and setting one on it is read by nothing
@@ -176,9 +177,9 @@ questions: []
 examples: [canvas.set-version.x.only-a-playbook-canvas-ever-reads-a-version]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:51 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
-  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:7 "its name, Submit, full screen and close"
-  - fe:clavia/artifact/ArtifactViewer.tsx:15 "<RequestDraftArtifactLazy key={key} draftId={artifact.props.draftId} />"
+  - fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "its name, Submit, full screen and close"
+  - fe:clavia/artifact/ArtifactViewer.tsx "<RequestDraftArtifactLazy key={key} draftId={artifact.props.draftId} />"
 ```
 
 It does not arise today, because the only ways in are the version pick on a playbook canvas and one
@@ -200,12 +201,12 @@ questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)"
-  - fe:clavia/chat/chatStore.ts:94 "useArtifactStore.getState().setFlash(spec.clauseId)"
-  - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"
-  - fe:clavia/playbooks/playbookChat.ts:223 "Reviews keep using the published version until you press Publish."
-  - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
+  - fe:clavia/chat/chatStore.ts "editor.change(spec.change)"
+  - fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setFlash(spec.clauseId)"
+  - fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause"
+  - fe:clavia/playbooks/playbookChat.ts "Reviews keep using the published version until you press Publish."
+  - pm:answers.md "a change asked for in the chat is the change the panel shows"
 ```
 
 **This is the one start of this action that is not a control.** It writes no version: a version is
@@ -344,7 +345,7 @@ nobody's wait.
 | canvas.set-version.k.who-may | who-may | canvas.r.who-may |
 | canvas.set-version.k.time | time | n/a: the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over |
 | canvas.set-version.k.changed-while-open | changed-while-open | canvas.set-version.r.the-chat-puts-it-back-to-the-latest |
-| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a version pick calls nothing, so there is no call to be busy during. The versions come in with the playbook, and the pick only reads what is already loaded (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:211 "The versions come in with the playbook"`). The restore that was this page's one real call went on 2026-10-31 |
+| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a version pick calls nothing, so there is no call to be busy during. The versions come in with the playbook, and the pick only reads what is already loaded (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "The versions come in with the playbook"`). The restore that was this page's one real call went on 2026-10-31 |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

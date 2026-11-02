@@ -64,6 +64,8 @@ History types it writes, and the triggers that listen to them:
 ## 7. Other cases
 
 - **copy**: n/a, tasks are never copied.
+- **deleted-link**: n/a, projects are archived, never deleted; the archived case has its own rule.
+- **empty-input**: n/a, the Add task form keeps Add turned off while the title is blank.
 - **outside**: n/a, nothing leaves the app when a task is added.
 - **same-time**: n/a, two adds make two tasks.
 - **time**: [task.create.r.reminder-set](../part-1-work/task/create.md) · A due date sets a reminder (today).

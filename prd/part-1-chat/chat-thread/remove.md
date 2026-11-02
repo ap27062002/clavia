@@ -4,6 +4,7 @@ kind: action
 thing: chat-thread
 verb: delete
 title: Delete a conversation
+feature: feat.chat-threads.scope.delete
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.title.delete]
 started_by: []
@@ -45,9 +46,9 @@ questions: []
 examples: [chat-thread.remove.x.drops-it-and-leaves]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
-  - fe:clavia/chat/ThreadScreen.tsx:338 "remove(thread.id)"
-  - fe:clavia/chat/ThreadScreen.tsx:339 "navigate('/')"
+  - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+  - fe:clavia/chat/ThreadScreen.tsx "remove(thread.id)"
+  - fe:clavia/chat/ThreadScreen.tsx "navigate('/')"
 ```
 
 #### chat-thread.remove.r.nothing-asks-first · Nobody is asked, and nothing is offered back
@@ -65,13 +66,13 @@ questions: []
 examples: [chat-thread.remove.x.nothing-asks-first]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:317 "run: () => {"
-  - fe:clavia/chat/ThreadScreen.tsx:340 "toast('Conversation deleted.')"
-  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+  - fe:clavia/chat/ThreadScreen.tsx "run: () => {"
+  - fe:clavia/chat/ThreadScreen.tsx "toast('Conversation deleted.')"
+  - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
 The item is marked as the dangerous one in its menu and carries a keyboard hint
-(`fe:clavia/chat/ThreadScreen.tsx:335 "danger: true,"`), so it is one press, from a menu that opens
+(`fe:clavia/chat/ThreadScreen.tsx "danger: true,"`), so it is one press, from a menu that opens
 on the conversation's own name, with the whole conversation behind it. Whether that should ask was not
 asked as a product question here, because what came first was whether a conversation lives at all —
 and it now does (chat-thread.r.a-conversation-is-kept). A conversation that did not survive a reload
@@ -93,9 +94,9 @@ questions: []
 examples: [chat-thread.remove.x.takes-its-turns]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
-  - fe:clavia/chat/chatStore.ts:65 "threads: s.threads.map((t) =>"
-  - fe:clavia/chat/chatStore.ts:68 "{ ...t, messages: t.messages.map((m, i) => (i === index && m.role === 'bot' ? patch(m) : m)) },"
+  - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+  - fe:clavia/chat/chatStore.ts "threads: s.threads.map((t) =>"
+  - fe:clavia/chat/chatStore.ts "{ ...t, messages: t.messages.map((m, i) => (i === index && m.role === 'bot' ? patch(m) : m)) },"
 ```
 
 No error is thrown and nothing is cancelled: each timer still fires, each one walks the list looking
@@ -119,9 +120,9 @@ questions: [q.chat-is-not-stored]
 examples: [chat-thread.remove.x.a-seeded-conversation-comes-back]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:252 "threads: SEED_THREADS,"
-  - fe:clavia/chat/sessions.ts:7 "export const SEED_THREADS: Thread[] = ["
-  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+  - fe:clavia/chat/chatStore.ts "threads: SEED_THREADS,"
+  - fe:clavia/chat/sessions.ts "export const SEED_THREADS: Thread[] = ["
+  - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
 So the one control in the part that is meant to destroy something is also the one whose effect is

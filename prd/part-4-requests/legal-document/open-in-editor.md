@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: domain
 title: Open a document in Word or Google Docs
+feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.open-in-word]
 started_by: []
@@ -47,8 +48,8 @@ questions: []
 examples: [legal-document.open-in-editor.x.first-open-makes-the-folder]
 proofs: []
 sources:
-  - pm:request-2026-10-31-sharepoint.md:12 "the documents in SharePoint per request"
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:request-2026-10-31-sharepoint.md "the documents in SharePoint per request"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-document.open-in-editor.r.a-documents-file-is-made-once · A document's editor file is made once and reused after
@@ -66,8 +67,8 @@ questions: []
 examples: [legal-document.open-in-editor.x.second-open-joins-the-first]
 proofs: []
 sources:
-  - pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there"
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-document.open-in-editor.r.a-locked-document-opens-read-only · A locked document opens read only
@@ -85,7 +86,7 @@ questions: []
 examples: [legal-document.open-in-editor.x.a-locked-document-opens-read-only]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download · With no editor connected, Open in Word falls back to a download
@@ -103,7 +104,7 @@ questions: []
 examples: [legal-document.open-in-editor.x.no-editor-connected-falls-back-to-download]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-document.open-in-editor.r.who-may · Only a lawyer or a legal admin may open a document in an editor
@@ -121,8 +122,8 @@ questions: []
 examples: [legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control]
 proofs: []
 sources:
-  - pm:answers.md:101 "keep it lawyer and legal admin only, the same two roles every document control is gated to today"
-  - pm:answers.md:101 "is read as loose wording rather than a literal widening"
+  - pm:answers.md "keep it lawyer and legal admin only, the same two roles every document control is gated to today"
+  - pm:answers.md "is read as loose wording rather than a literal widening"
 ```
 
 How a lawyer or a legal admin is known, for this control: the signed-in user's Legal Brain app role
@@ -151,7 +152,7 @@ questions: [q.legal-document-open-in-editor-re-read-while-open]
 examples: [legal-document.open-in-editor.x.words-from-word-show-without-a-reload]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1080 "const editingInWord = docs.some((d) => d.editor)"
+  - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor)"
 ```
 
 ## 3. Examples
@@ -288,7 +289,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: no — keep it lawyer and legal admin only, pm:answers.md:101 "the same two roles every document control is gated to today". The spec's wording, pm:answers.md:101 "is read as loose wording rather than a literal widening", so this answer also settles it for every other document control on the page rather than leaving them to ask again. Carried by legal-document.open-in-editor.r.who-may
+answer: no — keep it lawyer and legal admin only, pm:answers.md "the same two roles every document control is gated to today". The spec's wording, pm:answers.md "is read as loose wording rather than a literal widening", so this answer also settles it for every other document control on the page rather than leaving them to ask again. Carried by legal-document.open-in-editor.r.who-may
 ```
 
 ```question
@@ -301,7 +302,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' call — pm:answers.md:105 "leave it to whatever the platform's own two-step write naturally does, recorded once there is code to read". Not the recommended option. This book asserts neither target: whether a half-made folder is kept or rolled back is for whoever writes legal-document.open-in-editor to record from the real write's own behaviour, the same way q.legal-document-contract-never-written leaves its own split for the developers to close
+answer: the developers' call — pm:answers.md "leave it to whatever the platform's own two-step write naturally does, recorded once there is code to read". Not the recommended option. This book asserts neither target: whether a half-made folder is kept or rolled back is for whoever writes legal-document.open-in-editor to record from the real write's own behaviour, the same way q.legal-document-contract-never-written leaves its own split for the developers to close
 ```
 
 ```question

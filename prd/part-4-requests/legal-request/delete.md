@@ -4,6 +4,7 @@ kind: action
 thing: legal-request
 verb: delete
 title: Delete a request for good
+feature: feat.intake-work.scope.prototype-controls
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
@@ -38,7 +39,7 @@ Two things about the code a reader of this page needs, because neither is a rule
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. Whether that is acceptable is q.legal-request-delete-is-not-atomic, which the developers now hold.
 
-**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admitted a lawyer as well. Since 2026-10-31 it admits any signed-in user, until roles exist (dec.2026-10-31.intake-people-are-platform-users): `fe:clavia/intake/RequestPage.tsx:593 "const mayDelete = !!followerId(people.me)"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:200`. So anybody signed in can delete a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it, and `f.delete-gate-admits-every-signed-in-user` carries the wider gate. The `who_may` line of this page and the who-may column of the screens page still name a lawyer and a legal admin, the last gate a person chose by role; they are not widened here, because who may delete is the PM's to decide.
+**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admitted a lawyer as well. Since 2026-10-31 it admits any signed-in user, until roles exist (dec.2026-10-31.intake-people-are-platform-users): `fe:clavia/intake/RequestPage.tsx "const mayDelete = !!followerId(people.me)"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:200`. So anybody signed in can delete a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it, and `f.delete-gate-admits-every-signed-in-user` carries the wider gate. The `who_may` line of this page and the who-may column of the screens page still name a lawyer and a legal admin, the last gate a person chose by role; they are not widened here, because who may delete is the PM's to decide.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -59,8 +60,8 @@ questions: []
 examples: [legal-request.delete.x.everything-goes]
 proofs: []
 sources:
-  - pm:answers.md:8 "its thread, its documents and their versions away for good at once"
-  - pm:answers.md:27 "the decision stands and the code is wrong"
+  - pm:answers.md "its thread, its documents and their versions away for good at once"
+  - pm:answers.md "the decision stands and the code is wrong"
 ```
 
 #### legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract · A deleted request's documents and comments go with it, and a contract opened from it blocks the delete
@@ -78,7 +79,7 @@ questions: []
 examples: [legal-request.delete.x.everything-goes]
 proofs: []
 sources:
-  - pm:answers.md:8 "refuse the delete while a contract opened from it exists"
+  - pm:answers.md "refuse the delete while a contract opened from it exists"
 ```
 
 #### legal-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
@@ -96,8 +97,8 @@ questions: []
 examples: [legal-request.delete.x.the-number-stays-used]
 proofs: []
 sources:
-  - pm:answers.md:8 "keep the number reserved so it is never handed out again"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1129 "INCREMENT"
+  - pm:answers.md "keep the number reserved so it is never handed out again"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "INCREMENT"
 ```
 
 ## 3. Examples
@@ -135,9 +136,9 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
-| legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
-| legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-email.l.request | legal-email.l.request | keep | the request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone | legal-email.r.an-email-survives-its-request | decided | see legal-email.r.an-email-survives-its-request |
 
 ## 5. People part way through
@@ -173,5 +174,5 @@ default_if_no_answer: accept it, because the mitigation keeps the request row an
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
 status: answered
-answer: the developers' call — pm:answers.md:135 "developers' call". None of the three listed options is chosen; this book asserts no target
+answer: the developers' call — pm:answers.md "developers' call". None of the three listed options is chosen; this book asserts no target
 ```

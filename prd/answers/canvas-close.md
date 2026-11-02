@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Back to Playbooks (the aria-label and the title)" on The canvas (top left of a playbook canvas, and only one opened from a list); "Close (the aria-label and the title)" on The canvas (the canvas header, on both kinds); "Escape" on The canvas (`event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything); "no words: nobody presses it" on The canvas (`event: auto`. It runs when the page the canvas was opened for is left).
+- **Started from:** "Back to Playbooks (the aria-label and the title)" on The canvas (top left of a playbook canvas, and only one opened from a list); "Close (the aria-label and the title)" on The canvas (the canvas header, on both kinds); "Escape" on The canvas (`event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything); "no words: nobody presses it" on The canvas (`event: auto`. It runs when the page the canvas was opened for is left).
 - **Where the code starts it:** `screen.canvas.close`, `screen.canvas.back`, `screen.canvas.route-change`, `screen.canvas.escape`.
 - **Its own rules:** 5 (5 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
@@ -28,8 +28,8 @@ anything at all — by a move to any other page.
 
 Nothing is asked and nothing is recorded. The one thing closing does **not** lose is a clause edit
 that had not yet been saved: the live playbook editor flushes what is pending when it comes off the
-screen (`fe:clavia/playbooks/usePlaybookEditor.ts:20 "The unmount effect flushes."`,
-`fe:clavia/playbooks/usePlaybookEditor.ts:335 "if (dirtyRef.current) void flushRef.current()"`).
+screen (`fe:clavia/playbooks/usePlaybookEditor.ts "The unmount effect flushes."`,
+`fe:clavia/playbooks/usePlaybookEditor.ts "if (dirtyRef.current) void flushRef.current()"`).
 That is part-2-playbooks' behaviour, named here because it is what makes closing safe.
 
 (from [part-1-chat/canvas/close.md](../part-1-chat/canvas/close.md))
@@ -88,7 +88,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
-- **changed-while-open**: n/a, the close reads nothing of the frame before it clears it, so it does the same thing whatever another writer did to the frame first. The frame does have a second writer while it is open — a turn in the conversation beside it puts the version back to the latest, which is canvas.set-version.r.the-chat-puts-it-back-to-the-latest — and a close after that closes the same canvas. Unsaved edits are not the exception they look like: the playbook editor behind the panel does write real records, and its unmount effect flushes a pending save when the close takes the panel away, so the last keystrokes are written rather than dropped (`fe:clavia/playbooks/usePlaybookEditor.ts:335 "if (dirtyRef.current) void flushRef.current()"`).
+- **changed-while-open**: n/a, the close reads nothing of the frame before it clears it, so it does the same thing whatever another writer did to the frame first. The frame does have a second writer while it is open — a turn in the conversation beside it puts the version back to the latest, which is canvas.set-version.r.the-chat-puts-it-back-to-the-latest — and a close after that closes the same canvas. Unsaved edits are not the exception they look like: the playbook editor behind the panel does write real records, and its unmount effect flushes a pending save when the close takes the panel away, so the last keystrokes are written rather than dropped (`fe:clavia/playbooks/usePlaybookEditor.ts "if (dirtyRef.current) void flushRef.current()"`).
 - **copy**: n/a, a canvas is never copied, so no copy of one can be closed.
 - **input-while-busy**: n/a, the close writes one browser store and calls nothing, so it has no call of its own to be busy during. The call that can be in flight is the playbook editor's, in the panel being closed: nothing blocks the close while one runs and nothing needs to, for the reason in the row above.
 - **outside**: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list](../part-1-chat/canvas/close.md). Given Priya opened playbook PB-1 from the Playbooks list, so it is full screen at `/playbooks/PB-1`. When Priya presses the back arrow in the header. Then the canvas closes; the app goes to the Playbooks list, not to whatever page Priya was on before the list; read back: the address is `/playbooks`, and reloading it shows the list with no playbook over it.

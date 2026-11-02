@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WORD_ACTIONS } from '../../bridge/wordActions';
 import { acceptChanges, undoAccept } from '../../engine/accept/acceptChanges';
 import { applyClause } from '../../engine/apply/applyClause';
 import type { ClauseRecords, EngineClause } from '../../engine/types';
 import { undoApply } from '../../engine/undo/undoApply';
 import type { FakeDocument } from '../fakeWord';
+import { FakeBody } from '../fakeWord/ranges';
 import { COUNTERPARTY, READER } from '../sampleContract';
 import { currentParagraphs, freshDocument, installExecuteOfficeJs, paragraphWith } from './helpers';
 
@@ -54,8 +55,26 @@ describe('the Word engine on the fake document', () => {
     expect(result.ok).toBe(true);
     const { text } = result.data as { text: string };
     expect(text.startsWith('MUTUAL NON-DISCLOSURE AGREEMENT\r')).toBe(true);
-    // body.text shows struck text too, as Word's does
-    expect(text).toContain('three (3)ten (10)');
+    // the document as it stands ("No Markup"): the counterparty's pending deletions are not read
+    expect(text).toContain(TERM_NOW);
+    expect(text).not.toContain('three (3)');
+    expect(text).not.toContain('two (2)');
+  });
+
+  it('reads the text with its markup on a Word too old for getReviewedText', async () => {
+    installExecuteOfficeJs();
+    const requirements = (window as unknown as { Office: typeof Office }).Office.context.requirements;
+    const missing = vi
+      .spyOn(requirements, 'isSetSupported')
+      .mockImplementation((name: string, version?: string) => !(name === 'WordApi' && version === '1.4'));
+    try {
+      const result = await WORD_ACTIONS.documentText();
+      expect(result.ok).toBe(true);
+      // body.text shows struck text too, as Word's does
+      expect((result.data as { text: string }).text).toContain('three (3)ten (10)');
+    } finally {
+      missing.mockRestore();
+    }
   });
 
   it('lists the counterparty tracked changes through the bridge', async () => {
@@ -83,6 +102,34 @@ describe('the Word engine on the fake document', () => {
     expect(undone.level).not.toBe('error');
     expect(paragraphWith(doc, 'Quillmere agrees')).toBe(REMEDIES);
     expect(changesBy(READER)).toEqual([]);
+  });
+
+  // N1: putting back what the counterparty struck must keep their tracked changes, not accept
+  // their deletion and leave "ten (10three (3) years" in the markup with "three (3)" gone
+  it('applies a clause as tracked changes over the counterparty tracked changes, keeping theirs', async () => {
+    const TERM_OURS =
+      'This Agreement starts on the date above and continues for three (3) years. The obligations of confidentiality survive any expiry or termination of this Agreement for a further two (2) years.';
+    const clause: EngineClause = {
+      id: 'clause-term-ours',
+      title: 'Term',
+      diffHtml: TERM_NOW,
+      proposedText: TERM_OURS,
+      recommendation: 'counter',
+    };
+    const applied = await applyClause({ clause, records, mode: 'tracked' });
+    expect(applied.code).toBe('done');
+    expect(paragraphWith(doc, 'continues for')).toBe(TERM_OURS);
+    // their changes are all still there, their deletions included
+    const theirs = changesBy(COUNTERPARTY);
+    expect(theirs.filter((change) => change.kind === 'del').map((change) => doc.displayText(change.start, change.end))).toEqual([
+      'three (3)',
+      'two (2)',
+    ]);
+    expect(changesBy(READER).length).toBeGreaterThan(0);
+    // the markup reads: their struck "three (3)", their "ten (10)" struck by us, our "three (3"
+    const markup = doc.displayText(0, doc.length).split('\r').find((text) => text.includes('continues for'));
+    expect(markup).toContain('continues for three (3)ten (10three (3) years');
+    expect(markup).toContain('for a further two (2)five (5two (2) years');
   });
 
   it('applies a clause without tracking', async () => {

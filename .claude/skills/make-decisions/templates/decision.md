@@ -11,7 +11,7 @@ status: agreed
      exactly (decided_by: "person: standing answer <n>", standing: [<n>]).
      slice: and answers: are required. write-proofs (S4) finds the slice's decisions by them and writes a proof
        for each. answers: names the q. id(s) from cases.md or questions.md that this page settles.
-     reference: a quote from the reference product docs, <alias>:<path>:<line> "<exact words>",
+     reference: a quote from the reference product docs, <alias>:<path> "<exact words>",
        or "silent: <what you looked for>" plus read: one line per page you opened.
      reference_option: the option that does what the reference product does ("none" when silent).
      differs_from_reference: needed only when chosen is not reference_option. The reference is the floor.
@@ -56,7 +56,7 @@ changes: [project.archive.t.confirm, project.archive.r.stop-reminders]
 row_answer: keep
 rule_text:
 - project.archive.r.stop-reminders: **When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, and the archive dialog shall say how many it cancels.
-reference: mk:pages/taskboard/archive-a-project.md:9 "The archive dialog lists how many reminders will be cancelled."
+reference: mk:pages/taskboard/archive-a-project.md "The archive dialog lists how many reminders will be cancelled."
 reference_option: say the number of reminders it cancels
 door_tests:
 - stored data: no, the dialog reads a count; nothing new is stored
@@ -81,7 +81,7 @@ may_change_if: users say the number slows them down
 <The quote, and what it means for this case. Or: silent, the pages read, and why none covers it.>
 
 ### 4. What our code does today
-<A book rule id with status today, or a code quote alias:path:line "quote".>
+<A book rule id with status today, or a code quote alias:path "quote".>
 
 ### 5. Options
 <At least 2. One is the reference product's way. Say what each option means for the user.>

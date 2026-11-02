@@ -40,7 +40,7 @@ questions: []
 examples: [task.remind.x.sent-once]
 proofs: []
 sources:
-  - app:server/reminders.py:11 "sent"
+  - app:server/reminders.py "sent"
 ```
 
 #### task.remind.r.mail-fails · A failed email is not decided
@@ -58,7 +58,7 @@ questions: [q.remind-retry]
 examples: [task.remind.x.mail-fails]
 proofs: []
 sources:
-  - app:server/reminders.py:13 "what happens when mail.send fails is not decided"
+  - app:server/reminders.py "what happens when mail.send fails is not decided"
 ```
 
 ## 3. Examples

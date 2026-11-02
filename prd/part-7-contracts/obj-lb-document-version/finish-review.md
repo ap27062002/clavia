@@ -4,6 +4,7 @@ kind: action
 thing: obj-lb-document-version
 verb: domain
 title: Finish a web review and save the reviewed text as a new version
+feature: feat.web-review-redline.scope.finish-review
 who_may: [actor.lawyer]
 started_from: [screen.web-review.finish-review]
 started_by: []
@@ -26,7 +27,7 @@ old_ids: []
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). A person presses Finish review on the web Review screen. Under the recommended answer to q.obj-lb-contract-review-clause-where-redline-work-is-saved, the reviewed text, with every accept, reject and edit in it, is saved as a new version of the contract's document, and no earlier version is changed. Until the Doc API answers (LB-76), the new version is text only; a .docx is made from it later. None of this is decided.
 
-Today's screen has a different button, Complete review (fe:clavia/screens/ReviewScreen.tsx:287 "Complete review"). It calls the review-complete automation, which refuses while any clause is ungraded and writes a first-pass summary; it saves no text (be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:28 "Completes the first pass of a contract review"). Whether Finish review is that button or a new one is q.obj-lb-document-version-finish-and-complete-review.
+Today's screen has a different button, Complete review (fe:clavia/screens/ReviewScreen.tsx "Complete review"). It calls the review-complete automation, which refuses while any clause is ungraded and writes a first-pass summary; it saves no text (be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json "Completes the first pass of a contract review"). Whether Finish review is that button or a new one is q.obj-lb-document-version-finish-and-complete-review.
 
 ## 2. Rules
 
@@ -45,7 +46,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
 examples: [obj-lb-document-version.finish-review.x.v4-is-saved]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:21 "Finish review."
+  - pm:request-2026-11-01-web-review-redline.md "Finish review."
 ```
 
 #### obj-lb-document-version.finish-review.r.open-changes-are-asked-about · Finishing with open suggestions
@@ -63,7 +64,7 @@ questions: [q.obj-lb-document-version-finish-and-complete-review]
 examples: [obj-lb-document-version.finish-review.x.two-open-changes]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:21 "Finish review."
+  - pm:request-2026-11-01-web-review-redline.md "Finish review."
 ```
 
 #### obj-lb-document-version.finish-review.r.the-docx-comes-from-a-saved-version · Once the Doc API answers, the .docx is made from a saved version
@@ -81,8 +82,8 @@ questions: [q.obj-lb-document-version-which-version-becomes-the-docx]
 examples: [obj-lb-document-version.finish-review.x.docx-from-v4]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:13 "so they can be built while the Doc API (POST /api/doc, LB-76) is down"
-  - fe:clavia/intake/CompareDialog.tsx:12 "is blocked by LB-76"
+  - pm:request-2026-11-01-web-review-redline.md "so they can be built while the Doc API (POST /api/doc, LB-76) is down"
+  - fe:clavia/intake/CompareDialog.tsx "is blocked by LB-76"
 ```
 
 ## 3. Examples

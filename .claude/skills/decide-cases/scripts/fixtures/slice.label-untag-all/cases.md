@@ -22,7 +22,7 @@ Label delete must untag every task, not the first 500. Steps and done rows chang
 ## 3. Ripple rows
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
-| label.delete~task.l.labels | ripple | task.l.labels | clear | clear | every task loses the label, with paging past 500 | none | two-way | app:server.py:3 "limit=500" |
+| label.delete~task.l.labels | ripple | task.l.labels | clear | clear | every task loses the label, with paging past 500 | none | two-way | app:server.py "limit=500" |
 | task.complete~task.l.project | ripple | task.l.project | keep | keep | completing a task does not change its project | none | two-way | see task.complete~task.l.project |
 | label.update~task.l.labels | field-link | task.l.labels | none | keep | a kind change keeps the label on its tasks | none | two-way | see label.delete.r.untag |
 
@@ -40,7 +40,7 @@ Label delete must untag every task, not the first 500. Steps and done rows chang
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
 | task.complete.k.fires-again | fires-again | kind.task-event.done | none | block | completing twice must not run the on-done trigger twice | none | two-way | see task.complete.r.notify |
-| task.complete~task.history.events | history | task.history.events | copies task.f.title, task.f.assignee-email; personal task.f.assignee-email | clear | stop copying the email; keep the title | none | two-way | app:server.py:9 "history.write" |
+| task.complete~task.history.events | history | task.history.events | copies task.f.title, task.f.assignee-email; personal task.f.assignee-email | clear | stop copying the email; keep the title | none | two-way | app:server.py "history.write" |
 
 ## 7. Other rows
 | id | row kind | other end | book says | answer | reason | question | door | source |

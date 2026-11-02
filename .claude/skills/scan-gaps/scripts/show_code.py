@@ -3,7 +3,7 @@
 
     python3 scripts/show_code.py <automation.json> [--check "quote"]
 
-A source cell is `alias:path:line "quote"`. The quote must be exactly on that one raw
+A source cell is `alias:path "quote"`. The quote must be exactly on one raw
 line of the file, and hold no double quote (the `SRC` regex in `common.py`). A saved
 automation's JSON almost always has a double quote on every line, and a Code by
 UnifyApps node keeps its own code as a JSON string or a list of line strings inside

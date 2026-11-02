@@ -19,3 +19,11 @@ export const CLAVIA_AGENT_ID = 'clavia_agent'
  * AssistantScreen's notes say why in full.
  */
 export const CLAVIA_COPILOT = { size: 'lg', colorScheme: 'light', allowAttachments: false, showMessageActions: false } as const
+
+/**
+ * The tag New Chat's copilot puts on every conversation it starts (`chatSource`). The
+ * platform's case list reads one tag at a time, and a read with no tag answers only the
+ * untagged conversations (a playbook's), so the lists of the person's conversations read
+ * this tag as well (data/chatCase.ts).
+ */
+export const NEW_CHAT_SOURCE = 'new_chat'

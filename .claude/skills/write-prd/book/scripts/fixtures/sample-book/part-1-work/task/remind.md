@@ -4,6 +4,7 @@ kind: action
 thing: task
 verb: domain
 title: Send a task reminder
+feature: feat.tasks.scope.reminders
 who_may: [actor.reminder-timer]
 started_from: [send-reminders]
 touches: []
@@ -41,7 +42,7 @@ questions: []
 examples: [task.remind.x.sent-once]
 proofs: []
 sources:
-  - app:server/reminders.py:11 "sent"
+  - app:server/reminders.py "sent"
 ```
 
 #### task.remind.r.mail-fails · A failed email is not decided
@@ -59,7 +60,7 @@ questions: [q.remind-retry]
 examples: [task.remind.x.mail-fails]
 proofs: []
 sources:
-  - app:server/reminders.py:13 "what happens when mail.send fails is not decided"
+  - app:server/reminders.py "what happens when mail.send fails is not decided"
 ```
 
 ## 3. Examples
@@ -105,6 +106,8 @@ None: no reach row names this thing. The job moves its own task out of the waiti
 | task.remind.k.outside | outside | task.remind.x.sent-once |
 | task.remind.k.who-may | who-may | n/a: only the reminder job runs it, with no user |
 | task.remind.k.time | time | task.remind.x.sent-once |
+| task.remind.k.empty-input | empty-input | n/a: the reminder job takes no input from a person |
+| task.remind.k.deleted-link | deleted-link | n/a: a deleted task leaves no waiting reminder for the job to find |
 
 ## 7. Screen text that must match
 None: no screen shows this action.

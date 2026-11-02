@@ -16,8 +16,8 @@ When tasks pile up, I want to tag them with labels, so I can find related work.
 ## 2. In and out
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.labels.scope.delete | in | delete a label | old labels clutter the board | app:web/LabelAdmin.tsx:5 "Delete" |
-| feat.labels.scope.create | out | make labels by hand | an import job makes them | app:server/labels.py:1 "Labels are made by an import job." |
+| feat.labels.scope.delete | in | delete a label | old labels clutter the board | app:web/LabelAdmin.tsx "Delete" |
+| feat.labels.scope.create | out | make labels by hand | an import job makes them | app:server/labels.py "Labels are made by an import job." |
 
 ## 3. How a user does it
 | id | step | screen control | action |

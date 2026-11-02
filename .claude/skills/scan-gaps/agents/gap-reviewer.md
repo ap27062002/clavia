@@ -34,7 +34,7 @@ For each row in your sample:
 ### HR leave app: a gap that is not there
 - **Read:** `access:leave-request.approve`. It says any manager may approve any request.
 - **Checked:** the quoted line `approveLeave_7.ts:9` has no team check. But the only caller, the approvals list, loads requests with `managerId = me` and the backend `approveLeave_7.ts:4` refuses when `req.managerId != caller`.
-- **Wrote:** `| g1.02 | access:leave-request.approve | not-a-gap | the check is 5 lines up at be:approveLeave_7.ts:4 "req.managerId != caller" | refuted: yes |`.
+- **Wrote:** `| g1.02 | access:leave-request.approve | not-a-gap | the check is 5 lines up at be:approveLeave_7.ts "req.managerId != caller" | refuted: yes |`.
 
 ### Warehouse stock app: a stale quote
 - **Read:** `ripple-differs:bin.delete~stock-item.l.bin`. Source cites `binDelete_3.json`.
@@ -44,7 +44,7 @@ For each row in your sample:
 ## 5. Writes
 `<work>/gaps/review/round-<n>.md`:
 - A header with the counts: rows in the sample, rows checked, rows upheld, rows refuted.
-- One row per finding: `| id | gap row id | kind | evidence (alias:path:line "quote") | refuted |`.
+- One row per finding: `| id | gap row id | kind | evidence (alias:path "quote") | refuted |`.
 - Kinds: `not-a-gap`, `stale`, `wrong-fact` (target or code described wrong), `wrong-label` (kind, severity or slice), `upheld`.
 - `refuted: yes` for every kind except `upheld`. A refuted row goes back to the confirm agent of its part.
 

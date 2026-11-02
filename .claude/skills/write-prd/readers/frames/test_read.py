@@ -159,10 +159,10 @@ def tests(inv, text, stdout, tmp):
     for src in sources:
         m = SRC.fullmatch(src)
         check(m, f"source does not parse: {src}")
-        alias, path, line, quote = m.groups()
+        alias, path, quote = m.groups()
         check(alias == "fig" and path == "frames.md", f"source alias or path: {src}")
-        check(lines[int(line) - 1] == quote, f"quote not the whole line {line}: {src}")
-    print(f"ok {len(sources)} source quotes found exactly on their lines")
+        check(quote in lines, f"quote is not one whole line of frames.md: {src}")
+    print(f"ok {len(sources)} source quotes are whole lines of frames.md")
 
     check('"' not in text, "frames.md has a double quote")
     check(all(ln.startswith("#") or not ln for ln in lines[:5]), "header lines are not first")

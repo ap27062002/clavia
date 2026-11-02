@@ -56,7 +56,7 @@ class JsonFile:
             q = needle.strip()
         else:
             q = quote_of(text, needle)
-        return f'{self.alias}:{self.rel}:{line} "{q}"'
+        return f'{self.alias}:{self.rel} "{q}"'
 
     def node_spans(self):
         """{node id: (first line, last line)} for every node object."""

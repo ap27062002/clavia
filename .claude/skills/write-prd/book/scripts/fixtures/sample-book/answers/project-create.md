@@ -50,6 +50,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 7. Other cases
 
 - **copy**: n/a, projects cannot be copied.
+- **deleted-link**: n/a, a new project links to nothing yet.
+- **empty-input**: [project.create.r.name-required](../part-1-work/project/create.md) · A project needs a name (today).
 - **outside**: n/a, nothing leaves the app.
 - **same-time**: n/a, two creates make two projects; nothing is shared.
 - **time**: n/a, nothing waits for a clock.

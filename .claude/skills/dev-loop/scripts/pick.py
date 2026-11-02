@@ -6,14 +6,14 @@
 `tickets.json` is a JSON array. pick.py never calls Atlas itself; the caller passes rows it
 already read, in any of these shapes:
   - a `list_issues` row with `fields: [customFields]` (`{"key": ..., "customFields": {<field
-    name>: <value>}}`), read with fix-group's `ticket_book_id`;
+    name>: <value>}}`), read with `atlas_common.ticket_book_id`;
   - a plain record `{"key": "TB-351", "book_id": "slice.email-template-delete"}`, or the
     same with `ticket`/`slice` (dev-loop's own `batch_plan.py` tickets.json names).
 In every shape the one fact pick.py needs is the ticket's readable key and its Book id custom
-field (which holds a slice id, fix-group's own `book_id_of("slice", ...)` shape) -- never
+field (which holds a slice id, `atlas_common.book_id_of("slice", ...)` shape) -- never
 re-derived from the title.
 
-For each ticket: read its slice's gap rows (`<work>/gaps/gaps.json`, `fix-group`'s own
+For each ticket: read its slice's gap rows (`<work>/gaps/gaps.json`, `atlas_common`'s
 `gaps_rows()`). Every row is given one piece of work, decided by its `source` and book id first,
 and its `kind` only once that finds nothing (`work_for_row`):
   - a row whose book id or source line names an automation already in the UnifyApps inventory
@@ -95,7 +95,7 @@ ROOT = str(_S.repo_root)
 WORKFLOW_SOURCE = re.compile(r"WORKFLOW_DEFINITION/([0-9a-f]{24})_\d+\.json")
 VERSION_FILE = re.compile(r"^([0-9a-f]{24})_(\d+)\.json$")
 # a `be:` source naming an object's own entity export file, with no automation behind it --
-# e.g. "be:entities/ENTITY_TYPE/task_comment_3.json:69 ..." names the object "task_comment".
+# e.g. "be:entities/ENTITY_TYPE/task_comment_3.json ..." names the object "task_comment".
 ENTITY_SOURCE = re.compile(r"entities/ENTITY_TYPE/([A-Za-z0-9_]+)_\d+\.json")
 # a 24-hex automation id named ANYWHERE in a source line -- a WORKFLOW_DEFINITION file path
 # (WORKFLOW_SOURCE already catches that shape) or a bare callable id/`automationId` value quoted
@@ -118,11 +118,11 @@ WORK_ORDER = {"automation": 0, "object": 1, "new backend item": 2, "ui": 3}
 
 def _load_module(name, path):
     """Load one file as a module under `name`, never Python's own plain `import common` --
-    two of the modules this script reuses are both named `common.py` (fix-group's and
+    two of the modules this script reuses are both named `common.py` (make-decisions' and
     hand-to-nebula's), and a plain import would silently hand back whichever one Python's
     module cache saw first (pm-loop/scripts/common.py already carries this same warning)."""
     if not os.path.exists(path):
-        sys.exit(f"pick: cannot find {path!r} -- is this skill still beside write-prd/fix-group/hand-to-nebula?")
+        sys.exit(f"pick: cannot find {path!r} -- is this skill still beside write-prd/hand-to-nebula?")
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -130,7 +130,7 @@ def _load_module(name, path):
     return module
 
 
-fix_group_common = _load_module("pick_fix_group_common", os.path.join(SKILLS, "fix-group", "scripts", "common.py"))
+fix_group_common = _load_module("pick_fix_group_common", os.path.join(HERE, "atlas_common.py"))
 hand_to_nebula_common = _load_module("pick_hand_to_nebula_common", os.path.join(SKILLS, "hand-to-nebula", "scripts", "common.py"))
 run_tests = _load_module("pick_run_tests", os.path.join(HERE, "run_tests.py"))
 
@@ -155,7 +155,7 @@ def read_json(path):
 def _slice_id_or_problem(raw, key):
     """A raw Book id field value into a slice id pick.py can look up gap rows by, or a plain
     problem string when `raw` does not name a slice at all. A module ticket's Book id is
-    `module.<name>` (fix-group's own `book_id_of("module", ...)`), not a slice -- turning that
+    `module.<name>` (`atlas_common.book_id_of("module", ...)`), not a slice -- turning that
     blindly into `slice.module.<name>` and then reporting "no gap rows found" for that made-up
     id hid what the ticket actually was (a whole module, not one slice)."""
     if raw.startswith("module."):

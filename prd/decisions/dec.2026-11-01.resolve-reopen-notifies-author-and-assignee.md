@@ -20,7 +20,7 @@ id: dec.2026-11-01.resolve-reopen-notifies-author-and-assignee
 question: Should the thread's author, its assignee, or both be told when a thread is resolved or reopened?
 options: [nobody is told, the way both builds do it today (recommended); tell the assignee only, since they are the one holding the thread; tell the author only, since it was raised on their behalf; tell both]
 chosen: tell both
-reason: pm:answers.md:167 "tell both the author and the assignee"
+reason: pm:answers.md "tell both the author and the assignee"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

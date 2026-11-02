@@ -114,7 +114,7 @@ def frontend_kinds(F, cfg):
             row = {
                 "list": name, "value": value, "id": f"kind.{name}.{vid}",
                 "from": f"{how}",
-                "source": f'{F.alias}:{fi.rel}:{line} "{quote_of(fi.lines.text(line), value)}"',
+                "source": f'{F.alias}:{fi.rel} "{quote_of(fi.lines.text(line), value)}"',
             }
             if len(member) > 2:
                 row["code"] = member[2]

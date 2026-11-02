@@ -392,6 +392,12 @@ def test_merged_prs(work):
     for text, want in shapes.items():
         check(f"the answer in {text[:40]!r} reads as {want}", pr_answer.read_answer(text)["answer"] == want)
 
+    copy_files = [".claude/skills/x/SKILL.md", "prd/part-1-billing/invoice/00-about.md"]
+    check("the skills copy's PR is skipped even though it upgrades the book and a person's token opened it",
+          pr_answer.skip_reason("a-person", copy_files, "product-book/update-skills") != "")
+    check("the same files on any other branch still need an answer",
+          pr_answer.skip_reason("a-person", copy_files, "feat/invoice-void") == "")
+
     t, b = body.render({"slug": "no-deleted-link-check", "cause": "c", "fix_lives_in": "f",
                         "evidence_ids": ["pr.101", "todo.1"]})
     check("the issue body lists its evidence ids, so dedupe --ids can find them later",

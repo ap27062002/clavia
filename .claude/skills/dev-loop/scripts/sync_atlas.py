@@ -46,6 +46,24 @@ body, every one of them in Dev Todo even when the fix changes a screen). `check_
 below is the one place that rule is enforced, so a future change to this file cannot bring that
 shape back without a planted test noticing.
 
+One ticket by hand (`ticket`): every other ticket a skill files (a finding, a fix, a question
+found while building) goes through here too. No skill writes a ticket's text straight into
+the tracker.
+    python3 sync_atlas.py ticket --ticket ticket.json [--book <book>]
+  ticket.json holds: kind (build or question), title, why (who it is for and what goes wrong
+  for them), change (build) or question and options (question), done_when, and optionally
+  now (where it stands), details (for the developer), book (book ids), parent, priority,
+  issue (to update instead of create) and key (its idempotency key). The top of the body is
+  plain words only; `check_ticket` refuses book ids, code and raw ids there, and caps the
+  words. Team and project always come from product-book.json.
+
+A short comment (`comment --issue <key> --text-file <file>`): refused over 120 words.
+
+Keeping tickets true (`audit --tickets <list_issues reply> [--book <book>]`): lists every
+ticket outside the app's project, not in the ticket shape, pointing at a book id the book has
+removed, or a parent left open after all its children closed. It prints the update_issues
+calls that move tickets into the project, and nothing else.
+
 `plan --update` also moves an existing ticket's status, but only while its own status is still
 one `plan` sets on its own (Dev Todo, Design Todo or Awaiting Customer). A ticket a person moved
 on is never moved back.
@@ -59,7 +77,8 @@ import textwrap
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-import common  # noqa: E402
+import atlas_common as common  # noqa: E402
+import plain_english  # noqa: E402  (<plugin>/scripts, put on the path by common)
 
 
 class ShapeError(Exception):
@@ -131,7 +150,7 @@ def parent_description(module, slices):
         lines.append(f"- [{s['slice']}] — {len(s['gaps'])} gap(s)")
     lines.append("")
     lines.append(f"Source: `{common.work_folder_name()}/gaps/gaps.json`, module `{module}`. "
-                  "Built by `skills/fix-group/scripts/sync_atlas.py plan`.")
+                  "Built by `skills/dev-loop/scripts/sync_atlas.py plan`.")
     return "\n".join(lines)
 
 
@@ -460,6 +479,249 @@ def batch_calls(plan):
     return calls
 
 
+# ---- one ticket, written by hand by any skill ---------------------------------------------
+#
+# A ticket is read first by someone who does not know the book (an AVP, a lead, a new dev).
+# So the top of every ticket is plain words only: why it matters, what changes, how to tell it
+# is done. Book ids, file paths and raw ids go in "For the developer" and the Book line, last.
+
+TICKET_KINDS = {"build", "question"}
+TITLE_MAX_CHARS = 70
+WHY_MAX_WORDS = 50
+ITEM_MAX_WORDS = 30
+NOW_MAX_WORDS = 40
+DETAILS_MAX_WORDS = 150
+COMMENT_MAX_WORDS = 120
+BODY_MAX_CHARS = 2500
+RAW_ID = re.compile(r"\b(?:e_)?[0-9a-f]{20,}\b")
+WHY_HEAD = "**Why it matters**"
+
+
+def _words(text):
+    return len((text or "").split())
+
+
+def book_codes_in(text):
+    """The book ids in text, such as `obj-lb-request.r.who-may` or `q.who-may`. A plain word
+    or a two-part name like `e.g` is not one."""
+    if common._id_shape is None:
+        return []
+    found = []
+    for token in re.findall(r"[a-z][a-z0-9~.-]*\.[a-z0-9~.-]*[a-z0-9]", text or ""):
+        shape = _id_shape_or_none(token)
+        if shape and (shape not in ("thing", "action") or token.split(".")[0] in ("q", "dec", "chg", "feat", "slice")):
+            found.append(token)
+    return found
+
+
+def plain_problems(where, text):
+    """Why text is not plain enough for the top of a ticket, as a list (empty when it is)."""
+    out = []
+    if "`" in (text or ""):
+        out.append(f"{where} has code in backticks; move it to details")
+    codes = book_codes_in(text)
+    if codes:
+        out.append(f"{where} names book ids {codes[:3]}; say it in plain words and list the ids in book")
+    if RAW_ID.search(text or ""):
+        out.append(f"{where} holds a raw id; move it to details")
+    if text:
+        out += plain_english.problems(where, text)
+    return out
+
+
+def book_id_status(book, book_id):
+    """The `status:` a book id carries in the book, "missing" when the book does not hold it."""
+    needle = f"id: {book_id}\n"
+    for root, _dirs, files in os.walk(book):
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            path = os.path.join(root, name)
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            idx = text.find(needle)
+            if idx == -1:
+                continue
+            end = text.find("\n```", idx)
+            status = re.search(r"^status:\s*(\S+)", text[idx:end if end != -1 else idx + 2000], re.M)
+            return status.group(1) if status else "present"
+    return "missing"
+
+
+def check_ticket(t, book=None):
+    """Refuses (raises ShapeError) a ticket someone who does not know the book could not read."""
+    errors = []
+    kind = t.get("kind")
+    if kind not in TICKET_KINDS:
+        errors.append(f"kind must be one of {sorted(TICKET_KINDS)}")
+    title = t.get("title") or ""
+    if not title or len(title) > TITLE_MAX_CHARS:
+        errors.append(f"title must be 1 to {TITLE_MAX_CHARS} characters, is {len(title)}")
+    errors += plain_problems("title", title)
+    why = t.get("why") or ""
+    if not why or _words(why) > WHY_MAX_WORDS:
+        errors.append(f"why must say in 1 to {WHY_MAX_WORDS} words who it is for and what goes wrong "
+                      f"for them, is {_words(why)}")
+    errors += plain_problems("why", why)
+
+    lists = {"done_when": (1, 4)}
+    if kind == "build":
+        lists["change"] = (1, 5)
+    if kind == "question":
+        lists["options"] = (2, 4)
+        q = t.get("question") or ""
+        if not q or _words(q) > ITEM_MAX_WORDS:
+            errors.append(f"question must be 1 to {ITEM_MAX_WORDS} words")
+        errors += plain_problems("question", q)
+        lists["done_when"] = (0, 4)
+    for name, (low, high) in lists.items():
+        items = t.get(name) or []
+        if not low <= len(items) <= high:
+            errors.append(f"{name} must have {low} to {high} items, has {len(items)}")
+        for i, item in enumerate(items):
+            if _words(item) > ITEM_MAX_WORDS:
+                errors.append(f"{name}[{i}] is {_words(item)} words, over {ITEM_MAX_WORDS}")
+            errors += plain_problems(f"{name}[{i}]", item)
+
+    now = t.get("now") or ""
+    if _words(now) > NOW_MAX_WORDS:
+        errors.append(f"now is {_words(now)} words, over {NOW_MAX_WORDS}")
+    errors += plain_problems("now", now)
+    details_words = sum(_words(d) for d in t.get("details") or [])
+    if details_words > DETAILS_MAX_WORDS:
+        errors.append(f"details are {details_words} words, over {DETAILS_MAX_WORDS}; long evidence "
+                      "belongs in the repo, linked once")
+
+    for bid in t.get("book") or []:
+        if _id_shape_or_none(bid) is None:
+            errors.append(f"book entry {bid!r} is not a book id")
+        elif book:
+            status = book_id_status(book, bid)
+            if status in ("missing", "removed"):
+                errors.append(f"book id {bid} is {status} in the book; the ticket would point at "
+                              "something that is no longer true")
+    if errors:
+        raise ShapeError(f"{title or '(no title)'}: " + "; ".join(errors))
+
+
+def ticket_body(t):
+    lines = [WHY_HEAD, t["why"], ""]
+    if t["kind"] == "build":
+        lines.append("**What changes**")
+        lines += [f"- {c}" for c in t["change"]]
+    else:
+        lines.append("**Question for the PM**")
+        lines.append(t["question"])
+        lines += [f"{chr(65 + i)}. {o}" for i, o in enumerate(t["options"])]
+    lines.append("")
+    done = t.get("done_when") or (["The PM answers with one letter in a comment."] if t["kind"] == "question" else [])
+    lines.append("**Done when**")
+    lines += [f"- {d}" for d in done]
+    if t.get("now"):
+        lines += ["", "**Where it stands**", t["now"]]
+    if t.get("details"):
+        lines += ["", "**For the developer**"] + [f"- {d}" for d in t["details"]]
+    if t.get("book"):
+        lines += ["", "**Book:** " + ", ".join(f"`{b}`" for b in t["book"])]
+    return "\n".join(lines)
+
+
+def ticket_call(t, book=None):
+    """The one create_issues or update_issues call for ticket t. Team and project always come
+    from product-book.json, never from t, so a ticket cannot land outside the app's project."""
+    check_ticket(t, book=book)
+    body = ticket_body(t)
+    if len(body) > BODY_MAX_CHARS:
+        raise ShapeError(f"{t['title']}: body is {len(body)} characters, over {BODY_MAX_CHARS}")
+    item = {"title": t["title"], "description": body,
+            "project": common.atlas_setting("PM_LOOP_PROJECT_ID")}
+    for k in ("priority", "parent"):
+        if t.get(k):
+            item[k] = t[k]
+    if t.get("issue"):
+        return {"tool": "update_issues", "args": {"updates": [dict(item, issue=t["issue"])]}}
+    key = t.get("key") or slugify(t["title"])[:60]
+    return {"tool": "create_issues", "args": {"issues": [dict(
+        item, team=common.atlas_setting("ATLAS_TEAM_ID"), idempotencyKey=f"ticket:{key}")]}}
+
+
+def cmd_ticket(args):
+    try:
+        print(json.dumps(ticket_call(read_json(args.ticket), book=args.book), indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
+def comment_call(issue, text):
+    """A progress comment: short. Long evidence lives in the repo and is linked once."""
+    if _words(text) > COMMENT_MAX_WORDS:
+        raise ShapeError(f"comment is {_words(text)} words, over {COMMENT_MAX_WORDS}. Put the result "
+                         "in the ticket's 'Where it stands' line and the evidence in the repo")
+    found = plain_english.problems("comment", text)
+    if found:
+        raise ShapeError("; ".join(found))
+    return {"tool": "create_comments", "args": {"comments": [{"issue": issue, "body": text}]}}
+
+
+def cmd_comment(args):
+    with open(args.text_file, encoding="utf-8") as fh:
+        text = fh.read().strip()
+    try:
+        print(json.dumps(comment_call(args.issue, text), indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
+# ---- keeping the project's tickets true -----------------------------------------------------
+
+CLOSED = {"completed", "canceled"}
+
+
+def _key_of(ref):
+    return ref.get("key") if isinstance(ref, dict) else ref
+
+
+def audit_tickets(rows, book=None):
+    """What is wrong with the team's tickets, and the calls that fix what can be fixed safely.
+
+    `rows` are the team's tickets as list_issues returns them, with fields description,
+    project and parent. Returns {"problems": [{key, problems}], "calls": [...]}. Only a move
+    into the app's project is printed as a call: every other problem needs a person or a
+    rewrite through `ticket`."""
+    project = common.atlas_setting("PM_LOOP_PROJECT_ID")
+    children = {}
+    for r in rows:
+        if r.get("parent"):
+            children.setdefault(_key_of(r["parent"]), []).append(r)
+    problems, moves = [], []
+    for r in rows:
+        found = []
+        desc = r.get("description") or ""
+        if _project_of(r) != project:
+            found.append("not in the app's project")
+            moves.append({"issue": r["key"], "project": project})
+        if r.get("statusCategory") not in CLOSED and WHY_HEAD not in desc:
+            found.append("not in the ticket shape; rewrite it through `sync_atlas.py ticket`")
+        if book and r.get("statusCategory") not in CLOSED:
+            line = next((ln for ln in desc.splitlines() if ln.startswith("**Book:**")), "")
+            for bid in re.findall(r"`([^`]+)`", line):
+                status = book_id_status(book, bid)
+                if status in ("missing", "removed"):
+                    found.append(f"points at {bid}, which is {status} in the book")
+        kids = children.get(r["key"], [])
+        if kids and r.get("statusCategory") not in CLOSED and all(k.get("statusCategory") in CLOSED for k in kids):
+            found.append(f"all {len(kids)} children are closed but this parent is still open")
+        if found:
+            problems.append({"key": r["key"], "problems": found})
+    calls = [{"tool": "update_issues", "args": {"updates": moves[i:i + UPDATES_PER_CALL]}}
+             for i in range(0, len(moves), UPDATES_PER_CALL)]
+    return {"problems": problems, "calls": calls}
+
+
+def cmd_audit(args):
+    print(json.dumps(audit_tickets(read_json(args.tickets), book=args.book), indent=2))
+
+
 def cmd_plan(args):
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
@@ -472,6 +734,7 @@ def cmd_plan(args):
     all_gap_rows = common.gaps_rows(args.work)
     gaps_by_id = {r["id"]: r for r in all_gap_rows}
     try:
+        # The "fix-group:" key prefix stays: tickets already filed carry it, and a retry must match.
         plan = plan_calls(result["module"] or args.module, result, existing, args.project_id,
                           args.idempotency_prefix or f"fix-group:{result['module'] or args.module}",
                           gaps_by_id, update=args.update, book=args.book)
@@ -509,7 +772,7 @@ changes: [{changes}]
 
 ## 3. Why
 Decided in Atlas, on the sub-issue tracking `{question}` (book id `{book_id}`); comment copied
-by `skills/fix-group/scripts/sync_atlas.py decision`.
+by `skills/dev-loop/scripts/sync_atlas.py decision`.
 """
 
 
@@ -634,7 +897,23 @@ def main():
                          "sets on its own -- see the module docstring")
     p.set_defaults(func=cmd_plan)
 
-    d = sub.add_parser("decision", help="Atlas -> book: write a decision file from a PM answer")
+    t = sub.add_parser("ticket", help="one ticket by hand: print its create or update call, or refuse")
+    t.add_argument("--ticket", required=True, help="the ticket as JSON; the fields are in the module docstring")
+    t.add_argument("--book", help="the book path; when given, every book id must still be live there")
+    t.set_defaults(func=cmd_ticket)
+
+    c = sub.add_parser("comment", help="a short progress comment: print its call, or refuse")
+    c.add_argument("--issue", required=True)
+    c.add_argument("--text-file", required=True)
+    c.set_defaults(func=cmd_comment)
+
+    a = sub.add_parser("audit", help="list what is wrong with the team's tickets, and print the project moves")
+    a.add_argument("--tickets", required=True,
+                   help="the team's tickets as list_issues returns them, with fields description, project and parent")
+    a.add_argument("--book", help="the book path; when given, a Book line naming a removed id is listed")
+    a.set_defaults(func=cmd_audit)
+
+    d = sub.add_parser("decision",help="Atlas -> book: write a decision file from a PM answer")
     d.add_argument("--book", required=True)
     d.add_argument("--slice", required=True)
     d.add_argument("--question", required=True, help="q.<id>")

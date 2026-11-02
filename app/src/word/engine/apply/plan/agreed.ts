@@ -1,4 +1,5 @@
 import { fold, invisible, squash } from '../../text/normalize';
+import { wordKeys } from '../../text/tokens';
 import type { Op } from '../types';
 
 /** Word's reported text with every run of whitespace as one space and no leading space. */
@@ -69,10 +70,19 @@ export function isAgreedChange(change: TrackedChangeFacts, plan: ClausePlan): bo
   }
   if (!placed) return false; // a deletion cannot be placed by its text
   if (offset < spanS || offset > spanE) return false;
-  return !ops.some(
-    (op) =>
-      op.from <= offset &&
-      offset <= op.to &&
-      squash(fold(op.text)).includes(squash(fold(change.text))),
-  );
+  return !ops.some((op) => op.from <= offset && offset <= op.to && putsBack(op.text, change.text));
+}
+
+/**
+ * Does an edit's new wording bring back a deleted passage? Compared by words, because the diff cuts
+ * its edits at word and punctuation tokens: restoring a deleted "three (3)" over the inserted
+ * "ten (10)" is the edit "ten (10" -> "three (3", the ")" both share left standing. Compared
+ * letter for letter that edit did not "put back" the deletion, so the deletion was accepted and
+ * the counterparty's struck "three (3)" vanished from the document.
+ */
+function putsBack(inserted: string, deleted: string): boolean {
+  if (squash(fold(inserted)).includes(squash(fold(deleted)))) return true;
+  const deletedWords = wordKeys(deleted);
+  if (!deletedWords.length) return false;
+  return ` ${wordKeys(inserted).join(' ')} `.includes(` ${deletedWords.join(' ')} `);
 }

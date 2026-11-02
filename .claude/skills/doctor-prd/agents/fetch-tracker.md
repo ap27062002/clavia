@@ -16,7 +16,7 @@ tracker. You never create, change or comment on a ticket.
 1. Ask for the field customFields. For each ticket keep only, as the list tool gives them:
    `key`, `title`, `status` (the status name), `updatedAt`, `assignees`, and `customFields` with
    only the Book id field in it (left out when the ticket has none). Do not map or rename
-   anything: the script reads these rows with fix-group's own ticket reader.
+   anything: the script reads these rows with dev-loop's ticket reader (`atlas_common.py`).
 2. Count the tickets as you go. When the tracker says how many there are in total, check your
    count matches it.
 3. If any call is refused, times out twice, or asks you to sign in, stop. Do not write a partial

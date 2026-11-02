@@ -10,7 +10,7 @@ status: agreed
 ## 1. Question
 `q.legal-document-download-asset-retention` asked how long the per-person platform file a Download
 `write` makes should be kept; today nothing ever deletes it. The PM left it to the developers
-(`pm:answers.md:178 "leave it for devs"`, recorded on
+(`pm:answers.md "leave it for devs"`, recorded on
 [dec.2026-11-01.download-asset-retention-is-the-developers-call](dec.2026-11-01.download-asset-retention-is-the-developers-call.md)).
 This page is the developers' choice.
 
@@ -22,7 +22,7 @@ slice: slice.word-sync-timer-and-session-close
 question: How long should the per-person file a Download write makes be kept?
 options: [24 hours, then swept by the editor timer, touching only files Download marked as its own; kept for ever; deleted as soon as the link is opened]
 chosen: 24 hours, then swept by the editor timer, touching only files Download marked as its own
-reason: the PM left it to the developers, pm:answers.md:178 "leave it for devs". The copy is regenerable - pressing Download again makes a fresh one from the document's current version and threads - and legal-document.download.r.a-word-copy-made-for-the-person-who-pressed already says it is stored nowhere a person can reach, so a day is long enough for the person who pressed to save it, and nothing the book keeps is lost.
+reason: the PM left it to the developers, pm:answers.md "leave it for devs". The copy is regenerable - pressing Download again makes a fresh one from the document's current version and threads - and legal-document.download.r.a-word-copy-made-for-the-person-who-pressed already says it is stored nowhere a person can reach, so a day is long enough for the person who pressed to save it, and nothing the book keeps is lost.
 door: one-way
 decided_by: the developers (Vinay Khatri's dev-loop, word-sync-timer-and-session-close), delegated by Apoorva Ankit on 2026-11-01 (pm:answers.md:178); step: safest for people's data
 date: 2026-11-02

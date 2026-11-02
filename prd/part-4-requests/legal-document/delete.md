@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: delete
 title: Delete a document
+feature: feat.intake-work.scope.tabs
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.delete-document]
 started_by: []
@@ -48,7 +49,7 @@ questions: []
 examples: [legal-document.delete.x.no-such-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (!d.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (!d.id) return [ok: false, error: 'no such document']"
 ```
 
 #### legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete · Deleting an already-deleted document is refused
@@ -66,7 +67,7 @@ questions: []
 examples: [legal-document.delete.x.already-deleted]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (del && d.removed == true) return [ok: false, error: 'already deleted']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (del && d.removed == true) return [ok: false, error: 'already deleted']"
 ```
 
 #### legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo · Today's delete sets the removed flag; the delete's own toast offers Undo rather than asking first
@@ -84,10 +85,10 @@ questions: []
 examples: [legal-document.delete.x.delete-sets-the-flag]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "ups << [actionType: 'SET', fieldName: 'properties.removed', setValue: del]"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "what = (del ? 'deleted ' : 'restored ') + str(d.title)"
-  - fe:clavia/intake/RequestPage.tsx:725 "Delete a document — REVERSIBLE, so an Undo rather than a confirmation."
-  - fe:clavia/intake/RequestPage.tsx:729 "is why this does not use the request delete's dialog: a permanent delete has to be"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "ups << [actionType: 'SET', fieldName: 'properties.removed', setValue: del]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "what = (del ? 'deleted ' : 'restored ') + str(d.title)"
+  - fe:clavia/intake/RequestPage.tsx "Delete a document — REVERSIBLE, so an Undo rather than a confirmation."
+  - fe:clavia/intake/RequestPage.tsx "is why this does not use the request delete's dialog: a permanent delete has to be"
 ```
 
 #### legal-document.delete.r.undo-is-the-only-way-back-and-has-no-control-of-its-own · Undo on the delete toast is the only way back, and there is no standalone Restore control
@@ -105,10 +106,10 @@ questions: [q.legal-document-delete-no-restore-after-the-toast]
 examples: [legal-document.delete.x.undo-after-the-toast-is-gone]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:736 "await changeDocument({ documentId: d.id, op: 'delete' })"
-  - fe:clavia/intake/RequestPage.tsx:738 "toast.success(`${title} deleted`, {"
-  - fe:clavia/intake/RequestPage.tsx:739 "duration: 10000,"
-  - fe:clavia/intake/RequestPage.tsx:748 "await changeDocument({ documentId: d.id, op: 'restore' })"
+  - fe:clavia/intake/RequestPage.tsx "await changeDocument({ documentId: d.id, op: 'delete' })"
+  - fe:clavia/intake/RequestPage.tsx "toast.success(`${title} deleted`, {"
+  - fe:clavia/intake/RequestPage.tsx "duration: 10000,"
+  - fe:clavia/intake/RequestPage.tsx "await changeDocument({ documentId: d.id, op: 'restore' })"
 ```
 
 #### legal-document.delete.r.the-decided-rule-is-permanent-not-this · A document's own delete is decided to be permanent, confirmed before it runs, not undone after
@@ -126,8 +127,8 @@ questions: []
 examples: [legal-document.delete.x.the-decided-rule-versus-today]
 proofs: []
 sources:
-  - pm:answers.md:79 "permanently, like a request: a document's own Delete destroys the row and every version on it for good, with no undo"
-  - pm:answers.md:109 "a delete is a delete, with an alert, as in the scope and the prototype — the permanent rule stands as the target, confirmed before it runs rather than undone after"
+  - pm:answers.md "permanently, like a request: a document's own Delete destroys the row and every version on it for good, with no undo"
+  - pm:answers.md "a delete is a delete, with an alert, as in the scope and the prototype — the permanent rule stands as the target, confirmed before it runs rather than undone after"
 ```
 
 ```example
@@ -244,7 +245,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: leave it exactly as it is — pm:answers.md:108 "leave it exactly as it is — the 10-second window is enough, and a document deleted by mistake and not caught in time is an acceptable loss". Not the recommended option, and not a standalone Restore control either: no control is owed beyond the 10-second toast. See q.legal-document-delete-is-reversible-after-all for what this answer leaves unsettled against the still-decided permanent-delete rule
+answer: leave it exactly as it is — pm:answers.md "leave it exactly as it is — the 10-second window is enough, and a document deleted by mistake and not caught in time is an acceptable loss". Not the recommended option, and not a standalone Restore control either: no control is owed beyond the 10-second toast. See q.legal-document-delete-is-reversible-after-all for what this answer leaves unsettled against the still-decided permanent-delete rule
 ```
 
 ```question
@@ -257,5 +258,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the permanent rule stands — pm:answers.md:109 "a delete is a delete, with an alert, as in the scope and the prototype — the permanent rule stands as the target, confirmed before it runs rather than undone after". Not the recommended option: today's 10-second Undo toast is accepted only as what ships in the meantime, not as the target. The shape named is a confirm before the delete runs, not a toast after — the same pattern legal-request.delete already uses, and the one the 2026-10-30 spec names for a document too ("it goes through the busy check… if anything is pending"). Carried by legal-document.delete.r.the-decided-rule-is-permanent-not-this, whose own text now names the confirm-first shape
+answer: the permanent rule stands — pm:answers.md "a delete is a delete, with an alert, as in the scope and the prototype — the permanent rule stands as the target, confirmed before it runs rather than undone after". Not the recommended option: today's 10-second Undo toast is accepted only as what ships in the meantime, not as the target. The shape named is a confirm before the delete runs, not a toast after — the same pattern legal-request.delete already uses, and the one the 2026-10-30 spec names for a document too ("it goes through the busy check… if anything is pending"). Carried by legal-document.delete.r.the-decided-rule-is-permanent-not-this, whose own text now names the confirm-first shape
 ```

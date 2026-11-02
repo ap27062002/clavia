@@ -4,6 +4,7 @@ kind: action
 thing: obj-lb-contract-review-clause
 verb: restore
 title: Restore a clause to the original wording on the web Review screen
+feature: feat.web-review-redline.scope.restore-original
 who_may: [actor.lawyer]
 started_from: [screen.web-review.restore-original]
 started_by: []
@@ -43,7 +44,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved, q.obj-l
 examples: [obj-lb-contract-review-clause.restore-original.x.restore-clause-6]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:20 "Restore original."
+  - pm:request-2026-11-01-web-review-redline.md "Restore original."
 ```
 
 ## 3. Examples

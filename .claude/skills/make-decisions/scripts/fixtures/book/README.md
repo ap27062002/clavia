@@ -32,7 +32,7 @@ Each part opens with its feature pages. Then comes one folder per thing: `00-abo
 - A new feature comes as a change note in `changes/open/`, with added, changed and removed rows by id.
 
 ### Sources
-A source is `<alias>:<path>:<line> "<3 to 8 words copied from that line>"`. Several sources in one cell are split by ` · `.
+A source is `<alias>:<path> "<3 to 8 words copied from one line of the file>"`. Several sources in one cell are split by ` · `.
 
 | alias | path |
 |---|---|

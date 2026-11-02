@@ -4,6 +4,7 @@ kind: action
 thing: invoice
 verb: create
 title: Make an invoice
+feature: feat.billing.scope.invoices
 who_may: [actor.clerk]
 started_from: [screen.invoice-list.new-invoice]
 touches: [invoice.l.customer]
@@ -36,7 +37,7 @@ questions: []
 examples: [invoice.create.x.due-date]
 proofs: []
 sources:
-  - app:server/billing.py:17 "due_days = 30"
+  - app:server/billing.py "due_days = 30"
 ```
 
 ## 3. Examples
@@ -57,7 +58,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |
+| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |
 
 ## 5. People part way through
 None: nobody waits on an invoice.

@@ -9,7 +9,7 @@ status: agreed
 
 ## 1. Question
 `q.legal-document-reclaim-session-close-trigger` asked what actually closes an editor session, and the
-PM left it to the developers (`pm:answers.md:180 "leave it for devs"`, recorded on
+PM left it to the developers (`pm:answers.md "leave it for devs"`, recorded on
 [dec.2026-11-01.session-close-trigger-is-the-developers-call](dec.2026-11-01.session-close-trigger-is-the-developers-call.md)).
 The live code stamps `editorFile.reclaimedAt` only when the document's text changed, and nothing calls
 `sync` on a clock at all, so a session where nobody typed never closes and
@@ -24,7 +24,7 @@ slice: slice.word-sync-timer-and-session-close
 question: What closes an editor session - the 10-minute idle timeout alone, SharePoint reporting the file closed, or a person ending it?
 options: [the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not; the idle timeout plus SharePoint's own file-closed signal; a person-facing "I'm done" control]
 chosen: the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not
-reason: the PM left the trigger to the developers, pm:answers.md:180 "leave it for devs", after the idle length itself was settled at pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs"; and a session is open exactly while reclaimedAt is empty or older than the last open, pm:answers.md:182 "reclaimedAt being set is what". That one test, openedAt later than reclaimedAt on a file not gone, is the only meaning of a live session in Signing, Editor Sync and SharePoint sync alike; a second person opening the file re-stamps openedAt, and so does a sync that finds text typed after the close, so neither is lost under a closed stamp (pm:answers.md:104 "the send itself is refused while anybody has the document open for editing, so the two can never race"). The idle timeout is the one trigger the book already decided; SharePoint gives no reliable file-closed event to this platform, and a person-facing control would be a new screen nobody asked for.
+reason: the PM left the trigger to the developers, pm:answers.md "leave it for devs", after the idle length itself was settled at pm:answers.md "10 minutes, the same for both SharePoint and Google Docs"; and a session is open exactly while reclaimedAt is empty or older than the last open, pm:answers.md "reclaimedAt being set is what". That one test, openedAt later than reclaimedAt on a file not gone, is the only meaning of a live session in Signing, Editor Sync and SharePoint sync alike; a second person opening the file re-stamps openedAt, and so does a sync that finds text typed after the close, so neither is lost under a closed stamp (pm:answers.md "the send itself is refused while anybody has the document open for editing, so the two can never race"). The idle timeout is the one trigger the book already decided; SharePoint gives no reliable file-closed event to this platform, and a person-facing control would be a new screen nobody asked for.
 door: two-way
 decided_by: the developers (Vinay Khatri's dev-loop, word-sync-timer-and-session-close), delegated by Apoorva Ankit on 2026-11-01 (pm:answers.md:180); step: recommended
 date: 2026-11-02
@@ -37,7 +37,7 @@ rule_text:
 reference: [pm]
 reference_option: the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not
 door_tests:
-- stored data: no, reclaimedAt and openedAt already exist on editorFile; no field is added or reshaped (pm:answers.md:182 settled no new field)
+- stored data: no, reclaimedAt and openedAt already exist on editorFile; no field is added or reshaped (pm:answers.md settled no new field)
 - people part way: no, a session open today closes at its next idle sync exactly as the rule already says; nobody inside loses anything, since a text change is still saved as a version first
 - deletes data: no, closing a session stamps a time; nothing is removed
 - sends to real people: no, nothing is sent

@@ -4,6 +4,7 @@ kind: action
 thing: legal-email
 verb: domain
 title: Mark an email sent once Outlook's own Sent Items shows it went
+feature: feat.intake-documents.scope.send-by-outlook
 who_may: [actor.outlook-connector]
 started_from: [actor.outlook-connector]
 started_by: []
@@ -47,7 +48,7 @@ questions: []
 examples: [legal-email.mark-sent.x.sending-from-outlook-writes-the-line]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:214 "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent"
+  - pm:request-2026-11-01-email-with-outlook.md "Sent: fetch the message, read the ClaviaEmailId extended property, mark the record sent"
 ```
 
 ```example
@@ -81,7 +82,7 @@ questions: []
 examples: [legal-email.mark-sent.x.a-deleted-draft-writes-nothing]
 proofs: []
 sources:
-  - pm:request-2026-11-01-email-with-outlook.md:149 "watches Sent Items and Inbox to log what was actually sent and replied to"
+  - pm:request-2026-11-01-email-with-outlook.md "watches Sent Items and Inbox to log what was actually sent and replied to"
 ```
 
 ```example
@@ -116,7 +117,7 @@ questions: []
 examples: [legal-email.mark-sent.x.a-redelivered-webhook-is-a-no-op]
 proofs: []
 sources:
-  - pm:answers.md:162 "yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op"
+  - pm:answers.md "yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op"
 ```
 
 ```example
@@ -171,7 +172,7 @@ default_if_no_answer: a usual-case target: most deliveries arrive well inside 2 
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a usual-case target: most deliveries arrive well inside 2 minutes over the webhook, and the delta-query catch-up guarantees the rest eventually land, pm:answers.md:161 "a usual-case target: most deliveries arrive well inside 2 minutes over the webhook, and the delta-query catch-up guarantees the rest eventually land". The recommended option
+answer: a usual-case target: most deliveries arrive well inside 2 minutes over the webhook, and the delta-query catch-up guarantees the rest eventually land, pm:answers.md "a usual-case target: most deliveries arrive well inside 2 minutes over the webhook, and the delta-query catch-up guarantees the rest eventually land". The recommended option
 ```
 
 ```question
@@ -184,7 +185,7 @@ default_if_no_answer: yes: once a legal-email row is sent, a second delivery for
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: yes, once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op, pm:answers.md:162 "yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op". The recommended option. Carried by legal-email.mark-sent.r.a-redelivered-webhook-is-a-no-op
+answer: yes, once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op, pm:answers.md "yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op". The recommended option. Carried by legal-email.mark-sent.r.a-redelivered-webhook-is-a-no-op
 ```
 
 ```question
@@ -197,5 +198,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' call, pm:answers.md:155 "leave it for devs". Not the recommended option. See dec.2026-11-01.subscription-renewal-gap-is-the-developers-call: whoever writes the renewal job and the delta-query catch-up records what it actually does, once there is code to read
+answer: the developers' call, pm:answers.md "leave it for devs". Not the recommended option. See dec.2026-11-01.subscription-renewal-gap-is-the-developers-call: whoever writes the renewal job and the delta-query catch-up records what it actually does, once there is code to read
 ```

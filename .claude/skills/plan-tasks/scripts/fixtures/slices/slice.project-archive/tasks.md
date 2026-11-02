@@ -28,7 +28,7 @@ status: draft
 ## 2. Build items
 | entity | layer | why it is touched | source | inventory id |
 |---|---|---|---|---|
-| automation: Project CRUD | automation | the archive reads only the first 200 tasks before it cancels reminders | app:server/projects.py:18 "limit=200" | project-crud |
+| automation: Project CRUD | automation | the archive reads only the first 200 tasks before it cancels reminders | app:server/projects.py "limit=200" | project-crud |
 
 ## 3. Tasks
 | id | task | side | entity | rows | proofs | needs | layer | agent | scale | waits on |
