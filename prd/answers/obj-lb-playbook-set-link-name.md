@@ -85,7 +85,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link](../part-2-playbooks/obj-lb-playbook/set-link-name.md) · A publish that does not happen keeps no link name (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.set-link-name.x.two-pick-one-name](../part-2-playbooks/obj-lb-playbook/set-link-name.md). Given Ana's draft and Ben's draft both offer the free name nda-mutual. When both press Publish in the same second. Then one of them is published with nda-mutual; the other is refused with "This URL is already taken. Try another slug" and stays a draft.
 - **time**: n/a, the name is written with the publish, once.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; open: q.obj-lb-playbook-version-who-publishes).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
 
 ## 8. Where the screen says something else
 
@@ -93,12 +93,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; open: q.obj-lb-playbook-version-who-publishes).
+- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
 
 ## 10. Open questions on the way
 
-- [q.obj-lb-playbook-version-who-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Anyone who may open a playbook's chat may edit it. May those editors also publish it, or only the owner? If no answer: wait.
 - [q.playbook-link-name-scope](../part-2-playbooks/obj-lb-playbook/set-link-name.md) (one-way door, answered): A playbook's link name must be unique. Unique among playbooks, or among every kind of artifact? If no answer: wait.
+- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

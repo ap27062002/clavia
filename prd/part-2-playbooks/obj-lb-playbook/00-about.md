@@ -331,9 +331,9 @@ ears: ubiquitous
 uses: [obj-lb-playbook.c.may-see]
 cases: [who-may]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
-status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
-questions: [q.playbook-admins-see-all, q.playbook-access-enforced-by-server]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-who-else-sees]
 examples: [obj-lb-playbook.x.a-restricted-playbook-is-not-listed, obj-lb-playbook.x.an-admin-sees-a-restricted-playbook]
 proofs: []
 sources:
@@ -1020,6 +1020,20 @@ None: where the code and a PM answer differ, the PM answer is the rule and the c
 `today` rules above and their findings rows.
 
 ## 14. Open questions
+
+```question
+id: q.playbook-sharing-who-else-sees
+blocks: [obj-lb-playbook.r.who-may-see-a-playbook]
+ask: Besides the people the owner picks to view a playbook, who else may see it? Today's decision: anyone who may edit it sees it in every state (draft, published, archived), and an Admin on the Legal team sees every playbook, whoever it is shared with. The check runs on the server.
+options: [as decided: editors see it in every state, and a Legal Admin sees every playbook (recommended); editors see it in every state, and a Legal Admin sees only what is shared with them; only the owner and the picked viewers see it, and a Legal Admin sees only published playbooks]
+recommended: as decided: editors see it in every state, and a Legal Admin sees every playbook (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
 
 ```question
 id: q.obj-lb-playbook-server-refuses-non-editor-writes

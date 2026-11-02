@@ -1,0 +1,36 @@
+{
+ "kind": "build",
+ "title": "The server refuses a Playbook that is not ready to go live",
+ "why": "Lawyers trust a live Playbook to be complete and private. Today an empty or Archived Playbook can go live. The banner says a Restricted Playbook is private, but anyone signed in can read it.",
+ "change": [
+  "The server refuses a Playbook with no clauses, or with a clause that has no Starting Position.",
+  "The server refuses an Archived Playbook, also from an old tab or a direct call.",
+  "When refused, it names each clause by its title, or Untitled clause, never by its key.",
+  "Each Publish writes one history row with ids and the time only.",
+  "The banner says who can see it only when the server really limits it to them."
+ ],
+ "done_when": [
+  "Press Publish on a Playbook with no clauses. It is refused and says to add a clause first.",
+  "Press Publish with a clause whose Starting Position is only spaces. The dialog names that clause by its title.",
+  "Open the Playbook in two tabs. In one, choose Archive. In the other, press Publish. It is refused.",
+  "After a Restricted Publish, a person not added gets nothing back from a direct read of the Playbook."
+ ],
+ "now": "Waits on a PM answer about who may see and share a Playbook, asked again on 2026-11-03. Do not start until it is answered. It also waits on a roles change and a place to store history rows.",
+ "details": [
+  "live:playbook.publish.v3.ts: \"def problems = []\" never filled; no status or clause count check; no history step.",
+  "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"problems.map((p) => p.clause_key)\".",
+  "Banner fe:data/playbookAccess.ts; roles: f.playbook-visibility-is-client-side. History: f.playbook-history-has-no-store.",
+  "Gaps in prd-work/gaps/gaps.json: rule-differs:obj-lb-playbook-version.lb-playbook-publish.{t.banner, r.a-playbook-with-no-clauses-is-refused, r.each-publish-writes-one-history-row, r.the-refusal-names-clauses-by-title, t.archived, t.finish-clauses}.",
+  "Gap ids with .t. or screen. parts are book table rows; the Book line names their rules."
+ ],
+ "book": [
+  "obj-lb-playbook.r.who-may-see-a-playbook",
+  "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row",
+  "obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title",
+  "obj-lb-playbook.r.publish-from-archived",
+  "obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused"
+ ],
+ "key": "slice.obj-lb-playbook-version-lb-playbook-publish",
+ "issue": "LB-314"
+}

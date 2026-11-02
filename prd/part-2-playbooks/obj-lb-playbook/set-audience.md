@@ -48,9 +48,9 @@ ears: event
 uses: [obj-lb-playbook.f.audience]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
-questions: [q.playbook-publish-and-share]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-where-chosen]
 examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people]
 proofs: []
 sources:
@@ -67,9 +67,9 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
-questions: [q.obj-lb-playbook-version-who-publishes]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-who-publishes]
 examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
@@ -86,9 +86,9 @@ ears: state
 uses: [obj-lb-playbook.c.sharing-is-on]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
-questions: [q.playbook-audience-options]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-view-choices]
 examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people]
 proofs: []
 sources:
@@ -109,9 +109,9 @@ ears: event
 uses: [obj-lb-playbook.f.shared-with, obj-lb-playbook.f.audience]
 cases: [empty-input]
 states: [obj-lb-playbook.s.live]
-status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
-questions: [q.obj-lb-playbook-server-keeps-todays-details]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-view-choices]
 examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people, obj-lb-playbook.set-audience.x.narrowed-to-the-workspace]
 proofs: []
 sources:
@@ -252,6 +252,46 @@ playbook while it is open on their screen gets the no-access page on its next re
 | obj-lb-playbook.set-audience.t.share-failed | screen.share-playbook-dialog.remove-access | Something went wrong | the reason is dropped | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | no |
 
 ## 8. Open questions
+
+```question
+id: q.playbook-sharing-view-choices
+blocks: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them, obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices]
+ask: Which "who can view" choices should a playbook offer? Today's decision: Restricted (only the people the owner adds) or Everyone at the workspace, when the app has a workspace group. There is no public "anyone with the link". A first publish starts as Restricted.
+options: [as decided: Restricted or Everyone at the workspace, no public link, Restricted first (recommended); Restricted only: every playbook is shared person by person; add "anyone with the link" for people outside the workspace]
+recommended: as decided: Restricted or Everyone at the workspace, no public link, Restricted first (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
+```question
+id: q.playbook-sharing-who-publishes
+blocks: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view, obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes]
+ask: Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use.
+options: [as decided: the owner alone (recommended); the owner and a Legal Admin; any editor of the playbook]
+recommended: as decided: the owner alone (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
+```question
+id: q.playbook-sharing-where-chosen
+blocks: [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view]
+ask: Where is "who can view" chosen? Today's decision: only in the Publish dialog, so a change of viewers always goes through Publish. Today's code still has a separate Share dialog on the list that changes viewers with no publish.
+options: [as decided: only in the Publish dialog (recommended); keep a separate Share dialog too, which changes viewers with no new publish]
+recommended: as decided: only in the Publish dialog (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
 
 ```question
 id: q.playbook-publish-and-share

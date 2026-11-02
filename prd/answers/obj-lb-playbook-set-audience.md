@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Publish, Publish Changes, Publishing… while it runs" on Publish Playbook (the foot of the dialog); "Restricted, or Everyone at the workspace" on Share “<name>” (General access); "Invite, after Invite people" on Share “<name>” (the foot of the invite step); "Remove access, under a person's Viewer" on Share “<name>” (the people with access).
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`, `screen.share-playbook-dialog.invite`, `screen.share-playbook-dialog.remove-access`, `screen.share-playbook-dialog.general-access`.
-- **Its own rules:** 6 (6 decided).
+- **Its own rules:** 6 (2 decided, 4 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -39,23 +39,23 @@ the browser write are gaps (f.playbook-writes-skip-the-editor-check).
 
 #### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog only
 **When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog, and shall offer no other place to change who can view a playbook and no way to unpublish it.
-- Status: decided; open: q.playbook-publish-and-share.
+- Status: unknown; open: q.playbook-sharing-where-chosen.
 - Example obj-lb-playbook.set-audience.x.ana-publishes-to-two-people: Given Ana owns the draft "Vendor MSA"; sharing is on and the workspace is offered. When Ana opens Publish, picks Restricted, adds Ben and Chen, and presses Publish. Then the audience is restricted and the people are Ben and Chen; Ana is not in the list; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Shared with you; Sam's does not.
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
 **If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
-- Status: decided; open: q.obj-lb-playbook-version-who-publishes.
+- Status: unknown; open: q.playbook-sharing-who-publishes.
 - Example obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view: Given Ana owns the draft "Vendor MSA"; Ben may open its chat, so he may edit it. When Ben opens "Vendor MSA", and then calls the audience write directly. Then Ben sees no Publish button; the direct call is refused, and nothing is written.
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
 **While** the app's sharing setting is on, **the system shall** offer Restricted, and "Everyone at <workspace>" only when a workspace group is set; a first publish starts on the default audience, Restricted when none is set; there is no public "anyone with the link"; and while sharing is off, nobody publishes, so nobody sets an audience.
-- Status: decided; open: q.playbook-audience-options.
+- Status: unknown; open: q.playbook-sharing-view-choices.
 - Uses the test [obj-lb-playbook.c.sharing-is-on](../part-2-playbooks/obj-lb-playbook/00-about.md) (sharing is on): the app's own sharing setting is not turned off. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set. It is a setting in the app's code, not a stored record
 - Example obj-lb-playbook.set-audience.x.ana-publishes-to-two-people: Given Ana owns the draft "Vendor MSA"; sharing is on and the workspace is offered. When Ana opens Publish, picks Restricted, adds Ben and Chen, and presses Publish. Then the audience is restricted and the people are Ben and Chen; Ana is not in the list; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Shared with you; Sam's does not.
 
 #### obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them · Restricted keeps the chosen people; the workspace drops them
 **When** the audience is written, **the system shall** keep the chosen people with Restricted, and keep no people with the workspace; the owner is never in the list, and a Restricted playbook with no people is the owner's alone.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: unknown; open: q.playbook-sharing-view-choices.
 - Example obj-lb-playbook.set-audience.x.ana-publishes-to-two-people: Given Ana owns the draft "Vendor MSA"; sharing is on and the workspace is offered. When Ana opens Publish, picks Restricted, adds Ben and Chen, and presses Publish. Then the audience is restricted and the people are Ben and Chen; Ana is not in the list; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Shared with you; Sam's does not.
 - Example obj-lb-playbook.set-audience.x.narrowed-to-the-workspace: Given "Vendor MSA" is published as v3, Restricted to Ben and Chen, with no clause changed since. When Ana opens Publish, picks Everyone at the workspace, and presses Publish Changes. Then the audience is workspace and no people are kept; no v4 is made; read back: Sam's Playbooks list, read again, shows "Vendor MSA"; its Versions list still ends at v3.
 
@@ -96,12 +96,12 @@ None: no history rule names this action.
 - **changed-while-open**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
 - **copy**: n/a, a copy never takes the audience (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries).
 - **deleted-link**: [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
-- **empty-input**: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Restricted keeps the chosen people; the workspace drops them (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
+- **empty-input**: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Restricted keeps the chosen people; the workspace drops them (unknown; open: q.playbook-sharing-view-choices).
 - **outside**: n/a, nobody is told by message that they were given access; nothing leaves Legal Brain.
 - **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails takes the audience back (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
 - **time**: n/a, the audience takes effect when the publish lands.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; open: q.obj-lb-playbook-version-who-publishes).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
 
 ## 8. Where the screen says something else
 
@@ -117,9 +117,11 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.obj-lb-playbook-version-publish-history-row](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Should each publish write a history row, and what may it copy? If no answer: wait.
-- [q.obj-lb-playbook-version-who-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Anyone who may open a playbook's chat may edit it. May those editors also publish it, or only the owner? If no answer: wait.
 - [q.playbook-audience-options](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Which audiences does Publish offer, and which is the default? If no answer: wait.
 - [q.playbook-publish-and-share](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish? If no answer: wait.
+- [q.playbook-sharing-view-choices](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Which "who can view" choices should a playbook offer? Today's decision: Restricted (only the people the owner adds) or Everyone at the workspace, when the app has a workspace group. There is no public "anyone with the link". A first publish starts as Restricted. If no answer: wait.
+- [q.playbook-sharing-where-chosen](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Where is "who can view" chosen? Today's decision: only in the Publish dialog, so a change of viewers always goes through Publish. Today's code still has a separate Share dialog on the list that changes viewers with no publish. If no answer: wait.
+- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -1,0 +1,13 @@
+{
+  "tool": "update_issues",
+  "args": {
+    "updates": [
+      {
+        "title": "Only people who may see a Playbook can copy it, checked on the server",
+        "description": "**Why it matters**\nOnly the Legal team may copy a Playbook, and only one they may see. Today anyone can copy a Published Playbook with a direct call, a Restricted one too. The Clone item also shows for people whose copy will be refused.\n\n**What changes**\n- The server refuses a copy from a person outside the Legal team, and writes nothing.\n- The server refuses a copy of a Playbook the person may not see.\n- The title menu shows Clone only where the copy can work. Not to people outside Legal, and not to a non-owner of a Playbook never Published.\n- When a copy or a Playbook read is refused or fails, the screen shows the reason or an error.\n- An answer with no status is not taken as success.\n\n**Done when**\n- As a person outside Legal, call the copy directly. It is refused and no new Playbook appears.\n- As a lawyer not added to a Restricted Playbook, call the copy directly. It is refused.\n- As a person outside Legal, open a Published Playbook. The title menu has no Clone.\n- Make the Playbook read fail on the chat page. It shows an error and does not open an empty chat.\n\n**Where it stands**\nWaits on a PM answer about who may see and share a Playbook, asked again on 2026-11-03. Do not start until it is answered.\n\n**For the developer**\n- Automation live:playbook.duplicate.v2.ts \"Duplicates a playbook (anyone may;\" checks no Legal role, no audience, no shared_with.\n- Menu: fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"const cloneItem: MenuEntry = { label:\".\n- Chat gate: fe:clavia/playbooks/PlaybookChatGate.tsx \"if (!row || canEdit(row, me.userId)) return <>{children}</>\" opens the chat on a refused or failed read.\n- Gaps in prd-work/gaps/gaps.json: access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy, seed:obj-lb-playbook-duplicate-does-not, missing-screen-control:screen.playbook-artifact.clone, rule-differs:screen.playbook-chat-gate.not-ok-answer.\n- Gap ids with .t. or screen. parts are book table rows; the Book line names their rules.\n\n**Book:** `obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy`, `obj-lb-playbook.r.who-may-see-a-playbook`, `obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run`, `obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so`",
+        "project": "3549480788",
+        "issue": "LB-305"
+      }
+    ]
+  }
+}

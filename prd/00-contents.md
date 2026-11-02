@@ -73,7 +73,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 20 | 1 | 22 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 20 | 2 | 23 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -86,7 +86,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
 | [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
-| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 0 | 2 |
+| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 4 | 5 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 11 | 1 | 3 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
@@ -95,7 +95,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rename a section of a playbook](part-2-playbooks/obj-lb-playbook-clause/rename-section.md) | obj-lb-playbook-clause.rename-section | action | draft | 3 | 0 | 1 |
 | [Move a clause or a section to a new place](part-2-playbooks/obj-lb-playbook-clause/reorder.md) | obj-lb-playbook-clause.reorder | action | draft | 4 | 0 | 0 |
 | [Playbook version](part-2-playbooks/obj-lb-playbook-version/00-about.md) | obj-lb-playbook-version | thing | draft | 7 | 0 | 2 |
-| [Publish a playbook as a new version](part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) | obj-lb-playbook-version.lb-playbook-publish | action | draft | 16 | 0 | 5 |
+| [Publish a playbook as a new version](part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) | obj-lb-playbook-version.lb-playbook-publish | action | draft | 16 | 1 | 5 |
 
 ## part-3-templates
 

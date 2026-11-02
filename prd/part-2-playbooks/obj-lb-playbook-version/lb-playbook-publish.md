@@ -93,9 +93,9 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
-questions: [q.obj-lb-playbook-version-who-publishes]
+status: unknown
+decision: none
+questions: [q.playbook-sharing-who-publishes]
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.ben-may-not-publish]
 proofs: []
 sources:
