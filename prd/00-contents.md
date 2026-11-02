@@ -103,7 +103,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 10 | 0 | 8 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 14 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
-| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
+| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 6 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 13 | 0 | 22 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |

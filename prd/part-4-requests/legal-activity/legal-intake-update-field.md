@@ -1291,6 +1291,18 @@ proof: none
 ## 8. Open questions
 
 ```question
+id: q.legal-activity-update-field-who-may-change-status-assignee-done
+blocks: [legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change, screen.intake-list.status-option, screen.intake-list.assignee-option, screen.intake-list.row-mark-completed, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.status-option-cancelled]
+ask: Who may change a request's status, assign it, and mark it completed? The book says three things today. The screen rows for those controls list only lawyers and legal admins, but their only source is the app's code. This action's who_may lists the requester as well. And dec.2026-10-31.intake-people-are-platform-users lets any signed-in user change any field of any request until roles exist, which is what the server and the screens do now: a requester sees the status menu, the assignee picker and Mark as Completed on their own requests, and the server takes the change. No PM answer says who may do these three things.
+options: [only lawyers and legal admins: the controls are hidden from everyone else, as Delete already is, and once roles exist the server refuses anyone else too; lawyers and legal admins, and the requester on their own request; any signed-in user, as today, until roles exist]
+recommended: only lawyers and legal admins: the controls are hidden from everyone else, as Delete already is, and once roles exist the server refuses anyone else too
+default_if_no_answer: any signed-in user, as today, until roles exist
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
 id: q.legal-activity-update-field-status-undo
 blocks: [legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo, legal-activity.legal-intake-update-field.t.status-option-cancelled, legal-activity.legal-intake-update-field.t.row-mark-completed]
 ask: Cancelling a request voids whatever is out for signature on it and withdraws every approval still unanswered, and finishing one is the other end a request is not meant to come back from. Should the message that follows either move offer a way of taking it back, as the 2026-10-30 Intake spec's section 4.3 says it should?

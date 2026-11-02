@@ -492,6 +492,7 @@
 .pb-th-ar { width: 11px; height: 11px; opacity: 0; transition: transform var(--base) var(--ease-out), opacity var(--fast) var(--ease); }
 .pb-th-ar svg { width: 11px; height: 11px; display: block; }
 .pb-th-ar[data-dir="-1"] { opacity: 1; transform: rotate(90deg); }
+.pb-th-ar[data-dir="1"]  { opacity: 1; transform: rotate(-90deg); }
 .pb-th:not(.is-on):hover .pb-th-ar { opacity: .5; transform: rotate(90deg); }
 .pb-row {
   position: relative; cursor: pointer;

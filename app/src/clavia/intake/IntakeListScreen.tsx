@@ -16,6 +16,7 @@ import {
   DUE_WINDOW_LABEL,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
+  type RequestSort,
   isManualSource,
   sourceLabel,
   UNASSIGNED,
@@ -208,7 +209,11 @@ export default function IntakeListScreen() {
   // and each batch has to stay a live query so a refresh after a delete or a status move
   // re-reads every batch on screen, not only the last one. Batches are kept against what
   // was asked, so a new filter never shows the old filter's rows while it loads.
-  const asked = JSON.stringify([filters, query])
+  // A COLUMN'S HEAD SORTS THE LIST ON THE SERVER (asked 2026-11-02, as the prototype's table
+  // does): the rows on screen are only the batches read so far, so sorting them here would
+  // order a part. No column claims the sort until one is pressed; till then, newest first.
+  const [sort, setSort] = useState<RequestSort | null>(null)
+  const asked = JSON.stringify([filters, query, sort])
   // ONE STATE, kept against what was asked: the last batch asked for and every batch read.
   // A new view, filter or search starts again at the first batch, with no rows, in the same
   // render — `now` is the state for what is asked NOW, whatever is stored.
@@ -231,7 +236,13 @@ export default function IntakeListScreen() {
     () => mergeBatches(Array.from({ length: page + 1 }, (_, i) => now.batches[i]), (r) => r.id),
     [now.batches, page],
   )
-  const { rows, loading } = list
+  // A NEW SORT, FILTER OR SEARCH KEEPS THE ROWS ON SCREEN until its first batch answers: the
+  // table blanking to a spinner for a second on every header click read as the list being
+  // lost (asked 2026-11-02). The spinner is only for a list with nothing to show yet.
+  const held = useRef<RequestRow[]>([])
+  if (!list.loading && !list.failed) held.current = list.rows
+  const rows = list.loading && held.current.length > 0 ? held.current : list.rows
+  const loading = list.loading && held.current.length === 0
   const { move } = useStatusMove()
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
@@ -438,9 +449,9 @@ export default function IntakeListScreen() {
           the end comes into reach, so a scroll finds it already there rather than waiting
           on the read. It is asked for only when the last batch says there is one. */}
       {Array.from({ length: page + (list.hasMore ? 2 : 1) }, (_, i) => (
-        <RequestBatch key={`${asked}:${i}`} at={i} filters={filters} query={query} onRead={onBatch} />
+        <RequestBatch key={`${asked}:${i}`} at={i} filters={filters} query={query} sort={sort} onRead={onBatch} />
       ))}
-      {!loading && !list.failed && (
+      {!list.loading && !list.failed && (
         <ScrollMore
           hasMore={list.hasMore}
           loadingMore={list.loadingMore}
@@ -481,6 +492,8 @@ export default function IntakeListScreen() {
         // the prototype's own marks on the Intake card (modules-work.js): its column rules,
         // and the columns that step out as the list narrows (clavia.css, "Intake columns v2")
         cardClass="mx-intake mx-iv2"
+        serverSort={sort}
+        onSortChange={(s) => setSort({ key: s.key as RequestSort['key'], dir: s.dir })}
         getId={(r) => r.id}
         columns={columns}
         tabs={[]}
@@ -555,7 +568,7 @@ export default function IntakeListScreen() {
           // DELETE. Last, separated and marked danger, so it is not adjacent to Open in a
           // menu where the rows are one click apart. It only opens the dialog.
           ...(mayDelete
-            ? [{ label: 'Delete Request', icon: 'trash' as const, danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
+            ? [{ label: 'Delete', icon: 'trash' as const, danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
             : []),
         ]}
       />
@@ -585,14 +598,16 @@ function RequestBatch({
   at,
   filters,
   query,
+  sort,
   onRead,
 }: {
   at: number
   filters: RequestFilters
   query: string
+  sort: RequestSort | null
   onRead: (at: number, read: BatchRead<RequestRow>) => void
 }) {
-  const { data, loading, error, hasMore, total, refetch } = useRequestsPage({ filters, page: at, query })
+  const { data, loading, error, hasMore, total, refetch } = useRequestsPage({ filters, page: at, query, sort })
   useEffect(() => onRead(at, { rows: data, loading, error, hasMore, total, refetch }), [at, data, loading, error, hasMore, total, refetch, onRead])
   return null
 }
