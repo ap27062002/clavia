@@ -6403,3 +6403,79 @@ body > .cc-panel {
 .pbc-on-cl.is-off { cursor: default; color: var(--text-faint); text-decoration: line-through; }
 .pbc-draft-on { padding: 0 2px 6px; }
 .pbc-mine.is-on { color: var(--text); font-weight: 500; }
+
+/* ---- the copilot's own feedback dialog ("Share positive / negative feedback", on 👍 / 👎), in
+   Clavia's look: our dialogs' surface, radius and shadow (.pb-dlg), the serif title (.pb-dlg-t),
+   our primary button (.btn--primary) for Submit, and no platform purple anywhere. The dialog is
+   the SDK's (Joy), drawn inside .cv-copilot, so only its look is ours. ---- */
+.cv-copilot .MuiModalDialog-root {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px -20px rgba(20,20,19,.35), 0 2px 6px rgba(20,20,19,.06) !important;
+  font-family: inherit !important;
+  color: var(--text);
+}
+.cv-copilot .MuiModalDialog-root > .MuiStack-root { background: transparent !important; }
+.cv-copilot .MuiModalDialog-root h6 {
+  font-family: var(--serif) !important; font-weight: 400 !important;
+  font-size: 22px !important; letter-spacing: -0.01em; color: var(--text) !important;
+}
+.cv-copilot .MuiModalDialog-root label,
+.cv-copilot .MuiModalDialog-root .MuiFormLabel-root { color: var(--text) !important; font-size: 13px !important; font-weight: 500 !important; }
+/* the select and the text box: our field border, neutral focus instead of the platform's purple ring */
+.cv-copilot .MuiModalDialog-root .MuiSelect-root,
+.cv-copilot .MuiModalDialog-root .MuiTextarea-root,
+.cv-copilot .MuiModalDialog-root .MuiInput-root {
+  background: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+  border-radius: 10px !important;
+  --Input-focusedHighlight: var(--text-faint) !important;
+  --Textarea-focusedHighlight: var(--text-faint) !important;
+  --Select-focusedHighlight: var(--text-faint) !important;
+}
+.cv-copilot .MuiModalDialog-root .MuiSelect-root:focus-within,
+.cv-copilot .MuiModalDialog-root .MuiTextarea-root:focus-within,
+.cv-copilot .MuiModalDialog-root .MuiInput-root:focus-within { border-color: var(--text-faint) !important; box-shadow: none !important; }
+.cv-copilot .MuiModalDialog-root .Mui-focused,
+.cv-copilot .MuiModalDialog-root .Mui-focusVisible {
+  --joy-palette-focusVisible: var(--text-faint);
+  outline: none !important;
+  border-color: var(--text-faint) !important;
+}
+.cv-copilot .MuiModalDialog-root .MuiSelect-root::before,
+.cv-copilot .MuiModalDialog-root .MuiTextarea-root::before,
+.cv-copilot .MuiModalDialog-root .MuiInput-root::before { box-shadow: none !important; }
+/* buttons: Cancel and Attach file are our plain button; Submit, the one that follows Cancel, our primary */
+.cv-copilot .MuiModalDialog-root .MuiButton-root {
+  font-family: inherit !important; font-size: 13px !important; font-weight: 500 !important;
+  border-radius: var(--radius) !important;
+  background: var(--surface) !important; color: var(--text) !important;
+  border: 1px solid var(--line-strong) !important;
+}
+.cv-copilot .MuiModalDialog-root .MuiButton-root:hover:not(:disabled) { background: var(--tint) !important; border-color: var(--text-faint) !important; }
+.cv-copilot .MuiModalDialog-root .MuiButton-root + .MuiButton-root {
+  background: var(--rail-bg) !important; color: var(--sand) !important; border-color: var(--rail-bg) !important;
+}
+.cv-copilot .MuiModalDialog-root .MuiButton-root + .MuiButton-root:hover:not(:disabled) {
+  background: var(--rail-bg-active-solid) !important; border-color: var(--rail-bg-active-solid) !important;
+}
+.cv-copilot .MuiModalDialog-root .MuiButton-root:disabled { opacity: .5; }
+/* the "Include session details" box, ticked in our colour */
+.cv-copilot .MuiModalDialog-root input[type="checkbox"] { accent-color: var(--rail-bg); }
+.cv-copilot .MuiModalDialog-root .MuiCheckbox-checkbox.Mui-checked,
+.cv-copilot .MuiModalDialog-root .Mui-checked .MuiCheckbox-checkbox {
+  background: var(--rail-bg) !important; border-color: var(--rail-bg) !important; color: var(--sand) !important;
+}
+/* its reason list (the dialog's select), as our menus look (.menu) */
+.cv-copilot .MuiAutocomplete-listbox {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(70,66,58,.08), 0 18px 40px -18px rgba(70,66,58,.4) !important;
+  padding: 5px !important;
+}
+.cv-copilot .MuiAutocompleteOption-root { border-radius: 8px !important; }
+.cv-copilot .MuiAutocompleteOption-root:hover,
+.cv-copilot .MuiAutocompleteOption-root.Mui-focused,
+.cv-copilot .MuiAutocompleteOption-root[aria-selected="true"] { background: var(--tint) !important; color: var(--text) !important; }
