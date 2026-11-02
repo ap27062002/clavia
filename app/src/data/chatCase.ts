@@ -101,11 +101,19 @@ export function caseListParameters(input: { pinned: boolean; limit?: number; aiA
 }
 
 /**
- * The tags of the conversations the person's lists show: none (a playbook's chat, Build with
- * AI's) and New Chat's. The platform's list answers one tag per read — no tag at all answers
- * only the untagged ones — so each list is read once per tag and the answers merged.
+ * The tag a playbook's chat (Edit with chat, Build with AI) put on its conversations until 1 Nov
+ * 2026 (commit 50700e1, untagged again in PR #187). Those conversations keep it, so the lists
+ * read it too, or they stay out of the rail and History (LB-231).
  */
-export const LISTED_SOURCES: readonly (string | undefined)[] = [undefined, NEW_CHAT_SOURCE]
+export const PLAYBOOK_CHAT_SOURCE = 'playbook'
+
+/**
+ * The tags of the conversations the person's lists show: none (a playbook's chat, Build with
+ * AI's), New Chat's, and the playbook chats' old tag. The platform's list answers one tag per
+ * read — no tag at all answers only the untagged ones — so each list is read once per tag and
+ * the answers merged.
+ */
+export const LISTED_SOURCES: readonly (string | undefined)[] = [undefined, NEW_CHAT_SOURCE, PLAYBOOK_CHAT_SOURCE]
 
 /** Which of two cases a list puts first: below zero for `a`. */
 export type CaseOrder = (a: ChatCase, b: ChatCase) => number
@@ -291,12 +299,16 @@ function useCaseListRead(input: { pinned: boolean; limit?: number; chatSource?: 
   return { data, isLoading: enabled && (isLoading || !automationId), isError: enabled && isError }
 }
 
-/** The person's pinned conversations with the agent, untagged and New Chat's. Shared by every screen that asks. */
+/** The person's pinned conversations with the agent, of every listed tag. Shared by every screen that asks. */
 export function usePinnedCases() {
   const untagged = useCaseListRead({ pinned: true })
   const newChat = useCaseListRead({ pinned: true, chatSource: NEW_CHAT_SOURCE })
-  const cases = useMemo(() => mergeCaseLists([casesOf(untagged.data), casesOf(newChat.data)], PINNED_ORDER).cases, [untagged.data, newChat.data])
-  return { cases, isLoading: untagged.isLoading || newChat.isLoading }
+  const playbook = useCaseListRead({ pinned: true, chatSource: PLAYBOOK_CHAT_SOURCE })
+  const cases = useMemo(
+    () => mergeCaseLists([casesOf(untagged.data), casesOf(newChat.data), casesOf(playbook.data)], PINNED_ORDER).cases,
+    [untagged.data, newChat.data, playbook.data],
+  )
+  return { cases, isLoading: untagged.isLoading || newChat.isLoading || playbook.isLoading }
 }
 
 /**
@@ -306,17 +318,25 @@ export function usePinnedCases() {
 export function useRecentCases(limit = 20, { newChat: withNewChat = true }: { newChat?: boolean } = {}) {
   const untagged = useCaseListRead({ pinned: false, limit })
   const newChat = useCaseListRead({ pinned: false, limit, chatSource: NEW_CHAT_SOURCE }, withNewChat)
+  // a playbook's chats from before they went untagged are a playbook chat's own kind too
+  const playbook = useCaseListRead({ pinned: false, limit, chatSource: PLAYBOOK_CHAT_SOURCE })
   return useMemo(() => {
-    const lists = [casesOf(untagged.data), withNewChat ? casesOf(newChat.data) : []]
+    const lists = [casesOf(untagged.data), withNewChat ? casesOf(newChat.data) : [], casesOf(playbook.data)]
     const { cases, taken } = mergeCaseLists(lists, newestFirst, limit)
     return {
       cases,
-      // either read had more, or the two together ran past the limit
-      hasMore: hasMoreOf(untagged.data) || (withNewChat && hasMoreOf(newChat.data)) || taken.some((n, i) => n < lists[i]!.length),
-      isLoading: untagged.isLoading || newChat.isLoading,
-      isError: untagged.isError || newChat.isError,
+      // any read had more, or together they ran past the limit
+      hasMore:
+        hasMoreOf(untagged.data) || (withNewChat && hasMoreOf(newChat.data)) || hasMoreOf(playbook.data) || taken.some((n, i) => n < lists[i]!.length),
+      isLoading: untagged.isLoading || newChat.isLoading || playbook.isLoading,
+      isError: untagged.isError || newChat.isError || playbook.isError,
     }
-  }, [untagged.data, untagged.isLoading, untagged.isError, newChat.data, newChat.isLoading, newChat.isError, withNewChat, limit])
+  }, [
+    untagged.data, untagged.isLoading, untagged.isError,
+    newChat.data, newChat.isLoading, newChat.isError,
+    playbook.data, playbook.isLoading, playbook.isError,
+    withNewChat, limit,
+  ])
 }
 
 /** The conversations of one tag (`chatSource`; none for a playbook's chat), the only ones a reply can move. */

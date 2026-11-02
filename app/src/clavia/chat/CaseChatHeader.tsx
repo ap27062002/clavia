@@ -8,19 +8,29 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
-import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import { toast } from 'sonner'
+import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { ShareButton } from '@/clavia/chat/ShareChat'
 import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
 
+/** One of the chat's outputs, listed under "Outputs and files": its name and how to open it. */
+export interface ChatOutput {
+  label: string
+  open: () => void
+}
+
 export default function CaseChatHeader({
   onCanSend,
   onGone,
+  outputs,
 }: {
   onCanSend: (canSend: boolean) => void
   /** where to go once the conversation is deleted; Home when left out */
   onGone?: () => void
+  /** what the chat has made, when it has a header button for them (LB-229); none, no button */
+  outputs?: ChatOutput[]
 }) {
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
@@ -65,6 +75,22 @@ export default function CaseChatHeader({
         <div className="thread-share">
           <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />
         </div>
+        {outputs ? (
+          <button
+            className="icon-btn icon-btn-canvas"
+            type="button"
+            aria-label="Outputs and files"
+            title="Outputs and files"
+            aria-haspopup="menu"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (!outputs.length) return void toast('No files in this conversation yet.')
+              setMenu({ anchor: e.currentTarget, items: outputs.map((o) => ({ label: o.label, icon: 'files' as const, run: o.open })) })
+            }}
+          >
+            <MI g="files" />
+          </button>
+        ) : null}
         <CommentsButton open={commenting} onToggle={() => setCommenting((o) => !o)} />
       </header>
       {menu && <PopMenu anchor={menu.anchor} items={menu.items} onClose={() => setMenu(null)} />}
