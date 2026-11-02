@@ -63,6 +63,7 @@ import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeU
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import {
+  CommentsEmpty,
   CommentsPane,
   SelectionButton,
   pageText,
@@ -172,13 +173,15 @@ import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
 import { Tip } from '@/clavia/shared/Tip'
 
-type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
+type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 
 /** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
 type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
 const TABS: [Tab, string][] = [
   ['summary', 'Overview'],
   ['docs', 'Documents'],
+  // only once some document has a thread (proto src/modules-work.js:1743)
+  ['comments', 'Comments'],
   ['details', 'Details'],
   ['team', 'Deal Team'],
   ['activity', 'Activity'],
@@ -1212,7 +1215,7 @@ export default function RequestPage() {
   }, [watching, refresh])
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
-    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
+    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots' | 'cmtdoc'
     row?: TeamRow
     d?: IntakeDocument
   } | null>(null)
@@ -1317,6 +1320,22 @@ export default function RequestPage() {
     setDraft(null)
   }, [docId, vi])
   const openComments = unresolvedComments(comments.filter((c) => c.document === doc?.id))
+  // THE COMMENTS TAB'S DOCUMENT. Picked with its switcher; until then the document in the
+  // address when it has threads (a shared link), else the one with the most threads, as the
+  // prototype opens it (src/modules-work.js:1917).
+  const [cmtDocId, setCmtDocId] = useState<string | null>(null)
+  const threadsByDoc = useMemo(() => {
+    const m = new Map<string, typeof comments>()
+    for (const c of comments) if (c.document) m.set(c.document, [...(m.get(c.document) ?? []), c])
+    return m
+  }, [comments])
+  const threadsOn = (id: string) => threadsByDoc.get(id) ?? []
+  const cmtDoc =
+    docs.find((d) => d.id === cmtDocId) ??
+    (docId && doc?.id === docId && threadsOn(docId).length ? doc : null) ??
+    docs.reduce<IntakeDocument | null>((best, d) => (!best || threadsOn(d.id).length > threadsOn(best.id).length ? d : best), null)
+  // the tab's document is the one open beside it, so its version and words are the ones on screen
+  const cmtBeside = !!cmtDoc && cmtDoc.id === doc?.id
 
   // "Show earlier activity" keeps the reader on the row they were reading (LB-107).
   //
@@ -2568,6 +2587,57 @@ export default function RequestPage() {
         </label>
       </>
     ),
+    // THE COMMENTS TAB (proto src/modules-work.js:1914): the comments pane itself, for one
+    // document at a time, with a switcher at the top. Its version is the one the document pane
+    // shows when that is this document, so an opened thread is marked in the page beside it.
+    comments: cmtDoc ? (
+      <CommentsPane
+        documentId={cmtDoc.id}
+        version={cmtBeside ? at + 1 : cmtDoc.versions.length}
+        comments={comments}
+        loading={commentsLoading}
+        people={people}
+        pageRef={pageRef}
+        scrollRef={docScrollRef}
+        text={cmtBeside ? verText : ''}
+        anchorable={cmtBeside ? anchorable : true}
+        draft={null}
+        onDraft={setDraft}
+        error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
+        tab={{
+          head: (
+            <button
+              className="rqp-cp-doc"
+              type="button"
+              aria-haspopup="menu"
+              onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'cmtdoc' })}
+            >
+              <Tile kind="file" ext={extOf(cmtDoc.title)} />
+              <span className="rqp-cp-doc-n">{shortTitle(cmtDoc, cpName)}</span>
+              <span className="rqp-cp-doc-v">v{cmtDoc.versions.length}</span>
+              <span className="wd-asg-c">
+                <S d={CHEV_D} />
+              </span>
+            </button>
+          ),
+          // in the Comments tab a thread opens in place and its words are found in the
+          // document beside it, marked, scrolled to (proto src/modules-work.js:3467). The pane
+          // beside the document shuts, so the words are marked once.
+          onOpenComment: (c) => {
+            setCmtPane(false)
+            const d = docs.find((x) => x.id === c.document)
+            if (!d) return
+            // replace: going from thread to thread is one stop in the history, not one per thread
+            moveTo({ doc: d.id, v: c.version != null && c.version < d.versions.length ? c.version : undefined }, true)
+            setDocHidden(false)
+          },
+        }}
+      />
+    ) : (
+      <aside className="rqp-cpanel rqp-cpanel--tab" aria-label="Comments">
+        <CommentsEmpty anchorable={false} canStart={false} />
+      </aside>
+    ),
     details,
     team: (
       <>
@@ -2700,7 +2770,7 @@ export default function RequestPage() {
                   stakeholder on the Deal Team tab is the Follow control (pm:answers.md:89). */}
             </div>
             <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
-              {TABS.map(([k, label]) => (
+              {TABS.filter(([k]) => k !== 'comments' || comments.length > 0 || tab === 'comments').map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
                 </button>
@@ -2711,7 +2781,7 @@ export default function RequestPage() {
               {body[tab]}
             </div>
           </div>
-          <div className="rqp-dock" hidden={tab === 'activity'}>
+          <div className="rqp-dock" hidden={tab === 'activity' || tab === 'comments'}>
             <div className="mt-ask rqp-ask-bar">
               <span className="rqp-ask-ic">{SPARK_ONE}</span>
               <input
@@ -2886,6 +2956,24 @@ export default function RequestPage() {
         />
       )}
 
+      {/* the Comments tab: which document's comments, and how many are still open on each
+          (proto src/modules-work.js:3763) */}
+      {menu?.kind === 'cmtdoc' && (
+        <PopMenu
+          anchor={menu.anchor}
+          align="start"
+          onClose={() => setMenu(null)}
+          items={docs.map((d) => ({
+            label: shortTitle(d, cpName),
+            keyHint: String(unresolvedComments(threadsOn(d.id)) || ''),
+            tick: d.id === cmtDoc?.id,
+            run: () => {
+              setCmtDocId(d.id)
+              openDoc(d.id)
+            },
+          }))}
+        />
+      )}
       {menu?.kind === 'doc' && (
         <ListFrom
           anchor={menu.anchor}

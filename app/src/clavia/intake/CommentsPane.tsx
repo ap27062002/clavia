@@ -65,8 +65,9 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
-import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
+import { PeopleMenu, Popover, TICK, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ReplyWayKey, type ThreadWayKey } from './commentWays'
@@ -804,6 +805,20 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
   )
 }
 
+/**
+ * Who a thread can be handed to: you first, then everyone else who uses the app, by name. The
+ * person who has it now is always listed, so their tick shows even when they are not among the
+ * app's users any more.
+ */
+function reassignees(people: People, comment: CommentRow): { id: string; name: string; you: boolean }[] {
+  const me = meOf(people)
+  const others = people.users.filter((u) => u.id !== me).sort((a, b) => a.name.localeCompare(b.name))
+  const rows = [...(me ? [{ id: me, name: myName(people), you: true }] : []), ...others.map((u) => ({ id: u.id, name: u.name, you: false }))]
+  const has = comment.assignee?.trim()
+  if (has && !rows.some((r) => r.id === has)) rows.splice(me ? 1 : 0, 0, { id: has, name: assigneeLabel(people, comment) ?? has, you: false })
+  return rows
+}
+
 export function CommentCard({
   comment,
   people,
@@ -826,6 +841,7 @@ export function CommentCard({
   canReopen = true,
   mentions = true,
   onSend,
+  onReassign,
 }: {
   comment: CommentRow
   people: People
@@ -856,7 +872,11 @@ export function CommentCard({
   mentions?: boolean
   /** Send to Clavia on the ⋯, where a thread can be handed to the assistant (a playbook's owner) */
   onSend?: () => void
+  /** "Assigned to ▾": hand the thread to someone else, or to nobody (`op: 'assign'`) */
+  onReassign?: (to: { userId: string; name: string } | null) => void
 }) {
+  // the band's "Assigned to ▾" menu (proto src/modules-work.js:3582 `wd-band-who`)
+  const [whoAt, setWhoAt] = useState<HTMLElement | null>(null)
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
   const mine = isAuthor(meOf(people), comment.owner_user_id)
@@ -931,7 +951,32 @@ export function CommentCard({
       )}
       <span className="wd-band-t">
         Assigned to{' '}
-        {isMe(people, comment.assignee) ? (
+        {canChangeStatus && onReassign ? (
+          // The prototype's `wd-band-who`: who has it, as a control — Unassign, then You and
+          // everyone else, the one who has it ticked. Change Comment's `assign` op answers it.
+          <button
+            className="wd-band-who"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={!!whoAt}
+            title="Change assignee"
+            onClick={(e) => {
+              e.stopPropagation()
+              const el = e.currentTarget
+              setWhoAt((a) => (a ? null : el))
+            }}
+          >
+            {isMe(people, comment.assignee) ? (
+              'you'
+            ) : (
+              <>
+                <Face name={assignedTo} className="pb-av wd-band-av" />
+                {assignedTo}
+              </>
+            )}
+            <span className="wd-asg-c">{CHEV12}</span>
+          </button>
+        ) : isMe(people, comment.assignee) ? (
           'you'
         ) : (
           <>
@@ -940,6 +985,27 @@ export function CommentCard({
           </>
         )}
       </span>
+      {whoAt && onReassign && (
+        // a press in the portal must not reach the card under it, which would open the thread
+        <span hidden onClick={(e) => e.stopPropagation()}>
+          <PopMenu
+            anchor={whoAt}
+            align="start"
+            onClose={() => setWhoAt(null)}
+            items={[
+              { label: 'Unassign', run: () => onReassign(null) },
+              { rule: true },
+              ...reassignees(people, comment).map(
+                (u): MenuEntry => ({
+                  label: u.you ? 'You' : u.name,
+                  tick: u.id === comment.assignee?.trim(),
+                  run: () => u.id !== comment.assignee?.trim() && onReassign({ userId: u.id, name: u.name }),
+                }),
+              ),
+            ]}
+          />
+        </span>
+      )}
     </div>
   ) : null
 
@@ -1216,6 +1282,74 @@ export function StatusFilter({
   )
 }
 
+/**
+ * Where a thread stands, as one dropdown — the Comments tab's `sBtn` and its `pop` list
+ * (proto src/modules-work.js:3719): All statuses, Open, Replied, Resolved, each with its mark
+ * and count and a tick on the one chosen. A status with nothing in it cannot be picked.
+ */
+function StatusMenu({
+  threads,
+  only,
+  onOnly,
+}: {
+  /** the threads on this document, already narrowed to the people chosen */
+  threads: CommentRow[]
+  only: CommentStatus | null
+  onOnly: (status: CommentStatus | null) => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const counts = commentCounts(threads)
+  const rows: [CommentStatus | null, string, number][] = [
+    [null, 'All statuses', threads.length],
+    ['open', COMMENT_STATUS_LABEL.open, counts.open],
+    ['replied', COMMENT_STATUS_LABEL.replied, counts.replied],
+    ['resolved', COMMENT_STATUS_LABEL.resolved, counts.resolved],
+  ]
+  return (
+    <>
+      <button
+        className={`rqp-cp-f${only ? ' is-set' : ''}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={!!anchor}
+        onClick={toggle}
+      >
+        {/* no mark for All statuses */}
+        {only ? <StMark k={statusKey(only)} tab /> : null}
+        {only ? COMMENT_STATUS_LABEL[only] : 'All statuses'}
+        <span className="rqp-cp-fc">{CHEV12}</span>
+      </button>
+      {anchor && (
+        <Popover anchor={anchor} onClose={close} className="rqp-fpop" label="Status" alignRight>
+          <div role="listbox">
+            {rows.map(([key, label, n]) => (
+              <button
+                key={key ?? 'all'}
+                className={`rqp-fpop-r${only === key ? ' is-on' : ''}`}
+                type="button"
+                role="option"
+                aria-selected={only === key}
+                disabled={!n && only !== key && key !== null}
+                onClick={() => {
+                  close()
+                  onOnly(key)
+                }}
+              >
+                {key ? <StMark k={statusKey(key)} tab /> : <span className="rqp-st-ic is-all" dangerouslySetInnerHTML={{ __html: STI_ALL }} />}
+                <span className="rqp-fpop-l">{label}</span>
+                <span className="rqp-fpop-n">{n}</span>
+                <span className="rqp-fpop-ck">{only === key ? TICK : null}</span>
+              </button>
+            ))}
+          </div>
+        </Popover>
+      )}
+    </>
+  )
+}
+
+const STI_ALL =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg>'
 /** The key the assignee filter files a thread under: who has it, or nobody. */
 const NONE = '__none'
 const whoKey = (c: CommentRow) => c.assignee?.trim() || (c.assignee_name ? `name:${c.assignee_name}` : NONE)
@@ -1424,6 +1558,7 @@ export function CommentsPane({
   draft,
   onDraft,
   error,
+  tab,
 }: {
   documentId: string
   version: number
@@ -1440,6 +1575,13 @@ export function CommentsPane({
   error?: string
   /** kept for the request page; the pane closes from the document bar's Comments button, as in the prototype */
   onClose?: () => void
+  /**
+   * Drawn as the request's Comments tab (proto src/modules-work.js:3462 `tabMode`): `head` is
+   * the document switcher in place of the pane's title, the filters sit beside it, there is no
+   * + Comment and no Playbook · Ask · Comments bar, and opening a thread also asks the page to
+   * show it in the document (`onOpenComment`).
+   */
+  tab?: { head: React.ReactNode; onOpenComment: (comment: CommentRow) => void }
 }) {
   const { changeComment } = useChangeComment()
   const refresh = useRefresh()
@@ -1476,7 +1618,8 @@ export function CommentsPane({
     anchorable && focused && focused.version === version && focused.document === documentId
       ? focused.quote
       : undefined
-  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}`, scrollRef)
+  // the text is in the key: a .docx draws after this runs, and its words arrive as `text`
+  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}:${text.length}`, scrollRef)
 
   // The draft's own words stay marked while it is being written, so it is obvious what the
   // comment will be about. A second registry name, so it does not fight the focus highlight.
@@ -1652,6 +1795,39 @@ export function CommentsPane({
       }
     })
 
+  /**
+   * Hand a thread to someone, or to nobody, with Undo (proto `reassign`, src/modules-work.js:3569).
+   * The Undo puts back whoever had it — nobody included — and is not gated: the gate is still
+   * held by the call that raised the toast.
+   */
+  const reassign = (comment: CommentRow, to: { userId: string; name: string } | null) =>
+    void statusGate.run(async () => {
+      const had = comment.assignee?.trim()
+      const back = had ? { userId: had, name: assigneeLabel(people, comment) ?? '' } : undefined
+      try {
+        await changeComment({ op: 'assign', commentId: comment.id, assignTo: to ?? undefined })
+        after()
+        toast.success(to ? `Assigned to ${isMe(people, to.userId) ? 'you' : to.name}` : 'Unassigned', {
+          duration: 10000,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              void (async () => {
+                try {
+                  await changeComment({ op: 'assign', commentId: comment.id, assignTo: back })
+                  after()
+                } catch (failure) {
+                  toast.error(failureMessage(failure, 'That could not be undone.'))
+                }
+              })()
+            },
+          },
+        })
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This thread could not be reassigned.'))
+      }
+    })
+
   // This document's threads only — the counts have to agree with the list underneath them,
   // and `comments` is the whole request.
   const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
@@ -1674,10 +1850,14 @@ export function CommentsPane({
       elsewhere={isElsewhere}
       replying={replyGate.busy}
       changingStatus={statusGate.busy}
-      onOpen={() => setFocusId(comment.id)}
+      onOpen={() => {
+        setFocusId(comment.id)
+        tab?.onOpenComment(comment)
+      }}
       onReply={reply(comment)}
       onResolve={() => setStatus(comment, 'resolve')}
       onReopen={() => setStatus(comment, 'reopen')}
+      onReassign={(to) => reassign(comment, to)}
       editing={editGate.busy}
       onEdit={(body) => edit(comment, null, body)}
       onEditReply={(replyId, body) => edit(comment, replyId, body)}
@@ -1724,6 +1904,35 @@ export function CommentsPane({
     </div>
   )
 
+  const confirms = (
+    <>
+      {deleting && (
+        <ClaviaConfirm
+          title="Delete Thread"
+          lead={
+            deleting.replies.length
+              ? `This comment and its ${plural(deleting.replies.length, 'reply', 'replies')} stop showing for everyone on this request. It cannot be brought back.`
+              : 'This comment stops showing for everyone on this request. It cannot be brought back.'
+          }
+          action="Delete"
+          disabled={editGate.busy}
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+      {deletingReply && (
+        <ClaviaConfirm
+          title="Delete Reply"
+          lead="This reply stops showing for everyone on this request. It cannot be brought back."
+          action="Delete"
+          disabled={editGate.busy}
+          onConfirm={() => removeReply(deletingReply.comment, deletingReply.replyId)}
+          onClose={() => setDeletingReply(null)}
+        />
+      )}
+    </>
+  )
+
   const noMatch = withWho.size
     ? 'No threads match these filters.'
     : only === 'open'
@@ -1731,6 +1940,41 @@ export function CommentsPane({
       : only === 'replied'
         ? 'No replied threads.'
         : 'No resolved threads.'
+
+  if (tab) {
+    return (
+      <aside className="rqp-cpanel rqp-cpanel--tab" aria-label="Comments">
+        {/* the Comments tab header is one unit: the document on the left, its two filters
+            grouped on the right (proto src/modules-work.js:3826) */}
+        <div className="rqp-cp-tools">
+          <div className="rqp-cp-row rqp-cp-row1">
+            {tab.head}
+            <span className="pb-grow" />
+            {total > 0 && (
+              <span className="rqp-cp-fg">
+                <StatusMenu threads={onThisDoc.filter(whoPass)} only={only} onOnly={setOnly} />
+                <AssigneeFilter comments={inStatus} people={people} chosen={withWho} onChosen={setWithWho} />
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="rqp-cp-list">
+          {visibleHere.map((c) => card(c, false))}
+          {visibleElsewhere.length > 0 && (
+            <>
+              <div className="rqp-cp-sec">On other versions</div>
+              {visibleElsewhere.map((c) => card(c, true))}
+            </>
+          )}
+          {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+          {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
+          {!loading && !error && rolesKnown && total === 0 && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
+          {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
+        </div>
+        {confirms}
+      </aside>
+    )
+  }
 
   return (
     <aside className="rqp-cpanel" aria-label="Comments">
@@ -1785,30 +2029,7 @@ export function CommentsPane({
       </div>
 
       <PaneTabs />
-      {deleting && (
-        <ClaviaConfirm
-          title="Delete Thread"
-          lead={
-            deleting.replies.length
-              ? `This comment and its ${plural(deleting.replies.length, 'reply', 'replies')} stop showing for everyone on this request. It cannot be brought back.`
-              : 'This comment stops showing for everyone on this request. It cannot be brought back.'
-          }
-          action="Delete"
-          disabled={editGate.busy}
-          onConfirm={() => remove(deleting)}
-          onClose={() => setDeleting(null)}
-        />
-      )}
-      {deletingReply && (
-        <ClaviaConfirm
-          title="Delete Reply"
-          lead="This reply stops showing for everyone on this request. It cannot be brought back."
-          action="Delete"
-          disabled={editGate.busy}
-          onConfirm={() => removeReply(deletingReply.comment, deletingReply.replyId)}
-          onClose={() => setDeletingReply(null)}
-        />
-      )}
+      {confirms}
     </aside>
   )
 }
