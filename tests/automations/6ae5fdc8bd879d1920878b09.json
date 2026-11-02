@@ -1055,6 +1055,197 @@
       "leaks": [
         "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site."
       ]
+    },
+    {
+      "id": "q1-closed-session-touched-without-new-text-can-go-quiet",
+      "rule": "legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version",
+      "ticket": "word-sync-timer-and-session-close",
+      "why": "GAP (PR #203 review): a closed session whose file changed after the close without new text (here a Clavia comment pushed into it) kept spModified later than reclaimedAt for ever, so Editor Sync never counted it quiet. The next sync that finds no change moves reclaimedAt up to spModified. The row checks the sync answers 'none' and adds no version; that reclaimedAt moved from the saved close mark is compared by hand in results.json (the runner has no not-equal check).",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} q1-closed-session-touched-without-new-text-can-go-quiet NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}",
+            "idleMinutes": 0
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "session closed"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.reclaimedAt": {
+              "exists": true
+            }
+          },
+          "save": {
+            "rc1": "editorFile.reclaimedAt"
+          }
+        },
+        {
+          "wait": 2,
+          "why": "SharePoint's modified time has whole seconds: the push must land in a later second than the close"
+        },
+        {
+          "call": "6add009cf14ba609d4f88640",
+          "input": {
+            "op": "add",
+            "documentId": "${did}",
+            "quote": "Purpose",
+            "text": "QA ${run} q1-closed-session-touched-without-new-text-can-go-quiet after the close"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.pushedAt": {
+              "exists": true
+            },
+            "editorFile.reclaimedAt": "${rc1}"
+          },
+          "save": {
+            "spAfterPush": "editorFile.spModified"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}",
+            "idleMinutes": 0
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "action": "none"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "versions": {
+              "length": 1
+            },
+            "editorFile.spModified": "${spAfterPush}",
+            "editorFile.reclaimedAt": {
+              "exists": true
+            }
+          },
+          "save": {
+            "rc2": "editorFile.reclaimedAt"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} q1-closed-session-touched-without-new-text-can-go-quiet "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site."
+      ]
     }
   ]
 }

@@ -50,8 +50,8 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:27 "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:3470 "publicAcl: false, accessScope: 'USER'"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:27 "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:3470 "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts:1188 "only({ op: 'write', documentId: input.documentId, version: input.version })"
   - fe:clavia/intake/RequestPage.tsx:1409 "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
@@ -76,8 +76,8 @@ questions: [q.legal-document-download-invited-legal]
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:910 "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:2869 "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:910 "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:2869 "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
 **The assignee half of this is settled since 2026-11-01, against what ships.** Under
@@ -102,7 +102,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:2869 "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:2869 "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -119,8 +119,8 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:1492 "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:3632 "nothing to make: a signed copy, or a version with no file and no text"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:1492 "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:3632 "nothing to make: a signed copy, or a version with no file and no text"
   - fe:clavia/intake/RequestPage.tsx:1443 "if (v.url) name = await saveFromUrl(v.url, base)"
   - fe:clavia/intake/RequestPage.tsx:1445 "This version has no file and no text, so there is nothing to download."
 ```
@@ -139,7 +139,7 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:1492 "return no + [error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:1492 "return no + [error: 'no such document']"
   - fe:clavia/intake/RequestPage.tsx:1423 "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 

@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
 updatedAt: "2026-11-02T12:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_13.json` (draft v13, not deployed; the deployed v7 is what callers get until it is).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_14.json` (draft v14, not deployed; the deployed v7 is what callers get until it is).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -35,6 +35,13 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 ## op sync (not called by the app)
 
 Every 5 minutes, a file nobody has touched for `idleMinutes` (default 10) is read back: changed text becomes a new version "Edited in Word", new Word comments become threads, and Clavia's comment changes are written into the file when Word has not changed it since. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v14 (2026-11-02, not deployed)
+
+- **No comment read without the file**: on the pull path's "no text change" branch, the call to Word Comments `read` (`n_f26hl`, `live: true`) now sits under a new condition `n_cpdmq` ("The file was downloaded and read?", `n_pdec.read == true`). When the download (`n_wn18b`) or its read failed, Word Comments is not called at all; the sync answers `{ok:false, action:"failed"}` and writes only `editorFile.syncTriedAt`. Before, the call went out with an empty file, Word Comments fell back to the version's stored .docx, and every thread an earlier Word read saw was marked removed ("deleted a comment … in Word").
+- **A closed session can go quiet**: a closed session whose file changed in SharePoint without new text (a comment in Word, or Clavia's own push) used to keep `spModified` later than `reclaimedAt` for ever, so Editor Sync never counted it quiet. Now the closed-session comment read (`n_wgj6n`) moves `reclaimedAt` up to the file's modified time it read, and a later sync that finds no change (`n_e37o5` stamp) moves it up to `spModified` when that is later. Both only while the row is still closed (`openedAt` not later than `reclaimedAt`) and never past now, so the session stays closed and an open in between is never undone. `spModified` is only ever written after a read found no new text, or after Clavia's own push wrote the file.
+- **Who may sync**: `n_spick`'s label is now "Who may sync: the editor timer or legal, else refused". The node's stored `title` is still "Its SharePoint file": the automation DSL sets only the label (`subTitle`), so the title can be changed only in the builder.
+- Tested: rows q1 (closed session, comment pushed, next sync `none`; `reclaimedAt` moved from the close time 1793601548393 to 1793601555000, the pushed file's modified time) and Word Comments w7. The failed-download path cannot be caused from a test row (the file-details call must succeed and the download fail): proved by code read.
 
 ## Draft v13 (2026-11-02, not deployed)
 

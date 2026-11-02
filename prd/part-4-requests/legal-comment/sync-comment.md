@@ -124,14 +124,14 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:27 "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:27 "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
   - pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
 **Built in the draft, not yet deployed.** `Legal Document | Word Comments` draft v19's `memberOf`
 matches by email first, then by the full name (trimmed, inner spaces collapsed, any case) when exactly
 one member has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:2216 "initials; a name two or more members share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json:2216 "initials; a name two or more members share, or nobody has, or an empty name: external."`).
 The file's `@mention` matcher, which also takes a first name only one member has, is unchanged.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked

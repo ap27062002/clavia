@@ -85,3 +85,25 @@ Builder runs on QA records (SharePoint v13): `6ae82b659ec43c6ee2c303c8` file tru
 Proved by code read only: a throttle, outage or expired token reading as `failed` (no Name and no 404 "does not exist"); a failed download on the pull path answering `failed`; the open path's hash guard; Editor Sync's window rotation past 20 pages (55 documents on the tenant; arithmetic checked in a scratch script), its closed/quiet ordering (no closed session on the tenant) and the ISO parse of `spModified`; Signing's two- and three-name wording (one test user).
 
 App: `liveEditorFile` adds the `uniqueId` part of the one test (and `gone` stored as text); `vitest run` 99 files, 1103 tests pass; `tsc -b --noEmit` exit 0; `oxlint` on the two changed files: 0 findings.
+
+## Rework 3 after the third review (2026-11-02)
+Drafts now: SharePoint v14, Word Comments v20, Signing v9, Editor Sync v5 (both unchanged). Nothing deployed.
+Classed as code errors: the book already says a thread is deleted only when it is deleted in Word, and that a closed session goes quiet once no Word change is left unread.
+
+- **Blocking: a failed download deleted Word-seen threads.** SharePoint `n_f26hl` (Word Comments `read`, `live: true`) now runs only under `n_cpdmq` (`n_pdec.read == true`). A failed download answers `failed` and writes only `syncTriedAt`. Word Comments v20 refuses `live: true` with no file instead of falling back to the stored .docx. That was its only caller (the app calls only `write`), so the guard is defence in depth.
+- **A closed session can go quiet**: `reclaimedAt` moves up to the file's last read change (closed comment read `n_wgj6n`, and the no-change stamp in `n_e37o5`), only while the row is still closed.
+- `n_spick` label "Who may sync: the editor timer or legal, else refused". Its stored `title` stays "Its SharePoint file", because the DSL writes only the label.
+
+Tests written first: Word Comments w7 (a live read with no file is refused, and the Word-seen thread stays `removed: false`). On v19 this read fell back to the stored copy. SharePoint q1 (closed session, Clavia pushes a comment, next sync `none`). The runner has no not-equal check, so `reclaimedAt` was compared in results.json: close 1793601548393, after the sync 1793601555000 = the pushed file's `spModified` 2026-11-02T06:39:15Z. Before v14 it stayed at the close.
+
+`run_tests.py --mode draft`:
+| automation | draft | summary line |
+|---|---|---|
+| Legal Document \| SharePoint 6ae5fdc8bd879d1920878b09 | v14 | 8 rows: 8 pass, 0 fail, 0 error (draft) |
+| Legal Document \| Word Comments 6ae5dd923687116aedc93336 | v20 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Signing 6addd56ffabd1f57db884308 | v9 | 4 rows: 4 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Change Comment 6add009cf14ba609d4f88640 | v11 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+
+Editor Sync v5 test trigger `6ae830f1f38e327618f8beee`: `{checked:4, synced:4, failed:0, live:4, closed:0, quiet:0, unconfirmed:0, total:58, windows:1, pages:1, truncated:false, sweepError:"no such document"}`. The sweep error is expected: the deployed Word Comments v17 has no sweep.
+
+Proved by code read only: the failed-download path on a no-text-change pull. A row cannot make the file-details call succeed and the download fail.
