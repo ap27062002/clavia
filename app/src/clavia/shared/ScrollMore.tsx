@@ -1,0 +1,56 @@
+// The foot of a list that loads as you scroll: it asks for more once it comes within reach,
+// and says only what is loading or what failed — the prototype's lists have no count line.
+//
+// The ask is an IntersectionObserver on this line, as History loads its older chats
+// (HistoryScreen): the next batch is asked for about a screen BEFORE the end shows, so a
+// steady scroll does not stop at an empty edge.
+import { useEffect, useRef } from 'react'
+
+export function ScrollMore({
+  say,
+  hasMore,
+  loadingMore,
+  failed,
+  onMore,
+  onRetry,
+}: {
+  /** what is shown, "1–50 of 132"; nothing to leave it out */
+  say?: string
+  hasMore: boolean
+  loadingMore: boolean
+  failed: boolean
+  onMore: () => void
+  onRetry?: () => void
+}) {
+  const end = useRef<HTMLDivElement>(null)
+  // asks only while there is more and nothing is out or failed — a failed batch waits for
+  // Retry, or the observer would ask for it again on every scroll
+  const ready = hasMore && !loadingMore && !failed
+  useEffect(() => {
+    const el = end.current
+    if (!el || !ready) return
+    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && onMore(), { rootMargin: '800px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ready, onMore])
+
+  if (!say && !hasMore && !loadingMore && !failed) return null
+  return (
+    <div ref={end} className="flex items-center justify-end gap-3 px-4 py-2.5" aria-live="polite">
+      {failed ? (
+        <>
+          <span className="mx-created">More could not be loaded.</span>
+          {onRetry && (
+            <button className="pb-btn" type="button" onClick={onRetry}>
+              Retry
+            </button>
+          )}
+        </>
+      ) : loadingMore ? (
+        <span className="mx-created">Loading more…</span>
+      ) : (
+        say && <span className="mx-created">{say}</span>
+      )}
+    </div>
+  )
+}

@@ -3,12 +3,13 @@
 // sliding underline, a search box, and a sortable table whose columns are spaced
 // evenly to fit (pbFit). The DOM and class names follow the reference one for
 // one so clavia.css lays it out identically.
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
 import { rowMenuEntries } from '@/clavia/shared/rowMenuEntries'
 import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
 import { fitColumns } from '@/clavia/shared/fitColumns'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -112,6 +113,14 @@ export interface ListTableProps<T> {
   searchValue?: string
   /** Below the table: a live list's pager. */
   footer?: ReactNode
+  /**
+   * Draws this many rows, and this many more each time the end of the table comes into
+   * reach — for a list read whole, so search, sort and the tab counts still see every row
+   * and only the drawing waits. Left out, every row is drawn at once.
+   */
+  revealBy?: number
+  /** Extra classes on the card, as the prototype marks a module's list (Intake's `mx-intake mx-iv2`). */
+  cardClass?: string
   /**
    * The selected tab, when the PAGE owns it. A page whose rows are fetched per
    * tab has to: the read needs the tab before the table is drawn. Leave both out
@@ -252,6 +261,8 @@ export function ListTable<T>({
   onQuery,
   searchValue,
   footer,
+  revealBy,
+  cardClass,
   tab: tabProp,
   onTabChange,
   tabCount,
@@ -285,8 +296,19 @@ export function ListTable<T>({
     return list
   }, [allTabs, tab, query, items, searchText, sort, columns, where, onQuery])
 
+  // back to the first batch whenever what is listed changes: a new tab, search or sort
+  // starts at the top, as it would on a list read from the server
+  const [reveal, setReveal] = useState({ at: '', n: revealBy ?? Infinity })
+  const revealAt = JSON.stringify([tab, query, sort])
+  const revealed = reveal.at === revealAt ? reveal.n : (revealBy ?? Infinity)
+  const shown = useMemo(() => (revealed < rows.length ? rows.slice(0, revealed) : rows), [rows, revealed])
+  const revealMore = useCallback(
+    () => setReveal((r) => ({ at: revealAt, n: (r.at === revealAt ? r.n : (revealBy ?? Infinity)) + (revealBy ?? 0) })),
+    [revealAt, revealBy],
+  )
+
   const tableRef = useRef<HTMLDivElement>(null)
-  useFitColumns(tableRef, [rows, columns])
+  useFitColumns(tableRef, [shown, columns])
   // a search that found nothing, said as one line under the table's head
   const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 
@@ -304,7 +326,7 @@ export function ListTable<T>({
   const bodyTab = bodyTabs.find((b) => b.key === tab)
 
   return (
-      <div className="pb-card">
+      <div className={`pb-card${cardClass ? ` ${cardClass}` : ''}`}>
         <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
           {toolbar}
           <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar || hideTabs}>
@@ -391,7 +413,7 @@ export function ListTable<T>({
             <span className="pb-th pb-th-act" role="columnheader" aria-label="Actions" />
           </div>
           <div className="pb-tbody" role="rowgroup">
-            {rows.map((r) => {
+            {shown.map((r) => {
               const href = rowHref?.(r)
               const open = () => (onOpen ? onOpen(r) : href && navigate(href))
               const menu = rowMenu?.(r)
@@ -460,6 +482,14 @@ export function ListTable<T>({
           ) : (
             <EmptyState size="page" icon={emptyIcon} title={emptyTitle} line={emptyLabel} actions={emptyAction ? [emptyAction] : undefined} className="mx-alt" />
           ))
+        )}
+        {revealBy !== undefined && !status && !bodyTab && !errorLabel && rows.length > 0 && (
+          <ScrollMore
+            hasMore={shown.length < rows.length}
+            loadingMore={false}
+            failed={false}
+            onMore={revealMore}
+          />
         )}
         {footer}
       </div>

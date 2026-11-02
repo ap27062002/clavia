@@ -2802,26 +2802,16 @@ body[data-bare] .br-pane { display: none; }
   .mx-intake.has-due :is(.pb-th, .pb-td):nth-child(3) { display: none; }
   .mx-intake.has-due .pb-tr { grid-template-columns: 76px minmax(140px, 3fr) minmax(120px, 1.3fr) 72px minmax(100px, 1fr) 72px 28px; }
 }
-/* ---- Intake list at narrower widths ----
-   The list has nine columns. At a ~1100px window they cannot all fit beside a readable
-   title, and the fit pass then pinned the title at its floor and let "Request" sit on
-   "Type". The prototype's answer (modules.css, .mx-intake) is that the descriptive columns
-   step out as the list narrows, and the title, status, owner and due date stay. These are
-   our columns, in IntakeListScreen's order: 1 Request #, 2 Request, 3 Type, 4 Status,
-   5 Assigned to, 6 Submitted by, 7 Created on, 8 Due date, 9 Source, 10 the row menu.
-   The fit pass (ListPage, useFitColumns) measures only the cells still drawn. Each step is
-   where the columns still drawn, at the fit pass's 24px floor between them, would leave the
-   title under ~200px (measured on sample rows: 86 / 100 / 97 / 106 / 112 / 91 / 79 / 72 / 28).
-   On the card, not the page: a query container is a containing block, and the page holds
-   the filter popovers. */
-.lb-intake .pb-card { container-type: inline-size; }
-.lb-intake .pb-td { min-width: 0; }
-.lb-intake .pb-td > .pb-row-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container (max-width: 1180px) { .lb-intake :is(.pb-th, .pb-td):nth-child(7) { display: none; } }
-@container (max-width: 1070px) { .lb-intake :is(.pb-th, .pb-td):nth-child(9) { display: none; } }
-@container (max-width: 970px) { .lb-intake :is(.pb-th, .pb-td):nth-child(6) { display: none; } }
-@container (max-width: 840px) { .lb-intake :is(.pb-th, .pb-td):nth-child(3) { display: none; } }
-@container (max-width: 710px) { .lb-intake :is(.pb-th, .pb-td):nth-child(8) { display: none; } }
+/* ── Intake columns v2, as the prototype has them (modules.css, INTAKE_FX.columns): Request # ·
+   Request · Status · Assigned to · Submitted by · Created on · Due date · Source · the row menu.
+   Every column shows until the card is narrower than 960px; then Submitted by steps out, and
+   under 820px Created on. The fit pass (ListPage, useFitColumns) measures only the cells still
+   drawn, and gives the title way first. ── */
+.mx-intake.mx-iv2 :is(.pb-th, .pb-td):is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: flex; }
+.mx-intake.mx-iv2 .pb-th:is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: inline-flex; }
+.mx-intake.mx-iv2 .pb-td:nth-child(3), .mx-intake.mx-iv2 .pb-td:nth-child(4) { overflow: visible; text-overflow: clip; }
+@container (max-width: 960px) { .mx-intake.mx-iv2 :is(.pb-th, .pb-td):nth-child(5) { display: none; } }
+@container (max-width: 820px) { .mx-intake.mx-iv2 :is(.pb-th, .pb-td):nth-child(6) { display: none; } }
 .has-filters .pb-bar-list .pb-list-find { margin-left: 0; }
 .mx-fwrap { margin: 0 -8px 7px auto; display: flex; }
 .mx-fbtn { position: relative; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }

@@ -2,19 +2,18 @@
 // asks legal for, one row each, read live from legal_request (LB-72) through the
 // data layer's adapter. Drafts and deleted requests are never listed.
 //
-// Every narrowing here is a SERVER filter and the list is paged, which is the only shape
-// that stays honest as intake grows: a view, the filters and the search box all go into
-// the read, and the rows come back by (status, due) with `id` as the tiebreak so a tie
-// never repeats or skips a row between pages. Deriving a filter's choices from the rows
+// Every narrowing here is a SERVER filter and the list is read in batches as you scroll,
+// which is the only shape that stays honest as intake grows: a view, the filters and the
+// search box all go into the read, and the rows come back by (status, due) with `id` as the
+// tiebreak so a tie never repeats or skips a row between batches. Deriving a filter's choices from the rows
 // on screen — which is what the seeded version did — would offer only the values that
 // happen to be on page one.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { readListUrl, writeListUrl, type ListUrlState } from './intakeUrl'
 import {
   DUE_WINDOWS,
   DUE_WINDOW_LABEL,
-  REQUESTS_PAGE_SIZE,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   UNASSIGNED,
@@ -36,7 +35,8 @@ import {
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { pageSay } from './pageSay'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
+import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { NavIcon } from '@/clavia/icons'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
@@ -122,14 +122,18 @@ const shortDate = (epoch?: number) =>
 
 export default function IntakeListScreen() {
   const navigate = useNavigate()
-  // THE VIEW, FILTERS, SEARCH AND PAGE LIVE IN THE ADDRESS (LB-176), as Atlas keeps a list's
-  // view in its own: /intake?view=following&status=new,waiting&q=acme&page=2. A reload,
-  // Back/Forward or a shared link opens the same list. Defaults are left out of it.
+  // THE VIEW, FILTERS AND SEARCH LIVE IN THE ADDRESS (LB-176), as Atlas keeps a list's view in
+  // its own: /intake?view=following&status=new,waiting&q=acme. A reload, Back/Forward or a
+  // shared link opens the same list. Defaults are left out of it. How far you scrolled is
+  // not: the list loads as you scroll, and opens at the top.
   const [params, setParams] = useSearchParams()
   const listState = readListUrl(params, VIEW_KEYS, 'open')
-  const { view, picked, page, q: query } = listState
-  // Any change to what is asked for goes back to the first page in the SAME write, so a
-  // narrower filter cannot land the list on a page that no longer exists.
+  // an old link's `page` (from when this list had Previous and Next) leaves the address
+  const oldPage = params.has('page')
+  useEffect(() => {
+    if (oldPage) setParams((p) => { const next = new URLSearchParams(p); next.delete('page'); return next }, { replace: true })
+  }, [oldPage, setParams])
+  const { view, picked, q: query } = listState
   // A patch, or a function of the address AS IT IS NOW: a change computed from the render's
   // copy could drop another change landing in the same tick.
   type ListPatch = Partial<ListUrlState<RequestView>>
@@ -138,16 +142,13 @@ export default function IntakeListScreen() {
       (p) => {
         const now = readListUrl(p, VIEW_KEYS, 'open')
         const change = typeof patch === 'function' ? patch(now) : patch
-        const asks = 'view' in change || 'picked' in change || 'q' in change
-        return writeListUrl(p, { ...now, ...(asks ? { page: 0 } : {}), ...change }, 'open')
+        return writeListUrl(p, { ...now, ...change }, 'open')
       },
       { replace },
     )
   const setView = (v: RequestView) => setList({ view: v })
   const setPicked = (next: Record<FilterKey, string[]> | ((p: Record<FilterKey, string[]>) => Record<FilterKey, string[]>)) =>
     setList((now) => ({ picked: typeof next === 'function' ? next(now.picked) : next }))
-  const setPage = (next: number | ((p: number) => number)) =>
-    setList((now) => ({ page: typeof next === 'function' ? next(now.page) : next }))
   // What is typed, and what has been SENT. The search box reads the server, so the two
   // are kept apart and the read waits for a pause in typing — otherwise every keystroke
   // is its own request. Typing replaces the address rather than adding a history entry.
@@ -172,8 +173,34 @@ export default function IntakeListScreen() {
   const people = usePeople()
   const meId = followerId(people.me)
   const filters = useMemo<RequestFilters>(() => toFilters(view, picked), [view, picked])
-  const { data, loading, error, hasMore, total } = useRequestsPage({ filters, page, query })
-  const rows = data ?? []
+  // ONE READ PER BATCH, each a <RequestBatch> of its own: a hook cannot be called in a loop,
+  // and each batch has to stay a live query so a refresh after a delete or a status move
+  // re-reads every batch on screen, not only the last one. Batches are kept against what
+  // was asked, so a new filter never shows the old filter's rows while it loads.
+  const asked = JSON.stringify([filters, query])
+  // the last batch asked for, kept against what was asked: a new view, filter or search
+  // starts again at the first batch, in the same render
+  const [last, setLast] = useState({ asked, at: 0 })
+  const page = last.asked === asked ? last.at : 0
+  const loadMore = useCallback(
+    () => setLast((l) => ({ asked, at: (l.asked === asked ? l.at : 0) + 1 })),
+    [asked],
+  )
+  const [store, setStore] = useState<{ asked: string; batches: Record<number, BatchRead<RequestRow>> }>({ asked, batches: {} })
+  const onBatch = useCallback(
+    (at: number, read: BatchRead<RequestRow>) =>
+      setStore((s) => ({ asked, batches: { ...(s.asked === asked ? s.batches : {}), [at]: read } })),
+    [asked],
+  )
+  const list = useMemo(
+    () =>
+      mergeBatches(
+        Array.from({ length: page + 1 }, (_, i) => (store.asked === asked ? store.batches[i] : undefined)),
+        (r) => r.id,
+      ),
+    [store, asked, page],
+  )
+  const { rows, loading } = list
   const { move } = useStatusMove()
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
@@ -217,8 +244,7 @@ export default function IntakeListScreen() {
       }
     })
 
-  // Any change to what is being asked for starts at the first page again — otherwise a
-  // narrower filter can land the list on a page that no longer exists.
+  // Any change to what is being asked for starts at the first batch again (see `last`).
   // Due is one window, and Unassigned stands alone among the people: the read's filters
   // only AND, so neither "Overdue or Later" nor "nobody or Grace" can be asked for.
   const narrow = <K extends FilterKey>(key: K, value: string) =>
@@ -372,27 +398,30 @@ export default function IntakeListScreen() {
     return null
   })()
 
-  const first = page * REQUESTS_PAGE_SIZE
-  const pager =
-    rows.length > 0 || page > 0 ? (
-      <div className="flex items-center justify-end gap-3 px-4 py-2.5">
-        {/* "1–25" alone does not say whether you are near the end. The read already asks for
-            the count (`includeTotalCount`) and `useStorage` hands it back, so the footer was
-            throwing away the one number that makes the range mean anything. It stays silent
-            when the server states no total rather than guessing one from the page size. */}
-        <span className="mx-created">{pageSay(first, rows.length, total)}</span>
-        <button className="pb-btn" type="button" disabled={page === 0 || loading} onClick={() => setPage((p) => Math.max(0, p - 1))}>
-          Previous
-        </button>
-        <button className="pb-btn" type="button" disabled={!hasMore || loading} onClick={() => setPage((p) => p + 1)}>
-          Next
-        </button>
-      </div>
-    ) : null
+  // The foot of the list: the next batch is asked for as it comes into reach. It shows only
+  // while a batch is loading or has failed — the prototype's list has no count line.
+  const pager = (
+    <>
+      {/* ONE BATCH AHEAD: the batch after the last one shown is read now and drawn only when
+          the end comes into reach, so a scroll finds it already there rather than waiting
+          on the read. It is asked for only when the last batch says there is one. */}
+      {Array.from({ length: page + (list.hasMore ? 2 : 1) }, (_, i) => (
+        <RequestBatch key={`${asked}:${i}`} at={i} filters={filters} query={query} onRead={onBatch} />
+      ))}
+      {!loading && !list.failed && (
+        <ScrollMore
+          hasMore={list.hasMore}
+          loadingMore={list.loadingMore}
+          failed={list.moreFailed}
+          onMore={loadMore}
+          onRetry={list.retry}
+        />
+      )}
+    </>
+  )
 
   return (
-    // `lb-intake`: the columns that step out at narrower widths (clavia.css, "Intake list at narrower widths")
-    <div className="pb mx is-list lb-intake">
+    <div className="pb mx is-list">
       <header className="lib-head pb-head">
         <h1 className="view-title">Intake</h1>
         <div className="mx-head-ctas">
@@ -416,6 +445,9 @@ export default function IntakeListScreen() {
         label="Intake"
         items={rows}
         toolbar={toolbar}
+        // the prototype's own marks on the Intake card (modules-work.js): its column rules,
+        // and the columns that step out as the list narrows (clavia.css, "Intake columns v2")
+        cardClass="mx-intake mx-iv2"
         getId={(r) => r.id}
         columns={columns}
         tabs={[]}
@@ -426,7 +458,7 @@ export default function IntakeListScreen() {
         searchText={(r) => `${r.request_key} ${r.title ?? ''}`}
         rowHref={(r) => `/intake/${r.request_key}`}
         loading={loading}
-        errorLabel={error ? 'Intake could not be loaded. Try again in a moment.' : undefined}
+        errorLabel={list.failed ? 'Intake could not be loaded. Try again in a moment.' : undefined}
         // EMPTY (LB-185). A filter that leaves nothing is not an empty view: saying "everything
         // the business asked for is done" there would report the filter as the state of the
         // work. It says what narrowed the list and offers the way back instead.
@@ -513,4 +545,21 @@ export default function IntakeListScreen() {
       )}
     </div>
   )
+}
+
+/** One batch of the list, read and handed up; it draws nothing. */
+function RequestBatch({
+  at,
+  filters,
+  query,
+  onRead,
+}: {
+  at: number
+  filters: RequestFilters
+  query: string
+  onRead: (at: number, read: BatchRead<RequestRow>) => void
+}) {
+  const { data, loading, error, hasMore, total, refetch } = useRequestsPage({ filters, page: at, query })
+  useEffect(() => onRead(at, { rows: data, loading, error, hasMore, total, refetch }), [at, data, loading, error, hasMore, total, refetch, onRead])
+  return null
 }
