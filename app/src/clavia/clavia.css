@@ -5376,7 +5376,7 @@ body[data-bare] .br-pane { display: none; }
 .pb-create-back:hover { background: var(--tint); color: var(--text); }
 .pb-create-back-ar svg { width: 14px; height: 14px; display: block; }
 /* no model picker here to push it, so the send button takes the far end itself */
-.pb-create .askbar .send { margin-left: auto; }
+:is(.pb-create, .lb-copilot-dock.is-opening) .askbar .send { margin-left: auto; }
 
 /* the agent's numbered lists, set like .prose-ul with the number in place of the dash */
 .prose-ol { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
@@ -6430,6 +6430,13 @@ body > .cc-panel {
    the scrollbar's gutter) */
 .thread-dock.lb-copilot-dock { padding-inline: var(--lb-col-l, 20px) var(--lb-col-r, 19px); }
 .thread-dock.lb-copilot-dock > .ask { max-width: var(--lb-col-w, 760px); }
+/* New Chat before its first message: Clavia's home (.home: the quill, "How can I help you
+   today?" and the box, centred) over the copilot's own greeting, which stays in the page
+   (the dock watches it to know the chat is still empty) but is not seen. */
+.cv-copilot:has(.lb-copilot-dock.is-opening) { position: relative; }
+.cv-copilot:has(.lb-copilot-dock.is-opening) [data-type="copilot-chat-empty-state"] { visibility: hidden; }
+.thread-dock.lb-copilot-dock.is-opening { position: absolute; inset: 0; padding: 40px 24px; background: var(--bg); }
+.thread-dock.lb-copilot-dock.is-opening > .ask { grid-row: 2; width: 100%; max-width: 640px; animation: rise 620ms var(--ease-out) 150ms backwards; }
 
 /* ---- A copilot chat, in the enterprise chat's type and colour (measured live, 1440px) ----
    The copilot sets its type from a scale (data-copilot-scale): our chats are drawn at "sm", where

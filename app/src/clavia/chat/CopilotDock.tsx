@@ -10,15 +10,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
+import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
+// the opening wears Build with AI's box (.pb-create-ask)
+import '@/clavia/playbooks/playbook-create.css'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
 const REPLY_COLUMN = `${COLUMN}[data-message-type="brand"]`
 /** the copilot's input panel: its composer, or its clarification card in the composer's place */
 const PANEL = '[data-name="copilot-input-panel"]'
+/** the copilot's opening (its greeting), drawn while the chat has no message yet */
+const EMPTY = '[data-type="copilot-chat-empty-state"]'
 
 /**
  * Whether the copilot's input panel holds its clarification card. The panel holds either the
@@ -37,9 +42,15 @@ const asking = (chat: HTMLElement) => {
  * has a message the CSS defaults (the copilot's own insets) hold. Also reports when the copilot
  * shows its clarification card.
  */
-function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on: boolean) => void) {
+function useChatBox(
+  dock: React.RefObject<HTMLDivElement | null>,
+  onAsking: (on: boolean) => void,
+  onEmpty: (on: boolean) => void,
+) {
   const report = useRef(onAsking)
   report.current = onAsking
+  const reportEmpty = useRef(onEmpty)
+  reportEmpty.current = onEmpty
   useEffect(() => {
     const el = dock.current
     const chat = el?.parentElement?.querySelector<HTMLElement>('[data-own-composer="true"]')
@@ -63,10 +74,18 @@ function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on:
       if (on) chat.dataset.lbAsking = ''
       else delete chat.dataset.lbAsking
       report.current(on)
+      // no message yet: the dock draws Clavia's home over the copilot's greeting (`.is-opening`).
+      // While the copilot is still loading it shows neither; the dock keeps what it had, so a
+      // new chat does not paint the docked composer first and then jump to the middle.
+      if (chat.querySelector(EMPTY)) reportEmpty.current(true)
+      else if (chat.querySelector(COLUMN)) reportEmpty.current(false)
     }
     measure()
     look()
-    const sizes = new ResizeObserver(later)
+    const sizes = new ResizeObserver(() => {
+      later()
+      look()
+    })
     sizes.observe(el)
     sizes.observe(chat)
     const watch = new MutationObserver(() => {
@@ -84,17 +103,37 @@ function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on:
   }, [dock])
 }
 
-export default function CopilotDock({ placeholder = 'Write a message…', hidden }: { placeholder?: string; hidden?: boolean }) {
+export default function CopilotDock({
+  placeholder = 'Write a message…',
+  hidden,
+  fresh = false,
+}: {
+  placeholder?: string
+  hidden?: boolean
+  /** a new chat (no conversation to resume): it opens on Clavia's home from the first paint */
+  fresh?: boolean
+}) {
   const { sendMessage, stopResponse } = useCopilotActions()
   const { isGenerating } = useCopilotStatus()
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
-  useChatBox(dock, setAsked)
+  // before the first message the dock is Clavia's home: the quill, the heading and the tall box
+  const [opening, setOpening] = useState(fresh)
+  useChatBox(dock, setAsked, setOpening)
   return (
-    <div ref={dock} className="thread-dock lb-copilot-dock" hidden={hidden || asked}>
+    <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening home' : ''}`} hidden={hidden || asked}>
+      {opening ? (
+        <div className="home-head">
+          <ClaviaQuill tone="paper" className="home-glyph" state="greet" then="idle" />
+          <h1 className="display">How can I help you today?</h1>
+        </div>
+      ) : null}
       <Composer
-        mini
+        mini={!opening}
+        // the opening's box is Build with AI's: no model picker in it (the docked pill keeps one)
+        noModel={opening}
+        className={opening ? 'pb-create-ask' : undefined}
         ariaLabel="Write a message"
         placeholder={placeholder}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
