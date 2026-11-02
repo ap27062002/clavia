@@ -799,7 +799,8 @@
 }
 .thread-scroll { overflow-y: auto; scrollbar-width: none; }
 .thread-inner {
-  width: 100%; max-width: 720px; margin: 0 auto;
+  /* the enterprise chat's 760px message column, inside 24px a side */
+  width: 100%; max-width: 808px; margin: 0 auto;
   padding: 12px 24px 32px;
   display: flex; flex-direction: column; gap: 30px;
 }
@@ -820,7 +821,13 @@
   max-width: 68ch;
 }
 .thread-dock { padding: 0 24px 20px; }
-.thread-dock .askwrap { margin: 0 auto; max-width: 720px; }
+/* The composer sits in the message column: 760px at most, centred as the messages are, and
+   narrower with the column (a docked playbook or request beside the chat). Under a copilot
+   chat, CopilotDock pads the dock to the copilot's own column (--lb-col-*). */
+.thread-dock .askwrap,
+.thread-dock > .ask { margin-inline: auto; max-width: 760px; }
+/* the thread's width, for the composer to follow the column's narrow-window inset (below) */
+.thread { container: lb-thread / inline-size; }
 @media (max-width: 720px) {
   .thread-inner { padding: 12px 16px 24px; }
   .thread-dock { padding: 0 16px 12px; }
@@ -1057,16 +1064,17 @@
 }
 .prose b { font-weight: 600; color: var(--text); }
 .sugg { margin-top: 22px; }
-.sugg-h { font-size: 13px; font-weight: 500; color: var(--text); padding: 0 0 6px; }
+/* the enterprise chat's Suggestions: a 15px/24px heading, then 41px rows ruled #F2F0EE */
+.sugg-h { font-size: 15px; line-height: 24px; font-weight: 500; color: #201F1E; padding: 0 0 4px; }
 .sugg-it {
   appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
   display: flex; align-items: flex-start; gap: 10px; width: 100%;
-  font: inherit; font-size: 14px; line-height: 1.5; color: var(--text);
-  padding: 10px 8px; border-top: 1px solid var(--line-soft);
+  font: inherit; font-size: 15px; line-height: 24px; color: #201F1E;
+  padding: 8px 12px; border-top: 1px solid #F2F0EE;
   transition: background var(--fast) var(--ease);
 }
 .sugg-it:hover { background: var(--tint); }
-.sugg-ar { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--text-faint); }
+.sugg-ar { flex: none; width: 15px; height: 15px; margin-top: 4px; color: var(--text-faint); }
 .sugg-ar svg { width: 15px; height: 15px; display: block; }
 
 /* ---- composer.css ---- */
@@ -1248,6 +1256,19 @@
 .ask-mini .mdlbtn { font-size: 12.8px; padding: 0 10px; height: 30px; margin-right: 2px; }
 .ask-mini.hasmode { border-radius: 26px; }
 .ask-mini .modechip { height: 23px; font-size: 13.2px; padding: 0 10px 0 8px; }
+/* Under a chat, the enterprise chat's composer: a 58px white pill, 1px #EDEBE8, a soft warm
+   shadow, 12px 12px 12px 16px inside, 16px/24px words; + on the left, send on the right, and our
+   dictation and model picker in the same row (LB-229, LB-274). */
+.thread-dock .ask-mini {
+  padding: 12px 12px 12px 16px;
+  border: 1px solid #EDEBE8; border-radius: 9999px; background: #FFF;
+  box-shadow: 0 4px 8px rgba(215, 211, 208, .3);
+}
+.thread-dock .ask-mini:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px rgba(215, 211, 208, .3); }
+.thread-dock .ask-mini textarea { min-height: 32px; padding: 4px 6px 4px 4px; font-size: 16px; line-height: 24px; color: #201F1E; }
+/* a mode chip or a file in the pill makes it two rows: a pill that tall reads as a capsule */
+.thread-dock .ask-mini.hasmode,
+.thread-dock .ask-mini:has(.cpa-list) { border-radius: 26px; }
 .tokmenu .tokface { width: 20px; height: 20px; border-radius: 50%; overflow: hidden;
   display: grid; place-items: center; flex: none; }
 .tokmenu .tokface svg, .tokmenu .tokface img { width: 100%; height: 100%; display: block; }
@@ -1263,15 +1284,17 @@
 }
 
 /* ---- artifacts.css ---- */
+/* the enterprise chat's artifact card: 520 x 60, 1px #F2F0EE, 12px corners, a 50 x 36 thumbnail,
+   a 13px title over a 12px "Playbook · v1" */
 .artifact {
   appearance: none; cursor: pointer;
-  display: flex; align-items: center; gap: 13px;
-  width: 100%; max-width: 480px;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; max-width: 520px; min-height: 60px; box-sizing: border-box;
   text-align: left;
   margin-top: 18px;
-  padding: 13px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 11px 11px 11px 15px;
+  background: #FFF;
+  border: 1px solid #F2F0EE;
   border-radius: 12px;
   font: inherit;
   transition: border-color var(--fast) var(--ease), box-shadow var(--base) var(--ease),
@@ -1283,15 +1306,18 @@
   box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 10px 24px -14px rgba(20,20,19,.24);
   transform: translateY(-1px);
 }
-.artifact-ico { flex: none; width: 30px; height: 30px; display: block; }
+.artifact-ico {
+  flex: none; width: 50px; height: 36px; box-sizing: border-box; padding: 6px 13px;
+  display: block; border-radius: 8px; background: #F7F5F2;
+}
 .artifact-ico svg { width: 100%; height: 100%; display: block; }
-.artifact-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.artifact-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
 .artifact-name {
-  font-size: 14px; font-weight: 550; color: var(--text);
+  font-size: 13px; line-height: 20px; font-weight: 500; color: #201F1E;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .artifact-sub {
-  font-size: 12.4px; color: var(--text-faint);
+  font-size: 12px; line-height: 16px; font-weight: 400; color: #6A6662;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .artifact-open {
@@ -5110,7 +5136,8 @@ body[data-bare] .br-pane { display: none; }
 .lb-pbmark-slot svg { width: 100%; height: 100%; display: block; }
 /* PB-07: the copilot's "Playbook · v<n>" counts the agent copy's saves; PlaybookCards puts the
    playbook's own version after it (.lb-pbsub) and the copilot's words go out of sight and reading */
-[data-lb-playbook] [data-lb-sub] { display: none; }
+/* the copilot draws the subtitle with an inline display (its one-line clamp), so only important hides it */
+[data-lb-playbook] [data-lb-sub] { display: none !important; }
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */
@@ -5848,11 +5875,18 @@ body[data-bare] .br-pane { display: none; }
 .clar-pair-a { font-size: 14.5px; line-height: 1.5; color: var(--text); white-space: pre-wrap; }
 
 /* The working quill sits 35px left of a reply (.trace-load), past the column's 24px gutter.
-   A wide window leaves room outside the 720px column; a narrow one (the canvas open beside
+   A wide window leaves room outside the 760px column; a narrow one (the canvas open beside
    the chat) does not, and the quill was cut off and scrolled the thread sideways. */
 .thread-scroll { container-type: inline-size; overflow-x: hidden; }
-@container (max-width: 780px) {
+@container (max-width: 868px) {
   .thread-inner { padding-left: 40px; }
+}
+/* our own composer keeps to that column: the same 40px start, and the column's 744px at most
+   (808 less 40 and 24). A copilot chat's dock (.lb-copilot-dock) measures its column instead. */
+@container lb-thread (max-width: 868px) {
+  .thread-dock:not(.lb-copilot-dock) { padding-left: 40px; }
+  .thread-dock:not(.lb-copilot-dock) .askwrap,
+  .thread-dock:not(.lb-copilot-dock) > .ask { max-width: 744px; }
 }
 
 /* ── Publish Playbook (PublishPlaybookDialog), laid out as the enterprise chat's Publish ──
@@ -6379,17 +6413,66 @@ body > .cc-panel {
    data-name finds it; without that, an empty playbook chat showed two composers. */
 .cv-copilot-chat[data-own-composer="true"] .copilot-center-align > .sticky.bottom-0,
 .cv-copilot-chat[data-own-composer="true"] [data-name="copilot-input-panel"] { display: none; }
+/* CopilotDock measures the copilot's message column and pads the dock to it, so our composer
+   sits in that column; before the first message, the copilot's row insets (20px, and 4px plus
+   the scrollbar's gutter) */
+.thread-dock.lb-copilot-dock { padding-inline: var(--lb-col-l, 20px) var(--lb-col-r, 19px); }
+.thread-dock.lb-copilot-dock > .ask { max-width: var(--lb-col-w, 760px); }
+
+/* ---- A copilot chat, in the enterprise chat's type and colour (measured live, 1440px) ----
+   The copilot sets its type from a scale (data-copilot-scale): our chats are drawn at "sm", where
+   a reply is 14px/20px, and the enterprise chat at "lg". Its type tokens are the lg ones: a
+   reply 15px/24px, "Thoughts" 14px, a table's header 13px/18px and cells 14px/20px. Only the type
+   moves to lg; the copilot's spacing stays as it is. */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-copilot-scale="sm"] {
+  --copilot-ds-body-size: .9375rem; --copilot-ds-body-lh: 1.5rem;
+  --copilot-ds-thought-size: .875rem; --copilot-ds-thought-lh: 1.25rem;
+  --copilot-ds-th-size: .8125rem; --copilot-ds-th-lh: 1.125rem;
+  --copilot-ds-td-size: .875rem; --copilot-ds-td-lh: 1.25rem;
+}
+/* the words in #201F1E, not the platform's #1C1C1C */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="brand"] [data-block-type="CopilotTypography"] :is(p, li, ul, ol),
+:is(.cv-copilot-chat, .lb-ask-chat) .user-message [class*="group/user-message"] :is(p, li) { color: #201F1E; }
+/* the person's own message: a warm #F2F0EE bubble, not the platform's #F7F7F7 */
+:is(.cv-copilot-chat, .lb-ask-chat) .user-message [class*="group/user-message"] { background: #F2F0EE; }
+/* copy, like, dislike: 24px buttons in #6A6662, 2px apart, right under the reply */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-test-id="message-actions"] button { color: #6A6662; }
+:is(.cv-copilot-chat, .lb-ask-chat) [data-test-id="message-actions"] button:hover { color: #201F1E; }
+/* a table in a reply */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="brand"] table :is(th, td) { color: #32383E; }
+/* the copilot's own artifact card (a playbook's): the enterprise chat's border and colours, and
+   the thumbnail a soft sheet behind our mark (LB-233). The card draws its border from
+   --border-tertiary in an inline style, so the token is what moves. */
+.cv-copilot-chat [data-type="interface-thumbnail"] [data-block-type="Card"],
+.cv-copilot-chat [data-type="card-thumbnail"] [data-block-type="Card"] { --border-tertiary: #F2F0EE; }
+.cv-copilot-chat [data-lb-playbook] [data-block-type="Typography"][data-variant="text-sm"] { color: #201F1E; }
+.cv-copilot-chat [data-lb-playbook] [data-block-type="Typography"][data-variant="text-xs"],
+.cv-copilot-chat [data-lb-playbook] .lb-pbsub { color: #6A6662; }
+.cv-copilot-chat [data-lb-playbook] [data-block-type="Stack"]:has(> [data-block-type="Icon"]) {
+  width: 50px; height: 36px; border-radius: 8px; background: #F7F5F2;
+  display: grid; place-items: center;
+}
+/* the chat header's Share, as the enterprise chat's: 28px, 13px/16px 500, #6A6662 */
+.thread-head .thread-share .xp-share {
+  min-height: 28px; height: 28px; padding: 6px 8px; border-radius: 6px;
+  font-size: 13px; line-height: 16px; font-weight: 500; color: #6A6662;
+}
 
 /* ---- Submit with AI: the request in the chat, and commenting on it (LB-277, LB-275) ----
    proto:src/artifacts.css "commenting"; the request card's parts are what a comment points at */
 .lb-rq-chat { margin-top: 12px; }
 .lb-rq-chat .artifact { width: 100%; }
+/* the suggestions come after the reply's copy / like / dislike row, as the enterprise chat has
+   them: RequestChatCard's slot is the reply column's last child, and order keeps it last when the
+   copilot adds the row after it (the row only mounts once the reply is done) */
+.lb-rq-sugg-slot { order: 1; }
+.lb-rq-sugg-slot .sugg { margin-top: 12px; }
 /* LB-283: inside the copilot the SDK's reset (.ua-variables :where(…) { border-width: 0 }) loads after
    this sheet and wins over .sugg-it alone, so the suggestions under a reply lost the dividers the
    opening's have. Two classes win it back. */
-.lb-rq-chat .sugg-it { border-top: 1px solid var(--line-soft); }
+.lb-rq-chat .sugg-it { border-top: 1px solid #F2F0EE; }
 /* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
-.cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid var(--line); }
+.cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid #F2F0EE; }
 .cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
 .cv-copilot-chat .lb-rq-chat .artifact-open { border: 1px solid var(--line); }
 .lb-rq-ico { color: var(--text-soft); }
