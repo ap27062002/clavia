@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
+import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
@@ -73,14 +74,8 @@ function useChatBox(
       if (on) chat.dataset.lbAsking = ''
       else delete chat.dataset.lbAsking
       report.current(on)
-      // no message yet: the composer sits right under the greeting, as Build with AI's opening
-      // does (clavia.css `.is-opening`)
-      const greeting = chat.querySelector<HTMLElement>(EMPTY)
-      const box = el.closest<HTMLElement>('.cv-copilot')
-      if (greeting && box) {
-        el.style.setProperty('--lb-open-top', `${Math.round(greeting.getBoundingClientRect().bottom - box.getBoundingClientRect().top)}px`)
-      } else el.style.removeProperty('--lb-open-top')
-      reportEmpty.current(!!greeting)
+      // no message yet: the dock draws Clavia's home over the copilot's greeting (`.is-opening`)
+      reportEmpty.current(!!chat.querySelector(EMPTY))
     }
     measure()
     look()
@@ -111,11 +106,17 @@ export default function CopilotDock({ placeholder = 'Write a message…', hidden
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
-  // before the first message the composer is the opening's tall one, under the greeting
+  // before the first message the dock is Clavia's home: the quill, the heading and the tall box
   const [opening, setOpening] = useState(false)
   useChatBox(dock, setAsked, setOpening)
   return (
-    <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening' : ''}`} hidden={hidden || asked}>
+    <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening home' : ''}`} hidden={hidden || asked}>
+      {opening ? (
+        <div className="home-head">
+          <ClaviaQuill tone="paper" className="home-glyph" state="greet" then="idle" />
+          <h1 className="display">How can I help you today?</h1>
+        </div>
+      ) : null}
       <Composer
         mini={!opening}
         // the opening's box is Build with AI's: no model picker in it (the docked pill keeps one)
