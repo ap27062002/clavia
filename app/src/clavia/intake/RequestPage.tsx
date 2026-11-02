@@ -2245,7 +2245,9 @@ export default function RequestPage() {
       .filter((p) => p.name !== assignee && p.name !== submitter)
       .map((p) => ({
         name: p.name,
-        role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
+        // the person's own title only: a member added without one shows none, not a made-up
+        // "Business" (LB-317); legal keeps its word, so a lawyer on the team still reads as one
+        role: p.title || (p.side === 'legal' ? 'Legal' : ''),
         remove: p.user_id ? { userId: p.user_id } : null,
       })),
   ]
@@ -2656,7 +2658,7 @@ export default function RequestPage() {
               <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
               <span className="rqp-person-t">
                 <span className="rqp-pc-n">{p.name}</span>
-                <span className="rqp-pc-r">{p.role}</span>
+                {p.role ? <span className="rqp-pc-r">{p.role}</span> : null}
               </span>
               <button
                 className="br-dots rqp-pc-dots"

@@ -67,6 +67,13 @@ const PI = {
 } as const
 const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
 
+/**
+ * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316),
+ * after LB-229 / LB-274 had put it in. The recording code stays, so turning this back on
+ * brings the mic back as it was.
+ */
+const DICTATION = false
+
 /** Microsoft's four squares, as the enterprise chat's SvgMicrosoft. */
 const MsLogo = () => (
   <svg className="ic ms" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -928,7 +935,7 @@ export default function Composer({
           <>
           {cp && dictation.listening ? (
             <DictationRecordingControls onCancel={cancelDictation} onAccept={acceptDictation} failed={failed} />
-          ) : cp && dictation.supported && (
+          ) : cp && DICTATION && dictation.supported && (
             <span className="dict-anchor">
             {dictation.problem && <MicrophoneProblemPopover problem={dictation.problem} onDismiss={dictation.dismissProblem} />}
             <button
