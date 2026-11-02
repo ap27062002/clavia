@@ -126,10 +126,16 @@ describe('the Word engine on the fake document', () => {
       'two (2)',
     ]);
     expect(changesBy(READER).length).toBeGreaterThan(0);
-    // the markup reads: their struck "three (3)", their "ten (10)" struck by us, our "three (3"
+    // the markup reads: their struck "three (3)", their whole "ten (10)" struck by us, our whole
+    // "three (3)" -- no ")" of theirs left standing and glued to our insertion
     const markup = doc.displayText(0, doc.length).split('\r').find((text) => text.includes('continues for'));
-    expect(markup).toContain('continues for three (3)ten (10three (3) years');
-    expect(markup).toContain('for a further two (2)five (5two (2) years');
+    expect(markup).toContain('continues for three (3)ten (10)three (3) years');
+    expect(markup).toContain('for a further two (2)five (5)two (2) years');
+    const ours = changesBy(READER).map((change) => `${change.kind}:${doc.displayText(change.start, change.end)}`);
+    expect(ours).toEqual(['del:ten (10)', 'ins:three (3)', 'del:five (5)', 'ins:two (2)']);
+    // every counterparty insertion is a whole number, none a bare ")" outside our redline
+    const theirInserts = theirs.filter((change) => change.kind === 'ins').map((change) => doc.displayText(change.start, change.end));
+    expect(theirInserts).toEqual(['ten (10)', 'five (5)']);
   });
 
   it('applies a clause without tracking', async () => {

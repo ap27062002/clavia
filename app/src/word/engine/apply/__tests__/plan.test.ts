@@ -71,6 +71,36 @@ describe('diffOps', () => {
     expect(ops).toEqual([{ from: 4, to: 16, text: 'two (2) years' }]);
   });
 
+  // the counterparty's "ten (10)" put back to "three (3)": the ")" both share goes with the edit,
+  // or our insertion "three (3" ends glued to their ")" and the word has two authors
+  it("takes a bracket's closing ')' into the edit that opens it: 'ten (10)' -> 'three (3)'", () => {
+    const before = 'continues for ten (10) years.';
+    const { ops, expectedAfter } = diffOps({
+      before,
+      after: 'continues for three (3) years.',
+      originalText: before,
+    });
+    expect(ops).toEqual([{ from: 14, to: 22, text: 'three (3)' }]);
+    expect(before.slice(14, 22)).toBe('ten (10)');
+    expect(expectedAfter).toBe('continues for three (3) years.');
+  });
+
+  it("takes a bracket's opening '(' into an edit that closes it, and leaves a kept pair alone", () => {
+    const before = 'within (10) days';
+    const closing = diffOps({ before, after: 'within (15 days)', originalText: before });
+    expect(closing.ops[0]).toEqual({ from: 7, to: 11, text: '(15' });
+    expect(closing.expectedAfter).toBe('within (15 days)');
+    // only the number changes: the redline stays the number, the brackets are not struck
+    const inner = diffOps({ before, after: 'within (15) days', originalText: before });
+    expect(inner.ops).toEqual([{ from: 8, to: 10, text: '15' }]);
+  });
+
+  it('does not take punctuation after a bracket, nor a ")" an edit did not open', () => {
+    const before = 'for ten (10). Then';
+    const { ops } = diffOps({ before, after: 'for three (3). Then', originalText: before });
+    expect(ops).toEqual([{ from: 4, to: 12, text: 'three (3)' }]);
+  });
+
   it('drops whitespace-only edits and folds a new line break when no paragraph is added', () => {
     const before = 'shall return\nall materials';
     expect(
