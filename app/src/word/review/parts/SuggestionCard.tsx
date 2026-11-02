@@ -1,6 +1,7 @@
-import { Check, Loader2, MessageSquare, Sparkles, Undo2, X } from 'lucide-react'
+import { Check, Loader2, MessageSquare, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { ClaviaQuill } from '@/clavia/Quill'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage } from '@/word/unapplied/unapplied'
 
@@ -179,7 +180,12 @@ function ProposalCard({
                   onClick={() => { setPanel('refine') }}
                   type="button"
                 >
-                  {isRewriting ? <Loader2 aria-hidden className="animate-spin" /> : <Sparkles aria-hidden />}
+                  {/* the green Clavia quill, as the ChargePoint add-in draws its brand glyph here (LB-251) */}
+                  {isRewriting ? (
+                    <Loader2 aria-hidden className="animate-spin" />
+                  ) : (
+                    <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
+                  )}
                   Edit with AI
                 </button>
               ) : null}
