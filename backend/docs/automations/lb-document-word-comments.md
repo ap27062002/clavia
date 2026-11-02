@@ -9,6 +9,10 @@ updatedAt: "2026-11-01T12:00:00.000Z"
 ---
 Automation id `6ae5dd923687116aedc93336`, saved version 17, deployed (definitionVersion 17) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json`.
 
+## Draft v20 (2026-11-02, not deployed)
+
+- **A live read needs its file**: `op: "read"` with `live: true` and no `file` (no `file.source`) is refused by the version picker (`n_pick`): `{ok:false, error:"A live read needs the SharePoint file it reads; none was given, so nothing was read or changed."}`. Before, it fell back to the version's stored .docx, so every thread an earlier Word read saw was marked removed. Its only caller, Legal Document | SharePoint, no longer calls it without a file (draft v14); the app calls only `write`. Test row w7. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json`.
+
 ## What the app uses: op write (Download)
 
 | Direction | Field | Type | Notes |

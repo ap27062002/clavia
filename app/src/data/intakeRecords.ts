@@ -269,6 +269,8 @@ export interface LegalEditorFile {
   desktopUrl?: string
   /** the version the file holds */
   version?: number
+  /** the file's SharePoint id; set once the file is up */
+  uniqueId?: string
   openedBy?: { userId?: string; name?: string; at?: number }[]
   /** epoch ms */
   openedAt?: number
@@ -1531,21 +1533,20 @@ export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>
   return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
 }
 
-/** How long after the last open a file still counts as being edited, when Word's text has not come back. */
-export const EDITING_WINDOW_MS = 8 * 60 * 60_000
-
-/** When the file was last opened in Word: the newest `openedBy` entry, else `openedAt`. */
+/** When the file was last opened in Word: every open, a second person's too, re-stamps `openedAt`. */
 export const lastOpenedAt = (f: LegalEditorFile): number =>
   Math.max(f.openedAt ?? 0, ...(f.openedBy ?? []).map((p) => p.at ?? 0))
 
 /**
- * An editor file someone is working in now: it is there, it was opened after Word's text last came
- * back (`reclaimedAt`), and within `EDITING_WINDOW_MS`. A file read back and left alone is not.
+ * An editor session that is live: the file is up (`uniqueId`), not gone, and it was opened after the
+ * session was last closed (`openedAt` later than `reclaimedAt`, or never closed). The same one test
+ * Signing, Editor Sync and SharePoint `sync` use (prd: legal-document/reclaim-as-version.md), so the
+ * screen shows a session exactly while sending for signature is refused for it. No time window: the
+ * timer closes an idle session by stamping `reclaimedAt`.
  */
-export const liveEditorFile = (f: LegalEditorFile | undefined, now = Date.now()): f is LegalEditorFile => {
-  if (!f || f.gone === true) return false
-  const opened = lastOpenedAt(f)
-  return opened > (f.reclaimedAt ?? 0) && now - opened < EDITING_WINDOW_MS
+export const liveEditorFile = (f: LegalEditorFile | undefined): f is LegalEditorFile => {
+  if (!f || !f.uniqueId || String(f.gone).toLowerCase() === 'true') return false
+  return !f.reclaimedAt || (f.openedAt ?? 0) > f.reclaimedAt
 }
 
 // The automation keeps a version's text as the markdown its file was read into; the pane

@@ -733,8 +733,11 @@ no request lost its words while the step ran there.
 the deployed ones, and neither names `Mask at completion` anywhere. Version 8 only adds how a due date
 set by hand is recorded
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "set('dueSource', 'manual')"`),
-and a move into Done still hands nothing to the mask. Signing says so where it was deployed
-(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_5.json "removes the call to Legal Intake | Mask at completion when a signing moves a request into Done"`).
+and a move into Done still hands nothing to the mask. Signing's only calls are to
+`Legal Document | SharePoint`
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "\"automationId\": \"6ae5fdc8bd879d1920878b09\""`)
+and to the document automation named in settings
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "automationIds.doc_api"`), never to the mask.
 Both still declare `masked` and `maskError` in their answer, marked
 `be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "No longer returned: nothing is masked at completion"`;
 nothing fills either and the app reads neither. `Legal Intake | Mask at completion` itself is still

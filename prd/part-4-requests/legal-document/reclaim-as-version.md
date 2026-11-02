@@ -32,8 +32,8 @@ Google Docs", with the editors' names, and clears the live session off
 
 ## 2. Rules
 
-#### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · A closed or idle editing session is saved as a new version
-**When** an editor file is closed or has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, and **shall** clear the session off the document, so the document's version list always reflects what the outside file last held.
+#### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
+**When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.
 
 ```rule
 id: legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version
@@ -42,14 +42,27 @@ uses: [legal-document.f.editor-file, legal-document.f.versions]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder
+decision: dec.2026-11-02.an-editor-session-closes-on-idle
 questions: []
-examples: [legal-document.reclaim-as-version.x.idle-session-becomes-a-version]
+examples: [legal-document.reclaim-as-version.x.idle-session-becomes-a-version, legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version]
 proofs: []
 sources:
   - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
   - pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
+  - pm:answers.md "leave it for devs"
+  - pm:answers.md "reclaimedAt being set is what"
 ```
+
+**What closes a session.** The developers chose the idle timeout alone
+([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)):
+`Legal Document | Editor Sync`, a scheduled automation, runs every 5 minutes and calls
+`Legal Document | SharePoint` `sync` for each document with a live session; a sync that finds the file
+idle for 10 minutes stamps `editorFile.reclaimedAt`. A session is live exactly while `openedAt` is later
+than `reclaimedAt` (or `reclaimedAt` is empty) and the file is not gone; Signing, Editor Sync and
+SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a second person's too. The
+timer also syncs a closed session's file while the document is not locked: text typed in Word after
+the close is saved as a version and re-stamps `openedAt`, so the session is live again until its next
+idle close. SharePoint's own file-closed signal is not read.
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
 **When** a reclaimed version is saved and the document's last version had an approval waiting on it, **the system shall not** replace, reset or otherwise touch that approval — an in-place Word edit is not treated as a fresh upload, on the ground that small wording changes should not restart a sign-off every time.
@@ -97,7 +110,11 @@ sources:
 **This rule's enforcement belongs to sending for signature, not to this page.** `Legal Intake |
 Signing` is itself a not-written row on [legal-document/00-about.md](00-about.md)'s own actions
 table; the refusal this rule states is owed there, under the same `ours: no-code-yet`, and that
-page's row now names it so the gap is not lost between the two.
+page's row now names it so the gap is not lost between the two. So that no Word edit is
+lost to the send, Signing asks SharePoint to `sync` the document just before it decides, so any text
+typed since the last timer run is pulled in first, and then applies the live-session test above; if
+that sync fails, the send is refused with the reason rather than let through
+([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)).
 
 ## 3. Examples
 
@@ -118,6 +135,21 @@ proof: none
 ```
 
 ```example
+id: legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version
+rules: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana opens the Northwind NDA in Word and closes it without typing anything
+when: the editor timer's sync finds the file idle for 10 minutes
+then:
+  - the session is closed: the document's editor-file carries a reclaimed time later than its opened time
+  - no new version is added, since the text did not change
+  - read back: the document can now be sent for signature
+proof: none
+```
+
+```example
 id: legal-document.reclaim-as-version.x.reclaiming-does-not-disturb-a-pending-approval
 rules: [legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval]
 case: outside
@@ -129,7 +161,7 @@ when: v4 is saved
 then:
   - the approval waiting on v3 is left exactly as it is — not replaced, not reset
   - Roger's manager is not asked again just because v4 now exists
-  - today none of this runs, because neither the reclaim nor the approve action exists yet
+  - today the reclaim runs, but the approve action does not exist yet, so there is no waiting approval for it to leave alone
 proof: none
 ```
 
@@ -145,14 +177,14 @@ then:
   - the send is refused, with a reason naming Ana and the open session
   - Ana's session continues; nothing about it is closed or saved
   - the document never reaches legal-document.s.out-for-signature with a session still open on it
-  - today none of this runs, because neither the editor session nor the send refusal exists yet
+  - today the editor session runs, and the refusal is saved in a Signing draft that is not deployed yet
 proof: none
 ```
 
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-document.reclaim-as-version~legal-document.l.request | legal-document.l.request | keep | the request is unaffected; only the one document gains a version | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version | decided | see legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
+| legal-document.reclaim-as-version~legal-document.l.request | legal-document.l.request | keep | the request is unaffected; only the one document gains a version, or only its session closes | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version | decided | see legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
 
 ## 5. People part way through
 None: this action is itself what ends the only part-way state this feature has — an open editing

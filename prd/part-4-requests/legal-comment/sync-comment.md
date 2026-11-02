@@ -5,8 +5,8 @@ thing: legal-comment
 verb: domain
 title: Sync a comment with Word or Google Docs
 feature: feat.intake-documents.scope.open-in-word
-who_may: [actor.editor-connector]
-started_from: [6add009cf14ba609d4f88640]
+who_may: [actor.editor-connector, timer.editor-idle]
+started_from: [6add009cf14ba609d4f88640, timer.editor-idle]
 started_by: []
 touches: [legal-comment.l.document, legal-comment.l.request]
 writes_fields: [legal-comment.f.text, legal-comment.f.author, legal-comment.f.origin, legal-comment.f.external-id, legal-comment.f.quote, legal-comment.f.status, legal-comment.f.replies, legal-comment.f.mentions, legal-comment.f.assignee, legal-comment.f.removed]
@@ -125,16 +125,15 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "never by a name, a first name or initials (no email, or none or several members with it: external)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
-**Not built yet (`ours: no-code-yet`).** The automation's own `memberOf` matches an author by email
-only today, and its comment says matching by name "is not decided and is not done"
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "Matching by name is not decided and is not done"`).
-The same file's own `@mention` matcher already does what this rule asks for a different field —
-full name, then a first name only one member has — and is the model to follow; this rule does not
-go as far as first-name matching, only an exact full name with no other member sharing it.
+**Built in the draft, not yet deployed.** `Legal Document | Word Comments` draft v19's `memberOf`
+matches by email first, then by the full name (trimmed, inner spaces collapsed, any case) when exactly
+one member has it; never by a first name or initials
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "initials; a name two or more members share, or nobody has, or an empty name: external."`).
+The file's `@mention` matcher, which also takes a first name only one member has, is unchanged.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
 **When** the words a synced thread is anchored on are deleted inside the editor, **the system shall** keep the thread and mark it "text removed", still quoting what it was on, rather than drop the thread or leave it silently unanchored.
@@ -310,7 +309,7 @@ so each gets its own row.
 | legal-comment.sync-comment.k.same-time | same-time | legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia |
 | legal-comment.sync-comment.k.copy | copy | n/a: syncing a comment never copies a document or a request; it creates or updates one legal_comment row |
 | legal-comment.sync-comment.k.outside | outside | legal-comment.sync-comment.x.commented-text-removed-in-the-editor |
-| legal-comment.sync-comment.k.who-may | who-may | n/a: this page's own `who_may` names only actor.editor-connector, but a 2026-11-01 audit found the real calls run under a person's own session (Document Add for the read, a comment reply or resolve for the push) — left as the developers' call, q.legal-document-editor-sync-who-may |
+| legal-comment.sync-comment.k.who-may | who-may | n/a: decided by the developers in dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act: `sync` runs for the editor timer (no signed-in person) or a signed-in lawyer or legal admin; `read` for the timer or whoever legal-document.add lets add a document to that request; `push` is unchanged and still runs under whoever replied |
 | legal-comment.sync-comment.k.time | time | legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways |
 
 ## 7. Screen text that must match

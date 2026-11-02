@@ -222,6 +222,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Word comment sync follows the code's own timing, not a fixed "within a minute"](decisions/dec.2026-11-01.sync-timing-matches-the-code.md) | dec.2026-11-01.sync-timing-matches-the-code | decision | agreed | 0 | 0 | 0 |
 | [Teams × Roles decide what each person sees — requests, messages, comments and mentions](decisions/dec.2026-11-01.teams-and-roles-decide-visibility.md) | dec.2026-11-01.teams-and-roles-decide-visibility | decision | agreed | 0 | 0 | 0 |
 | [A Word comment's author may match a Clavia member by an exact, unambiguous full name](decisions/dec.2026-11-01.word-author-exact-name-matching-allowed.md) | dec.2026-11-01.word-author-exact-name-matching-allowed | decision | agreed | 0 | 0 | 0 |
+| [An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed](decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md) | dec.2026-11-02.an-editor-session-closes-on-idle | decision | agreed | 0 | 0 | 0 |
+| [A Download's Word copy is swept 24 hours after it was made, and only copies Download itself marked](decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md) | dec.2026-11-02.download-copies-are-swept-after-a-day | decision | agreed | 0 | 0 | 0 |
+| [The Word sync and the Word comment read run for the editor timer, or for a signed-in caller who may already act on the document](decisions/dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act.md) | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

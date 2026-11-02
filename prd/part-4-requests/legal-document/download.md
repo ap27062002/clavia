@@ -51,11 +51,17 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "publicAcl: false, accessScope: 'USER'"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
   - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
+
+**The platform file underneath is swept after a day.** Each press still makes a platform file. Since
+[dec.2026-11-02.download-copies-are-swept-after-a-day](../../decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md),
+`write` marks the file as Download's own, and the editor timer (`Legal Document | Editor Sync`) deletes
+marked files older than 24 hours; files made before the marker, and every file another feature made,
+are never touched. A person whose link is older than a day presses Download again.
 
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
 **Where** the person who pressed Download is legal (a member whose role is admin or lawyer), **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
@@ -71,8 +77,8 @@ questions: [q.legal-document-download-invited-legal]
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
 **The assignee half of this is settled since 2026-11-01, against what ships.** Under
@@ -97,7 +103,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -114,8 +120,8 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "nothing to make: a signed copy, or a version with no file and no text"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "nothing to make: a signed copy, or a version with no file and no text"
   - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
   - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
 ```
@@ -134,7 +140,7 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "return no + [error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "return no + [error: 'no such document']"
   - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 
