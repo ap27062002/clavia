@@ -22,9 +22,3 @@ export function requestSuggestions(view: IntakeCardView | undefined): RequestSug
   if (view.submit?.enabled) out.push({ kind: 'say', text: SUBMIT })
   return out
 }
-
-/** The words a comment sends to the assistant: what was clicked, then what should change. */
-export function commentMessage(where: string, text: string): string {
-  const place = where.trim()
-  return place ? `On the request's "${place}": ${text.trim()}` : text.trim()
-}

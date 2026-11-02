@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { IntakeCardView } from '@/data'
-import { SKIP, SUBMIT, commentMessage, requestSuggestions } from '../requestSuggestions'
+import { SKIP, SUBMIT, requestSuggestions } from '../requestSuggestions'
 
 const view = (more: Partial<IntakeCardView>): IntakeCardView => ({ schemaVersion: 1, requestId: 'r1', state: 'draft', ...more })
 
@@ -24,12 +24,5 @@ describe('what the request chat offers under its latest reply', () => {
     expect(requestSuggestions(view({ state: 'submitted', missing: ['x'], submit: { enabled: true, open: { number: 'RQ-1201' } } }))).toEqual([
       { kind: 'open', text: 'Open RQ-1201', number: 'RQ-1201' },
     ])
-  })
-})
-
-describe('a comment sent to the assistant', () => {
-  it('names the place it is about, then what should change', () => {
-    expect(commentMessage('Needed by', ' By Friday ')).toBe('On the request\'s "Needed by": By Friday')
-    expect(commentMessage('  ', 'Shorter title')).toBe('Shorter title')
   })
 })

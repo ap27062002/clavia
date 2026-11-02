@@ -1449,9 +1449,6 @@
   border-top: 1.5px solid var(--text-faint);
   transform: rotate(45deg);
 }
-.xp-comment[aria-pressed="true"] {
-  background: var(--rail-bg); border-color: var(--rail-bg); color: var(--sand);
-}
 
 /* ---- port adjustment: the reference's .main is a grid whose column is
    minmax(0, 1fr), which is what stops a thread growing past the window.
@@ -6483,8 +6480,7 @@ body > .cc-panel {
   font-size: 13px; line-height: 16px; font-weight: 500; color: #6A6662;
 }
 
-/* ---- Submit with AI: the request in the chat, and commenting on it (LB-277, LB-275) ----
-   proto:src/artifacts.css "commenting"; the request card's parts are what a comment points at */
+/* ---- Submit with AI: the request in the chat (LB-277); no commenting on the draft (LB-315) ---- */
 .lb-rq-chat { margin-top: 12px; }
 .lb-rq-chat .artifact { width: 100%; }
 /* the suggestions come after the reply's copy / like / dislike row, as the enterprise chat has
@@ -6501,42 +6497,6 @@ body > .cc-panel {
 .cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
 .cv-copilot-chat .lb-rq-chat .artifact-open { border: 1px solid var(--line); }
 .lb-rq-ico { color: var(--text-soft); }
-.artifact-shell[data-commenting="true"] .rqb-title,
-.artifact-shell[data-commenting="true"] .rqb-sum,
-.artifact-shell[data-commenting="true"] .rqv-h,
-.artifact-shell[data-commenting="true"] .rqb-row,
-.artifact-shell[data-commenting="true"] .rqb-need {
-  transition: box-shadow var(--fast) var(--ease);
-}
-.artifact-shell[data-commenting="true"] .rqb-title:hover,
-.artifact-shell[data-commenting="true"] .rqb-sum:hover,
-.artifact-shell[data-commenting="true"] .rqv-h:hover,
-.artifact-shell[data-commenting="true"] .rqb-row:hover,
-.artifact-shell[data-commenting="true"] .rqb-need:hover {
-  box-shadow: 0 0 0 2px var(--gold);
-  border-radius: 4px;
-}
-.cmt-pop {
-  position: fixed; z-index: 460; width: 320px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.08), 0 24px 48px -20px rgba(70,66,58,.45);
-  padding: 12px 13px 13px;
-}
-.cmt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.cmt-t { font-size: 13.4px; font-weight: 550; }
-.cmt-box {
-  width: 100%; box-sizing: border-box;
-  font: inherit; font-size: 13.4px; line-height: 1.55; color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line-strong); border-radius: 10px;
-  padding: 9px 11px; resize: vertical;
-  transition: border-color var(--fast) var(--ease);
-}
-.cmt-box:focus { outline: none; border-color: var(--text-faint); }
-.cmt-acts { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
-.cmt-acts .btn { font-size: 12.6px; }
 /* ---- playbook comments (LB-267): a request's comments pane (rqp-cpanel) beside the sheet ---- */
 /* the pane's column is the request page's (--cp-w), named, because the pane is a size container
    (container: cp) and reports no width of its own to an auto column; it fills the column */
