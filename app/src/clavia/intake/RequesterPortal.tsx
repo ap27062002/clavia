@@ -75,7 +75,20 @@ export default function RequesterPortal() {
   // THE ACTIVITY READ IS NARROWED AT THE SERVER (LB-85): the `true` argument means an
   // internal note is not fetched at all, rather than fetched and hidden. `said` below keeps
   // `a.portal === true` as a second line of defence, not as the boundary.
-  const { data: activityRows } = useRequestActivity(r?.id, 1, true)
+  // How far back the messages reach (LB-133): the newest page first, and Show earlier
+  // messages asks for one more, as legal's Activity tab does. Back to the newest page on
+  // another request.
+  const [activityPages, setActivityPages] = useState(1)
+  const [pagesFor, setPagesFor] = useState(r?.id)
+  if (pagesFor !== r?.id) {
+    setPagesFor(r?.id)
+    setActivityPages(1)
+  }
+  const { data: readRows, loading: activityLoading, hasMore: moreActivity } = useRequestActivity(r?.id, activityPages, true)
+  // a bigger page is a new read, empty while it runs: the messages already shown stay
+  const [lastRows, setLastRows] = useState<{ id: string | undefined; rows: typeof readRows }>({ id: undefined, rows: undefined })
+  if (readRows && readRows !== lastRows.rows) setLastRows({ id: r?.id, rows: readRows })
+  const activityRows = readRows ?? (lastRows.id === r?.id ? lastRows.rows : undefined)
   // THE DOCUMENT READ IS NOT NARROWED, on purpose. Nobody marks a document shared — the PM
   // took sharing out (pm:answers.md:81 "everyone on a request sees every document on it"),
   // so `legal_document.shared` is a column nothing sets, and filtering on it showed the
@@ -385,6 +398,12 @@ export default function RequesterPortal() {
                 </div>
               )
             })}
+            {/* newest first, so the older messages are asked for at the foot of the list */}
+            {(moreActivity || (activityLoading && activityPages > 1)) && (
+              <button className="pb-btn" type="button" disabled={activityLoading} onClick={() => setActivityPages((p) => p + 1)}>
+                {activityLoading ? 'Loading earlier messages…' : 'Show earlier messages'}
+              </button>
+            )}
           </div>
         </section>
       </main>

@@ -234,7 +234,13 @@ const dayLabel = (epoch: number) => {
     ? 'Today'
     : diff === -1
       ? 'Yesterday'
-      : new Date(epoch).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      : new Date(epoch).toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          // a day from another year says which (LB-133), or last November reads as this one
+          ...(new Date(epoch).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
+        })
 }
 
 /** An activity row, with every id already resolved to something a person can read. */
@@ -1407,7 +1413,8 @@ export default function RequestPage() {
   const channel = channelByKey(r.source)
   // The requester's first name, said the one way the whole page says it — the composer's
   // switch, the Waiting pill and the thread all read it from here (`eventCtx.first`).
-  const first = (submitter ?? 'the requester').split(/\s+/)[0]!
+  // the first name, or the whole of "the requester" when nobody is named (LB-133: it read "Reply to the")
+  const first = submitter ? submitter.split(/\s+/)[0]! : 'the requester'
   // WHO MAY BE MESSAGED. Somebody has to be there to write to, and it must not be you: a
   // lawyer who submitted the request themselves has nobody to message, and the reference
   // gates on exactly that (proto:src/modules-work.js:2772 `r.submitter !== USER.name`).
@@ -1462,16 +1469,19 @@ export default function RequestPage() {
   }
 
   const say = () => sayGate.run(sayOnce)
+  // An internal note is legal's (screen.request-page.say-note: lawyers and legal admins). Anyone
+  // else on this page writes a reply, which is the one kind their own view can show them (LB-133).
+  const sayAs: 'reply' | 'note' = legal ? sayKind : 'reply'
 
   const sayOnce = async () => {
-    const body = note.trim()
-    if (!body) return
-    const text = body[0]!.toUpperCase() + body.slice(1)
-    // Read off the words that are actually SENT, not off `note`, because the first letter is
-    // raised above — so a name is only stored while it stands in the text being written (LB-96).
+    const text = note.trim()
+    if (!text) return
+    // The words go as they were typed (legal-activity.legal-intake-add-note: "holding the words
+    // as they were typed"; LB-133 took out the raised first letter). Mentions are read off the
+    // words SENT, so a name is only stored while it stands in the text being written (LB-96).
     const mentions = keptMentions(text, picked)
     try {
-      const result = await addNote({ id: r.id, kind: sayKind, text, mentions })
+      const result = await addNote({ id: r.id, kind: sayAs, text, mentions })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       setPicked([])
@@ -2267,40 +2277,43 @@ export default function RequestPage() {
           at sign is the reference's own button in the same row (proto src/modules-work.js:2709)
           and opens on a typed `@` as well. What a mention stores is settled by
           dec.2026-10-31.a-mention-is-an-id-and-a-name; nobody is told yet (LB-42). */}
-      <div className="rqx-say">
-        <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
-          <span className="mx-seg-thumb" aria-hidden="true" />
-          {(
-            [
-              ['reply', `Reply to ${eventCtx.first}`],
-              ['note', 'Internal note'],
-            ] as const
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              className="mx-seg-b"
-              type="button"
-              role="radio"
-              aria-checked={sayKind === k}
-              disabled={posting || sayGate.busy}
-              onClick={() => {
-                setSayKind(k)
-                boxRef.current?.focus()
-              }}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Only legal chooses: anyone else on this page writes a reply (see `sayAs`) */}
+      {legal && (
+        <div className="rqx-say">
+          <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayAs}>
+            <span className="mx-seg-thumb" aria-hidden="true" />
+            {(
+              [
+                ['reply', `Reply to ${eventCtx.first}`],
+                ['note', 'Internal note'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className="mx-seg-b"
+                type="button"
+                role="radio"
+                aria-checked={sayAs === k}
+                disabled={posting || sayGate.busy}
+                onClick={() => {
+                  setSayKind(k)
+                  boxRef.current?.focus()
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
             ref={boxRef}
             className="mx-reply-in"
             rows={1}
-            placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
-            aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
+            placeholder={sayAs === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
+            aria-label={sayAs === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
             readOnly={posting || sayGate.busy}
             aria-busy={posting || sayGate.busy}
@@ -2317,6 +2330,9 @@ export default function RequestPage() {
               }
             }}
             onKeyDown={(e) => {
+              // A key that ends a word being composed (Japanese, Chinese, Korean input) belongs
+              // to the input method: Enter there picks the word, it is not a send (LB-133)
+              if (e.nativeEvent.isComposing) return
               // While the list is open it owns Enter and Escape: Enter would otherwise post a
               // half-typed name, and Escape should shut the list before it clears anything.
               if (mentionAt && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && mentionCandidates.length))) {
@@ -2349,6 +2365,13 @@ export default function RequestPage() {
           </button>
         </div>
       </div>
+      {/* who will read it, in the book's words (legal-activity.legal-intake-add-note
+          t.the-requester-sees-this, t.never-shown-a-note) */}
+      <p className="rqx-say-who">
+        {sayAs === 'reply'
+          ? 'The requester sees this in their own view of the request.'
+          : 'Only people in legal see this. The requester is never shown a note.'}
+      </p>
       {/* The button is the ANCHOR and the caret is the PLACEMENT — see `mentionPoint` for why
           those are two different things. No `search` prop: what is typed in the note IS the
           search, and a second box inside the card would be a second place to type the same

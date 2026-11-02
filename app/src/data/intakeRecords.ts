@@ -33,7 +33,7 @@ import { ENTITY, gte, lt } from './bindings'
 import type { LeafFilter } from './bindings'
 import { useSignedInUser, type SignedInUser } from './signedInUser'
 import { usersOf, type PlatformUser } from './users'
-import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
+import { useCallableReadChunks, useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { StorageBinding, UseDataResult } from '@/lib/data'
 import { GATED_READS } from './gatedReads'
 import type { CallableBinding } from './callable'
@@ -2039,6 +2039,37 @@ export function useDraftForChat(caseId: string | undefined): UseDataResult<Reque
 
 /** How many more thread entries each "Show earlier" press asks the server for. */
 export const ACTIVITY_PAGE_SIZE = 50
+/** The most rows `Legal Intake | List Activity (gated)` answers in one call (`if (limit > 100) limit = 100`). */
+const ACTIVITY_READ_MAX = 100
+/** How far each older read reaches back into the one before it, so a row written meanwhile is not lost. */
+const ACTIVITY_READ_OVERLAP = 10
+
+/**
+ * Where the reads past the first ACTIVITY_READ_MAX rows start, to cover the newest `want` rows.
+ * Each starts ACTIVITY_READ_OVERLAP rows before the previous read ended.
+ */
+export function olderActivityOffsets(want: number): number[] {
+  const offsets: number[] = []
+  for (let end = ACTIVITY_READ_MAX; end < want; ) {
+    const offset = end - ACTIVITY_READ_OVERLAP
+    offsets.push(offset)
+    end = offset + ACTIVITY_READ_MAX
+  }
+  return offsets
+}
+
+/** The first read and the older ones as one newest-first list: each row once, at most `want`. */
+export function mergeActivityReads<R extends { id?: unknown }>(head: R[], older: R[], want: number): R[] {
+  const seen = new Set<string>()
+  return [...head, ...older]
+    .filter((row) => {
+      const id = String(row.id ?? '')
+      if (seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+    .slice(0, want)
+}
 
 /**
  * A request's activity, oldest first on screen, `at` ordering with `id` as the tiebreak.
@@ -2081,8 +2112,12 @@ export function useRequestActivity(
    */
   portalOnly = false,
 ): UseDataResult<RequestActivityRow[]> {
-  const limit = ACTIVITY_PAGE_SIZE * Math.max(1, pages)
-  const result = useLegalRead<LegalActivityRow[]>('intake-request-activity', GATED_READS.activity, {
+  const want = ACTIVITY_PAGE_SIZE * Math.max(1, pages)
+  // The gated read answers at most ACTIVITY_READ_MAX rows a call; past that the older rows
+  // come from more reads at real offsets (see below). The storage fallback has no such cap.
+  const gated = GATED_READS.activity
+  const limit = gated ? Math.min(want, ACTIVITY_READ_MAX) : want
+  const result = useLegalRead<LegalActivityRow[]>('intake-request-activity', gated, {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -2102,8 +2137,48 @@ export function useRequestActivity(
   // Through the gated read the SERVER already holds back internal lines from anyone outside
   // legal. `portalOnly` still narrows here for legal previewing the requester's view, who may
   // read everything and is only choosing to see less.
+  //
+  // PAST THE CAP (LB-133). Growing one read's limit stops at the automation's 100: asked for
+  // 150 it answered 100, the page looked short, and "Show earlier activity" went away with
+  // every older entry out of reach. So beyond the first 100 the older rows are read in more
+  // calls at real offsets. Each starts ACTIVITY_READ_OVERLAP rows before the last one ended
+  // and the rows are matched by id, so an entry written between two reads (which pushes every
+  // older row down by one) is neither skipped nor shown twice.
+  const offsets = gated && requestRowId ? olderActivityOffsets(want) : []
+  const older = useCallableReadChunks<LegalActivityRow>(
+    offsets.length ? { binding: gated, object: ENTITY.legalActivity, parameters: { request_id: requestRowId ?? '' } } : null,
+    offsets,
+    ACTIVITY_READ_MAX,
+  )
+  const head = result.data
+  const merged = useMemo(() => {
+    if (!offsets.length || !head) return head
+    if (!older.rows) return undefined
+    return mergeActivityReads(head, older.rows, want)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [head, older.rows, offsets.length, want])
+  const total = result.total
+  const combined: UseDataResult<LegalActivityRow[]> = offsets.length
+    ? {
+        data: merged,
+        loading: result.loading || (!!head && !older.rows && !older.error),
+        error: result.error ?? older.error,
+        refetch: () => {
+          result.refetch()
+          older.refetch()
+        },
+        total,
+        hasMore: merged === undefined ? undefined : total !== undefined ? total > merged.length : older.lastFull,
+      }
+    : result
+  // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
+  // read holds are never mutated.
+  //
+  // Through the gated read the SERVER already holds back internal lines from anyone outside
+  // legal. `portalOnly` still narrows here for legal previewing the requester's view, who may
+  // read everything and is only choosing to see less.
   return useMapped(
-    result,
+    combined,
     (rows) =>
       rows
         .filter((r) => !portalOnly || !GATED_READS.activity || r.internal === false)

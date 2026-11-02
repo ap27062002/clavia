@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react'
-import { useQueryClient, type Query } from '@tanstack/react-query'
+import { useQueries, useQueryClient, type Query } from '@tanstack/react-query'
 import {
   getExecuteWorkflowNodeQueryKey,
+  getExecuteWorkflowNodeQueryOptions,
   useExecuteWorkflowNode,
   useExecuteWorkflowNodeMutation,
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
@@ -139,6 +140,67 @@ function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T
         ? undefined
         : pageHasMore(rows.length, config?.limit ?? 200, config?.offset ?? 0, total, out?.hasMore === true),
   }
+}
+
+/**
+ * MORE OF ONE GATED READ, at fixed offsets (LB-133).
+ *
+ * A gated read answers at most what its automation allows in one call (List Activity: 100
+ * rows), so a list that must reach its end cannot only grow one read's `limit`. This reads the
+ * same automation with the same parameters at each of `offsets`, `limit` rows each, as
+ * separate cache entries that `useRefresh(object)` re-reads with the rest. Rows come back in
+ * offset order; the caller removes any a later write pushed into two chunks.
+ */
+export function useCallableReadChunks<T>(
+  config: CallableReadBinding | null,
+  offsets: number[],
+  limit: number,
+): { rows: T[] | undefined; loading: boolean; error: unknown; refetch: () => void; lastFull: boolean } {
+  const binding = config?.binding ?? null
+  if (binding && config) {
+    const ids = READS_BY_OBJECT.get(config.object) ?? new Set<string>()
+    ids.add(binding.automationId)
+    READS_BY_OBJECT.set(config.object, ids)
+  }
+  const params = JSON.stringify(config?.parameters ?? {})
+  const results = useQueries({
+    queries: (binding ? offsets : []).map((offset) =>
+      getExecuteWorkflowNodeQueryOptions({
+        id: binding!.id,
+        context: binding!.context ?? {},
+        inputs: {
+          ...binding!.storedInputs,
+          parameters: { ...JSON.parse(params), offset, limit, __internals__: internals() },
+        },
+      }),
+    ),
+  })
+  const outs = results.map((q) => (q.data as { response?: GatedPage<T[]> } | null | undefined)?.response)
+  // what the memo below reads: each chunk's state, when its data and its error last changed
+  const key = results.map((q) => `${q.status}:${q.isLoading ? 1 : 0}:${q.dataUpdatedAt}:${q.errorUpdatedAt}`).join(',')
+  return useMemo(() => {
+    let refused: unknown
+    const rows: unknown[] = []
+    let lastFull = false
+    for (const [i, out] of outs.entries()) {
+      if (!out) return { rows: undefined, loading: results[i]!.isLoading, error: results[i]!.error, refetch: () => results.forEach((q) => void q.refetch()), lastFull: false }
+      if (out.success === false && !/not found/i.test(out.message ?? '')) {
+        refused = new Error(out.message || 'This could not be read.')
+        break
+      }
+      const page = extractPage<unknown>(out.rows ?? []).records
+      rows.push(...page)
+      lastFull = page.length >= limit
+    }
+    return {
+      rows: refused ? undefined : (rows as T[]),
+      loading: false,
+      error: refused,
+      refetch: () => results.forEach((q) => void q.refetch()),
+      lastFull,
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
 }
 
 /** What every gated read returns: a page, or one row, or a refusal. */
