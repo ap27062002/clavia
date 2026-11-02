@@ -162,8 +162,9 @@ export function parseSnapshot(row: PlaybookVersionRow, fallbackName: string): Pl
   const clauses = list.map((item, i) => {
     const c = (item ?? {}) as Record<string, unknown>
     // the stored-row shape carries `title`/`starting_position`; the view model
-    // carries `topic`/`preferred`
-    const isRow = 'starting_position' in c || 'title' in c || 'not_acceptable' in c
+    // carries `topic`/`preferred`. The publish automation leaves empty wordings out, so a
+    // clause it wrote with none still says which it is by its `clause_order`
+    const isRow = 'starting_position' in c || 'title' in c || 'not_acceptable' in c || 'clause_order' in c
     if (!isRow) {
       const fallbacks = Array.isArray(c.fallbacks) ? c.fallbacks : []
       return {
@@ -183,7 +184,11 @@ export function parseSnapshot(row: PlaybookVersionRow, fallbackName: string): Pl
     }
     return toClause({
       ...(c as unknown as PlaybookClauseRow),
-      clause_key: text(c.clause_key) || `snap-${i}`,
+      // the publish automation writes the clause's key as `id`, with the `<playbook_key>-`
+      // in front of it taken off (lb-playbook-publish). Read as `snap-<n>`, a published
+      // clause matched no stored clause, so a comment on its words was never saved (PB-23);
+      // `snapshotClauseKeys` gives the stored keys it can stand for
+      clause_key: text(c.clause_key) || text(c.id) || `snap-${i}`,
     })
   })
   return {
@@ -191,6 +196,16 @@ export function parseSnapshot(row: PlaybookVersionRow, fallbackName: string): Pl
     description: text(snap.description),
     clauses,
   }
+}
+
+/**
+ * The stored clause keys a clause on screen can stand for, likeliest first. A clause of the
+ * playbook as it is now carries its own key; one read from a published snapshot carries the
+ * key with `<playbook_key>-` taken off, which only the playbook's key can put back.
+ */
+export function snapshotClauseKeys(id: string, playbookKey: string): string[] {
+  if (!id || id.startsWith(`${playbookKey}-`)) return [id]
+  return [id, `${playbookKey}-${id}`]
 }
 
 /** A version row as the version menu and the read-only banner read it. */
@@ -331,3 +346,59 @@ export function editedSince<T extends object>(want: T, was: T | undefined): Part
     Object.entries(want).filter(([k, v]) => v !== (was as Record<string, unknown>)[k]),
   ) as Partial<T>
 }
+
+// ─── The positions of a clause, in the order a negotiation walks them (PB-02) ──────────
+
+/** The names of a clause's positions, as the Word add-in's picker names them (positionLabels.ts). */
+export const STARTING_POSITION = 'Starting Position'
+export const NOT_ACCEPTABLE = 'Not acceptable'
+export const fallbackLabel = (index: number) => `Fallback ${index + 1}`
+
+export type PositionCard =
+  | { kind: 'preferred'; label: string }
+  | { kind: 'fallback'; label: string; index: number }
+  | { kind: 'walkaway'; label: string }
+
+/**
+ * The position cards of a clause, top to bottom: Starting Position, Fallback 1 … Fallback N,
+ * then Not acceptable. Only the order on screen; the stored row keeps its own columns, and a
+ * fallback added is pushed onto `fallbacks`, so it lands just above Not acceptable.
+ */
+export function positionCards(c: Pick<Clause, 'fallbacks'>): PositionCard[] {
+  return [
+    { kind: 'preferred', label: STARTING_POSITION },
+    ...c.fallbacks.map((_, index) => ({ kind: 'fallback' as const, label: fallbackLabel(index), index })),
+    { kind: 'walkaway', label: NOT_ACCEPTABLE },
+  ]
+}
+
+// ─── The clause list in a narrow playbook (PB-04, PB-05) ───────────────────────────────
+
+/**
+ * Below this width the playbook cannot hold the clause list (280px) and a readable sheet
+ * beside it: the comments pane open at ~1024px, or the playbook docked beside the chat.
+ */
+export const NARROW_PLAYBOOK_PX = 720
+
+/** Is a playbook this wide too narrow for the clause list beside the sheet? 0 is not measured yet. */
+export const isNarrowPlaybook = (width: number) => width > 0 && width < NARROW_PLAYBOOK_PX
+
+/**
+ * Where the clause list goes. Wide, it is a column the person may hide. Narrow, it steps
+ * aside on its own, so the sheet keeps the width; "Show Clause List" lays it over the sheet
+ * rather than squeezing the sheet down to a few letters a line.
+ */
+export function clauseListLayout(narrow: boolean, hiddenByChoice: boolean, peek: boolean): { hidden: boolean; over: boolean } {
+  if (!narrow) return { hidden: hiddenByChoice, over: false }
+  return { hidden: !peek, over: peek }
+}
+
+/** Below this width the comments pane (at least 380px) would leave the sheet a sliver. */
+export const COMMENTS_BESIDE_MIN_PX = 700
+
+/**
+ * Where the comments pane goes in a playbook this wide: beside the sheet, or laid over it
+ * from the right, as a drawer, when side by side would crush the sheet (docked beside the
+ * chat, a small window). `width` 0 is not measured yet.
+ */
+export const commentsBeside = (width: number): 'beside' | 'over' => (width > 0 && width < COMMENTS_BESIDE_MIN_PX ? 'over' : 'beside')

@@ -2,7 +2,7 @@
 // copy it. The copy is the cloner's — the duplicate automation runs as them, so the platform
 // stamps them as its owner — and it is private, unpublished and has no chat: the automation
 // copies the name, the description and the clauses, and none of the sharing fields. It is
-// named "<name> (Cloned)" and opens at once on its own page, where Edit with chat is the way
+// named "<name> copy", as the list's Duplicate names it (PB-19: one rule for both), and opens at once on its own page, where Edit with chat is the way
 // to start a chat on it. Once the copy is on screen it says "You're now viewing your copy.",
 // as the enterprise chat does (useAnnounceClonedCopy): said by the page that shows the copy,
 // not by the one that cloned it.
@@ -17,7 +17,8 @@ import { ENTITY, useDuplicatePlaybook, useRefresh } from '@/data'
 
 export const VIEWING_COPY = "You're now viewing your copy."
 
-export const clonedName = (name: string | undefined) => `${(name ?? '').trim() || 'Untitled playbook'} (Cloned)`
+/** A copy's name, for Clone and for the list's Duplicate alike: "<name> copy". */
+export const clonedName = (name: string | undefined) => `${(name ?? '').trim() || 'Untitled playbook'} copy`
 
 export function useClonePlaybook() {
   const { duplicate } = useDuplicatePlaybook()

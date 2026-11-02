@@ -1607,6 +1607,8 @@
 .ver-banner-a { display: flex; align-items: center; gap: 6px; flex: none; }
 .ver-banner-a .btn { font-size: 12.2px; padding: 5px 11px; }
 .deck-view[data-banner="true"] { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+/* one grid row under the header holds every banner the playbook has at once */
+.deck-banners { display: flex; flex-direction: column; min-width: 0; }
 .artifact-shell[data-readonly="true"] [contenteditable] { pointer-events: none; }
 .xp-publish[data-state="off"] .xp-lock { color: var(--text-soft); }
 .xp-publish[data-scope="org"]  .xp-lock { color: var(--gold); }
@@ -1832,6 +1834,17 @@
   opacity: 1; visibility: visible; transform: none;
   transition: opacity 220ms var(--ease) 180ms, transform 340ms var(--pb-open) 140ms, visibility 0s;
 }
+/* a narrow playbook (comments open, or docked beside the chat; PB-04, PB-05): the clause list
+   steps aside on its own (PlaybookView, clauseListLayout), and Show Clause List lays it over
+   the sheet instead of taking a column the sheet cannot spare */
+.pbv.is-narrow .pbv-scroll, .pbv.is-narrow.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px 54px; }
+.pbv.is-idx-over { grid-template-columns: 0px minmax(0, 1fr); }
+.pbv.is-idx-over .pbv-idx-wrap {
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 6;
+  width: min(var(--pbv-idx-w, 280px), 86%);
+  box-shadow: 0 10px 30px -12px rgba(20,20,19,.32);
+}
+.pbv.is-idx-over .pbv-idx { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .pbv, .pbv-idx, .pbv-show-idx, .pbv.is-idx-hidden .pbv-idx, .pbv.is-idx-hidden .pbv-show-idx { transition: none; }
 }
@@ -2087,8 +2100,8 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pbv-sheet-ghost.is-sec .pbv-ghost-n { min-width: 0; font-size: 19px; font-weight: 400; color: var(--text-faint); }
 .pbv-ghost-ct { flex: none; font-family: var(--font); font-size: 12px; color: var(--text-faint); }
 .pbv-cls.is-opening .pbv-cl-body { animation: pbvUnfold 360ms var(--ease-out) backwards; }
-/* a narrow panel (chat open beside it) keeps the clause list, as the enterprise chat does;
-   only the sheet's padding tightens */
+/* a narrow panel (chat open beside it): the sheet's padding tightens; the clause list itself
+   steps aside below NARROW_PLAYBOOK_PX (.pbv.is-narrow) */
 @container (max-width: 780px) {
   .pbv-scroll, .pbv.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px; }
   .pbv-bar { padding-left: 22px; padding-right: 14px; top: -14px; }
@@ -6420,6 +6433,14 @@ body > .cc-panel {
 /* the pane's column is the request page's (--cp-w), named, because the pane is a size container
    (container: cp) and reports no width of its own to an auto column; it fills the column */
 .artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) var(--cp-w); }
+/* too narrow for both side by side (commentsBeside): the pane is a drawer over the sheet's
+   right edge, and the sheet keeps the whole width under it (PB-04, PB-05) */
+.artifact-shell[data-comments="over"] { position: relative; }
+.artifact-shell[data-comments="over"] > .pbv-cpanel {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 7;
+  width: min(100%, 380px);
+  box-shadow: -12px 0 30px -18px rgba(20,20,19,.35);
+}
 .rqp-cpanel.pbv-cpanel { display: flex; width: auto; min-width: 0; }
 .pbc-item { display: flex; flex-direction: column; gap: 4px; }
 .pbc-on { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; color: var(--text-faint); }

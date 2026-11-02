@@ -4,9 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { CLAUSE_FIELDS, MAX_FALLBACKS, UNKNOWN_USER } from '@/data'
 import {
   canAddFallback,
+  clauseListLayout,
+  commentsBeside,
+  isNarrowPlaybook,
   desiredClauseRows,
   editedSince,
   parseSnapshot,
+  positionCards,
+  snapshotClauseKeys,
   toClause,
   toPlaybook,
   toVersion,
@@ -144,5 +149,72 @@ describe('the fourth fallback', () => {
     const asModel = { ...asRow, snapshot: JSON.stringify({ name: 'P', clauses: [{ id: 'c1', topic: 'Liability', fallbacks }] }) }
     // a fifth is more than the object holds, so it is not shown as if it would save
     expect(parseSnapshot(asModel, 'P').clauses[0]!.fallbacks.map((f) => f.text)).toEqual(['a', 'b', 'c', 'd'])
+  })
+})
+
+describe('a clause of a published version', () => {
+  // PB-23: the publish automation writes `id` (the clause key without `<playbook_key>-`), and
+  // the snapshot was read as `snap-<n>`, which matched no stored clause: a comment on a
+  // published clause's words was never saved
+  const snap = {
+    id: 'v',
+    version_key: 'pb-v1',
+    playbook: 'pb',
+    number: 1,
+    snapshot: JSON.stringify({
+      name: 'P',
+      clauses: [
+        { id: 'term', section: 'General', section_order: 1, clause_order: 1, title: 'Term', starting_position: '5 years.' },
+        { id: 'blank', section: 'General', section_order: 1, clause_order: 2 },
+      ],
+    }),
+  }
+  it('keeps the key the snapshot gives it, even with no wording', () => {
+    expect(parseSnapshot(snap, 'P').clauses.map((c) => c.id)).toEqual(['term', 'blank'])
+    expect(parseSnapshot(snap, 'P').clauses[0]).toMatchObject({ topic: 'Term', preferred: '5 years.' })
+  })
+  it('is found among the stored clauses with the playbook key put back in front', () => {
+    expect(snapshotClauseKeys('term', 'pb')).toEqual(['term', 'pb-term'])
+    expect(snapshotClauseKeys('pb-term', 'pb')).toEqual(['pb-term'])
+  })
+})
+
+describe('the position cards of a clause', () => {
+  // PB-02: Not acceptable sat between the starting position and the fallbacks
+  it('run Starting Position, Fallback 1 … N, then Not acceptable', () => {
+    const fallbacks = [
+      { text: 'a', language: '' },
+      { text: 'b', language: '' },
+    ]
+    expect(positionCards({ fallbacks }).map((p) => p.label)).toEqual(['Starting Position', 'Fallback 1', 'Fallback 2', 'Not acceptable'])
+    expect(positionCards({ fallbacks: [] }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable'])
+  })
+  it('puts a fallback added just above Not acceptable', () => {
+    const cards = positionCards({ fallbacks: [{ text: '', language: '' }] })
+    expect(cards.at(-2)).toEqual({ kind: 'fallback', label: 'Fallback 1', index: 0 })
+    expect(cards.at(-1)?.kind).toBe('walkaway')
+  })
+})
+
+describe('the clause list in a narrow playbook', () => {
+  // PB-04, PB-05: the comments pane at ~1024px, or the chat beside it, squeezed the sheet
+  it('is a column the person may hide when there is room', () => {
+    expect(isNarrowPlaybook(1000)).toBe(false)
+    expect(clauseListLayout(false, false, false)).toEqual({ hidden: false, over: false })
+    expect(clauseListLayout(false, true, true)).toEqual({ hidden: true, over: false })
+  })
+  it('steps aside on its own when narrow, and is laid over the sheet when asked for', () => {
+    expect(isNarrowPlaybook(560)).toBe(true)
+    expect(clauseListLayout(true, false, false)).toEqual({ hidden: true, over: false })
+    expect(clauseListLayout(true, false, true)).toEqual({ hidden: false, over: true })
+  })
+  it('is left as chosen until the width is measured', () => {
+    expect(isNarrowPlaybook(0)).toBe(false)
+  })
+  it('lays the comments over the sheet when both cannot fit side by side', () => {
+    expect(commentsBeside(1200)).toBe('beside')
+    expect(commentsBeside(640)).toBe('over')
+    expect(commentsBeside(300)).toBe('over')
+    expect(commentsBeside(0)).toBe('beside')
   })
 })

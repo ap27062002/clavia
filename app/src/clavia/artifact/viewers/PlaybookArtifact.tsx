@@ -7,8 +7,9 @@
 // Versions row of ArtifactTitleMenu): newest first, each row its number, its own title and
 // when it was taken, "Latest" on the newest. On the full page the owner reaches them from
 // the name menu; the header switcher is beside the chat, and for anyone who is not the owner,
-// and only once there are two versions to switch between. An older version is read-only and
-// says nothing more, as there.
+// and only once there are two versions to switch between. An older version is read-only; the
+// enterprise chat's says nothing more, as there. Here the owner is also told which version is on
+// screen, with Back to latest (PB-16).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -25,7 +26,7 @@ import { openCount, PlaybookCommentButton, PlaybookCommentsPane, SelectionButton
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
-import { versionTimestamp } from '@/clavia/playbooks/playbookModel'
+import { commentsBeside, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
@@ -36,6 +37,12 @@ const PLACEHOLDER = 'Untitled playbook'
 // the enterprise chat's words (blocks.json CopilotCanvas.RenameArtifact, .Versions)
 export const RENAME_FAILED = "Couldn't rename this artifact. Try again."
 export const OPEN_VERSION_FAILED = "Couldn't open this version"
+
+/** An archived playbook's way back. Not "Restore to drafts": a published one comes back published. */
+export const RESTORE = 'Restore'
+/** What Restore did, read from the version it had published: the archive automation's unarchive. */
+export const restoredWords = (publishedVersion: number | null | undefined) =>
+  publishedVersion != null ? 'Restored. It is published again.' : 'Restored to drafts.'
 
 /**
  * The name, renamed where it is written. Nothing is saved while it is typed: Enter or
@@ -205,6 +212,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const current = open.vi ?? (owner ? last : (pb.published ?? last))
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
+  // an archived playbook reads only, and Restore is the way back to work on it (PB-10)
+  const archived = row?.status === 'archived'
+  const editable = latest && !archived
+  // the owner reading an older version is told so, with the way back (PB-16)
+  const viewingOld = owner && current !== last
   // Comments (LB-267, the ChargePoint way): on the version the reader is meant to be on — the
   // newest for the owner, the published one for anyone else — and read-only on any other.
   const onLatest = owner ? current === last : current === (pb.published ?? last)
@@ -212,17 +224,28 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [commentDraft, setCommentDraft] = useState<PlaybookCommentDraft | null>(null)
   const shellRef = useRef<HTMLDivElement>(null)
+  // too narrow for the playbook and the comments side by side (docked beside the chat, or a
+  // small window), the pane is laid over the sheet instead of crushing it (PB-04, PB-05)
+  const [shellNarrow, setShellNarrow] = useState(false)
+  useLayoutEffect(() => {
+    const el = shellRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(([entry]) => entry && setShellNarrow(commentsBeside(entry.contentRect.width) === 'over'))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const comments = usePlaybookComments(row?.id)
   const shownClauses = latest ? pb.clauses : (versions[current]?.snap.clauses ?? pb.clauses)
   const commentClauses: CommentClause[] = useMemo(
     () =>
       shownClauses.map((c) => ({
         key: c.id,
-        recordId: clauseRecordId(c.id),
+        // a clause of a published version names its stored row without the playbook key in front (PB-23)
+        recordId: snapshotClauseKeys(c.id, pb.id).map(clauseRecordId).find(Boolean),
         title: c.topic,
         text: [c.covers, c.preferred, c.preferred_language, c.walkaway, c.walkaway_language, ...c.fallbacks.flatMap((f) => [f.text, f.language])].filter(Boolean).join('\n'),
       })),
-    [shownClauses, clauseRecordId],
+    [shownClauses, clauseRecordId, pb.id],
   )
   // select words in a clause and a Comment button appears beside them (the request page's way)
   const selection = useClauseSelection(shellRef, !!row && onLatest)
@@ -272,7 +295,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path
   const editWithChat = () => {
-    if (!owner) return
+    if (!owner || archived) return
     const id = playbookThread(pb)
     const route = `/chat/${id}`
     navigate(route)
@@ -356,12 +379,15 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
 
-  const restoreToDrafts = async () => {
+  // The archive automation's unarchive puts a playbook back to `live` when it has a published
+  // version and to `draft` when it never had one (lb-playbook-archive), so it is "Restore",
+  // and the toast says where it went (PB-09)
+  const restore = async () => {
     try {
       await archive({ playbookKey: pb.id, action: 'unarchive' })
       refresh(ENTITY.playbook)
       reload()
-      toast('Back in drafts.')
+      toast(restoredWords(row?.published_version))
     } catch (failure) {
       toast(failureMessage(failure, 'This playbook could not be changed.'))
     }
@@ -374,7 +400,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const titleMenu: MenuEntry[] = !mine
     ? [cloneItem]
     : [
-        ...(latest ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
+        ...(editable ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
         ...(versions.length > 0
           ? [
               {
@@ -397,7 +423,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           : []),
         cloneItem,
         // an archived playbook's way back, now the list's row menu is Copy Link and Download
-        ...(row?.status === 'archived' ? [{ label: 'Restore to drafts', icon: 'retry', run: () => void restoreToDrafts() } as MenuEntry] : []),
+        ...(archived ? [{ label: RESTORE, icon: 'retry', run: () => void restore() } as MenuEntry] : []),
         { rule: true },
         { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
       ]
@@ -406,9 +432,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
   const lead = leadButton(open)
+  // the line or lines under the header: a failed save, the version on screen, an archive
+  const banner = !!saveError || viewingOld || archived
 
   return (
-    <div className="deck-view" data-kind="playbook" data-banner={String(!!saveError)}>
+    <div className="deck-view" data-kind="playbook" data-banner={String(banner)}>
       <header className="deck-top">
         <div className="deck-top-lead">
           {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
@@ -448,7 +476,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                 <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
                 <span className="caret" aria-hidden="true" />
               </button>
-            ) : latest ? (
+            ) : editable ? (
               <NameField pb={pb} onRename={rename} autoFocus={renaming} onDone={() => setRenaming(false)} />
             ) : (
               <span className="deck-title-name" title={pb.name || undefined}>
@@ -459,12 +487,15 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {/* the owner's only, and not there at all for anyone else; it steps aside while the
               name is being renamed */}
           {full && owner && !renaming && (
+            // an archived playbook is restored before it is worked on (PB-10)
+            !archived && (
             <button className="xp-btn xp-edit" type="button" onClick={editWithChat}>
               <span className="xp-lock" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: BUBBLE }} />
               </span>
               Edit with chat
             </button>
+            )
           )}
         </div>
         <div className="deck-top-actions">
@@ -501,7 +532,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           )}
           {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
               while the app's settings turn sharing off, as its CanvasPublishButton is */}
-          {mine && sharingOn() && (
+          {/* not on an archived playbook (Restore it first), nor on an older version (PB-10, PB-16) */}
+          {mine && sharingOn() && !archived && !viewingOld && (
             <button
               className="xp-btn xp-publish"
               type="button"
@@ -534,14 +566,51 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
       {/* a save that failed must not be silent: the text is on screen but not
           in the records, and only the editor knows that */}
-      {saveError && (
-        <div className="ver-banner" role="alert">
-          <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
+      {banner && (
+        <div className="deck-banners">
+          {saveError && (
+            <div className="ver-banner" role="alert">
+              <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
+            </div>
+          )}
+          {/* an older version says which one it is, with the way back to the playbook (PB-16) */}
+          {viewingOld && (
+            <div className="ver-banner" role="status">
+              <span className="ver-banner-t">
+                <b>Viewing v{versions[current]?.number ?? current + 1}</b> · read-only
+              </span>
+              <span className="ver-banner-a">
+                <button className="btn" type="button" onClick={() => setVersion(null)}>
+                  Back to latest
+                </button>
+              </span>
+            </div>
+          )}
+          {/* an archived playbook says so; Restore is the way back to working on it (PB-10) */}
+          {archived && !viewingOld && (
+            <div className="ver-banner" role="status">
+              <span className="ver-banner-t">
+                <b>Archived</b> · read-only{mine ? '. Restore it to edit or publish it.' : ''}
+              </span>
+              {mine && (
+                <span className="ver-banner-a">
+                  <button className="btn" type="button" onClick={() => void restore()}>
+                    {RESTORE}
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      <div className="artifact-shell" ref={shellRef} data-readonly={String(!latest)} data-comments={commentsOpen && row ? 'on' : undefined}>
-        <PlaybookView key={`${pb.id}:${current}`} pb={pb} vi={latest ? null : current} change={change} newClause={newClause} />
+      <div
+        className="artifact-shell"
+        ref={shellRef}
+        data-readonly={String(!latest)}
+        data-comments={commentsOpen && row ? (shellNarrow ? 'over' : 'on') : undefined}
+      >
+        <PlaybookView key={`${pb.id}:${current}`} pb={pb} vi={latest ? null : current} change={change} newClause={newClause} readOnly={archived} />
         {commentsOpen && row && (
           <PlaybookCommentsPane
             playbookId={row.id}
@@ -549,6 +618,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             clauses={commentClauses}
             canComment={onLatest}
             isOwner={owner}
+            editing={editable}
             draft={commentDraft}
             onDraft={setCommentDraft}
             onJump={jumpTo}
