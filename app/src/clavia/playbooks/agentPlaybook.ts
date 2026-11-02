@@ -29,8 +29,10 @@ export function agentPlaybookOf(all: CopilotMessage[]): { artifactId: string; en
  * that copy never sees edits made by hand on the sheet; without this, the agent's next save
  * (and the import that follows it) would put them back the way the agent last wrote them.
  */
-export function playbookForAgent(pb: Pick<Playbook, 'name' | 'clauses'>): string {
+export function playbookForAgent(pb: Pick<Playbook, 'name' | 'clauses'> & { description?: string }): string {
   const out: string[] = [`# ${pb.name}`]
+  // the description is the person's too: an agent copy without it comes back with one of its own
+  if (pb.description?.trim()) out.push('', `Description: ${pb.description.trim()}`)
   let section = ''
   pb.clauses.forEach((c, i) => {
     if ((c.section || 'General') !== section) {
@@ -44,4 +46,37 @@ export function playbookForAgent(pb: Pick<Playbook, 'name' | 'clauses'>): string
 }
 
 export const CURRENT_PLAYBOOK_NOTE =
-  'This is the playbook as it reads now, including edits made by hand. Start every change from it, keep everything you are not asked to change exactly as written here, and save the whole playbook.'
+  'This is the playbook as it reads now, including edits made by hand. Start every change from it, keep everything you are not asked to change exactly as written here (its description included), and save the whole playbook.'
+
+/** What the person last asked in the conversation: the newest of their messages, by time. */
+export function lastAsk(all: CopilotMessage[]): string {
+  let newest: { text: string; at: number } | undefined
+  for (const m of all) {
+    const one = m as { messageType?: string; text?: string; createdTime?: number }
+    // the copilot's own name for a person's message
+    if (one.messageType !== 'Fan' || typeof one.text !== 'string') continue
+    const at = one.createdTime ?? 0
+    if (!newest || at >= newest.at) newest = { text: one.text, at }
+  }
+  return newest?.text ?? ''
+}
+
+const ASKS_ABOUT_DESCRIPTION = /\b(description|describe it|summary)\b/i
+
+/**
+ * The description to write back after the agent's playbook is brought in, or null when the
+ * import's own may stand (PB-01).
+ *
+ * The import copies the agent's record whole, and the agent's record carries a description
+ * of its own making ("Negotiation positions, red lines and fallbacks for this playbook.")
+ * whatever it was asked. So an ask to add one clause replaced the person's description. The
+ * description the playbook had before the turn is kept, unless it had none, the import kept
+ * it anyway, or the person asked about the description in the message the agent answered.
+ */
+export function descriptionToKeep(before: string | undefined, imported: string | undefined, ask: string): string | null {
+  const was = (before ?? '').trim()
+  if (!was) return null
+  if ((imported ?? '').trim() === was) return null
+  if (ASKS_ABOUT_DESCRIPTION.test(ask)) return null
+  return before ?? null
+}

@@ -31,7 +31,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, useRefresh, useUpdatePlaybook } from '@/data'
+import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useUpdatePlaybook } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
@@ -43,10 +43,10 @@ import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, pbLatestVersion, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
-import { CURRENT_PLAYBOOK_NOTE, agentPlaybookOf, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
+import { CURRENT_PLAYBOOK_NOTE, agentPlaybookOf, descriptionToKeep, lastAsk, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
 
 /** The conversation a playbook was last worked in, kept per browser so a reopen reads none. */
 const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`
@@ -204,6 +204,10 @@ function PlaybookCopilot({
   const isNew = playbookKey === NEW_PLAYBOOK
   const { playbook } = usePlaybook(isNew ? undefined : playbookKey)
   const { clauses } = usePlaybookClauses(isNew ? undefined : playbookKey)
+  const { versions } = usePlaybookVersions(isNew ? undefined : playbookKey)
+  // the version the docked playbook's v-tag shows. The reply's card names the agent's own copy's
+  // version, which counts the agent's saves, not ours (PB-07: "v1" beside a playbook at v2)
+  const version = playbook ? pbLatestVersion(toPlaybook(playbook, [], versions, () => undefined)) : undefined
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -260,7 +264,7 @@ function PlaybookCopilot({
         />
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={host} />
-          <PlaybookCards root={host} onOpen={() => openCard.current?.()} />
+          <PlaybookCards root={host} onOpen={() => openCard.current?.()} version={version} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
         {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
@@ -357,7 +361,7 @@ function ImportAgentPlaybook({
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const { chatId: status } = useCopilotStatus()
   const chatId = real(status) ?? real(mountedOn)
-  const { playbook } = usePlaybook(isNew ? undefined : playbookKey)
+  const { playbook, reread } = usePlaybook(isNew ? undefined : playbookKey)
   const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
   const refresh = useRefresh()
   const updatePlaybook = useUpdatePlaybook()
@@ -376,7 +380,7 @@ function ImportAgentPlaybook({
   )
 
   const bringIn = useCallback(
-    async (agent: NonNullable<ReturnType<typeof agentPlaybookOf>>) => {
+    async (agent: NonNullable<ReturnType<typeof agentPlaybookOf>>, ask = '') => {
       const once = sigOf(agent)
       if (done.current === once) return
       const { playbook: pb, allPlaybooks: all } = latest.current
@@ -395,12 +399,14 @@ function ImportAgentPlaybook({
         done.current = once
       }
       try {
+        // the cached row can trail a save the sheet just made, so its name and description
+        // come from the editor's draft, once written
+        const editor = isNew ? null : livePlaybookEditor(playbookKey)
+        if (editor) await editor.flush()
+        const draft = editor?.get()
+        // the description before the turn: the import writes the agent's own over it (PB-01)
+        const before = isNew ? undefined : (draft?.description ?? pb?.description)
         if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {
-          // the cached row can trail a save the sheet just made, so its name and description
-          // come from the editor's draft, once written
-          const editor = livePlaybookEditor(playbookKey)
-          if (editor) await editor.flush()
-          const draft = editor?.get()
           await updatePlaybook(pb.id, {
             ...toPayload(pb),
             ...(draft ? { name: draft.name, description: draft.description } : {}),
@@ -413,6 +419,12 @@ function ImportAgentPlaybook({
           toast(`Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ? ` (${result.skipped[0].reason.replace(/_/g, ' ')})` : ''}.`)
           return
         }
+        if (!isNew && landed.playbook_key === playbookKey) {
+          // the row as the import left it, read again: the whole record is written back
+          const fresh = await reread()
+          const keep = fresh ? descriptionToKeep(before, fresh.description, ask) : null
+          if (fresh && keep != null) await updatePlaybook(fresh.id, { ...toPayload(fresh), description: keep })
+        }
         await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
         // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
         // Otherwise show it again beside the chat, closed since or never docked (LB-218)
@@ -423,7 +435,7 @@ function ImportAgentPlaybook({
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh, openArtifact, pathname],
+    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh, openArtifact, pathname, reread],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A
@@ -467,7 +479,7 @@ function ImportAgentPlaybook({
           const agent = agentPlaybookOf(got.messages)
           opened.current = sigOf(agent)
           // built while nobody was watching: brought in only when newer than our last save
-          if (thenBringIn && agent && !isNew) void bringIn(agent)
+          if (thenBringIn && agent && !isNew) void bringIn(agent, lastAsk(got.messages))
           if (thenBringIn && agent && isNew) setOpenedAgent(agent.entityId)
         })
         .catch(() => {})
@@ -533,7 +545,7 @@ function ImportAgentPlaybook({
             setTimeout(() => readBack(tries + 1), 1200 * (tries + 1))
             return
           }
-          if (agent) void now.current.bringIn(agent)
+          if (agent) void now.current.bringIn(agent, got ? lastAsk(got.messages) : '')
         })
         .catch(() => {})
     }
