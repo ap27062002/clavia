@@ -3417,10 +3417,10 @@ body[data-bare] .br-pane { display: none; }
    chevron as `.rqd-v.is-act` above, across the whole value, and held while its list is open. */
 .rqv-pick { appearance: none; border: 0; background: none; font: inherit; color: inherit; text-align: left; flex: 1; min-width: 0; display: flex; align-items: center; margin: -4px -8px; padding: 4px 8px; border-radius: 7px; cursor: pointer; outline: 0; transition: background var(--fast) var(--ease); }
 .rqv-pick:not(:disabled):hover, .rqv-pick:focus-visible, .rqv-pick[aria-expanded="true"] { background: #F4F2EE; }
-.rqv-pick:hover .rqv-chev, .rqv-pick:focus-visible .rqv-chev, .rqv-pick[aria-expanded="true"] .rqv-chev, .rqd-v.is-act[aria-expanded="true"] .rqv-chev { opacity: 1; }
-.rqd-v.is-act[aria-expanded="true"] { background: #F4F2EE; }
+.rqv-pick:hover .rqv-chev, .rqv-pick:focus-visible .rqv-chev, .rqv-pick[aria-expanded="true"] .rqv-chev, .rqv .rqd-v.is-act[aria-expanded="true"] .rqv-chev { opacity: 1; }
+.rqv .rqd-v.is-act[aria-expanded="true"] { background: #F4F2EE; }
+.rqv-pick .pb-st-ic { color: var(--st); }
 .rqv-pick:disabled { cursor: default; }
-.rqv .rqd-v > .rqd-v.is-act { flex: 1; }
 .rqv-date { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 .rqv-link { display: inline-flex; margin: -3px -6px; padding: 3px 6px; border-radius: 6px; color: inherit; text-decoration: none; transition: background var(--fast) var(--ease); }
 .rqv-link:hover { background: #F4F2EE; }

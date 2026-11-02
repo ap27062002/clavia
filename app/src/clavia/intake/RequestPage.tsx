@@ -74,6 +74,7 @@ import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import {
   AssigneeButton,
   CELL_CHEV,
+  CellWho,
   Due,
   FieldPicker,
   FieldText,
@@ -1742,17 +1743,10 @@ export default function RequestPage() {
         )}
       </div>
     )
-  const who = (name: string | null, sub?: string) =>
-    name ? (
-      <span className="rqv-who">
-        <Face name={name} className="pb-av rqv-av" />
-        <span>{name}</span>
-        {sub && <span className="rqv-faint">{sub}</span>}
-      </span>
-    ) : (
-      <span className="rqv-none">Unassigned</span>
-    )
+  const who = (name: string | null, sub?: string) => <CellWho name={name} sub={sub} none="Unassigned" />
   const dueDays = daysUntil(r.due)
+  // the assignee or a legal admin (dec.2026-11-02.who-may-change-a-request), as DueButton
+  const mayChangeDue = !editing && canWorkRequest(signedIn, r.assignee_user_id)
   const details = (
     <>
       <section className="rqv">
@@ -1803,28 +1797,28 @@ export default function RequestPage() {
             'Due',
             longDate(r.due) ? (
               <>
-              <span className="rqv-who">
-                {longDate(r.due)}
-                {dueDays !== null && isOpen(r) && (
-                  <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
-                    {dueDays === 0
-                      ? 'today'
-                      : dueDays === 1
-                        ? 'tomorrow'
-                        : dueDays > 1
-                          ? `in ${dueDays} days`
-                          : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
-                  </span>
-                )}
-                {/* our own calendar, anchored to this value — see `useDatePicker` */}
-                {duePicker.picker}
-              </span>
-              {!editing && CELL_CHEV}
+                <span className="rqv-who">
+                  {longDate(r.due)}
+                  {dueDays !== null && isOpen(r) && (
+                    <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
+                      {dueDays === 0
+                        ? 'today'
+                        : dueDays === 1
+                          ? 'tomorrow'
+                          : dueDays > 1
+                            ? `in ${dueDays} days`
+                            : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
+                    </span>
+                  )}
+                  {/* our own calendar, anchored to this value — see `useDatePicker` */}
+                  {duePicker.picker}
+                </span>
+                {mayChangeDue && CELL_CHEV}
               </>
             ) : null,
             // Clicking the DATE picks a new one, as the prototype does. There is no second
             // "change it" row: one fact, one row, and the row is the control.
-            editing ? undefined : duePicker.open,
+            mayChangeDue ? duePicker.open : undefined,
           )}
           {/* ONLY WHEN IT IS ACTUALLY RECORDED. `dueSourceSaid` answers "where this date
               came from is not recorded" for an absent value, and on this tenant that is 13
@@ -2005,7 +1999,7 @@ export default function RequestPage() {
             {cell(
               'Deal stage',
               <FieldPicker
-              cell
+                cell
                 value={deal.stage}
                 options={Object.entries(DEAL_STAGE_LABEL).map(([code, label]) => ({ code, label }))}
                 placeholder="Set a stage"
@@ -2018,16 +2012,13 @@ export default function RequestPage() {
             )}
             {cell(
               'Expected close',
-              <span className="rqd-v is-act" role="button" tabIndex={0} onClick={closePicker.open} onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  closePicker.open(e)
-                }
-              }}>
+              <>
                 {longDate(deal.expected_close) || <span className="rqv-none">Set a date</span>}
                 {closePicker.picker}
-                {CELL_CHEV}
-              </span>,
+                {!editing && CELL_CHEV}
+              </>,
+              // quiet while a save is out, as the pickers beside it are
+              editing ? undefined : closePicker.open,
             )}
             {/* the deal's owner is a platform USER id, named from the app's users */}
             {cell(

@@ -430,17 +430,20 @@ export function CellPick({
   disabled,
   title,
   label,
+  popup = 'menu',
   onClick,
   children,
 }: {
   disabled?: boolean
   title?: string
   label?: string
+  /** what opens, for assistive tech: a people picker is a listbox */
+  popup?: 'menu' | 'listbox'
   onClick: (e: React.SyntheticEvent<HTMLElement>) => void
   children: ReactNode
 }) {
   return (
-    <button className="rqv-pick" type="button" aria-haspopup="menu" aria-label={label} title={title} disabled={disabled} onClick={onClick}>
+    <button className="rqv-pick" type="button" aria-haspopup={popup} aria-label={label} title={title} disabled={disabled} onClick={onClick}>
       {children}
       {!disabled && CELL_CHEV}
     </button>
@@ -720,7 +723,7 @@ export function DealOwnerButton({
   return (
     <>
       {cell ? (
-        <CellPick disabled={busy} label={name ? `The deal is owned by ${name}. Change` : 'Set the deal owner'} onClick={toggle}>
+        <CellPick disabled={busy} popup="listbox" label={name ? `The deal is owned by ${name}. Change` : 'Set the deal owner'} onClick={toggle}>
           <CellWho name={name} none="No owner" />
         </CellPick>
       ) : (
@@ -763,12 +766,13 @@ export function DealOwnerButton({
  * Who has it, and a picker of the app's users to give it to. Never prints a raw id: the
  * name the request stored is shown, then the user's own name.
  */
-/** A person as a detail row shows one: a face and the name, or a quiet word for nobody. */
-function CellWho({ name, none }: { name: string | null | undefined; none: string }) {
+/** A person as a detail row shows one: a face and the name (and a quiet sub-label), or a quiet word for nobody. */
+export function CellWho({ name, sub, none }: { name: string | null | undefined; sub?: string; none: string }) {
   return name ? (
     <span className="rqv-who">
       <Face name={name} className="pb-av rqv-av" />
       <span>{name}</span>
+      {sub && <span className="rqv-faint">{sub}</span>}
     </span>
   ) : (
     <span className="rqv-none">{none}</span>
@@ -787,6 +791,7 @@ export function AssigneeButton({ r, people, cell }: { r: RequestRow; people: Peo
       {cell ? (
         <CellPick
           disabled={isPending || !may}
+          popup="listbox"
           label={!may ? (name ? `Assigned to ${name}` : 'Unassigned') : name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
           title={may || me.loading ? undefined : 'Only a legal admin can assign a request'}
           onClick={toggle}
