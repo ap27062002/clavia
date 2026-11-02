@@ -561,6 +561,14 @@ function UrlField({
               autoComplete="off"
               onFocus={(e) => e.currentTarget.select()}
               onChange={(e) => onChange(e.target.value)}
+              // a dash at the end is kept while typing (so "bad slug" can be typed through its
+              // space) and dropped on leaving the field, or on Enter (PB-15)
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  e.currentTarget.blur()
+                }
+              }}
               onBlur={onCommit}
             />
           )}
