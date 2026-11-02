@@ -87,5 +87,7 @@ describe('the typed To field', () => {
     expect(addressesOf(' omar@acme.com, layla@acme.com;omar@acme.com  ')).toEqual({ to: ['omar@acme.com', 'layla@acme.com'], bad: [] })
     expect(addressesOf('omar@acme.com, Layla')).toEqual({ to: ['omar@acme.com'], bad: ['Layla'] })
     expect(addressesOf('')).toEqual({ to: [], bad: [] })
+    expect(addressesOf('Omar@Acme.com, omar@acme.com')).toEqual({ to: ['omar@acme.com'], bad: [] })
+    expect(addressesOf('<layla@acme.com> "x"@acme.com')).toEqual({ to: [], bad: ['<layla@acme.com>', '"x"@acme.com'] })
   })
 })

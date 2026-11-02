@@ -30,15 +30,17 @@ export interface Pick {
 
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 const first = (name?: string) => (name ?? '').trim().split(/\s+/)[0] ?? ''
-/** A version's stored number (`n`), what the automations name it by; its place, from 1, when it has none. */
-const ADDRESS = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+// a plain address only: no name, brackets or quotes around it, which Outlook refuses
+const ADDRESS = /^[\w.+'-]+@[\w-]+(\.[\w-]+)+$/
 
 /** The typed To field: every address in it, split on commas, semicolons or spaces, and the ones that are not addresses. */
 export function addressesOf(text: string): { to: string[]; bad: string[] } {
   const all = [...new Set(text.split(/[,;\s]+/).map((a) => a.trim()).filter(Boolean))]
-  return { to: all.filter((a) => ADDRESS.test(a)), bad: all.filter((a) => !ADDRESS.test(a)) }
+  // an address is the same mailbox whatever its case: kept once, lower-cased
+  return { to: [...new Set(all.filter((a) => ADDRESS.test(a)).map((a) => a.toLowerCase()))], bad: all.filter((a) => !ADDRESS.test(a)) }
 }
 
+/** A version's stored number (`n`), what the automations name it by; its place, from 1, when it has none. */
 export const numberOf = (doc: IntakeDocument, v: number) => doc.versions[v]?.n ?? v + 1
 const approved = (v: DocVersion | undefined) => v?.approved === true
 
@@ -234,7 +236,7 @@ export default function EmailWithOutlook({
   // a subject or message that has been typed in is the person's; until then it follows the picks
   const subj = subject ?? (items.length ? draftSubject(cpName, items, shortTitle) : '')
   const text = body ?? draftBody(from.name, items, bulletsOf)
-  const edited = subject !== null || body !== null
+  const edited = subject !== null || body !== null || !!toText.trim()
   const changedUnder = body !== null && bodyFor !== ticked
   const stale = body !== null ? staleMentions(body, docs, items, shortTitle) : []
   const canReview = items.length > 0 && !!subj.trim() && !stale.length
@@ -495,13 +497,13 @@ export default function EmailWithOutlook({
                   {X}
                 </button>
               </header>
-              {/* exactly what will go: from whom, what it says, and which files at which versions; To stays empty for Outlook */}
+              {/* exactly what will go: from whom, to whom (typed here), what it says, and which files at which versions */}
               <div className="mx-rqf-body mx-em-bd">
                 <div className="mx-em-mail">
                   <div className="mx-em-mail-h">
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">From</span>
-                      <span>{from.mailbox ? `${from.name} <${from.mailbox}>` : from.name}</span>
+                      <span>{from.mailbox ? `${from.name} <${from.mailbox}>` : from.name || 'Outlook is not connected yet'}</span>
                     </div>
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">To</span>
