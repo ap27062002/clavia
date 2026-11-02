@@ -1858,16 +1858,10 @@
   transition: opacity 220ms var(--ease) 180ms, transform 340ms var(--pb-open) 140ms, visibility 0s;
 }
 /* a narrow playbook (comments open, or docked beside the chat; PB-04, PB-05): the clause list
-   steps aside on its own (PlaybookView, clauseListLayout), and Show Clause List lays it over
-   the sheet instead of taking a column the sheet cannot spare */
+   stays beside the sheet, open unless hidden, slimmer so the sheet keeps its room (LB-290) */
+.pbv.is-narrow { --pbv-idx-w: 200px; }
 .pbv.is-narrow .pbv-scroll, .pbv.is-narrow.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px 54px; }
-.pbv.is-idx-over { grid-template-columns: 0px minmax(0, 1fr); }
-.pbv.is-idx-over .pbv-idx-wrap {
-  position: absolute; top: 0; bottom: 0; left: 0; z-index: 6;
-  width: min(var(--pbv-idx-w, 280px), 86%);
-  box-shadow: 0 10px 30px -12px rgba(20,20,19,.32);
-}
-.pbv.is-idx-over .pbv-idx { width: 100%; }
+.pbv.is-narrow:not(.is-idx-hidden) .pbv-scroll { padding-left: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .pbv, .pbv-idx, .pbv-show-idx, .pbv.is-idx-hidden .pbv-idx, .pbv.is-idx-hidden .pbv-show-idx { transition: none; }
 }
@@ -2123,8 +2117,8 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pbv-sheet-ghost.is-sec .pbv-ghost-n { min-width: 0; font-size: 19px; font-weight: 400; color: var(--text-faint); }
 .pbv-ghost-ct { flex: none; font-family: var(--font); font-size: 12px; color: var(--text-faint); }
 .pbv-cls.is-opening .pbv-cl-body { animation: pbvUnfold 360ms var(--ease-out) backwards; }
-/* a narrow panel (chat open beside it): the sheet's padding tightens; the clause list itself
-   steps aside below NARROW_PLAYBOOK_PX (.pbv.is-narrow) */
+/* a narrow panel (chat open beside it): the sheet's padding tightens; below NARROW_PLAYBOOK_PX
+   the clause list beside it slims (.pbv.is-narrow) */
 @container (max-width: 780px) {
   .pbv-scroll, .pbv.is-idx-hidden .pbv-scroll { padding: 14px 14px 80px; }
   .pbv-bar { padding-left: 22px; padding-right: 14px; top: -14px; }
