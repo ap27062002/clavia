@@ -1,7 +1,7 @@
 {
   "automation": "6ae5dd923687116aedc93336",
   "name": "Legal Document | Word Comments",
-  "note": "Test data: document A gets a comment through Legal Intake | Change Comment; Word Comments op write makes the .docx (a platform file object, saved and passed as `file`); a second document made by Legal Document | Add reads it. Author named 'Vinay' (the session's name) does not equal the member's full name 'Vinay Khatri' and the file carries no email, so it stays External. Proved by code read, not by a row: (R1, legal-comment.sync-comment.r.no-clavia-account-is-tagged-external) a Word author who IS a Clavia member is attributed to that member -- to drive it the docx must carry the member's email or exact full name, but the only writer of a docx (op write) names authors by the session name and writes no email, and a .docx cannot be hand-made and uploaded as a tenant file here; today n_rplan's `outsider` tags every Word author external:true. (R3, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways) a delete or reopen done in Word reaching Clavia on the next read of the live file: needs a Word-side edit of the SharePoint file; today n_rplan only walks threads present in the file. Risk for w1: if the builder also matches an author by first name, 'Vinay' would match 'Vinay Khatri' and w1 would turn false; the book says email or exact unique full name only. w2/w3 (LB-226, R3 Word to Clavia delete): a thread is imported into document B from document A's .docx, then a .docx with no comments is read into B; with live:true it must be removed, with live false never. Added after the Word Comments draft v16 was saved, so w2's failure on v14 is proved by code read (v14 n_rplan walks only the file's threads). A reopen done in Word stays proved by code read: no writer makes a .docx whose comment is not done while the Clavia thread is resolved and older than pushedAt.",
+  "note": "Test data: document A gets a comment through Legal Intake | Change Comment; Word Comments op write makes the .docx (a platform file object, saved and passed as `file`); a second document made by Legal Document | Add reads it. Author named 'Vinay' (the session's name) does not equal the member's full name 'Vinay Khatri' and the file carries no email, so it stays External. Proved by code read, not by a row: (R1, legal-comment.sync-comment.r.no-clavia-account-is-tagged-external) a Word author who IS a Clavia member is attributed to that member -- to drive it the docx must carry the member's email or exact full name, but the only writer of a docx (op write) names authors by the session name and writes no email, and a .docx cannot be hand-made and uploaded as a tenant file here; today n_rplan's `outsider` tags every Word author external:true. (R3, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways) a delete or reopen done in Word reaching Clavia on the next read of the live file: needs a Word-side edit of the SharePoint file; today n_rplan only walks threads present in the file. Risk for w1: if the builder also matches an author by first name, 'Vinay' would match 'Vinay Khatri' and w1 would turn false; the book says email or exact unique full name only. w2/w3 (LB-226, R3 Word to Clavia delete): a thread is imported into document B from document A's .docx, then a .docx with no comments is read into B; with live:true it must be removed, with live false never. Added after the Word Comments draft v16 was saved, so w2's failure on v14 is proved by code read (v14 n_rplan walks only the file's threads). A reopen done in Word stays proved by code read: no writer makes a .docx whose comment is not done while the Clavia thread is resolved and older than pushedAt. word-sync-timer-and-session-close: (C) a Word author matched by exact unique full name is PROVED BY CODE READ: op write names every comment's author by the signed-in session name ('Vinay'), Change Comment has no author input, and a .docx cannot be hand-made, so no row can carry the test member's full name ('Vinay Khatri') as author; the shared-name case likewise. w1 stays the still-works row for a name matching nobody. (D) who may: Word Comments read/sync for the timer vs a non-legal caller is PROVED BY CODE READ (one legal test user); the legal-caller still-works is every row here that calls Document Add / read as the test user. (E) w5/w6: op sweep; a fresh Download surviving sweep is PROVED BY CODE READ (no 'not contains' operator).",
   "rows": [
     {
       "id": "w1-word-author-without-account-still-external",
@@ -790,6 +790,130 @@
       "leaks": [
         "Word Comments op write saves each .docx as an e_asset row; no automation removes it (asset cleanup is out of scope, PM ticket LB-227).",
         "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site."
+      ]
+    },
+    {
+      "id": "w5-sweep-op-answers-deleted-count",
+      "rule": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+      "ticket": "word-sync-timer-and-session-close",
+      "why": "GAP: op sweep (deletes only marked Download assets older than 24 hours) answers ok true and a count deleted; today sweep is not an op",
+      "steps": [
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "sweep"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "deleted": {
+              "exists": true
+            }
+          }
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "w6-sweep-after-a-fresh-download-answers-ok",
+      "rule": "legal-document.download.r.a-word-copy-made-for-the-person-who-pressed",
+      "ticket": "word-sync-timer-and-session-close",
+      "why": "GAP: a Download (op write) made now, then op sweep: sweep answers ok with a deleted count. That the fresh file itself survives is proved by code read: run_tests has no 'not contains' operator, and write's answer holds the asset id only inside url (/api/file/asset/download/<id>), which cannot be cut out for a read.",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} w6 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "write",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "file.name": {
+              "contains": ".docx"
+            }
+          },
+          "save": {
+            "dl": "url"
+          }
+        },
+        {
+          "call": "6ae5dd923687116aedc93336",
+          "input": {
+            "op": "sweep"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "deleted": {
+              "exists": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} w6 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "Word Comments op write saves each .docx as an e_asset row; no automation removes it except the new sweep op after 24 hours."
       ]
     }
   ]

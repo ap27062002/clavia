@@ -1,0 +1,39 @@
+# Evidence: slice.word-sync-timer-and-session-close (2026-11-02)
+
+No Atlas ticket (the user asked for none); book ids are named in the PR.
+
+## Before the build (today's deployed code), from the test writer
+| row | automation | expected on today's code | seen |
+|---|---|---|---|
+| r1-idle-close-without-edit-sets-reclaimedAt | SharePoint v7 | FAIL | FAIL (`reclaimedAt` missing) |
+| r3-reopen-after-idle-close | SharePoint v7 | FAIL | FAIL (`reclaimedAt` missing) |
+| r2-live-session-not-closed | SharePoint v7 | PASS | PASS |
+| g1-send-refused-while-open | Signing v5 | FAIL | FAIL (`ok` true, envelope made) |
+| g4-idle-session-never-locks-forever | Signing v5 | PASS (guard) | PASS |
+| w5-sweep-op-answers-deleted-count | Word Comments v17 | FAIL | ERROR (unknown op) |
+| w6-sweep-after-a-fresh-download-answers-ok | Word Comments v17 | FAIL | ERROR (unknown op) |
+
+## After the build: `run_tests.py --mode draft`
+| automation | draft | summary line |
+|---|---|---|
+| Legal Document \| SharePoint 6ae5fdc8bd879d1920878b09 | v10 | 5 rows: 5 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Signing 6addd56ffabd1f57db884308 | v6 | 4 rows: 4 pass, 0 fail, 0 error (draft) |
+| Legal Document \| Word Comments 6ae5dd923687116aedc93336 | v19 | 6 rows: 6 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Change Comment 6add009cf14ba609d4f88640 (unchanged, calls push) | v11 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+
+r3 first failed in cleanup: its request was titled "r1", so r1's prefix cleanup deleted it mid-row. The
+title was corrected to "r3"; the next run passed. Not a code fault.
+
+## New automation: Legal Document | Editor Sync 6ae81b0ba34aee0d4eefa93d (draft v1)
+Test trigger run `6ae81be317ec564d96c2d997`: COMPLETED,
+`{checked:3, synced:3, failed:0, swept:0, sweepError:"no such document", live:3, runUserId:"87133", truncated:false, pages:1}`.
+Its child calls reached the DEPLOYED SharePoint v7 and Word Comments v17 (no sweep yet), so the
+sweep error is expected until Word Comments v19 is deployed. No planted-wrong-version run was made for
+it; its rules are proved by the SharePoint and Signing rows plus code read.
+
+## Proved by code read (no row can drive them)
+- a non-legal caller refused by SharePoint `sync` and Word Comments `read`/`sweep` (one legal test user);
+- the timer's identity on a real schedule (f.timer-identity-not-seen-on-a-real-schedule);
+- Word author matched by an exact unique full name, and a shared name staying external (no way to make a .docx with a chosen author);
+- the sweep deleting a marked file older than 24 hours (the platform refuses a back-dated asset);
+- `openedAt` later than `reclaimedAt` after a re-open (run_tests has no numeric compare; seen in the r3 run's read: openedAt 1793596803054 > reclaimedAt 1793596801233).

@@ -1,0 +1,1458 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae81b0ba34aee0d4eefa93d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae81b0ba34aee0d4eefa93d",
+  "version": 1,
+  "cachedAt": "2026-11-02T05:23:52.044Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae81b0ba34aee0d4eefa93d"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793596171645,
+    "deleted": false,
+    "description": "Every 5 minutes: finds legal documents with a live Word editor session (editorFile.uniqueId set, not removed, not gone, reclaimedAt empty or older than openedAt), pages through every non-removed document (500 a page, at most 20 pages; truncated: true in the output when the cap is hit), calls Legal Document | SharePoint op sync for at most 50 of them (oldest syncedAt first; one failure never stops the rest), then Legal Document | Word Comments op sweep once. Writes nothing itself. Book: legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version.",
+    "edges": [
+      {
+        "fromNodeId": "n_5kkeb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3427e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3427e",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bwkmk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bwkmk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6ns8l",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6ns8l",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7yyji",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_6ns8l",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_304t4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7yyji",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p29ti",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p29ti",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vc25i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vc25i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ocyuh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ocyuh",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6ns8l",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_304t4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eyncz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eyncz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9n06a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9n06a",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pewqi",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_9n06a",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2xxhg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pewqi",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hk0a2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pewqi",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qgg9s",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_hk0a2",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9n06a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qgg9s",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9n06a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2xxhg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xd1wj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xd1wj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_syvs7",
+        "type": "next"
+      }
+    ],
+    "id": "6ae81b0ba34aee0d4eefa93d",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793596380321,
+    "lcName": "legal document | editor sync",
+    "modifiedTime": 1793596380321,
+    "name": "Legal Document | Editor Sync",
+    "nodes": [
+      {
+        "context": {
+          "appName": "schedule",
+          "resourceName": "schedule_default"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_5kkeb",
+        "index": 1,
+        "inputs": {
+          "cron": "INTERVAL",
+          "sequential": true,
+          "maxWaitTime": 10,
+          "interval": 5,
+          "sequentialRunTimeUnit": "MINUTES",
+          "frequency": "MINUTES"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Schedule",
+        "title": "New recurring event",
+        "trigger": {
+          "type": "SCHEDULED"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_3427e",
+        "index": 2,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "pages": {
+                "type": "integer",
+                "default": 0,
+                "title": "Pages"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "pages"
+            ]
+          }
+        },
+        "inputs": {
+          "pages": 0,
+          "offset": 0,
+          "hasMore": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "pages": {
+                "type": "integer",
+                "default": 0,
+                "title": "Pages"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "pages"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Paging state: offset, more pages, pages read (at most 20 pages of 500)",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_bwkmk",
+        "index": 3,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "ui:title": "",
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "items": {
+                "ui:title": "Initial list items",
+                "ui:description": "Set the initial values of the list (defaults to empty)"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ]
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "object",
+                          "properties": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of String"
+                        },
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Integers"
+                        },
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Numbers"
+                        },
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Booleans"
+                        },
+                        "items": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "ua:title": {
+                "type": "string"
+              },
+              "ua:list_type": {
+                "type": "string",
+                "title": "List Type",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "default": "OBJECT"
+              },
+              "createList": {
+                "type": "object",
+                "properties": {
+                  "ua:type": {
+                    "type": "string",
+                    "default": "mappedArray"
+                  },
+                  "source": {
+                    "type": "string",
+                    "format": "ua:source",
+                    "title": "List Item Source"
+                  },
+                  "items": {
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ],
+                    "properties": {},
+                    "additionalProperties": false,
+                    "required": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "liveSessions",
+          "ua:list_type": "OBJECT"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "title": "liveSessions",
+                "disableActions": true,
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Live sessions found on every page",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_6ns8l",
+        "index": 4,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_3427e.outputs.hasMore }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              },
+              {
+                "property": "{{ n_3427e.outputs.pages }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 20
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While there are more pages, at most 20",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6ns8l@90rpg-1@l",
+        "id": "n_7yyji",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_removed",
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "ASC"
+            },
+            {
+              "field": "id",
+              "order": "ASC"
+            }
+          ],
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 500,
+            "offset": "{{ n_3427e.outputs.offset }}"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "fields": [
+            "properties.editorFile",
+            "properties.removed"
+          ],
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "One page of documents not removed (editorFile is checked in code)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6ns8l@90rpg-1@l",
+        "id": "n_p29ti",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "live": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "count": {
+                "type": "integer"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "docs": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList docs = (value('docs') instanceof List) ? (value('docs') as List) : []\nList live = []\ndocs.each { d ->\n  if (!(d instanceof Map)) return\n  Map p = (d.properties instanceof Map) ? d.properties : [:]\n  Map ef = (p.editorFile instanceof Map) ? p.editorFile : [:]\n  String id = str(d.id)\n  if (!id || str(p.removed).toLowerCase() == 'true') return\n  if (!str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') return\n  long opened = num(ef.openedAt)\n  long reclaimed = num(ef.reclaimedAt)\n  if (reclaimed > 0 && !(opened > reclaimed)) return\n  long key = num(ef.syncedAt) ?: opened\n  live << [id: id, key: key]\n}\nboolean more = str(value('hasMore')).toLowerCase() == 'true' || docs.size() >= 500\nresult = [live: live, count: docs.size(), more: more]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_7yyji.outputs.objects }}",
+              "items": "{{ n_7yyji.outputs.objects[0] }}"
+            },
+            "hasMore": "{{ n_7yyji.outputs.hasMore }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Live sessions on this page",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_items_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6ns8l@90rpg-1@l",
+        "id": "n_vc25i",
+        "index": 7,
+        "inputs": {
+          "captureAddedItems": false,
+          "insertLocation": "END",
+          "itemsToAdd": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_p29ti.outputs.result.live }}",
+            "items": {
+              "id": "{{ n_p29ti.outputs.result.live[0].id }}",
+              "key": "{{ n_p29ti.outputs.result.live[0].key }}"
+            }
+          },
+          "listName": "{{ n_bwkmk.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Keep this page's live sessions",
+        "title": "Add items to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6ns8l@90rpg-1@l",
+        "id": "n_ocyuh",
+        "index": 8,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_3427e.outputs.offset }}",
+              "value": "=SUM({{ n_3427e.outputs.offset }},500)"
+            },
+            {
+              "source": "{{ n_3427e.outputs.pages }}",
+              "value": "=SUM({{ n_3427e.outputs.pages }},1)"
+            },
+            {
+              "source": "{{ n_3427e.outputs.hasMore }}",
+              "value": "{{ n_p29ti.outputs.result.more }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Next page",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_304t4",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "live": {
+                "type": "integer"
+              },
+              "pages": {
+                "type": "integer"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "live": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "more": {
+                "type": "boolean"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList all = (value('live') instanceof List) ? (value('live') as List) : []\nMap seen = [:]\nall.each { x -> if (x instanceof Map && str(x.id) && !seen.containsKey(str(x.id))) seen[str(x.id)] = [id: str(x.id), key: num(x.key)] }\nList live = seen.values() as List\nlive.sort { a, b -> (a.key <=> b.key) ?: (a.id <=> b.id) }\nresult = [ids: live.take(50).collect { [id: it.id] }, live: live.size(), pages: num(value('pages')) as int,\n  truncated: str(value('more')).toLowerCase() == 'true']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "live": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_bwkmk.outputs.items }}",
+              "items": "{{ n_bwkmk.outputs.items[0] }}"
+            },
+            "more": "{{ n_3427e.outputs.hasMore }}",
+            "pages": "{{ n_3427e.outputs.pages }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Pick live sessions, oldest sync first, at most 50",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_eyncz",
+        "index": 10,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "ui:title": "",
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "items": {
+                "ui:title": "Initial list items",
+                "ui:description": "Set the initial values of the list (defaults to empty)"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ]
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "object",
+                          "properties": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of String"
+                        },
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Integers"
+                        },
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Numbers"
+                        },
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Booleans"
+                        },
+                        "items": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "ua:title": {
+                "type": "string"
+              },
+              "ua:list_type": {
+                "type": "string",
+                "title": "List Type",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "default": "OBJECT"
+              },
+              "createList": {
+                "type": "object",
+                "properties": {
+                  "ua:type": {
+                    "type": "string",
+                    "default": "mappedArray"
+                  },
+                  "source": {
+                    "type": "string",
+                    "format": "ua:source",
+                    "title": "List Item Source"
+                  },
+                  "items": {
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ],
+                    "properties": {},
+                    "additionalProperties": false,
+                    "required": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "results",
+          "ua:list_type": "OBJECT"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "title": "results",
+                "disableActions": true,
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Each document's result",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_9n06a",
+        "index": 11,
+        "inputs": {
+          "listSource": "{{ n_304t4.outputs.result.ids }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Each live document",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_9n06a@90rpg-1@l",
+        "id": "n_pewqi",
+        "index": 12,
+        "inputs": {
+          "automationId": "6ae5fdc8bd879d1920878b09",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "op": "sync",
+            "documentId": "{{ n_9n06a.outputs.item.id }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Sync this document with its Word file",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pewqi@n_9n06a@90rpg-1@l@success",
+        "id": "n_hk0a2",
+        "index": 13,
+        "inputs": {
+          "itemToAdd": {
+            "documentId": "{{ n_9n06a.outputs.item.id }}",
+            "threw": false,
+            "out": "{{ n_pewqi.outputs }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_eyncz.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Note the answer",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pewqi@n_9n06a@90rpg-1@l@error",
+        "id": "n_qgg9s",
+        "index": 14,
+        "inputs": {
+          "itemToAdd": {
+            "documentId": "{{ n_9n06a.outputs.item.id }}",
+            "threw": true,
+            "out": "{{ n_pewqi.outputs }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_eyncz.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Note the thrown call",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "90rpg-1",
+        "id": "n_2xxhg",
+        "index": 15,
+        "inputs": {
+          "automationId": "6ae5dd923687116aedc93336",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "op": "sweep",
+            "documentId": "=\"\""
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Sweep old download copies",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_xd1wj",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "checked": {
+                "type": "integer"
+              },
+              "synced": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "failures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "documentId": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "swept": {
+                "type": "integer"
+              },
+              "sweepError": {
+                "type": "string"
+              },
+              "live": {
+                "type": "integer"
+              },
+              "runUserId": {
+                "type": "string"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "sweep": {
+                "type": "object"
+              },
+              "live": {
+                "type": "integer"
+              },
+              "runUserId": {
+                "type": "string"
+              },
+              "runType": {
+                "type": "string"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "pages": {
+                "type": "integer"
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef errOf = { Map o ->\n  Map n = (o.errors instanceof Map) ? o.errors : o\n  str(o.error) ?: str(n.message) ?: str(n.errorMessage) ?: str(n.rootCauseMessage) ?: str(o.message) ?: str(o.errorMessage) ?: str(o.rootCauseMessage)\n}\nList rs = (value('results') instanceof List) ? (value('results') as List) : []\nint synced = 0\nList failures = []\nrs.each { r ->\n  Map m = (r instanceof Map) ? r : [:]\n  Map o = (m.out instanceof Map) ? m.out : [:]\n  boolean threw = str(m.threw).toLowerCase() == 'true'\n  if (!threw && str(o.ok).toLowerCase() == 'true') { synced++; return }\n  String e = errOf(o) ?: (threw ? 'the sync call failed' : 'the sync answered no ok')\n  failures << [documentId: str(m.documentId), error: e.take(500)]\n}\nMap sw = (value('sweep') instanceof Map) ? (value('sweep') as Map) : [:]\nboolean swOk = str(sw.ok).toLowerCase() == 'true'\ndef del = sw.deleted\nint swept = swOk ? ((del instanceof Number) ? (del as int) : (str(del).isInteger() ? str(del).toInteger() : 0)) : 0\nString sweepError = swOk ? '' : (errOf(sw) ?: 'the sweep answered no ok').take(500)\nresult = [checked: rs.size(), synced: synced, failed: failures.size(), failures: failures.take(20),\n  swept: swept, sweepError: sweepError, live: (value('live') ?: 0) as int, runUserId: str(value('runUserId')),\n  truncated: str(value('truncated')).toLowerCase() == 'true', pages: (value('pages') ?: 0) as int]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "results": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_eyncz.outputs.items }}",
+              "items": "{{ n_eyncz.outputs.items[0] }}"
+            },
+            "sweep": "{{ n_2xxhg.outputs }}",
+            "live": "{{ n_304t4.outputs.result.live }}",
+            "runUserId": "{{ __RUN__.outputs.userId }}",
+            "runType": "{{ __RUN__.outputs.workflowRunTimeType }}",
+            "truncated": "{{ n_304t4.outputs.result.truncated }}",
+            "pages": "{{ n_304t4.outputs.result.pages }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Sum up the run",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_syvs7",
+        "index": 17,
+        "inputs": {},
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Done",
+        "title": "Stop",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 87133,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

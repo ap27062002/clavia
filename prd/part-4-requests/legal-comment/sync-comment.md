@@ -124,16 +124,15 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1244 "never by a name, a first name or initials (no email, or none or several members with it: external)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:27 "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
   - pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
-**Not built yet (`ours: no-code-yet`).** The automation's own `memberOf` matches an author by email
-only today, and its comment says matching by name "is not decided and is not done"
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1244 "Matching by name is not decided and is not done"`).
-The same file's own `@mention` matcher already does what this rule asks for a different field —
-full name, then a first name only one member has — and is the model to follow; this rule does not
-go as far as first-name matching, only an exact full name with no other member sharing it.
+**Built in the draft, not yet deployed.** `Legal Document | Word Comments` draft v19's `memberOf`
+matches by email first, then by the full name (trimmed, inner spaces collapsed, any case) when exactly
+one member has it; never by a first name or initials
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_19.json:2216 "initials; a name two or more members share, or nobody has, or an empty name: external."`).
+The file's `@mention` matcher, which also takes a first name only one member has, is unchanged.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
 **When** the words a synced thread is anchored on are deleted inside the editor, **the system shall** keep the thread and mark it "text removed", still quoting what it was on, rather than drop the thread or leave it silently unanchored.
