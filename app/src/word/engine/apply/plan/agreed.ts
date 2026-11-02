@@ -78,7 +78,9 @@ export function isAgreedChange(change: TrackedChangeFacts, plan: ClausePlan): bo
  * its edits at word and punctuation tokens: restoring a deleted "three (3)" over the inserted
  * "ten (10)" is the edit "ten (10" -> "three (3", the ")" both share left standing. Compared
  * letter for letter that edit did not "put back" the deletion, so the deletion was accepted and
- * the counterparty's struck "three (3)" vanished from the document.
+ * the counterparty's struck "three (3)" vanished from the document. The diff now takes a
+ * bracket's ")" into the edit that opens it (ops.ts `closeBrackets`), but other punctuation an
+ * edit stops short of (a quote, a full stop) still needs the word compare.
  */
 function putsBack(inserted: string, deleted: string): boolean {
   if (squash(fold(inserted)).includes(squash(fold(deleted)))) return true;
