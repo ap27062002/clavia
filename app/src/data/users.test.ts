@@ -1,23 +1,18 @@
 // The platform USER lookup behind a playbook's Owner and Last updated by: what is asked
-// for, and how the answer is read. Seen live on orbit: a query answers only this app's users,
-// and the by-key read answers the builder accounts the query leaves out.
-import { afterEach, describe, expect, it, vi } from 'vitest'
+// for, and how the answer is read. Seen live on orbit: an app user comes back under
+// `objects`, a builder account under `inaccessibleObjects`.
+import { describe, expect, it } from 'vitest'
 
 import {
   PEOPLE_PICKER_PAGE,
   UNKNOWN_USER,
-  lookUpUsers,
-  PARTIAL_RETRIES,
-  partialRetryIn,
   lookupPages,
   peoplePickerRequest,
   pickerPageOf,
   userEmailsOf,
   userIdsToLookUp,
   userLabel,
-  userKeysRequest,
   userNamesOf,
-  userQueryRequest,
 } from '@/data/users'
 
 describe('userIdsToLookUp', () => {
@@ -164,100 +159,5 @@ describe('a user id the platform returns as a number', () => {
   it('is looked up and labelled as text', () => {
     expect(userIdsToLookUp([109625 as unknown as string, '109625', undefined])).toEqual(['109625'])
     expect(userLabel(new Map([['109625', 'Sujal']]), 109625 as unknown as string)).toBe('Sujal')
-  })
-})
-
-// Seen on orbit, 2026-11-02: `id IN` answers only this app's users; the builder accounts that
-// own Sujal's and the seed's playbooks come back only from a by-key read.
-describe('lookUpUsers', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  const reply = (body: unknown, ok = true) => Promise.resolve({ ok, json: () => Promise.resolve(body) } as Response)
-  const appUser = { id: '116448', name: 'sujal', applicationId: 'app-7d0745e1e831' }
-  const builder = { id: '109625', name: 'Sujal', contactDetails: { email: 'sujal@example.com' } }
-
-  it('reads by key the ids the query did not answer, and only those', async () => {
-    const bodies: unknown[] = []
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
-      const body = JSON.parse(String(init.body))
-      bodies.push(body)
-      return body.type === 'ByQuery'
-        ? reply({ response: { objects: [appUser], hasMore: false } })
-        : reply({ response: { objects: { 109625: builder }, inaccessibleObjects: [] } })
-    })
-    const { names, emails, partial } = await lookUpUsers(['109625', '116448'])
-    expect(bodies).toEqual([userQueryRequest(['109625', '116448']), userKeysRequest(['109625'])])
-    expect(names.get('116448')).toBe('sujal')
-    expect(names.get('109625')).toBe('Sujal')
-    expect(emails.get('109625')).toBe('sujal@example.com')
-    expect(partial).toBe(false)
-  })
-
-  it('makes no by-key read when the query answered everyone', async () => {
-    const fetch = vi.fn(() => reply({ response: { objects: [appUser] } }))
-    vi.stubGlobal('fetch', fetch)
-    const { names } = await lookUpUsers(['116448'])
-    expect(fetch).toHaveBeenCalledTimes(1)
-    expect(names.get('116448')).toBe('sujal')
-  })
-
-  it('leaves an id neither read answers as Unknown user, and is not partial for it', async () => {
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
-      JSON.parse(String(init.body)).type === 'ByQuery'
-        ? reply({ response: { objects: [] } })
-        : reply({ response: { objects: {}, inaccessibleObjects: ['999'] } }),
-    )
-    const { names, partial } = await lookUpUsers(['999'])
-    expect(userLabel(names, '999')).toBe(UNKNOWN_USER)
-    expect(partial).toBe(false)
-  })
-
-  it('fills a refused query page from the by-key read', async () => {
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
-      JSON.parse(String(init.body)).type === 'ByQuery' ? reply({}, false) : reply({ response: { objects: { 109625: builder } } }),
-    )
-    const { names, partial } = await lookUpUsers(['109625'])
-    expect(names.get('109625')).toBe('Sujal')
-    expect(partial).toBe(false)
-  })
-
-  it('is partial when a refused by-key read still leaves somebody unnamed', async () => {
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
-      JSON.parse(String(init.body)).type === 'ByQuery' ? reply({ response: { objects: [appUser] } }) : reply({}, false),
-    )
-    const { names, partial } = await lookUpUsers(['116448', '109625'])
-    expect(names.get('116448')).toBe('sujal')
-    expect(userLabel(names, '109625')).toBe(UNKNOWN_USER)
-    expect(partial).toBe(true)
-  })
-
-  it('names the ids a by-key read answers and leaves the rest unknown', async () => {
-    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
-      JSON.parse(String(init.body)).type === 'ByQuery'
-        ? reply({ response: { objects: [] } })
-        : reply({ response: { objects: { 109625: builder }, inaccessibleObjects: ['51870'] } }),
-    )
-    const { names, partial } = await lookUpUsers(['109625', '51870'])
-    expect(names.get('109625')).toBe('Sujal')
-    expect(userLabel(names, '51870')).toBe(UNKNOWN_USER)
-    expect(partial).toBe(false)
-  })
-
-  it('throws when every read is refused', async () => {
-    vi.stubGlobal('fetch', () => reply({}, false))
-    await expect(lookUpUsers(['109625'])).rejects.toThrow('Could not read the names of these users.')
-  })
-})
-
-describe('partialRetryIn', () => {
-  it('asks again in 15 s while partial, then stops after the last retry', () => {
-    expect(partialRetryIn(true, 1)).toBe(15_000)
-    expect(partialRetryIn(true, PARTIAL_RETRIES)).toBe(15_000)
-    expect(partialRetryIn(true, PARTIAL_RETRIES + 1)).toBe(false)
-  })
-
-  it('never asks again for a whole answer', () => {
-    expect(partialRetryIn(false, 1)).toBe(false)
-    expect(partialRetryIn(undefined, 0)).toBe(false)
   })
 })
