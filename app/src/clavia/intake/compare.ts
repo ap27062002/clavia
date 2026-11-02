@@ -23,20 +23,27 @@ export interface Comparison {
   asVersion?: boolean
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /* a version, as plain paragraphs: their marks accepted, our highlights dropped. Read as text
    (tags stripped, the few entities a block carries decoded) so it runs with no DOM, in tests too */
+/* the named entities a Word paragraph carries; numeric ones are decoded by code point, and an
+   unknown name is left as it was written */
+const NAMED: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', sect: '\u00a7', para: '\u00b6',
+  lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d', copy: '\u00a9', reg: '\u00ae', trade: '\u2122',
+}
+const decodeEntity = (whole: string, body: string) => {
+  if (body[0] !== '#') return NAMED[body.toLowerCase()] ?? whole
+  const n = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
+  return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole
+}
 const plainText = (html: string) =>
   html
     .replace(/<del\b[\s\S]*?<\/del>/gi, '')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
     .replace(/\s+/g, ' ')
     .trim()
 

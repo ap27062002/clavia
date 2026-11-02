@@ -601,11 +601,6 @@ const COMPARE_IN_VERSION_MENU = false
 /** Review v{n} as {side}’s Changes in the version menu: hidden until compare is available
  *  (asked 2026-11-02). It needs both versions' text, which only a compare can give today. */
 const REVIEW_IN_VERSION_MENU = false
-const PLUS13 = (
-  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <path d="M12 6v12M6 12h12" />
-  </svg>
-)
 const EYE13 = (
   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
@@ -1023,11 +1018,12 @@ export default function RequestPage() {
         continue
       }
       try {
-        await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })
+        const added = await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })
         toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
-        if (v.comment) {
+        // the comment goes on the version the automation wrote, as it numbered it
+        if (v.comment && added.versionN != null) {
           try {
-            await addNote({ id: r.id, kind: 'note', text: v.comment, ref: { docId: d.id, v: d.versions.length + 1 } })
+            await addNote({ id: r.id, kind: 'note', text: v.comment, ref: { docId: d.id, v: added.versionN } })
           } catch (failure) {
             toast.error(failureMessage(failure, 'The version is in, but its comment could not be posted.'))
           }
@@ -1320,7 +1316,7 @@ export default function RequestPage() {
   // the words stay as its label, for a screen reader
   if (loading) {
     return (
-      <div className="rqp-host rqp-loading" role="status" aria-label="Loading this request…">
+      <div className="rqp-host rqp-page-loading" role="status" aria-label="Loading this request…">
         <LoaderCircle className="size-6 animate-spin" aria-hidden />
       </div>
     )
@@ -2898,7 +2894,7 @@ export default function RequestPage() {
           actions={[
             {
               key: 'upload',
-              lead: <span className="rqp-ver-add">{PLUS13}</span>,
+              lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
               name: 'Upload a New Version',
               run: () => {
                 newVersionFor.current = { d: doc, ask: true }
@@ -2921,7 +2917,6 @@ export default function RequestPage() {
                     lead: <span className="rqp-ver-add">{EYE13}</span>,
                     name: `Review v${at + 1} as ${sideOf(cpName)}’s Changes`,
                     run: () => {
-                      setMenu(null)
                       const made = roundFromVersions(doc.versions, at + 1, at)
                       if (!made) return void toast(`v${at + 1} cannot be compared yet: its text is not read.`)
                       setRounds((all) => ({ ...all, [doc.id]: [...(all[doc.id] ?? []), made] }))

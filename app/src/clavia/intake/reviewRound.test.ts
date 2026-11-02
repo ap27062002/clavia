@@ -90,3 +90,11 @@ describe('sideOf', () => {
     expect(sideOf(null)).toBe('Their')
   })
 })
+
+describe('entities in a version’s text', () => {
+  it('reads numeric and named entities as their characters, so they are no change', () => {
+    const a = ver([['p', 'The Supplier&#8217;s fee &mdash; &sect;2.']])
+    const b = ver([['p', 'The Supplier’s fee — §2.']])
+    expect(roundFromVersions([a, b], 2, 1)!.points).toEqual([])
+  })
+})

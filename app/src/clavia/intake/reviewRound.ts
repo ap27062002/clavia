@@ -15,7 +15,7 @@
 //   3. THE RESPONSE FILE. `responseBlocks` gives the text; turning it into a .docx and adding
 //      it as the next version needs the document automations.
 import type { DocBlock, DocVersion } from '@/clavia/data/intake'
-import { compareRows, type Row } from '@/clavia/intake/compare'
+import { compareRows, esc, type Row } from '@/clavia/intake/compare'
 
 export type Seg = ['t' | 'del' | 'ins', string]
 
@@ -92,7 +92,6 @@ export const textOf = (segs: Seg[]) =>
 /** Keep ours: their change turned round, so what they cut comes back and what they added goes. */
 export const keepOurs = (segs: Seg[]): Seg[] => segs.map(([k, t]) => [k === 'del' ? 'ins' : k === 'ins' ? 'del' : 't', t])
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export const segsHtml = (segs: Seg[]) => segs.map(([k, t]) => (k === 't' ? esc(t) : `<${k}>${esc(t)}</${k}>`)).join('')
 
 /** Where a round stands, in a few words: "3 to answer", "Ready to send back", "With Gulf". */

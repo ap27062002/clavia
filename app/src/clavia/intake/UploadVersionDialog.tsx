@@ -7,6 +7,7 @@ import { useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile } from '@/clavia/shared/cells'
+import { sideOf } from '@/clavia/intake/reviewRound'
 
 const X = (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -16,7 +17,7 @@ const X = (
 
 /** Theirs when the file name says so; ours otherwise, and always ours with no counterparty. */
 export function guessTheirs(fileName: string, counterparty: string | null): boolean {
-  const side = (counterparty ?? '').trim().split(/\s+/)[0]
+  const side = sideOf(counterparty, '')
   if (!side) return false
   const word = side.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(`\\b${word}\\b|comments|markup|redline`, 'i').test(fileName)
@@ -38,7 +39,7 @@ export default function UploadVersionDialog({
   onUpload: (v: { whose: 'ours' | 'theirs'; name: string; comment: string }) => void
   onClose: () => void
 }) {
-  const side = (counterparty ?? '').trim().split(/\s+/)[0]
+  const side = sideOf(counterparty, '')
   const theirs = guessTheirs(file.name, counterparty)
   const nextV = d.versions.length + 1
   const [name, setName] = useState(theirs ? `${side}’s markup` : 'Our revision')

@@ -462,8 +462,6 @@ export function ListFrom({
           key={a.key}
           className="mx-tpk-row"
           type="button"
-          role="option"
-          aria-selected={false}
           onClick={() => {
             onClose()
             a.run()

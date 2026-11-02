@@ -2845,7 +2845,7 @@ body[data-bare] .br-pane { display: none; }
 .mx-rq-next { flex-direction: row-reverse; justify-content: flex-end; }
 .rqp-host { flex: 1; min-height: 0; display: flex; container-type: inline-size; }
 /* the request is still being read: one circular loader in the middle of the page */
-.rqp-loading { align-items: center; justify-content: center; color: var(--text-faint); }
+.rqp-page-loading { align-items: center; justify-content: center; color: var(--text-faint); }
 /* Review as their changes: a round, opened in the request page's place (hidden for now) */
 .rqp-round { flex-direction: column; overflow-y: auto; padding: 20px 28px 40px; gap: 16px; }
 .rqp-round-head { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
