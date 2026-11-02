@@ -641,6 +641,42 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.the-request-page-carries-a-comments-tab · The request page carries a Comments tab, every thread on the request in one place
+**When** any document on a request has a comment, **the system shall** show a Comments tab on the request page, holding every thread on the request in one list — a document switcher saying how many open comments each document has, a status filter over Open, Replied and Resolved with counts, a person filter that includes Not assigned, and a text search — as section 8.8 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §8.8) describes it, which this rule points at rather than restates. What a reader sees inside it is legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags's slice, not everything.
+
+```rule
+id: legal-comment.r.the-request-page-carries-a-comments-tab
+ears: event
+uses: [legal-comment.f.document-id, legal-comment.f.status, legal-comment.f.assignee]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.x.the-comments-tab-rolls-the-threads-up]
+proofs: []
+sources:
+  - pm:answers.md:191 "log the comments tab in and raise to devs"
+  - pm:answers.md:191 "the pane, the store, the per-version anchoring and the filters all exist"
+```
+
+**The tab exists in neither build.** The request page's tabs are Overview, Documents, Details, Deal Team and Activity — `fe:clavia/intake/RequestPage.tsx:161 "type Tab = 'summary' \| 'docs' \| 'details' \| 'team' \| 'activity'"` — and the senior lead's artifact has the same five. Everything underneath the tab already works: the per-document CommentsPane is live and per-version, `Legal Intake \| Change Comment` has its callable, and `legal_comment` has its reader. What is owed is the roll-up view alone, which is why `f.no-comments-tab-on-the-request-page` in `prd-work/findings.md` describes it as one tab over an existing working pane.
+
+```example
+id: legal-comment.x.the-comments-tab-rolls-the-threads-up
+rules: [legal-comment.r.the-request-page-carries-a-comments-tab]
+case: n/a: the rule's own event, a request whose documents have comments
+states: []
+given:
+  - RQ-1047 has two documents; the MSA has three comment threads, two open, and the NDA has one, resolved
+when: Grace opens RQ-1047
+then:
+  - a Comments tab shows beside Activity, and opening it lists all four threads
+  - the document switcher reads "MSA (2) · NDA (0)" by open count, and All documents shows four
+  - filtering by Resolved shows one thread; searching a word in a thread's text finds it
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -996,4 +1032,17 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, in the PM's own words — pm:answers.md:185 "junior legal and legal admin can see all the comments; senior legal is read as included by inference, not stated — every narrower reading has a senior seeing less than their junior, and the inference stays marked on the row". Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, which keeps the inference mark for Senior Legal
+```
+
+```question
+id: q.legal-comment-the-request-page-carries-a-comments-tab
+blocks: [legal-comment.r.the-request-page-carries-a-comments-tab]
+ask: Comments work on each document — the pane is live, per-version, filtered, and the store round-trips — but the request page has no Comments tab, so there is no place to see every thread on a request at once. The spec's §8.8 describes that tab: all threads in one list, a document switcher with open counts, a status filter with counts, a person filter, search, shown only once any document has a comment. Is the tab owed now, or is the per-document pane enough?
+options: [the tab is owed now, as §8.8 describes it, over the pane that already works; the per-document pane is enough and the tab waits; the tab waits for the Word-sync work to settle first]
+recommended: the tab is owed now, as §8.8 describes it, over the pane that already works
+default_if_no_answer: the tab is owed now, as §8.8 describes it, over the pane that already works
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in her own words — pm:answers.md:191 "log the comments tab in and raise to devs". Answered 2026-11-02, straight after the artifact walk confirmed the tab exists in neither build. legal-comment.r.the-request-page-carries-a-comments-tab carries it, and f.no-comments-tab-on-the-request-page is the dev gap: one tab over an existing working pane
 ```
