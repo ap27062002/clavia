@@ -80,6 +80,11 @@ export interface ListTableProps<T> {
   rowMenu?: (row: T) => ListMenuItem<T>[]
   /** Grid columns before the fit pass runs (the reference's --pb-cols). */
   cols?: string
+  /**
+   * When even closed gaps cannot hold the columns, the widest ones may narrow to this width
+   * (their cells cut long text with an ellipsis) instead of the table running past its card.
+   */
+  shrinkTo?: number
   emptyLabel: string
   /** The empty state's bold line and glyph (shared/EmptyState); `emptyLabel` is the sentence under it. */
   emptyTitle?: string
@@ -159,7 +164,7 @@ interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
 /* pbFit, ported: every column as wide as its widest content, the widest one
    gives way first when space is short, and the space left over is shared equally
    between the columns. Also measures the sticky offsets for the list page. */
-function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: unknown[]) {
+function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: unknown[], shrinkTo?: number) {
   useLayoutEffect(() => {
     const table = tableRef.current
     if (!table) return
@@ -192,7 +197,7 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
         parseFloat(cs.borderRightWidth) -
         parseFloat(cs.paddingLeft) -
         parseFloat(cs.paddingRight)
-      const { tracks, gap } = fitColumns(w, avail)
+      const { tracks, gap } = fitColumns(w, avail, shrinkTo)
       table.style.setProperty('--pb-fit', tracks.join(' '))
       table.style.setProperty('--pb-gap', `${gap}px`)
       table.classList.add('is-fit')
@@ -265,6 +270,7 @@ export function ListTable<T>({
   onOpen,
   rowMenu,
   cols,
+  shrinkTo,
   emptyLabel,
   emptyTitle,
   emptyIcon,
@@ -328,7 +334,7 @@ export function ListTable<T>({
   // keeps them: each sort brings a different set of rows, and refitting to each one made the
   // columns grow and shrink on every header click (asked 2026-11-02). A longer cell than the
   // first rows held is cut with an ellipsis, as a narrow window already does.
-  useFitColumns(tableRef, onSortChange ? [shown.length > 0, columns.map((c) => c.key).join()] : [shown, columns])
+  useFitColumns(tableRef, onSortChange ? [shown.length > 0, columns.map((c) => c.key).join()] : [shown, columns], shrinkTo)
   // a search that found nothing, said as one line under the table's head
   const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 

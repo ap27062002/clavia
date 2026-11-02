@@ -49,4 +49,20 @@ describe('fitColumns (pbFit)', () => {
     // past what even the closed gaps can hold, the gap stops at TIGHT_GAP and the table scrolls
     expect(fitColumns(rules, 700).gap).toBe(TIGHT_GAP)
   })
+
+  it('LB-273: with shrinkTo, the widest other columns narrow together so the last stays in sight', () => {
+    const rules = [58, 130, 219, 132, 177, 63, 44, 12]
+    // Settings in a 1400px window gives the table 792px: the closed gaps alone are not enough
+    const r = fitColumns(rules, 792, 96)
+    expect(total(r)).toBeLessThanOrEqual(792 + 1e-9)
+    expect(r.tracks[2]).toBe(`${LEAD_FLOOR}px`)
+    // #, Due in, On and the menu column keep their widths
+    expect([r.tracks[0], r.tracks[5], r.tracks[6], r.tracks[7]]).toEqual(['58px', '63px', '44px', '12px'])
+    // never below shrinkTo: past that the table scrolls
+    const narrow = fitColumns(rules, 401, 96)
+    expect(narrow.tracks.map(px).every((x, i) => x >= Math.min(rules[i]!, 96))).toBe(true)
+    // left out, nothing narrows but the lead
+    expect(fitColumns(rules, 792).tracks[4]).toBe('177px')
+  })
 })
+

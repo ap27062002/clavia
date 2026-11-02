@@ -20,7 +20,12 @@ export interface FitResult {
   gap: number
 }
 
-export function fitColumns(widths: readonly number[], avail: number): FitResult {
+/**
+ * `shrinkTo`: a list whose cells cut long text with an ellipsis may also narrow its other
+ * columns, the widest first, down to this width, once the lead is at its floor and the gaps
+ * are closed. Left out, the table scrolls instead, as before.
+ */
+export function fitColumns(widths: readonly number[], avail: number, shrinkTo?: number): FitResult {
   const w = [...widths]
   const n = w.length
   let lead = 0
@@ -38,6 +43,17 @@ export function fitColumns(widths: readonly number[], avail: number): FitResult 
     // the On switch at a 24px gap (LB-273).
     const left = avail - w.reduce((a, b) => a + b, 0)
     if (left < MIN_GAP * (n - 1)) gap = Math.max(TIGHT_GAP, Math.floor((left / (n - 1)) * 10) / 10)
+    // still too wide: the widest of the other columns come down together to one cap, never
+    // below `shrinkTo`, so every column stays in sight (Routing rules in a narrow window, LB-273)
+    const over = w.reduce((a, b) => a + b, 0) + gap * (n - 1) - avail
+    if (shrinkTo !== undefined && over > 0) {
+      const cut = (cap: number) => w.reduce((a, x, i) => a + (i !== lead && x > cap ? x - cap : 0), 0)
+      let cap = Math.max(...w.filter((_, i) => i !== lead))
+      while (cap > shrinkTo && cut(cap) < over) cap--
+      w.forEach((x, i) => {
+        if (i !== lead && x > cap) w[i] = cap
+      })
+    }
   } else {
     // down to the tenth, never up, so the row never asks for more than `avail`
     gap = Math.floor(gap * 10) / 10
