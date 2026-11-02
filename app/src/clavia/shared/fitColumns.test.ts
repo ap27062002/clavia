@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEAD_FLOOR, MIN_GAP, fitColumns } from '@/clavia/shared/fitColumns'
+import { LEAD_FLOOR, MIN_GAP, TIGHT_GAP, fitColumns } from '@/clavia/shared/fitColumns'
 
 const px = (t: string) => parseFloat(t.replace('minmax(0, ', ''))
 const total = (r: { tracks: string[]; gap: number }) => r.tracks.reduce((a, t) => a + px(t), 0) + r.gap * (r.tracks.length - 1)
@@ -36,5 +36,17 @@ describe('fitColumns (pbFit)', () => {
     expect(r.tracks[0]).toBe(`${600 - 100 - 100 - 28 - 3 * MIN_GAP}px`)
     const floor = fitColumns([400, 300, 300, 28], 600)
     expect(floor.tracks[0]).toBe(`${LEAD_FLOOR}px`)
+  })
+
+  it('LB-273: with the lead at its floor, the gaps close before the last column is cut', () => {
+    // Settings › Routing rules: #, Rule, When, Assign to, Handled by, Due in, On, the ⋯ column
+    const rules = [58, 130, 219, 132, 177, 63, 44, 12]
+    const r = fitColumns(rules, 862)
+    expect(r.tracks[2]).toBe(`${LEAD_FLOOR}px`)
+    expect(r.gap).toBeLessThan(MIN_GAP)
+    expect(r.gap).toBeGreaterThanOrEqual(TIGHT_GAP)
+    expect(total(r)).toBeLessThanOrEqual(862 + 1e-9)
+    // past what even the closed gaps can hold, the gap stops at TIGHT_GAP and the table scrolls
+    expect(fitColumns(rules, 700).gap).toBe(TIGHT_GAP)
   })
 })
