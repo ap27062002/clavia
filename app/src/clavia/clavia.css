@@ -6366,55 +6366,20 @@ button.pbp-scope:hover { background: var(--tint); }
 .cmt-box:focus { outline: none; border-color: var(--text-faint); }
 .cmt-acts { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
 .cmt-acts .btn { font-size: 12.6px; }
-/* ---- playbook comments (LB-267): the prototype's comment layer (artifacts.css "commenting") on the
-   sheet, its pin on a clause, and the chat's Comments panel for the list ---- */
-.artifact-shell[data-commenting="true"] .pbv-cl,
-.artifact-shell[data-commenting="true"] .pbv-title,
-.artifact-shell[data-commenting="true"] .pbv-desc { transition: box-shadow var(--fast) var(--ease); }
-.artifact-shell[data-commenting="true"] .pbv-cl:hover,
-.artifact-shell[data-commenting="true"] .pbv-title:hover,
-.artifact-shell[data-commenting="true"] .pbv-desc:hover { box-shadow: 0 0 0 2px var(--gold); border-radius: 4px; }
-/* nothing is editable while you are pointing at things */
-.artifact-shell[data-commenting="true"] input,
-.artifact-shell[data-commenting="true"] textarea,
-.artifact-shell[data-commenting="true"] button { pointer-events: none; }
-.pbv-cl { position: relative; }
-.cmt-pins { position: absolute; top: -9px; right: -9px; z-index: 3; display: flex; flex-direction: row-reverse; }
-.cmt-pins .cmt-pin + .cmt-pin { margin-right: -8px; }
-/* the note, left where it was made (artifacts.css .cmt-pin) */
-.cmt-pin {
-  position: relative; appearance: none; cursor: pointer; padding: 0;
-  border: 2px solid var(--surface); border-radius: 50% 50% 50% 3px;
-  background: none; line-height: 0;
-  box-shadow: 0 2px 6px rgba(20,20,19,.22);
-}
-.cmt-pin-face { width: 24px; height: 24px; }
-.artifact-shell[data-commenting="true"] .cmt-pin { pointer-events: auto; }
-.pbc-filters { display: flex; gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); }
-.pbc-filter {
-  appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--text-soft);
-  background: none; border: 0; border-radius: 6px; padding: 4px 8px;
-  display: inline-flex; align-items: center; gap: 5px;
-}
-.pbc-filter:hover { background: var(--tint); color: var(--text); }
-.pbc-filter.is-on { background: var(--tint); color: var(--text); font-weight: 500; }
-.pbc-n { font-size: 11.5px; color: var(--text-faint); }
-.pbc-thread { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); }
-.pbc-thread:last-child { border-bottom: 0; }
-.pbc-thread.is-resolved .cc-text { color: var(--text-soft); }
-.pbc-thread.is-focus { background: var(--tint); margin: 0 -16px; padding: 8px 16px 14px; }
-.pbc-ctx { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.pbc-pin {
-  appearance: none; font: inherit; font-size: 11.8px; font-weight: 500; color: var(--text);
-  background: var(--tint); border: 0; border-radius: 5px; padding: 2px 7px; cursor: pointer;
+/* ---- playbook comments (LB-267): a request's comments pane (rqp-cpanel) beside the sheet ---- */
+.artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) 320px; }
+.rqp-cpanel.pbv-cpanel { display: flex; }
+.pbc-item { display: flex; flex-direction: column; gap: 4px; }
+.pbc-on { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; color: var(--text-faint); }
+.pbc-on-cl {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 500; color: var(--text-soft);
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pbc-pin.is-off { cursor: default; color: var(--text-faint); text-decoration: line-through; }
-.pbc-tag { font-size: 11.5px; color: var(--text-faint); }
-.pbc-acts { margin-left: auto; display: inline-flex; gap: 10px; }
-.pbc-acts .cc-del { margin-left: 0; }
-.pbc-reply { margin-left: 36px; }
-.pbc-reply-btn { align-self: flex-start; margin-left: 36px; }
-.pbc-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.pbc-edit-a { display: flex; justify-content: flex-end; gap: 6px; }
-.pbc-edit-a .btn { font-size: 12.4px; }
+.pbc-on-cl:hover { color: var(--text); text-decoration: underline; }
+.pbc-on-cl.is-off { cursor: default; color: var(--text-faint); text-decoration: line-through; }
+.pbc-draft-on { padding: 0 2px 6px; }
+.pbc-mine.is-on { color: var(--text); font-weight: 500; }
+@media (max-width: 760px) {
+  .artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr); }
+}
