@@ -276,6 +276,40 @@ export interface LegalRefreshSummaryResult {
   reason?: 'busy' | 'fresh' | 'failed' | 'not_found' | null
 }
 
+/* ──────────────────── Legal Intake | Request Summary ────────────────────
+ * 6ae868b4fbdd550a9a51b0ff · requires `id` (the record id, or the number RQ-1234)
+ *
+ * THE WHOLE AI SUMMARY BOX, written on the server for the signed-in caller on every call and
+ * never stored. The page draws what comes and composes no sentence of its own, so the page and
+ * Clavia (Get Request takes its summary from here too) always say the same thing. Same read
+ * gate as Get Request: "not yours" answers `ok: false`, "Request not found", like "no such".
+ * No model call; the model-written line is `gist`, stored by Refresh Summary.
+ */
+
+export interface LegalRequestSummaryPoint {
+  /** "Timing", "Latest", "Needed", "Last word"... drawn as given, never hard-coded */
+  lead: string
+  text: string
+}
+
+export interface LegalRequestSummary {
+  /** the first sentence of the box, always set */
+  intro: string
+  /** one bullet each, in the order given; each comes only when it applies */
+  points: LegalRequestSummaryPoint[]
+  /** the stored "Where it stands" line, attributed to Clavia; null when none */
+  gist: string | null
+  gistAt: number | null
+  /** not drawn: whether to call Refresh Summary once on open */
+  gistStale: boolean
+}
+
+export interface LegalRequestSummaryResult {
+  ok: boolean
+  error?: string
+  summary?: LegalRequestSummary
+}
+
 /* ──────────────────── Legal Intake | Delete Request ────────────────────
  * 6ae43df83687116aedfd403d · requires `id`
  *
