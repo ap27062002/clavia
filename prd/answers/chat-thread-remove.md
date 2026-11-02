@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Started from:** "Delete, with D as its key hint, drawn as a danger item" on The conversation's name and its menu (the name menu, under a rule).
 - **Where the code starts it:** `screen.title.delete`.
 - **Its own rules:** 4 (4 today).
-- **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
-- **At a glance:** chat-turn.l.artifact-thread → cascade; chat-turn.l.artifact-thread → cascade; people in chat-turn.s.running → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
+- **At a glance:** chat-turn.l.artifact-thread → cascade; obj-lb-playbook.l.chat → clear; chat-turn.l.artifact-thread → cascade; people in chat-turn.s.running → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -57,6 +57,9 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 
 - **chat-turn.l.artifact-thread** (chat-turn → chat-thread): **cascade**. A turn whose card points back at this conversation is inside this conversation, so it goes with it: the card and the turn are deleted together and no card is left pointing at a conversation that has gone. The only card of this shape is the one the intake flow puts on its own replies, whose address is its own conversation.
   - Rule [chat-thread.remove.r.takes-its-turns](../part-1-chat/chat-thread/remove.md) · Every turn goes with it, including one still running (its words are above).
+- **obj-lb-playbook.l.chat** (obj-lb-playbook → n/a: the platform's own chat case `service_hub_case`, with no page; see the Not written table on part-0-front/features.md): **clear**. When the deleted chat is the one a playbook keeps the id of, the playbook's chat id is cleared, so the next Edit with chat on it starts a new chat. This holds for every Delete of that chat: the one in its title menu and the one in a History row's menu (chat-thread.r.a-row-menu-pins-renames-and-deletes). Not built yet: the playbook keeps no chat id today (obj-lb-playbook.f.chat-id).
+  - Rule [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone): **When** the chat whose id a playbook keeps is deleted, **the system shall** clear the id on the playbook, so the next Edit with chat starts a new chat.
+  - Rule [chat-thread.r.a-row-menu-pins-renames-and-deletes](../part-1-chat/chat-thread/00-about.md) (today): **When** somebody opens the menu of a listed conversation — the ⋯ that shows on hover on a rail row, or the ⋮ on a History page row — **the system shall** offer Pin, or Unpin on a pinned one, on the rail only; then Rename; then, under a rule, Delete. Pin and Unpin **shall** write the conversation's case at once and say `Chat pinned.` or `Chat unpinned.`; Rename **shall** open the Rename Chat dialog; Delete **shall** ask first. While one write from these menus is running, another **shall** do nothing.
 
 ### Things that point at this chat-thread, when it is deleted
 
@@ -96,11 +99,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-None.
-
+- [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [chat-thread.r.a-row-menu-pins-renames-and-deletes](../part-1-chat/chat-thread/00-about.md) · A listed conversation's menu pins, renames and deletes it (today).
 
 ## 10. Open questions on the way
 
 - [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone, and the five written seeds are back. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
+- [q.obj-lb-playbook-chat-id-when-copied-or-gone](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): Once a playbook keeps the id of its chat, what does a copy get, and what happens when that chat is deleted? If no answer: a copy starts with no chat id; a deleted chat clears the id, and the next Edit with chat starts a new one (recommended).
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

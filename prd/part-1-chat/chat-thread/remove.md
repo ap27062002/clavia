@@ -8,7 +8,7 @@ feature: feat.chat-threads.scope.delete
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.title.delete]
 started_by: []
-touches: [chat-turn.l.artifact-thread]
+touches: [chat-turn.l.artifact-thread, obj-lb-playbook.l.chat]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -199,6 +199,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | chat-thread.remove~chat-turn.l.artifact-thread | chat-turn.l.artifact-thread | cascade | a turn whose card points back at this conversation is inside this conversation, so it goes with it: the card and the turn are deleted together and no card is left pointing at a conversation that has gone. The only card of this shape is the one the intake flow puts on its own replies, whose address is its own conversation | chat-thread.remove.r.takes-its-turns | today | see chat-thread.remove.r.takes-its-turns |
+| chat-thread.remove~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | clear | when the deleted chat is the one a playbook keeps the id of, the playbook's chat id is cleared, so the next Edit with chat on it starts a new chat. This holds for every Delete of that chat: the one in its title menu and the one in a History row's menu (chat-thread.r.a-row-menu-pins-renames-and-deletes). Not built yet: the playbook keeps no chat id today (obj-lb-playbook.f.chat-id) | obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id | decided | pm:answers.md "when the chat is deleted the id is cleared and the next Edit with chat starts a new one" |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

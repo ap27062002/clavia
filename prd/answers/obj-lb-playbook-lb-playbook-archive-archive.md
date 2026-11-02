@@ -88,7 +88,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 - **canvas.l.playbook** (canvas stores it at `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook`): **keep**. Home: [canvas.l.playbook](../part-1-chat/canvas/00-about.md).
   - Rule [obj-lb-playbook.r.who-may-see-a-playbook](../part-2-playbooks/obj-lb-playbook/00-about.md) · The server shows a playbook only to those who may see it, and an Admin sees every one (its words are above).
-- **chat-thread.l.playbook** (chat-thread stores it at `id` on `Thread`, everything after the `pb-ses-` prefix): **keep**. Home: [chat-thread.l.playbook](../part-1-chat/chat-thread/00-about.md).
+- **chat-thread.l.playbook** (chat-thread stores it at `id` on `Thread`, everything after the `pb-ses-` prefix. It names the playbook only; the id of the playbook's chat is kept on the playbook, obj-lb-playbook.l.chat): **keep**. Home: [chat-thread.l.playbook](../part-1-chat/chat-thread/00-about.md).
   - Rule [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers](../part-2-playbooks/obj-lb-playbook/00-about.md) · The owner, and anyone who may open the playbook's chat, may edit it (its words are above).
 - **legal-request.l.playbook** (legal-request stores it at `playbookId`): **keep**. Home: [legal-request.l.playbook](../part-4-requests/legal-request/00-about.md).
   - Rule [obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Archiving changes only the status; clauses and versions stay (its words are above).
