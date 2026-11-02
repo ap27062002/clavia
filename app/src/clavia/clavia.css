@@ -3836,6 +3836,8 @@ body[data-bare] .br-pane { display: none; }
 .rqx-fail { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 /* under the Activity box: who will read what is written (LB-133) */
 .rqx-say-who { margin: 4px 2px 10px; font-size: 12px; line-height: 1.4; color: var(--text-faint); }
+/* "Show earlier activity" stands apart from the first day's heading under it */
+.rqa-more { align-self: flex-start; margin-bottom: 14px; }
 .rqp-wait { white-space: nowrap; color: var(--text); font-weight: 500; }
 .rqp-wait-w { display: inline-flex; align-items: center; }
 .rqp-wait-w[hidden] { display: none; }
