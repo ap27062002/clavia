@@ -225,7 +225,7 @@ row exists, writes it
 otherwise the source the row already had, which is often empty
 (`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "dueSource = existingSource"`).
 A due date set by hand later records `manual`
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json:630 "set('dueSource', 'manual')"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('dueSource', 'manual')"`).
 [legal-request.conflict.due-source-values](../../part-4-requests/legal-request/00-about.md#13-conflicts)
 is where the words sit on the record; how the asked-for date is used is in
 legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored.

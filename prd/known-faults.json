@@ -1,5 +1,4 @@
 {
  "_about": "Checks that only warn in this book, each with its count when it started to warn. scripts/copy_to_app.py lists a check here when a skills update brings a check this book fails. A listed check blocks when its count goes above the number, and for good once a full check.py run sees it at 0: that run takes it off this list.",
- "K77": 80,
- "K78": 40
+ "K77": 80
 }
