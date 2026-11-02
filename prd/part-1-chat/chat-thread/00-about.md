@@ -70,7 +70,7 @@ thing's actions meet it.
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | chat-thread.l.draft | n/a: the request being put together, which is `useDraftStore` — a browser store with no record of its own, and no inventory thing. The request it turns into is obj-lb-request, whose own create action is obj-lb-request.lb-intake-create-request in part-4-requests | `id` on `Thread`, everything after the `rq-ses-` prefix | one | nothing | id only | n/a: nothing deletes a draft; `useDraftStore` has a create and a patch and no way to remove one | n/a: a draft has no archive and no archived state | n/a: drafts are never merged | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/chat/chatStore.ts "const id = `rq-ses-${draftId}`" · fe:clavia/intake/draftStore.ts "interface DraftStore {" |
-| chat-thread.l.playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `id` on `Thread`, everything after the `pb-ses-` prefix | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action merges one | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string)" |
+| chat-thread.l.playbook | obj-lb-playbook | `id` on `Thread`, everything after the `pb-ses-` prefix | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | n/a: playbooks are never merged; no action merges one | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string)" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -86,7 +86,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn). The answer and its rule live on the page in the last column.
 
-Nothing on another thing reaches it.
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | chat-thread.l.playbook | keep | The owner, and anyone who may open the playbook's chat, may edit it | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, or archive it when it was published or a contract uses it) | chat-thread.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | chat-thread.l.playbook | keep | the playbook's chat keeps its address and still opens for an editor | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, or archive it when it was published or a contract uses it) | chat-thread.l.playbook | keep | the playbook's chat keeps its address, `pb-ses-<key>`; it still opens, with no playbook beside it, and brings nothing in for a playbook that is gone | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 
 <!-- made by build.py: end -->
 

@@ -1,0 +1,28 @@
+important readers: 4
+legal-comment.sync-comment (started by a non-person)
+  builds: legal-document.add, legal-document.download, legal-document.open-in-editor, legal-document.reconnect-editor, legal-document.update
+  changes: legal-document.delete, legal-document.reclaim-as-version
+  next steps: none
+legal-email.log-reply (started by a non-person)
+  builds: legal-email.create
+  changes: legal-email.mark-sent
+  next steps: none
+legal-email.mark-sent (started by a non-person)
+  builds: legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team, legal-activity.legal-intake-update-field, legal-document.open-in-editor
+  changes: legal-intake-settings.legal-intake-create-request (from part-9-settings), legal-request.delete, legal-request.legal-intake-update-draft
+  next steps: none
+obj-lb-playbook-clause.remove (verb delete)
+  builds: obj-lb-playbook-version.lb-playbook-publish, obj-lb-playbook.change-owner, obj-lb-playbook.create, obj-lb-playbook.edit-description, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb, obj-lb-playbook.lb-playbook-on-clause-change, obj-lb-playbook.rename, obj-lb-playbook.save-chat-id, obj-lb-playbook.set-audience, obj-lb-playbook.set-link-name
+  changes: obj-lb-playbook.lb-playbook-archive-archive, obj-lb-playbook.lb-playbook-archive-delete, obj-lb-playbook.lb-playbook-archive-unarchive, obj-lb-playbook.lb-playbook-restore-version
+  next steps: obj-lb-playbook.lb-playbook-on-clause-change
+start pairs: 10
+  chat-thread.ask starts canvas.set-version
+  obj-lb-playbook-clause.add starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook-clause.edit starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook-clause.remove starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook-clause.rename-section starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook-clause.reorder starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook.lb-playbook-archive-delete starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook.lb-playbook-duplicate starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook.lb-playbook-import-from-eb starts obj-lb-playbook.lb-playbook-on-clause-change
+  obj-lb-playbook.lb-playbook-restore-version starts obj-lb-playbook.lb-playbook-on-clause-change

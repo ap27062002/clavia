@@ -39,6 +39,10 @@ flowchart LR
 | feat.intake-work | move a request along and keep everyone told | full | in |
 | feat.intake-requester-view | show the person who asked where their request stands | medium | in |
 | feat.intake-documents | keep the request's drafts and their versions | small | in |
+| feat.playbooks-list | find a playbook by its status, name or owner, and open it | full | in |
+| feat.playbooks-build | write a playbook clause by clause, by hand or with Clavia | full | in |
+| feat.playbooks-publish | publish a fixed version, choose who can view it, and go back to an older one | full | in |
+| feat.playbooks-archive-and-delete | copy, put away, delete or give away a playbook without breaking reviews | full | in |
 
 The full list, with the parts left out, is on [features.md](features.md).
 
@@ -47,8 +51,8 @@ The full list, with the parts left out, is on [features.md](features.md).
 |---|---|
 | routing rules and intake channels | they are Settings, and part-9-settings writes them; this run writes only the action that routes a request |
 | side-by-side version compare | out of scope: the compare dialog and its redline are in the code and nothing imports either one |
-| Playbooks, Agents, Vault, Contracts and Projects | out of scope: no page is written for any of them |
+| Agents, Vault and Projects | out of scope: no page is written for any of them |
 
 **Documents came back into scope on 2026-10-30** and are no longer in the table above. `dec.2026-10-30.intake-documents-back-in` reversed `dec.2026-10-28.intake-documents-out` and sets out why; it is not restated here. What a reader of this page needs is the consequence: the seven document action pages are **owed and not yet written**, which is a gap rather than a scope decision.
 
-**Chat, Templates and Settings are no longer out either.** `part-1-chat` holds the Chat part in full, and `part-3-templates` and `part-9-settings` were opened by the re-point with a thing page, a kinds page and a feature page each. `part-2-playbooks`, `part-5-agents`, `part-6-vault`, `part-7-contracts` and `part-8-projects` hold no pages.
+**Chat, Templates and Settings are no longer out either.** `part-1-chat` holds the Chat part in full, and `part-3-templates` and `part-9-settings` were opened by the re-point with a thing page, a kinds page and a feature page each. `part-2-playbooks` holds the Playbooks part in full since 2026-11-02, and `part-7-contracts` holds some pages. `part-5-agents`, `part-6-vault` and `part-8-projects` hold no pages.

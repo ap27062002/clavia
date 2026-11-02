@@ -1,0 +1,280 @@
+---
+id: obj-lb-playbook.set-audience
+kind: action
+thing: obj-lb-playbook
+verb: domain
+title: Choose who can view a published playbook
+feature: feat.playbooks-publish.scope.set-audience
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.publish-playbook-dialog.publish-changes-publish, screen.share-playbook-dialog.invite, screen.share-playbook-dialog.remove-access, screen.share-playbook-dialog.general-access]
+started_by: []
+touches: [obj-lb-playbook.l.shared-with]
+writes_fields: [obj-lb-playbook.f.audience, obj-lb-playbook.f.shared-with]
+writes_history: []
+edits_kinds: []
+reads: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Choose who can view a published playbook
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/obj-lb-playbook-set-audience.md](../../answers/obj-lb-playbook-set-audience.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+In the Publish dialog the owner picks who can view the playbook: Restricted, with the people they
+add, or everyone at the workspace. Pressing Publish (or Publish Changes) writes that choice on the
+playbook, with the link name (obj-lb-playbook.set-link-name), and then publishes
+(obj-lb-playbook-version.lb-playbook-publish). Who may then see it is
+obj-lb-playbook.r.who-may-see-a-playbook.
+
+The PM decided this one dialog decides who can view, with no separate Share and no Unpublish.
+**Today a second way exists:** the list's Share dialog writes the audience and the people the moment
+they change, on a draft too. Both write the row from the browser, with no server check
+(obj-lb-playbook.r.the-browser-writes-the-row-itself). This page is the target; the Share dialog and
+the browser write are gaps (f.playbook-writes-skip-the-editor-check).
+
+## 2. Rules
+
+#### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog only
+**When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog, and shall offer no other place to change who can view a playbook and no way to unpublish it.
+
+```rule
+id: obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view
+ears: event
+uses: [obj-lb-playbook.f.audience]
+cases: []
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-publish-and-share]
+examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people]
+proofs: []
+sources:
+  - pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "audience,"
+```
+
+#### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
+**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
+
+```rule
+id: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view
+ears: unwanted
+uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-version-who-publishes]
+examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
+proofs: []
+sources:
+  - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && ("
+```
+
+#### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
+**While** the app's sharing setting is on, **the system shall** offer Restricted, and "Everyone at <workspace>" only when a workspace group is set; a first publish starts on the default audience, Restricted when none is set; there is no public "anyone with the link"; and while sharing is off, nobody publishes, so nobody sets an audience.
+
+```rule
+id: obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices
+ears: state
+uses: [obj-lb-playbook.c.sharing-is-on]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-audience-options]
+examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people]
+proofs: []
+sources:
+  - pm:answers.md "the app's own settings decide whether"
+  - pm:answers.md "which audience is the default (restricted when unset)"
+  - fe:data/sharingConfig.ts "export const defaultAudience = (config: SharingConfig = SHARING): Audience =>"
+```
+
+This deploy sets sharing on, offers the workspace, and starts on it
+(fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {").
+
+#### obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them · Restricted keeps the chosen people; the workspace drops them
+**When** the audience is written, **the system shall** keep the chosen people with Restricted, and keep no people with the workspace; the owner is never in the list, and a Restricted playbook with no people is the owner's alone.
+
+```rule
+id: obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them
+ears: event
+uses: [obj-lb-playbook.f.shared-with, obj-lb-playbook.f.audience]
+cases: [empty-input]
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-server-keeps-todays-details]
+examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people, obj-lb-playbook.set-audience.x.narrowed-to-the-workspace]
+proofs: []
+sources:
+  - pm:answers.md "the server does the same small things the browser does today"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "shared_with: audience === 'restricted' ? people : [],"
+```
+
+#### obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version · A change of who can view alone writes no new version
+**When** the owner presses Publish Changes having changed only who can view, **the system shall** write the audience and make no new version.
+
+```rule
+id: obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version
+ears: event
+uses: [obj-lb-playbook.f.audience]
+cases: []
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-server-keeps-todays-details]
+examples: [obj-lb-playbook.set-audience.x.narrowed-to-the-workspace]
+proofs: []
+sources:
+  - pm:answers.md "the server does the same small things the browser does today"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A change of audience alone"
+```
+
+#### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails takes the audience back
+**If** the publish fails after the audience was written, **then the system shall** put the row back as it was before, so who can view it does not change, and say the failure's own words.
+
+```rule
+id: obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back
+ears: unwanted
+uses: [obj-lb-playbook.f.audience]
+cases: [part-done, call-fails]
+states: []
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-server-keeps-todays-details]
+examples: [obj-lb-playbook.set-audience.x.the-publish-is-refused]
+proofs: []
+sources:
+  - pm:answers.md "the server does the same small things the browser does today"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A publish that did not happen keeps no link and no audience"
+```
+
+Today the take-back is a second browser write, and if it also fails the audience stays changed
+(fe:clavia/playbooks/PublishPlaybookDialog.tsx "the failure said below is still the one to say").
+
+## 3. Examples
+
+```example
+id: obj-lb-playbook.set-audience.x.ana-publishes-to-two-people
+rules: [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view, obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices, obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them]
+case: publish
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA"; sharing is on and the workspace is offered
+when: Ana opens Publish, picks Restricted, adds Ben and Chen, and presses Publish
+then:
+  - the audience is restricted and the people are Ben and Chen; Ana is not in the list
+  - read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Shared with you; Sam's does not
+proof: none
+```
+
+```example
+id: obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view
+rules: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA"; Ben may open its chat, so he may edit it
+when: Ben opens "Vendor MSA", and then calls the audience write directly
+then:
+  - Ben sees no Publish button
+  - the direct call is refused, and nothing is written
+proof: none
+```
+
+```example
+id: obj-lb-playbook.set-audience.x.narrowed-to-the-workspace
+rules: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them, obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version]
+case: edit
+states: [obj-lb-playbook.s.live]
+given:
+  - "Vendor MSA" is published as v3, Restricted to Ben and Chen, with no clause changed since
+when: Ana opens Publish, picks Everyone at the workspace, and presses Publish Changes
+then:
+  - the audience is workspace and no people are kept
+  - no v4 is made
+  - read back: Sam's Playbooks list, read again, shows "Vendor MSA"; its Versions list still ends at v3
+proof: none
+```
+
+```example
+id: obj-lb-playbook.set-audience.x.the-publish-is-refused
+rules: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back]
+case: part-done
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana's draft "Vendor MSA" has a clause the publish refuses
+when: Ana picks Restricted with Ben and presses Publish
+then:
+  - the publish is refused, and the dialog says why
+  - the audience goes back to none, so Ben does not see the draft
+  - read back: Ben's Playbooks list, read again, has no "Vendor MSA"
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| obj-lb-playbook.set-audience~obj-lb-playbook.l.shared-with | obj-lb-playbook.l.shared-with | clear | a person taken off the list, or every person when the workspace is chosen, is cleared from it; they still see it only when the workspace takes them in | obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them | decided | see obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them |
+
+## 5. People part way through
+None: a playbook has no part-way state (obj-lb-playbook, section 4). A person who loses sight of a
+playbook while it is open on their screen gets the no-access page on its next read
+(obj-lb-playbook.r.who-may-see-a-playbook).
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| obj-lb-playbook.set-audience.k.same-time | same-time | obj-lb-playbook.r.the-browser-writes-the-row-itself |
+| obj-lb-playbook.set-audience.k.copy | copy | n/a: a copy never takes the audience (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries) |
+| obj-lb-playbook.set-audience.k.outside | outside | n/a: nobody is told by message that they were given access; nothing leaves Legal Brain |
+| obj-lb-playbook.set-audience.k.who-may | who-may | obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view |
+| obj-lb-playbook.set-audience.k.time | time | n/a: the audience takes effect when the publish lands |
+| obj-lb-playbook.set-audience.k.part-done | part-done | obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back |
+| obj-lb-playbook.set-audience.k.call-fails | call-fails | obj-lb-playbook.set-audience.x.the-publish-is-refused |
+| obj-lb-playbook.set-audience.k.changed-while-open | changed-while-open | obj-lb-playbook.r.the-browser-writes-the-row-itself |
+| obj-lb-playbook.set-audience.k.empty-input | empty-input | obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them |
+| obj-lb-playbook.set-audience.k.deleted-link | deleted-link | conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| obj-lb-playbook.set-audience.t.share-dialog | screen.share-playbook-dialog.invite | Share “<name>” (the list's Share dialog) | a second place that writes who can view, the moment it changes; the PM decided there is none | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | no |
+| obj-lb-playbook.set-audience.t.share-on-a-draft | screen.share-playbook-dialog.general-access | Only you can see a draft. The people here get it once it’s published. | true today: the people are written on the draft and see it once it is published | obj-lb-playbook.r.who-may-see-a-playbook | yes |
+| obj-lb-playbook.set-audience.t.share-failed | screen.share-playbook-dialog.remove-access | Something went wrong | the reason is dropped | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | no |
+
+## 8. Open questions
+
+```question
+id: q.playbook-publish-and-share
+blocks: [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view]
+ask: Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish?
+options: [as the enterprise chat: one Publish dialog that also decides who can view, and no Unpublish (recommended); a separate Publish and Share]
+recommended: as the enterprise chat: one Publish dialog that also decides who can view, and no Unpublish (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```
+
+```question
+id: q.playbook-audience-options
+blocks: [obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices]
+ask: Which audiences does Publish offer, and which is the default?
+options: [as the enterprise chat: the app's own settings decide whether Everyone at … is offered, the default audience, and whether sharing is on; no public link (recommended); always offer every audience]
+recommended: as the enterprise chat: the app's own settings decide whether Everyone at … is offered, the default audience, and whether sharing is on; no public link (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "the app's own settings decide whether". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```

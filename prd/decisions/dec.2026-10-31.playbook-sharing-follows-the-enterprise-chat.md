@@ -7,6 +7,13 @@ status: agreed
 
 # A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do
 
+> **Old since 2026-11-02. Read [dec.2026-10-31.playbook-publish-follows-chargepoint](dec.2026-10-31.playbook-publish-follows-chargepoint.md) instead.**
+> Saumya Pandey marked it old: pm:answers.md "stays for its history with a line on top pointing to dec.2026-10-31.playbook-publish-follows-chargepoint".
+> Nothing in the app changes. The page is kept for its history, and no row carries it.
+> Its Clone and draft-privacy parts are replaced too. Only Legal may clone, pm:answers.md "a Non-Legal person cannot clone a playbook".
+> Editors see a draft as well as its owner, pm:answers.md "anyone who may edit a playbook also sees it while it is a draft".
+> Read the text below as what was decided on 2026-10-31, not as what holds now.
+
 ## 1. Question
 Who may see a playbook, who may change it, and what does Publish do beyond putting a version live?
 
@@ -35,4 +42,6 @@ may_change_if: the firm wants playbooks edited by a team rather than one owner, 
 
 **What this does not do: the platform does not enforce it.** The app's Default Role grants every user every permission on every record, so a caller who goes round the screens can still read or write any playbook. Making the platform enforce it is a change to the app's role and its record rules, a tenant-wide permissions door, and is left to a person.
 
-`changes` and `answers` are empty because part-2-playbooks has no pages yet; the words are carried by the request file. When the playbook chapter is written, its visibility, publish, clone and link rows cite this decision.
+**Its `may_change_if` came true the same day.** Harshal Kotti's answers of 2026-10-31 say chat-openers may edit, pm:answers.md "anyone who can open the chat behind a playbook may edit it". They also say the server enforces, pm:answers.md "the server enforces who may see a playbook". So "the owner alone changes" and "the platform does not enforce" no longer hold. Read [dec.2026-10-31.playbook-publish-follows-chargepoint](dec.2026-10-31.playbook-publish-follows-chargepoint.md) for those.
+
+**Why `changes` is empty.** Of this decision, only Publish choosing the audience still holds, and the newer decision repeats it. The draft-privacy and Clone parts were replaced on 2026-11-02, as the note on top says. Every rule that carries these points names a newer decision. On 2026-11-02 the PM marked this page old (q.dec-playbook-sharing-follows-the-enterprise-chat-replaced on part-0-front/features.md). The checks have no status for an old decision, so `changes` stays empty and D2 lists it under `--done`. That is f.decision-has-no-replaced-shape.

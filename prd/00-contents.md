@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 9 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 11 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -62,6 +62,40 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 6 | 0 | 0 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
 | [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
+
+## part-2-playbooks
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Copy, archive, delete and hand over a playbook](part-2-playbooks/feature-playbooks-archive-and-delete.md) | feat.playbooks-archive-and-delete | feature | draft | 0 | 0 | 0 |
+| [Build and change a playbook](part-2-playbooks/feature-playbooks-build.md) | feat.playbooks-build | feature | draft | 0 | 0 | 0 |
+| [Find a playbook](part-2-playbooks/feature-playbooks-list.md) | feat.playbooks-list | feature | draft | 0 | 0 | 0 |
+| [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
+| [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
+| [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 20 | 1 | 22 |
+| [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
+| [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
+| [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
+| [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 6 | 0 | 3 |
+| [Delete a playbook, or archive it when it was published or a contract uses it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 11 | 0 | 5 |
+| [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 5 | 0 | 1 |
+| [Copy a playbook (Duplicate, or Clone)](part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) | obj-lb-playbook.lb-playbook-duplicate | action | draft | 14 | 0 | 4 |
+| [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 10 | 0 | 2 |
+| [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |
+| [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
+| [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
+| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
+| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 0 | 2 |
+| [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
+| [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 11 | 1 | 3 |
+| [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
+| [Change a clause's title, positions and fallbacks](part-2-playbooks/obj-lb-playbook-clause/edit.md) | obj-lb-playbook-clause.edit | action | draft | 5 | 1 | 0 |
+| [Delete a clause or a whole section](part-2-playbooks/obj-lb-playbook-clause/remove.md) | obj-lb-playbook-clause.remove | action | draft | 5 | 0 | 2 |
+| [Rename a section of a playbook](part-2-playbooks/obj-lb-playbook-clause/rename-section.md) | obj-lb-playbook-clause.rename-section | action | draft | 3 | 0 | 1 |
+| [Move a clause or a section to a new place](part-2-playbooks/obj-lb-playbook-clause/reorder.md) | obj-lb-playbook-clause.reorder | action | draft | 4 | 0 | 0 |
+| [Playbook version](part-2-playbooks/obj-lb-playbook-version/00-about.md) | obj-lb-playbook-version | thing | draft | 7 | 0 | 2 |
+| [Publish a playbook as a new version](part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) | obj-lb-playbook-version.lb-playbook-publish | action | draft | 16 | 0 | 5 |
 
 ## part-3-templates
 
@@ -161,6 +195,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
+| [Screens index: Playbooks](screens/part-2-playbooks.md) | book.screens-part-2-playbooks | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 | [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
@@ -203,6 +238,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Intake's people are platform users, and any signed-in user may act until roles exist](decisions/dec.2026-10-31.intake-people-are-platform-users.md) | dec.2026-10-31.intake-people-are-platform-users | decision | agreed | 0 | 0 | 0 |
 | [The stored legal_template object becomes the real template library, not the browser's own list](decisions/dec.2026-10-31.legal-template-is-the-library.md) | dec.2026-10-31.legal-template-is-the-library | decision | agreed | 0 | 0 | 0 |
 | [A playbook's owner and last editor are the signed-in platform users, with no member record and no fallback](decisions/dec.2026-10-31.playbook-owner-is-the-signed-in-user.md) | dec.2026-10-31.playbook-owner-is-the-signed-in-user | decision | agreed | 0 | 0 | 0 |
+| [Publishing, sharing and editing a playbook follow the ChargePoint enterprise chat, and the server enforces who sees it](decisions/dec.2026-10-31.playbook-publish-follows-chargepoint.md) | dec.2026-10-31.playbook-publish-follows-chargepoint | decision | agreed | 0 | 0 | 0 |
 | [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [Who may read a request, kept deliberately simple — legal, the requester, and the deal team](decisions/dec.2026-10-31.simple-request-accessibility.md) | dec.2026-10-31.simple-request-accessibility | decision | agreed | 0 | 0 | 0 |
 | [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
@@ -228,11 +264,24 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [No part of the app reads member records; people are the app's platform users everywhere](decisions/dec.2026-11-02.no-member-records.md) | dec.2026-11-02.no-member-records | decision | agreed | 0 | 0 | 0 |
 | [A playbook comment is a legal_comment row with a playbook and a clause, read and written through one gated automation](decisions/dec.2026-11-02.playbook-comments-are-legal-comments.md) | dec.2026-11-02.playbook-comments-are-legal-comments | decision | agreed | 0 | 0 | 0 |
 | [Playbook comments behave as ChargePoint UAT's artifact comments do](decisions/dec.2026-11-02.playbook-comments-follow-chargepoint.md) | dec.2026-11-02.playbook-comments-follow-chargepoint | decision | agreed | 0 | 0 | 0 |
+| [A playbook is deleted for real only when nothing uses it, archive is on purpose, and a restored playbook is always a draft](decisions/dec.2026-11-02.playbook-delete-and-archive.md) | dec.2026-11-02.playbook-delete-and-archive | decision | agreed | 0 | 0 | 0 |
+| [Change owner and Restore version sit in the playbook's title menu](decisions/dec.2026-11-02.playbook-new-controls-place.md) | dec.2026-11-02.playbook-new-controls-place | decision | agreed | 0 | 0 | 0 |
+| [A playbook stores its chat id, live names are unique, and the old member fields and the old ChargePoint store go after a move](decisions/dec.2026-11-02.playbook-stored-shape.md) | dec.2026-11-02.playbook-stored-shape | decision | agreed | 0 | 0 | 0 |
+| [A version is made only on publish and duplicate, publish refuses an empty clause, Restore goes back into the draft, and history rows keep ids only](decisions/dec.2026-11-02.playbook-versions-and-history.md) | dec.2026-11-02.playbook-versions-and-history | decision | agreed | 0 | 0 | 0 |
+| [All four Playbooks features are written at full depth](decisions/dec.2026-11-02.playbooks-depth.md) | dec.2026-11-02.playbooks-depth | decision | agreed | 0 | 0 | 0 |
 | [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |
+| [The server checks every playbook write, only the Legal team creates, and an owner or a Legal Admin may hand a playbook over](decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md) | dec.2026-11-02.who-may-see-and-change-a-playbook | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
+| [What a screen shows when a linked thing is gone](conventions/deleted-link.md) | conv.deleted-link | conventions | draft | 3 | 0 | 1 |
 | [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 0 | 0 |
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
+
+## journeys.md
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Journeys](journeys.md) | book.journeys | journeys | draft | 0 | 0 | 0 |

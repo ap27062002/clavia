@@ -1,0 +1,265 @@
+---
+id: obj-lb-playbook.lb-playbook-archive-unarchive
+kind: action
+thing: obj-lb-playbook
+verb: restore
+title: Restore an archived playbook to drafts
+feature: feat.playbooks-archive-and-delete.scope.archive-unarchive
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.playbook-artifact.restore-to-drafts]
+started_by: []
+undoes: obj-lb-playbook.lb-playbook-archive-archive
+touches: []
+writes_fields: [obj-lb-playbook.f.status, obj-lb-playbook.f.updated-at]
+writes_history: []
+edits_kinds: []
+reads: []
+status: draft
+old_ids: []
+---
+
+# Restore an archived playbook to drafts
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+The owner opens an archived playbook and chooses Restore to drafts in its title menu. The browser
+calls `LB | playbook.archive` with the job `unarchive`, reads the playbook again and says "Back in
+drafts." The item is the only way back from the archive, since the list's row menu no longer offers
+it (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "an archived playbook's way back").
+
+The PM decided a restored playbook always comes back as a draft, so reviews use it again only after
+someone publishes it. **Today it does not**: a playbook that was ever published goes straight back
+to published, and reviews use it at once (obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live).
+The gap is f.playbook-unarchive-goes-live.
+
+## 2. Rules
+
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft · A restored playbook always comes back as a draft
+**When** the owner restores an archived playbook, **the system shall** set its status to draft, whether or not it was ever published, and keep its published version number, its link name and who can view it, so reviews and its audience use it again only after it is published.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft
+ears: event
+uses: [obj-lb-playbook.f.status, obj-lb-playbook.f.published-version]
+cases: []
+states: [obj-lb-playbook.s.archived, obj-lb-playbook.s.draft]
+status: decided
+decision: dec.2026-11-02.playbook-delete-and-archive
+questions: [q.obj-lb-playbook-unarchive-goes-to-draft]
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.a-published-one-comes-back-as-a-draft]
+proofs: []
+sources:
+  - pm:answers.md "a restored archived playbook always comes back as a draft; reviews use it again only after someone publishes it"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Put the playbook back to draft"
+```
+
+A draft is seen only by its owner, its editors and an Admin (obj-lb-playbook.r.who-may-see-a-playbook). So the other people it was
+published to lose sight of it until the next publish, and its link page says the link is broken.
+Publishing it again takes a new version, because a draft always counts as changed
+(fe:clavia/playbooks/PublishPlaybookDialog.tsx "const contentChanged = !published || hasUnpublishedChanges(pb)").
+
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live · Today a playbook that was ever published goes back to published
+**When** the owner restores an archived playbook that has a published version, **the system shall**, today, set it back to published at that version, so reviews and its audience use it again at once; one that was never published goes back to draft.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live
+ears: event
+uses: [obj-lb-playbook.f.published-version]
+cases: []
+states: [obj-lb-playbook.s.archived, obj-lb-playbook.s.live]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.today-it-goes-live]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Never published?"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Put the playbook back to live"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "was unarchived to live, at published version"
+```
+
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored · Only an archived playbook is restored to drafts
+**If** a call asks to restore a playbook that is not archived, **then the system shall** refuse and write nothing, so a restore never takes a published playbook back to a draft.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored
+ears: unwanted
+uses: [obj-lb-playbook.f.status]
+cases: [bad-state]
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft]
+status: decided
+decision: dec.2026-11-02.playbook-delete-and-archive
+questions: [q.obj-lb-playbook-unarchive-goes-to-draft, q.playbook-publish-and-share]
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.a-live-one-is-not-unpublished]
+proofs: []
+sources:
+  - pm:answers.md "a restored archived playbook always comes back as a draft"
+  - pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "row?.status === 'archived' ?"
+```
+
+Today the automation does not look at the status: on a published playbook it leaves it published,
+and on a draft it leaves it a draft. Only the screen keeps the item to archived playbooks. Under the
+decided rule a direct call on a published playbook would unpublish it, which the PM ruled out, so
+it must be refused.
+
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts · Only the owner may restore an archived playbook
+**If** a restore to drafts comes from anyone but the owner, **then the system shall** turn it down with no write; the title menu offers the item to the owner alone.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts
+ears: unwanted
+uses: [obj-lb-playbook.f.owner-user-id]
+cases: [who-may]
+states: [obj-lb-playbook.s.archived]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Only the owner of this playbook can archive, unarchive or delete it."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const titleMenu: MenuEntry[] = !mine"
+```
+
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so · After a restore the playbook is read again and the screen says "Back in drafts."
+**When** the restore answers, **the system shall** read the playbook again and say "Back in drafts."; when it fails, it shall say "This playbook could not be changed." and leave the playbook archived.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so
+ears: event
+uses: []
+cases: [call-fails]
+states: [obj-lb-playbook.s.archived]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.a-published-one-comes-back-as-a-draft, obj-lb-playbook.lb-playbook-archive-unarchive.x.the-call-fails]
+proofs: []
+sources:
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast('Back in drafts.')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook could not be changed."
+```
+
+Under today's automation the words are wrong for a playbook that was ever published: it went back to
+published (screen text row obj-lb-playbook.lb-playbook-archive-unarchive.t.toast).
+
+## 3. Examples
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.a-published-one-comes-back-as-a-draft
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft, obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so]
+case: restore
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana owns "Vendor MSA", published as v3 to the workspace, then archived
+  - Ben could see it while it was published
+when: Ana opens it and chooses Restore to drafts
+then:
+  - its status is draft; its published version stays 3 and its link name and audience stay
+  - the screen says "Back in drafts."
+  - Ben no longer sees "Vendor MSA" until Ana publishes it again
+  - read back: the Playbooks list, read again, shows "Vendor MSA" as Draft
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.today-it-goes-live
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live]
+case: restore
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana owns "Vendor MSA", published as v3, then archived
+when: Ana chooses Restore to drafts
+then:
+  - today its status is published at v3, and new reviews may pick it at once
+  - the screen still says "Back in drafts."
+  - read back: the Playbooks list, read again, shows "Vendor MSA" as Published
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.a-live-one-is-not-unpublished
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored]
+case: bad-state
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns "NDA", published as v2 and not archived
+when: Ana calls the restore job for "NDA" directly, going round the screens
+then:
+  - the call is refused, and nothing is written
+  - "NDA" stays published at v2
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts]
+case: who-may
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana's "Vendor MSA" is archived
+  - Priya is an Admin on the Legal team, not its owner, and may see it
+when: Priya opens its title menu
+then:
+  - the menu offers Clone only, and no Restore to drafts
+  - a direct call from Priya is refused with "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written."
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.the-call-fails
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so]
+case: call-fails
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana's "Vendor MSA" is archived, and the network drops
+when: Ana chooses Restore to drafts
+then:
+  - the screen says "This playbook could not be changed."
+  - read back: the playbook, opened again, is still Archived
+proof: none
+```
+
+## 4. Ripple
+None: a restore to drafts changes only the status and the last change, and no link is changed by it.
+
+## 5. People part way through
+None: a playbook has no part-way state (obj-lb-playbook, section 4). A draft is never used by a new
+review, so nothing starts using it until it is published.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.same-time | same-time | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.copy | copy | n/a: a restore never copies; a copy of an archived playbook is already a draft of its own |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.outside | outside | n/a: nothing leaves Legal Brain |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.who-may | who-may | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.time | time | n/a: the restore takes effect at once |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.changed-while-open | changed-while-open | obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.empty-input | empty-input | n/a: the restore takes only the playbook's key, from the menu of the playbook on screen; nothing is typed |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.deleted-link | deleted-link | obj-lb-playbook.r.a-link-opens-one-playbook |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen.playbook-artifact.restore-to-drafts | Back in drafts. | today a playbook that was ever published goes back to published, not to drafts; under the decided rule the words are true | obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft | no |
+| obj-lb-playbook.lb-playbook-archive-unarchive.t.menu-item | screen.playbook-artifact.restore-to-drafts | Restore to drafts | shown only on an archived playbook, to its owner | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored | yes |
+
+## 8. Open questions
+
+```question
+id: q.obj-lb-playbook-unarchive-goes-to-draft
+blocks: [obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft, obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored]
+ask: Restore to drafts puts a playbook that was ever published straight back to published, while the toast says "Back in drafts." Which should it be?
+options: [always a draft: reviews use it again only after someone publishes it (recommended); as today: back to published when it was ever published]
+recommended: always a draft: reviews use it again only after someone publishes it (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "a restored archived playbook always comes back as a draft; reviews use it again only after someone publishes it". dec.2026-11-02.playbook-delete-and-archive carries it
+```

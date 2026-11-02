@@ -1,0 +1,1305 @@
+---
+id: obj-lb-playbook
+kind: thing
+title: Playbook
+part: part-2-playbooks
+features: [feat.playbooks-list, feat.playbooks-build, feat.playbooks-publish, feat.playbooks-archive-and-delete]
+stored_as: OBJ_lb_playbook
+parent: none
+held_by: []
+runs: no
+status: draft
+old_ids: []
+---
+
+# Playbook
+
+## 1. What it is
+A playbook is the set of positions legal holds when it negotiates one kind of contract. It is one
+row in `OBJ_lb_playbook`: be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "A negotiation playbook: the positions Clavia checks a contract against."
+Its clauses are rows of their own (obj-lb-playbook-clause), and each published version is a row of
+its own (obj-lb-playbook-version).
+
+Every read and every automation finds a playbook by its `playbook_key`, not by its record id. A
+playbook made in this app gets a new record id and keeps the key it was given, so the two are not
+the same string: fe:data/playbooks.ts "THE HANDLE FOR A PLAYBOOK IS ITS `playbook_key`, NOT ITS RECORD ID."
+
+A playbook is a draft, published or archived. A draft is private to its owner and its editors, though an Admin on the Legal team may read it. Publishing makes a
+version, sets who can view it, and gives it a link. Reviews of contracts use the published version.
+
+Who may see it and who may change it are rules on this page (obj-lb-playbook.r.who-may-see-a-playbook,
+obj-lb-playbook.r.editors-are-the-owner-and-chat-openers). Today only the screens check them. The PM
+decided the server must check every read and every write. That is the biggest gap on this page.
+
+## 2. Fields
+The store declares 14 fields: be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "columnCounts". The
+platform adds its own stamps (`ownerUserId`, `lastModifiedBy`, `createdTime`, `modifiedTime`). Only
+three fields are required by the store.
+
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| obj-lb-playbook.f.record-id | record id | `id` | text | yes | no | n/a: the row's own record id, not a link to another record | the id the platform gives the row. Every update and delete addresses the row by it. It is never the handle a reader or an automation uses | fe:data/playbooks.ts "The record id — what an update or a delete takes. Not the handle." |
+| obj-lb-playbook.f.playbook-key | playbook key | `playbook_key` | text | yes | no | n/a: the row's own key, not a link to another record | the handle every read, link and automation uses. A playbook built by hand gets `playbook-` and six letters. An import gets `eb-` and its name. Seeded ones kept their old short keys | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "new ones playbook-xxxxx." · fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`" |
+| obj-lb-playbook.f.name | name | `name` | text | no | no | n/a: words, not an id | the playbook's name. An empty name shows as "Untitled playbook". Two live playbooks may not share a name (obj-lb-playbook.r.live-names-are-unique) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Shown as Untitled playbook when empty." |
+| obj-lb-playbook.f.description | description | `description` | text | no | no | n/a: words, not an id | when the playbook should be used. The agent reads it to pick a playbook for a contract | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Clavia reads this to pick it for a contract." |
+| obj-lb-playbook.f.status | status | `status` | choice: live, draft, archived | yes | no | n/a: a choice, not an id | where the playbook stands. `live` is labelled "Published" on screen. A new row starts as `draft`. See section 3 | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "default" · fe:clavia/playbooks/PlaybooksListScreen.tsx "{ key: 'live', label: 'Published' }," |
+| obj-lb-playbook.f.version | version | `version` | number | yes | no | n/a: a number, not an id | the number of the newest version. A new playbook starts at 1 before any version row exists. Publish sets it to the number it writes | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Current version number (= number of versions), shown as v4." |
+| obj-lb-playbook.f.published-version | published version | `published_version` | number | no | no | n/a: a version number, not a record id | the version reviews use. Empty while nothing is published. Publish sets it. Nothing clears it, so an archived playbook keeps it | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "The version number reviews use; empty when nothing is published." |
+| obj-lb-playbook.f.updated-at | last updated | `updated_at` | date | no | no | n/a: a time, not an id | when the playbook or one of its clauses last changed, in epoch milliseconds. The list sorts by it. obj-lb-playbook.lb-playbook-on-clause-change stamps it on every clause change. Publish, the sheet's save, Rename and the import stamp it too. Share does not | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "epoch" · be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Stamps a playbook's updated_at whenever one of its clause rows is created, updated or deleted" |
+| obj-lb-playbook.f.applies-to | applies to | `applies_to` | choice: nda, contract_review, drafting, advice, termination, privacy, signature | no | no | n/a: a list of choices, not ids | the kinds of legal work the playbook is for, any number of them. The contract match picks a playbook by it in its automatic mode. No screen edits it (obj-lb-playbook.r.applies-to-has-no-editor) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Applies to" · be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json "Auto: finds the live playbooks whose applies_to holds the request type code" |
+| obj-lb-playbook.f.source-eb-playbook-id | the agent's playbook | `source_eb_playbook_id` | id | no | no | obj-lb-playbook.l.source-eb-playbook | the id of the agent's own playbook record that this one was brought in from. The import finds our row by it, so a second import updates instead of making a copy | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" |
+| obj-lb-playbook.f.source-eb-artifact-id | the agent's canvas | `source_eb_artifact_id` | id | no | no | obj-lb-playbook.l.source-eb-artifact | the id of the agent's canvas record the import was given. The Word add-in carries it on each playbook it lists | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · fe:word/review/logic/livePlaybooks.ts "const sourceArtifactId = text(row.source_eb_artifact_id)" |
+| obj-lb-playbook.f.audience | who can view | `audience` | choice: workspace, restricted | no | no | n/a: a choice, not an id | who may see the playbook once it is published. Empty until the first publish. A published row with no value reads as `workspace`. The owner always sees it | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Empty until the first publish; a published row with none reads as workspace." · fe:data/playbookAccess.ts "return row.audience === 'restricted' ? 'restricted' : 'workspace'" |
+| obj-lb-playbook.f.shared-with | shared with | `shared_with` | id | no | no | obj-lb-playbook.l.shared-with | a list of platform user ids. They may see the playbook when `audience` is `restricted`. The owner is not listed | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Platform user ids the owner chose when audience is restricted. The owner is not listed." |
+| obj-lb-playbook.f.unique-name | link name | `unique_name` | text | no | no | n/a: words, not an id | the name in the playbook's link, `/playbooks/<name>/details`. It is set at the first publish and never changed after. Lower case, dashes, at most 40 letters | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Set at the first publish and never changed after" · fe:data/playbookAccess.ts "export const LINK_NAME_MAX = 40" |
+| obj-lb-playbook.f.owner-user-id | owner | `ownerUserId` | id | yes | no | obj-lb-playbook.l.owner | the platform user who owns the playbook. The platform stamps whoever was signed in when the row was made. A copy belongs to whoever made the copy | fe:data/playbooks.ts "The platform user who created the row — the playbook's owner. Stamped by the platform." |
+| obj-lb-playbook.f.last-modified-by | last edited by | `lastModifiedBy` | id | no | no | obj-lb-playbook.l.last-editor | the platform user who saved the row last. The platform stamps it. An automation's write stamps the user it ran as | fe:data/playbooks.ts "The platform user who saved the row last. Stamped by the platform." |
+| obj-lb-playbook.f.old-member-owner | old owner | `owner` | id | no | yes | obj-lb-playbook.l.old-member-owner | a member key from before the owner became the platform user. Nothing reads it and nothing writes it now. Old rows still hold values. It is to be dropped (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Not used. The owner is the platform ownerUserId" · fe:data/playbooks.ts "NOT READ." |
+| obj-lb-playbook.f.chat-id | chat | `chat_id` (not stored yet) | id | no | no | obj-lb-playbook.l.chat | the id of the chat the playbook is worked on in. **Not stored today**: each browser keeps it in its own local storage, so another device opens another chat. The PM decided the playbook keeps it (obj-lb-playbook.save-chat-id) | fe:clavia/playbooks/PlaybookAgentThread.tsx "const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`" · pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
+| obj-lb-playbook.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
+| obj-lb-playbook.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it. The list does not show it; it shows `updated_at` | fe:data/playbooks.ts "modifiedTime?: number" |
+
+**Every update replaces the whole row.** A write that leaves a field out blanks it. Rename and the
+Publish and Share dialogs read the row again just before they write
+(fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."),
+but the sheet's save and the import's tag write do not (obj-lb-playbook.r.the-browser-writes-the-row-itself).
+
+## 3. States
+| id | state | meaning | stored as | enters by | leaves by | final? | source |
+|---|---|---|---|---|---|---|---|
+| obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and an Admin on the Legal team may read it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.an-admin-reads-drafts-too, under dec.2026-11-02.who-may-see-and-change-a-playbook) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Put the playbook back to draft" |
+| obj-lb-playbook.s.live | Published | published at least once. Reviews use its published version. Its audience may see it | `status = live` | obj-lb-playbook-version.lb-playbook-publish, from Draft | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, which archives a published playbook | no | live:playbook.publish.v3.ts "sets the playbook live at that version number." · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Put the playbook back to live" |
+| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and an Admin on the Legal team may read it (obj-lb-playbook.r.an-admin-reads-drafts-too, under dec.2026-11-02.who-may-see-and-change-a-playbook). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, when the delete may not be real | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Archive the playbook" |
+
+A real delete removes the row, so "deleted" is not a state. See obj-lb-playbook.c.delete-is-real.
+
+Two moves are decided and differ from the code. Today Restore to drafts puts a playbook that was
+ever published back to Published (obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live),
+and today Publish puts an archived playbook straight back to Published, because the publish
+automation does not look at the status (obj-lb-playbook.r.publish-from-archived). Both are gaps:
+f.playbook-unarchive-goes-live and f.playbook-publish-ignores-status.
+
+## 4. Part-way states
+None: nobody moves through a playbook over time, and nothing about it runs on a clock. Contracts
+under review use a playbook's published version, but where a review stands is stored on the contract
+and its review clauses, which are part-7-contracts' records
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Count the open contracts among them").
+
+## 5. Part-way things that reach it
+None: this thing has no part-way state, and the contract review states are not written as part-way
+states in this book.
+
+## 6. Links it stores
+Every link here is checked by nothing. The only declared reference is `owner`, to the member record:
+be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "properties.owner". The person links name platform
+users, who are not records of this app. Today a platform user the app cannot name shows as "Unknown
+user" (fe:data/users.ts "The name for one id, or"). The PM decided every screen shows a plain
+deleted state for a linked thing that is gone (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
+
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| obj-lb-playbook.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "The name for one id, or" |
+| obj-lb-playbook.l.last-editor | n/a: a platform user of the tenant, which is not a record of this app and has no page | `lastModifiedBy` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "The platform user who saved the row last." · fe:clavia/playbooks/playbookModel.ts "updatedBy: userName(row.lastModifiedBy)" |
+| obj-lb-playbook.l.shared-with | n/a: platform users of the tenant, which are not records of this app and have no page | `shared_with[]` | many | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Platform user ids the owner chose" · live:playbook.duplicate.v2.ts "record: {" |
+| obj-lb-playbook.l.old-member-owner | n/a: a member row, stored in `OBJ_lb_member`, whose thing page belongs to Settings and is not written | `owner` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "ENTITY_ID:OBJ_lb_member" · be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Not used." |
+| obj-lb-playbook.l.source-eb-playbook | e-playbook | `source_eb_playbook_id` | one | nothing | id only | keep e-playbook.r.a-gone-agent-playbook-is-skipped | n/a: the agent's playbook has no archived state this app knows of | n/a: the agent's playbooks are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · live:playbook.import_from_eb.v3.ts "source_eb_playbook_id: v.source_eb_playbook_id," |
+| obj-lb-playbook.l.source-eb-artifact | n/a: the platform's canvas record `e_artifact_detail`, with no page; see the Not written table on part-0-front/features.md | `source_eb_artifact_id` | one | nothing | id only | n/a: no action in this book deletes a canvas record, and the import is given its canvas ids by the chat, never from this field | n/a: a canvas record has no archived state in this app | n/a: canvas records are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · fe:clavia/playbooks/PlaybookAgentThread.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
+| obj-lb-playbook.l.chat | n/a: the platform's own chat case `service_hub_case`, with no page; see the Not written table on part-0-front/features.md | `chat_id` (not stored yet; today each browser's local storage) | one | nothing | id only | clear obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id | n/a: a chat case has no archived state in this app | n/a: chat cases are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat | fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser so a reopen reads none." · fe:data/chatCase.ts "const CASE_OBJECT = 'service_hub_case'" |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Hand a playbook to a new owner](../../answers/obj-lb-playbook-change-owner.md), [Build a playbook by hand](../../answers/obj-lb-playbook-create.md), [Write when a playbook should be used (its description)](../../answers/obj-lb-playbook-edit-description.md), [Archive a playbook on purpose, so reviews stop using it](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md), [Delete a playbook, or archive it when it was published or a contract uses it](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md), [Restore an archived playbook to drafts](../../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md), [Copy a playbook (Duplicate, or Clone)](../../answers/obj-lb-playbook-lb-playbook-duplicate.md), [Bring the agent's playbook into ours, after a chat reply](../../answers/obj-lb-playbook-lb-playbook-import-from-eb.md), [Stamp a playbook's last change whenever one of its clauses changes](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md), [Restore an older version's clauses into the draft](../../answers/obj-lb-playbook-lb-playbook-restore-version.md), [Rename a playbook](../../answers/obj-lb-playbook-rename.md), [Keep the id of a playbook's chat on the playbook](../../answers/obj-lb-playbook-save-chat-id.md), [Choose who can view a published playbook](../../answers/obj-lb-playbook-set-audience.md), [Give a playbook its link name at the first publish](../../answers/obj-lb-playbook-set-link-name.md).
+
+**Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
+
+| link | held by | depends on | if I am deleted | if I am archived | if I am merged |
+|---|---|---|---|---|---|
+| canvas.l.playbook | [canvas](../../part-1-chat/canvas/00-about.md) | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep obj-lb-playbook.r.who-may-see-a-playbook | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges |
+| chat-thread.l.playbook | [chat-thread](../../part-1-chat/chat-thread/00-about.md) | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | n/a: playbooks are never merged; no action merges one |
+| legal-request.l.playbook | [legal-request](../../part-4-requests/legal-request/00-about.md) | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake |
+| obj-lb-playbook-clause.l.playbook | [obj-lb-playbook-clause](../obj-lb-playbook-clause/00-about.md) | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
+| obj-lb-playbook-version.l.playbook | [obj-lb-playbook-version](../obj-lb-playbook-version/00-about.md) | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
+
+**Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-request). The answer and its rule live on the page in the last column.
+
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| canvas.close (Close the canvas) | canvas.l.playbook | clear | the handle is dropped: the canvas no longer points at the playbook. Nothing happens to the playbook itself, which is a record on the server and is not read, written or marked by the close | canvas.close.r.closing-records-nothing-and-asks-nothing | [open](../../answers/canvas-close.md) |
+| canvas.open-playbook (Open a playbook in the canvas) | canvas.l.playbook | keep | nothing happens to the playbook: opening it in the canvas writes a handle into the browser's memory and touches no record. The panel then reads the playbook live, which is a read and is part-2-playbooks', and if nothing reads back the canvas keeps the handle and the panel says the playbook is gone | canvas.r.the-frame-never-checks-what-it-points-at | [open](../../answers/canvas-open-playbook.md) |
+| canvas.set-version (Read an older version in the canvas) | canvas.l.playbook | keep | nothing happens to the playbook: the canvas records a position in its version list and the panel reads that version, read-only. Since 2026-10-31 the canvas has no restore, so no start of this action changes the playbook | canvas.set-version.r.an-older-version-is-read-only | [open](../../answers/canvas-set-version.md) |
+| chat-thread.playbook-thread (Open the conversation a playbook is changed in) | chat-thread.l.playbook | new-for-all | the playbook's id is written into the conversation's handle when the conversation is made, and never again: because the handle is worked out from the id, one playbook can only ever have one conversation, and a conversation can never be pointed at a different playbook | chat-thread.playbook-thread.r.one-conversation-for-each-playbook | [open](../../answers/chat-thread-playbook-thread.md) |
+| obj-lb-playbook-clause.add (Add a clause or a section to a playbook) | obj-lb-playbook-clause.l.playbook | keep | the new row names its playbook by the playbook's key, and the playbook row itself is not changed by the add; its last updated time is stamped by obj-lb-playbook.lb-playbook-on-clause-change | obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked | [open](../../answers/obj-lb-playbook-clause-add.md) |
+| obj-lb-playbook-version.lb-playbook-publish (Publish a playbook as a new version) | obj-lb-playbook-version.l.playbook | keep | the new version names its playbook by key; the playbook stays, and its published version now points at the new number | obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live | [open](../../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting from another status, and taken out of it when the status leaves Waiting, with a second line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the Owner changed kind on Playbook history rows (`kind.playbook-history.owner-changed`) | obj-lb-playbook.change-owner | [open](../../answers/obj-lb-playbook-change-owner.md) |
+| the Deleted kind on Playbook history rows (`kind.playbook-history.deleted`) | obj-lb-playbook.lb-playbook-archive-delete | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| the action Add a clause or a section to a playbook (`obj-lb-playbook-clause.add`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Change a clause's title, positions and fallbacks (`obj-lb-playbook-clause.edit`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Delete a clause or a whole section (`obj-lb-playbook-clause.remove`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Move a clause or a section to a new place (`obj-lb-playbook-clause.reorder`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Rename a section of a playbook (`obj-lb-playbook-clause.rename-section`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Copy a playbook (Duplicate, or Clone) (`obj-lb-playbook.lb-playbook-duplicate`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Bring the agent's playbook into ours, after a chat reply (`obj-lb-playbook.lb-playbook-import-from-eb`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Restore an older version's clauses into the draft (`obj-lb-playbook.lb-playbook-restore-version`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Delete a playbook, or archive it when it was published or a contract uses it (`obj-lb-playbook.lb-playbook-archive-delete`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the Version restored kind on Playbook history rows (`kind.playbook-history.restored`) | obj-lb-playbook.lb-playbook-restore-version | [open](../../answers/obj-lb-playbook-lb-playbook-restore-version.md) |
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
+| obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or the person may open the chat behind it (decided). No chat is shared with anyone yet, so today this is the owner alone | fe:data/playbookAccess.ts "export const canEdit = isOwner" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" |
+| obj-lb-playbook.c.may-create | may create a playbook | the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today anyone signed in may | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" |
+| obj-lb-playbook.c.sharing-is-on | sharing is on | the app's own sharing setting is not turned off. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set. It is a setting in the app's code, not a stored record | fe:data/sharingConfig.ts "export const sharingOn = (config: SharingConfig = SHARING) => config.enableArtifactSharing !== false" · fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" |
+| obj-lb-playbook.c.delete-is-real | a delete may really delete | the playbook was never published (`published_version` is empty), and no contract, open or closed, names it. Otherwise a delete archives it instead | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "A delete runs only when the playbook was never published and no contract references it" · pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it" |
+
+## 9. Always-true rules
+
+#### obj-lb-playbook.r.the-browser-writes-the-row-itself · Today the browser writes the playbook row itself, with no check on the server
+**The system shall**, today, let the browser create a playbook row and change its name, description, audience, people and link name by writing the row itself, with no automation in between and no check on the server; each write replaces the whole row; Rename and the Publish and Share dialogs read the row again first, while the sheet's save and the import's tag write start from the row as the screen last read it; and when two people write at once the last write wins.
+
+```rule
+id: obj-lb-playbook.r.the-browser-writes-the-row-itself
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-edit]
+cases: [who-may, same-time]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.a-direct-call-renames-a-playbook, obj-lb-playbook.x.two-renames-the-last-one-stands, obj-lb-playbook.x.a-stale-tab-puts-back-the-draft]
+proofs: []
+sources:
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const current = rowRef.current"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "...toPayload(pb),"
+  - fe:data/playbooks.ts "export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)"
+  - fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."
+  - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
+  - fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })"
+  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {"
+```
+
+**A stale tab can undo a publish.** The sheet's save writes the whole row from the row it last read.
+So a second tab, open since before a publish, puts back the old status, version, audience and link
+name the next time someone types in it (obj-lb-playbook.x.a-stale-tab-puts-back-the-draft). That is a
+code gap, f.playbook-stale-tab-undoes-a-publish. The target is obj-lb-playbook.r.a-write-changes-only-what-was-edited.
+
+```example
+id: obj-lb-playbook.x.a-stale-tab-puts-back-the-draft
+rules: [obj-lb-playbook.r.the-browser-writes-the-row-itself]
+case: same-time
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana has the draft "NDA" open in two tabs
+when: Ana publishes it as v1 in the first tab, then types a word in a clause in the second tab
+then:
+  - today the second tab's save writes the row it read before the publish
+  - "NDA" is a draft again, with no published version number, no audience and no link name
+  - read back: the Playbooks list, read again, shows "NDA" as a Draft at v1
+proof: none
+```
+
+#### obj-lb-playbook.r.a-write-changes-only-what-was-edited · A playbook write changes only the fields the person edited, on the row as stored now
+**When** an automation writes a playbook for a person, **the system shall** change only the fields that person edited, on top of the row as it is stored at that moment, so a stale screen never puts back a status, a version, an audience or a link name.
+
+```rule
+id: obj-lb-playbook.r.a-write-changes-only-what-was-edited
+ears: event
+uses: [obj-lb-playbook.f.status, obj-lb-playbook.f.published-version, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
+cases: [same-time, changed-while-open]
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-stale-write]
+examples: [obj-lb-playbook.x.the-stale-tab-keeps-the-publish]
+proofs: []
+sources:
+  - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+```
+
+```example
+id: obj-lb-playbook.x.the-stale-tab-keeps-the-publish
+rules: [obj-lb-playbook.r.a-write-changes-only-what-was-edited]
+case: same-time
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana has the draft "NDA" open in two tabs
+when: Ana publishes it as v1 in the first tab, then types a word in a clause in the second tab
+then:
+  - only that clause changes
+  - read back: the Playbooks list, read again, shows "NDA" as Published at v1, with its audience and link name
+proof: none
+```
+
+These are the checks the browser makes today, before it writes. They are not lost: under
+obj-lb-playbook.r.every-write-checks-the-editor they move into the automations.
+- Rename is held back while the name is blank or unchanged (fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy").
+- The sheet writes only the fields edited since its last save, on top of the stored row, so an
+  agent's edit to another field is kept (fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,").
+- The link name is checked for playbooks only, before and again after it is written.
+
+```example
+id: obj-lb-playbook.x.a-direct-call-renames-a-playbook
+rules: [obj-lb-playbook.r.the-browser-writes-the-row-itself]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft playbook "Vendor MSA"
+  - Sam is signed in, does not own it, and calls the server directly
+when: Sam sends an update to the row with the name "Old MSA", going round the screens
+then:
+  - today the row is renamed "Old MSA"
+  - nothing on the server stops it
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.two-renames-the-last-one-stands
+rules: [obj-lb-playbook.r.the-browser-writes-the-row-itself]
+case: same-time
+states: [obj-lb-playbook.s.draft]
+given:
+  - the playbook "NDA" is open in two tabs of the owner
+when: one tab renames it "NDA mutual" and, a moment later, the other renames it "NDA one-way"
+then:
+  - the row is named "NDA one-way"
+  - nothing tells the first tab its name was lost
+proof: none
+```
+
+#### obj-lb-playbook.r.every-write-checks-the-editor · Every playbook write goes through an automation that checks the person may edit
+**The system shall** make every write to a playbook and its clauses go through an automation that refuses a person who may not edit it (obj-lb-playbook.c.may-edit), as publish already does: the name, the description, the clauses and sections, who can view it and the link name; and who can view it and the link name, which ride on Publish, are the owner's alone. Today's browser checks move into those automations, and the browser no longer writes these rows itself.
+
+```rule
+id: obj-lb-playbook.r.every-write-checks-the-editor
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-edit]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-server-refuses-non-editor-writes]
+examples: [obj-lb-playbook.x.a-direct-call-is-refused]
+proofs: []
+sources:
+  - pm:answers.md "every playbook write (clauses, name, audience, link) goes through an automation that checks the person may edit, as publish already does"
+  - live:playbook.publish.v3.ts "Only the owner of this playbook can publish it. Nothing was written."
+  - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
+```
+
+Each write has its own action page, marked `ours: no-code-yet`: obj-lb-playbook.create,
+obj-lb-playbook.rename, obj-lb-playbook.edit-description, obj-lb-playbook.set-audience,
+obj-lb-playbook.set-link-name, and the clause and section actions on obj-lb-playbook-clause. The gap
+is f.playbook-writes-skip-the-editor-check in prd-work/findings.md.
+
+```example
+id: obj-lb-playbook.x.a-direct-call-is-refused
+rules: [obj-lb-playbook.r.every-write-checks-the-editor]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft playbook "Vendor MSA"
+  - Sam is signed in, may not edit it, and calls the server directly
+when: Sam calls the rename automation for "Vendor MSA" with the name "Old MSA"
+then:
+  - the call is refused, with the reason that Sam may not edit this playbook
+  - the playbook is still named "Vendor MSA"
+proof: none
+```
+
+#### obj-lb-playbook.r.who-may-see-a-playbook · The server shows a playbook only to those who may see it, and an Admin sees every one
+**The system shall** show a playbook, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see), and shall check this on the server: publishing grants the viewers on the platform, the list returns only what this person may see, anyone who may edit it sees it in every state whoever the audience is, and an Admin on the Legal team sees every playbook whoever it is shared with.
+
+```rule
+id: obj-lb-playbook.r.who-may-see-a-playbook
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see]
+cases: [who-may]
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-admins-see-all, q.playbook-access-enforced-by-server]
+examples: [obj-lb-playbook.x.a-restricted-playbook-is-not-listed, obj-lb-playbook.x.an-admin-sees-a-restricted-playbook]
+proofs: []
+sources:
+  - pm:answers.md "publishing grants a viewer permission on the platform, the list returns only what this person may see, and the app's role stops letting every user read every playbook"
+  - pm:answers.md "every playbook also grants the admin group access, so an admin sees every playbook whoever it is shared with"
+  - pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived, besides its owner and an Admin"
+  - pm:answers.md "the audience only adds viewers and never takes an editor away"
+  - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; anybody else only once it is"
+```
+
+A draft stays private to its owner, its editors and an Admin until it is published, as
+dec.2026-10-31.playbook-publish-follows-chargepoint and the answer to q.obj-lb-playbook-editor-sees-the-draft say. The Admin, Senior and Junior roles are not yet mapped onto stored roles
+(dec.2026-11-01.teams-and-roles-decide-visibility), so no rule here assumes how the server knows
+who is an Admin.
+
+```example
+id: obj-lb-playbook.x.a-restricted-playbook-is-not-listed
+rules: [obj-lb-playbook.r.who-may-see-a-playbook]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana published "Vendor MSA" to Restricted, shared with Ben only
+  - Sam is a Junior on the Legal team, not Ana, not Ben, not an Admin
+when: Sam opens the Playbooks list, and then calls the playbook read directly
+then:
+  - the list Sam gets back has no "Vendor MSA" row
+  - the direct read returns nothing for "Vendor MSA"
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.an-admin-sees-a-restricted-playbook
+rules: [obj-lb-playbook.r.who-may-see-a-playbook]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana published "Vendor MSA" to Restricted, shared with Ben only
+  - Priya is an Admin on the Legal team
+when: Priya opens the Playbooks list
+then:
+  - "Vendor MSA" is in Priya's list
+proof: none
+```
+
+#### obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything · Today the screens hide what a person may not see, and the server returns every playbook
+**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test; an Admin gets no more than anyone else.
+
+```rule
+id: obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see]
+cases: [who-may]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.a-direct-read-gets-a-restricted-playbook]
+proofs: []
+sources:
+  - fe:data/playbookAccess.ts "THIS IS THE APP'S RULE, NOT THE PLATFORM'S. The app's role grants every user every"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId) : isOwner(p, me.userId))),"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (playbook && row && !me.loading && !canSee(row, me.userId)) {"
+  - fe:word/review/logic/livePlaybooks.ts "return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, me) : isOwner(row, me)))"
+```
+
+This is the gap pm:answers.md:98 names: "Today the screens only hide a restricted playbook and a direct
+API call reads it". The decided rule is obj-lb-playbook.r.who-may-see-a-playbook.
+
+```example
+id: obj-lb-playbook.x.a-direct-read-gets-a-restricted-playbook
+rules: [obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana published "Vendor MSA" to Restricted, shared with Ben only
+  - Sam is signed in to the app and calls the server directly
+when: Sam reads `OBJ_lb_playbook` directly
+then:
+  - today "Vendor MSA" comes back, with every clause readable the same way
+  - Sam's own Playbooks list does not show it
+proof: none
+```
+
+#### obj-lb-playbook.r.editors-are-the-owner-and-chat-openers · The owner, and anyone who may open the playbook's chat, may edit it
+**The system shall** let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
+
+```rule
+id: obj-lb-playbook.r.editors-are-the-owner-and-chat-openers
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-edit, obj-lb-playbook.c.may-see]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-publish-who-edits]
+examples: [obj-lb-playbook.x.a-viewer-clones-instead]
+proofs: []
+sources:
+  - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does"
+  - fe:data/playbookAccess.ts "export const canEdit = isOwner"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "if (!row || canEdit(row, me.userId)) return <>{children}</>"
+```
+
+No chat is shared with anyone yet, so today the owner is the only editor. Who may publish, restore a
+version, delete or hand a playbook over is a rule on each of those action pages.
+
+```example
+id: obj-lb-playbook.x.a-viewer-clones-instead
+rules: [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns "Vendor MSA", published to the workspace
+  - Ben is a Junior on the Legal team, may see it, and may not open its chat
+when: Ben opens "Vendor MSA"
+then:
+  - Ben reads the published version, with no field he can type in
+  - the title menu offers Ben Clone
+proof: none
+```
+
+#### obj-lb-playbook.r.the-owner-is-who-created-it · The owner is the platform user who made the row
+**The system shall** make the platform user who was signed in when a playbook row was made its owner, stamped by the platform and not chosen by the caller; a copy belongs to the person who made the copy.
+
+```rule
+id: obj-lb-playbook.r.the-owner-is-who-created-it
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: today
+decision: dec.2026-10-31.playbook-owner-is-the-signed-in-user
+questions: []
+examples: [obj-lb-playbook.x.the-maker-owns-it]
+proofs: []
+sources:
+  - fe:data/playbooks.ts "The platform user who created the row — the playbook's owner. Stamped by the platform."
+  - fe:data/playbookAccess.ts "THE OWNER IS THE PLATFORM USER WHO CREATED THE ROW (`ownerUserId`)"
+```
+
+Today nothing changes the owner after that. The PM decided an owner or an Admin may hand a playbook
+to someone else: obj-lb-playbook.change-owner.
+
+```example
+id: obj-lb-playbook.x.the-maker-owns-it
+rules: [obj-lb-playbook.r.the-owner-is-who-created-it]
+case: create
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana is signed in
+when: Ana builds a playbook by hand
+then:
+  - the new row's owner is Ana's platform user id
+  - the Owner column shows Ana's name
+proof: none
+```
+
+#### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds Copy Link and Download only
+**The system shall** give a row of the Playbooks list a menu of Copy Link and Download only, and shall offer Clone, Delete, Edit with chat and Restore to drafts on the playbook itself, not in the list.
+
+```rule
+id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-list-row-menu]
+examples: [obj-lb-playbook.x.the-row-menu]
+proofs: []
+sources:
+  - pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only, so Clone, Delete, Edit with chat and Restore to drafts leave the list menu and stay where the playbook itself offers them"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'View', icon: 'look', onSelect: view },"
+```
+
+Today the row menu has six items: View, Edit with Chat, Rename, Share, Duplicate, and Delete. Download
+is built and never shown (fe:clavia/playbooks/downloadPlaybook.tsx "export function PlaybookDownload"),
+and the row's Copy Link is never called (fe:data/playbookAccess.ts "export const copyPlaybookListLink").
+The gap is f.playbook-list-menu-is-not-the-pms. Duplicate and Delete in today's menu still start
+obj-lb-playbook.lb-playbook-duplicate and obj-lb-playbook.lb-playbook-archive-delete.
+
+```example
+id: obj-lb-playbook.x.the-row-menu
+rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+case: menu
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns the published playbook "Vendor MSA"
+when: Ana opens the menu on its row in the Playbooks list
+then:
+  - the menu shows Copy Link and Download, and nothing else
+  - Clone and Delete are in the playbook's own title menu
+proof: none
+```
+
+#### obj-lb-playbook.r.live-names-are-unique · Two published playbooks may not share a name
+**The system shall** refuse to publish or rename a playbook when another published playbook already has the same name, so the agent's lookup by name always finds the right one.
+
+```rule
+id: obj-lb-playbook.r.live-names-are-unique
+ears: ubiquitous
+uses: []
+cases: [bad-input]
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-11-02.playbook-stored-shape
+questions: [q.obj-lb-playbook-live-names-unique]
+examples: [obj-lb-playbook.x.a-second-live-nda-is-refused]
+proofs: []
+sources:
+  - pm:answers.md "two live playbooks may not share a name, so the agent's lookup by name always finds the right one"
+```
+
+Today nothing stops two. The agent's tool reads every live playbook it may and picks the one whose
+name matches (live:ask-clavia.get_playbook_by_name.v6.ts "by exact name"). How names are compared
+(case, spaces) is the rename and publish pages' rule.
+
+```example
+id: obj-lb-playbook.x.a-second-live-nda-is-refused
+rules: [obj-lb-playbook.r.live-names-are-unique]
+case: bad-input
+states: [obj-lb-playbook.s.live]
+given:
+  - the published playbook "NDA" exists
+  - Ana's draft is also named "NDA"
+when: Ana publishes her draft
+then:
+  - the publish is refused, with the reason that a published playbook is already named "NDA"
+  - Ana's draft stays a draft
+proof: none
+```
+
+#### obj-lb-playbook.r.the-agent-tools-read-live-playbooks · Today the agent's tools read published playbooks the person may see, and ignore the sharing setting
+**The system shall**, today, let the agent's playbook tools read only published playbooks, each at its published version, and only those whose audience is not Restricted, or that the running user owns, or whose people list holds the running user; the tools do not look at whether sharing is off.
+
+```rule
+id: obj-lb-playbook.r.the-agent-tools-read-live-playbooks
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.sharing-is-on]
+cases: [who-may]
+states: [obj-lb-playbook.s.live]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.the-agent-reads-a-workspace-playbook]
+proofs: []
+sources:
+  - live:clavia.read_playbooks.v7.ts "properties_status"
+  - live:clavia.read_playbooks.v7.ts "properties_audience"
+  - live:ask-clavia.get_playbook_by_name.v6.ts "Reads one live playbook the running user may see"
+```
+
+Two tools do this: `Clavia | Read playbooks` and `Ask Clavia | Get playbook by name`. Neither has a
+saved copy in `backend/entities` that matches what runs (f.playbook-live-exports-not-saved). The
+Admin case is missing here too.
+
+```example
+id: obj-lb-playbook.x.the-agent-reads-a-workspace-playbook
+rules: [obj-lb-playbook.r.the-agent-tools-read-live-playbooks]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - "Vendor MSA" is published to the workspace
+  - the app's sharing setting is turned off
+when: Ben asks the agent for the vendor playbook
+then:
+  - today the agent's tool returns "Vendor MSA" at its published version
+proof: none
+```
+
+#### obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open · The agent's tools read only what the person could open on screen
+**When** the agent reads playbooks for a person, **the system shall** return only the playbooks that person could open on screen, so while sharing is off the agent reads only that person's own.
+
+```rule
+id: obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open
+ears: event
+uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.sharing-is-on]
+cases: [who-may]
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.obj-lb-playbook-agent-obeys-sharing-off]
+examples: [obj-lb-playbook.x.sharing-off-the-agent-reads-your-own]
+proofs: []
+sources:
+  - pm:answers.md "when sharing is off, the agent's tools read only what the person could open on screen"
+```
+
+The gap is the tools in obj-lb-playbook.r.the-agent-tools-read-live-playbooks.
+
+```example
+id: obj-lb-playbook.x.sharing-off-the-agent-reads-your-own
+rules: [obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - "Vendor MSA" is Ana's, published to the workspace
+  - the app's sharing setting is turned off
+when: Ben asks the agent for the vendor playbook
+then:
+  - the agent's tool returns no "Vendor MSA"
+  - the agent says it found no playbook Ben may use
+proof: none
+```
+
+#### obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time · The list reads up to 200 playbooks at once and draws 25 more as you scroll
+**The system shall** read the Playbooks list in one read of up to 200 playbooks, newest change first, show "Loading playbooks…" until it answers, and draw 25 rows at a time as the person scrolls; the tabs, the status filter, the search and the sort all work in the browser on the whole read, so clearing them shows every playbook in it again.
+
+```rule
+id: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.sharing-is-on]
+cases: [loads-in-pieces, before-first-answer, filter-cleared]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.sixty-playbooks-scroll-in]
+proofs: []
+sources:
+  - fe:data/playbooks.ts "export const PLAYBOOKS_LIMIT = 200"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "revealBy={25}"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Loading playbooks…"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "defaultSort={{ key: 'updated', dir: -1 }}"
+  - pm:request-2026-11-02-infinite-scroll-lists.md "For both intake as well as the playbook."
+```
+
+Past 200 playbooks the list says nothing and shows only the first 200. The tab, status and search
+are not in the page's address, so a reload or a shared link starts on All, Any status, no search
+(fe:clavia/playbooks/PlaybooksListScreen.tsx "const [status, setStatus] = useState<PlaybookStatus"). A
+load failure says so: fe:clavia/playbooks/PlaybooksListScreen.tsx "These playbooks could not be loaded. Check your connection and try again."
+
+```example
+id: obj-lb-playbook.x.sixty-playbooks-scroll-in
+rules: [obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time]
+case: loads-in-pieces
+states: []
+given:
+  - Ana may see 60 playbooks
+when: Ana opens the Playbooks list and scrolls to the bottom twice
+then:
+  - "Loading playbooks…" shows until the one read answers
+  - 25 rows show first, then 50, then all 60
+  - the All tab counts 60 from the start
+proof: none
+```
+
+#### obj-lb-playbook.r.the-list-figures · The list's Clauses and Version columns are worked out in the browser
+**The system shall** show, on each list row, the number of its clauses, counted from one read of the clause rows of every listed playbook, with a dash while that read is out, and the version reviews use for a published playbook or the playbook's own version number otherwise.
+
+```rule
+id: obj-lb-playbook.r.the-list-figures
+ears: ubiquitous
+uses: []
+cases: [figures]
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.a-published-playbook-shows-its-published-number]
+proofs: []
+sources:
+  - fe:data/playbooks.ts "export const CLAUSES_LIMIT = 300"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "render: (p) => p.clauseCount ?? '—',"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "p.status === 'live' && p.published_version != null"
+```
+
+**The clause count is wrong past 300 clause rows.** The count read stops at 300 rows across all
+listed playbooks and says whether it was cut (fe:data/playbooks.ts "return { counts, complete: !hasMore, loading, error }"),
+but the list ignores that and shows the short counts as true. This is a code gap for the findings
+owner (playbooks-thing-writer notes).
+
+```example
+id: obj-lb-playbook.x.a-published-playbook-shows-its-published-number
+rules: [obj-lb-playbook.r.the-list-figures]
+case: figures
+states: [obj-lb-playbook.s.live]
+given:
+  - "Vendor MSA" has 12 clauses, was published as v3, and `version` is 3
+when: Ana opens the Playbooks list
+then:
+  - the row shows a dash in Clauses, then 12
+  - the row shows v3 in Version
+proof: none
+```
+
+#### obj-lb-playbook.r.a-link-opens-one-playbook · A playbook's own address and its link page open it, or say why not
+**The system shall** open a playbook full screen over the list at `/playbooks/<key>`, and the published version at `/playbooks/<link name>/details`; a key waiting out its Undo goes back to the list, a link name no published playbook holds shows the broken link page, a person who may not see it gets the no-access page, and a key that names no playbook says the playbook no longer exists.
+
+```rule
+id: obj-lb-playbook.r.a-link-opens-one-playbook
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see]
+cases: [direct-link, link]
+states: [obj-lb-playbook.s.live]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.x.a-link-to-a-draft-is-broken]
+proofs: []
+sources:
+  - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate to="
+  - fe:data/playbookAccess.ts "if (!args.row || args.row.status !== 'live') return 'broken'"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."
+```
+
+The words on the blocked pages are the screens page's. The deleted state for a playbook that is gone
+is conv.deleted-link.r.a-deleted-link-reads-as-deleted.
+
+```example
+id: obj-lb-playbook.x.a-link-to-a-draft-is-broken
+rules: [obj-lb-playbook.r.a-link-opens-one-playbook]
+case: direct-link
+states: [obj-lb-playbook.s.archived]
+given:
+  - "Vendor MSA" was published with the link name "vendor-msa-a1b2c3", then archived
+when: Ben opens `/playbooks/vendor-msa-a1b2c3/details`
+then:
+  - Ben sees the page that says the link is broken
+  - no clause of "Vendor MSA" is shown
+proof: none
+```
+
+#### obj-lb-playbook.r.publish-from-archived · Publish refuses an archived playbook
+**If** the owner publishes a playbook that is archived, **then the system shall** refuse, write nothing, and say to restore it to a draft first, so a playbook comes back from the archive only as a draft.
+
+```rule
+id: obj-lb-playbook.r.publish-from-archived
+ears: unwanted
+uses: [obj-lb-playbook.f.status]
+cases: [locked]
+states: [obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-02.playbook-delete-and-archive
+questions: [q.obj-lb-playbook-publish-from-archived]
+examples: [obj-lb-playbook.x.publish-an-archived-playbook]
+proofs: []
+sources:
+  - pm:answers.md "refuse: publish refuses an archived playbook and says to restore it to a draft first"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && ("
+  - live:playbook.publish.v3.ts "sets the playbook live at that version number."
+```
+
+Today the Publish button shows on an archived playbook, and the publish automation does not look at
+the status, so it puts it live again and reviews use it at once (f.playbook-publish-ignores-status).
+The publish page cites this rule and does not repeat it.
+
+```example
+id: obj-lb-playbook.x.publish-an-archived-playbook
+rules: [obj-lb-playbook.r.publish-from-archived]
+case: locked
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana archived "Vendor MSA" so reviews would stop using it
+when: Ana opens it and presses Publish, which runs obj-lb-playbook-version.lb-playbook-publish
+then:
+  - the publish is refused with words that say to restore it to a draft first
+  - "Vendor MSA" stays archived, and no version is written
+proof: none
+```
+
+#### obj-lb-playbook.r.an-admin-reads-drafts-too · An Admin sees every playbook, drafts too, and only reads it unless also an editor
+**While** a person is an Admin on the Legal team, **the system shall** let them see every playbook, draft, published or archived, and shall let them only read it, with no field to type in and no owner's control, unless they may also edit it.
+
+```rule
+id: obj-lb-playbook.r.an-admin-reads-drafts-too
+ears: state
+uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.may-edit]
+cases: [who-may]
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+questions: [q.playbook-admins-see-all-drafts-too]
+examples: [obj-lb-playbook.x.priya-reads-a-draft]
+proofs: []
+sources:
+  - pm:answers.md "yes, drafts too: an admin sees every playbook, draft or live, read only unless they are also an editor"
+```
+
+Today an Admin sees no more than anyone else (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything).
+Handing a playbook over is the one change an Admin may make without being an editor
+(obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over).
+
+```example
+id: obj-lb-playbook.x.priya-reads-a-draft
+rules: [obj-lb-playbook.r.an-admin-reads-drafts-too]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA", never published
+  - Priya is an Admin on the Legal team and may not open its chat
+when: Priya opens the Playbooks list, then "Vendor MSA"
+then:
+  - "Vendor MSA" is in Priya's list
+  - Priya reads it, with no field to type in, and its title menu offers no Delete, Archive or Publish
+proof: none
+```
+
+#### obj-lb-playbook.r.the-agent-reads-the-current-name-and-description · Today the agent finds a published playbook by its current name and reads its current description
+**The system shall**, today, let the agent's lookup match a published playbook by the name its row holds now, and return the description its row holds now, while the clauses come from the published version; so a rename or a description edit reaches the agent at once, before any publish.
+
+```rule
+id: obj-lb-playbook.r.the-agent-reads-the-current-name-and-description
+ears: ubiquitous
+uses: [obj-lb-playbook.f.name, obj-lb-playbook.f.description]
+cases: []
+states: [obj-lb-playbook.s.live]
+status: today
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-agent-reads-unpublished-name]
+examples: [obj-lb-playbook.x.a-rename-reaches-the-agent-at-once]
+proofs: []
+sources:
+  - live:ask-clavia.get_playbook_by_name.v6.ts "Fetch the playbook with this exact name"
+  - live:ask-clavia.get_playbook_by_name.v6.ts "takes the clauses of its published OBJ_lb_playbook_version snapshot"
+  - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+```
+
+The PM kept it as it is (q.obj-lb-playbook-agent-reads-unpublished-name), so this is the rule, not a gap.
+
+```example
+id: obj-lb-playbook.x.a-rename-reaches-the-agent-at-once
+rules: [obj-lb-playbook.r.the-agent-reads-the-current-name-and-description]
+case: rename
+states: [obj-lb-playbook.s.live]
+given:
+  - "NDA" is published as v2 to the workspace
+when: Ana renames it "Mutual NDA" and does not publish, and Ben asks the agent for "NDA"
+then:
+  - today the agent finds no playbook named "NDA"
+  - asked for "Mutual NDA", it returns the v2 clauses under the new name
+proof: none
+```
+
+#### obj-lb-playbook.r.applies-to-has-no-editor · Nobody can set what a playbook applies to, and the contract match reads it
+**The system shall** do with `applies_to` what q.obj-lb-playbook-applies-to-has-no-editor decides. Today no screen sets it, only seeded playbooks and their copies carry a value, the import never sets it, and the contract match's automatic mode picks a playbook by it.
+
+```rule
+id: obj-lb-playbook.r.applies-to-has-no-editor
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-playbook-applies-to-has-no-editor]
+examples: [obj-lb-playbook.x.a-new-playbook-is-never-matched-by-type]
+proofs: []
+sources:
+  - fe:data/playbooks.ts "applies_to?: string[]"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json "Auto: finds the live playbooks whose applies_to holds the request type code"
+  - live:playbook.duplicate.v2.ts "applies_to: planTheDuplicate.result.applies_to.map((v) => v),"
+```
+
+```example
+id: obj-lb-playbook.x.a-new-playbook-is-never-matched-by-type
+rules: [obj-lb-playbook.r.applies-to-has-no-editor]
+case: empty-input
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana built "Vendor MSA" by hand and published it
+when: a contract review request asks the match to pick a playbook by type
+then:
+  - today "Vendor MSA" is never picked, because its `applies_to` is empty
+proof: none
+```
+
+#### obj-lb-playbook.r.old-member-fields-go-after-the-move · The old member fields are dropped once any needed value is moved
+**The system shall** copy any value still needed from the old member fields onto the platform user id, and then remove `owner` from the playbook and `by` and `by_label` from the version.
+
+```rule
+id: obj-lb-playbook.r.old-member-fields-go-after-the-move
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-02.playbook-stored-shape
+questions: [q.obj-lb-playbook-drop-old-member-fields]
+examples: [obj-lb-playbook.x.an-old-author-name-is-kept-by-id]
+proofs: []
+sources:
+  - pm:answers.md "copy any value still needed onto the platform user id, then remove owner, by and by_label"
+  - fe:clavia/playbooks/playbookModel.ts "row.by_label?.trim()"
+```
+
+One reader still needs a value: the Versions list falls back to `by_label` when the platform cannot
+name the version's author. Every value written now is "Unknown user"
+(live:playbook.publish.v3.ts "Unknown user"), so only old rows hold a name.
+
+```example
+id: obj-lb-playbook.x.an-old-author-name-is-kept-by-id
+rules: [obj-lb-playbook.r.old-member-fields-go-after-the-move]
+case: stored-shape
+states: []
+given:
+  - an old version row has `by_label` "Ana Ruiz" and an author id the platform cannot name
+when: the old member fields are moved and dropped
+then:
+  - the version row has no `by` and no `by_label`
+  - its author is a platform user id, and the Versions list names it, or shows the plain deleted state
+proof: none
+```
+
+#### obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move · The old ChargePoint playbook store is removed once the Word add-in reads ours
+**The system shall** first point the Word add-in's agent at this app's playbooks, and then delete the old `chargepoint_legal_playbook_final` object and its rows.
+
+```rule
+id: obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-02.playbook-stored-shape
+questions: [q.chargepoint-legal-playbook-final-remove]
+examples: [obj-lb-playbook.x.the-word-agent-reads-ours-first]
+proofs: []
+sources:
+  - pm:answers.md "point the Word add-in's agent at the Legal Brain playbook objects first, then delete the old object and its rows"
+  - be:entities/ai_agent/e_6ad3251c4557fe49f9837b64_70.json "Get ChargePoint playbook"
+```
+
+The old store has no link to this one, and no app code reads it. The saved, not deployed, Ask Clavia
+v3 read it (be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_3.json "chargepoint_legal_playbook_final").
+
+```example
+id: obj-lb-playbook.x.the-word-agent-reads-ours-first
+rules: [obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move]
+case: stored-shape
+states: []
+given:
+  - the Word add-in's agent still calls a tool shaped for the old store
+when: the old store is to be removed
+then:
+  - the agent is changed to read Legal Brain's playbooks first
+  - only then is `chargepoint_legal_playbook_final` deleted, with its rows
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({" |
+| create | obj-lb-playbook.lb-playbook-import-from-eb | live:playbook.import_from_eb.v3.ts "LB \| playbook.import_from_eb" |
+| update | obj-lb-playbook.lb-playbook-on-clause-change | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "LB \| playbook.on_clause_change" |
+| delete | obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "delete" |
+| archive | obj-lb-playbook.lb-playbook-archive-archive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "archive" |
+| restore | obj-lb-playbook.lb-playbook-archive-unarchive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "unarchive" |
+| restore | obj-lb-playbook.lb-playbook-restore-version | live:playbook.restore_version.v2.ts "LB \| playbook.restore_version" |
+| move | n/a: a playbook has no field naming a folder, a team or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "A negotiation playbook: the positions Clavia checks a contract against." |
+| copy | obj-lb-playbook.lb-playbook-duplicate | live:playbook.duplicate.v2.ts "LB \| playbook.duplicate" |
+| merge | n/a: playbooks are never merged; no automation folds two into one | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "A negotiation playbook: the positions Clavia checks a contract against." |
+| rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })" |
+| edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/usePlaybookEditor.ts "await updatePlaybook(current.id, {" |
+| choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, {" |
+| set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {" |
+| hand to a new owner | obj-lb-playbook.change-owner | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
+| keep the chat id | obj-lb-playbook.save-chat-id | pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
+
+Publishing writes a version row and this row's status. Its page sits on obj-lb-playbook-version,
+where the inventory puts it: obj-lb-playbook-version.lb-playbook-publish.
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| obj-lb-playbook.history.playbook-events | obj-lb-playbook.lb-playbook-archive-delete, obj-lb-playbook.lb-playbook-restore-version, obj-lb-playbook.change-owner | one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. Where the row is stored is the developers' call. **Today none is written** | obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number | no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for) | pm:answers.md "writes one history row of who deleted which playbook and when, keeping ids and not personal values" · pm:answers.md "a history row records who restored which version and when" · pm:answers.md "a history row records it" · be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row, so nothing records who restored" · pm:answers.md "playbook history rows are kept as long as the app runs" |
+
+The other playbook actions write no history row: create, rename, the description, who can view, the
+link name, archive, restore to drafts, duplicate, the import and the clause stamp. A publish writes
+one, on obj-lb-playbook-version (obj-lb-playbook-version.history.published). The one personal field,
+the old `owner` member key, is copied by no history row. The gap is f.playbook-delete-writes-no-history
+and f.playbook-history-has-no-store.
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| obj-lb-playbook.keep.until-deleted | A playbook is kept until a real delete takes it. Nothing removes one on a timer. A real delete is allowed only under obj-lb-playbook.c.delete-is-real. It erases the playbook row, all its clause rows and all its version rows at once, and keeps one history row of ids. Any other delete archives it, and an archived playbook is kept as it is. The people in a playbook are platform user ids, not names. The one personal field is the old `owner` member key: nothing writes it now, it goes with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete erases it with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbooks | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its clause rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its version rows" |
+
+## 13. Conflicts
+None: where the code and a PM answer differ, the PM answer is the rule and the code is a gap
+(dec.2026-10-27.pm-is-the-reference), so no two sources are left to settle. The gaps are the
+`today` rules above and their findings rows.
+
+## 14. Open questions
+
+```question
+id: q.obj-lb-playbook-server-refuses-non-editor-writes
+blocks: [obj-lb-playbook.r.every-write-checks-the-editor]
+ask: Should the server refuse a change to a playbook's clauses, name, audience or link from someone who may not edit it, or is it enough that the screens hide the controls?
+options: [the server refuses: every playbook write goes through an automation that checks the person may edit, as publish already does (recommended); the screens alone stop it, as today]
+recommended: the server refuses: every playbook write goes through an automation that checks the person may edit, as publish already does (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "the server refuses: every playbook write (clauses, name, audience, link) goes through an automation that checks the person may edit, as publish already does". dec.2026-11-02.who-may-see-and-change-a-playbook carries it. The lead added on 2026-11-02 that this also answers whether today's browser checks move into the automations: they do
+```
+
+```question
+id: q.playbook-publish-who-edits
+blocks: [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, obj-lb-playbook.c.may-edit]
+ask: Who besides the owner may edit a playbook?
+options: [as the enterprise chat: anyone who can open the chat behind it; Viewer and Editor roles; the owner only]
+recommended: as the enterprise chat: anyone who can open the chat behind it
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```
+
+```question
+id: q.playbook-list-row-menu
+blocks: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+ask: What does the menu on a Playbooks list row hold?
+options: [as the enterprise chat: Copy Link and Download only; the prototype's six items]
+recommended: as the enterprise chat: Copy Link and Download only
+default_if_no_answer: as the enterprise chat: Copy Link and Download only
+door: two-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only". dec.2026-10-31.playbook-publish-follows-chargepoint carries it. A commit cites a PM answer for today's six-item menu, but no such answer is in prd-work/pm/answers.md, so today's menu is a gap
+```
+
+```question
+id: q.playbook-admins-see-all
+blocks: [obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.c.may-see]
+ask: Does an Admin see every playbook, whoever it is shared with?
+options: [yes: every playbook also grants the admin group; no: an Admin sees only what is shared with them]
+recommended: yes: every playbook also grants the admin group
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "every playbook also grants the admin group access, so an admin sees every playbook whoever it is shared with". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```
+
+```question
+id: q.playbook-access-enforced-by-server
+blocks: [obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything]
+ask: Who stops a person from reading a playbook they may not see: the screens, or the server?
+options: [the server: publishing grants viewers on the platform and the list returns only what this person may see; the screens alone, as today]
+recommended: the server: publishing grants viewers on the platform and the list returns only what this person may see
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "the server enforces who may see a playbook". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```
+
+```question
+id: q.obj-lb-playbook-agent-obeys-sharing-off
+blocks: [obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open]
+ask: When the app's sharing setting is off, should the agent's tools still read playbooks other people published?
+options: [yes, the agent obeys: it reads only what the person could open on screen; no, the tools keep the audience rules alone, as today]
+recommended: yes, the agent obeys: it reads only what the person could open on screen
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "yes, the agent obeys: when sharing is off, the agent's tools read only what the person could open on screen". dec.2026-11-02.who-may-see-and-change-a-playbook carries it
+```
+
+```question
+id: q.obj-lb-playbook-live-names-unique
+blocks: [obj-lb-playbook.r.live-names-are-unique]
+ask: May two published playbooks share a name? The agent's tool finds a playbook by its name.
+options: [names unique: two live playbooks may not share a name; as today: nothing stops it and the tool picks the first]
+recommended: names unique: two live playbooks may not share a name
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "names unique: two live playbooks may not share a name, so the agent's lookup by name always finds the right one". dec.2026-11-02.playbook-stored-shape carries it
+```
+
+```question
+id: q.obj-lb-playbook-drop-old-member-fields
+blocks: [obj-lb-playbook.r.old-member-fields-go-after-the-move, obj-lb-playbook.f.old-member-owner]
+ask: Should the unused member fields (`owner` on the playbook, `by` and `by_label` on the version) be dropped?
+options: [drop after move: copy any value still needed onto the platform user id, then remove them; keep them unused, as today]
+recommended: drop after move: copy any value still needed onto the platform user id, then remove them
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "drop after move: copy any value still needed onto the platform user id, then remove owner, by and by_label". dec.2026-11-02.playbook-stored-shape carries it
+```
+
+```question
+id: q.chargepoint-legal-playbook-final-remove
+blocks: [obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move]
+ask: Should the old `chargepoint_legal_playbook_final` object be removed?
+options: [remove after move: point the Word add-in's agent at this app's playbooks first, then delete the old object and its rows; keep it, as today]
+recommended: remove after move: point the Word add-in's agent at this app's playbooks first, then delete the old object and its rows
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "remove after move: point the Word add-in's agent at the Legal Brain playbook objects first, then delete the old object and its rows". dec.2026-11-02.playbook-stored-shape carries it
+```
+
+```question
+id: q.obj-lb-playbook-new-controls-place
+blocks: [obj-lb-playbook.change-owner.r.change-owner-sits-in-the-title-menu, obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu]
+ask: Where do the new Change owner and Restore version controls sit? The PM said what they do, not where.
+options: [both in the playbook's title menu (recommended); Change owner in the title menu, and Restore on an older version opened from Versions]
+recommended: both in the playbook's title menu (recommended)
+default_if_no_answer: both in the playbook's title menu (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — Change owner and Restore version sit in the playbook's title menu, the recommended way, decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-11-02.playbook-new-controls-place carries it
+```
+
+```question
+id: q.obj-lb-playbook-applies-to-has-no-editor
+blocks: [obj-lb-playbook.r.applies-to-has-no-editor, obj-lb-playbook.f.applies-to]
+ask: No screen sets what a playbook applies to, the import never sets it, and the contract match's automatic mode picks a playbook by it. What should happen?
+options: [as today: only seeded playbooks and their copies carry it (recommended); add a field on the sheet to set it; drop the automatic match by type]
+recommended: as today: only seeded playbooks and their copies carry it (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM team
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-playbook-publish-from-archived
+blocks: [obj-lb-playbook.r.publish-from-archived]
+ask: The owner can press Publish on an archived playbook, and it goes live again at once, so reviews use it. Should publish refuse an archived playbook until it is restored to drafts?
+options: [as today: publishing an archived playbook puts it live again; refuse: restore it to drafts first, then publish (recommended)]
+recommended: refuse: restore it to drafts first, then publish (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the second option — pm:answers.md "refuse: publish refuses an archived playbook and says to restore it to a draft first". dec.2026-11-02.playbook-delete-and-archive carries it
+```
+
+```question
+id: q.obj-lb-playbook-chat-id-when-copied-or-gone
+blocks: [obj-lb-playbook.l.chat, obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat, obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id]
+ask: Once a playbook keeps the id of its chat, what does a copy get, and what happens when that chat is deleted?
+options: [a copy starts with no chat id; a deleted chat clears the id, and the next Edit with chat starts a new one (recommended); a copy keeps the same chat id]
+recommended: a copy starts with no chat id; a deleted chat clears the id, and the next Edit with chat starts a new one (recommended)
+default_if_no_answer: a copy starts with no chat id; a deleted chat clears the id, and the next Edit with chat starts a new one (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "a copy starts fresh with no chat id and starts a new chat; when the chat is deleted the id is cleared". dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-history-kept-for
+blocks: [obj-lb-playbook.history.playbook-events]
+ask: How long are the playbook history rows kept (deleted, restored, owner changed, published)? They hold ids only.
+options: [for ever, as a request's activity thread is (recommended); for a fixed number of years; until the person they name is erased]
+recommended: for ever, as a request's activity thread is (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "forever, ids only: playbook history rows are kept as long as the app runs; when a person is erased their id stays and the screen shows Deleted user". dec.2026-11-02.playbook-versions-and-history carries it
+```
+
+```question
+id: q.playbook-admins-see-all-drafts-too
+blocks: [obj-lb-playbook.r.an-admin-reads-drafts-too, obj-lb-playbook.c.may-see]
+ask: An Admin sees every playbook whoever it is shared with. Drafts too, and may an Admin change them?
+options: [yes, drafts too, read only unless the Admin is also an editor (recommended); published ones only]
+recommended: yes, drafts too, read only unless the Admin is also an editor (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "yes, drafts too: an admin sees every playbook, draft or live, read only unless they are also an editor". dec.2026-11-02.who-may-see-and-change-a-playbook carries it
+```
+
+```question
+id: q.obj-lb-playbook-agent-reads-unpublished-name
+blocks: [obj-lb-playbook.r.the-agent-reads-the-current-name-and-description]
+ask: The agent finds a published playbook by the name its row holds now, and reads the description its row holds now, while its clauses come from the published version. So a rename or a description edit reaches the agent before anyone publishes. Is that wanted?
+options: [as today: the agent reads the current name and description (recommended); the agent reads the name and description of the published version, so only a publish changes what it sees]
+recommended: as today: the agent reads the current name and description (recommended)
+default_if_no_answer: as today: the agent reads the current name and description (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the recommended option — pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks". Decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.playbook-two-way-delegated
+blocks: [obj-lb-playbook.r.the-agent-reads-the-current-name-and-description, obj-lb-playbook.r.a-write-changes-only-what-was-edited, obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused, obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run, obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped, obj-lb-playbook.lb-playbook-restore-version.r.an-edit-to-a-removed-clause-is-refused, obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook, obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in, obj-lb-playbook.lb-playbook-restore-version.r.two-restores-at-once, obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook, obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored, obj-lb-playbook.lb-playbook-restore-version.r.the-restore-keeps-the-automations-checks, obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once, obj-lb-playbook.create.r.a-create-that-stops-half-way, obj-lb-playbook.rename.r.a-blank-name, obj-lb-playbook.rename.r.how-a-live-name-is-compared, obj-lb-playbook.save-chat-id.r.two-first-chats-at-once]
+ask: May the small two-way questions of part-2-playbooks opened on 2026-11-02 each take their recommended option?
+options: [yes, each takes its recommended option, decided by the PM by delegation (recommended); answer each one by one]
+recommended: yes, each takes its recommended option, decided by the PM by delegation (recommended)
+default_if_no_answer: yes, each takes its recommended option, decided by the PM by delegation (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks". Decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-stale-write
+blocks: [obj-lb-playbook.r.a-write-changes-only-what-was-edited]
+ask: A screen open since before a publish writes the whole row it read, and so puts back the old status, version, audience and link name. When the writes go through an automation, what should it do with such a write?
+options: [merge: change only the fields the person edited, on the row as stored now (recommended); refuse it, and ask the person to reload]
+recommended: merge: change only the fields the person edited, on the row as stored now (recommended)
+default_if_no_answer: merge: change only the fields the person edited, on the row as stored now (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the recommended option — pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks". Decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-editor-sees-the-draft
+blocks: [obj-lb-playbook.c.may-see]
+ask: Anyone who may open a playbook's chat may edit it. May such an editor, who is not the owner, also see it while it is a draft or archived?
+options: [yes, editors see it, besides the owner and an Admin (recommended); no, a draft and an archived playbook stay the owner's and an Admin's]
+recommended: yes, editors see it, besides the owner and an Admin (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "yes, editors see it: anyone who may edit a playbook also sees it while it is a draft and while it is archived". dec.2026-11-02.who-may-see-and-change-a-playbook carries it
+```
+
+```question
+id: q.obj-lb-playbook-server-keeps-todays-details
+blocks: [obj-lb-playbook.create.r.build-manually-makes-a-blank-draft, obj-lb-playbook.rename.r.rename-writes-the-name, obj-lb-playbook.rename.r.an-unchanged-name-writes-nothing, obj-lb-playbook.rename.r.the-dialog-offers-undo, obj-lb-playbook.rename.r.a-failed-rename-says-so, obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops, obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them, obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version, obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back, obj-lb-playbook.set-link-name.r.the-link-name-is-set-once, obj-lb-playbook.set-link-name.r.the-link-name-shape, obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link, obj-lb-playbook.create.r.a-second-press-does-nothing]
+ask: When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks?
+options: [keep today's details: only the checks are new (recommended); write each detail again from scratch]
+recommended: keep today's details: only the checks are new (recommended)
+default_if_no_answer: keep today's details: only the checks are new (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "keep today's details: when the playbook and clause writes move into checked automations, the server does the same small things the browser does today". dec.2026-11-02.who-may-see-and-change-a-playbook carries it
+```
+
+```question
+id: q.obj-lb-playbook-editor-sees-it-in-every-state
+blocks: [obj-lb-playbook.c.may-see]
+ask: An editor sees a draft and an archived playbook. May an editor who is not in a Restricted audience still see the published playbook he may edit?
+options: [yes, always: an editor sees it in every state, and the audience only adds viewers (recommended); no, a published playbook follows its audience alone]
+recommended: yes, always: an editor sees it in every state, and the audience only adds viewers (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "yes, always: anyone who may edit a playbook sees it in every state, draft, published and archived". dec.2026-11-02.who-may-see-and-change-a-playbook carries it
+```
+
+```question
+id: q.obj-lb-playbook-archived-name-is-read-only
+blocks: [obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed, obj-lb-playbook.edit-description.r.an-archived-description-is-read-only]
+ask: The clauses of an archived playbook are read only. Are its title and description read only too?
+options: [read only too: restore it to a draft to change anything (recommended); the title and description stay editable]
+recommended: read only too: restore it to a draft to change anything (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "read only too: while a playbook is archived its title and description cannot be changed either". dec.2026-11-02.playbook-delete-and-archive carries it
+```

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all).
+- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all); "Edit with Chat; greyed, with the reason, on a playbook someone else owns" on Playbooks list (a row's menu).
 - **Where the code starts it:** `screen.canvas.edit-with-chat`.
 - **Its own rules:** 3 (1 removed, 2 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.
@@ -55,7 +55,7 @@ not written.
 
 ### Links this action changes
 
-- **chat-thread.l.playbook** (chat-thread → n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md): **new-for-all**. The playbook's id is written into the conversation's handle when the conversation is made, and never again: because the handle is worked out from the id, one playbook can only ever have one conversation, and a conversation can never be pointed at a different playbook.
+- **chat-thread.l.playbook** (chat-thread → obj-lb-playbook): **new-for-all**. The playbook's id is written into the conversation's handle when the conversation is made, and never again: because the handle is worked out from the id, one playbook can only ever have one conversation, and a conversation can never be pointed at a different playbook.
   - Rule [chat-thread.playbook-thread.r.one-conversation-for-each-playbook](../part-1-chat/chat-thread/playbook-thread.md) · A playbook has one conversation, and asking again returns it (its words are above).
 
 ## 4. People part way through

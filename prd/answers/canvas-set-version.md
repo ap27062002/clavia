@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest" on The canvas (the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked); the action Send a message in a conversation, and get the turn it runs.
+- **Started from:** "one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest" on The canvas (the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked); "Versions, opening the list of versions, newest first" on Playbook header and title menu (the title menu, once there is a version. Decided: anyone who may see the playbook may open each older version (obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version, dec.2026-11-02.playbook-versions-and-history), and Restore on it is for the owner and every editor (dec.2026-11-02.playbook-new-controls-place). Today the item is the owner's alone and others switch with screen.canvas.version-history, a gap); the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.canvas.version-pick`.
 - **Its own rules:** 7 (2 removed, 5 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -78,7 +78,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 ### Links this action changes
 
-- **canvas.l.playbook** (canvas → n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md): **keep**. Nothing happens to the playbook: the canvas records a position in its version list and the panel reads that version, read-only. Since 2026-10-31 the canvas has no restore, so no start of this action changes the playbook.
+- **canvas.l.playbook** (canvas → obj-lb-playbook): **keep**. Nothing happens to the playbook: the canvas records a position in its version list and the panel reads that version, read-only. Since 2026-10-31 the canvas has no restore, so no start of this action changes the playbook.
   - Rule [canvas.set-version.r.an-older-version-is-read-only](../part-1-chat/canvas/set-version.md) · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more (its words are above).
 
 ## 4. People part way through
