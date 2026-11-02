@@ -87,11 +87,11 @@ needed a human word before any rule moves; **the PM answered two of them on 2026
    deals" lock demonstrates Part-2 behaviour ahead of its time, and the Part-1 send should name the
    default signer with no rule matching.
 
-Still open:
-1. PM or senior lead: where the two prototypes differ, which is the signing-surface reference? The
-   per-signer card with Remind/Sign/Void exists only in hers; the spec-shaped Send dialog only in
-   the artifact. Her 2026-11-01 ruling named "the signing features currently present" in the
-   prototype, and the evidence suggests the real intent is the union.
+1. **Settled on 2026-11-02 — "the artifact for signing flow"** (pm:answers.md:190). Where the two
+   prototypes differ, the artifact is the signing-flow reference; the envelope management of spec
+   §10.4–10.5, which exists only in her prototype, stays owed with the rest. Carried on
+   legal-request.r.the-app-carries-the-prototypes-signing-surface. Nothing remains open from this
+   walk.
 
 The three artifact bugs (nullnull, empty Messages, hand-set status) are its author's to fix and are
 listed here rather than in `findings.md`, which records the repo's code, not the artifact's.
