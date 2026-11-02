@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { approvedVersions, defaultTo, defaultVersion, draftBody, draftSubject, numberOf, recipientsOf, staleMentions } from './EmailWithOutlook'
+import { approvedVersions, defaultVersion, draftBody, draftSubject, numberOf, staleMentions } from './EmailWithOutlook'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import type { RequestRow } from '@/data'
 
-const row = (p: Partial<RequestRow>) => ({ id: 'r1', request_key: 'RQ-1', ...p }) as RequestRow
 const nda: IntakeDocument = {
   id: 'd1',
   title: 'Mutual NDA.docx',
@@ -20,36 +18,6 @@ const sched: IntakeDocument = {
 }
 const none: IntakeDocument = { id: 'd3', title: 'Comparison.docx', versions: [{ name: 'v2 vs v3', by: 'Clavia', when: '2026-10-04', n: 1 }] }
 const short = (d: IntakeDocument) => d.title.replace(/\.docx$/, '')
-
-describe('recipientsOf', () => {
-  it('lists the external contact, then the deal team, once each by address, with no submitter', () => {
-    const r = row({
-      contact: { name: 'Omar Haddad', role: 'GC', email: 'omar@acme.com' },
-      submitter_name: 'Sara',
-      submitter_email: 'sara@us.com',
-      deal_team: [
-        { name: 'Omar again', email: 'OMAR@acme.com' },
-        { name: 'No Email', user_id: 'u9' },
-        { name: 'Faisal', email: 'faisal@us.com', side: 'business', user_id: 'u2' },
-      ],
-    })
-    expect(recipientsOf(r).map((p) => [p.name, p.kind, p.email])).toEqual([
-      ['Omar Haddad', 'external', 'omar@acme.com'],
-      ['No Email', 'deal-team', ''],
-      ['Faisal', 'deal-team', 'faisal@us.com'],
-    ])
-  })
-
-  it('takes a deal-team address from the user list when the row keeps only a user id', () => {
-    const r = row({ deal_team: [{ name: 'Clavia UI Test', user_id: '116052' }] })
-    expect(recipientsOf(r, (id) => (id === '116052' ? 'ui@lumen.io' : undefined)).map((p) => p.email)).toEqual(['ui@lumen.io'])
-  })
-
-  it('goes to the external contact by default, and to nobody when they have no address', () => {
-    expect(defaultTo(recipientsOf(row({ contact: { email: 'o@a.com' }, deal_team: [{ email: 's@u.com' }] })))).toEqual(['o@a.com'])
-    expect(defaultTo(recipientsOf(row({ contact: { name: 'Omar' }, deal_team: [{ email: 's@u.com' }] })))).toEqual([])
-  })
-})
 
 describe('which version goes', () => {
   it('only an approved version can go: the one on screen if approved, else the latest approved one', () => {
@@ -72,20 +40,20 @@ describe('the draft', () => {
   })
 
   it('writes one document in the template, with the panel bullets', () => {
-    expect(draftBody('Omar Haddad', 'Apoorva Ankit', [{ doc: nda, v: 1 }], () => ['we accept your term'])).toBe(
-      'Hi Omar,\n\nPlease find attached v2 of Mutual NDA. In short:\n\n- we accept your term\n\nHappy to take any of these on a call.\n\nApoorva',
+    expect(draftBody('Apoorva Ankit', [{ doc: nda, v: 1 }], () => ['we accept your term'])).toBe(
+      'Hi,\n\nPlease find attached v2 of Mutual NDA. In short:\n\n- we accept your term\n\nHappy to take any of these on a call.\n\nApoorva',
     )
   })
 
   it('writes several documents under "our latest versions", each with its own bullets', () => {
     const bullets = (p: { doc: IntakeDocument }) => (p.doc.id === 'd1' ? ['kept our cap'] : [])
-    expect(draftBody('Omar', 'Apoorva', [{ doc: nda, v: 1 }, { doc: sched, v: 0 }], bullets)).toBe(
-      'Hi Omar,\n\nPlease find attached our latest versions. In short:\n\nMutual NDA v2:\n- kept our cap\n\nHappy to take any of these on a call.\n\nApoorva',
+    expect(draftBody('Apoorva', [{ doc: nda, v: 1 }, { doc: sched, v: 0 }], bullets)).toBe(
+      'Hi,\n\nPlease find attached our latest versions. In short:\n\nMutual NDA v2:\n- kept our cap\n\nHappy to take any of these on a call.\n\nApoorva',
     )
   })
 
   it('leaves out "In short" when there is nothing to say yet', () => {
-    expect(draftBody('', 'Apoorva', [{ doc: nda, v: 1 }], () => [])).toBe(
+    expect(draftBody('Apoorva', [{ doc: nda, v: 1 }], () => [])).toBe(
       'Hi,\n\nPlease find attached v2 of Mutual NDA.\n\nHappy to take any of these on a call.\n\nApoorva',
     )
   })

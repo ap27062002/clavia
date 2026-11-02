@@ -93,6 +93,47 @@ then:
 proof: none
 ```
 
+#### legal-email.create.r.to-is-left-for-outlook · Nobody is addressed in Clavia: To stays empty and is filled in Outlook
+**The system shall** show neither From nor To on the compose step, **shall** let the person move to Review and press Open in Outlook with nobody addressed, **shall** show From and an empty To on the Review step, and **shall** hand the draft to Outlook with To empty, for the person to address there.
+
+```rule
+id: legal-email.create.r.to-is-left-for-outlook
+ears: ubiquitous
+uses: [legal-email.f.to]
+cases: [empty]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.a-draft-goes-to-outlook-with-nobody-addressed]
+proofs: []
+sources:
+  - pm:request-2026-11-02-email-outlook-no-to.md:11 "I don't want to show from and to here, only subject attachment and remaining thing should be shown"
+```
+
+**Replaces the recipient picker.** The 2026-11-01 spec drew a To picker of the deal team and the
+contact (pm:answers.md:156). Harshal Kotti asked on 2026-11-02 for it to go: To is left for
+Outlook, where the person adds who it goes to before sending. `legal-email.f.to` is written as an
+empty list. Who it really went to is read from the sent message itself by legal-email.mark-sent,
+never from this list, so the "emailed" line still names them.
+
+```example
+id: legal-email.create.x.a-draft-goes-to-outlook-with-nobody-addressed
+rules: [legal-email.create.r.to-is-left-for-outlook]
+case: empty
+states: []
+given:
+  - Roger opens Email with Outlook on the Mutual NDA for RQ-1050
+when: Roger ticks Mutual NDA v3, presses Review, then Open in Outlook
+then:
+  - the compose step shows Subject, Attach, What changed and Message, and no From or To
+  - Review is enabled with nobody addressed
+  - the Review step shows From as the connected mailbox, and To empty
+  - the draft opens in Outlook with To empty and v3 attached; the toast reads "Opened in Outlook as a draft"
+  - read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3"
+proof: none
+```
+
 #### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
 **When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
 
@@ -202,7 +243,7 @@ proof: none
 ```
 
 #### legal-email.create.r.writes-the-draft-created-line · A successful handoff writes one row and one activity line, never a sent line
-**When** the handoff to Outlook succeeds, **the system shall** write one `legal-email` row with status `draft`, **shall** toast that it opened as a draft to the first recipient, and **shall** write one `legal_activity` line reading "Draft created", naming every attached document and version, before anything has been sent.
+**When** the handoff to Outlook succeeds, **the system shall** write one `legal-email` row with status `draft`, **shall** toast that it opened as a draft (naming the first recipient when there is one), and **shall** write one `legal_activity` line reading "Draft created", naming every attached document and version, before anything has been sent.
 
 ```rule
 id: legal-email.create.r.writes-the-draft-created-line
@@ -300,6 +341,7 @@ None: this action reaches no part-way state.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
+| legal-email.create.k.empty | empty | legal-email.create.r.to-is-left-for-outlook |
 | legal-email.create.k.same-time | same-time | legal-email.create.r.a-second-handoff-at-once-is-refused |
 | legal-email.create.k.copy | copy | n/a: an email is never copied; a second handoff from the same request and documents is a second, separate row |
 | legal-email.create.k.outside | outside | legal-email.create.r.writes-the-draft-created-line |

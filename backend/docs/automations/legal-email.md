@@ -35,11 +35,13 @@ In: `requestId`, `attachments: [{docId, version}]` (`version` is the stored `n`)
 
 ## Create
 
+To is left for Outlook (legal-email.create.r.to-is-left-for-outlook, 2026-11-02): the app sends `to: []`, an empty To is allowed, and the toast reads "Opened in Outlook as a draft" with no name. **Pending on orbit:** the live automation still refuses an empty To with "Pick at least one person to send it to."; its `if (!to) return fail(...)` line must go.
+
 In: `requestId`, `documentId`, `to: [{name, email, userId, kind}]` (`kind` is `deal-team` or `external`), `subject`, `message`, `attachments: [{docId, version}]`. Out: `{ok, emailId, webLink, toast}` or `{ok: false, error}`.
 
 Who may: the request's assignee (`assignee.userId`) or a legal admin, the Admin app role (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), read by the node "Who is asking: their roles" (`standard_entities_fetch_users_roles`). The member record is not read (Harshal Kotti, 2026-11-01). The app draws the Outlook icon from the same test (`canEmail`, `app/src/data/members.ts`).
 
-It also refuses an unapproved version (`versions[n].approval.state` is not `approved`), a document from another request, nobody in To, someone with no email, an empty subject, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
+It also refuses an unapproved version (`versions[n].approval.state` is not `approved`), a document from another request, someone in To with no email, an empty subject, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
 
 Every draft goes to the one mailbox in `legal_intake_settings.outlook` (`connectionId`, `mailbox`, `name`): a test mailbox for now.
 

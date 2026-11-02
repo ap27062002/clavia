@@ -1080,7 +1080,6 @@ export default function RequestPage() {
   const { data: settingsRows } = useIntakeSettings()
   const mailFrom = settingsRows?.[0]?.outlook
   // a deal-team row keeps only a user id: its address comes from the user list (kept stable for the dialog's memo)
-  const emailOf = useCallback((id: string) => people.byId.get(id)?.email, [people.byId])
   // While an email this request handed to Outlook is still watched (a draft, or replies for 30
   // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
   // within about 2 minutes: read the thread again when the window comes back, and once a minute.
@@ -2754,8 +2753,6 @@ export default function RequestPage() {
 
       {emailing && doc && (
         <EmailWithOutlook
-          r={r}
-          emailOf={emailOf}
           docs={docs}
           docId={doc.id}
           at={at}
