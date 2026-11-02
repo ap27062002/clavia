@@ -40,8 +40,9 @@ export interface PopoverPoint {
 /* Place a popover under its anchor (above when there is no room), and close it
    on an outside press or Escape. `alignRight` lines its right edge up with the
    anchor's, as pbWaysMenu does; otherwise its left edge, as mxAssignPicker does.
-   `at` puts it under a point inside the anchor rather than under the whole of it. */
-function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean, at?: PopoverPoint) {
+   `at` puts it under a point inside the anchor rather than under the whole of it. `span` opens it
+   exactly as wide as the anchor, edge to edge, as a detail row's list does (modules-work.js span). */
+function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean, at?: PopoverPoint, span = false) {
   const el = useRef<HTMLDivElement>(null)
   // Read apart so the effect re-runs as the point MOVES. A caret moves on every keystroke, and an
   // object identity in the dependency list would either re-run on every render or never.
@@ -57,14 +58,18 @@ function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolea
       atLeft === undefined || atTop === undefined || atBottom === undefined
         ? anchor.getBoundingClientRect()
         : { left: atLeft, right: atLeft, top: atTop, bottom: atBottom }
+    if (span) {
+      m.style.minWidth = '0'
+      m.style.width = `${a.right - a.left}px`
+    }
     const below = innerHeight - a.bottom > m.offsetHeight + 16
     m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`
-    const left = alignRight ? a.right - m.offsetWidth : a.left - 4
+    const left = span ? a.left : alignRight ? a.right - m.offsetWidth : a.left - 4
     m.style.left = `${Math.max(12, Math.min(left, innerWidth - m.offsetWidth - 12))}px`
     m.classList.add('opening')
     anchor.setAttribute('aria-expanded', 'true')
     return () => anchor.setAttribute('aria-expanded', 'false')
-  }, [anchor, alignRight, atLeft, atTop, atBottom])
+  }, [anchor, alignRight, atLeft, atTop, atBottom, span])
 
   useEffect(() => {
     const out = (e: MouseEvent) => {
@@ -116,14 +121,17 @@ export function WaysMenu({
   onPick,
   onClose,
   small = false,
+  span = false,
 }: {
   anchor: HTMLElement
   ways: Way[]
   onPick: (key: string) => void
   onClose: () => void
   small?: boolean
+  /** as wide as the anchor, edge to edge */
+  span?: boolean
 }) {
-  const el = usePopover(anchor, onClose, true)
+  const el = usePopover(anchor, onClose, true, undefined, span)
   // A menu takes the focus when it opens, so the arrow keys work straight away from the
   // keyboard — the list is drawn at the end of the body, out of the page's tab order.
   useEffect(() => {
@@ -164,6 +172,60 @@ export function WaysMenu({
           </button>
         ),
       )}
+    </div>,
+    document.body,
+  )
+}
+
+/**
+ * A detail row's list of plain choices (modules-work.js choose): one name per row, the current
+ * one ticked on the right, opened as wide as the value it changes.
+ */
+export function ChoiceMenu({
+  anchor,
+  choices,
+  onPick,
+  onClose,
+}: {
+  anchor: HTMLElement
+  choices: { key: string; name: string; on?: boolean }[]
+  onPick: (key: string) => void
+  onClose: () => void
+}) {
+  const el = usePopover(anchor, onClose, false, undefined, true)
+  useEffect(() => {
+    el.current?.querySelector<HTMLElement>('.menu-item')?.focus()
+  }, [el])
+  return createPortal(
+    <div
+      ref={el}
+      className="cv-app menu"
+      role="menu"
+      style={{ position: 'fixed' }}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.menu-item')}
+    >
+      {choices.map((c) => (
+        <button
+          key={c.key}
+          className="menu-item"
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onClose()
+            onPick(c.key)
+          }}
+        >
+          <span className="menu-label">{c.name}</span>
+          {c.on ? (
+            <span className="menu-tick" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7" />
+              </svg>
+            </span>
+          ) : null}
+        </button>
+      ))}
     </div>,
     document.body,
   )

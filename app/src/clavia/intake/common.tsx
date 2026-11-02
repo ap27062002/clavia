@@ -38,10 +38,10 @@ import {
 import { Face } from '@/clavia/shared/Face'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
-import { PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { ChoiceMenu, PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -412,6 +412,41 @@ export function DueButton({ r, done }: { r: RequestRow; done?: boolean }) {
   )
 }
 
+/** The chevron a detail row's value shows on hover, the prototype's `rqv-chev`. */
+export const CELL_CHEV = (
+  <span className="rqv-chev">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 6.5 8 10l3.5-3.5" />
+    </svg>
+  </span>
+)
+
+/**
+ * A detail row's value as the control that changes it (modules-work.js cell, with `pick`): the
+ * value reads as plain text, and on hover, focus or while its list is open the whole value turns
+ * into a soft pill with a chevron at its far end. Disabled, it is only the value.
+ */
+export function CellPick({
+  disabled,
+  title,
+  label,
+  onClick,
+  children,
+}: {
+  disabled?: boolean
+  title?: string
+  label?: string
+  onClick: (e: React.SyntheticEvent<HTMLElement>) => void
+  children: ReactNode
+}) {
+  return (
+    <button className="rqv-pick" type="button" aria-haspopup="menu" aria-label={label} title={title} disabled={disabled} onClick={onClick}>
+      {children}
+      {!disabled && CELL_CHEV}
+    </button>
+  )
+}
+
 export function FieldPicker({
   value,
   options,
@@ -419,6 +454,8 @@ export function FieldPicker({
   onClear,
   placeholder = 'Set',
   disabled,
+  cell,
+  display,
 }: {
   value?: string
   options: { code: string; label: string }[]
@@ -426,11 +463,34 @@ export function FieldPicker({
   onClear?: () => void
   placeholder?: string
   disabled?: boolean
+  /** drawn as a detail row's value (`CellPick`), its list as wide as the value */
+  cell?: boolean
+  /** how the current value reads, when it is more than its label */
+  display?: ReactNode
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const current = options.find((o) => o.code === value)
   // A null byte cannot occur in a stored code, so this can never collide with a real one.
   const CLEAR = '\u0000clear'
+  if (cell)
+    return (
+      <>
+        <CellPick disabled={disabled} onClick={toggle}>
+          {current ? (display ?? current.label) : <span className="rqv-none">{placeholder}</span>}
+        </CellPick>
+        {anchor && (
+          <ChoiceMenu
+            anchor={anchor}
+            onClose={close}
+            choices={[
+              ...options.map((o) => ({ key: o.code, name: o.label, on: o.code === value })),
+              ...(onClear && current ? [{ key: CLEAR, name: 'Clear' }] : []),
+            ]}
+            onPick={(k) => (k === CLEAR ? onClear?.() : onPick(k))}
+          />
+        )}
+      </>
+    )
   return (
     <>
       <button className="pb-st mx-st mx-st-btn" type="button" aria-haspopup="menu" disabled={disabled} onClick={toggle}>
@@ -503,10 +563,13 @@ export function StatusButton({
   r,
   className = '',
   chev,
+  cell,
 }: {
   r: RequestRow
   className?: string
   chev?: boolean
+  /** drawn as a detail row's value (`CellPick`), its list as wide as the value */
+  cell?: boolean
 }) {
   const { move, isPending } = useStatusMove()
   const { anchor, toggle, close } = useMenuAnchor()
@@ -524,13 +587,22 @@ export function StatusButton({
     if (movesBack(r, k)) setBack(k)
     else void move(r, k)
   }
+  const title = done ? 'Done is the end: this request cannot be moved' : may ? 'Change Status' : me.loading ? undefined : 'Only the assignee or a legal admin can change the status'
   return (
     <>
+      {cell ? (
+        <CellPick disabled={isPending || done || !may} title={title} onClick={toggle}>
+          <span className="rqv-who" style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}>
+            <StatusIc k={st} />
+            {labelOf(REQUEST_STATUS_LABEL, st)}
+          </span>
+        </CellPick>
+      ) : (
       <button
         className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
         type="button"
         aria-haspopup="menu"
-        title={done ? 'Done is the end: this request cannot be moved' : may ? 'Change Status' : me.loading ? undefined : 'Only the assignee or a legal admin can change the status'}
+        title={title}
         disabled={isPending || done || !may}
         style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
         onClick={toggle}
@@ -545,9 +617,11 @@ export function StatusButton({
           </span>
         )}
       </button>
+      )}
       {anchor && (
         <WaysMenu
           small
+          span={cell}
           anchor={anchor}
           onClose={close}
           ways={REQUEST_STATUSES.map((k) => ({
@@ -631,17 +705,25 @@ export function DealOwnerButton({
   userId,
   busy,
   onPick,
+  cell,
 }: {
   r: RequestRow
   people: People
   userId?: string
   busy?: boolean
   onPick: (userId: string, name: string) => void
+  /** drawn as a detail row's value (`CellPick`) */
+  cell?: boolean
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const name = personName(people, userId)
   return (
     <>
+      {cell ? (
+        <CellPick disabled={busy} label={name ? `The deal is owned by ${name}. Change` : 'Set the deal owner'} onClick={toggle}>
+          <CellWho name={name} none="No owner" />
+        </CellPick>
+      ) : (
       <button
         className={`mx-atty${name ? '' : ' is-none'}`}
         type="button"
@@ -658,6 +740,7 @@ export function DealOwnerButton({
           </svg>
         </span>
       </button>
+      )}
       {anchor && (
         <PeopleMenu
           anchor={anchor}
@@ -680,7 +763,19 @@ export function DealOwnerButton({
  * Who has it, and a picker of the app's users to give it to. Never prints a raw id: the
  * name the request stored is shown, then the user's own name.
  */
-export function AssigneeButton({ r, people }: { r: RequestRow; people: People }) {
+/** A person as a detail row shows one: a face and the name, or a quiet word for nobody. */
+function CellWho({ name, none }: { name: string | null | undefined; none: string }) {
+  return name ? (
+    <span className="rqv-who">
+      <Face name={name} className="pb-av rqv-av" />
+      <span>{name}</span>
+    </span>
+  ) : (
+    <span className="rqv-none">{none}</span>
+  )
+}
+
+export function AssigneeButton({ r, people, cell }: { r: RequestRow; people: People; /** drawn as a detail row's value (`CellPick`) */ cell?: boolean }) {
   const { assign, isPending } = useAssign()
   const name = personName(people, r.assignee_user_id, r.assignee_name)
   // a legal admin only (canAssign); anyone else sees who has it and cannot change it
@@ -689,6 +784,16 @@ export function AssigneeButton({ r, people }: { r: RequestRow; people: People })
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
+      {cell ? (
+        <CellPick
+          disabled={isPending || !may}
+          label={!may ? (name ? `Assigned to ${name}` : 'Unassigned') : name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
+          title={may || me.loading ? undefined : 'Only a legal admin can assign a request'}
+          onClick={toggle}
+        >
+          <CellWho name={name} none="Unassigned" />
+        </CellPick>
+      ) : (
       <button
         className={`mx-atty${name ? '' : ' is-none'}`}
         type="button"
@@ -706,6 +811,7 @@ export function AssigneeButton({ r, people }: { r: RequestRow; people: People })
           </svg>
         </span>
       </button>
+      )}
       {anchor && <AssigneeMenu r={r} people={people} anchor={anchor} onClose={close} assign={assign} hasOne={!!name} />}
     </>
   )
