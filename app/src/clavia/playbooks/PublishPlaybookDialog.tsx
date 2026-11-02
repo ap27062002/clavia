@@ -2,11 +2,11 @@
 // view (PublishArtifactModal there). One step gives a playbook its link, chooses who can see
 // it, and puts it live.
 //
-//   * Playbook URL — [tile][/playbooks/][name][copy]. The name is editable until the first
+//   * Playbook URL — [tile][/playbooks/][name][/details][copy]. The name is editable until the first
 //     publish and fixed after it. The name offered counts as free; once edited it is checked
 //     against every other playbook ("Checking availability…", "This URL is available", "This
-//     URL is already taken. Try another slug"). The link copied ends in /details; the row
-//     does not show that end.
+//     URL is already taken. Try another slug"). The row shows the path the link opens,
+//     /details included: /playbooks/<name> alone is read as a playbook key and opens nothing.
 //     Copy waits for the first publish.
 //   * Visible to — opens "Who can view this?": Restricted, only the owner and the people they
 //     add, or everyone at the workspace (the app's default, sharingConfig.ts, unless it
@@ -25,6 +25,8 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import { toast } from 'sonner'
 
 import {
+  LINK_PATH_AFTER,
+  LINK_PATH_BEFORE,
   LINK_STATUS_WORDS,
   audienceChanged,
   copyPlaybookLink,
@@ -61,8 +63,6 @@ import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
 
 const TITLE = 'Publish Playbook'
 const WHO_CAN_VIEW = 'Who can view this?'
-/** The part of the link the row shows before the name. The copied link adds the origin and /details. */
-const LINK_PREFIX = '/playbooks/'
 const LINK_AFTER_PUBLISH = 'The link will be available once the playbook is published'
 const COPIED_FOR_MS = 3000
 const NAME_SETTLES_MS = 400
@@ -509,7 +509,7 @@ function ScopeWords({ scope, workspace }: { scope: Audience; workspace: string }
   )
 }
 
-/** [tile][/playbooks/][name][copy], and the availability line under it while the name can change. */
+/** [tile][/playbooks/][name][/details][copy], and the availability line under it while the name can change. */
 function UrlField({
   name,
   readOnly,
@@ -547,7 +547,7 @@ function UrlField({
         </span>
         {/* a link reads left to right in every language */}
         <span className="pbp-url-addr" dir="ltr">
-          <span className="pbp-url-pre">{LINK_PREFIX}</span>
+          <span className="pbp-url-pre">{LINK_PATH_BEFORE}</span>
           {readOnly ? (
             <span className="pbp-url-name">{name}</span>
           ) : (
@@ -564,6 +564,8 @@ function UrlField({
               onBlur={onCommit}
             />
           )}
+          {/* the path Copy link copies (`detailsPath`): /playbooks/<name> alone opens nothing */}
+          <span className="pbp-url-pre">{LINK_PATH_AFTER}</span>
         </span>
         {copyName === undefined ? (
           <IconButton label="Copy link" title={LINK_AFTER_PUBLISH} locked>

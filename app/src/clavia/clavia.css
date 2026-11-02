@@ -1477,6 +1477,9 @@
 .deck-view {
   height: 100%;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  /* one column the width of the panel, never wider: an implicit `auto` column grows to the
+     header's widest content, so a long name pushed Publish and Close off screen */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -5831,7 +5834,9 @@ body[data-bare] .br-pane { display: none; }
 .pbp-url-pre { flex: none; color: var(--text-faint); white-space: nowrap; }
 .pbp-url-name { min-width: 0; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pbp-url-in {
-  flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0 2px;
+  /* as wide as the name, so /details follows it; a long name still shrinks and scrolls */
+  flex: 0 1 auto; field-sizing: content; min-width: 4ch; max-width: 100%;
+  border: 0; outline: 0; background: none; padding: 0 2px;
   font: inherit; font-weight: 500; color: var(--text); text-overflow: ellipsis;
 }
 .pbp-copy { flex: none; gap: 6px; border-radius: 10px; padding: 5px 10px; background: var(--bg-sunk); border-color: transparent; font-size: 12.8px; }

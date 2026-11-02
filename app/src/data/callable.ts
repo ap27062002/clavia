@@ -101,6 +101,21 @@ export function failureResult<T extends AutomationOutcome>(failure: unknown): T 
   return (failure as { result?: T } | null)?.result
 }
 
+/** The sentence the platform puts on every failed run of an automation, whatever the reason. */
+export const WORKFLOW_FAILED = 'Workflow execution failed'
+
+/** How an automation words a deliberate stop, as `LB | review.analyse_document` throws it. */
+export const REFUSED_PREFIX = 'Refused:'
+
+/** The body of a refused call, as the network layer carries it on `.payload`. */
+type FailurePayload = {
+  message?: string
+  errorMessage?: string
+  /** what the automation itself threw, on a run that stopped */
+  rootCauseMessage?: string
+  output?: { message?: string }
+}
+
 /**
  * The readable reason behind a failure, for a component's `catch`.
  *
@@ -111,9 +126,18 @@ export function failureResult<T extends AutomationOutcome>(failure: unknown): T 
  * lawyer. The human sentence is on `.payload`. Tell them apart by which carries one.
  */
 export function failureMessage(failure: unknown, fallback: string): string {
-  const payload = (failure as { payload?: { message?: string; errorMessage?: string } })
-    ?.payload
+  const payload = (failure as { payload?: FailurePayload })?.payload
   if (payload) {
+    if (payload.message === WORKFLOW_FAILED) {
+      // An automation that STOPS (throws) rather than answering `success: false` reaches
+      // the browser as a 500 whose `message` is the platform's own wrapper sentence, the
+      // same for every automation and every reason. The automation's words ("Refused: the
+      // snapshot … holds no scoreable clauses") ride along as the root cause. Only a
+      // deliberate refusal is shown: a crash's root cause is internal text (exceptions,
+      // record ids) and stays behind the wrapper sentence.
+      const refusal = [payload.rootCauseMessage, payload.output?.message].find((m) => m?.startsWith(REFUSED_PREFIX))
+      return refusal || payload.message
+    }
     return payload.message || payload.errorMessage || fallback
   }
   if (failure instanceof Error) {

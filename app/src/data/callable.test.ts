@@ -67,6 +67,42 @@ describe('failureMessage', () => {
     expect(failureMessage(failure, 'fb')).toBe('Not allowed')
   })
 
+  // A run that stopped answers 500 with the platform's one sentence for every failure; the
+  // automation's own reason is the root cause (LB Word pane: a playbook with no clauses).
+  it('reads the root cause behind the platform\'s generic run failure', () => {
+    const payload = {
+      message: 'Workflow execution failed',
+      rootCauseMessage: 'Refused: the snapshot of playbook p-1 version 1 holds no scoreable clauses. Nothing was written.',
+      output: { message: 'Refused: (output)' },
+    }
+    expect(failureMessage({ message: '[UAFetchError] /api/x : [abc]', payload }, 'fb')).toBe(
+      'Refused: the snapshot of playbook p-1 version 1 holds no scoreable clauses. Nothing was written.',
+    )
+  })
+
+  it('reads the output message when a stopped run has no root cause', () => {
+    const payload = { message: 'Workflow execution failed', output: { message: 'Refused: no clauses' } }
+    expect(failureMessage({ payload }, 'fb')).toBe('Refused: no clauses')
+  })
+
+  it('keeps the generic sentence when a stopped run carries no reason at all', () => {
+    expect(failureMessage({ payload: { message: 'Workflow execution failed' } }, 'fb')).toBe('Workflow execution failed')
+  })
+
+  it('keeps the generic sentence when a stopped run crashed rather than refused', () => {
+    const payload = {
+      message: 'Workflow execution failed',
+      rootCauseMessage: 'NullPointerException at node n_12 reading record e_6ae1a3d90b29da15b98ab40e',
+      output: { message: 'internal: lookup failed' },
+    }
+    expect(failureMessage({ payload }, 'fb')).toBe('Workflow execution failed')
+  })
+
+  it('leaves a specific message alone even when a root cause is present', () => {
+    const payload = { message: 'Not allowed', rootCauseMessage: 'stack detail' }
+    expect(failureMessage({ payload }, 'fb')).toBe('Not allowed')
+  })
+
   it('reads errorMessage when payload has no message', () => {
     expect(failureMessage({ payload: { errorMessage: 'bad input' } }, 'fb')).toBe('bad input')
   })
