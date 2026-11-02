@@ -492,6 +492,7 @@
 .pb-th-ar { width: 11px; height: 11px; opacity: 0; transition: transform var(--base) var(--ease-out), opacity var(--fast) var(--ease); }
 .pb-th-ar svg { width: 11px; height: 11px; display: block; }
 .pb-th-ar[data-dir="-1"] { opacity: 1; transform: rotate(90deg); }
+.pb-th-ar[data-dir="1"]  { opacity: 1; transform: rotate(-90deg); }
 .pb-th:not(.is-on):hover .pb-th-ar { opacity: .5; transform: rotate(90deg); }
 .pb-row {
   position: relative; cursor: pointer;
@@ -2768,6 +2769,11 @@ body[data-bare] .br-pane { display: none; }
 .mx-atty-chev { display: grid; flex: none; width: 12px; height: 12px; color: var(--text-faint); opacity: 0; transform: translateY(-1px); transition: opacity var(--fast) var(--ease); }
 .mx-atty-chev svg { width: 12px; height: 12px; }
 .mx-atty:hover .mx-atty-chev, .mx-atty:focus-visible .mx-atty-chev, .mx-atty[aria-expanded="true"] .mx-atty-chev { opacity: 1; }
+/* rows held from the last Intake list while the new one loads: seen, not acted on */
+.mx-intake.is-stale .pb-tbody { opacity: .55; pointer-events: none; }
+/* a control the signed-in person may not use shows its value, with no chevron and no pointer */
+.mx-atty:disabled, .mx-st-btn:disabled { cursor: default; }
+.mx-atty:disabled .mx-atty-chev, .mx-st-btn:disabled .rqp-stage-chev { display: none; }
 .mx-atty.is-none:hover .mx-atty-t, .mx-atty.is-none[aria-expanded="true"] .mx-atty-t { color: var(--text-soft); }
 .mx-atty.is-set .pb-av, .mx-atty.is-set .mx-atty-t { animation: mxAttySet .6s var(--ease); }
 .mx-ini { display: inline-grid; place-items: center; border-radius: 50%; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; line-height: 1; flex: none; }

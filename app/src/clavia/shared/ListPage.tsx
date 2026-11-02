@@ -67,6 +67,13 @@ export interface ListTableProps<T> {
   searchPlaceholder: string
   searchText: (row: T) => string
   defaultSort?: { key: string; dir: 1 | -1 }
+  /**
+   * A list sorted by the SERVER (it reads in batches, so the rows on screen are not all of
+   * them): the page owns the sort, every column's head sorts it, and the table draws the rows
+   * as they came. `null` is the list's own order, with no column claiming it.
+   */
+  serverSort?: { key: string; dir: 1 | -1 } | null
+  onSortChange?: (sort: { key: string; dir: 1 | -1 }) => void
   rowHref?: (row: T) => string
   /** Opens a row in place (a dialog), when it has no page of its own. */
   onOpen?: (row: T) => void
@@ -200,7 +207,13 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
     }
     fit()
     let raf = 0
+    // only a change of WIDTH refits: a table that grows taller (more rows) or reorders has the
+    // same room, and refitting then made the columns jump on every sort and every batch
+    let width = table.getBoundingClientRect().width
     const ro = new ResizeObserver(() => {
+      const now = table.getBoundingClientRect().width
+      if (now === width) return
+      width = now
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(fit)
     })
@@ -246,6 +259,8 @@ export function ListTable<T>({
   searchPlaceholder,
   searchText,
   defaultSort,
+  serverSort,
+  onSortChange,
   rowHref,
   onOpen,
   rowMenu,
@@ -276,7 +291,8 @@ export function ListTable<T>({
   const tab = hideTabs ? 'all' : (tabProp ?? ownTab)
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
   const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
+  const [ownSort, setOwnSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
+  const sort = onSortChange ? (serverSort ?? null) : ownSort
 
   const rows = useMemo(() => {
     const t = allTabs.find((x) => x.key === tab) ?? allTabs[0]!
@@ -285,7 +301,7 @@ export function ListTable<T>({
     const q = onQuery ? '' : query.trim().toLowerCase()
     const list = items.filter((r) => (!where || where(r)) && t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
     const col = sort && columns.find((c) => c.key === sort.key)
-    if (col?.sortValue) {
+    if (col?.sortValue && !onSortChange) {
       const sv = col.sortValue
       list.sort((a, b) => {
         const x = sv(a)
@@ -294,7 +310,7 @@ export function ListTable<T>({
       })
     }
     return list
-  }, [allTabs, tab, query, items, searchText, sort, columns, where, onQuery])
+  }, [allTabs, tab, query, items, searchText, sort, columns, where, onQuery, onSortChange])
 
   // back to the first batch whenever what is listed changes: a new tab, search or sort
   // starts at the top, as it would on a list read from the server
@@ -308,7 +324,11 @@ export function ListTable<T>({
   )
 
   const tableRef = useRef<HTMLDivElement>(null)
-  useFitColumns(tableRef, [shown, columns])
+  // A list sorted by the server measures its columns once, when its first rows arrive, and
+  // keeps them: each sort brings a different set of rows, and refitting to each one made the
+  // columns grow and shrink on every header click (asked 2026-11-02). A longer cell than the
+  // first rows held is cut with an ellipsis, as a narrow window already does.
+  useFitColumns(tableRef, onSortChange ? [shown.length > 0, columns.map((c) => c.key).join()] : [shown, columns])
   // a search that found nothing, said as one line under the table's head
   const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 
@@ -320,8 +340,7 @@ export function ListTable<T>({
     if (el) setBar((b) => ({ w: el.offsetWidth, x: el.offsetLeft, placed: b.w > 0 }))
   }, [tab, items.length])
 
-  const clickSort = (key: string) =>
-    setSort((s) => (s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
+  const clickSort = (key: string) => (onSortChange ? onSortChange(nextSort(sort, key)) : setOwnSort((s) => nextSort(s, key)))
 
   const bodyTab = bodyTabs.find((b) => b.key === tab)
 
@@ -390,7 +409,7 @@ export function ListTable<T>({
             {columns.map((c) => {
               const on = sort?.key === c.key
               const cls = `pb-th${c.num ? ' pb-th-num' : ''}${on ? ' is-on' : ''}`
-              return c.sortValue ? (
+              return c.sortValue || onSortChange ? (
                 <button
                   key={c.key}
                   className={cls}
@@ -529,4 +548,13 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
       {anchor && <PopMenu anchor={anchor} items={entries} onClose={closeMenu} />}
     </>
   )
+}
+
+/**
+ * The sort a click on a column's head makes, as the prototype's tables do (modules.js,
+ * paintHead): a new column sorts A to Z first, the same column again turns it round, and no
+ * click ever goes back to unsorted.
+ */
+export function nextSort(s: { key: string; dir: 1 | -1 } | null, key: string): { key: string; dir: 1 | -1 } {
+  return s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }
 }

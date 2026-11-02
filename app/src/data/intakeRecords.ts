@@ -1896,6 +1896,32 @@ function useLegalRead<T>(
   )
 }
 
+/** The Intake list's columns that sort, and the stored field the server sorts each by. */
+export const REQUEST_SORT_FIELD = {
+  id: 'properties.number',
+  title: 'properties.title',
+  status: 'properties.status',
+  assignee: 'properties.assigneeName',
+  submitter: 'properties.submitter.name',
+  created: 'createdTime',
+  due: 'properties.due',
+  source: 'properties.source',
+} as const
+export type RequestSort = { key: keyof typeof REQUEST_SORT_FIELD; dir: 1 | -1 }
+
+/** The storage sort for a pressed column; none pressed, newest first. Ties go by id. */
+export function requestSortBinding(sort: RequestSort | null | undefined): StorageBinding['sort'] {
+  if (!sort) return [
+    { field: 'createdTime', order: 'DESC' },
+    { field: 'id', order: 'DESC' },
+  ]
+  const order = sort.dir === 1 ? 'ASC' : 'DESC'
+  return [
+    { field: REQUEST_SORT_FIELD[sort.key], order },
+    { field: 'id', order },
+  ]
+}
+
 /**
  * One batch of intake, newest first by when the row was made (the Created on column), with
  * `id` last so a tie never repeats or skips a row across batches (asked 2026-11-02).
@@ -1906,6 +1932,8 @@ export function useRequestsPage(args: {
   filters: RequestFilters
   page: number
   query?: string
+  /** a column's head pressed; left out, newest first */
+  sort?: RequestSort | null
 }): UseDataResult<RequestRow[]> {
   const { filters, page, query } = args
   const me = useSignedInUser()
@@ -1913,10 +1941,7 @@ export function useRequestsPage(args: {
   const search = query?.trim()
     ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
     : undefined
-  const sort: StorageBinding['sort'] = [
-    { field: 'createdTime', order: 'DESC' },
-    { field: 'id', order: 'DESC' },
-  ]
+  const sort = requestSortBinding(args.sort)
   const result = useLegalRead<LegalRequestRow[]>(
     'intake-requests',
     GATED_READS.requests,
