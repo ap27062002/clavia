@@ -1,9 +1,12 @@
 import type { ReviewClause } from '../logic/reviewClauses'
 import type { RunWatch } from './store'
-import { beginSessionRun, clearSessionWatch, failSessionRun, finishSessionRun, getSession } from './store'
+import { beginSessionRun, clearSessionWatch, failSessionRun, finishSessionRun, getSession, showSessionProgress } from './store'
 
 /** How often a run whose answer was lost looks for the review it wrote. */
 export const POLL_INTERVAL_MS = 5 * 1000
+
+/** How often a running review looks for the clauses it has scored so far. */
+export const PROGRESS_INTERVAL_MS = 3 * 1000
 
 /**
  * How long, from its start, a run waits for its review before it gives up. The analysis takes 80 to
@@ -36,6 +39,11 @@ export interface RunSteps {
   analyse: () => Promise<ReviewClause[]>
   /** The clauses this run wrote, or nothing while they have not all landed yet. */
   findWritten: () => Promise<ReviewClause[] | undefined>
+  /**
+   * The clauses this run has written so far, while it runs. The review writes them batch by batch
+   * (LB-266), so the pane shows each verdict as it lands instead of all at the end.
+   */
+  findProgress?: () => Promise<ReviewClause[] | undefined>
 }
 
 const wait = (ms: number) =>
@@ -63,11 +71,16 @@ export async function runPlaybook(
   beginSessionRun(key, watch)
   const runCount = getSession(key).runCount
   const isCurrent = () => getSession(key).runCount === runCount
+  let isOver = false
   const fail = (message: string) => {
+    isOver = true
+    // the clauses shown so far are not a review: take them back so the failure shows
+    showSessionProgress(key, watch.playbookId, [])
     failSessionRun(key, watch.playbookId, message)
     clearSessionWatch(key)
   }
   const finish = (clauses: ReviewClause[]) => {
+    isOver = true
     if (clauses.length === 0) fail(NO_CLAUSES_FOUND)
     // the automation can still write its clauses when it cannot read the model's answer, every
     // clause "unscored": shown as is, that reads as a playbook nobody ran, so it is a failure
@@ -75,6 +88,7 @@ export async function runPlaybook(
     else finishSessionRun(key, watch.playbookId, clauses)
   }
 
+  void watchProgress()
   try {
     const clauses = await steps.analyse()
     if (isCurrent()) finish(clauses)
@@ -103,4 +117,19 @@ export async function runPlaybook(
     }
   }
   if (isCurrent()) fail(RUN_TIMED_OUT)
+
+  // until the run ends, shows the clauses it has written so far; a failed look is skipped
+  async function watchProgress() {
+    if (!steps.findProgress) return
+    while (!isOver && isCurrent()) {
+      await wait(PROGRESS_INTERVAL_MS)
+      if (isOver || !isCurrent()) return
+      try {
+        const clauses = await steps.findProgress()
+        if (!isOver && isCurrent() && clauses?.length) showSessionProgress(key, watch.playbookId, clauses)
+      } catch {
+        // the next look may land
+      }
+    }
+  }
 }

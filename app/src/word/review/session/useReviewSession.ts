@@ -117,6 +117,13 @@ export function useReviewSession(sessionKey: string) {
           const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt })
           return written && isReviewWritten(written, startedAt) ? toReviewClausesFromRows(written.clauses) : undefined
         },
+        // the rows this run has written so far: each batch lands as it is judged (LB-266)
+        findProgress: async () => {
+          if (!userId || !documentHash) return undefined
+          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt })
+          const landed = written?.clauses.filter((clause) => (clause.modifiedTime ?? startedAt) >= startedAt)
+          return landed?.length ? toReviewClausesFromRows(landed) : undefined
+        },
       },
       (error) => failureMessage(error, 'The playbook review did not finish. Try again.'),
     )
