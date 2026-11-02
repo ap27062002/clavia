@@ -340,10 +340,6 @@ export function ListTable<T>({
     if (el) setBar((b) => ({ w: el.offsetWidth, x: el.offsetLeft, placed: b.w > 0 }))
   }, [tab, items.length])
 
-  // as the prototype's tables do (modules.js, paintHead): a new column sorts A to Z first, the
-  // same column again turns it round, and no click ever goes back to unsorted
-  const nextSort = (s: { key: string; dir: 1 | -1 } | null, key: string) =>
-    s?.key === key ? { key, dir: (s.dir === 1 ? -1 : 1) as 1 | -1 } : { key, dir: 1 as const }
   const clickSort = (key: string) => (onSortChange ? onSortChange(nextSort(sort, key)) : setOwnSort((s) => nextSort(s, key)))
 
   const bodyTab = bodyTabs.find((b) => b.key === tab)
@@ -552,4 +548,13 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
       {anchor && <PopMenu anchor={anchor} items={entries} onClose={closeMenu} />}
     </>
   )
+}
+
+/**
+ * The sort a click on a column's head makes, as the prototype's tables do (modules.js,
+ * paintHead): a new column sorts A to Z first, the same column again turns it round, and no
+ * click ever goes back to unsorted.
+ */
+export function nextSort(s: { key: string; dir: 1 | -1 } | null, key: string): { key: string; dir: 1 | -1 } {
+  return s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }
 }

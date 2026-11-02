@@ -494,7 +494,9 @@ export default function IntakeListScreen() {
         toolbar={toolbar}
         // the prototype's own marks on the Intake card (modules-work.js): its column rules,
         // and the columns that step out as the list narrows (clavia.css, "Intake columns v2")
-        cardClass="mx-intake mx-iv2"
+        // the rows held from the last list while a new one loads are drawn faded and take no
+        // clicks: they may not match the new sort or filter, so nothing on them can be acted on
+        cardClass={`mx-intake mx-iv2${list.loading && !loading ? ' is-stale' : ''}`}
         serverSort={sort}
         onSortChange={(s) => setSort({ key: s.key as RequestSort['key'], dir: s.dir })}
         getId={(r) => r.id}

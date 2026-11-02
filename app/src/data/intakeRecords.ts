@@ -1909,6 +1909,19 @@ export const REQUEST_SORT_FIELD = {
 } as const
 export type RequestSort = { key: keyof typeof REQUEST_SORT_FIELD; dir: 1 | -1 }
 
+/** The storage sort for a pressed column; none pressed, newest first. Ties go by id. */
+export function requestSortBinding(sort: RequestSort | null | undefined): StorageBinding['sort'] {
+  if (!sort) return [
+    { field: 'createdTime', order: 'DESC' },
+    { field: 'id', order: 'DESC' },
+  ]
+  const order = sort.dir === 1 ? 'ASC' : 'DESC'
+  return [
+    { field: REQUEST_SORT_FIELD[sort.key], order },
+    { field: 'id', order },
+  ]
+}
+
 /**
  * One batch of intake, newest first by when the row was made (the Created on column), with
  * `id` last so a tie never repeats or skips a row across batches (asked 2026-11-02).
@@ -1928,15 +1941,7 @@ export function useRequestsPage(args: {
   const search = query?.trim()
     ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
     : undefined
-  const sort: StorageBinding['sort'] = args.sort
-    ? [
-        { field: REQUEST_SORT_FIELD[args.sort.key], order: args.sort.dir === 1 ? 'ASC' : 'DESC' },
-        { field: 'id', order: args.sort.dir === 1 ? 'ASC' : 'DESC' },
-      ]
-    : [
-        { field: 'createdTime', order: 'DESC' },
-        { field: 'id', order: 'DESC' },
-      ]
+  const sort = requestSortBinding(args.sort)
   const result = useLegalRead<LegalRequestRow[]>(
     'intake-requests',
     GATED_READS.requests,

@@ -2769,6 +2769,8 @@ body[data-bare] .br-pane { display: none; }
 .mx-atty-chev { display: grid; flex: none; width: 12px; height: 12px; color: var(--text-faint); opacity: 0; transform: translateY(-1px); transition: opacity var(--fast) var(--ease); }
 .mx-atty-chev svg { width: 12px; height: 12px; }
 .mx-atty:hover .mx-atty-chev, .mx-atty:focus-visible .mx-atty-chev, .mx-atty[aria-expanded="true"] .mx-atty-chev { opacity: 1; }
+/* rows held from the last Intake list while the new one loads: seen, not acted on */
+.mx-intake.is-stale .pb-tbody { opacity: .55; pointer-events: none; }
 /* a control the signed-in person may not use shows its value, with no chevron and no pointer */
 .mx-atty:disabled, .mx-st-btn:disabled { cursor: default; }
 .mx-atty:disabled .mx-atty-chev, .mx-st-btn:disabled .rqp-stage-chev { display: none; }

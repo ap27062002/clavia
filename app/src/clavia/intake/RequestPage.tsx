@@ -125,6 +125,7 @@ import {
   SHAREPOINT_NOT_SET_UP,
   isLegalUser,
   canEmail,
+  canAssign,
   canWorkRequest,
   useIntakeSettings,
   useEmailWhatChanged,
@@ -1427,7 +1428,9 @@ export default function RequestPage() {
       toast.success(`Recorded on ${r.request_key} for ${first}, who reads it on the request or in their requester view.`)
       // After the line, and only after it: the message is the point and the status follows it.
       // Each of these two writes reports itself, so nothing here reports for them.
-      if (asked) await waitOnRequester()
+      // Only the assignee or a legal admin may move the status (canWorkRequest): for anyone
+      // else Update Field refuses the move, so it is not sent and the dialog said so.
+      if (asked && canWorkRequest(signedIn, r.assignee_user_id)) await waitOnRequester()
     } catch (failure) {
       toast.error(failureMessage(failure, `This could not be posted to ${first}.`))
     }
@@ -2901,7 +2904,10 @@ export default function RequestPage() {
             // second run.
             // Kept, after the reference's items: the reference has no re-route, and this is how
             // a request is routed again (LB-87).
-            { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
+            // A run that re-assigns the request: a legal admin only, as assigning is (canAssign)
+            ...(canAssign(signedIn)
+              ? [{ label: 'Run the Routing Rules Again', icon: 'retry' as const, run: () => void reroute() }]
+              : []),
             // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
             // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
             // only, so this is the WIDER of the two readings and may have to narrow; the
@@ -3026,7 +3032,9 @@ export default function RequestPage() {
           <p className="rqp-empty">
             {!isOpen(r)
               ? `${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}, so its status is left alone either way.`
-              : msg.includes('?')
+              : !canWorkRequest(signedIn, r.assignee_user_id)
+                ? `Only the assignee or a legal admin can move its status, so it is left alone either way.`
+                : msg.includes('?')
                 ? `It asks a question, so ${r.request_key} is marked as waiting on ${first}.`
                 : `Its status is left alone unless you ask something — anything with a “?”.`}
           </p>
