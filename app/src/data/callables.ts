@@ -777,3 +777,27 @@ export const LEGAL_EMAIL_REPLY_TO_VERSION = {
   overridable: ["emailId", "messageId", "documentId"],
 } as const
 // <<< callable 6ae729e36db84f2d754854f6
+
+// >>> callable 6ae85901f6f76639f80ab5ec
+export const LEGAL_PLAYBOOK_COMMENTS = {
+  id: "e_6ae85a34afe7fc590a247380",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6ae85901f6f76639f80ab5ec",
+  storedInputs: {
+  "automationId": "6ae85901f6f76639f80ab5ec",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "playbook_id": "{{playbook_id}}",
+    "comment_id": "{{comment_id}}",
+    "reply_id": "{{reply_id}}",
+    "clause_id": "{{clause_id}}",
+    "quote": "{{quote}}",
+    "text": "{{text}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "playbook_id", "comment_id", "reply_id", "clause_id", "quote", "text"],
+} as const
+// <<< callable 6ae85901f6f76639f80ab5ec

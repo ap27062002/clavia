@@ -18,14 +18,15 @@ import {
 
 import { extractPage } from './bindings'
 import { internals, unwrap, type CallableBinding } from './callable'
+import { LEGAL_PLAYBOOK_COMMENTS } from './callables'
 import { adaptComment, type CommentRow, type LegalCommentRow } from './intakeRecords'
 
 /**
- * The binding `create_datasource` writes into ./callables.ts for Legal Playbook | Comments.
- * `null` until that data source exists: the panel then says comments are not available,
- * rather than calling nothing and showing an empty list.
+ * Legal Playbook | Comments (6ae85901f6f76639f80ab5ec), through its data source on the app's
+ * global page. Set to `null` to switch comments off: the panel then says they are not
+ * available and no query is made.
  */
-export const PLAYBOOK_COMMENTS: CallableBinding | null = null
+export const PLAYBOOK_COMMENTS: CallableBinding | null = LEGAL_PLAYBOOK_COMMENTS
 
 /** How often an open panel reads the list again, as the chat's comments do. */
 export const PLAYBOOK_COMMENTS_POLL_MS = 30_000
