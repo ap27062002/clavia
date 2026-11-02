@@ -120,6 +120,17 @@ export function finishSessionRun(key: string, playbookId: string, clauses: Revie
   })
 }
 
+/**
+ * Shows what a run has scored so far, while it is still running: the review writes each batch of
+ * clauses as it is judged (LB-266), and each verdict lands on the row that was waiting for it.
+ * Ignored once that run has ended or another playbook's run is the one watched.
+ */
+export function showSessionProgress(key: string, playbookId: string, clauses: ReviewClause[]) {
+  const session = getSession(key)
+  if (session.watched?.playbookId !== playbookId) return
+  writeSession(key, { ...session, reviews: { ...session.reviews, [playbookId]: clauses } })
+}
+
 /** Records that a run stopped. Refused where a clause of that playbook already arrived. */
 export function failSessionRun(key: string, playbookId: string, message: string) {
   const session = getSession(key)
