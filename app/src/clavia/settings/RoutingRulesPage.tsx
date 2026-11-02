@@ -92,7 +92,7 @@ export default function RoutingRulesPage() {
         r.handling ? (
           <span className="mx-rule-h">
             {r.handling !== 'lawyer' && <ClaviaQuill tone="paper" className="mx-rule-q" />}
-            {handledBy(r)}
+            <span className="mx-rule-ht">{handledBy(r)}</span>
           </span>
         ) : (
           <span className="mx-none">{handledBy(r)}</span>
@@ -160,6 +160,9 @@ export default function RoutingRulesPage() {
             searchPlaceholder="Search routing rules"
             searchText={(r) => [nameOf(r), whenOf(r), memberName(index, r.assign_to) ?? '', handledBy(r)].join(' ')}
             defaultSort={{ key: 'n', dir: 1 }}
+            // a narrow window: Rule, Assign to and Handled by narrow with an ellipsis, so Due in
+            // and On stay in the card (LB-273)
+            shrinkTo={96}
             cols="34px minmax(120px, 1fr) minmax(200px, 2.2fr) minmax(140px, 1fr) minmax(170px, 1fr) minmax(64px, 1fr) 44px 28px"
             loading={loading}
             errorLabel={error ? 'The routing rules could not be loaded. Try again in a moment.' : undefined}

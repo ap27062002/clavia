@@ -5240,7 +5240,14 @@ body[data-bare] .br-pane { display: none; }
 .sx .mx-rules .pb-td { min-width: 0; }
 .sx .mx-rules .pb-row-name.is-off, .sx .mx-rules .pb-row:has(.mx-rule-sw[aria-checked="false"]) .mx-rule-when { color: var(--text-faint); }
 .sx .mx-rule-when { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sx .mx-rule-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.sx .mx-rule-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+/* LB-273: the fit may narrow these (shrinkTo), so their text ends in an ellipsis, not under the next column */
+.sx .mx-rules .pb-row-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx .mx-rules .mx-rule-h { max-width: 100%; }
+.sx .mx-rule-ht { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* narrower still, the table runs past its card and the settings pane scrolls: every row with
+   its head, not cut at the card's edge (.pb-row hides overflow for the delete fold; rules have none) */
+.sx .mx-rules .pb-row { overflow: visible; }
 .sx .mx-rule-h { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx .mx-rule-q { width: 14px; height: 14px; flex: none; }
 .sx .mx-rule-sw { flex: none; }
