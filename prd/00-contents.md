@@ -225,6 +225,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed](decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md) | dec.2026-11-02.an-editor-session-closes-on-idle | decision | agreed | 0 | 0 | 0 |
 | [A Download's Word copy is swept 24 hours after it was made, and only copies Download itself marked](decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md) | dec.2026-11-02.download-copies-are-swept-after-a-day | decision | agreed | 0 | 0 | 0 |
 | [The Word sync and the Word comment read run for the editor timer, or for a signed-in caller who may already act on the document](decisions/dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act.md) | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act | decision | agreed | 0 | 0 | 0 |
+| [A playbook comment is a legal_comment row with a playbook and a clause, read and written through one gated automation](decisions/dec.2026-11-02.playbook-comments-are-legal-comments.md) | dec.2026-11-02.playbook-comments-are-legal-comments | decision | agreed | 0 | 0 | 0 |
+| [Playbook comments behave as ChargePoint UAT's artifact comments do](decisions/dec.2026-11-02.playbook-comments-follow-chargepoint.md) | dec.2026-11-02.playbook-comments-follow-chargepoint | decision | agreed | 0 | 0 | 0 |
 | [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
