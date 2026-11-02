@@ -23,6 +23,10 @@ export function tidyLine(
     if (m) {
       w = m[1]!
       if (m[2] && !b) b = m[2]
+    } else {
+      // a hand-over says who after the version: "handed a comment on v1 to Sujal" (Change Comment v15)
+      const to = new RegExp(`^(.*?) on v${ref.v}( to .+)$`).exec(w)
+      if (to) w = to[1]! + to[2]!
     }
   }
   // a field set to a date: the date is the whole value, at the end of the line

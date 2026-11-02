@@ -408,12 +408,15 @@ function Event({
   e,
   cont,
   last,
+  fresh,
   time,
   ctx,
 }: {
   e: Said
   cont: boolean
   last: boolean
+  /** arrived while the page was open: it slides in once, as the prototype's `is-new` */
+  fresh?: boolean
   time: string
   ctx: {
     me?: string
@@ -456,7 +459,7 @@ function Event({
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
     // `data-anchor` is the row id "Show earlier activity" keeps the reader on (scrollAnchor.ts)
-    <div className={`rqx${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`} data-anchor={e.id}>
+    <div className={`rqx${fresh ? ' is-new' : ''}${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`} data-anchor={e.id}>
       <span className="rqx-face">
         {cont ? (
           <span className="rqx-pip" />
@@ -542,6 +545,12 @@ function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters
   // newest first for reading, from a list the SERVER ordered by (at, id)
   const all = gather([...events].reverse())
   const list = recent ? all.slice(0, 5) : all
+  // What was here when the thread was first drawn, and the newest moment it reached. A line
+  // newer than that is one that just happened, and slides in; an earlier page that "Show
+  // earlier activity" brings in is older, so it does not.
+  const seen = useRef<{ ids: Set<string>; newest: number } | null>(null)
+  if (!seen.current && events.length) seen.current = { ids: new Set(events.map((e) => e.id)), newest: Math.max(...events.map((e) => e.at ?? 0)) }
+  const isFresh = (e: Said) => !!seen.current && !seen.current.ids.has(e.id) && (e.at ?? 0) > seen.current.newest
   return (
     <div className={`rqa${recent ? ' rqv-acts' : ''}`}>
       {list.map((e, i) => {
@@ -555,7 +564,7 @@ function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters
         return (
           <Fragment key={e.id}>
             {newDay && <div className="rqa-day">{day}</div>}
-            <Event e={e} cont={cont} last={last} time={time} ctx={ctx} />
+            <Event e={e} cont={cont} last={last} fresh={isFresh(e)} time={time} ctx={ctx} />
           </Fragment>
         )
       })}
@@ -2452,7 +2461,7 @@ export default function RequestPage() {
           {earlierFailed && !activityLoading && <EmptyState size="inline" tone="error" line="Earlier activity could not be loaded." />}
           {(moreActivity || morePending || earlierFailed) && (
             <button
-              className="pb-btn"
+              className="pb-btn rqa-more"
               type="button"
               disabled={activityLoading}
               onClick={() => {
