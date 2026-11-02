@@ -67,14 +67,18 @@ ears: event
 uses: [obj-lb-playbook.f.chat-id]
 cases: [copy]
 states: [obj-lb-playbook.s.draft]
-status: decided
+status: today
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-chat-id-when-copied-or-gone]
 examples: [obj-lb-playbook.lb-playbook-duplicate.x.ben-clones-vendor-msa]
-proofs: []
+proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#duplicate-leaves-chat-id-empty]
 sources:
   - pm:answers.md "a copy starts fresh with no chat id and starts a new chat"
+  - live:playbook.duplicate.v2.ts "applies_to: planTheDuplicate.result.applies_to.map((v) => v),"
 ```
+
+The copy's new row names its fields one by one, and `chat_id` is not among them, so a copy keeps no
+chat id (live:playbook.duplicate.v2.ts "Create the new playbook as a draft").
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy · Every copy is named "<name> copy"
 **When** a playbook is copied from any control, **the system shall** name the copy "<name> copy", and "Untitled playbook copy" when the source has no name.
@@ -326,7 +330,7 @@ sources:
 ```
 
 Today both runs read the keys in use before either writes, so both pick the same key, and the key
-is the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "primaryKeyField"). What
+is the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "primaryKeyField"). What
 the platform does with the second create is not in the code, so this is a gap to prove.
 
 ## 3. Examples
