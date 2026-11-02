@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type Query } from '@tanstack/react-query'
 import {
   getExecuteWorkflowNodeQueryKey,
   useExecuteWorkflowNode,
@@ -326,21 +326,43 @@ export interface WriteOptions {
  * the same endpoint, filed by React Query as unrelated cache entries — without this the
  * saved record stays off-screen until a reload, the most common defect in a backend app.
  */
+/** Whether a cached read is one of the named objects' lists or details. */
+function readsObjects(query: Query, objects: string[]): boolean {
+  const request = query.queryKey[1] as { inputs?: { object_type?: string; automationId?: string } } | undefined
+  const object = request?.inputs?.object_type
+  const automation = request?.inputs?.automationId
+  if (query.queryKey[0] !== ENDPOINT) return false
+  if (object !== undefined) return objects.includes(object)
+  // a gated read: refreshed with the objects it reads (READS_BY_OBJECT)
+  return automation !== undefined && objects.some((o) => READS_BY_OBJECT.get(o)?.has(automation))
+}
+
 export function useRefresh() {
   const queryClient = useQueryClient()
   const refresh = (...objects: string[]) =>
-    queryClient.invalidateQueries({
-      predicate: (query) => {
-        const request = query.queryKey[1] as { inputs?: { object_type?: string; automationId?: string } } | undefined
-        const object = request?.inputs?.object_type
-        const automation = request?.inputs?.automationId
-        if (query.queryKey[0] !== ENDPOINT) return false
-        if (object !== undefined) return objects.includes(object)
-        // a gated read: refreshed with the objects it reads (READS_BY_OBJECT)
-        return automation !== undefined && objects.some((o) => READS_BY_OBJECT.get(o)?.has(automation))
-      },
-    })
+    queryClient.invalidateQueries({ predicate: (query) => readsObjects(query, objects) })
   return useCallback(refresh, [queryClient])
+}
+
+/**
+ * Drop the FAILED reads of the named objects from the cache, so the next time a screen asks
+ * for one it is read afresh. A failed read stays cached as a failure (a refused gated read
+ * is even cached as a success, since it answered 200), and asking for that
+ * same page again hands the failure straight back without a request — so a "Try again" that
+ * goes back to a page that failed has to forget it first (LB-133).
+ */
+/** A read that failed: the request itself, or a gated read that answered with a refusal. */
+function failed(query: Query): boolean {
+  if (query.state.status === 'error') return true
+  const out = (query.state.data as { response?: { success?: boolean } } | null | undefined)?.response
+  return out?.success === false
+}
+
+export function useForgetFailed() {
+  const queryClient = useQueryClient()
+  const forget = (...objects: string[]) =>
+    queryClient.removeQueries({ predicate: (query) => failed(query) && readsObjects(query, objects) })
+  return useCallback(forget, [queryClient])
 }
 
 /**

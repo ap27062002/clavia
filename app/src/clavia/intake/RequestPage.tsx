@@ -126,6 +126,7 @@ import {
   useIntakeUpload,
   usePeople,
   useRefresh,
+  useForgetFailed,
   useRefreshSummary,
   useRequestSummary,
   useRequest,
@@ -653,6 +654,7 @@ export default function RequestPage() {
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
+  const forgetFailed = useForgetFailed()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()
 
@@ -678,6 +680,7 @@ export default function RequestPage() {
     loading: activityLoading,
     error: activityError,
     hasMore: moreActivity,
+    refetch: refetchActivity,
   } = useRequestActivity(r?.id, activityPages)
   // Comments on this request's documents (LB-162). ONE read for the whole request, not one
   // per document or per version: the pane's "On other versions" group is by definition the
@@ -837,12 +840,24 @@ export default function RequestPage() {
   // AND THE MESSAGE COMPOSER, WORDS AND ALL. It is addressed to one named person: words
   // written to the requester of RQ-1041, left in the box while the reader moved to RQ-1052,
   // would post to a different person under a different request. The draft goes with it.
+  //
+  // AND THE ACTIVITY BOX, for the same reason (LB-133): its words, the people picked for it
+  // and its Reply / Internal note choice belong to the request they were written on. Enter on
+  // RQ-1052 must never post what was typed on RQ-1041. How far back the thread was opened
+  // belongs to that request too, so the next one starts at its newest page.
   useEffect(() => {
     setRenameDoc(null)
     setVerRenameMode(null)
     setRenameVer(null)
     setMsgOpen(false)
     setMsg('')
+    setNote('')
+    setPicked([])
+    setMentionAt(null)
+    setSayKind('reply')
+    setActivityPages(1)
+    setEarlierFailed(false)
+    anchorRef.current = null
   }, [r?.id])
 
 
@@ -1300,10 +1315,28 @@ export default function RequestPage() {
   // and once it lands the scroll box is moved by however far the reader's row moved.
   const leftRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<ScrollAnchor | null>(null)
-  const [kept, setKept] = useState<{ id: string | undefined; events: Said[] }>({ id: undefined, events: [] })
-  if (activityRows && (kept.events !== events || kept.id !== r?.id)) setKept({ id: r?.id, events })
-  const morePending = activityLoading && activityPages > 1 && kept.id === r?.id && kept.events.length > 0
-  const shownEvents = morePending ? kept.events : events
+  const [kept, setKept] = useState<{ id: string | undefined; events: Said[]; pages: number }>({ id: undefined, events: [], pages: 1 })
+  if (activityRows && (kept.events !== events || kept.id !== r?.id || kept.pages !== activityPages)) {
+    setKept({ id: r?.id, events, pages: activityPages })
+  }
+  // a thread for THIS request is already on screen
+  const held = kept.id === r?.id && kept.events.length > 0
+  const morePending = activityLoading && activityPages > 1 && held
+  // A FAILED READ DOES NOT TAKE THE THREAD AWAY (LB-133). A bigger page is a new read, so when
+  // it fails there are no rows at all, and swapping the whole thread (and Overview's Recent
+  // Activity) for an error box loses what the reader already had. The last thread drawn for
+  // this request stays, and the failure is said beside the control that caused it.
+  const shownEvents = (activityLoading || activityError) && held ? kept.events : events
+  // "Show earlier activity" failed. The page count goes back to the last one that loaded, so
+  // every later read (a refresh after a post) asks for what worked rather than repeating the
+  // failure; the button then reads Try again and asks for the bigger page once more.
+  const [earlierFailed, setEarlierFailed] = useState(false)
+  useEffect(() => {
+    if (activityError && held && activityPages > kept.pages) {
+      setEarlierFailed(true)
+      setActivityPages(kept.pages)
+    }
+  }, [activityError, held, activityPages, kept.pages])
   useLayoutEffect(() => {
     if (!anchorRef.current || activityLoading) return
     restoreAnchor(leftRef.current, anchorRef.current)
@@ -2338,9 +2371,14 @@ export default function RequestPage() {
           onClose={() => setMentionAt(null)}
         />
       )}
-      {activityError ? (
-        <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
-      ) : activityLoading && !morePending ? (
+      {activityError && !held ? (
+        <EmptyState
+          size="box"
+          tone="error"
+          line="The activity on this request could not be loaded."
+          actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
+        />
+      ) : activityLoading && !held ? (
         <p className="rqp-empty">Loading the activity…</p>
       ) : shownEvents.length === 0 ? (
         <EmptyState size="box" icon="chat" title="No activity yet" line="Nothing has happened on this request yet. Replies, notes and changes will show here." />
@@ -2354,17 +2392,29 @@ export default function RequestPage() {
               layout effect beside `kept` puts that row back where it was once the bigger
               page is drawn (LB-107). The thread stays on screen meanwhile, so this button
               is what says it is loading. */}
-          {(moreActivity || morePending) && (
+          {!!activityError && !earlierFailed && activityPages <= kept.pages && (
+            <div className="rqx-fail">
+              <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />
+              <button className="pb-btn" type="button" disabled={activityLoading} onClick={() => refetchActivity()}>
+                Try again
+              </button>
+            </div>
+          )}
+          {earlierFailed && !activityLoading && <EmptyState size="inline" tone="error" line="Earlier activity could not be loaded." />}
+          {(moreActivity || morePending || earlierFailed) && (
             <button
               className="pb-btn"
               type="button"
               disabled={activityLoading}
               onClick={() => {
                 anchorRef.current = captureAnchor(leftRef.current)
+                // a page that failed is cached as a failure: forget it so Try again reads it
+                if (earlierFailed) forgetFailed(ENTITY.legalActivity)
+                setEarlierFailed(false)
                 setActivityPages((p) => p + 1)
               }}
             >
-              {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
+              {activityLoading ? 'Loading earlier activity…' : earlierFailed ? 'Try again' : 'Show earlier activity'}
             </button>
           )}
           <ActivityList events={shownEvents} ctx={eventCtx} />
@@ -2431,12 +2481,18 @@ export default function RequestPage() {
         )}
         {/* NOTHING YET (LB-185): with no documents and no activity both sections step out,
             and the tab would end at the summary with no word on why */}
-        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && events.length === 0 && (
+        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && shownEvents.length === 0 && (
           <EmptyState size="box" icon="inbox" title="Nothing here yet" line="Documents and activity on this request will show here as they come in." />
         )}
-        {activityError ? (
-          <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
-        ) : events.length > 0 ? (
+        {/* the thread already drawn stays when a later read fails, as on the Activity tab */}
+        {activityError && !held ? (
+          <EmptyState
+            size="box"
+            tone="error"
+            line="The activity on this request could not be loaded."
+            actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
+          />
+        ) : shownEvents.length > 0 ? (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">
               <h3 className="rqv-h">Recent Activity</h3>
@@ -2447,7 +2503,8 @@ export default function RequestPage() {
                 </span>
               </button>
             </div>
-            <ActivityList events={events} ctx={eventCtx} recent />
+            {!!activityError && <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />}
+            <ActivityList events={shownEvents} ctx={eventCtx} recent />
           </section>
         ) : null}
       </>

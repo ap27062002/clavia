@@ -3832,6 +3832,8 @@ body[data-bare] .br-pane { display: none; }
 .mx-rules-btn .ic { width: 17px; height: 17px; }
 .rqx-rule { display: block; max-width: 100%; margin-top: 3px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text-faint); text-align: left; cursor: pointer; }
 .rqx-rule:hover { color: var(--text-soft); }
+/* a read that failed with the thread still on screen: the reason, then Try again (LB-133) */
+.rqx-fail { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .rqp-wait { white-space: nowrap; color: var(--text); font-weight: 500; }
 .rqp-wait-w { display: inline-flex; align-items: center; }
 .rqp-wait-w[hidden] { display: none; }
