@@ -71,6 +71,16 @@
         "part-8-projects": "Projects",
         "part-9-settings": "Settings"
       }
+    },
+    "assignee_by_part": {
+      "part-2-playbooks": "sujal.aggarwal@unifyapps.com"
+    },
+    "priority_by_severity": {
+      "Law": "high",
+      "One-way door": "high",
+      "Privacy": "high",
+      "Part-way": "medium",
+      "Normal": "medium"
     }
   }
 }

@@ -45,3 +45,4 @@ slice: gaps
 | lead-loop | stage 2 (sync_atlas.py plan) | todo.37 |
 | dev-loop | sync_atlas.py ticket (book_id_status) | todo.38 |
 | dev-loop | sync_atlas.py ticket (plain words) | todo.39 |
+| dev-loop | sync_atlas.py ticket | todo.40 |

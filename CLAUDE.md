@@ -145,6 +145,28 @@ Legal Brain's backend lives on orbit, in the solution "Legal Brain" (`e_6ad809ea
 - **Every PR says where its work came from:** the book ids it serves, and whether the book found
   this work or missed it. A miss also fixes the book and the skill that should have caught it.
 
+## Every ticket has its fields set
+
+`sync_atlas.py ticket` files only the title and the text. So right after a ticket is filed, set
+these 5 fields on it with `update_issues`. A ticket with an empty field is not done. The field
+and option names are in `product-book.json` (`atlas.fields`, `atlas.options`).
+
+| field | value |
+|---|---|
+| Book id | the ticket's book ids, joined with `; ` |
+| Area | the book part's area (`atlas.options.area_by_part`), for example Playbooks |
+| Severity | the worst severity of the ticket's gaps: Law, One-way door, Privacy, Part-way or Normal |
+| Type | Feature when the action is not built yet; Bug when the code does it differently from the book |
+| Dev Category | UI when only the browser changes, BE when only an automation or object changes, UI+BE for both; Product when a person must decide first |
+
+Set 2 more things in the same `update_issues` call:
+
+- **Priority**, from the Severity: `atlas.priority_by_severity` in `product-book.json`. Today Law,
+  One-way door and Privacy are high, and Part-way and Normal are medium.
+- **Assignee**, from the book part: `atlas.assignee_by_part` in `product-book.json`. Today
+  part-2-playbooks goes to Sujal Aggarwal. A part with no row there is left unassigned, for a
+  person to hand out.
+
 ## When a skill gets something wrong
 
 The skills' home is `unify-apps/product-book`, not this repo. They are shared with other apps.
