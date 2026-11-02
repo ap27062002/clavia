@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-02: chg.2026-11-02.playbook-comments — comments on a playbook behave as ChargePoint UAT's artifact comments do (dec.2026-11-02.playbook-comments-follow-chargepoint), stored on legal_comment with a playbook and a clause and read and written only through one gated automation (dec.2026-11-02.playbook-comments-are-legal-comments).
 - 2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning is a legal admin's only (dec.2026-11-02.who-may-change-a-request). The screens follow it, and the server refuses everyone else from Update Field v11.
 - 2026-11-02: chg.2026-11-02.intake-column-sort — a column's heading sorts the Intake list on the server, as the prototype's table does; a press keeps the rows and the column widths on screen. Also opens q.legal-activity-update-field-who-may-change-status-assignee-done for the PM.
 - 2026-11-02: chg.2026-11-02.row-menu-delete — the Intake row menu's last item says Delete, as the prototype's does; the request page's own menu keeps Delete Request.
