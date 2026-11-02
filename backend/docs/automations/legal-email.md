@@ -35,6 +35,8 @@ In: `requestId`, `attachments: [{docId, version}]` (`version` is the stored `n`)
 
 ## Create
 
+To is typed on the Review step (legal-email.create.r.to-is-typed-on-review, 2026-11-02): the app sends each typed address as `{name: <address>, email: <address>, kind: "external"}`. Create still refuses an empty To, so the app keeps Open in Outlook off until one is typed.
+
 In: `requestId`, `documentId`, `to: [{name, email, userId, kind}]` (`kind` is `deal-team` or `external`), `subject`, `message`, `attachments: [{docId, version}]`. Out: `{ok, emailId, webLink, toast}` or `{ok: false, error}`.
 
 Who may: the request's assignee (`assignee.userId`) or a legal admin, the Admin app role (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), read by the node "Who is asking: their roles" (`standard_entities_fetch_users_roles`). The member record is not read (Harshal Kotti, 2026-11-01). The app draws the Outlook icon from the same test (`canEmail`, `app/src/data/members.ts`).

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 15. Actions: 50. Rules: 417 (decided 140, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 208.
+Things: 15. Actions: 50. Rules: 418 (decided 141, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 208.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 15. Actions: 50. Rules: 417 (decided 140, removed 83, today 178, unknown
 | part-0-front | 0 | 0 | 11 |
 | part-1-chat | 110 | 1 | 14 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 248 | 1 | 157 |
+| part-4-requests | 249 | 1 | 157 |
 | part-7-contracts | 18 | 15 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 8 | 0 | 2 |
@@ -67,7 +67,7 @@ Things: 15. Actions: 50. Rules: 417 (decided 140, removed 83, today 178, unknown
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
 | part-4-requests/legal-document/update.md | 5 | 0 | 2 |
 | part-4-requests/legal-email/00-about.md | 3 | 0 | 5 |
-| part-4-requests/legal-email/create.md | 6 | 0 | 2 |
+| part-4-requests/legal-email/create.md | 7 | 0 | 2 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 15 | 0 | 16 |

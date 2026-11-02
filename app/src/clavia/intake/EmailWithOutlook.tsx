@@ -1,36 +1,25 @@
 // Email with Outlook (legal-email.create): send one or more of the request's documents out, each
 // at an approved version you pick. Two steps, as the reference draws them
-// (proto:src/modules-work.js emailDoc): compose — who, the subject, what goes, what changed, the
-// message — then a review of exactly what will go, and "Open in Outlook".
+// (proto:src/modules-work.js emailDoc): compose — the subject, what goes, what changed, the
+// message — then a review of exactly what will go, and "Open in Outlook". Who it goes to is
+// typed on the review step only, as plain addresses, for now; a picker comes later
+// (legal-email.create.r.to-is-typed-on-review).
 //
 // The app builds the dialog itself from data it already has. Only two things are calls:
 // `whatChanged` (Legal Email | What Changed) for the "What changed, for them" panel, and
 // `create` (Legal Email | Create) on Open in Outlook, which puts a draft in Outlook and answers
 // its link. Clavia never sends (legal-email.r.never-sends-only-drafts). The server checks every
 // rule again, so nothing built here can get past it.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
-import PopMenu from '@/clavia/chat/PopMenu'
 import { ListFrom } from '@/clavia/shared/Menus'
-import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
-import type { EmailAttachment, EmailCreateResult, EmailRecipient, RequestRow, WhatChangedBlock, WhatChangedResult } from '@/data'
+import type { EmailAttachment, EmailCreateResult, EmailRecipient, WhatChangedBlock, WhatChangedResult } from '@/data'
 import outlook from '@/clavia/icons/brand/outlook.svg'
-
-/** Someone the email can go to: the counterparty's contact, or someone on the deal team. */
-export interface Recipient {
-  /** the address, lower-cased, or `name:<name>` for someone with none */
-  key: string
-  email: string
-  name: string
-  role: string
-  userId?: string
-  kind: EmailRecipient['kind']
-}
 
 /** A ticked row: a document and the place of the picked version in its list. */
 export interface Pick {
@@ -41,6 +30,16 @@ export interface Pick {
 
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 const first = (name?: string) => (name ?? '').trim().split(/\s+/)[0] ?? ''
+// a plain address only: no name, brackets or quotes around it, which Outlook refuses
+const ADDRESS = /^[\w.+'-]+@[\w-]+(\.[\w-]+)+$/
+
+/** The typed To field: every address in it, split on commas, semicolons or spaces, and the ones that are not addresses. */
+export function addressesOf(text: string): { to: string[]; bad: string[] } {
+  const all = [...new Set(text.split(/[,;\s]+/).map((a) => a.trim()).filter(Boolean))]
+  // an address is the same mailbox whatever its case: kept once, lower-cased
+  return { to: [...new Set(all.filter((a) => ADDRESS.test(a)).map((a) => a.toLowerCase()))], bad: all.filter((a) => !ADDRESS.test(a)) }
+}
+
 /** A version's stored number (`n`), what the automations name it by; its place, from 1, when it has none. */
 export const numberOf = (doc: IntakeDocument, v: number) => doc.versions[v]?.n ?? v + 1
 const approved = (v: DocVersion | undefined) => v?.approved === true
@@ -57,44 +56,6 @@ export function defaultVersion(d: IntakeDocument, at?: number): number | undefin
   return approvedVersions(d).at(-1)
 }
 
-/**
- * The people the email can go to, each once: the counterparty's contact, then the deal team.
- * Picker only — no typed addresses. A deal-team row keeps only a user id, so its address comes
- * from the app's user list (`emailOf`). Someone with no email address is listed, so the picker
- * can say so; Create refuses them.
- */
-export function recipientsOf(r: RequestRow, emailOf: (userId: string) => string | undefined = () => undefined): Recipient[] {
-  const all: Omit<Recipient, 'key'>[] = [
-    ...(r.contact?.email || r.contact?.name
-      ? [{ email: r.contact.email ?? '', name: r.contact.name || r.contact.email || '', role: r.contact.role || 'Counterparty', kind: 'external' as const }]
-      : []),
-    ...(r.deal_team ?? []).flatMap((p) => {
-      const email = p.email || (p.user_id ? emailOf(p.user_id) : undefined) || ''
-      return email || p.name
-        ? [
-            {
-              email,
-              name: p.name || p.email || '',
-              userId: p.user_id,
-              role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
-              kind: 'deal-team' as const,
-            },
-          ]
-        : []
-    }),
-  ]
-  const seen = new Set<string>()
-  return all.flatMap((p) => {
-    const key = p.email ? p.email.toLowerCase() : `name:${p.name}`
-    if (seen.has(key)) return []
-    seen.add(key)
-    return [{ ...p, key }]
-  })
-}
-
-/** Who it goes to before anyone is picked: the external contact, when they have an address. */
-export const defaultTo = (people: Recipient[]) => people.filter((p) => p.kind === 'external' && p.email).map((p) => p.key)
-
 /** The subject before anyone types one: "<first word of the counterparty>: <Doc> v<n>, …". */
 export function draftSubject(cpName: string | null | undefined, items: Pick[], shortTitle: (d: IntakeDocument) => string) {
   const side = first(cpName ?? '') || 'Them'
@@ -102,7 +63,7 @@ export function draftSubject(cpName: string | null | undefined, items: Pick[], s
 }
 
 /** The message before anyone types one (PRD spec 6.2), with the panel's bullets. */
-export function draftBody(toName: string, fromName: string, items: Pick[], bulletsOf: (p: Pick) => string[]) {
+export function draftBody(fromName: string, items: Pick[], bulletsOf: (p: Pick) => string[]) {
   const all = items.map((p) => ({ p, bullets: bulletsOf(p) }))
   const any = all.some((x) => x.bullets.length)
   const one = items.length === 1 ? items[0] : undefined
@@ -114,8 +75,8 @@ export function draftBody(toName: string, fromName: string, items: Pick[], bulle
   const lines = one
     ? all[0]!.bullets.map((b) => `- ${b}`)
     : all.flatMap(({ p, bullets }) => (bullets.length ? [`${titleOf(p.doc)} v${numberOf(p.doc, p.v)}:`, ...bullets.map((b) => `- ${b}`), ''] : []))
-  const hi = first(toName)
-  const head = `Hi${hi ? ` ${hi}` : ''},\n\n${lead}${any ? ' In short:' : ''}`
+  // nobody is addressed yet: the greeting names no one until the person types a name in
+  const head = `Hi,\n\n${lead}${any ? ' In short:' : ''}`
   const shortList = lines.join('\n').trim()
   return `${head}${shortList ? `\n\n${shortList}` : ''}\n\nHappy to take any of these on a call.\n\n${first(fromName)}`.trim()
 }
@@ -183,8 +144,6 @@ const SPARK = (
 const Logo = () => <img className="mx-em-ol" src={outlook} alt="" />
 
 export default function EmailWithOutlook({
-  r,
-  emailOf,
   docs,
   docId,
   at,
@@ -196,9 +155,6 @@ export default function EmailWithOutlook({
   onDone,
   onClose,
 }: {
-  r: RequestRow
-  /** a user's email address by user id, from the app's user list */
-  emailOf?: (userId: string) => string | undefined
   docs: IntakeDocument[]
   /** the document being read, and the version on screen: what goes, when approved */
   docId: string
@@ -213,8 +169,6 @@ export default function EmailWithOutlook({
   onDone: (toast: string) => void
   onClose: () => void
 }) {
-  const people = useMemo(() => recipientsOf(r, emailOf), [r, emailOf])
-  const [to, setTo] = useState<string[]>(() => defaultTo(people))
   // what goes: document id → version place, in the order they were ticked
   const [sel, setSel] = useState<Map<string, number>>(() => {
     const d = docs.find((x) => x.id === docId)
@@ -228,13 +182,17 @@ export default function EmailWithOutlook({
   const [body, setBody] = useState<string | null>(null)
   // the attachments the typed message was written against; "Keep mine" moves it on
   const [bodyFor, setBodyFor] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'add' } | { anchor: HTMLElement; kind: 'ver'; d: IntakeDocument } | null>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; d: IntakeDocument } | null>(null)
   const [panel, setPanel] = useState<Panel>({ status: 'loading' })
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
   const [discard, setDiscard] = useState(false)
   // the draft is in Outlook but the browser blocked its tab: a link the person opens themselves
   const [draftLink, setDraftLink] = useState('')
+  // To, typed on the review step: plain addresses for now (legal-email.create.r.to-is-typed-on-review)
+  const [toText, setToText] = useState('')
+  const typed = addressesOf(toText)
+  const canOpen = typed.to.length > 0 && !typed.bad.length
 
   const items: Pick[] = [...sel].flatMap(([id, v]) => {
     const doc = docs.find((d) => d.id === id)
@@ -275,15 +233,13 @@ export default function EmailWithOutlook({
     panel.status === 'loading' ? undefined : panel.blocks.find((b) => b.docId === p.doc.id && b.version === numberOf(p.doc, p.v))
   const bulletsOf = (p: Pick) => blockOf(p)?.bullets ?? []
 
-  const byKey = (k: string) => people.find((p) => p.key === k)
-  const toName = byKey(to[0] ?? '')?.name ?? ''
   // a subject or message that has been typed in is the person's; until then it follows the picks
   const subj = subject ?? (items.length ? draftSubject(cpName, items, shortTitle) : '')
-  const text = body ?? draftBody(toName, from.name, items, bulletsOf)
-  const edited = subject !== null || body !== null
+  const text = body ?? draftBody(from.name, items, bulletsOf)
+  const edited = subject !== null || body !== null || !!toText.trim()
   const changedUnder = body !== null && bodyFor !== ticked
   const stale = body !== null ? staleMentions(body, docs, items, shortTitle) : []
-  const canReview = items.length > 0 && to.length > 0 && !!subj.trim() && !stale.length
+  const canReview = items.length > 0 && !!subj.trim() && !stale.length
 
   const toggle = (d: IntakeDocument) => {
     if (sel.has(d.id)) {
@@ -307,14 +263,6 @@ export default function EmailWithOutlook({
     setSel((m) => new Map(m).set(d.id, v))
   }
 
-  const addPerson = (p: Recipient) => {
-    if (!p.email) {
-      toast.error(`${p.name} has no email address.`)
-      return
-    }
-    setTo((t) => [...t, p.key])
-  }
-
   const redraft = () => {
     setBody(null)
     setBodyFor('')
@@ -330,10 +278,7 @@ export default function EmailWithOutlook({
     let res: EmailCreateResult | undefined
     try {
       res = await create({
-        to: to.flatMap((k) => {
-          const p = byKey(k)
-          return p ? [{ name: p.name, email: p.email, userId: p.userId, kind: p.kind }] : []
-        }),
+        to: typed.to.map((email): EmailRecipient => ({ name: email, email, kind: 'external' })),
         subject: subj,
         message: text,
         attachments,
@@ -355,25 +300,6 @@ export default function EmailWithOutlook({
       setError(res?.error || 'Could not open it in Outlook. Try again.')
     }
   }
-
-  const chip = (k: string, removable: boolean) => {
-    const name = byKey(k)?.name ?? k
-    return (
-      <span className="mx-em-chip" key={k}>
-        <Face name={name} className="pb-av mx-em-av" />
-        {name}
-        {removable && (
-          <button className="mx-em-chip-x" type="button" aria-label={`Remove ${name}`} onClick={() => setTo((t) => t.filter((x) => x !== k))}>
-            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-              <path d="M7 7l10 10M17 7 7 17" />
-            </svg>
-          </button>
-        )}
-      </span>
-    )
-  }
-
-  const notAdded = people.filter((p) => !to.includes(p.key))
 
   return (
     <>
@@ -401,22 +327,6 @@ export default function EmailWithOutlook({
                 </button>
               </header>
               <div className="mx-rqf-body mx-em-bd">
-                <div className="mx-em-row">
-                  <span className="mx-em-k">From</span>
-                  <span className="mx-em-from">{from.mailbox ? `${from.name} <${from.mailbox}>` : from.name || 'Outlook is not connected yet'}</span>
-                </div>
-                <div className="mx-em-row">
-                  <span className="mx-em-k">To</span>
-                  <div className="mx-em-chips">
-                    {to.map((k) => chip(k, true))}
-                    {notAdded.length > 0 && (
-                      <button className="mx-em-add" type="button" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'add' })}>
-                        + Add
-                      </button>
-                    )}
-                    {!people.length && <span className="mx-em-k">Nobody on this request can be emailed</span>}
-                  </div>
-                </div>
                 <div className="mx-em-row">
                   <span className="mx-em-k">Subject</span>
                   <input
@@ -460,7 +370,7 @@ export default function EmailWithOutlook({
                               type="button"
                               title="Choose the version to send"
                               disabled={!on}
-                              onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'ver', d })}
+                              onClick={(e) => setMenu({ anchor: e.currentTarget, d })}
                             >
                               v{numberOf(d, k)}
                               {CHEV}
@@ -555,14 +465,7 @@ export default function EmailWithOutlook({
                   Review
                 </button>
               </footer>
-              {menu?.kind === 'add' && (
-                <PopMenu
-                  anchor={menu.anchor}
-                  onClose={() => setMenu(null)}
-                  items={notAdded.map((p) => ({ label: `${p.name} · ${p.email ? p.role : 'no email address'}`, run: () => addPerson(p) }))}
-                />
-              )}
-              {menu?.kind === 'ver' && (
+              {menu && (
                 <ListFrom
                   anchor={menu.anchor}
                   label="Approved versions"
@@ -594,17 +497,25 @@ export default function EmailWithOutlook({
                   {X}
                 </button>
               </header>
-              {/* exactly what will go: who, what it says, and which files at which versions */}
+              {/* exactly what will go: from whom, to whom (typed here), what it says, and which files at which versions */}
               <div className="mx-rqf-body mx-em-bd">
                 <div className="mx-em-mail">
                   <div className="mx-em-mail-h">
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">From</span>
-                      <span>{from.mailbox ? `${from.name} <${from.mailbox}>` : from.name}</span>
+                      <span>{from.mailbox ? `${from.name} <${from.mailbox}>` : from.name || 'Outlook is not connected yet'}</span>
                     </div>
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">To</span>
-                      <div className="mx-em-chips">{to.map((k) => chip(k, false))}</div>
+                      <input
+                        className="mx-rqf-in mx-em-subj"
+                        type="text"
+                        aria-label="To"
+                        placeholder="name@company.com, another@company.com"
+                        value={toText}
+                        disabled={asking || !!draftLink}
+                        onChange={(e) => setToText(e.target.value)}
+                      />
                     </div>
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">Subject</span>
@@ -627,6 +538,11 @@ export default function EmailWithOutlook({
                     })}
                   </div>
                 </div>
+                {typed.bad.length > 0 && (
+                  <div className="mx-em-err" role="alert">
+                    {`${typed.bad.join(', ')} ${typed.bad.length === 1 ? 'is' : 'are'} not an email address.`}
+                  </div>
+                )}
                 {error && (
                   <div className="mx-em-err" role="alert">
                     {error}
@@ -645,7 +561,7 @@ export default function EmailWithOutlook({
                 <button className="pb-btn" type="button" disabled={asking || !!draftLink} onClick={() => setStage('compose')}>
                   Back
                 </button>
-                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking || !!draftLink} onClick={() => void openInOutlook()}>
+                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking || !!draftLink || !canOpen} onClick={() => void openInOutlook()}>
                   <Logo />
                   {asking ? 'Opening…' : 'Open in Outlook'}
                 </button>
