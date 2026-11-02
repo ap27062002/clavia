@@ -280,7 +280,7 @@ questions: []
 examples: [chat-thread.x.history-puts-the-agents-conversations-first]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
+  - fe:data/chatCase.ts:306 "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
 ```
 
 **This is not what the rail does now.** The History parity pass of 2026-10-31 made the fold one list:
@@ -309,7 +309,7 @@ sources:
   - fe:clavia/Shell.tsx:205 "{!conversations.loading && conversations.hasMore && ("
   - fe:clavia/Shell.tsx:207 "View all"
   - fe:clavia/Shell.tsx:159 "{conversations.pinned.map(row)}"
-  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
+  - fe:data/chatCase.ts:306 "export function useRecentCases(limit = 20, { newChat: withNewChat = true }"
   - fe:data/chatCase.ts:375 "const settled = !pinned.isLoading && !recent.isLoading"
   - fe:data/chatCase.ts:384 "loading: !settled || keysLoading,"
 ```
@@ -461,7 +461,7 @@ examples: [chat-thread.x.the-history-page-reads-thirty-at-a-time]
 proofs: []
 sources:
   - fe:data/chatCase.ts:109 "export const HISTORY_PAGE = 30"
-  - fe:data/chatCase.ts:410 "getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),"
+  - fe:data/chatCase.ts:516 "getNextPageParam: (last) => (pinned || last.next.every((o) => o == null) ? undefined : last.next),"
   - fe:clavia/history/HistoryScreen.tsx:142 "const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && loadMore(), { rootMargin: '200px' })"
   - fe:clavia/history/HistoryScreen.tsx:209 "Loading more…"
   - fe:clavia/history/HistoryScreen.tsx:198 "data-stale={pinned.searching || recent.searching || undefined}"
