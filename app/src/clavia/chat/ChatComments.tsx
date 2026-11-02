@@ -3,7 +3,7 @@
 // (proto:src/artifacts.js `xp-comment`, a bubble with a plus). The people the chat is shared with talk about it here
 // without writing to the assistant; a Commenter can do only this. Its words are the enterprise
 // chat's (`interfaces-matrix:ChatComments`).
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { failureMessage } from '@/data'
@@ -124,8 +124,11 @@ export function ChatCommentsPanel({
       </ol>
     )
 
-  // on the page's right edge, never inside the chat column: beside a docked playbook the chat is
-  // the left column, and a panel inside it opened in the middle of the page (LB-220)
+  // its own pane, the page's third (LB-280): a column of the Shell's own grid, right of the
+  // conversation and the docked playbook or request, which shrink to make room, as the enterprise
+  // chat's Comments sits. Never inside the chat column, where it opened mid-page (LB-220). A page
+  // with no such grid gets it on the right edge, over the page.
+  const main = useShellMain()
   return createPortal(
     <aside className="cv-app cc-panel" aria-label="Comments">
       <header className="cc-head">
@@ -170,6 +173,19 @@ export function ChatCommentsPanel({
         </button>
       </form>
     </aside>,
-    document.body,
+    main ?? document.body,
   )
+}
+
+/** The Shell's `.main` grid, marked as holding the Comments pane while the panel is open. */
+function useShellMain(): HTMLElement | null {
+  const [main] = useState(() => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('.cv-app .main')))
+  useLayoutEffect(() => {
+    if (!main) return
+    main.dataset.comments = 'open'
+    return () => {
+      delete main.dataset.comments
+    }
+  }, [main])
+  return main
 }
