@@ -6367,7 +6367,8 @@ button.pbp-scope:hover { background: var(--tint); }
 .cmt-acts { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
 .cmt-acts .btn { font-size: 12.6px; }
 /* ---- playbook comments (LB-267): a request's comments pane (rqp-cpanel) beside the sheet ---- */
-.artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) 320px; }
+/* the pane keeps the request page's own width (.rqp-cpanel); the sheet takes the rest */
+.artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) auto; }
 .rqp-cpanel.pbv-cpanel { display: flex; }
 .pbc-item { display: flex; flex-direction: column; gap: 4px; }
 .pbc-on { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; color: var(--text-faint); }
@@ -6380,6 +6381,3 @@ button.pbp-scope:hover { background: var(--tint); }
 .pbc-on-cl.is-off { cursor: default; color: var(--text-faint); text-decoration: line-through; }
 .pbc-draft-on { padding: 0 2px 6px; }
 .pbc-mine.is-on { color: var(--text); font-weight: 500; }
-@media (max-width: 760px) {
-  .artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr); }
-}
