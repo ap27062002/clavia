@@ -13,6 +13,7 @@ import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
 
@@ -56,10 +57,14 @@ export default function ClaviaCopilot({
         chatSource={chatSource}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
+        <RequestChatBridge />
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
+          {/* a Submit with AI conversation reopened from History opens here: its request card,
+              read from the draft the conversation built (LB-287) */}
+          <RequestChatCard root={chatBox} />
           {/* once per reply, when it ends: by then the conversation exists and has moved */}
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>

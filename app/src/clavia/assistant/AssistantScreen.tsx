@@ -26,9 +26,9 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
-import RequestChatCard from '@/clavia/assistant/RequestChatCard'
+import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
-import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
+import { useChatDraft } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
@@ -55,18 +55,6 @@ const SUGG_AR = (
     </svg>
   </span>
 )
-
-/** Inside the provider: tells the card which chat is open and how to send into it. */
-function Bridge() {
-  const { chatId, isGenerating } = useCopilotStatus()
-  const { sendMessage } = useCopilotActions()
-  const set = useAssistantBridge((s) => s.set)
-  useEffect(() => set({ caseId: chatId && chatId !== 'new' ? chatId : undefined }), [chatId, set])
-  useEffect(() => set({ busy: isGenerating }), [isGenerating, set])
-  useEffect(() => set({ send: (message: string) => sendMessage({ message }) }), [sendMessage, set])
-  useChatDraftRefresh()
-  return null
-}
 
 /** The opening, before the first message: the greeting, three ways to begin, and the composer.
  * sendMessage is a no-op until the copilot has registered, so the opening stays until the chat
@@ -298,7 +286,7 @@ export default function AssistantScreen() {
         placeholder="Write a message…"
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
-        <Bridge />
+        <RequestChatBridge />
         <Head />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}

@@ -13,13 +13,14 @@
 // when a newer reply arrives.
 import { useEffect, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import { requestSuggestions } from '@/clavia/assistant/requestSuggestions'
-import { useChatDraft } from '@/clavia/assistant/useChatDraft'
+import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 
 /** Clavia's replies: the copilot marks each message row by who wrote it */
 const REPLY = '[data-message-type="brand"] [data-message-id]'
@@ -98,17 +99,36 @@ function useLatestReplySlots(root: RefObject<HTMLDivElement | null>): Slots | nu
   return slots
 }
 
+/**
+ * Inside the copilot's provider: tells the card which chat is open and how to send into it, and
+ * keeps that chat's draft fresh. Submit with AI mounts it, and so does New Chat, because History
+ * reopens a Submit with AI conversation there (at /chat/c/<id>), and without it the request card
+ * was gone (LB-287).
+ */
+export function RequestChatBridge() {
+  const { chatId, isGenerating } = useCopilotStatus()
+  const { sendMessage } = useCopilotActions()
+  const set = useAssistantBridge((s) => s.set)
+  useEffect(() => set({ caseId: chatId && chatId !== 'new' ? chatId : undefined }), [chatId, set])
+  useEffect(() => set({ busy: isGenerating }), [isGenerating, set])
+  useEffect(() => set({ send: (message: string) => sendMessage({ message }) }), [sendMessage, set])
+  useEffect(() => () => set({ caseId: undefined, send: undefined, busy: false }), [set])
+  useChatDraftRefresh()
+  return null
+}
+
 export default function RequestChatCard({ root }: { root: RefObject<HTMLDivElement | null> }) {
   const slots = useLatestReplySlots(root)
   const view = useChatDraft()?.view
   const busy = useAssistantBridge((s) => s.busy)
   const send = useAssistantBridge((s) => s.send)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   // Not while Clavia is still writing (LB-285): the reply's row is there before its words, so a
   // card drawn then sat ABOVE the reply. It comes in once the reply is finished, under it.
   if (!slots || !view || view.state === 'empty' || busy) return null
   const suggestions = requestSuggestions(view)
-  const open = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
+  const open = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: pathname })
 
   return (
     <>
