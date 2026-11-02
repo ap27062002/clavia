@@ -319,10 +319,23 @@ export function useRecentCases(limit = 20, { newChat: withNewChat = true }: { ne
   }, [untagged.data, untagged.isLoading, untagged.isError, newChat.data, newChat.isLoading, newChat.isError, withNewChat, limit])
 }
 
-/** Whether a cached query is one of the case-list reads (the rail's two, the History page's). */
-const isCaseListQuery = (key: readonly unknown[], listAutomationId: string | undefined) => {
+/** The conversations of one tag (`chatSource`; none for a playbook's chat), the only ones a reply can move. */
+export interface CaseListTag {
+  chatSource: string | undefined
+}
+
+/**
+ * Whether a cached query is one of the case-list reads (the rail's, the History page's). With
+ * `tag`, only the rail's reads of that tag: each rail list is read once per tag
+ * (LISTED_SOURCES), and a reply moves only its own conversation. The History page reads every
+ * tag in one query, so it is always one of them.
+ */
+export const isCaseListQuery = (key: readonly unknown[], listAutomationId: string | undefined, tag?: CaseListTag) => {
   if (key[0] !== getExecuteWorkflowNodeQueryKey()[0] && key[0] !== HISTORY_QUERY) return false
-  return (key[1] as { inputs?: { automationId?: string } } | undefined)?.inputs?.automationId === listAutomationId
+  const inputs = (key[1] as { inputs?: { automationId?: string; parameters?: { chatSource?: unknown } } } | undefined)?.inputs
+  if (inputs?.automationId !== listAutomationId) return false
+  if (!tag || key[0] === HISTORY_QUERY) return true
+  return (inputs?.parameters?.chatSource ?? undefined) === tag.chatSource
 }
 
 /** The History page's own paged reads live under this key, with the request beside it. */
@@ -330,14 +343,16 @@ export const HISTORY_QUERY = 'clavia-history'
 
 /**
  * Reads every list of conversations again: the rail's and the History page's. A new
- * conversation is listed once the platform has it, so this runs when one is started.
+ * conversation is listed once the platform has it, so this runs when one is started. Given a
+ * `tag`, the rail's lists are read again only for that tag: after a reply, the one
+ * conversation that moved is of the chat's own tag, and the other tag's reads cannot change.
  */
 export function useRereadCaseLists() {
   const { byType } = useCaseAutomations()
   const queryClient = useQueryClient()
   const list = byType[CASE_AUTOMATION.list]
   return useCallback(
-    () => queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),
+    (tag?: CaseListTag) => queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list, tag) }),
     [list, queryClient],
   )
 }

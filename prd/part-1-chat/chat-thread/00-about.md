@@ -643,6 +643,7 @@ sources:
   - fe:clavia/chat/generatingChange.ts "if (gate.current(generating)) latest.current(generating)"
   - fe:clavia/Shell.tsx "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
   - fe:data/chatCase.ts "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!on) void reread(PLAYBOOK_CHAT_TAG)"
 ```
 
 #### chat-thread.r.meta-is-the-word-now-for-ever · The line that stood for a time never moves, and nothing draws it now
