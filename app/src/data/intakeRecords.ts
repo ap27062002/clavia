@@ -289,6 +289,24 @@ export interface LegalCommentReply {
   /** epoch ms */
   at?: number
   edited?: boolean
+  /** `Change Comment`'s `deleteReply` sets it and KEEPS the text (Sujal Aggarwal, 2026-11-02,
+   *  LB-278): a deleted reply is hidden from every reader, as a `removed` thread is. */
+  deleted?: boolean
+  /** epoch ms, set with `deleted` */
+  deletedAt?: number
+  /** who deleted it, shaped like `author` */
+  deletedBy?: LegalPerson
+}
+
+/**
+ * The replies a reader may show: every one except those `deleteReply` marked `deleted`. Their
+ * words stay stored (legal-comment.r.a-deleted-thread-is-kept-and-hidden, applied to a reply by
+ * Sujal Aggarwal's decision of 2026-11-02, LB-278) — they are just never drawn or counted.
+ */
+export function shownReplies<T extends Pick<LegalCommentReply, 'deleted'>>(
+  replies: readonly (T | null | undefined)[] | null | undefined,
+): T[] {
+  return (replies ?? []).filter((rep): rep is T => !!rep && rep.deleted !== true)
 }
 
 /**
@@ -1636,9 +1654,11 @@ export function adaptComment(row: LegalCommentRow): CommentRow {
     // `replies` is written whole by the automation on every reply op, so the stored order IS
     // the order they were said in and nothing here re-sorts it. A reply with no id is dropped:
     // `editReply` / `deleteReply` are addressed BY id, so a card could draw it and then be
-    // unable to act on it — which is the dead-control shape this repo removes.
-    replies: (row.replies ?? []).flatMap((rep) =>
-      rep?.id
+    // unable to act on it — which is the dead-control shape this repo removes. A reply marked
+    // `deleted` is dropped here, the one place every reader (the pane, its counts, the
+    // playbook threads) gets replies from, so none of them draws or counts it (LB-278).
+    replies: shownReplies(row.replies).flatMap((rep) =>
+      rep.id
         ? [
             {
               id: rep.id,

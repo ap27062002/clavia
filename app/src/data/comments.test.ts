@@ -26,6 +26,7 @@ import {
   commentCounts,
   commentStatus,
   quotePosition,
+  shownReplies,
   splitCommentsByVersion,
   unresolvedComments,
   type CommentRow,
@@ -172,6 +173,25 @@ describe('adaptComment', () => {
     expect(c.replies.map((x) => x.id)).toEqual(['r9'])
   })
 
+  // LB-278 (Sujal Aggarwal, 2026-11-02): `deleteReply` marks a reply deleted and keeps its
+  // words. The reader hides it, so neither the thread nor its "N replies" count shows it.
+  it('hides a reply marked deleted, keeping the others in order', () => {
+    const c = adaptComment({
+      ...row,
+      replies: [
+        { id: 'r1', text: 'first', at: 1 },
+        { id: 'r2', text: 'gone', at: 2, deleted: true, deletedAt: 3, deletedBy: { userId: '101', name: 'Grace' } },
+        { id: 'r3', text: 'third', at: 4, deleted: false },
+      ],
+    })
+    expect(c.replies.map((x) => x.id)).toEqual(['r1', 'r3'])
+    expect(c.replies.some((x) => x.text === 'gone')).toBe(false)
+  })
+
+  it('shows no replies when every reply is deleted', () => {
+    expect(adaptComment({ ...row, replies: [{ id: 'r1', text: 'gone', deleted: true }] }).replies).toEqual([])
+  })
+
   it('drops a mention that names nobody', () => {
     expect(adaptComment({ ...row, mentions: [{}, { name: 'Priya Nair' }] }).mentions).toEqual([
       { user_id: undefined, name: 'Priya Nair' },
@@ -189,6 +209,20 @@ describe('adaptComment', () => {
 
   it('falls back to the row’s createdTime when the automation wrote no `at`', () => {
     expect(adaptComment({ id: 'c9', createdTime: 777 }).at).toBe(777)
+  })
+})
+
+describe('shownReplies', () => {
+  it('keeps every reply not marked deleted, in order', () => {
+    expect(shownReplies([{ id: 'a' }, { id: 'b', deleted: false }]).map((r) => r.id)).toEqual(['a', 'b'])
+  })
+  it('drops a reply marked deleted — only `true` counts', () => {
+    expect(shownReplies([{ id: 'a', deleted: true }, { id: 'b' }]).map((r) => r.id)).toEqual(['b'])
+  })
+  it('answers an empty list for nothing, and skips holes', () => {
+    expect(shownReplies(undefined)).toEqual([])
+    expect(shownReplies(null)).toEqual([])
+    expect(shownReplies([null, undefined, { id: 'a' }]).map((r) => r?.id)).toEqual(['a'])
   })
 })
 

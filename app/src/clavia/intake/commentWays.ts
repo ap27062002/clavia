@@ -13,16 +13,19 @@
 // the rest (`you can reply only to a comment that mentions you`, `only legal can resolve or
 // reopen a comment`), so the pane shows only what the person can use.
 //
-// NO DELETE ON A REPLY. `deleteReply` takes the reply out of the stored thread for good, and
-// the PM keeps every reply for ever (`legal-comment.r.a-thread-is-kept-whole-and-for-ever`,
-// decided). A thread's delete only marks it removed and keeps every word
-// (`legal-comment.r.a-deleted-thread-is-kept-and-hidden`), so it is offered; a reply's is not
-// until the PM settles the conflict (prd-work/findings.md, f.delete-reply-erases-a-kept-reply).
+// A REPLY'S DELETE HIDES IT AND KEEPS ITS WORDS. Decided by Sujal Aggarwal, 2026-11-02 (LB-278):
+// a deleted reply is hidden and its words kept, like a deleted thread
+// (`legal-comment.r.a-deleted-thread-is-kept-and-hidden`), so a delete still keeps the thread
+// whole (`legal-comment.r.a-thread-is-kept-whole-and-for-ever`). `Change Comment`'s `deleteReply`
+// marks the reply `deleted` (with `deletedAt` and `deletedBy`) and keeps its text, and the reader
+// drops a deleted reply (`shownReplies` in data/intakeRecords.ts). This settles
+// prd-work/findings.md, f.delete-reply-erases-a-kept-reply. Like Edit, it is offered to the
+// reply's author only (`only its author can change a reply`).
 
 import type { CommentRow, CommentStatus } from '@/data'
 
 export type ThreadWayKey = 'edit' | 'resolve' | 'reopen' | 'delete'
-export type ReplyWayKey = 'edit'
+export type ReplyWayKey = 'edit' | 'delete'
 
 /** True only when both ids are present and the same — a missing id is never "me". */
 export function isAuthor(me: string | null | undefined, author: string | null | undefined): boolean {
@@ -56,7 +59,7 @@ export function threadWays(status: CommentStatus, mine: boolean, canChangeStatus
   ]
 }
 
-/** A reply's ⋯: Edit, for its author only. Nothing for anyone else, so no ⋯ at all. */
+/** A reply's ⋯: Edit and Delete, for its author only. Nothing for anyone else, so no ⋯ at all. */
 export function replyWays(mine: boolean): ReplyWayKey[] {
-  return mine ? ['edit'] : []
+  return mine ? ['edit', 'delete'] : []
 }

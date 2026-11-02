@@ -69,7 +69,7 @@ import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia
 import { ClaviaQuill } from '@/clavia/Quill'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ThreadWayKey } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ReplyWayKey, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
@@ -433,6 +433,12 @@ const THREAD_WAY: Record<ThreadWayKey, Way> = {
   resolve: { key: 'resolve', name: 'Resolve thread', icon: RESOLVE_ICON },
   reopen: { key: 'reopen', name: 'Reopen thread', icon: REOPEN_ICON },
   delete: { key: 'delete', name: 'Delete thread', icon: TRASH_ICON, danger: true },
+}
+
+/** Each key of a reply's ⋯ as the menu draws it (who gets which is `commentWays`). */
+const REPLY_WAY: Record<ReplyWayKey, Way> = {
+  edit: { key: 'edit', name: 'Edit reply', icon: EDIT_ICON },
+  delete: { key: 'delete', name: 'Delete reply', icon: TRASH_ICON, danger: true },
 }
 
 /** Resolve or reopen: the only two status changes a screen calls (legal-comment §10). */
@@ -809,6 +815,7 @@ export function CommentCard({
   onEdit,
   onEditReply,
   onDelete,
+  onDeleteReply,
   canReply = true,
   canChangeStatus = true,
   canReopen = true,
@@ -832,6 +839,8 @@ export function CommentCard({
   onEdit?: (text: string) => Promise<boolean>
   onEditReply?: (replyId: string, text: string) => Promise<boolean>
   onDelete?: () => void
+  /** asks first, then hides the reply and keeps its words (LB-278) */
+  onDeleteReply?: (replyId: string) => void
   /** may this person reply here — legal, or a thread that mentions them or that they wrote */
   canReply?: boolean
   /** may this person resolve or reopen it — legal, or their own thread */
@@ -1033,6 +1042,9 @@ export function CommentCard({
   }
 
   const me = myName(people)
+  // only what this card was given a handler for, so no menu entry is a dead control
+  const replyMenu = (own: boolean) =>
+    replyWays(own).filter((key) => (key === 'edit' ? !!onEditReply : !!onDeleteReply))
   const replies = comment.replies.map((reply) => {
     const by = nameOf(people, reply.who_user_id, reply.who_label)
     const own = isAuthor(meOf(people), reply.owner_user_id)
@@ -1047,16 +1059,18 @@ export function CommentCard({
               {reply.at ? pbWhen(toIso(reply.at)) : ''}
               {reply.edited ? ' · edited' : ''}
             </span>
-            {/* Yours can be edited. Not deleted: `deleteReply` takes the reply out of the
-                stored thread for good, and the PM keeps every reply for ever
-                (legal-comment.r.a-thread-is-kept-whole-and-for-ever) — see prd-work/findings.md. */}
-            {replyWays(own).length > 0 && onEditReply && !inEdit && (
+            {/* Yours can be edited and deleted. A delete hides the reply and keeps its words,
+                as a thread's does (Sujal Aggarwal, 2026-11-02, LB-278) — see commentWays.ts. */}
+            {replyMenu(own).length > 0 && !inEdit && (
               <MenuButton
                 className="wd-dots"
                 label="More actions"
-                ways={replyWays(own).map((key) => ({ key, name: 'Edit reply', icon: EDIT_ICON }))}
+                ways={replyMenu(own).map((key) => REPLY_WAY[key])}
                 disabled={editing}
-                onPick={() => setRewriting({ reply: reply.id })}
+                onPick={(key) => {
+                  if (key === 'delete') onDeleteReply?.(reply.id)
+                  else setRewriting({ reply: reply.id })
+                }}
               >
                 {DOTS_ICON}
               </MenuButton>
@@ -1437,6 +1451,8 @@ export function CommentsPane({
   const meId = meOf(people)
   // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back
   const [deleting, setDeleting] = useState<CommentRow | null>(null)
+  // the reply waiting on "Delete reply?" — asked first too: nothing brings a deleted reply back
+  const [deletingReply, setDeletingReply] = useState<{ comment: CommentRow; replyId: string } | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [only, setOnly] = useState<CommentStatus | null>(null)
   const [withWho, setWithWho] = useState<Set<string>>(() => new Set())
@@ -1612,6 +1628,24 @@ export function CommentsPane({
       }
     })
 
+  /**
+   * Deleting a reply (LB-278, decided by Sujal Aggarwal 2026-11-02). `op: 'deleteReply'` marks
+   * the reply `deleted` and keeps its words, as a thread's delete does; the reader then drops it
+   * (`shownReplies`), so the refresh takes it off the card. Nothing clears the mark, so it is
+   * asked first and there is no Undo. Only its author is offered it (`only its author can
+   * change a reply`); a refusal — or `no such reply` when it was already deleted — is shown.
+   */
+  const removeReply = (comment: CommentRow, replyId: string) =>
+    void editGate.run(async () => {
+      try {
+        await changeComment({ op: 'deleteReply', commentId: comment.id, replyId })
+        after()
+        toast.success('Reply deleted.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This reply could not be deleted.'))
+      }
+    })
+
   // This document's threads only — the counts have to agree with the list underneath them,
   // and `comments` is the whole request.
   const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
@@ -1642,6 +1676,7 @@ export function CommentsPane({
       onEdit={(body) => edit(comment, null, body)}
       onEditReply={(replyId, body) => edit(comment, replyId, body)}
       onDelete={() => setDeleting(comment)}
+      onDeleteReply={(replyId) => setDeletingReply({ comment, replyId })}
       canReply={mayReply(comment, legal, meId)}
       canChangeStatus={mayChangeStatus(comment, legal, meId)}
     />
@@ -1756,6 +1791,16 @@ export function CommentsPane({
           disabled={editGate.busy}
           onConfirm={() => remove(deleting)}
           onClose={() => setDeleting(null)}
+        />
+      )}
+      {deletingReply && (
+        <ClaviaConfirm
+          title="Delete Reply"
+          lead="This reply stops showing for everyone on this request. It cannot be brought back."
+          action="Delete"
+          disabled={editGate.busy}
+          onConfirm={() => removeReply(deletingReply.comment, deletingReply.replyId)}
+          onClose={() => setDeletingReply(null)}
         />
       )}
     </aside>
