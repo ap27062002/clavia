@@ -25,6 +25,7 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
@@ -263,6 +264,7 @@ export default function AssistantScreen() {
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
+          <PlaybookCards root={chatBox} />
           <CopilotChat
             onGeneratingResponseChange={(generating) => {
               if (generating) return

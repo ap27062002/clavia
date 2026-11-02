@@ -27,9 +27,11 @@ export interface SharingConfig {
  */
 export const ALL_APP_USERS = 'all-app-users'
 
-/** This deploy's settings: sharing on, a first publish restricted, "Everyone at …" offered. */
+/** This deploy's settings: sharing on, "Everyone at …" offered, and a first publish starts on
+ *  it (LB-208: the publish dialog opens on "Everyone at {{company}}"). */
 export const SHARING: SharingConfig = {
   enableArtifactSharing: true,
+  publishDefaultScope: 'workspace',
   workspaceUserGroupId: ALL_APP_USERS,
 }
 
