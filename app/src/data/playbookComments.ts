@@ -87,23 +87,39 @@ export function playbookCommentsOf(answer: unknown): PlaybookComments {
   }
 }
 
-/** One playbook's threads, read while the panel or the count is on screen, every 30s after. */
-export function usePlaybookComments(playbookId: string | undefined) {
-  const binding = PLAYBOOK_COMMENTS
-  const request = useMemo(() => (binding ? listRequest(binding, playbookId ?? '') : null), [binding, playbookId])
-  const { data, isLoading, error } = useExecuteWorkflowNode(request ?? { context: {}, id: '', inputs: {}, options: {} }, {
-    query: { enabled: !!binding && !!playbookId, refetchInterval: PLAYBOOK_COMMENTS_POLL_MS },
+export interface PlaybookCommentsRead extends PlaybookComments {
+  /** false until the data source exists */
+  available: boolean
+  loading: boolean
+  error: unknown
+}
+
+const UNAVAILABLE: PlaybookCommentsRead = { available: false, threads: [], isOwner: false, loading: false, error: undefined }
+
+/** One playbook's threads, read while the canvas is open and every 30s after. */
+function useLivePlaybookComments(playbookId: string | undefined): PlaybookCommentsRead {
+  const binding = PLAYBOOK_COMMENTS!
+  // ONE object per playbook: a request built fresh each render is a new query key each render
+  const request = useMemo(() => listRequest(binding, playbookId ?? ''), [binding, playbookId])
+  const { data, isLoading, error } = useExecuteWorkflowNode(request, {
+    query: { enabled: !!playbookId, refetchInterval: PLAYBOOK_COMMENTS_POLL_MS },
   })
   const comments = useMemo(() => playbookCommentsOf(data), [data])
   // a refusal that came back as an answer, not a thrown run, is still a refusal
   const refused = (data as { response?: { success?: boolean; message?: string } } | undefined)?.response
   return {
-    available: !!binding,
+    available: true,
     ...comments,
-    loading: !!binding && isLoading,
-    error: error ?? (refused?.success === false ? new Error(refused.message || 'These comments could not be read.') : undefined),
+    loading: isLoading,
+    error: (error ?? (refused?.success === false ? new Error(refused.message || 'These comments could not be read.') : undefined)) as unknown,
   }
 }
+
+/** Until the data source exists there is nothing to read, and no query is made at all. */
+const useNoPlaybookComments = (_playbookId: string | undefined): PlaybookCommentsRead => UNAVAILABLE
+
+/** Chosen once, when the module loads, so every render calls the same hooks. */
+export const usePlaybookComments: (playbookId: string | undefined) => PlaybookCommentsRead = PLAYBOOK_COMMENTS ? useLivePlaybookComments : useNoPlaybookComments
 
 /** Every write; each reads the list again once the server has it. */
 export function usePlaybookCommentActions(playbookId: string | undefined) {

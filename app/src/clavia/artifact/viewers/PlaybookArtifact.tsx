@@ -210,7 +210,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const onLatest = owner ? current === last : current === (pb.published ?? last)
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [commentOn, setCommentOn] = useState<CommentClause | null>(null)
-  const { threads: commentThreads } = usePlaybookComments(row?.id)
+  const comments = usePlaybookComments(row?.id)
+  const commentThreads = comments.threads
   const openCount = commentThreads.filter((t) => t.status !== 'resolved').length
   const shownClauses = latest ? pb.clauses : (versions[current]?.snap.clauses ?? pb.clauses)
   const commentClauses: CommentClause[] = useMemo(
@@ -574,6 +575,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         {commentsOpen && row && (
           <PlaybookComments
             playbookId={row.id}
+            comments={comments}
             clauses={commentClauses}
             canComment={onLatest}
             isOwner={owner}

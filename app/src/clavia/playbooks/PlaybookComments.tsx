@@ -22,7 +22,7 @@ import {
   filterThreads,
   spotChanged,
   usePlaybookCommentActions,
-  usePlaybookComments,
+  type PlaybookCommentsRead,
   type PlaybookComment,
   type PlaybookCommentFilter,
 } from '@/data/playbookComments'
@@ -57,12 +57,6 @@ const nameOf = (people: People, userId: string | undefined, stored: string | und
   const me = people.me.userId
   if (me && userId && String(userId) === String(me)) return 'You'
   return personName(people, userId, stored) ?? 'Someone'
-}
-
-/** How many open threads a playbook has, for the header's Comments button. */
-export function useOpenCommentCount(playbookId: string | undefined) {
-  const { threads, available } = usePlaybookComments(playbookId)
-  return available ? threads.filter((t) => t.status !== 'resolved').length : 0
 }
 
 /** The one place words are typed: a new thread, a reply, or an edit. */
@@ -215,6 +209,7 @@ function Message({
 
 export default function PlaybookComments({
   playbookId,
+  comments,
   clauses,
   canComment,
   isOwner,
@@ -226,6 +221,9 @@ export default function PlaybookComments({
 }: {
   /** the OBJ_lb_playbook record id */
   playbookId: string
+  /** the playbook's threads, read ONCE by the canvas (a second read of the same query here
+   *  froze the page) and handed down */
+  comments: PlaybookCommentsRead
   /** the clauses as they read now, for the pin and for "the spot has changed" */
   clauses: CommentClause[]
   /** false on an older version: threads read, nothing is written */
@@ -240,7 +238,7 @@ export default function PlaybookComments({
 }) {
   const people = usePeople()
   const me = people.me.userId
-  const { threads, currentVersion, loading, error, available } = usePlaybookComments(playbookId)
+  const { threads, currentVersion, loading, error, available } = comments
   const act = usePlaybookCommentActions(playbookId)
   const [filter, setFilter] = useState<PlaybookCommentFilter>('open')
   const [replyTo, setReplyTo] = useState<string | null>(null)
