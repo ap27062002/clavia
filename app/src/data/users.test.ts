@@ -7,6 +7,8 @@ import {
   PEOPLE_PICKER_PAGE,
   UNKNOWN_USER,
   lookUpUsers,
+  PARTIAL_RETRIES,
+  partialRetryIn,
   lookupPages,
   peoplePickerRequest,
   pickerPageOf,
@@ -219,8 +221,43 @@ describe('lookUpUsers', () => {
     expect(partial).toBe(false)
   })
 
+  it('is partial when a refused by-key read still leaves somebody unnamed', async () => {
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
+      JSON.parse(String(init.body)).type === 'ByQuery' ? reply({ response: { objects: [appUser] } }) : reply({}, false),
+    )
+    const { names, partial } = await lookUpUsers(['116448', '109625'])
+    expect(names.get('116448')).toBe('sujal')
+    expect(userLabel(names, '109625')).toBe(UNKNOWN_USER)
+    expect(partial).toBe(true)
+  })
+
+  it('names the ids a by-key read answers and leaves the rest unknown', async () => {
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
+      JSON.parse(String(init.body)).type === 'ByQuery'
+        ? reply({ response: { objects: [] } })
+        : reply({ response: { objects: { 109625: builder }, inaccessibleObjects: ['51870'] } }),
+    )
+    const { names, partial } = await lookUpUsers(['109625', '51870'])
+    expect(names.get('109625')).toBe('Sujal')
+    expect(userLabel(names, '51870')).toBe(UNKNOWN_USER)
+    expect(partial).toBe(false)
+  })
+
   it('throws when every read is refused', async () => {
     vi.stubGlobal('fetch', () => reply({}, false))
     await expect(lookUpUsers(['109625'])).rejects.toThrow('Could not read the names of these users.')
+  })
+})
+
+describe('partialRetryIn', () => {
+  it('asks again in 15 s while partial, then stops after the last retry', () => {
+    expect(partialRetryIn(true, 1)).toBe(15_000)
+    expect(partialRetryIn(true, PARTIAL_RETRIES)).toBe(15_000)
+    expect(partialRetryIn(true, PARTIAL_RETRIES + 1)).toBe(false)
+  })
+
+  it('never asks again for a whole answer', () => {
+    expect(partialRetryIn(false, 1)).toBe(false)
+    expect(partialRetryIn(undefined, 0)).toBe(false)
   })
 })

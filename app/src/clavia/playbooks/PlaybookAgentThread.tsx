@@ -71,7 +71,9 @@ function forgetCase(playbookKey: string) {
   }
 }
 
-/** The tag a playbook's chat puts on its conversations: none (its copilot sends no `chatSource`). */
+/** The tag a playbook's chat puts on its conversations: none (its copilot sends no `chatSource`).
+ *  Keep this in step with the copilot below: if it ever sends a `chatSource`, a reply would
+ *  re-read the wrong lists and the rail would stop showing the conversation move up. */
 const PLAYBOOK_CHAT_TAG: CaseListTag = { chatSource: undefined }
 
 const real = (chatId: string | undefined) => (chatId && chatId !== 'new' ? chatId : undefined)

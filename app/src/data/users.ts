@@ -146,6 +146,14 @@ export async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, s
  *  that page are not 'Unknown user' for the whole five minutes. */
 const PARTIAL_RETRY_MS = 15_000
 
+/** How many times a partial answer is asked again before it is left as it is: a read refused
+ *  for good (a tenant that answers 4xx) must not cost two lookups every 15 s while a list is open. */
+export const PARTIAL_RETRIES = 4
+
+/** Ask again in 15 s while the answer is partial, at most `PARTIAL_RETRIES` times. */
+export const partialRetryIn = (partial: boolean | undefined, reads: number) =>
+  partial && reads <= PARTIAL_RETRIES ? PARTIAL_RETRY_MS : false
+
 const NO_ONE = new Map<string, string>()
 
 /** Names (and emails) for these user ids, in one read. Empty maps while it loads or when it fails. */
@@ -157,7 +165,7 @@ export function useUserNames(ids: readonly (string | undefined)[]) {
     queryFn: () => lookUpUsers(wanted),
     enabled: wanted.length > 0,
     staleTime: (q) => (q.state.data?.partial ? 0 : 5 * 60_000),
-    refetchInterval: (q) => (q.state.data?.partial ? PARTIAL_RETRY_MS : false),
+    refetchInterval: (q) => partialRetryIn(q.state.data?.partial, q.state.dataUpdateCount),
   })
   const names = data?.names ?? NO_ONE
   const emails = data?.emails ?? NO_ONE
