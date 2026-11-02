@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-02: chg.2026-11-02.in-app-source-is-manual — a request made through the form or in a chat says Manual as its source, as one made by hand does; the stored words stay `form` and `chat`, and the Source filter's one Manual choice lists all three.
+- 2026-11-02: chg.2026-11-02.intake-list-scrolls — the Intake list loads as you scroll, 25 per read with one batch read ahead, no Previous or Next, no page in the address and no count line; the paging row had quoted only the code. Playbooks' half waits for part-2-playbooks (findings f.2026-11-02-playbooks-list-has-no-page).
 - 2026-11-01: chg.2026-11-01.teams-roles-visibility — the PM's Teams × Roles access model lands whole: the matrix stated once on dec.2026-11-01.teams-and-roles-decide-visibility, the role layer widening the 2026-10-31 who-may-read answer in two named directions, per-role comment and message visibility (Senior Legal by marked inference), the reporting line answered and deferred, and the mention boundary at the deal team.
 - 2026-11-01: chg.2026-11-01.comments-follow-who-may-read — the comment controls follow who may read and change a comment: + Comment and Comment on selected text for legal only, Reply and status only where the person may, the requester view lists the comments that mention them; legal is the Legal or Admin app role, and every gated read now lets a Default-only requester in.
 - 2026-11-01: chg.2026-11-01.email-with-outlook-built — Email with Outlook is built: the dialog follows legal-email.create, Open in Outlook hands a draft with the approved versions to Outlook through Legal Email | Create, and a legal admin is told by the Admin app role.

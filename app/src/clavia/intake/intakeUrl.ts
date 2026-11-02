@@ -7,8 +7,6 @@ export type ListFilterKey = 'statuses' | 'assignees' | 'submitters' | 'sources' 
 export interface ListUrlState<V extends string> {
   view: V
   picked: Record<ListFilterKey, string[]>
-  /** 0-based in the screen; 1-based in the address, as people count pages */
-  page: number
   q: string
 }
 
@@ -28,13 +26,11 @@ export function readListUrl<V extends string>(
   defaultView: V,
 ): ListUrlState<V> {
   const v = params.get('view') as V | null
-  const page = Number.parseInt(params.get('page') ?? '', 10)
   const picked = {} as Record<ListFilterKey, string[]>
   for (const [key, name] of Object.entries(FILTER_PARAM) as [ListFilterKey, string][]) picked[key] = list(params.get(name))
   return {
     view: v && views.includes(v) ? v : defaultView,
     picked,
-    page: Number.isFinite(page) && page > 1 ? page - 1 : 0,
     q: params.get('q') ?? '',
   }
 }
@@ -50,7 +46,9 @@ export function writeListUrl<V extends string>(
   set('view', state.view === defaultView ? undefined : state.view)
   for (const [key, name] of Object.entries(FILTER_PARAM) as [ListFilterKey, string][]) set(name, state.picked[key].join(','))
   set('q', state.q.trim() || undefined)
-  set('page', state.page > 0 ? String(state.page + 1) : undefined)
+  // the list loads as you scroll, so how far you scrolled is not part of the address; an old
+  // link's `page` is dropped on the first change
+  next.delete('page')
   return next
 }
 
