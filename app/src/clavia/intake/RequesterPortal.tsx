@@ -22,7 +22,7 @@
 // the gated read (`Legal Intake | List Comments (gated)`) sends someone outside legal only the
 // threads that mention them, never the rest, and they may reply to those here. They never start
 // one: only legal does (`only legal can start a comment thread`).
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -103,14 +103,20 @@ export default function RequesterPortal() {
     forgetFailed(ENTITY.legalActivity)
     refetchActivity()
   }
-  // A PAGE WITH NO MESSAGE ON IT IS NOT "NO MESSAGES" (LB-133). A page is the newest 50 lines
-  // of any kind the reader may see; when every one of them is a status move or an upload, the
-  // replies are further back. So while nothing on screen is a message and older lines exist,
-  // the next page is read on its own, until a message turns up or the thread ends.
+  // A PAGE WITH NO MESSAGE ON IT IS NOT "NO MESSAGES" (LB-133). A requester is only ever sent
+  // the lines marked for them, but legal previewing this view reads every line and keeps the
+  // marked ones here, so its newest 50 can all be status moves and uploads with the replies
+  // further back. While nothing on screen is a message and older lines exist, the next page is
+  // read on its own — and only while each read brings more lines, so a count that no longer
+  // matches the stored rows cannot keep it reading for ever.
   const messagesHere = (activityRows ?? []).some((a) => a.portal === true)
+  const autoRead = useRef<{ id: string | undefined; lines: number }>({ id: undefined, lines: -1 })
   useEffect(() => {
-    if (readRows && !activityError && !messagesHere && moreActivity) setActivityPages((p) => p + 1)
-  }, [readRows, activityError, messagesHere, moreActivity])
+    if (!readRows || activityError || messagesHere || !moreActivity) return
+    const grew = autoRead.current.id !== r?.id || readRows.length > autoRead.current.lines
+    autoRead.current = { id: r?.id, lines: readRows.length }
+    if (grew) setActivityPages((p) => p + 1)
+  }, [readRows, activityError, messagesHere, moreActivity, r?.id])
   // THE DOCUMENT READ IS NOT NARROWED, on purpose. Nobody marks a document shared — the PM
   // took sharing out (pm:answers.md:81 "everyone on a request sees every document on it"),
   // so `legal_document.shared` is a column nothing sets, and filtering on it showed the
@@ -435,7 +441,7 @@ export default function RequesterPortal() {
             {/* newest first, so the older messages are asked for at the foot of the list */}
             {!!activityError && said.length > 0 && (
               <div className="rqx-fail">
-                <EmptyState size="inline" tone="error" line="Earlier messages could not be loaded." />
+                <EmptyState size="inline" tone="error" line="Some messages could not be loaded." />
                 <button className="pb-btn" type="button" onClick={retryMessages}>
                   Try again
                 </button>

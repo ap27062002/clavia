@@ -434,7 +434,7 @@ the code.
 | screen.requester-portal.k.before-first-answer | before-first-answer | legal-request.r.the-requester-view-waits-for-who-is-looking |
 | screen.requester-portal.k.loads-in-pieces | loads-in-pieces | legal-request.r.the-requester-view-waits-for-who-is-looking |
 | screen.requester-portal.k.partly-loaded | partly-loaded | legal-request.r.the-requester-view-waits-for-who-is-looking |
-| screen.requester-portal.k.piece-fails | piece-fails | n/a: the rest of the page still shows; failed comments show their own error box, and a failed thread or documents read shows No messages yet or No documents yet |
+| screen.requester-portal.k.piece-fails | piece-fails | n/a: the rest of the page still shows; failed comments show their own error box; a failed thread read says The messages could not be loaded, with Try again, and a failed later read keeps the messages already shown and says Some messages could not be loaded (LB-133); a failed documents read shows No documents yet |
 | screen.requester-portal.k.direct-link | direct-link | legal-request.x.roger-opens-his-link |
 | screen.requester-portal.k.filter-cleared | filter-cleared | n/a: the requester view has no filter to clear |
 | screen.request-artifact.k.figures | figures | n/a: the preview shows no number or total, only the draft's own words and dates |
