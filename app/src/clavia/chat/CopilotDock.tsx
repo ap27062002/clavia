@@ -1,8 +1,13 @@
-// The composer under a copilot chat: ours, not the copilot's, so the chat keeps what every other
-// chat's composer has — the + menu (files and tools), dictation and the model picker (LB-229,
-// LB-274). It sends through the copilot, and its send button is Stop while Clavia answers. The
-// copilot's own composer is hidden by `data-own-composer="true"` on the chat's box (clavia.css).
-import { useEffect, useRef } from 'react'
+// The composer under a copilot chat: ours, not the copilot's, so every chat has the same one —
+// the + menu (files, a folder and tools), dictation and the model picker (LB-229, LB-274). It
+// sends through the copilot, and its send button is Stop while Clavia answers.
+//
+// The chat's box (a sibling of this dock under the copilot's provider) carries
+// `data-own-composer="true"`, and clavia.css hides the copilot's own composer there. The
+// copilot draws its clarification card (the agent's questions) in that same input panel, in
+// the composer's place; while the card is up the dock marks the box `data-lb-asking`, the panel
+// shows again with the card in it, and the dock steps aside, as the composer would.
+import { useEffect, useRef, useState } from 'react'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import Composer from '@/clavia/chat/Composer'
@@ -12,17 +17,32 @@ import { dockInsets } from '@/clavia/chat/dockInsets'
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
 const REPLY_COLUMN = `${COLUMN}[data-message-type="brand"]`
+/** the copilot's input panel: its composer, or its clarification card in the composer's place */
+const PANEL = '[data-name="copilot-input-panel"]'
+
+/**
+ * Whether the copilot's input panel holds its clarification card. The panel holds either the
+ * composer (a ProseMirror editor) or the card; the card has buttons (its options, Close) and
+ * no editor. A panel still loading has neither.
+ */
+const asking = (chat: HTMLElement) => {
+  const panel = chat.querySelector(PANEL)
+  return !!panel && !panel.querySelector('.ProseMirror') && !!panel.querySelector('button')
+}
 
 /**
  * Pads the dock to the copilot's message column, so the composer sits in it, centred as the
  * messages are and as wide (LB-274). The copilot's row insets depend on its size and on whether
  * the scrollbar overlays the page, so the column is measured rather than assumed. Until the chat
- * has a message the CSS defaults (the copilot's own insets) hold.
+ * has a message the CSS defaults (the copilot's own insets) hold. Also reports when the copilot
+ * shows its clarification card.
  */
-function useColumnInsets(dock: React.RefObject<HTMLDivElement | null>) {
+function useChatBox(dock: React.RefObject<HTMLDivElement | null>, onAsking: (on: boolean) => void) {
+  const report = useRef(onAsking)
+  report.current = onAsking
   useEffect(() => {
     const el = dock.current
-    const chat = el?.closest('.cv-copilot')?.querySelector<HTMLElement>('.cv-copilot-chat')
+    const chat = el?.parentElement?.querySelector<HTMLElement>('[data-own-composer="true"]')
     if (!el || !chat) return
     let column: HTMLElement | null = null
     let frame = 0
@@ -38,19 +58,28 @@ function useColumnInsets(dock: React.RefObject<HTMLDivElement | null>) {
     const later = () => {
       if (!frame) frame = requestAnimationFrame(measure)
     }
+    const look = () => {
+      const on = asking(chat)
+      if (on) chat.dataset.lbAsking = ''
+      else delete chat.dataset.lbAsking
+      report.current(on)
+    }
     measure()
+    look()
     const sizes = new ResizeObserver(later)
     sizes.observe(el)
     sizes.observe(chat)
-    // a first message, or another chat's: look again only while there is no column to measure
     const watch = new MutationObserver(() => {
+      // a first message, or another chat's: measure again only while there is no column
       if (!column?.isConnected) later()
+      look()
     })
     watch.observe(chat, { childList: true, subtree: true })
     return () => {
       sizes.disconnect()
       watch.disconnect()
       cancelAnimationFrame(frame)
+      delete chat.dataset.lbAsking
     }
   }, [dock])
 }
@@ -59,9 +88,11 @@ export default function CopilotDock({ placeholder = 'Write a message…', hidden
   const { sendMessage, stopResponse } = useCopilotActions()
   const { isGenerating } = useCopilotStatus()
   const dock = useRef<HTMLDivElement>(null)
-  useColumnInsets(dock)
+  // the copilot's clarification card takes the composer's place
+  const [asked, setAsked] = useState(false)
+  useChatBox(dock, setAsked)
   return (
-    <div ref={dock} className="thread-dock lb-copilot-dock" hidden={hidden}>
+    <div ref={dock} className="thread-dock lb-copilot-dock" hidden={hidden || asked}>
       <Composer
         mini
         ariaLabel="Write a message"

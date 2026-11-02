@@ -15,7 +15,14 @@ export const CLAVIA_AGENT_ID = 'clavia_agent'
  * The copilot props every Clavia chat uses, each load-bearing:
  *   size="lg"                  the wider layout, which can open the canvas beside the chat
  *   colorScheme="light"        NOT `system` — a dark-mode machine paints white text on white
- *   allowAttachments={false}   attaching leads the agent to the Doc API orbit does not serve
+ *   allowAttachments={false}   the COPILOT's own composer: attaching there led the agent to the
+ *                              Doc API orbit does not serve. Every chat now hides that composer
+ *                              and sends through ours (CopilotDock), whose + menu attaches files
+ *                              and folders; that path works: a .docx attached in Build with AI
+ *                              (PR #246's build, 2 Nov) was read by the agent (its 3-year term,
+ *                              30 days, England & Wales) and built into a playbook, with no Doc
+ *                              API call. So this stays false and only the copilot's composer
+ *                              is affected.
  *   showMessageActions={false} Retry is dead on this tenant's AI_AGENT copilot config
  * AssistantScreen's notes say why in full.
  */

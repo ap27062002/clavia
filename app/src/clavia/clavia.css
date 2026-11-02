@@ -6407,12 +6407,16 @@ body > .cc-panel {
 @keyframes pb-loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pb-loading-spin { animation-duration: 2.4s; } }
 
-/* A chat with a composer of its own (CopilotDock: Submit with AI, a playbook's chat; LB-274, LB-229)
-   hides the copilot's. The copilot draws it in its input panel, sticky at the bottom once there are
+/* A chat with a composer of its own (CopilotDock: every copilot chat — New Chat, Submit with AI,
+   a playbook's chat, Ask about a request; LB-274, LB-229) hides the copilot's. The copilot draws it in its input panel, sticky at the bottom once there are
    messages, and in the middle of the empty chat before the first one, where only the panel's
    data-name finds it; without that, an empty playbook chat showed two composers. */
-.cv-copilot-chat[data-own-composer="true"] .copilot-center-align > .sticky.bottom-0,
-.cv-copilot-chat[data-own-composer="true"] [data-name="copilot-input-panel"] { display: none; }
+[data-own-composer="true"]:not([data-lb-asking]) .copilot-center-align > .sticky.bottom-0,
+[data-own-composer="true"]:not([data-lb-asking]) [data-name="copilot-input-panel"] { display: none; }
+/* The copilot draws its clarification card (the agent's questions) in that same panel, in its
+   composer's place. While the card is up, CopilotDock marks the box data-lb-asking: the panel
+   shows with the card, and our dock steps aside. A Commenter still sees neither
+   ([data-can-send="false"] above). */
 /* CopilotDock measures the copilot's message column and pads the dock to it, so our composer
    sits in that column; before the first message, the copilot's row insets (20px, and 4px plus
    the scrollbar's gutter) */
