@@ -72,6 +72,50 @@ function mergeClose(ops: Op[], before: string): Op[] {
   return merged;
 }
 
+// full-width pairs too: contracts drafted in CJK locales write "ten（10）"
+const CLOSER: Record<string, string> = { '(': ')', '[': ']', '{': '}', '（': '）', '［': '］', '｛': '｝' };
+const OPENER: Record<string, string> = Object.fromEntries(Object.entries(CLOSER).map(([open, close]) => [close, open]));
+
+// the brackets an edit's struck text opens and does not close, innermost last, and the closers
+// it has with no opener before them, in order
+function openBrackets(text: string): { opens: string[]; strayClosers: string[] } {
+  const opens: string[] = [];
+  const strayClosers: string[] = [];
+  for (const char of text) {
+    if (CLOSER[char]) opens.push(char);
+    else if (OPENER[char]) {
+      if (opens.length && opens[opens.length - 1] === OPENER[char]) opens.pop();
+      else strayClosers.push(char);
+    }
+  }
+  return { opens, strayClosers };
+}
+
+/**
+ * A bracket pair is one unit: an edit that strikes '(' and stops at the ')' right after it takes
+ * the ')' in too, on both sides, so 'ten (10' -> 'three (3' with the ')' left standing becomes
+ * 'ten (10)' -> 'three (3)'. The same at the start for a ')' whose '(' sits just before the edit.
+ * Only brackets the before text has right at the edit's edge are taken; the clause reads the same.
+ */
+function closeBrackets(ops: Op[], before: string): Op[] {
+  return ops.map((op) => {
+    if (op.from === op.to) return op;
+    const { opens, strayClosers } = openBrackets(before.slice(op.from, op.to));
+    let { from, to, text } = op;
+    while (opens.length && before[to] === CLOSER[opens[opens.length - 1]]) {
+      text += before[to];
+      to += 1;
+      opens.pop();
+    }
+    while (strayClosers.length && from > 0 && before[from - 1] === OPENER[strayClosers[0]]) {
+      text = before[from - 1] + text;
+      from -= 1;
+      strayClosers.shift();
+    }
+    return { from, to, text };
+  });
+}
+
 export interface DiffArgs {
   before: string;
   after: string;
@@ -90,7 +134,8 @@ export function diffOps({ before, after, originalText }: DiffArgs): {
   let ops = rawOps(before, after).filter(
     (op) => !(before.slice(op.from, op.to).trim() === '' && op.text.trim() === ''),
   );
-  ops = mergeClose(ops, before);
+  // a bracket the merged edit opens is closed inside it; an edit it now touches joins it
+  ops = mergeClose(closeBrackets(mergeClose(ops, before), before), before);
   // never TYPE a bare label ('21.', '(b)') the agent's original already had: Word numbers it
   const origSquash = squash(originalText);
   ops = ops.filter((op) => {
