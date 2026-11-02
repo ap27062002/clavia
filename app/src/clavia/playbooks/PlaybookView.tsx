@@ -206,7 +206,7 @@ export default function PlaybookView({
   const editable = vi == null && !readOnly
   const src = vi == null ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
   // the clause list, on the left beside the sheet at any width, open unless the person hid it
-  const listHidden = useArtifactStore((s) => s.idxHidden)
+  const idxHidden = useArtifactStore((s) => s.idxHidden)
   const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
   /* a narrow playbook (comments open, or docked beside the chat) keeps the list beside the
      sheet, slimmer (LB-290; it used to step aside and open over the sheet, PB-04, PB-05) */
@@ -776,7 +776,7 @@ export default function PlaybookView({
 
   /* ── the index ── */
   const index = (
-    <aside className={`pbv-idx${listHidden ? ' is-hidden' : ''}`} ref={idxRef} inert={listHidden}>
+    <aside className={`pbv-idx${idxHidden ? ' is-hidden' : ''}`} ref={idxRef} inert={idxHidden}>
       <div className="pbv-idx-head">
         <span className="pbv-cap">Clauses</span>
         <span className="pb-grow" />
@@ -1201,7 +1201,7 @@ export default function PlaybookView({
   return (
     <div
       ref={rootRef}
-      className={`pbv${listHidden ? ' is-idx-hidden' : ''}${narrow ? ' is-narrow' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}
+      className={`pbv${idxHidden ? ' is-idx-hidden' : ''}${narrow ? ' is-narrow' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}
     >
       <div className="pbv-idx-wrap">{index}</div>
       <div className="pbv-scroll" ref={scroll}>
