@@ -1910,8 +1910,11 @@ export function useRequestsPage(args: {
     'intake-requests',
     GATED_READS.requests,
     { object: ENTITY.legalRequest, where, search, sort, limit: REQUESTS_PAGE_SIZE, offset: page * REQUESTS_PAGE_SIZE },
-    // `where`, `sort` and `search` are declared as text and parsed by the automation
-    { where: JSON.stringify(where), sort: JSON.stringify(sort), search: JSON.stringify(search ?? {}), offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
+    // `where` and `sort` go as LISTS. The automation's start step declares them as arrays,
+    // and a JSON string there arrives as nothing: every view, filter and sort was dropped on
+    // the server, so each count said the whole total and the rows came back unordered.
+    // `search` is declared as an object and the text form reaches the code, which parses it.
+    { where, sort, search: JSON.stringify(search ?? {}), offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
   )
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
@@ -1927,7 +1930,8 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
     'intake-request-count',
     GATED_READS.requests,
     { object: enabled ? ENTITY.legalRequest : '', where, limit: 1 },
-    { where: JSON.stringify(where), sort: '[]', search: '{}', offset: 0, limit: 1, count_only: true },
+    // lists, not text — see useRequestsPage
+    { where, sort: [], search: '{}', offset: 0, limit: 1, count_only: true },
   )
   return result.loading ? undefined : result.total
 }
