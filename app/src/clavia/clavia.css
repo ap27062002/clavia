@@ -6354,8 +6354,12 @@ body > .cc-panel {
 @keyframes pb-loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pb-loading-spin { animation-duration: 2.4s; } }
 
-/* Submit with AI keeps its own composer once the chat has started (LB-274) */
-.cv-copilot-chat[data-own-composer="true"] .copilot-center-align > .sticky.bottom-0 { display: none; }
+/* A chat with a composer of its own (CopilotDock: Submit with AI, a playbook's chat; LB-274, LB-229)
+   hides the copilot's. The copilot draws it in its input panel, sticky at the bottom once there are
+   messages, and in the middle of the empty chat before the first one, where only the panel's
+   data-name finds it; without that, an empty playbook chat showed two composers. */
+.cv-copilot-chat[data-own-composer="true"] .copilot-center-align > .sticky.bottom-0,
+.cv-copilot-chat[data-own-composer="true"] [data-name="copilot-input-panel"] { display: none; }
 
 /* ---- Submit with AI: the request in the chat, and commenting on it (LB-277, LB-275) ----
    proto:src/artifacts.css "commenting"; the request card's parts are what a comment points at */
