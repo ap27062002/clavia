@@ -64,15 +64,13 @@ describe('what someone outside legal may do on a thread', () => {
   })
 })
 
-// legal-comment.r.a-thread-is-kept-whole-and-for-ever: a reply is never erased from here
+// legal-comment.r.only-its-author-may-edit-or-delete-it, on a reply
 describe("a reply's ⋯", () => {
-  it('offers its author Edit and nothing else', () => {
-    expect(replyWays(true)).toEqual(['edit'])
+  // Sujal Aggarwal, 2026-11-02 (LB-278): a reply's Delete hides it and keeps its words
+  it('offers its author Edit and Delete, in that order', () => {
+    expect(replyWays(true)).toEqual(['edit', 'delete'])
   })
-  it('offers anyone else nothing', () => {
+  it('offers anyone else nothing — no Edit, no Delete', () => {
     expect(replyWays(false)).toEqual([])
-  })
-  it('never offers delete, to anyone', () => {
-    expect([...replyWays(true), ...replyWays(false)]).not.toContain('delete')
   })
 })
