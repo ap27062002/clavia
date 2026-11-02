@@ -10,6 +10,7 @@ describe('tidyLine', () => {
     })
     expect(tidyLine('replied on v2: Yes, two years.', undefined, { v: 2 })).toEqual({ what: 'replied', body: 'Yes, two years.' })
     expect(tidyLine('resolved a comment on v2', undefined, { v: 2 })).toEqual({ what: 'resolved a comment', body: undefined })
+    expect(tidyLine('handed a comment on v1 to Sujal Aggarwal', undefined, { v: 1 })).toEqual({ what: 'handed a comment to Sujal Aggarwal', body: undefined })
   })
   it('leaves a new version\'s number to the chip too, and its name to the body', () => {
     expect(tidyLine('added v2 of One-way NDA: One way nda V2', undefined, { v: 2 })).toEqual({ what: 'added', body: 'One way nda V2' })
