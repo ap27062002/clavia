@@ -5089,6 +5089,18 @@ body[data-bare] .br-pane { display: none; }
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */
 .lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) { padding-inline-start: 32px; }
+/* The copilot widens a wide table past the column (98cqw, centred on a column it takes as
+   unindented). The 32px indent above pushes that table past the chat's right edge, and the chat
+   scrolls sideways: give the indent back on the table's width, and once the column is a full
+   760px (from 906px, where the copilot's gutter stops being a fixed 4rem) half of it on its start. */
+.lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) .markdown-table-container[data-table-expansion="true"] {
+  width: calc(98cqw - 32px);
+}
+@container (min-width: 906px) {
+  .lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) .markdown-table-container[data-table-expansion="true"] {
+    margin-inline-start: calc(-1 * var(--markdown-table-gutter-width) - 16px);
+  }
+}
 
 /* a cascade off a menu row (styles.css .menu-sub) */
 .menu-sub { position: fixed; z-index: 430; min-width: 232px; animation: menuIn .14s var(--ease) backwards; }
