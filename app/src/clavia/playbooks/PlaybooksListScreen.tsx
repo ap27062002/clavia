@@ -198,23 +198,17 @@ export default function PlaybooksListScreen() {
   const ofStatus = (p: Row) => status === 'any' || (p.status ?? 'draft') === status
   const allTabs = [{ key: 'all', match: () => true } as Pick<ListTab<Row>, 'key' | 'match'>, ...tabs]
 
-  // a row opens as the enterprise chat's does (ArtifactsManager): your own in its chat, and
-  // anyone else's published one on its Details page — the page its link opens
-  const openRow = (row: Row) => {
-    const { path, edit } = rowOpensAt(row, me.userId)
-    // your own goes straight to its chat, not through its page first, which would wait on the
-    // playbook loading before moving on; the link page leads with Back to here when a row
-    // opened it (isFromArtifactPage there)
-    if (edit) navigate(`/chat/${pbThreadId(row.playbook_key)}`)
-    else navigate(path, { state: { fromList: true } })
-  }
-
   // View: the playbook on its own page, never its chat — your own at its key, anyone else's
   // where a row of it opens (its Details page once published)
   const view = (row: Row) =>
     navigate(isOwner(row, me.userId) ? playbookPath(row.playbook_key) : rowOpensAt(row, me.userId).path, {
       state: { fromList: true },
     })
+  // A ROW OPENS THE PLAYBOOK, exactly as View does (LB-221). It used to open your own in its
+  // chat, so clicking a playbook in a list of playbooks landed in a conversation instead of on
+  // the playbook. The chat is one choice away, on Edit with Chat in the row menu and in the
+  // playbook's own header.
+  const openRow = view
   // Edit with Chat: straight into its chat, the playbook docked beside it (ThreadScreen opens it)
   const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)
   // Duplicate, the prototype's way: "<name> copy" lands under the list's newest and glows, and
