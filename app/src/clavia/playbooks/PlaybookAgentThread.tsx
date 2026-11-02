@@ -80,7 +80,8 @@ const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a
  * are read for the playbook their runtime context names (the list rows may not carry it).
  */
 function useLatestCase(playbookKey: string, skip: boolean): string | null | undefined {
-  const { cases, isLoading } = useRecentCases()
+  // a playbook's chat is never New Chat's: only the untagged conversations can be it
+  const { cases, isLoading } = useRecentCases(20, { newChat: false })
   const readConversation = useReadConversation()
   // a conversation can only be read once the copilot's config names the automation that reads it
   const { isLoading: configLoading } = useCopilotConfig(CopilotConfigType.AIAgent)

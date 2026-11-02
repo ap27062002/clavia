@@ -30,7 +30,7 @@ import {
   useExecuteWorkflowNode,
   useExecuteWorkflowNodeMutation,
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
-import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
+import { CLAVIA_AGENT_ID, NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 import { CALLABLES_CONTEXT } from '@/data/copilotCase'
 
 /** The platform automations a conversation's menu calls, by their `platform_automation` id. */
@@ -88,7 +88,7 @@ export const BY_LAST_MESSAGE = { field: 'properties_lastFanMessageTime', order: 
  * pin first, and the rest leave them out, newest last message first, as the enterprise
  * chat's two sidebar lists do.
  */
-export function caseListParameters(input: { pinned: boolean; limit?: number; aiAgentId?: string }) {
+export function caseListParameters(input: { pinned: boolean; limit?: number; aiAgentId?: string; chatSource?: string }) {
   return {
     copilotType: 'AI_AGENT',
     page: { offset: 0, limit: input.limit ?? (input.pinned ? 100 : 20) },
@@ -96,7 +96,58 @@ export function caseListParameters(input: { pinned: boolean; limit?: number; aiA
     isBookmarked: input.pinned,
     aiAgentId: input.aiAgentId ?? CLAVIA_AGENT_ID,
     ...(input.pinned ? { SortBy: { field: 'cTm', order: 'DESC' } } : { SortBy: BY_LAST_MESSAGE, excludePinSpace: true, excludePinAgent: true }),
+    ...(input.chatSource ? { chatSource: input.chatSource } : {}),
   }
+}
+
+/**
+ * The tags of the conversations the person's lists show: none (a playbook's chat, Build with
+ * AI's) and New Chat's. The platform's list answers one tag per read — no tag at all answers
+ * only the untagged ones — so each list is read once per tag and the answers merged.
+ */
+export const LISTED_SOURCES: readonly (string | undefined)[] = [undefined, NEW_CHAT_SOURCE]
+
+/** Which of two cases a list puts first: below zero for `a`. */
+export type CaseOrder = (a: ChatCase, b: ChatCase) => number
+
+const newestFirst: CaseOrder = (a, b) => (caseAt(b) ?? 0) - (caseAt(a) ?? 0)
+const byName = (c: ChatCase) => unmark(c.summary)?.trim() ?? ''
+
+/** The order each History sort puts the merged rows in, as the platform orders each read. */
+export const HISTORY_ORDER: Record<HistorySort, CaseOrder> = {
+  recent: newestFirst,
+  oldest: (a, b) => -newestFirst(a, b),
+  az: (a, b) => byName(a).localeCompare(byName(b)),
+  za: (a, b) => byName(b).localeCompare(byName(a)),
+}
+
+/** The pinned list's order: the case made last first (the read's `cTm` DESC). */
+export const PINNED_ORDER: CaseOrder = (a, b) => (b.createdTime ?? 0) - (a.createdTime ?? 0)
+
+/**
+ * Merges lists the platform already sorted into one, keeping each list's own order (only
+ * the heads are compared, so a field the rows do not carry, like the last message's time,
+ * still decides within a list), at most `limit` rows, a case once. `taken` says how many
+ * rows of each list were used, so a paged read knows where each list goes on from.
+ */
+export function mergeCaseLists(lists: ChatCase[][], order: CaseOrder, limit = Infinity): { cases: ChatCase[]; taken: number[] } {
+  const taken = lists.map(() => 0)
+  const cases: ChatCase[] = []
+  const seen = new Set<string>()
+  while (cases.length < limit) {
+    let pick = -1
+    lists.forEach((list, i) => {
+      const head = list[taken[i]!]
+      if (head && (pick < 0 || order(head, lists[pick]![taken[pick]!]!) < 0)) pick = i
+    })
+    if (pick < 0) break
+    const c = lists[pick]![taken[pick]!++]!
+    if (!seen.has(c.caseId)) {
+      seen.add(c.caseId)
+      cases.push(c)
+    }
+  }
+  return { cases, taken }
 }
 
 /** The History page's sort menu, in its order, with the `SortBy` each one sends. */
@@ -117,7 +168,7 @@ export const HISTORY_PINNED_LIMIT = 2000
  * One read for the History page: its pinned list (one page) or a page of its Recents, in the
  * chosen order, narrowed by what was typed in its search box.
  */
-export function historyListParameters(input: { pinned: boolean; sort: HistorySort; search?: string; offset?: number }) {
+export function historyListParameters(input: { pinned: boolean; sort: HistorySort; search?: string; offset?: number; chatSource?: string }) {
   const sort = HISTORY_SORTS.find((s) => s.key === input.sort) ?? HISTORY_SORTS[0]
   const q = input.search?.trim()
   return {
@@ -131,6 +182,7 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
     includeAllChats: true,
     SortBy: sort.sortBy,
     ...(q ? { searchQuery: q } : {}),
+    ...(input.chatSource ? { chatSource: input.chatSource } : {}),
   }
 }
 
@@ -226,25 +278,45 @@ export function useChatCase(caseId: string | undefined) {
   return { record, missing: isSuccess && !record, refetch }
 }
 
-/** The person's pinned conversations with the agent. Shared by every screen that asks. */
-export function usePinnedCases() {
+/** One read of a rail list, for one tag. Left disabled, it reads nothing and is not loading. */
+function useCaseListRead(input: { pinned: boolean; limit?: number; chatSource?: string }, enabled = true) {
   const { byType } = useCaseAutomations()
   const automationId = byType[CASE_AUTOMATION.list] ?? ''
-  const request = useMemo(() => callAutomation(automationId, caseListParameters({ pinned: true })), [automationId])
+  const { pinned, limit, chatSource } = input
+  const request = useMemo(() => callAutomation(automationId, caseListParameters({ pinned, limit, chatSource })), [automationId, pinned, limit, chatSource])
   // read again when the window comes back into focus, as the enterprise chat's sidebar does
-  const { data, isLoading, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId, refetchOnWindowFocus: true } })
-  const cases = useMemo(() => casesOf(data), [data])
-  return { cases, isLoading: isLoading || !automationId, refetch }
+  const { data, isLoading, isError } = useExecuteWorkflowNode(request, {
+    query: { enabled: enabled && !!automationId, refetchOnWindowFocus: true },
+  })
+  return { data, isLoading: enabled && (isLoading || !automationId), isError: enabled && isError }
 }
 
-/** The person's other conversations with the agent: not pinned, not archived, newest first. */
-export function useRecentCases(limit = 20) {
-  const { byType } = useCaseAutomations()
-  const automationId = byType[CASE_AUTOMATION.list] ?? ''
-  const request = useMemo(() => callAutomation(automationId, caseListParameters({ pinned: false, limit })), [automationId, limit])
-  const { data, isLoading, isError } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId, refetchOnWindowFocus: true } })
-  const cases = useMemo(() => casesOf(data), [data])
-  return { cases, hasMore: hasMoreOf(data), isLoading: isLoading || !automationId, isError }
+/** The person's pinned conversations with the agent, untagged and New Chat's. Shared by every screen that asks. */
+export function usePinnedCases() {
+  const untagged = useCaseListRead({ pinned: true })
+  const newChat = useCaseListRead({ pinned: true, chatSource: NEW_CHAT_SOURCE })
+  const cases = useMemo(() => mergeCaseLists([casesOf(untagged.data), casesOf(newChat.data)], PINNED_ORDER).cases, [untagged.data, newChat.data])
+  return { cases, isLoading: untagged.isLoading || newChat.isLoading }
+}
+
+/**
+ * The person's other conversations with the agent: not pinned, not archived, newest first —
+ * New Chat's among them unless `newChat` is false (a playbook's chat looks only at its own kind).
+ */
+export function useRecentCases(limit = 20, { newChat: withNewChat = true }: { newChat?: boolean } = {}) {
+  const untagged = useCaseListRead({ pinned: false, limit })
+  const newChat = useCaseListRead({ pinned: false, limit, chatSource: NEW_CHAT_SOURCE }, withNewChat)
+  return useMemo(() => {
+    const lists = [casesOf(untagged.data), withNewChat ? casesOf(newChat.data) : []]
+    const { cases, taken } = mergeCaseLists(lists, newestFirst, limit)
+    return {
+      cases,
+      // either read had more, or the two together ran past the limit
+      hasMore: hasMoreOf(untagged.data) || (withNewChat && hasMoreOf(newChat.data)) || taken.some((n, i) => n < lists[i]!.length),
+      isLoading: untagged.isLoading || newChat.isLoading,
+      isError: untagged.isError || newChat.isError,
+    }
+  }, [untagged.data, untagged.isLoading, untagged.isError, newChat.data, newChat.isLoading, newChat.isError, withNewChat, limit])
 }
 
 /** Whether a cached query is one of the case-list reads (the rail's two, the History page's). */
@@ -423,13 +495,25 @@ export function useHistoryCases(input: { pinned: boolean; sort: HistorySort; sea
   const { data, isPending, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     // the key carries the request, so a write's re-read (useChatCaseActions) finds it
     queryKey: [HISTORY_QUERY, first],
-    initialPageParam: 0,
+    // where each tag's read goes on from (LISTED_SOURCES' order); null once that read is done
+    initialPageParam: LISTED_SOURCES.map(() => 0) as (number | null)[],
     // `meta` is the provider's (apiDomain, the app's headers): a direct call does not inherit it
     queryFn: async ({ pageParam, signal, meta }) => {
-      const answer = await executeWorkflowNode(callAutomation(automationId, historyListParameters({ pinned, sort, search, offset: pageParam })), { meta }, signal)
-      return { cases: casesOf(answer), hasMore: hasMoreOf(answer) }
+      const read = (chatSource: string | undefined, offset: number) =>
+        executeWorkflowNode(callAutomation(automationId, historyListParameters({ pinned, sort, search, offset, chatSource })), { meta }, signal)
+      const answers = await Promise.all(LISTED_SOURCES.map((source, i) => (pageParam[i] == null ? undefined : read(source, pageParam[i]))))
+      const lists = answers.map((a) => (a === undefined ? [] : casesOf(a)))
+      // a page is the first HISTORY_PAGE of the merged reads (the pinned list is one page of all)
+      const { cases, taken } = mergeCaseLists(lists, HISTORY_ORDER[sort], pinned ? Infinity : HISTORY_PAGE)
+      const next = pageParam.map((offset, i) => {
+        if (offset == null) return null
+        // rows read but not shown this time are read again from here
+        const more = hasMoreOf(answers[i]) || taken[i]! < lists[i]!.length
+        return more ? offset + taken[i]! : null
+      })
+      return { cases, next }
     },
-    getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),
+    getNextPageParam: (last) => (pinned || last.next.every((o) => o == null) ? undefined : last.next),
     enabled: !!automationId,
     refetchOnWindowFocus: true,
     // a new search keeps the rows on screen until its answer lands
