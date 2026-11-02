@@ -1834,7 +1834,9 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     })
   }
   if (filters.sources?.length) {
-    where.push({ property: 'properties.source', filter: { operator: 'IN', value: filters.sources } })
+    // Manual covers the form and chat too: all three say Manual on screen (common.tsx, sourceLabel)
+    const sources = filters.sources.includes('manual') ? [...new Set([...filters.sources, 'form', 'chat'])] : filters.sources
+    where.push({ property: 'properties.source', filter: { operator: 'IN', value: sources } })
   }
   if (filters.statuses?.length) {
     where.push({

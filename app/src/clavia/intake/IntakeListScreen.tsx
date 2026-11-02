@@ -48,6 +48,8 @@ import {
   Due,
   Person,
   Source,
+  sourceLabel,
+  ManualMark,
   REQUEST_STATUSES,
   STATUS_STYLE,
   StatusButton,
@@ -306,7 +308,7 @@ export default function IntakeListScreen() {
   const activeFilters = (Object.keys(picked) as FilterKey[]).reduce((n, k) => n + picked[k].length, 0)
   const nameOf = (key: FilterKey, v: string): string => {
     if (key === 'statuses') return labelOf(REQUEST_STATUS_LABEL, v) || v
-    if (key === 'sources') return labelOf(SOURCE_LABEL, v) || v
+    if (key === 'sources') return sourceLabel(v) || v
     if (key === 'due') return DUE_WINDOW_LABEL[v as DueWindow] ?? v
     if (v === UNASSIGNED) return 'Unassigned'
     return people.byId.get(v)?.name ?? v
@@ -385,9 +387,10 @@ export default function IntakeListScreen() {
             mark: <span className="mx-st-mi mx-fpop-st" style={{ color: STATUS_STYLE[c.key].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[c.key].svg }} />,
           }))
         : key === 'sources'
-          ? Object.entries(SOURCE_LABEL).map(([code, label]) => {
+          ? // `form` and `chat` are not choices of their own: they say Manual, and the Manual choice lists all three
+            Object.entries(SOURCE_LABEL).filter(([code]) => code !== 'form' && code !== 'chat').map(([code, label]) => {
               const ch = channelByKey(code)
-              return { key: code, label, mark: ch ? <img className="mx-fpop-av mx-fpop-logo" src={ch.logo} alt="" /> : undefined }
+              return { key: code, label, mark: ch ? <img className="mx-fpop-av mx-fpop-logo" src={ch.logo} alt="" /> : code === 'manual' ? <ManualMark className="mx-fpop-av" /> : undefined }
             })
           : key === 'due'
             ? DUE_WINDOWS.map((w) => ({ key: w, label: DUE_WINDOW_LABEL[w] }))
