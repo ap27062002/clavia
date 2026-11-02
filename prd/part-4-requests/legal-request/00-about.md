@@ -786,8 +786,8 @@ then:
 proof: none
 ```
 
-#### legal-request.r.the-app-carries-the-prototypes-signing-surface · The app owes the prototype's whole signing surface, as section 10 of the Intake spec describes it
-**The system shall** give legal, in the app, everything the prototype's signing machinery does today — the Send dialog and its ways in, the envelope card with a row per signer and the one next thing to do (Approve, Remind or Sign now) on each row, reminders that can be undone, recording a decline with its reason, voiding a live envelope, and the signed-copy handling once everyone has signed — as section 10 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §10.1 to §10.7) describes the prototype's behaviour, which this rule points at rather than restates. The behaviour itself lives in the prototype from `proto:src/modules-work.js:2115 "(Approve, Remind, Sign) sits on the row"` onward: signer cards, the per-row actions, undoable reminders, the void.
+#### legal-request.r.the-app-carries-the-prototypes-signing-surface · The app owes the whole signing surface: the artifact's send flow, and the envelope management only her prototype holds
+**The system shall** give legal, in the app, the whole signing surface of section 10 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §10.1 to §10.7), which this rule points at rather than restates — and where the two prototypes differ, **the senior lead's artifact is the reference for the signing flow** (the PM's word of 2026-11-02): its Send dialog shows the document at a chosen version, the counterparty as signer level one with an editable signer, and our side as the next level named by the default with no rule matching in Part 1, sending with DocuSign. The envelope management of §10.4–10.5 — the card with a row per signer and the one next thing to do (Approve, Remind or Sign now) on each row, reminders that can be undone, a recorded decline with its reason, the void — exists today only in the PM's prototype, from `proto:src/modules-work.js:2115 "(Approve, Remind, Sign) sits on the row"` onward, and stays owed with the rest.
 
 ```rule
 id: legal-request.r.the-app-carries-the-prototypes-signing-surface
@@ -803,6 +803,7 @@ proofs: []
 sources:
   - pm:answers.md:189 "yes it has to reach and repo too"
   - pm:answers.md:189 "all the signing features currently present"
+  - pm:answers.md:190 "the artifact for signing flow"
   - proto:src/modules-work.js:2115 "(Approve, Remind, Sign) sits on the row"
 ```
 
@@ -1050,4 +1051,17 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, in her own words — pm:answers.md:189 "yes it has to reach and repo too with all the signing features currently present". Asked in chat on 2026-11-01 against the fact that the repo app's signing surface is effectively nothing while the prototype has the full machinery; "and repo too" names both builds, the platform-built app and this repo's app, and this book documents the repo app, so the rule is written for it with the ruling noted as covering both. legal-request.r.the-app-carries-the-prototypes-signing-surface carries it, pointing at section 10 of the Intake spec rather than restating its tables, and the gap — none of it exists in the app — is f.the-app-has-no-signing-surface in prd-work/findings.md
+```
+
+```question
+id: q.legal-request-which-prototype-is-the-signing-reference
+blocks: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
+ask: Two prototypes now exist and they differ on signing. The PM's own prototype holds the envelope management — the per-signer card with Approve, Remind and Sign now on each row, undoable reminders, a recorded decline, the void — and no spec-shaped Send dialog. The senior lead's artifact holds the spec-shaped Send dialog — the document at a version, the counterparty as level one, our side locked by a signing rule with a pointer to Settings — and no envelope management at all. Where they differ, which is the signing-flow reference?
+options: [the artifact is the reference for the signing flow, with the envelope management of spec §10.4–10.5 still owed from her prototype; her prototype is the reference throughout, and the artifact's Send dialog is advisory; each build follows its own prototype until the Settings chapter settles signing]
+recommended: the artifact is the reference for the signing flow, with the envelope management of spec §10.4–10.5 still owed from her prototype
+default_if_no_answer: the artifact is the reference for the signing flow, with the envelope management of spec §10.4–10.5 still owed from her prototype
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in her own words — pm:answers.md:190 "the artifact for signing flow". Given on 2026-11-02 after the artifact was walked end to end (prd-work/notes/artifact-walkthrough-2026-11-02.md); the same day she settled the two corrections that ride on it, "for now there is no rule to be followed docusign is default", so the Part-1 send shows the default signer with no rule matching and sends with DocuSign, not the artifact's Clavia e-sign footer. The envelope management of spec §10.4–10.5 is not dropped by this: it exists today only in her prototype and stays owed under pm:answers.md:189
 ```
