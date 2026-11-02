@@ -24,6 +24,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/components/icons'
 import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
 import { NEW_PLAYBOOK, pbIdOfThread } from '@/clavia/playbooks/playbookChat'
+import { useKeepAppTitle } from '@/clavia/chat/keepTitle'
 import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
@@ -378,6 +379,8 @@ export default function ThreadScreen() {
   const { threadId } = useParams()
   const { pathname } = useLocation()
   const openArtifact = useArtifactStore((s) => s.openArtifact)
+  // the copilot's cards would retitle the tab "Homepage" (PB-21)
+  useKeepAppTitle()
   // a request being put together sits beside its conversation from the start
   useEffect(() => {
     const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null

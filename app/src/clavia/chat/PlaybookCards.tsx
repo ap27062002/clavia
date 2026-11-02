@@ -1,11 +1,16 @@
 // The playbook card the copilot draws in a reply ("<name> · Playbook · v1"), made ours:
 // the Playbooks list's ruled-paper mark in place of the platform's blue glyph (LB-233), and,
-// where the chat says so, a click that opens the playbook beside the chat (LB-217, LB-218).
+// where the chat says so, a click that opens the playbook beside the chat (LB-217, LB-218),
+// and, where the chat knows it, the playbook's own version in place of the agent copy's (PB-07).
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { PlaybookMark } from '@/clavia/artifact/components/icons'
 
 const CARD = '[data-type="interface-thumbnail"], [data-type="card-thumbnail"]'
+const SUBTITLE = '[data-block-type="Typography"][data-variant="text-xs"]'
+
+/** The subtitle a playbook card shows for the playbook at this version. */
+export const cardSubtitle = (version: number) => `Playbook · v${version}`
 
 /**
  * A copilot card is a playbook's when its subtitle reads exactly "Playbook · v<n>". The card
@@ -13,21 +18,57 @@ const CARD = '[data-type="interface-thumbnail"], [data-type="card-thumbnail"]'
  * wrapped title line; `textContent` reads it without forcing layout.
  */
 const isPlaybookCard = (card: HTMLElement) =>
-  /^\s*Playbook\s*·\s*v\d+\s*$/.test(card.querySelector('[data-block-type="Typography"][data-variant="text-xs"]')?.textContent ?? '')
+  /^\s*Playbook\s*·\s*v\d+\s*$/.test(card.querySelector(SUBTITLE)?.textContent ?? '')
+
+/**
+ * Shows `text` in place of the card's own subtitle. The copilot's element is left as it is and
+ * hidden in CSS (`[data-lb-sub]`); ours sits after it, dressed in the same classes, so the card
+ * still reads as the copilot drew it and `isPlaybookCard` still reads the copilot's words.
+ */
+function relabel(card: HTMLElement, text: string | undefined) {
+  const sub = card.querySelector<HTMLElement>(SUBTITLE)
+  if (!sub) return
+  let ours = sub.nextElementSibling?.classList.contains('lb-pbsub') ? (sub.nextElementSibling as HTMLElement) : null
+  if (!text) {
+    ours?.remove()
+    delete sub.dataset.lbSub
+    return
+  }
+  if (!ours) {
+    ours = document.createElement('span')
+    sub.after(ours)
+  }
+  ours.className = `${sub.className} lb-pbsub`
+  if (ours.textContent !== text) ours.textContent = text
+  sub.dataset.lbSub = ''
+}
 
 /**
  * The copilot's playbook cards, made ours. Like ClaviaAvatars, each card's icon gets a slot of
  * OUR own appended to it, never a change to the copilot's own nodes, and the mark is
  * portalled into that slot; the copilot's glyph is hidden in CSS.
  *
+ * `version`, when given, is what each card's subtitle says instead of the agent copy's own
+ * version.
+ *
  * `onOpen`, when given, is what a click on a card does: the copilot in its `sm` layout has no
  * canvas, so its own click only sets a preview nobody shows. The click is caught before the
  * copilot's.
  */
-export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDivElement | null>; onOpen?: () => void }) {
+export default function PlaybookCards({
+  root,
+  onOpen,
+  version,
+}: {
+  root: RefObject<HTMLDivElement | null>
+  onOpen?: () => void
+  /** the playbook's current version, when every card in this chat is that one playbook's */
+  version?: number
+}) {
   const [slots, setSlots] = useState<HTMLElement[]>([])
   const open = useRef(onOpen)
   open.current = onOpen
+  const label = version != null ? cardSubtitle(version) : undefined
   useEffect(() => {
     const el = root.current
     if (!el) return
@@ -38,6 +79,7 @@ export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDi
         // a card draws its words a moment after its frame: unmarked until it says what it is
         if (!('lbPlaybook' in card.dataset) && !isPlaybookCard(card)) return
         card.dataset.lbPlaybook = ''
+        relabel(card, label)
         const icon = card.querySelector<HTMLElement>('[data-block-type="Icon"]')
         if (!icon) return
         let slot = icon.querySelector<HTMLElement>(':scope > .lb-pbmark-slot')
@@ -75,6 +117,6 @@ export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDi
       cancelAnimationFrame(frame)
       el.removeEventListener('click', click, true)
     }
-  }, [root])
+  }, [root, label])
   return <>{slots.map((slot, i) => createPortal(<PlaybookMark />, slot, `pb${i}`))}</>
 }
