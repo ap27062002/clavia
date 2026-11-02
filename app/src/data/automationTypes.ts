@@ -463,6 +463,9 @@ export type LegalCommentOp =
   | 'delete'
   | 'editReply'
   | 'deleteReply'
+  /** Hand an existing thread to someone with no reply (Change Comment v15); no `assignTo`, or
+   *  an empty `userId`, leaves it with nobody — what Unassign and an Undo of a first hand-over send. */
+  | 'assign'
 
 /** [body] What `status` holds, and what `op: 'status'` accepts — an off-list value is refused. */
 export type LegalCommentStatus = 'open' | 'replied' | 'resolved'
