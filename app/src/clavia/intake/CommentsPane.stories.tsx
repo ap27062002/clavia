@@ -29,7 +29,7 @@ const USERS = [
 
 /** The people the pane reads: the session (Grace, 101) and everybody who uses the app. */
 const people: People = {
-  me: { userId: '101', name: 'Grace Coleman', email: 'grace@example.com', roleIds: [], loading: false, error: null },
+  me: { userId: '101', name: 'Grace Coleman', email: 'grace@example.com', roleIds: [], teamIds: [], loading: false, error: null },
   users: USERS,
   byId: new Map(USERS.map((u) => [u.id, u])),
   loading: false,

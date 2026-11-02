@@ -13,3 +13,14 @@ Is it written anywhere in the PRD? Who all can update the status of the request?
 So you are saying that only lawyer and legal admin should have access to this edit of table row according to the PRDMR, right?
 
 yes add question to prd and push in same branch
+
+isme jo bhi fields edit ho sakti , like status, assigned to, mark as completed 
+ye which roles can edit ?
+
+Status , mark as completed >> Legal admin + assignee 
+Assigned to >> legal admin only
+Legal admin + assignee These are all the fields. And the roles which can edit these fields. Please add this handling.
+
+Can there be a user which have both legal role as well as the admin role? Can this be meaning of the text?
+
+Team legal role admin This is the meaning of legal admin. Team should be legal and role should be admin. Now, are you clear about the complete all the three cases that I have provided you?

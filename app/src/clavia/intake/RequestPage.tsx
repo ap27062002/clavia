@@ -125,6 +125,7 @@ import {
   SHAREPOINT_NOT_SET_UP,
   isLegalUser,
   canEmail,
+  canWorkRequest,
   useIntakeSettings,
   useEmailWhatChanged,
   useEmailCreate,
@@ -2882,7 +2883,8 @@ export default function RequestPage() {
             ...(mayMessage
               ? [{ label: `Message ${first}`, icon: 'ask' as const, run: () => setMsgOpen(true) }]
               : []),
-            ...(isOpen(r)
+            // the assignee or a legal admin only (canWorkRequest)
+            ...(isOpen(r) && canWorkRequest(signedIn, r.assignee_user_id)
               ? [{ label: 'Mark as Completed', icon: 'use' as const, run: () => void move(r, 'done') }]
               : []),
             { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`) },

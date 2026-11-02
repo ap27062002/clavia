@@ -16,6 +16,8 @@ import {
   DUE_WINDOW_LABEL,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
+  canWorkRequest,
+  useSignedInUser,
   type RequestSort,
   isManualSource,
   sourceLabel,
@@ -244,6 +246,7 @@ export default function IntakeListScreen() {
   const rows = list.loading && held.current.length > 0 ? held.current : list.rows
   const loading = list.loading && held.current.length === 0
   const { move } = useStatusMove()
+  const signedIn = useSignedInUser()
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
@@ -562,7 +565,8 @@ export default function IntakeListScreen() {
           // A request that genuinely has to come back is moved with the status control on
           // the request page — a deliberate act on the request itself rather than one item
           // in a list-row menu. `move` is still used just above for Mark as Completed.
-          ...(isOpen(r)
+          // the assignee or a legal admin only (canWorkRequest)
+          ...(isOpen(r) && canWorkRequest(signedIn, r.assignee_user_id)
             ? [{ label: 'Mark as Completed', icon: 'use' as const, onSelect: () => void move(r, 'done') }]
             : []),
           // DELETE. Last, separated and marked danger, so it is not adjacent to Open in a

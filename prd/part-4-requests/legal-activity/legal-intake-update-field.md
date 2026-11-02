@@ -324,6 +324,34 @@ Which way that fails is worth naming: it fails towards a request whose columns m
 does not say so, which on a record whose whole history is its thread
 (legal-activity.r.written-once) cannot be put right afterwards.
 
+#### legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins · The assignee or a legal admin moves the status, completes it and sets the due date; only a legal admin assigns
+**Where** a request's status is moved, the request is marked completed or its due date is changed, **the system shall** let only the person the request is assigned to, or a legal admin, do it; **and where** a request is assigned or its assignee changed, **the system shall** let only a legal admin do it. A lawyer the request is not assigned to, and the person who asked, see each value and cannot change it.
+
+```rule
+id: legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins
+ears: optional
+uses: [legal-request.f.status, legal-request.f.assignee, legal-activity.f.who]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-02.who-may-change-a-request
+questions: [q.legal-activity-update-field-who-may-change-status-assignee-done]
+examples: [legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request]
+proofs: []
+sources:
+  - pm:answers.md:192 "Status and Mark as Completed: legal admin and the assignee. Assigned to: legal admin only"
+  - pm:answers.md:192 "Every other field the list lets you edit (the due date): legal admin and the assignee"
+  - pm:answers.md:192 "Team should be legal and role should be admin"
+  - fe:data/members.ts:184 "export const LEGAL_TEAM_ID = '6ae6e719bb03e47586493e1c'"
+  - fe:data/members.ts:190 "export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'"
+  - fe:data/members.ts:208 "export function canWorkRequest("
+  - fe:data/members.ts:217 "export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {"
+```
+
+A **legal admin** is a person on the Legal team of the app on orbit (`6ae6e719bb03e47586493e1c`) who also holds the Admin role of its Teams by Roles model (`6ae6e7c19bb47a32e2e9219a`). Both, not either. The Legal role alone is not the team, a workspace Admin role is not that Admin, and neither is the chat-sharing Admin. The screens read the person's teams and roles from the platform session.
+
+The screens follow this today: the status menu, Mark as Completed (on the list's row menu and on the request page's menu) and the due date are offered to the assignee and to a legal admin, and the assignee picker to a legal admin only; anyone else sees the value with no control. **The server does not yet**: `Legal Intake \| Update Field` still takes the change from any signed-in user (legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change), so the refusal is ours: no-code-yet on the server, written as `f.2026-11-02-update-field-takes-any-caller` in `prd-work/findings.md`.
+
 #### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change a field, until roles exist
 **If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise** it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
 
@@ -658,7 +686,7 @@ the status that was asked for
 and a rung move on a Done request is refused with it. On the screens, LB-100 took the Reopen item off
 the row menu — a closed row's menu now offers Open and nothing else — and the status button of a
 finished request does not open its menu at all
-(`fe:clavia/intake/common.tsx "disabled={isPending || done}"`). The retired page's sibling ruling
+(`fe:clavia/intake/common.tsx:534 "disabled={isPending || done || !may}"`). The retired page's sibling ruling
 about clearing a finish time has no successor and needs none: this record has no finish-time column
 for a reopening to leave stale, so the dead branch that ruling was about does not exist here.
 
@@ -835,6 +863,22 @@ signed-in person's platform user id, and the "mine" and Following views both com
 (`fe:data/intakeRecords.ts "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
+
+```example
+id: legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request
+rules: [legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins]
+case: who-may
+states: []
+given:
+  - RQ-1052 is assigned to Aisha Rahman, a lawyer
+  - Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman holds the Admin role
+when: each of them opens the Intake list and RQ-1052's row menu
+then:
+  - Aisha can move the status, change the due date and see Mark as Completed, and cannot change who it is assigned to
+  - Matt sees the status, the due date and Aisha's name, with no control on any of them and no Mark as Completed
+  - Grace can do all four, assigning included
+proof: none
+```
 
 ```example
 id: legal-activity.legal-intake-update-field.x.a-field-it-does-not-know
@@ -1299,7 +1343,8 @@ recommended: only lawyers and legal admins: the controls are hidden from everyon
 default_if_no_answer: any signed-in user, as today, until roles exist
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: neither the recommended option nor the others — pm:answers.md:192 "Status and Mark as Completed: legal admin and the assignee. Assigned to: legal admin only". The due date goes with the status (pm:answers.md:192 "Every other field the list lets you edit (the due date): legal admin and the assignee"). Decided in dec.2026-11-02.who-may-change-a-request; the rule is legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins
 ```
 
 ```question

@@ -103,7 +103,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 10 | 0 | 8 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 14 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
-| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 6 |
+| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 6 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 13 | 0 | 22 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
@@ -222,9 +222,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Word comment sync follows the code's own timing, not a fixed "within a minute"](decisions/dec.2026-11-01.sync-timing-matches-the-code.md) | dec.2026-11-01.sync-timing-matches-the-code | decision | agreed | 0 | 0 | 0 |
 | [Teams × Roles decide what each person sees — requests, messages, comments and mentions](decisions/dec.2026-11-01.teams-and-roles-decide-visibility.md) | dec.2026-11-01.teams-and-roles-decide-visibility | decision | agreed | 0 | 0 | 0 |
 | [A Word comment's author may match a Clavia member by an exact, unambiguous full name](decisions/dec.2026-11-01.word-author-exact-name-matching-allowed.md) | dec.2026-11-01.word-author-exact-name-matching-allowed | decision | agreed | 0 | 0 | 0 |
-| [An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed](decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md) | dec.2026-11-02.an-editor-session-closes-on-idle | decision | agreed | 0 | 0 | 0 |
-| [A Download's Word copy is swept 24 hours after it was made, and only copies Download itself marked](decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md) | dec.2026-11-02.download-copies-are-swept-after-a-day | decision | agreed | 0 | 0 | 0 |
-| [The Word sync and the Word comment read run for the editor timer, or for a signed-in caller who may already act on the document](decisions/dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act.md) | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act | decision | agreed | 0 | 0 | 0 |
+| [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
