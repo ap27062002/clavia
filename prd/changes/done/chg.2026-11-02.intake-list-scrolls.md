@@ -15,7 +15,7 @@ The Playbooks list has no page in the book: `part-2-playbooks/` is empty. Its ha
 ## 2. Rows
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| feat.intake-list.scope.paging | changed | part-4-requests/feature-intake-list.md | loads as you scroll, 25 at a time, one batch read ahead; no page number in the address, no count line |
+| feat.intake-list.scope.paging | changed | part-4-requests/feature-intake-list.md | loads as you scroll, newest Created on first, 25 at a time, one batch read ahead; no page number in the address, no count line |
 | feat.intake-list.step.page | changed | part-4-requests/feature-intake-list.md | scroll down; the next requests are already there |
 | target.intake-list-page | changed | part-0-front/goals-duties-cost.md | still 25 rows per read, now one read per batch as you scroll |
 | screen.intake-list.list-end | added | screens/part-4-requests.md | the end of the table coming into reach starts the next read; shows Loading more… or Retry only while it waits or fails |

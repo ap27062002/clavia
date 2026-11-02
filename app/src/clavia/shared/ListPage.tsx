@@ -453,7 +453,10 @@ export function ListTable<T>({
         ) : errorLabel ? (
           <EmptyState size="page" tone="error" title="This list could not be loaded" line={errorLabel} className="mx-alt" />
         ) : loading && rows.length === 0 ? (
-          <p className="pb-empty mx-alt">Loading…</p>
+          // a spinner in the exact centre of the room under the bar, not a line of text
+          <div className="pb-loading" role="status" aria-label="Loading">
+            <span className="pb-loading-spin" />
+          </div>
         ) : (
           rows.length === 0 &&
           emptyLabel !== '' &&

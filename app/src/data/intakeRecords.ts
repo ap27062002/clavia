@@ -1885,8 +1885,8 @@ function useLegalRead<T>(
 }
 
 /**
- * One page of intake, by (status, due) as the object's `status_due` index orders it, with
- * `id` last so a tie never repeats or skips a row across pages.
+ * One batch of intake, newest first by when the row was made (the Created on column), with
+ * `id` last so a tie never repeats or skips a row across batches (asked 2026-11-02).
  *
  * The search box is a SERVER search over title, number and detail.
  */
@@ -1902,9 +1902,8 @@ export function useRequestsPage(args: {
     ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
     : undefined
   const sort: StorageBinding['sort'] = [
-    { field: 'properties.status', order: 'ASC' },
-    { field: 'properties.due', order: 'ASC' },
-    { field: 'id', order: 'ASC' },
+    { field: 'createdTime', order: 'DESC' },
+    { field: 'id', order: 'DESC' },
   ]
   const result = useLegalRead<LegalRequestRow[]>(
     'intake-requests',

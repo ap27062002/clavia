@@ -602,7 +602,7 @@ proof: none
 Today no read of a request asks anything. Every screen reads `legal_request`, `legal_activity` and `legal_document` through one general data source that serves every object in the app, and the browser names the object and writes the whole filter itself, so the store returns whatever the call asks for to anybody signed in. That includes the two narrowings LB-85 put on the requester view: the requester view asks for the marked rows only, but the same data source answers a call that leaves the clause out. A filter the browser writes is the app being polite, not a boundary, and it stays that way while the general data source is open to every object. The one read with a test of its own on the server is `Legal Intake | Get Request`, which LB-84 gated, and the app never calls it.
 
 #### legal-request.r.the-intake-list-counts-what-the-server-counts · Every number on the Intake list is a total the server states
-**The system shall** show beside each view and each filter choice on the Intake list the total that a one-row read of that view, with the filters ticked now, states; it **shall** count no deleted request and no draft. While a count is read again after a change, the last number stays in its place, and before any number has answered the place says 0, so the filter bar never shifts as counts come and go. There is no count line under the table: the list loads as you scroll (feat.intake-list.scope.paging), and the prototype's list has none.
+**The system shall** show beside each view and each filter choice on the Intake list the total that a one-row read of that view, with the filters ticked now, states; it **shall** count no deleted request and no draft. While a count is read again after a change, the last number stays in its place, and before any number has answered the place says 0, both drawn faint until the answer comes, so the filter bar never shifts as counts come and go and a number that is not yet the answer does not read as one. There is no count line under the table: the list loads as you scroll (feat.intake-list.scope.paging), and the prototype's list has none.
 
 ```rule
 id: legal-request.r.the-intake-list-counts-what-the-server-counts
@@ -617,7 +617,7 @@ examples: [legal-request.x.the-open-view-says-14]
 proofs: []
 sources:
   - fe:clavia/intake/IntakeListScreen.tsx:98 "const n = useRequestCount(filters)"
-  - fe:clavia/intake/IntakeListScreen.tsx:107 "return <span className={className}>{n ?? last.current ?? 0}</span>"
+  - fe:clavia/intake/IntakeListScreen.tsx:110 "{n ?? last.current ?? 0}"
   - pm:request-2026-11-02-infinite-scroll-lists.md:21 "I think zero count should be shown"
   - fe:data/intakeRecords.ts:1806 "// never a deleted request, never an unsubmitted draft"
   - pm:request-2026-11-02-infinite-scroll-lists.md:15 "why showing this footer now 71"

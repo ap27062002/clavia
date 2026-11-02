@@ -29,7 +29,13 @@ export function ScrollMore({
   useEffect(() => {
     const el = end.current
     if (!el || !ready) return
-    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && onMore(), { rootMargin: '800px' })
+    // THE ROOT IS THE LIST'S OWN SCROLLER (`.view`), not the window: a target clipped by an
+    // overflow ancestor is not seen until it is in that ancestor's box, so a margin on the
+    // window's root never reached past it
+    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && onMore(), {
+      root: scrollerOf(el),
+      rootMargin: '800px',
+    })
     io.observe(el)
     return () => io.disconnect()
   }, [ready, onMore])
@@ -53,4 +59,13 @@ export function ScrollMore({
       )}
     </div>
   )
+}
+
+/** The nearest ancestor that scrolls, or null (the window) when none does. */
+function scrollerOf(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY
+    if (y === 'auto' || y === 'scroll') return p
+  }
+  return null
 }

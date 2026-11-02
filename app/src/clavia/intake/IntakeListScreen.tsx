@@ -98,13 +98,18 @@ const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFi
  *
  * NEVER BLANK (asked 2026-11-02). A count going blank while its read is out, then coming
  * back, shifted the whole filter bar on every tick. So while a new count is read the last
- * one stays, and before any count has answered the place says 0.
+ * one stays, and before any count has answered the place says 0 — both drawn faint
+ * (`is-reading`), so a number that is not yet the answer does not read as one.
  */
 function Count({ filters, className = 'mx-fpop-n' }: { filters: RequestFilters; className?: string }) {
   const n = useRequestCount(filters)
   const last = useRef<number | undefined>(undefined)
   if (n !== undefined) last.current = n
-  return <span className={className}>{n ?? last.current ?? 0}</span>
+  return (
+    <span className={`${className}${n === undefined ? ' is-reading' : ''}`} aria-busy={n === undefined}>
+      {n ?? last.current ?? 0}
+    </span>
+  )
 }
 
 const Chev = () => (
@@ -186,27 +191,27 @@ export default function IntakeListScreen() {
   // re-reads every batch on screen, not only the last one. Batches are kept against what
   // was asked, so a new filter never shows the old filter's rows while it loads.
   const asked = JSON.stringify([filters, query])
-  // the last batch asked for, kept against what was asked: a new view, filter or search
-  // starts again at the first batch, in the same render
-  const [last, setLast] = useState({ asked, at: 0 })
-  const page = last.asked === asked ? last.at : 0
+  // ONE STATE, kept against what was asked: the last batch asked for and every batch read.
+  // A new view, filter or search starts again at the first batch, with no rows, in the same
+  // render — `now` is the state for what is asked NOW, whatever is stored.
+  type Batches = { asked: string; at: number; batches: Record<number, BatchRead<RequestRow>> }
+  const [store, setStore] = useState<Batches>({ asked, at: 0, batches: {} })
+  const now = store.asked === asked ? store : { asked, at: 0, batches: {} }
+  const page = now.at
+  const fresh = (s: Batches): Batches => (s.asked === asked ? s : { asked, at: 0, batches: {} })
   const loadMore = useCallback(
-    () => setLast((l) => ({ asked, at: (l.asked === asked ? l.at : 0) + 1 })),
+    () => setStore((s) => ({ ...fresh(s), at: fresh(s).at + 1 })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [asked],
   )
-  const [store, setStore] = useState<{ asked: string; batches: Record<number, BatchRead<RequestRow>> }>({ asked, batches: {} })
   const onBatch = useCallback(
-    (at: number, read: BatchRead<RequestRow>) =>
-      setStore((s) => ({ asked, batches: { ...(s.asked === asked ? s.batches : {}), [at]: read } })),
+    (at: number, read: BatchRead<RequestRow>) => setStore((s) => ({ ...fresh(s), batches: { ...fresh(s).batches, [at]: read } })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [asked],
   )
   const list = useMemo(
-    () =>
-      mergeBatches(
-        Array.from({ length: page + 1 }, (_, i) => (store.asked === asked ? store.batches[i] : undefined)),
-        (r) => r.id,
-      ),
-    [store, asked, page],
+    () => mergeBatches(Array.from({ length: page + 1 }, (_, i) => now.batches[i]), (r) => r.id),
+    [now.batches, page],
   )
   const { rows, loading } = list
   const { move } = useStatusMove()
