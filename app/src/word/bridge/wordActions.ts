@@ -32,13 +32,15 @@ function documentText() {
   // The document as it stands, as Word's "No Markup" view shows it: `body.text` keeps the text of
   // every pending tracked DELETION, so a counterparty's "three (3)" -> "ten (10)" read as
   // "three (3)ten (10)" and the analysis called it a drafting error. getReviewedText("Current")
-  // (WordApi 1.4) leaves deletions out; an older host falls back to `body.text`.
+  // (WordApi 1.4) leaves deletions out; an older host reads `body.text`. Support is asked up front, so
+  // a real failure (a lost context, a failed sync) still fails the read instead of silently
+  // reviewing the text with its deletions.
   return runOfficeJs(
-    'var body = context.document.body;\nbody.load("text");\nawait context.sync();\n' +
-      'var text = body.text || "";\ntry {\n' +
-      '  var current = body.getReviewedText("Current");\n  await context.sync();\n' +
-      '  if (typeof current.value === "string") text = current.value;\n' +
-      '} catch (error) {\n  // WordApi 1.4 is missing: the text with its markup is all there is\n}\n' +
+    'var body = context.document.body;\nbody.load("text");\n' +
+      'var reviewed = Office.context.requirements.isSetSupported("WordApi", "1.4")\n' +
+      '  ? body.getReviewedText("Current")\n  : null;\n' +
+      'await context.sync();\n' +
+      'var text = reviewed ? reviewed.value : body.text || "";\n' +
       'return { text: text, length: text.length };',
   );
 }

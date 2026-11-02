@@ -63,9 +63,10 @@ describe('the Word engine on the fake document', () => {
 
   it('reads the text with its markup on a Word too old for getReviewedText', async () => {
     installExecuteOfficeJs();
-    const missing = vi.spyOn(FakeBody.prototype, 'getReviewedText').mockImplementation(() => {
-      throw new Error('getReviewedText is not supported');
-    });
+    const requirements = (window as unknown as { Office: typeof Office }).Office.context.requirements;
+    const missing = vi
+      .spyOn(requirements, 'isSetSupported')
+      .mockImplementation((name: string, version?: string) => !(name === 'WordApi' && version === '1.4'));
     try {
       const result = await WORD_ACTIONS.documentText();
       expect(result.ok).toBe(true);
