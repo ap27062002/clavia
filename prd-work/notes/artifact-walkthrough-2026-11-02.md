@@ -75,11 +75,23 @@ at HER prototype; nothing here changes that without her word.
 ## What this changes in the book
 
 Nothing yet, by design. The artifact is a second prototype, not the decided target. Three things
-need a human word before any rule moves:
-1. PM or senior lead: is the artifact now the signing-surface reference over her prototype where
-   they differ (per-signer card with Remind/Sign/Void exists only in hers)? Her 2026-11-01 ruling
-   named "the signing features currently present" in the prototype.
-2. Senior lead: Clavia e-sign in the artifact vs his DocuSign-default ruling.
-3. Senior lead: signing rules ON in the artifact vs his Part-1 all-rules-off baseline.
-The three artifact bugs (nullnull, empty Messages, hand-set status) are his to fix and are listed
-here rather than in `findings.md`, which records the repo's code, not the artifact's.
+needed a human word before any rule moves; **the PM answered two of them on 2026-11-02**, in chat:
+
+> for now there is no rule to be followed docusign is default
+
+2. **Settled — DocuSign is the default.** Reaffirms `dec.2026-10-30.docusign-is-the-default-signing-service`;
+   the artifact's "Sent with Clavia e-sign" footer is a divergence for its author to correct, not a
+   direction change.
+3. **Settled — no signing rule is to be followed for now.** Reaffirms
+   `dec.2026-10-30.part-1-ships-with-the-rules-switched-off`; the artifact's "Signing rule: Big
+   deals" lock demonstrates Part-2 behaviour ahead of its time, and the Part-1 send should name the
+   default signer with no rule matching.
+
+1. **Settled on 2026-11-02 — "the artifact for signing flow"** (pm:answers.md:190). Where the two
+   prototypes differ, the artifact is the signing-flow reference; the envelope management of spec
+   §10.4–10.5, which exists only in her prototype, stays owed with the rest. Carried on
+   legal-request.r.the-app-carries-the-prototypes-signing-surface. Nothing remains open from this
+   walk.
+
+The three artifact bugs (nullnull, empty Messages, hand-set status) are its author's to fix and are
+listed here rather than in `findings.md`, which records the repo's code, not the artifact's.
