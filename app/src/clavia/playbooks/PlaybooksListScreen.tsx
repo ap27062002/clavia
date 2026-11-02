@@ -295,6 +295,9 @@ export default function PlaybooksListScreen() {
       }}
       items={rows}
       getId={(p) => p.playbook_key}
+      // drawn 25 at a time as you scroll; the read stays whole so search, sort and the tab
+      // counts still see every playbook
+      revealBy={25}
       columns={columns}
       tabs={tabs}
       // the owner tabs go while sharing is off (their b_q70cP is hidden then)

@@ -5,25 +5,25 @@ const VIEWS = ['open', 'unassigned', 'mine', 'following', 'all'] as const
 const none = { statuses: [], assignees: [], submitters: [], sources: [], due: [] }
 
 describe('the Intake list in the address (LB-176)', () => {
-  it('reads a plain /intake as the default view, no filters, first page', () => {
-    expect(readListUrl(new URLSearchParams(''), VIEWS, 'open')).toEqual({ view: 'open', picked: none, page: 0, q: '' })
+  it('reads a plain /intake as the default view, no filters', () => {
+    expect(readListUrl(new URLSearchParams(''), VIEWS, 'open')).toEqual({ view: 'open', picked: none, q: '' })
   })
 
-  it('reads view, filters, search and page', () => {
+  it('reads view, filters and search, and ignores an old page', () => {
     const s = readListUrl(new URLSearchParams('view=following&status=new,waiting&source=slack&q=acme&page=3'), VIEWS, 'open')
-    expect(s).toEqual({ view: 'following', picked: { ...none, statuses: ['new', 'waiting'], sources: ['slack'] }, page: 2, q: 'acme' })
+    expect(s).toEqual({ view: 'following', picked: { ...none, statuses: ['new', 'waiting'], sources: ['slack'] }, q: 'acme' })
   })
 
-  it('ignores a view it does not know and a page that is not a page', () => {
-    expect(readListUrl(new URLSearchParams('view=nope&page=-4'), VIEWS, 'open')).toMatchObject({ view: 'open', page: 0 })
+  it('ignores a view it does not know', () => {
+    expect(readListUrl(new URLSearchParams('view=nope&page=-4'), VIEWS, 'open')).toMatchObject({ view: 'open' })
   })
 
   it('writes only what differs from the default, and round-trips', () => {
-    const state = { view: 'mine' as const, picked: { ...none, assignees: ['u1', 'u2'] }, page: 1, q: '' }
+    const state = { view: 'mine' as const, picked: { ...none, assignees: ['u1', 'u2'] }, q: '' }
     const written = writeListUrl(new URLSearchParams(''), state, 'open')
-    expect(written.toString()).toBe('view=mine&assignee=u1%2Cu2&page=2')
+    expect(written.toString()).toBe('view=mine&assignee=u1%2Cu2')
     expect(readListUrl(written, VIEWS, 'open')).toEqual(state)
-    expect(writeListUrl(new URLSearchParams(''), { view: 'open', picked: none, page: 0, q: '  ' }, 'open').toString()).toBe('')
+    expect(writeListUrl(new URLSearchParams(''), { view: 'open', picked: none, q: '  ' }, 'open').toString()).toBe('')
   })
 })
 
