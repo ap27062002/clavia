@@ -492,6 +492,7 @@ export function ListTable<T>({
             loadingMore={false}
             failed={false}
             onMore={revealMore}
+            count={shown.length}
           />
         )}
         {footer}

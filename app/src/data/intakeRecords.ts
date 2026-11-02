@@ -766,6 +766,15 @@ export const SOURCE_LABEL = {
   chat: 'Chat',
 } as const satisfies Record<string, string>
 
+/**
+ * The stored sources that say Manual on screen: a request made in the app, by hand, through
+ * the form or in a chat with Clavia (asked 2026-11-02). The words stay as they are stored;
+ * the label, the Source filter's one Manual choice and its read all go through this list.
+ */
+export const MANUAL_SOURCES = ['manual', 'form', 'chat'] as const
+export const isManualSource = (code?: string | null) => !code || (MANUAL_SOURCES as readonly string[]).includes(code)
+export const sourceLabel = (code?: string | null) => (isManualSource(code) ? SOURCE_LABEL.manual : labelOf(SOURCE_LABEL, code))
+
 export const PAPER_LABEL = {
   ours: 'Our paper',
   theirs: 'Their paper',
@@ -1834,8 +1843,8 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     })
   }
   if (filters.sources?.length) {
-    // Manual covers the form and chat too: all three say Manual on screen (common.tsx, sourceLabel)
-    const sources = filters.sources.includes('manual') ? [...new Set([...filters.sources, 'form', 'chat'])] : filters.sources
+    // Manual covers every stored word that says Manual on screen (MANUAL_SOURCES)
+    const sources = filters.sources.some(isManualSource) ? [...new Set([...filters.sources, ...MANUAL_SOURCES])] : filters.sources
     where.push({ property: 'properties.source', filter: { operator: 'IN', value: sources } })
   }
   if (filters.statuses?.length) {
@@ -1924,7 +1933,7 @@ export function useRequestsPage(args: {
  * How many requests one set of filters would list — the count beside each view and each
  * filter option. One row is read; the number is the total the read states.
  */
-export function useRequestCount(filters: RequestFilters, enabled = true): number | undefined {
+export function useRequestCount(filters: RequestFilters, enabled = true): number | null | undefined {
   const me = useSignedInUser()
   const where = useMemo(() => requestWhere(filters, me), [filters, me])
   const result = useLegalRead<LegalRequestRow[]>(
@@ -1934,7 +1943,8 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
     // lists, not text — see useRequestsPage
     { where, sort: [], search: '{}', offset: 0, limit: 1, count_only: true },
   )
-  return result.loading ? undefined : result.total
+  // undefined while it is read; null when the read failed, so a failure never reads as busy
+  return result.loading ? undefined : result.error ? null : result.total
 }
 
 /** One request, by the number its page is routed on (`RQ-1107`). */

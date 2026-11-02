@@ -16,6 +16,8 @@ import {
   DUE_WINDOW_LABEL,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
+  isManualSource,
+  sourceLabel,
   UNASSIGNED,
   followerId,
   labelOf,
@@ -48,7 +50,6 @@ import {
   Due,
   Person,
   Source,
-  sourceLabel,
   ManualMark,
   REQUEST_STATUSES,
   STATUS_STYLE,
@@ -106,7 +107,9 @@ const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFi
 function Count({ filters, className = 'mx-fpop-n' }: { filters: RequestFilters; className?: string }) {
   const n = useRequestCount(filters)
   const last = useRef<number | undefined>(undefined)
-  if (n !== undefined) last.current = n
+  if (typeof n === 'number') last.current = n
+  // a failed count is a dash, not a faint 0 that stays busy forever
+  if (n === null) return <span className={className}>{last.current ?? '–'}</span>
   return (
     <span className={`${className}${n === undefined ? ' is-reading' : ''}`} aria-busy={n === undefined}>
       {n ?? last.current ?? 0}
@@ -148,6 +151,19 @@ export default function IntakeListScreen() {
   useEffect(() => {
     if (oldPage) setParams((p) => { const next = new URLSearchParams(p); next.delete('page'); return next }, { replace: true })
   }, [oldPage, setParams])
+  // an old link's `source=form` or `source=chat` (from when each was a choice of its own) says
+  // Manual now, so it becomes the one Manual choice, which lists all three
+  const oldSource = (params.get('source') ?? '').split(',').filter(Boolean)
+  const oneManual = oldSource.some((s) => s !== 'manual' && isManualSource(s))
+  useEffect(() => {
+    if (!oneManual) return
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      const codes = (next.get('source') ?? '').split(',').filter(Boolean).map((s) => (isManualSource(s) ? 'manual' : s))
+      next.set('source', [...new Set(codes)].join(','))
+      return next
+    }, { replace: true })
+  }, [oneManual, setParams])
   const { view, picked, q: query } = listState
   // A patch, or a function of the address AS IT IS NOW: a change computed from the render's
   // copy could drop another change landing in the same tick.
@@ -388,7 +404,7 @@ export default function IntakeListScreen() {
           }))
         : key === 'sources'
           ? // `form` and `chat` are not choices of their own: they say Manual, and the Manual choice lists all three
-            Object.entries(SOURCE_LABEL).filter(([code]) => code !== 'form' && code !== 'chat').map(([code, label]) => {
+            Object.entries(SOURCE_LABEL).filter(([code]) => code === 'manual' || !isManualSource(code)).map(([code, label]) => {
               const ch = channelByKey(code)
               return { key: code, label, mark: ch ? <img className="mx-fpop-av mx-fpop-logo" src={ch.logo} alt="" /> : code === 'manual' ? <ManualMark className="mx-fpop-av" /> : undefined }
             })
@@ -431,6 +447,7 @@ export default function IntakeListScreen() {
           failed={list.moreFailed}
           onMore={loadMore}
           onRetry={list.retry}
+          count={rows.length}
         />
       )}
     </>

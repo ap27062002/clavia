@@ -13,6 +13,7 @@ export function ScrollMore({
   failed,
   onMore,
   onRetry,
+  count,
 }: {
   /** what is shown, "1–50 of 132"; nothing to leave it out */
   say?: string
@@ -21,6 +22,8 @@ export function ScrollMore({
   failed: boolean
   onMore: () => void
   onRetry?: () => void
+  /** how many rows are drawn: the reach is checked again after each reveal */
+  count?: number
 }) {
   const end = useRef<HTMLDivElement>(null)
   // asks only while there is more and nothing is out or failed — a failed batch waits for
@@ -38,7 +41,10 @@ export function ScrollMore({
     })
     io.observe(el)
     return () => io.disconnect()
-  }, [ready, onMore])
+    // `count`: an observer only reports a change, so after a reveal that leaves the end still
+    // in reach a fresh one is made, and its first report asks again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, onMore, count])
 
   if (!say && !hasMore && !loadingMore && !failed) return null
   return (

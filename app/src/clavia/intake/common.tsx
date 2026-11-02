@@ -32,6 +32,8 @@ import {
   type People,
   type PlatformUser,
   type RequestRow,
+  isManualSource,
+  sourceLabel,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -194,15 +196,8 @@ const CHANNEL: Record<string, { name: string; logo: string }> = {
 /** A channel's name and logo by its key (`outlook`, `slack`…), or null for one with no logo. */
 export const channelByKey = (key?: string | null) => (key && CHANNEL[key.toLowerCase()]) || null
 export const channelOf = (r: RequestRow) => channelByKey(r.source)
-/**
- * A request made in the app says Manual, whether it was raised by hand, through the form or
- * in a chat with Clavia (asked 2026-11-02, as the prototype names any ask with no outside
- * channel). The stored `form` and `chat` stay as they are; only the name on screen is shared.
- */
-export const IN_APP_SOURCES = ['form', 'chat'] as const
-export const sourceLabel = (code?: string | null) =>
-  code && (IN_APP_SOURCES as readonly string[]).includes(code) ? SOURCE_LABEL.manual : labelOf(SOURCE_LABEL, code)
-export const sourceName = (r: RequestRow) => sourceLabel(r.source) || 'Manual'
+/** The name on screen: Manual for a request made in the app (MANUAL_SOURCES, in the data layer). */
+export const sourceName = (r: RequestRow) => sourceLabel(r.source)
 
 /** A request made in the app: Clavia's quill on a pale green disc, as the prototype marks Manual. */
 export const ManualMark = ({ className = '' }: { className?: string }) => (
@@ -216,8 +211,8 @@ export function Source({ r }: { r: RequestRow }) {
   return (
     <span className="mx-srcc">
       {/* the quill is Manual's own mark; a channel with no logo yet (Jira, ServiceNow) shows its name alone */}
-      {ch ? <img src={ch.logo} alt="" /> : sourceName(r) === SOURCE_LABEL.manual && <ManualMark />}
-      {sourceName(r)}
+      {ch ? <img src={ch.logo} alt="" /> : isManualSource(r.source) && <ManualMark />}
+      {sourceLabel(r.source)}
     </span>
   )
 }
