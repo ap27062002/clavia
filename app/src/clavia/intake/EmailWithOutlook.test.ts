@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { approvedVersions, defaultVersion, draftBody, draftSubject, numberOf, staleMentions } from './EmailWithOutlook'
+import { addressesOf, approvedVersions, defaultVersion, draftBody, draftSubject, numberOf, staleMentions } from './EmailWithOutlook'
 import type { IntakeDocument } from '@/clavia/data/intake'
 
 const nda: IntakeDocument = {
@@ -79,5 +79,13 @@ describe('a typed message that names what is not attached', () => {
   it('finds a title that ends in punctuation', () => {
     const sow: IntakeDocument = { id: 'd5', title: 'SOW (Phase 2).docx', versions: [1, 2, 3].map((n) => ({ name: `v${n}`, by: 'y', when: '', n, approved: true })) }
     expect(staleMentions('attached SOW (Phase 2) v2', [sow], [{ doc: sow, v: 2 }], short)).toEqual(['SOW (Phase 2) v2'])
+  })
+})
+
+describe('the typed To field', () => {
+  it('splits on commas, semicolons and spaces, once each, and names what is not an address', () => {
+    expect(addressesOf(' omar@acme.com, layla@acme.com;omar@acme.com  ')).toEqual({ to: ['omar@acme.com', 'layla@acme.com'], bad: [] })
+    expect(addressesOf('omar@acme.com, Layla')).toEqual({ to: ['omar@acme.com'], bad: ['Layla'] })
+    expect(addressesOf('')).toEqual({ to: [], bad: [] })
   })
 })

@@ -42,10 +42,11 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 - Example legal-email.create.x.a-stakeholder-does-not-see-the-control: Given Priya Shah is on RQ-1050's deal team as the submitter, not a lawyer or a legal admin. When Priya opens the Mutual NDA in the document viewer. Then the Outlook icon is not shown to her; a hand-sent call to create a draft on her behalf is refused, once the automation itself tests who is calling.
 - Example legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control: Given RQ-1050 is assigned to Roger Bennett. When Priya Shah, a lawyer not assigned to RQ-1050, opens the Mutual NDA in the document viewer. Then the Outlook icon is not shown to her; a hand-sent call to create a draft on her behalf is refused, once the automation itself tests who is calling.
 
-#### legal-email.create.r.to-is-left-for-outlook · Nobody is addressed in Clavia: To stays empty and is filled in Outlook
-**The system shall** show neither From nor To on the compose step, **shall** let the person move to Review and press Open in Outlook with nobody addressed, **shall** show From and an empty To on the Review step, and **shall** hand the draft to Outlook with To empty, for the person to address there.
+#### legal-email.create.r.to-is-typed-on-review · From and To are not on compose; To is typed on Review
+**The system shall** show neither From nor To on the compose step, **shall** let the person move to Review with nobody addressed, **shall** show From and a typed To field, empty at first, on the Review step, and **shall** let Open in Outlook run only once To holds at least one address and nothing in it that is not an address.
 - Status: decided.
-- Example legal-email.create.x.a-draft-goes-to-outlook-with-nobody-addressed: Given Roger opens Email with Outlook on the Mutual NDA for RQ-1050. When Roger ticks Mutual NDA v3, presses Review, then Open in Outlook. Then the compose step shows Subject, Attach, What changed and Message, and no From or To; Review is enabled with nobody addressed; the Review step shows From as the connected mailbox, and To empty; the draft opens in Outlook with To empty and v3 attached; the toast reads "Opened in Outlook as a draft"; read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3".
+- Example legal-email.create.x.to-is-typed-on-review: Given Roger opens Email with Outlook on the Mutual NDA for RQ-1050. When Roger ticks Mutual NDA v3, presses Review, types omar@acme.com in To, then presses Open in Outlook. Then the compose step shows Subject, Attach, What changed and Message, and no From or To; Review is enabled with nobody addressed; the Review step shows From as the connected mailbox and an empty To; Open in Outlook is off until an address is typed; the draft opens in Outlook to omar@acme.com with v3 attached; the toast reads "Opened in Outlook as a draft to omar@acme.com"; read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3".
+- Example legal-email.create.x.a-typed-to-that-is-not-an-address: Given Roger is on the Review step for RQ-1050. When Roger types "omar@acme.com, Layla" in To. Then an inline error reads "Layla is not an email address."; Open in Outlook stays off until it is fixed.
 
 #### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
 **When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
@@ -103,10 +104,11 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
+- **bad-input**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (decided).
 - **call-fails**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).
 - **changed-while-open**: n/a, every open is a fresh draft that discards earlier edits (legal-email.create.k's own modal-state rule, 1.3), so there is no open session to go stale under a write elsewhere.
 - **copy**: n/a, an email is never copied; a second handoff from the same request and documents is a second, separate row.
-- **empty**: [legal-email.create.r.to-is-left-for-outlook](../part-4-requests/legal-email/create.md) · Nobody is addressed in Clavia: To stays empty and is filled in Outlook (decided).
+- **empty**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (decided).
 - **input-while-busy**: n/a, Open in Outlook turns off once pressed, the same as every other document control's single-flight guard.
 - **outside**: [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md) · A successful handoff writes one row and one activity line, never a sent line (decided).
 - **part-done**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).

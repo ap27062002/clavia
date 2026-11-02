@@ -1,9 +1,9 @@
 // Email with Outlook (legal-email.create): send one or more of the request's documents out, each
 // at an approved version you pick. Two steps, as the reference draws them
 // (proto:src/modules-work.js emailDoc): compose — the subject, what goes, what changed, the
-// message — then a review of exactly what will go, and "Open in Outlook". Nobody is addressed
-// here: the draft opens in Outlook with To empty, and the person adds who it goes to there
-// (legal-email.create.r.to-is-left-for-outlook).
+// message — then a review of exactly what will go, and "Open in Outlook". Who it goes to is
+// typed on the review step only, as plain addresses, for now; a picker comes later
+// (legal-email.create.r.to-is-typed-on-review).
 //
 // The app builds the dialog itself from data it already has. Only two things are calls:
 // `whatChanged` (Legal Email | What Changed) for the "What changed, for them" panel, and
@@ -31,6 +31,14 @@ export interface Pick {
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 const first = (name?: string) => (name ?? '').trim().split(/\s+/)[0] ?? ''
 /** A version's stored number (`n`), what the automations name it by; its place, from 1, when it has none. */
+const ADDRESS = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
+/** The typed To field: every address in it, split on commas, semicolons or spaces, and the ones that are not addresses. */
+export function addressesOf(text: string): { to: string[]; bad: string[] } {
+  const all = [...new Set(text.split(/[,;\s]+/).map((a) => a.trim()).filter(Boolean))]
+  return { to: all.filter((a) => ADDRESS.test(a)), bad: all.filter((a) => !ADDRESS.test(a)) }
+}
+
 export const numberOf = (doc: IntakeDocument, v: number) => doc.versions[v]?.n ?? v + 1
 const approved = (v: DocVersion | undefined) => v?.approved === true
 
@@ -179,6 +187,10 @@ export default function EmailWithOutlook({
   const [discard, setDiscard] = useState(false)
   // the draft is in Outlook but the browser blocked its tab: a link the person opens themselves
   const [draftLink, setDraftLink] = useState('')
+  // To, typed on the review step: plain addresses for now (legal-email.create.r.to-is-typed-on-review)
+  const [toText, setToText] = useState('')
+  const typed = addressesOf(toText)
+  const canOpen = typed.to.length > 0 && !typed.bad.length
 
   const items: Pick[] = [...sel].flatMap(([id, v]) => {
     const doc = docs.find((d) => d.id === id)
@@ -264,8 +276,7 @@ export default function EmailWithOutlook({
     let res: EmailCreateResult | undefined
     try {
       res = await create({
-        // To is left for Outlook: the person addresses the draft there
-        to: [] as EmailRecipient[],
+        to: typed.to.map((email): EmailRecipient => ({ name: email, email, kind: 'external' })),
         subject: subj,
         message: text,
         attachments,
@@ -494,8 +505,15 @@ export default function EmailWithOutlook({
                     </div>
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">To</span>
-                      {/* empty: who it goes to is added in Outlook */}
-                      <span />
+                      <input
+                        className="mx-rqf-in mx-em-subj"
+                        type="text"
+                        aria-label="To"
+                        placeholder="name@company.com, another@company.com"
+                        value={toText}
+                        disabled={asking || !!draftLink}
+                        onChange={(e) => setToText(e.target.value)}
+                      />
                     </div>
                     <div className="mx-em-mail-r">
                       <span className="mx-em-k">Subject</span>
@@ -518,6 +536,11 @@ export default function EmailWithOutlook({
                     })}
                   </div>
                 </div>
+                {typed.bad.length > 0 && (
+                  <div className="mx-em-err" role="alert">
+                    {`${typed.bad.join(', ')} ${typed.bad.length === 1 ? 'is' : 'are'} not an email address.`}
+                  </div>
+                )}
                 {error && (
                   <div className="mx-em-err" role="alert">
                     {error}
@@ -536,7 +559,7 @@ export default function EmailWithOutlook({
                 <button className="pb-btn" type="button" disabled={asking || !!draftLink} onClick={() => setStage('compose')}>
                   Back
                 </button>
-                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking || !!draftLink} onClick={() => void openInOutlook()}>
+                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking || !!draftLink || !canOpen} onClick={() => void openInOutlook()}>
                   <Logo />
                   {asking ? 'Opening…' : 'Open in Outlook'}
                 </button>
