@@ -3,18 +3,25 @@
 import type { CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import type { Playbook } from '@/clavia/data/playbooks'
 
-/** The agent's own playbook record in a reply's canvas, with when that reply was written. */
+/**
+ * The agent's own playbook record in the NEWEST reply canvas, with when that reply was written.
+ * Picked by `createdTime`, not by place in the list: a conversation read back comes newest
+ * first, so the last canvas in the list is the oldest one. Read from the end, every change
+ * after the first came back as the first canvas, looked like nothing new, and was never
+ * brought in (LB-218). Without times, the later place in the list wins.
+ */
 export function agentPlaybookOf(all: CopilotMessage[]): { artifactId: string; entityId: string; at: number } | undefined {
-  for (let i = all.length - 1; i >= 0; i--) {
-    const m = all[i]!
+  let newest: { artifactId: string; entityId: string; at: number } | undefined
+  for (const m of all) {
     type Canvas = { type?: string; props?: { pageInputs?: { artifactId?: string; data?: { entityType?: string; entityId?: string } } } }
     const canvas = (m as { previewDetails?: { canvas?: Canvas } }).previewDetails?.canvas
     const inputs = canvas?.props?.pageInputs
     const data = inputs?.data
-    if (canvas?.type === 'playbook_viewer' && inputs?.artifactId && data?.entityType === 'e_playbook' && data.entityId)
-      return { artifactId: inputs.artifactId, entityId: data.entityId, at: m.createdTime ?? 0 }
+    if (canvas?.type !== 'playbook_viewer' || !inputs?.artifactId || data?.entityType !== 'e_playbook' || !data.entityId) continue
+    const at = m.createdTime ?? 0
+    if (!newest || at >= newest.at) newest = { artifactId: inputs.artifactId, entityId: data.entityId, at }
   }
-  return undefined
+  return newest
 }
 
 /**
