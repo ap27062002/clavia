@@ -377,13 +377,19 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
 /* ── an event on Activity: a face, who and what, when; what someone said underneath ── */
 const quiet = (e: Said) => !SAID_KINDS.includes(e.kind) && !e.isClavia
 
+/**
+ * Whether two lines were written by the same person: by platform user id when both carry
+ * one, so two colleagues who share a name are never read as one (LB-133); by name otherwise.
+ */
+const sameWriter = (a: Said, b: Said) => (a.whoId && b.whoId ? a.whoId === b.whoId : a.who === b.who)
+
 /** Several people added (or taken off) by one person on one day read as one line. */
 function gather(list: Said[]): Said[] {
   const out: Said[] = []
   for (const e of list) {
     const m = /^(added|removed) (.+?) (?:to|from) the deal team$/.exec(e.what)
     const p = out[out.length - 1]
-    if (m && p?.team && p.who === e.who && p.team.verb === m[1] && dayLabel(p.at) === dayLabel(e.at)) {
+    if (m && p?.team && sameWriter(p, e) && p.team.verb === m[1] && dayLabel(p.at) === dayLabel(e.at)) {
       p.team = { ...p.team, names: [...p.team.names, m[2]!] }
       continue
     }
@@ -540,7 +546,7 @@ function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters
         const prev = list[i - 1]
         const next = list[i + 1]
         const newDay = !recent && (!prev || dayLabel(prev.at) !== day)
-        const cont = !!prev && !newDay && prev.who === e.who && quiet(prev) && quiet(e)
+        const cont = !!prev && !newDay && sameWriter(prev, e) && quiet(prev) && quiet(e)
         const last = recent ? !next : !next || dayLabel(next.at) !== day
         const time = !e.at ? '' : recent ? pbWhen(new Date(e.at).toISOString()) : hm(e.at)
         return (
@@ -1564,9 +1570,8 @@ export default function RequestPage() {
       await addNote({
         id: r.id,
         kind: 'reply',
-        // Capitalised as the composer's own send capitalises it, so one thread does not hold
-        // two conventions.
-        text: body[0]!.toUpperCase() + body.slice(1),
+        // As typed, like the Activity box (LB-133), so one thread holds one convention.
+        text: body,
         // The NAME, not the member id. `to` is stored as plain text and the thread row draws
         // it straight back as words ("wrote to Priya"), so an id would be read as a name.
         to: submitter,
@@ -2335,10 +2340,12 @@ export default function RequestPage() {
               if (e.nativeEvent.isComposing) return
               // While the list is open it owns Enter and Escape: Enter would otherwise post a
               // half-typed name, and Escape should shut the list before it clears anything.
-              if (mentionAt && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && mentionCandidates.length))) {
+              // With nobody to pick (no match, or the people still loading) Enter does nothing:
+              // the half-typed name stays in the box rather than being posted (LB-133).
+              if (mentionAt && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey))) {
                 e.preventDefault()
                 if (e.key === 'Escape') setMentionAt(null)
-                else pickMention(mentionCandidates[0]!.id)
+                else if (mentionCandidates.length) pickMention(mentionCandidates[0]!.id)
                 return
               }
               if (e.key === 'Enter' && !e.shiftKey) {
