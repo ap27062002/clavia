@@ -74,8 +74,11 @@ function useChatBox(
       if (on) chat.dataset.lbAsking = ''
       else delete chat.dataset.lbAsking
       report.current(on)
-      // no message yet: the dock draws Clavia's home over the copilot's greeting (`.is-opening`)
-      reportEmpty.current(!!chat.querySelector(EMPTY))
+      // no message yet: the dock draws Clavia's home over the copilot's greeting (`.is-opening`).
+      // While the copilot is still loading it shows neither; the dock keeps what it had, so a
+      // new chat does not paint the docked composer first and then jump to the middle.
+      if (chat.querySelector(EMPTY)) reportEmpty.current(true)
+      else if (chat.querySelector(COLUMN)) reportEmpty.current(false)
     }
     measure()
     look()
@@ -100,14 +103,23 @@ function useChatBox(
   }, [dock])
 }
 
-export default function CopilotDock({ placeholder = 'Write a message…', hidden }: { placeholder?: string; hidden?: boolean }) {
+export default function CopilotDock({
+  placeholder = 'Write a message…',
+  hidden,
+  fresh = false,
+}: {
+  placeholder?: string
+  hidden?: boolean
+  /** a new chat (no conversation to resume): it opens on Clavia's home from the first paint */
+  fresh?: boolean
+}) {
   const { sendMessage, stopResponse } = useCopilotActions()
   const { isGenerating } = useCopilotStatus()
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
   // before the first message the dock is Clavia's home: the quill, the heading and the tall box
-  const [opening, setOpening] = useState(false)
+  const [opening, setOpening] = useState(fresh)
   useChatBox(dock, setAsked, setOpening)
   return (
     <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening home' : ''}`} hidden={hidden || asked}>
