@@ -69,6 +69,9 @@ function useLatestReplySlots(root: RefObject<HTMLDivElement | null>): Slots | nu
       const last = replies[replies.length - 1]
       const column = last?.closest<HTMLElement>('[data-message-type="brand"]')
       const next = last && column ? { card: slotIn(last, SLOT), sugg: slotIn(column, SUGG_SLOT) } : null
+      // the reply's words can land after the card's slot (the row is there before its words), so
+      // the slot goes back to the end, under them (LB-285)
+      if (last && next && last.lastElementChild !== next.card) last.appendChild(next.card)
       // one pair only: a reply that is no longer the latest gives its slots up
       el.querySelectorAll<HTMLElement>(OURS_SEL).forEach((s) => {
         if (s !== next?.card && s !== next?.sugg) s.remove()
@@ -101,8 +104,10 @@ export default function RequestChatCard({ root }: { root: RefObject<HTMLDivEleme
   const busy = useAssistantBridge((s) => s.busy)
   const send = useAssistantBridge((s) => s.send)
   const navigate = useNavigate()
-  if (!slots || !view || view.state === 'empty') return null
-  const suggestions = busy ? [] : requestSuggestions(view)
+  // Not while Clavia is still writing (LB-285): the reply's row is there before its words, so a
+  // card drawn then sat ABOVE the reply. It comes in once the reply is finished, under it.
+  if (!slots || !view || view.state === 'empty' || busy) return null
+  const suggestions = requestSuggestions(view)
   const open = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
 
   return (
