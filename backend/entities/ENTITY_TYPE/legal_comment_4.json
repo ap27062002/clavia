@@ -3,8 +3,8 @@
   "key": "ENTITY_TYPE:legal_comment",
   "entityType": "ENTITY_TYPE",
   "id": "legal_comment",
-  "version": 3,
-  "cachedAt": "2026-10-31T23:39:30.523Z",
+  "version": 4,
+  "cachedAt": "2026-11-02T09:42:59.429Z",
   "source": "solution-refresh",
   "ref": {
     "id": "legal_comment",
@@ -12,7 +12,7 @@
     "state": "COMPLETED"
   },
   "entity": {
-    "columnCounts": 17,
+    "columnCounts": 19,
     "createdTime": 1793182179673,
     "deleted": false,
     "description": "A comment thread on one version of a request document: the quoted words it is about, who it is for, who has it, and the replies.",
@@ -47,7 +47,9 @@
           "replies",
           "at",
           "editedAt",
-          "removed"
+          "removed",
+          "playbookId",
+          "playbookClauseId"
         ],
         "documentId": {
           "ui:widget": "LookupWidget",
@@ -320,14 +322,38 @@
                 "description": "which place in the text the quoted words are, counting from 0, when the same words occur more than once"
               }
             }
+          },
+          "playbookId": {
+            "type": "string",
+            "title": "Playbook",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "playbookClauseId": {
+            "type": "string",
+            "title": "Playbook clause",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "foreignKeyConstraintEnforced": false
           }
         },
         "required": []
       }
     },
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793457310224,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793611820919,
     "lcName": "legal | comment",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -389,7 +415,9 @@
         "word.key",
         "word.importedBy",
         "word.importedBy.name",
-        "word.importedBy.userId"
+        "word.importedBy.userId",
+        "playbookId",
+        "playbookClauseId"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -408,6 +436,14 @@
         {
           "key": "properties.documentId",
           "referenceType": "legal_document"
+        },
+        {
+          "key": "properties.playbookId",
+          "referenceType": "OBJ_lb_playbook"
+        },
+        {
+          "key": "properties.playbookClauseId",
+          "referenceType": "OBJ_lb_playbook_clause"
         }
       ],
       "scdType2Enabled": false,
@@ -421,7 +457,9 @@
         "text",
         "assignee",
         "assigneeName",
-        "status"
+        "status",
+        "playbookId",
+        "playbookClauseId"
       ],
       "sessionBackedStorageEnabled": false,
       "skipConfigSyncIfModified": false,
@@ -449,7 +487,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793457310224,
+    "modifiedTime": 1793611820919,
     "name": "Legal | Comment",
     "ownerUserId": 86073,
     "packaged": false,
@@ -707,6 +745,30 @@
                 "description": "which place in the text the quoted words are, counting from 0, when the same words occur more than once"
               }
             }
+          },
+          "playbookId": {
+            "type": "string",
+            "title": "Playbook",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "playbookClauseId": {
+            "type": "string",
+            "title": "Playbook clause",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "foreignKeyConstraintEnforced": false
           }
         },
         "required": []
@@ -717,7 +779,7 @@
       "legal",
       "intake"
     ],
-    "version": 3,
+    "version": 4,
     "entityType": "ENTITY_TYPE"
   }
 }

@@ -83,6 +83,8 @@ export interface PlaybookEditor {
   saveNow: () => Promise<string | null>
   /** Re-read everything — after an automation has changed the records. */
   reload: () => void
+  /** A clause's stored record id, from its key; undefined until it has been saved once. */
+  clauseRecordId: (clauseKey: string) => string | undefined
 }
 
 export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEditor {
@@ -370,6 +372,9 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     return saveErrorRef.current
   }, [])
 
+  // read through the ref, so a clause created this session is found before the read catches up
+  const clauseRecordId = useCallback((clauseKey: string) => rowsRef.current.get(clauseKey)?.id, [])
+
   return {
     // never hand back a draft of a DIFFERENT playbook: between switching keys
     // and the new records arriving, the old draft is still in state
@@ -386,5 +391,6 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     flush,
     saveNow,
     reload,
+    clauseRecordId,
   }
 }
