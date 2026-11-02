@@ -1,0 +1,412 @@
+{
+  "automation": "6ae9162c9be7ac5b0797fb4b",
+  "name": "LB | playbook.edit",
+  "note": "New draft automation (not yet deployed), one input shape for seven ops: {playbook_key, op, name?, description?, clause_key?, section?, after_key?, fields?, clause_keys?, from?, to?, order?} (all strings per the task; `fields`, `clause_keys` and `order` are JSON-encoded strings). Output {success, message, playbook_key, created[], updated[], deleted[]} -- each of created/updated/deleted is a list of {clause_key, id} objects, not a list of plain strings (confirmed by the first run of this file), so every check below reads a specific index's `.clause_key`, never the whole array as a literal list, except for an empty list (`[]` still compares equal regardless of element shape). Live cache read (6ae9162c9be7ac5b0797fb4b_0.json): 'Edits a draft playbook's rows for its owner ... Refuses an anonymous caller, a missing playbook, anyone but the owner, and an archived playbook, writing nothing. Never touches published versions.' The owner gate and the anonymous-caller gate cannot be driven from outside: this harness has exactly one legal test user (same constraint noted in tests/automations/6ae182ccf0959a6e5a711f6f.json and 6ae5dd923687116aedc93336.json) -- PROVED BY CODE READ, not by a row; every row below that calls as the owning test user is this gate's own still-works proof for the owner path. Fixture: setup qa-edit-playbook (added to _setups.json by this writer) duplicates the seeded playbook 'saas' at from_version 6, owned by the test user, so every clause-position check below builds its own small section from a blank slate with explicit clause_key control (add_clause's clause_key is caller-supplied, unlike playbook.create's server-generated key) -- no row assumes the shape of 'saas' itself. Positions are proved through the output's created/updated/deleted diff (exact set membership by clause_key), never through an assumed absolute clause_order, because the snapshot's own existing clause count is not known to this file. Where more than one clause_key is expected in one list (the after_key '^' row, and the rename_section row), the index order asserted is each clause's own insertion/chain order (A, B, C ...), the only order a renumber-in-place implementation can naturally produce; if a future run shows a different order is real, fix the index order here, not the shape. Archived-playbook rows reuse the existing setup qa-archived-draft-playbook (owned by another writer in this same _setups.json; read, never changed).",
+  "rows": [
+    {
+      "id": "rename-writes-the-name-and-nothing-else",
+      "rule": "obj-lb-playbook.rename.r.rename-writes-the-name",
+      "ticket": "slice.obj-lb-playbook-rename",
+      "why": "Happy path: rename writes only the new, trimmed name and the last-change stamp, keeping status, version and published_version exactly as stored. A planted bug that also flips status or bumps version on a rename fails the read-back below.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"status": "draft", "version": 1, "published_version": {"exists": false}}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename", "name": "  QA ${run} rename-happy renamed  "},
+          "expect": {"success": true, "playbook_key": "${key}"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"name": "QA ${run} rename-happy renamed", "status": "draft", "version": 1, "published_version": {"exists": false}}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "set-description-writes-the-description-only",
+      "rule": "obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops",
+      "ticket": "slice.obj-lb-playbook-edit-description",
+      "why": "Happy path: set_description writes the description and leaves the name untouched.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"id": {"exists": true}},
+          "save": {"nameBefore": "name"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "set_description", "description": "QA ${run} set-description Use for SaaS vendors over 50k a year"},
+          "expect": {"success": true}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"description": "QA ${run} set-description Use for SaaS vendors over 50k a year", "name": "${nameBefore}"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+      "ticket": "slice.obj-lb-playbook-clause-add",
+      "why": "Position (after middle): with A and C already in a fresh section, inserting B after A must renumber ONLY C (the clause after the insertion point), never A. The created/updated sets are the exact proof, with no assumption about the section's starting clause_order.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-pos-a", "section": "QA Positions ${run}", "after_key": "",
+                     "fields": "{\"title\":\"Pos A\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-pos-a", "updated": []}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-pos-c", "section": "QA Positions ${run}", "after_key": "${key}-pos-a",
+                     "fields": "{\"title\":\"Pos C\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-pos-c", "updated": []}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-pos-b", "section": "QA Positions ${run}", "after_key": "${key}-pos-a",
+                     "fields": "{\"title\":\"Pos B\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-pos-b", "updated": {"length": 1}, "updated.0.clause_key": "${key}-pos-c"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-pos-b"},
+          "expect": {"section": "QA Positions ${run}", "title": "Pos B"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+      "ticket": "slice.obj-lb-playbook-clause-add",
+      "why": "Position (top, after_key \"^\"): dropping Z at the front of a section that already holds A, B, C must bump all three of them, proved by the exact updated set; a planted bug that only bumps the immediate neighbour fails this row.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-top-a", "section": "QA Top ${run}", "after_key": "", "fields": "{\"title\":\"A\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-top-a"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-top-b", "section": "QA Top ${run}", "after_key": "${key}-top-a", "fields": "{\"title\":\"B\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-top-b"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-top-c", "section": "QA Top ${run}", "after_key": "${key}-top-b", "fields": "{\"title\":\"C\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-top-c"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-top-z", "section": "QA Top ${run}", "after_key": "^", "fields": "{\"title\":\"Z\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-top-z", "updated": {"length": 3},
+                     "updated.0.clause_key": "${key}-top-a", "updated.1.clause_key": "${key}-top-b", "updated.2.clause_key": "${key}-top-c"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-top-z"},
+          "expect": {"section": "QA Top ${run}", "title": "Z"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+      "ticket": "slice.obj-lb-playbook-clause-add",
+      "why": "Position (last in section, blank after_key): appending Y after an already-last clause must renumber nothing else; updated is empty.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-last-a", "section": "QA Last ${run}", "after_key": "", "fields": "{\"title\":\"A\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-last-a"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-last-y", "section": "QA Last ${run}", "after_key": "", "fields": "{\"title\":\"Y\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-last-y", "updated": []}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-last-y"},
+          "expect": {"section": "QA Last ${run}", "title": "Y"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "edit-clause-writes-only-the-sent-fields",
+      "rule": "obj-lb-playbook-clause.edit.r.only-the-edited-fields-are-written",
+      "ticket": "slice.obj-lb-playbook-clause-edit",
+      "why": "GAP coverage for the main edit_clause rule: editing only the title must leave starting_position and not_acceptable exactly as they were. A planted bug that writes the whole fields object with blanks for anything unsent fails the read-back.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-ec-1", "section": "QA Edit ${run}", "after_key": "",
+                     "fields": "{\"title\":\"Orig Title\",\"starting_position\":\"Orig SP\",\"not_acceptable\":\"Orig NA\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-ec-1"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "edit_clause", "clause_key": "${key}-ec-1", "fields": "{\"title\":\"New Title\"}"},
+          "expect": {"success": true, "updated.0.clause_key": "${key}-ec-1"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-ec-1"},
+          "expect": {"title": "New Title", "starting_position": "Orig SP", "not_acceptable": "Orig NA"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+      "ticket": "slice.obj-lb-playbook-clause-remove",
+      "why": "Happy path: removing the middle of r1,r2,r3 deletes r2 and renumbers only r3, exactly matching created/updated/deleted set membership; r1 is untouched.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-rm-r1", "section": "QA Remove ${run}", "after_key": "", "fields": "{\"title\":\"R1\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-rm-r1"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-rm-r2", "section": "QA Remove ${run}", "after_key": "${key}-rm-r1", "fields": "{\"title\":\"R2\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-rm-r2"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-rm-r3", "section": "QA Remove ${run}", "after_key": "${key}-rm-r2", "fields": "{\"title\":\"R3\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-rm-r3"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "remove_clauses", "clause_keys": "[\"${key}-rm-r2\"]"},
+          "expect": {"success": true, "deleted.0.clause_key": "${key}-rm-r2", "updated.0.clause_key": "${key}-rm-r3"}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-rm-r2"}, "expect": {"missing": true}},
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-rm-r1"}, "expect": {"title": "R1"}},
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-rm-r3"}, "expect": {"title": "R3"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+      "ticket": "slice.obj-lb-playbook-clause-remove",
+      "why": "GAP: remove_clauses must be all-or-nothing. A list naming one real clause of this playbook plus one clause_key that belongs to no row here must delete NEITHER: a planted bug that deletes rows one at a time (non-atomic) fails this row, because it would remove the real clause before hitting the bad key.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-aon-1", "section": "QA AllOrNothing ${run}", "after_key": "", "fields": "{\"title\":\"Keep\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-aon-1"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "remove_clauses", "clause_keys": "[\"${key}-aon-1\", \"${key}-aon-not-a-real-clause\"]"},
+          "expect": {"success": false, "deleted": []}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-aon-1"}, "expect": {"title": "Keep"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "remove-clauses-empty-list-is-a-no-op-success",
+      "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+      "ticket": "slice.obj-lb-playbook-clause-remove",
+      "why": "GAP: an empty remove_clauses list must still answer success with nothing deleted, never a refusal and never a delete of something unasked.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "remove_clauses", "clause_keys": "[]"},
+          "expect": {"success": true, "deleted": []}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "rule": "obj-lb-playbook-clause.rename-section.r.typing-renames-every-clause-in-it",
+      "ticket": "slice.obj-lb-playbook-clause-rename-section",
+      "why": "Happy path: rename_section moves the trimmed new name onto every clause sharing the old section name, and only those clauses.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-rs-1", "section": "QA Risk ${run}", "after_key": "", "fields": "{\"title\":\"One\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-rs-1"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-rs-2", "section": "QA Risk ${run}", "after_key": "${key}-rs-1", "fields": "{\"title\":\"Two\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-rs-2"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename_section", "from": "QA Risk ${run}", "to": "  QA Liability and risk ${run}  "},
+          "expect": {"success": true, "updated": {"length": 2}, "updated.0.clause_key": "${key}-rs-1", "updated.1.clause_key": "${key}-rs-2"}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-rs-1"}, "expect": {"section": "QA Liability and risk ${run}"}},
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-rs-2"}, "expect": {"section": "QA Liability and risk ${run}"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "rename-section-to-a-taken-name-is-refused",
+      "rule": "obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved",
+      "ticket": "slice.obj-lb-playbook-clause-rename-section",
+      "why": "GAP: renaming a section to the name of another section on the same playbook is refused and writes nothing.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-tk-risk", "section": "QA Taken Risk ${run}", "after_key": "", "fields": "{\"title\":\"R\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-tk-risk"}},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-tk-payment", "section": "QA Taken Payment ${run}", "after_key": "", "fields": "{\"title\":\"P\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-tk-payment"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename_section", "from": "QA Taken Risk ${run}", "to": "QA Taken Payment ${run}"},
+          "expect": {"success": false, "message": {"contains": "already exists"}}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-tk-risk"}, "expect": {"section": "QA Taken Risk ${run}"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "rename-section-to-blank-is-refused",
+      "rule": "obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved",
+      "ticket": "slice.obj-lb-playbook-clause-rename-section",
+      "why": "empty-input: a blank new section name is refused and writes nothing; the section keeps its old name.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-bl-1", "section": "QA Blank Section ${run}", "after_key": "", "fields": "{\"title\":\"One\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-bl-1"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename_section", "from": "QA Blank Section ${run}", "to": "   "},
+          "expect": {"success": false}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-bl-1"}, "expect": {"section": "QA Blank Section ${run}"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "reorder-moves-every-clause-exactly-once",
+      "rule": "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down",
+      "ticket": "slice.obj-lb-playbook-clause-reorder",
+      "why": "Happy path: reorder's order list must name every clause of the playbook exactly once, so this row does NOT use qa-edit-playbook (its 'saas' snapshot carries clauses this file does not enumerate, which would make the order list partial and either refused or silently incomplete). Instead it makes its own minimal two-clause playbook with LB | playbook.create (one clause, under General) plus one add_clause, so the order list below is genuinely complete, and the moved clause's new section is proved by reading it back. The playbook_key is a fixed, compact literal matching ^playbook-[a-z0-9]{1,40}$ (no dashes allowed after the prefix, so the ${run} tag -- which itself holds a dash -- cannot be used here).",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {"playbook_key": "playbook-qareorder"},
+          "expect": {"success": true, "playbook_key": "playbook-qareorder"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["playbook-qareorder"]}]},
+          "expect": {"section": "General"},
+          "save": {"genClauseKey": "id"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "playbook-qareorder", "op": "add_clause", "clause_key": "playbook-qareorder-ro-b", "section": "QA Reorder Payment ${run}", "after_key": "", "fields": "{\"title\":\"B\"}"},
+          "expect": {"success": true, "created.0.clause_key": "playbook-qareorder-ro-b"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "playbook-qareorder", "op": "reorder",
+                     "order": "[{\"clause_key\":\"playbook-qareorder-ro-b\",\"section\":\"QA Reorder Payment ${run}\"},{\"clause_key\":\"${genClauseKey}\",\"section\":\"QA Reorder Payment ${run}\"}]"},
+          "expect": {"success": true}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${genClauseKey}"}, "expect": {"section": "QA Reorder Payment ${run}"}},
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "playbook-qareorder-ro-b"}, "expect": {"section": "QA Reorder Payment ${run}"}}
+      ],
+      "cleanup": [
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qareorder", "action": "archive"}, "expect": {"success": true}},
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qareorder", "action": "delete"}, "expect": {"success": true}},
+        {"read": {"object": "OBJ_lb_playbook", "id": "playbook-qareorder"}, "expect": {"missing": true}}
+      ]
+    },
+    {
+      "id": "archived-playbook-refuses-every-op-and-writes-nothing",
+      "rule": "obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only",
+      "ticket": "slice.obj-lb-playbook-clause-edit",
+      "why": "GAP: every op on an archived playbook is refused with words pointing at restoring to drafts first, and nothing is written. Checked for rename (playbook-level) and add_clause (clause-level), the two gates the book names separately (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed and obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only) but this automation refuses both the same way. A planted bug that drops the archived check writes through silently and fails this row.",
+      "steps": [
+        {"setup": "qa-archived-draft-playbook"},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename", "name": "QA ${run} archived-rename should not land"},
+          "expect": {"success": false, "message": {"contains": "Restore"}}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-arch-no", "section": "QA Archived ${run}", "after_key": "", "fields": "{\"title\":\"Should not exist\"}"},
+          "expect": {"success": false, "message": {"contains": "Restore"}}
+        },
+        {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"status": "archived"}},
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-arch-no"}, "expect": {"missing": true}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "a-fifth-fallback-key-is-refused-nothing-written",
+      "rule": "obj-lb-playbook-clause.r.at-most-four-fallbacks",
+      "ticket": "slice.obj-lb-playbook-clause-add",
+      "why": "too-many: the clause only has fields fallback_1..fallback_4 (and their _drafting pairs); a fields object naming fallback_5 is refused and the clause row is not created at all. A planted bug that silently drops the unknown key and creates the clause anyway fails this row's existence check.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-fb5", "section": "QA Fifth ${run}", "after_key": "",
+                     "fields": "{\"title\":\"Has a fifth\",\"fallback_5\":\"should be refused\"}"},
+          "expect": {"success": false, "created": []}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-fb5"}, "expect": {"missing": true}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "an-unknown-op-is-refused-nothing-written",
+      "rule": "obj-lb-playbook.r.a-write-changes-only-what-was-edited",
+      "ticket": "slice.obj-lb-playbook-rename",
+      "why": "bad-input: an op value this automation does not recognise is refused, with the playbook's name, status and version all unchanged. A planted bug that falls through to a default branch and writes something fails the read-back.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"id": {"exists": true}},
+          "save": {"nameBefore": "name", "versionBefore": "version"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "not_a_real_op"},
+          "expect": {"success": false}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"name": "${nameBefore}", "version": "${versionBefore}", "status": "draft", "published_version": {"exists": false}}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "a-blank-name-rename-keeps-the-old-name",
+      "rule": "obj-lb-playbook.rename.r.a-blank-name",
+      "ticket": "slice.obj-lb-playbook-rename",
+      "why": "empty-input: renaming to a blank (or all-spaces) name keeps the old name and writes nothing.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"id": {"exists": true}},
+          "save": {"nameBefore": "name"}
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "rename", "name": "   "},
+          "expect": {"success": false}
+        },
+        {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"name": "${nameBefore}"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "rule": "obj-lb-playbook-clause.edit.r.words-are-kept-as-typed",
+      "ticket": "slice.obj-lb-playbook-clause-edit",
+      "why": "still works: words typed into a clause are stored exactly, spaces included, with no trimming or length cut.",
+      "steps": [
+        {"setup": "qa-edit-playbook"},
+        {"call": "6ae9162c9be7ac5b0797fb4b", "input": {"playbook_key": "${key}", "op": "add_clause", "clause_key": "${key}-sw-1", "section": "QA StillWorks ${run}", "after_key": "", "fields": "{\"title\":\"Audit\"}"},
+          "expect": {"success": true, "created.0.clause_key": "${key}-sw-1"}},
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {"playbook_key": "${key}", "op": "edit_clause", "clause_key": "${key}-sw-1", "fields": "{\"starting_position\":\"   \"}"},
+          "expect": {"success": true, "updated.0.clause_key": "${key}-sw-1"}
+        },
+        {"read": {"object": "OBJ_lb_playbook_clause", "id": "${key}-sw-1"}, "expect": {"starting_position": "   "}}
+      ],
+      "cleanup": []
+    }
+  ]
+}

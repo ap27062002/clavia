@@ -1,0 +1,112 @@
+{
+  "qa-draft-playbook": {
+    "note": "A fresh, never-published playbook owned by the test user, duplicated from any seeded live playbook (there are 15 on this test workspace, owned by Clavia; the test user does not own any of them, so the duplicate must name from_version -- its own published_version -- or LB | playbook.duplicate refuses with 'Only the owner ... can copy its draft or an older version'). Status draft, has at least one clause row (copied from the source) and exactly one version row (the '1 snapshot' LB | playbook.duplicate always writes). Never published, so it is always deletable -- cleanup removes it fully.",
+    "steps": [
+      {
+        "read": {
+          "object": "OBJ_lb_playbook",
+          "filters": [{"field": "status", "op": "EQUAL", "values": ["live"]}]
+        },
+        "expect": {"status": "live", "published_version": {"exists": true}},
+        "save": {"srcKey": "playbook_key", "srcVersion": "published_version"}
+      },
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "${srcKey}", "name": "QA ${run} ${row} playbook", "from_version": "${srcVersion}"},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      }
+    ],
+    "cleanup": [
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+      {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+    ]
+  },
+  "qa-archived-published-playbook": {
+    "note": "A playbook that was published at least once, then archived: duplicate -> publish (-> published_version 1) -> archive. Used for the unarchive rules about a playbook that was published before. Cannot be deleted once published (LB | playbook.archive's own delete gate, n_uztzd, requires published_version missing), so cleanup only re-archives it; the row that uses this setup must declare a `leaks` entry naming the permanent row.",
+    "steps": [
+      {
+        "read": {
+          "object": "OBJ_lb_playbook",
+          "filters": [{"field": "status", "op": "EQUAL", "values": ["live"]}]
+        },
+        "expect": {"status": "live", "published_version": {"exists": true}},
+        "save": {"srcKey": "playbook_key", "srcVersion": "published_version"}
+      },
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "${srcKey}", "name": "QA ${run} ${row} playbook", "from_version": "${srcVersion}"},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      },
+      {
+        "call": "6ae185a10b29da15b96fce87",
+        "input": {"playbook_key": "${key}"},
+        "expect": {"success": true, "version_number": {"exists": true}}
+      },
+      {
+        "call": "6ae182ccf0959a6e5a711f6f",
+        "input": {"playbook_key": "${key}", "action": "archive"},
+        "expect": {"success": true, "action_taken": "archive"}
+      }
+    ],
+    "cleanup": [
+      {
+        "call": "6ae182ccf0959a6e5a711f6f",
+        "input": {"playbook_key": "${key}", "action": "archive"},
+        "expect": {"success": true, "action_taken": "archive"}
+      }
+    ]
+  },
+  "qa-archived-draft-playbook": {
+    "note": "A fresh, never-published playbook, duplicated from a live seed exactly as qa-draft-playbook does, then archived (LB | playbook.archive's archive action has no check on the current status or on published_version, so it works on a plain draft). Status archived, published_version still missing, one version row (number 1, the '1 snapshot' LB | playbook.duplicate always writes). Deletable regardless of status, because LB | playbook.archive's own delete gate (n_uztzd) only requires published_version missing and a zero linked count, never a particular status -- cleanup removes it fully even after a row has (wrongly, today) flipped its status back to draft.",
+    "steps": [
+      {
+        "read": {
+          "object": "OBJ_lb_playbook",
+          "filters": [{"field": "status", "op": "EQUAL", "values": ["live"]}]
+        },
+        "expect": {"status": "live", "published_version": {"exists": true}},
+        "save": {"srcKey": "playbook_key", "srcVersion": "published_version"}
+      },
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "${srcKey}", "name": "QA ${run} ${row} playbook", "from_version": "${srcVersion}"},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      },
+      {
+        "call": "6ae182ccf0959a6e5a711f6f",
+        "input": {"playbook_key": "${key}", "action": "archive"},
+        "expect": {"success": true, "action_taken": "archive"}
+      },
+      {
+        "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+        "expect": {"status": "archived", "published_version": {"exists": false}}
+      }
+    ],
+    "cleanup": [
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+      {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+    ]
+  },
+  "qa-edit-playbook": {
+    "note": "Added for LB | playbook.edit's test rows (tests/automations/6ae9162c9be7ac5b0797fb4b.json). A fresh, never-published playbook owned by the test user, duplicated from the seeded playbook 'saas' at its own from_version 6 -- named explicitly (not 'any live playbook' as qa-draft-playbook picks) so this file never has to assume which live playbook the harness filter would land on; every clause-position row then builds its own small section from scratch with explicit clause_key control (add_clause's clause_key is caller-supplied, unlike playbook.create's server-generated key), so nothing here depends on 'saas' v6's own existing sections or clause_order baseline. new_playbook_key names it 'qa-edit-${run}-${row}' so two rows running at once (rows run 4 at a time) never collide on the same key; owner_member_key is left out, so the call defaults the caller (the signed-in test user) as owner -- the same choice qa-draft-playbook above relies on. Status draft, version 1, published_version missing, so it is always deletable -- cleanup removes it fully.",
+    "steps": [
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "saas", "name": "QA ${run} ${row} playbook", "new_playbook_key": "qa-edit-${run}-${row}", "from_version": 6},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      },
+      {
+        "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+        "expect": {"status": "draft", "version": 1, "published_version": {"exists": false}}
+      }
+    ],
+    "cleanup": [
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+      {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+    ]
+  }
+}
