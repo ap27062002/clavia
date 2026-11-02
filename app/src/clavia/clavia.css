@@ -6327,6 +6327,10 @@ button.pbp-scope:hover { background: var(--tint); }
    proto:src/artifacts.css "commenting"; the request card's parts are what a comment points at */
 .lb-rq-chat { margin-top: 12px; }
 .lb-rq-chat .artifact { width: 100%; }
+/* LB-283: inside the copilot the SDK's reset (.ua-variables :where(…) { border-width: 0 }) loads after
+   this sheet and wins over .sugg-it alone, so the suggestions under a reply lost the dividers the
+   opening's have. Two classes win it back. */
+.lb-rq-chat .sugg-it { border-top: 1px solid var(--line-soft); }
 /* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
 .cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid var(--line); }
 .cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
