@@ -6430,13 +6430,6 @@ body > .cc-panel {
    the scrollbar's gutter) */
 .thread-dock.lb-copilot-dock { padding-inline: var(--lb-col-l, 20px) var(--lb-col-r, 19px); }
 .thread-dock.lb-copilot-dock > .ask { max-width: var(--lb-col-w, 760px); }
-/* Before the first message: our composer stands right under the copilot's greeting in the
-   middle of the chat, the opening's tall one at 640px, as on Build with AI (.pb-create).
-   The chat keeps its full height (the copilot's own boxes collapse if it shrinks); CopilotDock
-   measures where the greeting ends (--lb-open-top). */
-.cv-copilot:has(.lb-copilot-dock.is-opening) { position: relative; }
-.thread-dock.lb-copilot-dock.is-opening { position: absolute; left: 0; right: 0; top: var(--lb-open-top, 50%); padding-inline: 24px; }
-.thread-dock.lb-copilot-dock.is-opening > .ask { max-width: 640px; margin-inline: auto; }
 
 /* ---- A copilot chat, in the enterprise chat's type and colour (measured live, 1440px) ----
    The copilot sets its type from a scale (data-copilot-scale): our chats are drawn at "sm", where
