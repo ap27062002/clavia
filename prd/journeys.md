@@ -11,9 +11,11 @@ Long user stories that a tester runs from start to end.
 The journey writer writes them by hand, from what each action does.
 A script lists the readers and checks this page; a script never picks the steps.
 
-This run wrote the Playbooks stories only (part-2-playbooks). They step into part 1 (the canvas and
-the chat) and part 7 (a contract review) where a playbook is read there.
-The main-flow stories across every part, and the stories of parts 4 and others, are still owed.
+The first story follows the main flow across every part: a template, an ask, the request's work,
+its document in Word, an email through Outlook, and a contract review graded against a playbook.
+Then come the Playbooks stories (part-2-playbooks, stepping into part 1 and part 7), and one story
+for each person's own work: a request raised through Clavia, a document in Word, the chat and its
+canvas, the template library, emails through Outlook, and a second pass over a contract review.
 
 The people in these stories are made up:
 - Ana, a Senior lawyer (actor.lawyer). She owns most playbooks here.
@@ -23,6 +25,51 @@ The people in these stories are made up:
 - Nora, a Non-Legal person (actor.requester).
 - C1 and C2 are contracts whose reviews are under way. No action of this book starts a review, so each
   story says which version the review pinned.
+- Sam, a Non-Legal salesperson on the Acme deal (actor.stakeholder). He is on RQ-1001's deal team only.
+- Kim, the other side's lawyer at Acme. She is outside the company and has no Clavia account.
+- RQ-1001 to RQ-1004 are requests these stories make, and E1 to E4 are emails.
+- C3 is a contract opened from RQ-1001, on Kim's markup. Its review pinned NDA Standard v1, a playbook
+  Ana built and published the way she built Vendor MSA.
+
+## journey.nora-asks-and-legal-delivers · Nora asks for an NDA on the form, and legal drafts, sends and reviews it
+
+actor: actor.requester
+goal: get a mutual NDA with Acme from legal, from the request form to a reviewed contract, without learning legal's tools
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-template.create | actor.legal-admin (Lena) | lead-in: the template the request is made from | Lena presses New Template and names it "Mutual NDA". The row is written not live, with a key made from the title, and no paragraphs and no blanks yet (legal-template.create.r.a-new-template-starts-not-live) | none |
+| 2 | legal-template.update | actor.legal-admin (Lena) | build | Lena types the wording, with the blanks {{counterparty}} and {{term}}, and saves. Live is still off (legal-template.update.r.editing-does-not-touch-live) | none |
+| 3 | legal-template.update | actor.legal-admin (Lena) | build: approve | Lena presses Publish. Live is on, and no other field of Mutual NDA changed (legal-template.update.r.approve-sets-live-and-nothing-else) | none |
+| 4 | chat-thread.seed | actor.lawyer (Ana) | the template reaches the chat (part 1) | Ana presses Create Draft on Mutual NDA's page. A conversation opens with its opening exchange already written, and no reply runs (chat-thread.seed.r.takes-what-it-is-given) | none |
+| 5 | chat-thread.seed | actor.lawyer (Ana) | twice | Ana goes back and presses Create Draft again. There are now two conversations for Mutual NDA, not one, and the second handle ends in five other characters (chat-thread.seed.r.a-template-draft-is-a-new-conversation-every-time) | none |
+| 6 | legal-template.update | actor.legal-admin (Lena) | change in part 3 before part 9 reads it | Lena changes the wording of the Term paragraph and saves. Mutual NDA stays live while its words change (legal-template.update.r.editing-does-not-touch-live) | none |
+| 7 | legal-intake-settings.legal-intake-create-request | actor.requester (Nora) | lead-in: the ask (part 9); build | Nora opens New Request, ticks Mutual NDA, types "Mutual NDA with Acme" and presses Submit Request. RQ-1001 is on the Intake list, New, with nobody on it and due three working days later at five in the afternoon. Its thread opens with two lines: Nora's submitted line, then Clavia's line saying it went to nobody (legal-intake-settings.legal-intake-create-request.r.writes-two-lines, legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status) | none |
+| 8 | legal-document.add | actor.requester (Nora's submit starts it) | build for legal-comment.sync-comment | the submit makes one document, Mutual NDA, from the template, at version 1, and one Version line is on RQ-1001's thread | none |
+| 9 | legal-activity.legal-intake-update-field | actor.lawyer (Ana) | refusal: a lawyer assigns | Ana tries to give RQ-1001 to herself. It is refused, because only a legal admin assigns. The Assignee column is still empty (legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins) | none |
+| 10 | legal-activity.legal-intake-update-field | actor.legal-admin (Lena) | build | Lena gives RQ-1001 to Ana. The Assignee column says Ana | none |
+| 11 | legal-activity.legal-intake-change-deal-team | actor.lawyer (Ana) | build | Ana picks Add a stakeholder and picks Sam. Sam is on the Deal Team tab with no title and the side business, and one line is on the thread (legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once) | none |
+| 12 | legal-activity.legal-intake-update-field | actor.lawyer (Ana) | build: a wait on the person who asked | Ana moves RQ-1001 to Waiting, waiting on the person who asked. The status says Waiting | none |
+| 13 | legal-activity.legal-intake-add-note | actor.lawyer (Ana) | build | Ana sends a reply: "Which Acme company signs?" One reply line is on the thread, and RQ-1001's last active moment is the same instant (legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active) | none |
+| 14 | legal-activity.legal-intake-add-note | actor.requester (Nora) | the loop comes back: the person who asked answers | Nora opens her own view of RQ-1001, sees Ana's reply, and sends "Acme Ltd, UK" with Send Answer. One line from Nora is on the thread | none |
+| 15 | legal-activity.legal-intake-update-field | actor.lawyer (Ana) | leaving Waiting | Ana moves RQ-1001 to Drafting. Two lines are on the thread: the move to Drafting, and that the person who asked is no longer waited on (legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries) | none |
+| 16 | legal-document.open-in-editor | actor.lawyer (Ana) | build for legal-comment.sync-comment | Ana picks Open in Word on Mutual NDA v1. RQ-1001's folder is made, the document's file is made inside it, and Word opens in a new tab. In Word, Ana changes Term to three years and adds a Word comment on it: "Sam to confirm" | none |
+| 17 | legal-document.open-in-editor | actor.lawyer (Ben) | twice | Ben picks Open in Word on Mutual NDA too. He joins the same file: no second folder and no second file (legal-document.open-in-editor.r.a-documents-file-is-made-once) | none |
+| 18 | legal-document.reclaim-as-version | timer.editor-idle | change for legal-comment.sync-comment | 10 minutes after the last change in Word, the session is closed and v2 "Edited in Word" is on Mutual NDA, with Ana's and Ben's names. The request page shows v2 without a reload | 10 minutes after Ana's last change in Word; look again every minute, up to 15 minutes |
+| 19 | legal-comment.sync-comment | timer.editor-idle | reader | Ana's Word comment "Sam to confirm" is a thread in Clavia's panel, on the same words, tagged In Word (legal-comment.sync-comment.r.a-native-comment-becomes-a-thread) | 10 minutes after Ana's last change in Word; look again every minute, up to 15 minutes |
+| 20 | legal-document.download | actor.stakeholder (Sam) | seen: what a deal-team member downloads | Sam presses Download on v2. A Word copy is saved, and it holds no comment thread, because Ana's thread does not name Sam and is not his (legal-document.download.r.the-copy-holds-only-threads-the-person-may-read) | none |
+| 21 | legal-email.create | actor.lawyer (Ana) | build for legal-email.log-reply | v2 carries an approval (see notes: no action page here writes one). Ana opens Email with Outlook, ticks Mutual NDA v2, goes to Review, types kim@acme.example in To and presses Open in Outlook. The draft opens in a new tab, E1 is a draft, and one "Draft created" line names Mutual NDA v2. No "Emailed" line is written (legal-email.create.r.writes-the-draft-created-line) | none |
+| 22 | legal-email.mark-sent | actor.outlook-connector | change for legal-email.log-reply | Ana presses Send in Outlook. E1 is sent, and one line says Ana emailed v2 of Mutual NDA to kim@acme.example (legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed) | 1 minute after Send; look again every 30 seconds, up to 5 minutes |
+| 23 | legal-email.log-reply | actor.outlook-connector | reader | Kim answers with `acme-markup.docx`. One line on RQ-1001 says Kim replied, with the Outlook badge and Kim's text, and "Add as new version" is offered, naming Mutual NDA (legal-email.log-reply.r.a-docx-reply-offers-a-new-version) | 1 minute after Kim's reply; look again every 30 seconds, up to 5 minutes |
+| 24 | legal-document.add | actor.lawyer (Ana) | next: Kim's markup comes in | Ana picks Upload Their Markup on Mutual NDA and adds `acme-markup.docx`. It is v3, named as their paper, and one Version line is on the thread | none |
+| 25 | obj-lb-playbook-clause.edit | actor.lawyer (Ana) | lead-in: C3 is a contract opened from RQ-1001 on v3, and its review pinned NDA Standard v1 | on her published playbook NDA Standard, Ana changes Term's Starting Position to "Three years" | none |
+| 26 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ana) | change in part 2 before part 7 reads it | Ana presses Publish Changes. NDA Standard is live at Version 2. C3's review still grades Term against v1 (obj-lb-playbook-version.lb-playbook-publish.r.reviews-already-started-keep-their-version) | none |
+| 27 | obj-lb-contract-review-clause.reject-suggestion | actor.lawyer (Ana) | reader (part 7) | on C3's Review screen, Ana rejects Kim's change on Term. The inserted words go, the card closes, and one history row names Term and the change | none |
+| 28 | obj-lb-contract-review-clause.accept-all | actor.lawyer (Ana) | build | Ana presses Accept all. Every other open change is in the text, and one history row is written for each change | none |
+| 29 | obj-lb-document-version.finish-review | actor.lawyer (Ana) | reader | with no change left open, Ana presses Finish review. The reviewed text is a new version of C3's document, one above the newest, and no earlier version changed (obj-lb-document-version.finish-review.r.finish-saves-a-new-version) | none |
+| 30 | legal-request.delete | actor.legal-admin (Lena) | refusal: a contract opened from the request | Lena picks Delete Request on RQ-1001. It is refused and names C3. RQ-1001, its thread, Mutual NDA with its versions, and E1 are all still there (legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract) | none |
+
+also check: legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester (step 9), legal-document.open-in-editor~kind.legal-document-editor.sharepoint (step 16), legal-comment.sync-comment~kind.legal-comment-origin.in-word (step 19), chat-thread.seed~chat-turn.s.running (step 4)
 
 ## journey.ana-cuts-a-clause-a-review-cites · Ana builds and publishes a playbook, then cuts a clause a review is using
 
@@ -123,6 +170,82 @@ goal: change "Vendor MSA" by asking Clavia in the playbook's chat, as an editor 
 | 19 | obj-lb-playbook.edit-description | actor.lawyer (Ben) | refusal: a description edit on an archived playbook | the description shows as text, with no box to type in. A direct description call is refused and writes nothing (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only) | none |
 | 20 | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer (Ana) | undo of the archive | Ana picks Restore to drafts. The screen says "Back in drafts." Ben still sees Vendor MSA, now as a Draft, and its sheet lets him type again (obj-lb-playbook.c.may-see, pm:answers.md:230, pm:answers.md:233) | none |
 
+## journey.nora-asks-clavia-and-the-request-is-deleted · Nora asks through Clavia, and the request is deleted while its email waits in Outlook
+
+actor: actor.requester
+goal: raise a request by talking to Clavia, and see what is left when legal deletes it while an email for it is still a draft
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-request.legal-intake-update-draft | actor.clavia (Nora's chat) | lead-in | Nora picks Submit with AI and writes "I need an NDA with Globex". A draft request with no number is made and tied to her chat. Its title is made up by the run, the chat is renamed after it, the request's card shows beside the chat, and no line is written on any thread (legal-request.legal-intake-update-draft.r.one-draft-per-chat, legal-request.legal-intake-update-draft.r.a-draft-leaves-no-trail) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | legal-request.legal-intake-update-draft | actor.clavia (Nora's chat) | build | Nora writes "mutual, on our paper, needed by next Friday, and the type is banana". The mutual and paper answers and the date are stored, each with "the person" as where it came from. "banana" is handed back as rejected and not stored. The card shows the draft read again | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 3 | legal-request.legal-intake-update-draft | actor.clavia (Nora's chat) | build | Nora writes "it is an NDA". The type is stored, the draft is measured against the NDA checklist, and the card says it is ready when nothing blocking is missing (legal-request.legal-intake-update-draft.r.the-checklist-is-measured-on-every-accepted-call) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 4 | legal-intake-settings.legal-intake-create-request | actor.clavia (Nora's chat) | build | Nora writes "send it to legal". The chat shows RQ-1002, the number the run stored. RQ-1002 is on the Intake list, New, with nobody on it, due on the later of next Friday and three working days. Its thread opens with its two lines (legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run, legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | legal-request.legal-intake-update-draft | actor.clavia (Nora's chat) | refusal: a draft that has gone to legal | Nora writes "add a non-solicit clause". Nothing is written, and the answer names RQ-1002 and says legal has it now (legal-request.legal-intake-update-draft.r.a-request-that-has-gone-to-legal-is-refused) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | legal-intake-settings.legal-intake-create-request | actor.clavia (Nora's chat) | twice | Nora writes "send it again". The submit is refused by naming RQ-1002. The Intake list holds one RQ-1002 and no second request (legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 7 | legal-activity.legal-intake-update-field | actor.legal-admin (Lena) | build | Lena gives RQ-1002 to Ana. The Assignee column says Ana | none |
+| 8 | legal-document.add | actor.lawyer (Ana) | refusal: not a .docx | Ana picks Upload a document and picks `globex-nda.pdf`. It is refused before anything is uploaded: "Only Word .docx files can be added. `globex-nda.pdf` was not added." The Documents tab is still empty (legal-document.add.r.refuses-a-file-that-is-not-a-docx) | none |
+| 9 | legal-document.add | actor.lawyer (Ana) | build | Ana uploads `globex-nda.docx`. One document, globex-nda, is on RQ-1002 at version 1, and one Version line is on the thread | none |
+| 10 | legal-email.create | actor.lawyer (Ana) | build | globex-nda v1 carries an approval (see notes). Ana drafts E2 to legal@globex.example with globex-nda v1 attached and presses Open in Outlook. E2 is a draft, the draft opens in Outlook, and one "Draft created" line is on the thread | none |
+| 11 | legal-activity.legal-intake-add-note | actor.lawyer (Ana) | build for legal-email.mark-sent | Ana writes an internal note: "Draft is in my Outlook, I send it after lunch". One note line is on the thread, held inside legal, and Nora's view does not show it | none |
+| 12 | legal-request.delete | actor.legal-admin (Lena) | change for legal-email.mark-sent | Lena picks Delete Request on RQ-1002. The dialog names Nora and says it cannot be undone. Lena confirms. RQ-1002 leaves the Intake list, with its thread and globex-nda and its versions. E2's row is kept, untouched (legal-request.delete.r.takes-the-thread, legal-email.r.an-email-survives-its-request) | none |
+| 13 | legal-email.mark-sent | actor.outlook-connector | reader | Ana presses Send on the draft still in Outlook. E2 moves to sent and can still be read. RQ-1002 does not come back. What becomes of the "emailed" line with no thread to hold it is not in the book (see notes) | 1 minute after Send; look again every 30 seconds, up to 5 minutes |
+| 14 | legal-intake-settings.legal-intake-create-request | actor.requester (Nora) | seen: a deleted number is never given again | Nora submits a new request on the form. It is RQ-1003, never RQ-1002 (legal-request.delete.r.a-number-is-never-used-again, legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter) | none |
+
+## journey.ben-works-a-document-in-word · Ben works a document in Word while the connection drops and the document is deleted
+
+actor: actor.lawyer
+goal: rename, edit and comment on the other side's draft in Word, and keep every comment when the link to Word breaks or the document is taken away
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-intake-settings.legal-intake-create-request | actor.requester (Nora) | lead-in | Nora submits "Services agreement with Initech" on the form, with `initech-msa.docx` under Their paper. RQ-1004 is on the Intake list, and its paper is theirs (legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path) | none |
+| 2 | legal-document.add | actor.requester (Nora's submit starts it) | build | one document, initech-msa, holds the file as version 1 (legal-document.add.r.a-file-becomes-a-document-or-the-next-version) | none |
+| 3 | legal-activity.legal-intake-update-field | actor.legal-admin (Lena) | lead-in | Lena gives RQ-1004 to Ben. The Assignee column says Ben | none |
+| 4 | legal-document.update | actor.lawyer (Ben) | build | Ben renames the document to "Initech MSA". Only the title changes, and one line names the old title and the new one (legal-document.update.r.a-title-rename-writes-one-field) | none |
+| 5 | legal-document.update | actor.lawyer (Ben) | refusal: an empty name | Ben clears version 1's name and saves. It is refused with "the new name is empty", and v1 keeps its name (legal-document.update.r.an-empty-name-is-refused) | none |
+| 6 | legal-document.update | actor.lawyer (Ben) | build | Ben names version 1 "Their first draft". Only that version's name changes, and one line names v1, the old name and the new one (legal-document.update.r.a-version-rename-rewrites-the-whole-list) | none |
+| 7 | legal-document.open-in-editor | actor.lawyer (Ben) | build for legal-comment.sync-comment | Ben picks Open in Word on Initech MSA. RQ-1004's folder and the document's file are made, and Word opens in a new tab. In Word, Ben adds a comment "Too long" on the Term clause and changes no words | none |
+| 8 | legal-comment.sync-comment | actor.editor-connector | the link to Word breaks | the SharePoint token runs out. Syncing stops, and the document row says "Not syncing, reconnect". Ben's comment is not in Clavia yet (legal-comment.sync-comment.r.token-expiry-pauses-sync-and-queues-changes) | none |
+| 9 | legal-document.reconnect-editor | actor.lawyer (Ben) | the link comes back | Ben presses Reconnect. The connection is set up again, what was waiting is carried over in the order it happened, and the "Not syncing" band goes (legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued, legal-document.reconnect-editor.r.the-band-clears-once-caught-up) | until the catch-up ends; look again every 10 seconds, up to 2 minutes |
+| 10 | legal-document.delete | actor.lawyer (Ana) | change for legal-comment.sync-comment | Ana presses Delete on Initech MSA. It leaves the Documents tab, one line says "deleted Initech MSA", and the message offers Undo for 10 seconds (legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo) | none |
+| 11 | legal-document.delete | actor.lawyer (Ana) | undo of the delete | Ana presses Undo after 4 seconds. Initech MSA is back as it was, with v1 "Their first draft" (legal-document.delete.r.undo-is-the-only-way-back-and-has-no-control-of-its-own) | none |
+| 12 | legal-comment.sync-comment | timer.editor-idle | reader | Ben's comment "Too long" is a thread on Initech MSA, on the Term words, tagged In Word | 10 minutes after Ben's last change in Word; look again every minute, up to 15 minutes |
+| 13 | legal-document.reclaim-as-version | timer.editor-idle | the session closes with no new words | the session is closed, and no new version is made, because no words changed. Initech MSA still has v1 only (legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version) | 10 minutes after Ben's last change in Word; look again every minute, up to 15 minutes |
+| 14 | legal-document.download | actor.lawyer (Ben) | seen: legal downloads | Ben presses Download on v1. A Word copy is saved, named for the document and the version, and it holds the "Too long" thread (legal-document.download.r.the-copy-holds-only-threads-the-person-may-read) | none |
+| 15 | legal-document.delete | actor.lawyer (Ana) | change: the delete is kept | Ana deletes Initech MSA again and lets the 10 seconds pass. It stays gone, and nothing on the screen brings it back | 10 seconds after Delete; look again at 15 seconds |
+| 16 | legal-document.delete | actor.lawyer (Ana) | twice | a second delete call on Initech MSA is refused with "already deleted" (legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete) | none |
+| 17 | legal-document.download | actor.lawyer (Ben) | seen: a download of a deleted document | Ben's page still shows the old pane, and he presses Download. Nothing is saved, the server's reason is shown, and Download can be pressed again (legal-document.download.r.a-refusal-is-shown-as-it-comes) | none |
+| 18 | legal-document.add | actor.lawyer (Ben) | refusal: a version on a deleted document | a call to put `initech-v2.docx` on Initech MSA as its next version is refused and writes nothing (legal-document.add.r.refuses-a-deleted-document-or-a-comparison) | none |
+
+also check: legal-document.open-in-editor~kind.legal-document-editor.sharepoint (step 7), legal-comment.sync-comment~kind.legal-comment-origin.in-word (step 8)
+
+## journey.ben-asks-a-vault-and-tidies-his-chats · Ben asks Clavia about a vault, renames and deletes chats, and sizes the canvas
+
+actor: actor.lawyer
+goal: ask Clavia about a vault, keep his conversations tidy, and read a playbook beside the chat at a width he likes
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.start | actor.lawyer (Ben) | lead-in | Ben presses Ask Clavia on the Acme vault. A conversation opens with a question the app wrote from the vault's name as its only turn, and Clavia's reply starts at once. Its name is the question, cut at 38 characters on a word with an ellipsis (chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed, chat-thread.start.r.title-is-cut-at-38) | none |
+| 2 | chat-thread.start | actor.lawyer (Ben) | twice | while the reply still runs, Ben goes back and presses Ask Clavia on the Acme vault again. The same conversation opens, and no second one is made. The first reply goes on (chat-thread.start.r.the-same-vault-question-reopens-its-conversation) | none |
+| 3 | chat-thread.rename | actor.lawyer (Ben) | build | Ben picks Rename in the title menu. The Rename Chat dialog opens with the name in the field and the caret after it, and nothing is saved yet (chat-thread.rename.r.the-menu-item-only-opens-the-box) | none |
+| 4 | chat-thread.rename | actor.lawyer (Ben) | refusal: a blank name | Ben clears the field. Update is off, and Enter does nothing. The dialog stays open (chat-thread.rename.r.a-blank-name-is-not-saved) | none |
+| 5 | chat-thread.rename | actor.lawyer (Ben) | undo of the typing | Ben types "Acme" and presses Escape. The dialog closes, and the name is as it was (chat-thread.rename.r.escape-leaves-the-name-alone) | none |
+| 6 | chat-thread.rename | actor.lawyer (Ben) | build | Ben opens Rename again, types "  Acme vault questions about the 2025 supply deal  " and presses Update. The header shows the whole name, with the spaces at each end dropped and nothing cut (chat-thread.rename.r.sets-the-name, chat-thread.rename.r.a-typed-name-is-not-cut) | none |
+| 7 | chat-thread.start | actor.lawyer (Ben) | build | Ben presses Ask Clavia on one file in the Acme vault. A new conversation opens and its reply starts | none |
+| 8 | chat-thread.remove | actor.lawyer (Ben) | change: delete while a reply runs | while that reply still runs, Ben picks Delete in the title menu. Nothing asks first. The conversation is gone, the home screen shows, and a message says it was deleted, with no Undo. The reply never shows anywhere (chat-thread.remove.r.nothing-asks-first, chat-thread.remove.r.takes-its-turns) | none |
+| 9 | chat-thread.playbook-thread | actor.lawyer (Ben) | lead-in for the canvas | Ben picks Edit with chat on Vendor MSA. Its conversation opens, with Vendor MSA in the canvas beside it | none |
+| 10 | canvas.set-width | actor.lawyer (Ben) | build | Ben drags the line between the chat and the canvas to the left, past the limit. The line stops with the conversation at 360 pixels, and the width is kept when he lets go (canvas.set-width.r.neither-side-may-be-squeezed-away, canvas.set-width.r.the-width-is-kept-when-the-drag-ends) | none |
+| 11 | canvas.set-expanded | actor.lawyer (Ben) | build | Ben presses Full screen. The canvas has the whole view, the conversation is not on the screen, and the control now says Exit full screen (canvas.set-expanded.r.full-screen-takes-the-conversation-off-the-screen) | none |
+| 12 | canvas.set-width | actor.lawyer (Ben) | refusal: no drag while full screen | the line takes no pointer, and no width is written (canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen) | none |
+| 13 | canvas.set-expanded | actor.lawyer (Ben) | undo of full screen | Ben presses Escape outside any text box. The canvas is back beside the conversation, at the width from step 10, and stays open (canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook) | none |
+| 14 | canvas.set-expanded | actor.lawyer (Ben) | twice | Ben presses Full screen twice quickly. The layout ends where it started: beside the conversation (canvas.set-expanded.r.each-press-flips-what-is-on-screen) | none |
+| 15 | canvas.close | actor.lawyer (Ben) | leave the canvas | Ben presses Close. The canvas closes, and the conversation has the whole view | none |
+| 16 | canvas.open-request | actor.lawyer (Ben) | tests the decided target; nothing reaches it today | a conversation whose id begins with `rq-ses-` opens its draft request beside itself, never over it, before the first turn. While the draft has no request type, the canvas says the request takes shape there (canvas.open-request.r.a-request-conversation-opens-its-own-draft, canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here) | none |
+
+also check: chat-thread.start~chat-turn.s.running (step 1), chat-thread.rename~chat-turn.s.running (step 3), chat-thread.remove~chat-turn.s.running (step 8)
+
 ## journey.lena-reads-drafts-and-hands-over · Lena reads every playbook and hands one to a new owner
 
 actor: actor.legal-admin
@@ -156,3 +279,58 @@ goal: read the playbook legal shared with her, and find she cannot change or cop
 | 6 | canvas.open-playbook | actor.requester (Nora) | seen: a draft not shared with her | Nora opens the address of Supplier DPA. She gets the no-access page | none |
 | 7 | canvas.open-playbook | actor.requester (Nora) | seen: the link page again | Nora opens `/playbooks/vendor-msa/details` again. It still shows the published version, unchanged by her refused calls | none |
 | 8 | canvas.close | actor.requester (Nora) | leave the link page | Nora presses Back at the top left. The playbook closes and the Playbooks list shows | none |
+
+## journey.lena-keeps-the-template-library · Lena keeps the template library and edits a template in Word
+
+actor: actor.legal-admin
+goal: add a template, correct it in Word, and decide when it is offered
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-template.create | actor.lawyer (Ana) | refusal: not a legal admin | the Templates list shows Ana no New Template. A direct create call from her is refused and writes nothing (legal-template.create.r.who-may) | none |
+| 2 | legal-template.create | actor.legal-admin (Lena) | lead-in | Lena presses New Template and names it "Supplier DPA". It is written not live, with a key made from the title (legal-template.create.r.a-new-template-starts-not-live) | none |
+| 3 | legal-template.create | actor.legal-admin (Lena) | twice: a key already in use | Lena presses New Template again and types "Supplier DPA" again. It is refused, and she is asked for a different title. The list holds one Supplier DPA (legal-template.create.r.a-key-already-in-use-is-refused) | none |
+| 4 | legal-template.update | actor.legal-admin (Lena) | build | Lena types the wording, with the blanks {{counterparty}} and {{data_kinds}}, and saves. Live is still off | none |
+| 5 | legal-template.update | actor.legal-admin (Lena) | build: approve | Lena presses Publish. Live is on, and nothing else on the row changed (legal-template.update.r.approve-sets-live-and-nothing-else) | none |
+| 6 | legal-template.open-in-editor | actor.lawyer (Ana) | refusal: not a legal admin | Ana sees no Open in Word on Supplier DPA. A direct call from her is refused (legal-template.open-in-editor.r.who-may) | none |
+| 7 | legal-template.open-in-editor | actor.legal-admin (Lena) | build | Lena picks Open in Word on Supplier DPA. The workspace's one Templates folder is made, the template's file is made inside it, and Word opens in a new tab. In Word, Lena deletes the {{data_kinds}} blank and adds {{governing_law}} (legal-template.open-in-editor.r.the-library-folder-is-made-once) | none |
+| 8 | legal-template.open-in-editor | actor.legal-admin (Lena) | twice | Lena picks Open in Word again from another tab. The same file opens: no second folder and no second file (legal-template.open-in-editor.r.a-templates-file-is-made-once) | none |
+| 9 | legal-template.reclaim-as-version | timer.editor-idle | the edit comes back | 10 minutes after Lena's last change, the session is closed and a new version of Supplier DPA is saved, naming Word and Lena. The field list keeps counterparty with its label, drops data_kinds, and adds governing_law shown as [governing_law] (legal-template.reclaim-as-version.r.field-list-is-re-derived-from-the-edited-paragraphs) | 10 minutes after Lena's last change in Word; look again every minute, up to 15 minutes |
+| 10 | legal-template.update | actor.legal-admin (Lena) | build: an edit on a live template | Lena changes the description of Supplier DPA on its own screen and saves. Only the description is written, and Supplier DPA stays live (legal-template.update.r.editing-does-not-touch-live) | none |
+| 11 | legal-template.update | actor.legal-admin (Lena) | change: unpublish | Lena presses Unpublish. Live is off, and nothing else on the row changed | none |
+| 12 | legal-template.update | actor.legal-admin (Lena) | undo of the unpublish | Lena presses Publish again. Live is on | none |
+
+also check: legal-template.open-in-editor~kind.legal-template-editor.sharepoint (step 6)
+
+## journey.ana-emails-the-other-side · Ana emails two documents to the other side and hears back
+
+actor: actor.lawyer
+goal: send the other side the right versions through Outlook, and see every send and reply on the request once and only once
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-document.add | actor.lawyer (Ana) | lead-in | on RQ-1001, Ana uploads `acme-schedule.docx`. A second document, acme-schedule, is on RQ-1001 at version 1 | none |
+| 2 | legal-email.create | actor.lawyer (Ben) | refusal: not the assignee | Ben, a lawyer RQ-1001 is not assigned to, opens Mutual NDA in the viewer. He sees no Outlook icon, and a direct call is refused (legal-email.create.r.who-may) | none |
+| 3 | legal-email.create | actor.lawyer (Ana) | refusal: no approved version | acme-schedule has no approval yet. Ana ticks it in the attach list. It stays unticked, and a message names acme-schedule (legal-email.create.r.only-an-approved-version-may-be-attached) | none |
+| 4 | legal-email.create | actor.lawyer (Ana) | refusal: bad input | Mutual NDA v3 and acme-schedule v1 now carry an approval (see notes). Ana ticks Mutual NDA v3 and acme-schedule v1 and goes to Review. From shows, and To is empty. She types "kim at acme" in To. Open in Outlook does not run (legal-email.create.r.to-is-typed-on-review) | none |
+| 5 | legal-email.create | actor.lawyer (Ana) | build for legal-email.log-reply | Ana fixes To to kim@acme.example and presses Open in Outlook. E3 is a draft, and one "Draft created" line names Mutual NDA v3 and acme-schedule v1 | none |
+| 6 | legal-email.create | actor.lawyer (Ana) | twice | for a second email, E4 with Mutual NDA v3 only, Ana presses Open in Outlook twice quickly. The second press is refused. There is one E4 draft in Outlook and one E4 row (legal-email.create.r.a-second-handoff-at-once-is-refused) | none |
+| 7 | legal-email.mark-sent | actor.outlook-connector | seen: a draft deleted in Outlook | Ana deletes the E4 draft in Outlook instead of sending it. E4 stays a draft, and no "emailed" line is written for it (legal-email.mark-sent.r.a-deleted-draft-writes-nothing) | 10 minutes after the delete in Outlook; look again every 2 minutes |
+| 8 | legal-email.mark-sent | actor.outlook-connector | change for legal-email.log-reply | Ana sends E3 from Outlook. E3 is sent, and two lines are written: one for Mutual NDA v3 and one for acme-schedule v1, each naming kim@acme.example | 1 minute after Send; look again every 30 seconds, up to 5 minutes |
+| 9 | legal-email.mark-sent | actor.outlook-connector | twice: the same notice comes again | Outlook sends the same Sent Items notice for E3 a second time. No new line is written (legal-email.mark-sent.r.a-redelivered-webhook-is-a-no-op) | 1 minute after the second notice; look again every 30 seconds, up to 5 minutes |
+| 10 | legal-email.log-reply | actor.outlook-connector | reader | Kim answers E3 with `acme-v4.docx`. One line says Kim replied, with Kim's text. Because E3 attached two documents, Ana is asked which one the file is a new version of (legal-email.log-reply.r.a-docx-reply-offers-a-new-version) | 1 minute after Kim's reply; look again every 30 seconds, up to 5 minutes |
+| 11 | legal-email.log-reply | actor.outlook-connector | twice: the same reply notice comes again | Outlook sends the notice for Kim's reply a second time. No second reply line is written (legal-email.log-reply.r.a-redelivered-webhook-is-a-no-op) | 1 minute after the second notice; look again every 30 seconds, up to 5 minutes |
+| 12 | legal-email.log-reply | actor.outlook-connector | seen: mail that matches no email | Kim writes Ana a new email that is not an answer to E3 or E4. Nothing is logged on RQ-1001 (legal-email.log-reply.r.matches-by-conversation-id) | 1 minute after Kim's email; look again every 30 seconds, up to 5 minutes |
+
+## journey.ana-starts-c3s-review-again · Ana puts C3's text back and decides its changes again
+
+actor: actor.lawyer
+goal: start the redline of C3 again from the other side's text, and save it a second time
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | obj-lb-contract-review-clause.restore-original | actor.lawyer (Ana) | lead-in: C3's review was finished once, in the first story | on C3's Review screen, Ana presses Restore original. The text is what Kim's version said when the review began, its changes are open again, and one history row says it was restored. No earlier history row is gone | none |
+| 2 | obj-lb-contract-review-clause.accept-suggestion | actor.lawyer (Ana) | build | Ana accepts Kim's change on Confidentiality. The change is in the text, the card closes, and one history row is written | none |
+| 3 | obj-lb-contract-review-clause.edit-clause | actor.lawyer (Ana) | refusal: a clause with open changes | Kim's change on Term is open again, so Edit on Term is off (obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes) | none |
+| 4 | obj-lb-contract-review-clause.reject-all | actor.lawyer (Ana) | change | Ana presses Reject all. Every change still open is dropped, the accepted Confidentiality change stays, and one history row is written for each change dropped | none |
+| 5 | obj-lb-document-version.finish-review | actor.lawyer (Ana) | reader | with no change open, Ana presses Finish review. A new version of C3's document is saved, one above the version saved in the first review, and no earlier version changed | none |

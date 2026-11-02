@@ -56,8 +56,9 @@ moving the record costs nothing and breaks nothing. `legal_comment.mentions` alr
 `{userId, name}` objects, so declaring the same here gives a mention **one shape across the book**
 instead of two. And moving the code instead — making the automations write bare strings — would throw the
 id away and walk straight back into the first consequence, as well as breaking
-`Legal Intake | Change Comment`, which feeds the first mention's `userId` into the thread's assignee
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_12.json:418`). The record moving is the cheap,
+`Legal Intake | Change Comment`, which then fed the first mention's `userId` into the thread's assignee
+(version 12; since version 15 it reads the assignee only from `assignTo`:
+`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_15.json "Map asg = asMap(p.assignTo) ?: asMap(p.assignee)"`). The record moving is the cheap,
 safe direction; the code moving is the expensive, unsafe one.
 
 **3. "Any name copied onto a line stays there for ever with no route to remove it"** — true, and it is
