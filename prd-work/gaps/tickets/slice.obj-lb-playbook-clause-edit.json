@@ -1,0 +1,22 @@
+{
+  "kind": "build",
+  "title": "Clause edits are checked on the server: only editors may save",
+  "why": "Only editors should change a Playbook. Today the browser writes the change to the store itself, with no check. Anyone who sends that call can change any Playbook.",
+  "change": [
+    "Saving a clause's title, Starting Position, Not acceptable and Fallback cards runs on the server.",
+    "The server checks the person may edit the Playbook before it writes. Which fields are written stays the same."
+  ],
+  "done_when": [
+    "As an editor, type in a clause, and add or delete a Fallback card. It saves as before.",
+    "As a person who may not edit, send the clause save call directly. It is refused and nothing changes."
+  ],
+  "now": "Not started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.",
+  "details": [
+    "Browser write: fe:clavia/playbooks/usePlaybookEditor.ts \"const saved = await updateClause(have.id, row)\". Decided rule obj-lb-playbook.r.every-write-checks-the-editor.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook-clause.edit."
+  ],
+  "book": [
+    "obj-lb-playbook-clause.edit"
+  ],
+  "key": "slice.obj-lb-playbook-clause-edit"
+}

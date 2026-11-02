@@ -1,0 +1,27 @@
+{
+  "kind": "build",
+  "title": "The Playbooks list shows the real error and true clause counts",
+  "why": "Lawyers read the Playbooks list to see what each Playbook holds. Today a failed clause count shows no number and no error. Past 300 clause rows the counts are too low but shown as true.",
+  "change": [
+    "When the list read is refused, the list shows the reason.",
+    "When the clause count read fails, the list says so, instead of empty Clauses cells.",
+    "When the clause count is cut off, the list does not show short counts as true.",
+    "An answer with no status is not taken as success."
+  ],
+  "done_when": [
+    "Make the clause count read fail. The list shows an error.",
+    "With more than 300 clauses in all, each Playbook's Clauses cell shows its true count, or says it is not complete.",
+    "Make the list read be refused. The list shows the reason."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "fe:clavia/playbooks/PlaybooksListScreen.tsx \"render: (p) => p.clauseCount ?? '\u2014',\". The screen never reads the hook's complete flag.",
+    "Related: f.playbook-list-clause-count-undercounts-past-300.",
+    "Gaps in prd-work/gaps/gaps.json: rule-differs:screen.playbooks-list-screen.not-ok-answer.",
+    "Gap ids with .t. or screen. parts are book table rows; the Book line names their rules."
+  ],
+  "book": [
+    "obj-lb-playbook.r.the-list-figures"
+  ],
+  "key": "slice.obj-lb-playbook-list-paging"
+}

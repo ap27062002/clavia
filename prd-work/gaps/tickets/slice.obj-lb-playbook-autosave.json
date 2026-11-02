@@ -1,0 +1,22 @@
+{
+  "kind": "build",
+  "title": "Saving the sheet changes only what the person edited",
+  "why": "An editor with an old tab open can undo other people's work without knowing it. Today the sheet save writes the whole Playbook from what the tab last read. A tab open since before a Publish puts the old status and version back.",
+  "change": [
+    "A save writes only the fields the person edited, onto the Playbook as it is stored now."
+  ],
+  "done_when": [
+    "Open the sheet in two tabs. Press Publish in one. Change the description in the other. The Playbook stays live at the new version.",
+    "The description change is kept too."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "fe:clavia/playbooks/usePlaybookEditor.ts \"const current = rowRef.current\" sends status, version, published version, audience and link name from the last read.",
+    "Keep near: \"name: next.name !== base.name ? next.name : current.name,\".",
+    "Gaps in prd-work/gaps/gaps.json: seed:obj-lb-playbook-a-second-tab."
+  ],
+  "book": [
+    "obj-lb-playbook.r.a-write-changes-only-what-was-edited"
+  ],
+  "key": "slice.obj-lb-playbook-autosave"
+}

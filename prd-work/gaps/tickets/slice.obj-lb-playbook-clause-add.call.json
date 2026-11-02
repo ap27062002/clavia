@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Adding a clause is checked on the server: only editors may add",
+        "description": "**Why it matters**\nOnly editors should change a Playbook. Today the browser writes the change to the store itself, with no check. Anyone who sends that call can change any Playbook.\n\n**What changes**\n- Adding a clause, adding a section, and Undo after a delete run on the server.\n- The server checks the person may edit the Playbook before it writes. Where the clause lands and what it holds stay the same.\n\n**Done when**\n- As an editor, add a clause, add a section, and Undo a delete. Each works as before.\n- As a person who may not edit, send the add call directly. It is refused and no clause is written.\n\n**Where it stands**\nNot started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.\n\n**For the developer**\n- Browser write: fe:clavia/playbooks/usePlaybookEditor.ts \"const created = await createClause(want)\". Decided rule obj-lb-playbook.r.every-write-checks-the-editor.\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook-clause.add.\n\n**Book:** `obj-lb-playbook-clause.add`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-clause-add"
+      }
+    ]
+  }
+}

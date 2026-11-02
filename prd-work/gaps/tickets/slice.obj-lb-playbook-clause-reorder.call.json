@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Moving clauses is checked on the server: only editors may move",
+        "description": "**Why it matters**\nOnly editors should change a Playbook. Today the browser writes the change to the store itself, with no check. Anyone who sends that call can change any Playbook.\n\n**What changes**\n- The new order after moving a clause or a section is written by the server.\n- The server checks the person may edit the Playbook before it writes.\n\n**Done when**\n- As an editor, move a clause into another section, and move a whole section. The new order is still there when you open the page again.\n- As a person who may not edit, send the move call directly. It is refused and the order stays.\n\n**Where it stands**\nNot started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.\n\n**For the developer**\n- Browser write: fe:clavia/playbooks/usePlaybookEditor.ts \"const saved = await updateClause(have.id, row)\". Decided rule obj-lb-playbook.r.every-write-checks-the-editor.\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook-clause.reorder.\n\n**Book:** `obj-lb-playbook-clause.reorder`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-clause-reorder"
+      }
+    ]
+  }
+}

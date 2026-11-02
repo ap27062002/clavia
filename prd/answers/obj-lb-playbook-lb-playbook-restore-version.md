@@ -44,7 +44,7 @@ so both are gaps.
 #### obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore · The owner or an editor may restore a version
 **If** the person who asks may not edit the playbook, **then the system shall** refuse and write nothing.
 - Status: decided; open: q.obj-lb-playbook-restore-version-control.
-- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). No chat is shared with anyone yet, so today this is the owner alone
+- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.lb-playbook-restore-version.x.ben-cannot-restore: Given Ben may see Ana's published "Vendor MSA" and may not open its chat. When Ben calls the restore for v2 directly, going round the screens. Then the call is refused, and nothing is written.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-restore-writes-one-history-row · A restore writes one history row of ids
@@ -55,7 +55,7 @@ so both are gaps.
 #### obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu · Restore version is an item in the playbook's title menu
 **When** an owner or an editor opens the title menu, **the system shall** offer Restore version beside Versions; which version it restores is obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored.
 - Status: decided; open: q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-restore-version-control.
-- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). No chat is shared with anyone yet, so today this is the owner alone
+- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.lb-playbook-restore-version.x.ana-restores-v2: Given Ana owns "Vendor MSA", published as v3 with 12 clauses; v2 had 10 of them, with older wording. When Ana opens v2 from Versions and chooses Restore version in the title menu. Then the sheet holds the 10 clauses of v2, worded as in v2, and the 2 later clauses are removed; the playbook stays published at v3, and reviews still use v3; one history row of kind restored holds Ana's user id, the key of "Vendor MSA", the number 2 and the time; read back: the playbook, opened again, shows 10 clauses and "unpublished changes", and the Versions list still ends at v3.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored · Restore version restores the older version on screen

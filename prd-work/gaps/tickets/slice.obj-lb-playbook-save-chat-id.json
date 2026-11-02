@@ -1,0 +1,25 @@
+{
+  "kind": "build",
+  "title": "Every editor finds the same Playbook chat, on any device",
+  "why": "Editors work on a Playbook together through its chat. Today the chat is kept only in one browser. Another editor never finds it, and the owner loses it on a second device or after 20 newer chats.",
+  "change": [
+    "The first message in a Playbook's chat stores the chat's id on the Playbook.",
+    "Edit with chat opens that chat for any editor, on any device.",
+    "When that chat is deleted, the id is cleared, and the next Edit with chat starts a new one."
+  ],
+  "done_when": [
+    "As the owner, start a Playbook's chat. On a second device, Edit with chat opens the same chat.",
+    "As another editor, choose Edit with chat. The same chat opens.",
+    "Delete the chat, then choose Edit with chat. A new chat starts."
+  ],
+  "now": "Not started. The new field on the Playbook is decided, so a developer can start.",
+  "details": [
+    "Kept in local storage: fe:clavia/playbooks/PlaybookAgentThread.tsx \"function rememberCase(playbookKey: string, caseId: string) {\".",
+    "Finds it only among useRecentCases(20, { newChat: false }). New field chat_id, decision dec.2026-11-02.playbook-stored-shape.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.save-chat-id."
+  ],
+  "book": [
+    "obj-lb-playbook.save-chat-id"
+  ],
+  "key": "slice.obj-lb-playbook-save-chat-id"
+}

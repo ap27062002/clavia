@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Who can view is set only in Publish, and checked on the server",
+        "description": "**Why it matters**\nOnly the owner should choose who can view a Playbook. Today the browser writes that choice with no check. The list's Share item also changes it in a second place, on a draft too.\n\n**What changes**\n- The choice of who can view is written by the server, after it checks the person is the owner.\n- The Publish dialog is the only place to choose it. Share leaves the list row menu, with its dialog.\n\n**Done when**\n- As the owner, choose Restricted with two people in Publish. After Publish, the choice is kept.\n- Open a list row menu. It has no Share.\n- As a person who is not the owner, send the call directly. It is refused and the choice stays.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Browser write: fe:clavia/playbooks/PublishPlaybookDialog.tsx \"shared_with: audience === 'restricted' ? people : [],\".\n- Share item: fe:clavia/playbooks/PlaybooksListScreen.tsx \"onSelect: (r) => setSharingKey(r.playbook_key),\".\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.set-audience, seed:obj-lb-playbook-today-s-share.\n\n**Book:** `obj-lb-playbook.set-audience`, `obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-set-audience"
+      }
+    ]
+  }
+}

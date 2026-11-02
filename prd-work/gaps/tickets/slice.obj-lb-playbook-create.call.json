@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Only the Legal team can create a Playbook, checked on the server",
+        "description": "**Why it matters**\nOnly the Legal team should make Playbooks. Today the browser makes the Playbook row itself. A person outside Legal who sends that call creates a Playbook.\n\n**What changes**\n- A Playbook built by hand is made on the server.\n- The server refuses a person outside the Legal team and writes nothing.\n- What a new Playbook holds stays the same: a draft with one empty clause under General.\n\n**Done when**\n- As a lawyer, choose New Playbook and build one by hand. A draft opens with one empty clause under General.\n- As a person outside Legal, send the create call directly. It is refused and no Playbook appears in the list.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Browser write: fe:clavia/playbooks/NewPlaybookDialog.tsx \"const createPlaybook = useCreatePlaybook()\". The may-edit check does not help: the creator is the new owner.\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.create.\n\n**Book:** `obj-lb-playbook.create`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-create"
+      }
+    ]
+  }
+}

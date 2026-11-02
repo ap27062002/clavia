@@ -76,7 +76,7 @@ sources:
   - pm:answers.md "an owner or an editor restores an older version into the draft"
 ```
 
-Today's automation refuses anyone but the owner (live:playbook.restore_version.v2.ts "Only the owner of this playbook can restore one of its versions."). No chat is shared yet, so the two are the same person today.
+Today's automation refuses anyone but the owner (live:playbook.restore_version.v2.ts "Only the owner of this playbook can restore one of its versions."). A playbook's chat can already be shared, so an editor who is not the owner can exist today, and the automation refuses them.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-restore-writes-one-history-row · A restore writes one history row of ids
 **When** a version is restored, **the system shall** write one history row of kind kind.playbook-history.restored that holds who restored it, as a platform user id, which playbook, which version number, and when.

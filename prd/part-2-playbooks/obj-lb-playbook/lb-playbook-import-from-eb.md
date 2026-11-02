@@ -222,8 +222,8 @@ sources:
 
 **Today the import is the owner's alone**: it skips anyone else with "Only the owner of playbook <key>
 can import into it." So an editor who is not the owner works in the chat and the sheet never gets
-the change. That is a code gap, f.playbook-import-owner-only. No chat is shared yet, so today the
-two are the same person.
+the change. That is a code gap, f.playbook-import-owner-only. A playbook's chat can already be shared, so
+such an editor can exist today.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why · An import that brings nothing in says why
 **If** nothing is brought in, or the call fails, **then the system shall** show "Clavia's playbook could not be brought in", with the skip reason in brackets when there is one, and shall not try again until the agent sends a new canvas.

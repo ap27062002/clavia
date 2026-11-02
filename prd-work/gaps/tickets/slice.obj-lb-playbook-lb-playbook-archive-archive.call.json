@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Add Archive to the title menu, so reviews stop using a Playbook",
+        "description": "**Why it matters**\nAn owner needs to take a Playbook out of use without deleting it. Today no screen offers Archive. The server also lets Archive run again on an Archived Playbook, which moves its last change time.\n\n**What changes**\n- The title menu gets Archive, for the owner.\n- The Archive item sets the status to Archived and changes nothing else.\n- Running Archive again on an Archived Playbook is refused. It writes nothing and says it is already Archived.\n\n**Done when**\n- As the owner, choose Archive. The Playbook shows as Archived in the list, and new reviews do not use it.\n- Call Archive again directly. It is refused and the last change time stays the same.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Only delete is sent: fe:clavia/playbooks/deleteWithUndo.ts \"const result = await archive({ playbookKey: key, action: 'delete' })\".\n- No status check: be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"Archive the playbook\".\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.lb-playbook-archive-archive, seed:obj-lb-playbook-the-archive-automation.\n\n**Book:** `obj-lb-playbook.lb-playbook-archive-archive`, `obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-lb-playbook-archive-archive"
+      }
+    ]
+  }
+}

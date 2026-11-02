@@ -1,0 +1,22 @@
+{
+  "kind": "build",
+  "title": "The Playbook description saves on the server, for editors only",
+  "why": "The agent reads the description to pick a Playbook for a contract, so only editors should change it. Today the browser writes it with no check.",
+  "change": [
+    "The description is saved by the server after it checks the person may edit the Playbook.",
+    "It still saves shortly after typing stops."
+  ],
+  "done_when": [
+    "As an editor, type in the description box. It is still there when you open the page again.",
+    "As a person who may not edit, send the save call directly. It is refused and the description stays."
+  ],
+  "now": "Not started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.",
+  "details": [
+    "Browser write: fe:clavia/playbooks/usePlaybookEditor.ts \"await updatePlaybook(current.id, {\".",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.edit-description."
+  ],
+  "book": [
+    "obj-lb-playbook.edit-description"
+  ],
+  "key": "slice.obj-lb-playbook-edit-description"
+}

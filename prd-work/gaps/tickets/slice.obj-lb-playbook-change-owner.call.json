@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The owner or a Legal Admin can hand a Playbook to a new owner",
+        "description": "**Why it matters**\nWhen a lawyer leaves or changes work, their Playbooks need a new owner. Today there is no way to do it. The title menu has no Change owner, and nothing changes the owner after a Playbook is made.\n\n**What changes**\n- The title menu gets Change owner, for the owner and a Legal Admin.\n- Picking a person makes them the owner. The old owner keeps no special rights.\n- A history row records the change.\n\n**Done when**\n- As the owner, choose Change owner and pick a lawyer. The list shows the new owner.\n- The old owner can no longer do owner-only things, such as Publish.\n- As a Legal Admin who is not the owner, do the same. It works.\n\n**Where it stands**\nNot started. Two parts wait. Developers must first prove the server may change the platform's owner field. The history row needs a place to store it, which a person must choose.\n\n**For the developer**\n- No item: fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"const titleMenu: MenuEntry[] = !mine\". No code changes ownerUserId.\n- Doubt: f.playbook-change-owner-stamp.\n- f.playbook-history-has-no-store (prd-work/findings.md): no object holds history rows yet.\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.change-owner.\n\n**Book:** `obj-lb-playbook.change-owner`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-change-owner"
+      }
+    ]
+  }
+}

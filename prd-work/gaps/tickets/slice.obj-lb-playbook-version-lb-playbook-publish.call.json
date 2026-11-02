@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The server refuses a Playbook that is not ready to go live",
+        "description": "**Why it matters**\nLawyers trust a live Playbook to be complete and private. Today an empty or Archived Playbook can go live. The banner says a Restricted Playbook is private, but anyone signed in can read it.\n\n**What changes**\n- The server refuses a Playbook with no clauses, or with a clause that has no Starting Position.\n- The server refuses an Archived Playbook, also from an old tab or a direct call.\n- When refused, it names each clause by its title, or Untitled clause, never by its key.\n- Each Publish writes one history row with ids and the time only.\n- The banner says who can see it only when the server really limits it to them.\n\n**Done when**\n- Press Publish on a Playbook with no clauses. It is refused and says to add a clause first.\n- Press Publish with a clause whose Starting Position is only spaces. The dialog names that clause by its title.\n- Open the Playbook in two tabs. In one, choose Archive. In the other, press Publish. It is refused.\n- After a Restricted Publish, a person not added gets nothing back from a direct read of the Playbook.\n\n**Where it stands**\nNot started. The checks can start now. Two parts wait on a person. The true banner needs a change to the app's roles. The history row needs a place to store it.\n\n**For the developer**\n- live:playbook.publish.v3.ts: \"def problems = []\" never filled; no status or clause count check; no history step.\n- fe:clavia/playbooks/PublishPlaybookDialog.tsx \"problems.map((p) => p.clause_key)\".\n- Banner fe:data/playbookAccess.ts; roles: f.playbook-visibility-is-client-side. History: f.playbook-history-has-no-store.\n- Gaps in prd-work/gaps/gaps.json: rule-differs:obj-lb-playbook-version.lb-playbook-publish.{t.banner, r.a-playbook-with-no-clauses-is-refused, r.each-publish-writes-one-history-row, r.the-refusal-names-clauses-by-title, t.archived, t.finish-clauses}.\n- Gap ids with .t. or screen. parts are book table rows; the Book line names their rules.\n\n**Book:** `obj-lb-playbook.r.who-may-see-a-playbook`, `obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused`, `obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row`, `obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title`, `obj-lb-playbook.r.publish-from-archived`, `obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-version-lb-playbook-publish"
+      }
+    ]
+  }
+}

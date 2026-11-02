@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The list row menu holds only Copy Link and Download",
+        "description": "**Why it matters**\nThe decided list row menu is short: Copy Link and Download. Today it holds six other items, and the two decided ones are missing.\n\n**What changes**\n- The row menu on the Playbooks list holds Copy Link and Download, and nothing else.\n- View, Edit with Chat, Rename, Share, Duplicate and Delete leave the row menu.\n\n**Done when**\n- Open a row menu on the Playbooks list. It shows only Copy Link and Download.\n- Copy Link copies the Playbook's link. Download saves the Playbook.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- fe:clavia/playbooks/PlaybooksListScreen.tsx \"{ label: 'View', icon: 'look', onSelect: view },\".\n- Archived filter: same file \"return archived ? items.filter((it) => !NOT_FOR_ARCHIVED.has(it.label)) : items\".\n- Gaps in prd-work/gaps/gaps.json: seed:obj-lb-playbook-the-list-row.\n\n**Book:** `obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-list-row-menu"
+      }
+    ]
+  }
+}

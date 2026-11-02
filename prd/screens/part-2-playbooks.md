@@ -350,8 +350,8 @@ The gate's normal state says "This chat is the owner's" and "Only the owner of t
 start a chat on it. Clone it first." **Screen text that does not match (match: no):** the PM decided
 that anyone who may open the chat behind a playbook may edit it
 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers), so the gate is to stop only someone who
-may not edit, and its words are to say that, not "the owner's". Today no chat is shared, so the gate
-lets only the owner in. Its other states are screen.artifact-blocked's.
+may not edit, and its words are to say that, not "the owner's". Today the gate
+lets only the owner in, even a person the chat was shared with (fe:data/playbookAccess.ts "export const canEdit = isOwner"). Its other states are screen.artifact-blocked's.
 
 **Who may clone.** Only the Legal team may clone, because a clone is a kind of create
 (pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook").

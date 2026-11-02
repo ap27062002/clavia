@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A restored Playbook goes to drafts, and the page tells the truth",
+        "description": "**Why it matters**\nOwners expect a restored Playbook to wait as a draft until they Publish it again. Today a Playbook that was live goes live again at once, and the message says so. Some answers on the page also hide the real result.\n\n**What changes**\n- Restore puts every Archived Playbook back to draft, and the message says Restored to drafts.\n- A refused Clone shows the server's reason, not a general try again message.\n- An answer with no status is not taken as success. Restore reads what the server really did.\n\n**Done when**\n- Choose Archive on a Published Playbook, then Restore it. It shows as a draft, and reviews do not use it until Publish.\n- As a non-owner, Clone a draft. The message gives the reason it was refused.\n- Send back an answer with no status. The page shows an error, not Restored.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Words: fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"publishedVersion != null ? 'Restored. It is published again.'\".\n- Back to live: be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json \"Put the playbook back to live\".\n- callable.ts tests only success === false.\n- Gaps in prd-work/gaps/gaps.json: rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast, rule-differs:screen.playbook-artifact.not-ok-answer.\n- Gap ids with .t. or screen. parts are book table rows; the Book line names their rules.\n\n**Book:** `obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft`, `obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-lb-playbook-archive-unarchive"
+      }
+    ]
+  }
+}

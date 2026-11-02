@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Any editor can bring agent changes into a Playbook, with the checks",
+        "description": "**Why it matters**\nEditors who work with the agent expect its changes to reach the Playbook. Today only the owner's changes come in. The server also writes into Archived Playbooks, takes a name another live Playbook holds, and can keep clauses the agent dropped.\n\n**What changes**\n- Anyone who may edit the Playbook can bring the agent's changes in.\n- An Archived Playbook takes no changes from the agent.\n- A name another Published Playbook holds is not brought in.\n- The server reads only this Playbook's clauses, so every clause the agent dropped is removed.\n\n**Done when**\n- As an editor who is not the owner, bring the agent's changes in. The Playbook shows them.\n- Choose Archive on a Playbook, then bring the agent's changes in. Nothing changes.\n- Bring in a name another live Playbook holds. The old name stays.\n- With more than 500 clauses across all Playbooks, drop a clause in the agent. It is removed.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- live:playbook.import_from_eb.v3.ts: \"Only the owner of playbook\"; no name check at \"Reuse the key of an earlier import\"; no status check at \"def isUpdate = existing != null\"; unfiltered read at \"Read the clause rows as they are now\".\n- Related: f.playbook-import-is-owner-only, f.playbook-import-reads-500-clauses-of-all-playbooks.\n- Gaps in prd-work/gaps/gaps.json: seed:obj-lb-playbook-import-archive-and, seed:obj-lb-playbook-a-later-import, seed:obj-lb-playbook-the-import-does, seed:obj-lb-playbook-the-import-s.\n\n**Book:** `obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook`, `obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in`, `obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import`, `obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-lb-playbook-import-from-eb"
+      }
+    ]
+  }
+}

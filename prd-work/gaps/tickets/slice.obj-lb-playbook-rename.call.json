@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A Playbook name saves on the server, and an empty name is not saved",
+        "description": "**Why it matters**\nOnly editors should change a Playbook's name. Today the browser writes it with no check. The title on the sheet also saves an empty name, so the Playbook loses its name.\n\n**What changes**\n- The Rename dialog, the header name and the sheet title save through the server, after it checks the person may edit.\n- An emptied name keeps the old name, in every one of these places.\n\n**Done when**\n- As an editor, change the name in the dialog, the header and the sheet. Each is still there when you open the page again.\n- Clear the sheet title and wait. The old name stays.\n- As a person who may not edit, send the name call directly. It is refused.\n\n**Where it stands**\nNot started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.\n\n**For the developer**\n- Browser write: fe:clavia/playbooks/playbookRowDialogs.tsx \"await updatePlaybook(now.id, { ...toPayload(now), name: to,\".\n- Empty name saved: fe:clavia/playbooks/PlaybookView.tsx \"onChange={(v) => change((p) => void (p.name = v))}\".\n- Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook.rename, seed:obj-lb-playbook-the-sheet-s.\n\n**Book:** `obj-lb-playbook.rename`, `obj-lb-playbook.rename.r.a-blank-name`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-rename"
+      }
+    ]
+  }
+}

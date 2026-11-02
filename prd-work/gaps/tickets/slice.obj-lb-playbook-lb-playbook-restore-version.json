@@ -1,0 +1,33 @@
+{
+  "kind": "build",
+  "title": "Add Restore version to the title menu, with the decided checks",
+  "why": "An owner or an editor needs to bring back an older version's clauses into the draft. Today no screen offers Restore version. The server also refuses editors, writes into Archived Playbooks, and keeps clauses a review cites.",
+  "change": [
+    "The title menu gets Restore version, for the owner and editors, while they read an older version.",
+    "The server lets the owner or an editor restore. Anyone else is refused.",
+    "Restore is refused on an Archived Playbook. It writes nothing and says to restore it to a draft first.",
+    "Clauses the older version does not have are removed, also ones a review cites. Nothing is Published.",
+    "Each restore writes a history row: who restored which version, and when."
+  ],
+  "done_when": [
+    "As an editor, open an older version and choose Restore version. The draft gets its clauses. The live version stays the same.",
+    "As a person who is not the owner or an editor, call restore directly. It is refused.",
+    "Restore on an Archived Playbook. It is refused and the Playbook stays Archived.",
+    "Restore a version that lacks a clause a review cites. The clause is gone from the draft."
+  ],
+  "now": "Not started. Two parts wait on a person. Removing a clause a review cites needs a change to how review rows are stored. The history row needs a place to store it.",
+  "details": [
+    "No caller: fe:data/playbookActions.ts \"export function useRestorePlaybookVersion() {\".",
+    "live:playbook.restore_version.v2.ts: owner only (\"can restore one of its versions\"), keeps cited clauses (\"unless a contract review cites them\"), no status check (\"Stamp the playbook and mark it a draft\").",
+    "Stored-shape decision: f.review-clause-fk-blocks-clause-delete.",
+    "f.playbook-history-has-no-store (prd-work/findings.md): no object holds history rows yet.",
+    "Gaps in prd-work/gaps/gaps.json: access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore, missing-action:obj-lb-playbook.lb-playbook-restore-version, seed:obj-lb-playbook-restore-v2-keeps, seed:obj-lb-playbook-restore-v2-writes."
+  ],
+  "book": [
+    "obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore",
+    "obj-lb-playbook.lb-playbook-restore-version",
+    "obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too",
+    "obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored"
+  ],
+  "key": "slice.obj-lb-playbook-lb-playbook-restore-version"
+}

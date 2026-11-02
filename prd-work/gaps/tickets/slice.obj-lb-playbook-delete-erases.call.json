@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A real delete removes every clause and version, and keeps a record",
+        "description": "**Why it matters**\nWhen an owner deletes a Playbook, nothing should be left that names it, and the team needs a record that it happened. Today a Playbook with more than 500 clauses or versions leaves rows behind. No record is kept.\n\n**What changes**\n- A real delete removes every clause row, then every version row, then the Playbook row, however many there are.\n- It writes one history row that keeps ids only.\n\n**Done when**\n- Delete a Playbook with more than 500 clauses. No clause or version row names it after.\n- After a delete, one history row shows who deleted which Playbook and when, with no name or email.\n\n**Where it stands**\nNot started. Removing every row can start now. The history row waits on a person, who must choose a place to store it.\n\n**For the developer**\n- be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json: \"Remove its clause rows\" takes one page of 500; no history step after \"Remove the playbook row\".\n- Related: f.playbook-delete-takes-500-clauses-at-most.\n- f.playbook-history-has-no-store (prd-work/findings.md): no object holds history rows yet.\n- Gaps in prd-work/gaps/gaps.json: seed:obj-lb-playbook-a-real-delete, seed:obj-lb-playbook-the-delete-s.\n\n**Book:** `obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row`, `obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.obj-lb-playbook-delete-erases"
+      }
+    ]
+  }
+}

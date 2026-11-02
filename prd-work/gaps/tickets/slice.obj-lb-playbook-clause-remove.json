@@ -1,0 +1,26 @@
+{
+  "kind": "build",
+  "title": "Deleting a clause asks first and is checked on the server",
+  "why": "Editors can lose a clause with one click, because the bin deletes it at once. Today the browser also deletes the row itself, with no check. Anyone who sends that call can delete clauses from any Playbook.",
+  "change": [
+    "The bin on a clause asks first, as a section delete already does.",
+    "Deleting a clause or a section runs on the server, which first checks the person may edit the Playbook.",
+    "The message with Undo stays as it is today."
+  ],
+  "done_when": [
+    "As an editor, press the bin on a clause. A question shows. Cancel keeps the clause.",
+    "Confirm the delete. The clause is gone and Undo brings it back.",
+    "As a person who may not edit, send the delete call directly. It is refused and the clause stays."
+  ],
+  "now": "Not started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.",
+  "details": [
+    "Browser delete: fe:clavia/playbooks/usePlaybookEditor.ts \"await removeClause(have.id)\".",
+    "No question: fe:clavia/playbooks/PlaybookView.tsx \"const deleteClause = (c: Clause) => {\".",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook-clause.remove, rule-differs:obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first."
+  ],
+  "book": [
+    "obj-lb-playbook-clause.remove",
+    "obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first"
+  ],
+  "key": "slice.obj-lb-playbook-clause-remove"
+}

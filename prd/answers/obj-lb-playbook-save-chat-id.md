@@ -38,7 +38,7 @@ The field `chat_id` does not exist yet (obj-lb-playbook.f.chat-id). The start
 #### obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id · The first message of a playbook's chat stores the chat's id on the playbook
 **When** the first message in a playbook's chat makes the chat, **the system shall** store the chat's id on the playbook, and Edit with chat shall open that chat for any editor on any device.
 - Status: decided; open: q.obj-lb-playbook-chat-id-stored.
-- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). No chat is shared with anyone yet, so today this is the owner alone
+- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.save-chat-id.x.ana-opens-it-on-her-laptop: Given Ana's draft "Vendor MSA" keeps no chat id. When Ana presses Edit with chat on her desktop and sends her first message, then opens "Vendor MSA" on her laptop and presses Edit with chat. Then the chat's id is stored on "Vendor MSA"; read back: the laptop opens the same chat, with Ana's first message in it.
 
 #### obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat · A playbook made by Build with AI keeps the chat that made it

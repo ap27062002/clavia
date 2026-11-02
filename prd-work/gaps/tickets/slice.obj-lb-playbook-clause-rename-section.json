@@ -1,0 +1,25 @@
+{
+  "kind": "build",
+  "title": "Section names save on the server, and a bad name goes back",
+  "why": "Editors who change a section name can end up with half a name. Today a name that ends empty or taken keeps the last part typed. The browser also writes the new name with no check that the person may edit.",
+  "change": [
+    "A new section name is written onto its clauses by the server, after it checks the person may edit.",
+    "An empty or taken name is not saved. On leaving the field, the section goes back to the name it had."
+  ],
+  "done_when": [
+    "As an editor, change a section name on the sheet and in the clause list. Every clause of the section gets it.",
+    "Clear a section name, or type one another section has, then leave the field. The old name comes back.",
+    "As a person who may not edit, send the call directly. It is refused and the name stays."
+  ],
+  "now": "Not started. The rule is decided, so a developer can start. The add, edit, delete, section name and move tickets need the same server check.",
+  "details": [
+    "Browser write: fe:clavia/playbooks/usePlaybookEditor.ts \"const saved = await updateClause(have.id, row)\".",
+    "Saved on each key: fe:clavia/playbooks/PlaybookView.tsx \"rename(name, e.target.value, true)\". Also f.playbook-section-rename-keeps-a-part-name.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:obj-lb-playbook-clause.rename-section, seed:obj-lb-playbook-a-section-rename."
+  ],
+  "book": [
+    "obj-lb-playbook-clause.rename-section",
+    "obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved"
+  ],
+  "key": "slice.obj-lb-playbook-clause-rename-section"
+}

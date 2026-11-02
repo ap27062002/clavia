@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A person who has left shows as Deleted user, not Unknown user",
+        "description": "**Why it matters**\nLawyers who see Unknown user next to a Playbook cannot tell if it is an error. The decided words for a person who is gone are Deleted user, on every Playbooks screen.\n\n**What changes**\n- Every person cell on the Playbooks screens and dialogs shows Deleted user for a person who is gone.\n\n**Done when**\n- Remove a user who owns a Playbook. The list, the Playbook page and the dialogs show Deleted user as owner.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- fe:data/users.ts \"export const UNKNOWN_USER = 'Unknown user'\"; the dialogs' owner cell does the same.\n- Related: f.playbook-unknown-user-not-deleted-state.\n- Gaps in prd-work/gaps/gaps.json: seed:obj-lb-playbook-a-person-the.\n\n**Book:** `conv.deleted-link.r.a-gone-person-reads-deleted-user`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.conv-deleted-link-gone-person"
+      }
+    ]
+  }
+}

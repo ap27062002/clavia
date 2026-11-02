@@ -38,3 +38,10 @@ slice: gaps
 | write-prd | check.py D2/R16 | todo.30 |
 | write-prd | Way 3 step 4 | todo.31 |
 | next-step | health | todo.32 |
+| scan-gaps | step 1 (find.py) | todo.33 |
+| scan-gaps | step 0 (seed.py) | todo.34 |
+| scan-gaps | gap-confirmer card | todo.35 |
+| lead-loop | stage 2 (sync_atlas.py plan) | todo.36 |
+| lead-loop | stage 2 (sync_atlas.py plan) | todo.37 |
+| dev-loop | sync_atlas.py ticket (book_id_status) | todo.38 |
+| dev-loop | sync_atlas.py ticket (plain words) | todo.39 |
