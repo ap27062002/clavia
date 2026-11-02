@@ -58,6 +58,7 @@ import {
   type MentionScan,
 } from './mentions'
 import { gistToShow } from './summary'
+import { tidyLine } from './activityLine'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
@@ -284,6 +285,8 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       .map((p) => ({ userId: p.user_id, email: p.email })),
   ]
   return rows.map((row) => {
+    const ref = row.doc_ref ? { docId: row.doc_ref.doc_id, v: row.doc_ref.v } : undefined
+    const line = tidyLine(row.what ?? '', row.message_body ?? undefined, ref)
     const who = row.who_label ?? 'Clavia'
     const isClavia = /^clavia$/i.test(who)
     const fromRequester = requesterSide.some((p) => samePerson({ userId: row.who_user_id, email: row.who_email }, p))
@@ -295,8 +298,8 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       whoId: row.who_user_id,
       isClavia,
       isLegal: isClavia || (!fromRequester && !external),
-      what: row.what ?? '',
-      body: row.message_body ?? undefined,
+      what: line.what,
+      body: line.body,
       kind: row.kind ?? 'event',
       at: row.at ?? 0,
       toName: row.to_name ?? undefined,
@@ -308,7 +311,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       mentions: row.mentions?.length ? row.mentions : undefined,
       external: external || undefined,
       email: row.email,
-      ref: row.doc_ref ? { docId: row.doc_ref.doc_id, v: row.doc_ref.v } : undefined,
+      ref,
     }
   })
 }
