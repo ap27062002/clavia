@@ -9,7 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
-- 2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning is a legal admin's only (dec.2026-11-02.who-may-change-a-request). The screens follow it; the server does not yet (f.2026-11-02-update-field-takes-any-caller).
+- 2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning is a legal admin's only (dec.2026-11-02.who-may-change-a-request). The screens follow it, and the server refuses everyone else from Update Field v11.
 - 2026-11-02: chg.2026-11-02.intake-column-sort — a column's heading sorts the Intake list on the server, as the prototype's table does; a press keeps the rows and the column widths on screen. Also opens q.legal-activity-update-field-who-may-change-status-assignee-done for the PM.
 - 2026-11-02: chg.2026-11-02.row-menu-delete — the Intake row menu's last item says Delete, as the prototype's does; the request page's own menu keeps Delete Request.
 - 2026-11-02: chg.2026-11-02.in-app-source-is-manual — a request made through the form or in a chat says Manual as its source, as one made by hand does; the stored words stay `form` and `chat`, and the Source filter's one Manual choice lists all three.

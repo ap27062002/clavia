@@ -23,13 +23,13 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 One automation, `Legal Intake | Update Field`, changes any one named field of a request and writes
 the activity line that says what changed
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "Legal Intake | Update Field"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json:176 "Legal Intake | Update Field"`).
 Given a request's id, a field name and a value, it fetches the request, reads the team, works out who
 is calling and whether they may act on that request, refuses them if not, decides what to set and
 what to say about it, reads the request again just before it writes and refuses a change the request
 has moved out from under, writes the one, writes the other, fetches the request once more and hands
 it back. The file's own deployment state puts it at version 4
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "workflowVersion"`), so that is
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json:26 "workflowVersion"`), so that is
 the definition quoted throughout. Three things in it arrived after this page was first written and
 are marked at each rule they touch: the authority gate, the stale-write refusal of LB-88 and LB-127
 (chg.2026-10-29.update-field-guards), and the status and stage guards that make Done an end and a
@@ -45,7 +45,7 @@ request's own columns is on
 
 **It narrowed five actions into one, and the doors it left shut have since been opened.** The
 automation declares twenty field names in its own input description
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json "removed (true deletes the request, false undoes it)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json:224 "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all twenty
 (`fe:data/intakeActions.ts "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
@@ -124,8 +124,8 @@ legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both.
 - Status: decided; open: q.legal-activity-update-field-who-may-change-status-assignee-done.
 - Example legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request: Given RQ-1052 is assigned to Aisha Rahman, a lawyer; Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman holds the Admin role. When each of them opens the Intake list and RQ-1052's row menu. Then Aisha can move the status, change the due date and see Mark as Completed, and cannot change who it is assigned to; Matt sees the status, the due date and Aisha's name, with no control on any of them and no Mark as Completed; Grace can do all four, assigning included.
 
-#### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change a field, until roles exist
-**If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise** it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
+#### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change the other fields
+**If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise**, for every field but status, stage, due and assignee (r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins), it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
 - Status: today.
 - Example legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request: Given RQ-1052 was submitted by Roger; Mia is signed in and is not on RQ-1052 at all; Ben has no member row in the workspace, and is signed in too. When Mia changes RQ-1052's due date, then Ben does, and then a caller with no sign-in tries. Then Mia's change is made, and the field line names her as the one who made it; Ben's change is made too, because no member row is read and no role is checked; the caller with no sign-in is refused in words saying they are not signed in, and nothing is written; the refusal writes no line and does not move the last-activity moment, because it comes before the change is worked out.
 
@@ -287,7 +287,7 @@ History types it writes, and the triggers that listen to them:
 - **part-done**: [legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps](../part-4-requests/legal-activity/legal-intake-update-field.md) · The change and its line are two separate writes, in that order (today; open: q.legal-activity-update-field-half-done).
 - **same-time**: [legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it](../part-4-requests/legal-activity/legal-intake-update-field.md) · A move decided against a status that has since changed is refused (decided).
 - **time**: [legal-activity.legal-intake-update-field.x.done-stays-done](../part-4-requests/legal-activity/legal-intake-update-field.md). Given RQ-1052 is finished. When anybody asks for any other status on it, or for any rung. Then every ask is refused by name and nothing is written; there is nothing on a screen to press: the Reopen item is off the row menu, and the status button of a finished request does not open its menu; nothing stale is left behind either way, because this record has no finish-time column for a reopening to contradict; read back: the reopened request still shows its finished status, and its Activity tab gains no line.
-- **who-may**: [legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change](../part-4-requests/legal-activity/legal-intake-update-field.md) · Any signed-in user may change a field, until roles exist (today).
+- **who-may**: [legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change](../part-4-requests/legal-activity/legal-intake-update-field.md) · Any signed-in user may change the other fields (today).
 
 ## 8. Where the screen says something else
 
