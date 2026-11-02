@@ -101,7 +101,7 @@ examples: [obj-lb-playbook-clause.edit.x.an-empty-fallback-goes-on-reopen]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PlaybookView.tsx "onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>"
+  - fe:clavia/playbooks/PlaybookView.tsx "onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))"
   - fe:clavia/playbooks/usePlaybookEditor.ts "if (clauseChanged(have, row)) {"
   - fe:clavia/playbooks/playbookModel.ts "fallbacks: fallbacks.slice(0, last + 1),"
 ```
@@ -126,7 +126,7 @@ examples: [obj-lb-playbook-clause.edit.x.fallback-2-is-deleted]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PlaybookView.tsx "() => onClause(c.id, (x) => void x.fallbacks.splice(i, 1)),"
+  - fe:clavia/playbooks/PlaybookView.tsx "() => onClause(c.id, (x) => void x.fallbacks.splice(p.index, 1)),"
   - fe:clavia/playbooks/playbookModel.ts "const fb = (n: number) => c.fallbacks[n] ?? { text: '', language: '' }"
 ```
 

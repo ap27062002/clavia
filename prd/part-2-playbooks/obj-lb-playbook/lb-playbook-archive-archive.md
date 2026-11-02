@@ -138,8 +138,8 @@ sources:
   - pm:answers.md "yes, an Archive item in the playbook's title menu"
 ```
 
-On an archived playbook the same menu offers Restore to drafts instead
-(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: 'Restore to drafts'"). What a direct
+On an archived playbook the same menu offers Restore instead
+(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: RESTORE"). What a direct
 call that archives an archived playbook does is
 obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook.
 

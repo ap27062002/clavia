@@ -30,8 +30,8 @@ Duplicate too, which calls the same automation. The PM moved it off the list
 (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), so that start is a gap that will go. The copy is a new draft
 at version 1, owned by whoever made it, with the clauses copied under new keys and one version row.
 
-The PM decided one name for every copy, "<name> copy". **Today Clone sends "<name> (Cloned)"**
-(f.playbook-clone-name-differs). The list's Duplicate already sends "<name> copy".
+The PM decided one name for every copy, "<name> copy". Clone and the list's Duplicate both send it
+now, through one shared name (fe:clavia/playbooks/useClonePlaybook.ts "export const clonedName").
 
 Someone who does not own the playbook copies its published version, the only one they were shown.
 The owner copies the playbook as it reads now, or the older version on screen.
@@ -92,11 +92,13 @@ examples: [obj-lb-playbook.lb-playbook-duplicate.x.ben-clones-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "from the list and from Clone alike"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "name: `${(row.name || '').trim() || 'Untitled playbook'} copy`,"
+  - fe:clavia/playbooks/useClonePlaybook.ts "|| 'Untitled playbook'} copy`"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "name: clonedName(row.name),"
+  - fe:clavia/playbooks/useClonePlaybook.ts "name: clonedName(source.name),"
 ```
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.today-clone-names-it-cloned · Today Clone names the copy "<name> (Cloned)"
-**When** a person presses Clone, **the system shall**, today, name the copy "<name> (Cloned)".
+**When** a person presses Clone, **the system shall** name the copy "<name> (Cloned)". (This is the old behaviour; Clone now uses the decided name, obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy.)
 
 ```rule
 id: obj-lb-playbook.lb-playbook-duplicate.r.today-clone-names-it-cloned
@@ -104,13 +106,13 @@ ears: event
 uses: [obj-lb-playbook.f.name]
 cases: [copy]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook.lb-playbook-duplicate.x.today-clone-says-cloned]
 proofs: []
 sources:
-  - fe:clavia/playbooks/useClonePlaybook.ts "|| 'Untitled playbook'} (Cloned)`"
+  - fe:clavia/playbooks/useClonePlaybook.ts "as the list's Duplicate names it (PB-19: one rule for both)"
 ```
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys · Every clause is copied under a key of the copy
@@ -508,7 +510,7 @@ the source; a copy is a draft, so no review uses it until it is published.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.lb-playbook-duplicate.t.clone-name | screen.playbook-artifact.clone | <name> (Cloned) | the PM decided "<name> copy" for every copy | obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy | no |
+| obj-lb-playbook.lb-playbook-duplicate.t.clone-name | screen.playbook-artifact.clone | <name> copy | the copy is named "<name> copy", as the PM decided | obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy | yes |
 | obj-lb-playbook.lb-playbook-duplicate.t.list-item | screen.playbooks-list-screen.duplicate | Duplicate | the list's row menu should hold Copy Link and Download only; Clone in the title menu stays | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | no |
 | obj-lb-playbook.lb-playbook-duplicate.t.clone-failed | screen.playbook-chat-gate.clone | Couldn't clone this artifact. Try again. | the refusal's own reason is dropped, and the word is artifact, not playbook | obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so | no |
 | obj-lb-playbook.lb-playbook-duplicate.t.viewing-copy | screen.playbook-details-page.clone | You're now viewing your copy. | the copy is open on its own page | obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows | yes |

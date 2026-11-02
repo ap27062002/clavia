@@ -75,8 +75,9 @@ A real delete removes the row, so "deleted" is not a state. See obj-lb-playbook.
 
 Two moves are decided and differ from the code. Today Restore to drafts puts a playbook that was
 ever published back to Published (obj-lb-playbook.lb-playbook-archive-unarchive.r.today-a-published-one-goes-back-live),
-and today Publish puts an archived playbook straight back to Published, because the publish
-automation does not look at the status (obj-lb-playbook.r.publish-from-archived). Both are gaps:
+and a direct call to the publish automation still puts an archived playbook straight back to
+Published, because it does not look at the status (obj-lb-playbook.r.publish-from-archived). The
+screen no longer offers Publish on an archived playbook. Both are gaps:
 f.playbook-unarchive-goes-live and f.playbook-publish-ignores-status.
 
 ## 4. Part-way states
@@ -773,7 +774,7 @@ examples: [obj-lb-playbook.x.publish-an-archived-playbook]
 proofs: []
 sources:
   - pm:answers.md "refuse: publish refuses an archived playbook and says to restore it to a draft first"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && !archived && !viewingOld && ("
   - live:playbook.publish.v3.ts "sets the playbook live at that version number."
 ```
 

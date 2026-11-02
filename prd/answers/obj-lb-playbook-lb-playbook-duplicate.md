@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Clone, then Cloning… while it runs" on Playbook header and title menu (the title menu: among the owner's items; for anyone else on the Legal team, beside what their right adds (Versions for a viewer, Restore version for an editor, Change owner for an Admin). Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap); "Clone, then Cloning…" on This chat is the owner's (the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap); "Clone" on Playbook link page (the name menu on the link page. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap); "Duplicate" on Playbooks list (a row's menu; **today's code, to be removed** (Clone in the title menu stays)).
 - **Where the code starts it:** `screen.playbooks-list-screen.duplicate`, `screen.playbook-chat-gate.clone`, `screen.playbook-artifact.clone`, `screen.playbook-details-page.clone`.
-- **Its own rules:** 14 (6 decided, 8 today).
+- **Its own rules:** 14 (6 decided, 1 removed, 7 today).
 - **Linked things it reaches:** 16 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook-clause.l.playbook → copy; obj-lb-playbook-version.l.playbook → clear; obj-lb-playbook.l.chat → clear; obj-lb-playbook.l.last-editor → clear; obj-lb-playbook.l.old-member-owner → clear; obj-lb-playbook.l.owner → clear; obj-lb-playbook.l.shared-with → clear; obj-lb-playbook.l.source-eb-artifact → clear; obj-lb-playbook.l.source-eb-playbook → clear; obj-lb-playbook.l.chat → clear; obj-lb-playbook.l.last-editor → clear; obj-lb-playbook.l.old-member-owner → clear; obj-lb-playbook.l.owner → clear; obj-lb-playbook.l.shared-with → clear; obj-lb-playbook.l.source-eb-artifact → clear; obj-lb-playbook.l.source-eb-playbook → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -27,8 +27,8 @@ Duplicate too, which calls the same automation. The PM moved it off the list
 (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), so that start is a gap that will go. The copy is a new draft
 at version 1, owned by whoever made it, with the clauses copied under new keys and one version row.
 
-The PM decided one name for every copy, "<name> copy". **Today Clone sends "<name> (Cloned)"**
-(f.playbook-clone-name-differs). The list's Duplicate already sends "<name> copy".
+The PM decided one name for every copy, "<name> copy". Clone and the list's Duplicate both send it
+now, through one shared name (fe:clavia/playbooks/useClonePlaybook.ts "export const clonedName").
 
 Someone who does not own the playbook copies its published version, the only one they were shown.
 The owner copies the playbook as it reads now, or the older version on screen.
@@ -53,8 +53,8 @@ The owner copies the playbook as it reads now, or the older version on screen.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.ben-clones-vendor-msa: Given Ana owns "Vendor MSA", published as v3 to the workspace, link name vendor-msa-a1b2c3, 12 clauses, a chat of her own; Ben may see it. When Ben opens it and presses Clone. Then a new draft "Vendor MSA copy" exists, owned by Ben, at version 1, with 12 clauses from v3 and one version row "Copied from Vendor MSA version 3"; the copy has no audience, no people, no link name, no agent ids and no chat id; Ben lands on the copy's page and reads "You're now viewing your copy."; read back: Ben's Playbooks list, read again, shows "Vendor MSA copy" under Yours as a Draft with 12 clauses.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.today-clone-names-it-cloned · Today Clone names the copy "<name> (Cloned)"
-**When** a person presses Clone, **the system shall**, today, name the copy "<name> (Cloned)".
-- Status: today.
+**When** a person presses Clone, **the system shall** name the copy "<name> (Cloned)". (This is the old behaviour; Clone now uses the decided name, obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy.)
+- Status: removed.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.today-clone-says-cloned: Given Ben may see Ana's published "Vendor MSA". When Ben presses Clone. Then today the copy is named "Vendor MSA (Cloned)"; read back: Ben's list shows "Vendor MSA (Cloned)".
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys · Every clause is copied under a key of the copy
@@ -178,7 +178,6 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.playbook-artifact.clone shows: <name> (Cloned). What really happens: the PM decided "<name> copy" for every copy (rule [obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md)).
 - screen.playbooks-list-screen.duplicate shows: Duplicate. What really happens: the list's row menu should hold Copy Link and Download only; Clone in the title menu stays (rule [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 - screen.playbook-chat-gate.clone shows: Couldn't clone this artifact. Try again.. What really happens: the refusal's own reason is dropped, and the word is artifact, not playbook (rule [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md)).
 
