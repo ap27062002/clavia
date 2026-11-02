@@ -1,3 +1,4 @@
+import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 // Which agent answers in every Clavia chat, and the copilot props that keep it working on
 // this tenant. A plain module, so data code and tests can import it without the copilot.
 
@@ -27,3 +28,22 @@ export const CLAVIA_COPILOT = { size: 'lg', colorScheme: 'light', allowAttachmen
  * this tag as well (data/chatCase.ts).
  */
 export const NEW_CHAT_SOURCE = 'new_chat'
+
+/**
+ * Copy, like and dislike under each reply, as the enterprise chat and the Word add-in's copilot
+ * have them (LB-229, LB-274). Retry stays off: `showMessageActions` turns these on, and the
+ * copilot's own Retry is the action left out (see CLAVIA_COPILOT for why).
+ */
+export const CLAVIA_REPLY_ACTIONS: CopilotProps['addOns'] = {
+  responseActions: {
+    actions: [
+      { enabled: true, id: 'copy', type: 'copy' },
+      { enabled: true, id: 'like', type: 'like' },
+      { enabled: true, id: 'dislike', type: 'dislike' },
+      { enabled: false, id: 'voiceOutput', type: 'voiceOutput' },
+      { enabled: false, id: 'citations', type: 'citations' },
+      { enabled: false, id: 'exportToDocs', type: 'exportToDocs' },
+    ],
+    appearance: { justifyContent: 'flex-start' },
+  },
+}

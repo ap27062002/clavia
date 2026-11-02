@@ -1,0 +1,121 @@
+// The request, in the Submit with AI chat itself (LB-277), as the prototype's request chat has it
+// (proto:src/intake-ai.js `m.artifact` and `m.suggest`): under Clavia's latest reply, a card for
+// the request ("<title> · Request", Open) and the suggestions for the next turn.
+//
+// The backend posts its own card into the chat on the draft's first change (an `intake_viewer`
+// canvas), and the copilot drops it ("Unhandled canvas payload intake_viewer"), so the chat
+// showed only words. This draws the card from the draft the panel beside the chat already reads
+// (useChatDraft), so the two never disagree.
+//
+// The copilot's thread is its own DOM. Like PlaybookCards, this never changes the copilot's
+// nodes: it appends one slot of OUR own to the latest reply and portals into it, and moves the
+// slot when a newer reply arrives.
+import { useEffect, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
+import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
+import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
+import { requestSuggestions } from '@/clavia/assistant/requestSuggestions'
+import { useChatDraft } from '@/clavia/assistant/useChatDraft'
+
+/** Clavia's replies: the copilot marks each message row by who wrote it */
+const REPLY = '[data-message-type="brand"] [data-message-id]'
+const SLOT = 'lb-rq-slot'
+
+const SUGG_AR = (
+  <span className="sugg-ar" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 3v5.5a2 2 0 0 0 2 2h6.5" />
+      <path d="M10 8l2.5 2.5L10 13" />
+    </svg>
+  </span>
+)
+
+/** Keeps one slot of ours at the end of the latest reply, and answers it. */
+function useLatestReplySlot(root: RefObject<HTMLDivElement | null>): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    let frame = 0
+    const scan = () => {
+      frame = 0
+      const replies = el.querySelectorAll<HTMLElement>(REPLY)
+      const last = replies[replies.length - 1]
+      const mine = last?.querySelector<HTMLElement>(`:scope > .${SLOT}`) ?? null
+      // one slot only: a reply that is no longer the latest gives its slot up
+      el.querySelectorAll<HTMLElement>(`.${SLOT}`).forEach((s) => {
+        if (s !== mine) s.remove()
+      })
+      let next = mine
+      if (last && !next) {
+        next = document.createElement('div')
+        next.className = SLOT
+        last.appendChild(next)
+      }
+      setSlot((prev) => (prev === next ? prev : next))
+    }
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(scan)
+    }
+    scan()
+    const watch = new MutationObserver((records) => {
+      // our own slot going in or out is not a change worth looking again for
+      if (records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n instanceof HTMLElement && n.classList.contains(SLOT)))) return
+      later()
+    })
+    watch.observe(el, { childList: true, subtree: true })
+    return () => {
+      watch.disconnect()
+      cancelAnimationFrame(frame)
+      el.querySelectorAll(`.${SLOT}`).forEach((s) => s.remove())
+    }
+  }, [root])
+  return slot
+}
+
+export default function RequestChatCard({ root }: { root: RefObject<HTMLDivElement | null> }) {
+  const slot = useLatestReplySlot(root)
+  const view = useChatDraft()?.view
+  const busy = useAssistantBridge((s) => s.busy)
+  const send = useAssistantBridge((s) => s.send)
+  const navigate = useNavigate()
+  if (!slot || !view || view.state === 'empty') return null
+  const suggestions = busy ? [] : requestSuggestions(view)
+  const open = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
+
+  return createPortal(
+    <div className="lb-rq-chat">
+      <button className="artifact" type="button" onClick={open}>
+        <span className="artifact-ico lb-rq-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+        </span>
+        <span className="artifact-text">
+          <span className="artifact-name">{view.title || 'New request'}</span>
+          <span className="artifact-sub">Request</span>
+        </span>
+        <span className="artifact-open">Open</span>
+      </button>
+      {suggestions.length > 0 && (
+        <div className="sugg">
+          <div className="sugg-h">Suggestions</div>
+          {suggestions.map((s) => (
+            <button
+              key={s.text}
+              className="sugg-it"
+              type="button"
+              disabled={s.kind === 'say' && !send}
+              onClick={() => (s.kind === 'open' ? navigate(`/intake/${s.number}`) : send?.(s.text))}
+            >
+              {SUGG_AR}
+              <span>{s.text}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>,
+    slot,
+  )
+}
