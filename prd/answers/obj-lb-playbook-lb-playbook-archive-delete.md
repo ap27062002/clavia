@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead." on Delete Playbook (the question's foot, on the right); "Delete; greyed for anyone but the owner" on Playbooks list (a row's menu, below a rule; **today's code, to be removed** (Delete in the title menu stays)); the Deleted kind on Playbook history rows.
-- **Where the code starts it:** `screen.playbooks-list-screen.delete`, `screen.confirm-delete-playbook.delete`.
+- **Started from:** "Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead." on Delete Playbook (the question's foot, on the right); the Deleted kind on Playbook history rows.
+- **Where the code starts it:** `screen.confirm-delete-playbook.delete`.
 - **Its own rules:** 11 (6 decided, 5 today).
 - **Linked things it reaches:** 13 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-contract-review-clause.l.playbook-clause → block; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook-version.l.playbook → cascade; canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-version.l.snapshot-clauses → keep; obj-lb-playbook-version.l.playbook → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -31,8 +31,8 @@ row and the playbook row. Otherwise it archives the playbook instead, and the sc
 
 The PM kept today's rule and today's Undo, and asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). The PM also moved Delete off
-the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), so the
-list's Delete is today's code and a gap that will go. The decided start is the title menu's Delete,
+the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), and the
+list's Delete left the code in LB-309. The one start is the title menu's Delete,
 which opens the same dialog (screen.confirm-delete-playbook.delete).
 
 Two facts about the code, which are not rules. The clause delete and the version delete each take at
@@ -181,7 +181,6 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - screen.confirm-delete-playbook.delete shows: This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead.. What really happens: a closed contract also stops the delete, and so does a version ever published; the versions are deleted too, and the dialog does not say so (rule [obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md)).
 - screen.confirm-delete-playbook.delete shows: Deleted “<name>”. What really happens: nothing is deleted yet: the delete is sent after 6 seconds, and may then become an archive, so the words say a thing not yet done (rule [obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md)).
 - screen.confirm-delete-playbook.delete shows: “<name>” was archived, not deleted — <n> open contracts still use it.. What really happens: a playbook published once and used by no contract is archived too, and the toast then says 0 open contracts (rule [obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md)).
-- screen.playbooks-list-screen.delete shows: Delete. What really happens: the list's row menu should hold Copy Link and Download only; Delete stays in the title menu (rule [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 
 ## 9. Rules on other pages that decide part of this
 
@@ -189,7 +188,6 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
 - [obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too](../part-2-playbooks/obj-lb-playbook-clause/remove.md) · A clause a contract review cites is removed like any other; the review reads its pinned version (decided; open: q.obj-lb-playbook-clause-remove-a-cited-clause).
 - [obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause](../part-2-playbooks/obj-lb-playbook-clause/remove.md) · Every version keeps a deleted clause as it was (decided; open: q.obj-lb-playbook-version-when-made).
-- [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download](../part-2-playbooks/obj-lb-playbook/00-about.md) · A list row's menu holds Copy Link and Download only (decided; open: q.playbook-list-row-menu).
 
 ## 10. Open questions on the way
 
@@ -202,6 +200,5 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - [q.obj-lb-playbook-what-delete-erases](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): What does a real delete erase, and what does it keep? If no answer: wait.
 - [q.obj-lb-playbook-when-delete-is-real](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): When may a delete really remove a playbook? If no answer: wait.
 - [q.obj-lb-playbook-save-after-a-real-delete](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (two-way door, answered): A screen still open on a playbook saves typing after a real delete. Today that writes a clause row for a playbook that is gone. What should happen? If no answer: refuse the save, keep the typing on screen, and say the playbook was deleted (recommended).
-- [q.playbook-list-row-menu](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): What does the menu on a Playbooks list row hold? If no answer: as the enterprise chat: Copy Link and Download only.
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

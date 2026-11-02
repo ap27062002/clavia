@@ -180,14 +180,17 @@ export function usePlaybooks(status?: PlaybookStatus) {
   return { playbooks: data ?? [], loading, error, hasMore, refetch }
 }
 
-/** Every playbook, for the tab counts beside a server-filtered table. */
+/**
+ * Every playbook, up to `PLAYBOOKS_LIMIT`. `hasMore` is true when the read stopped at that
+ * limit, so a list can say it shows only the first ones.
+ */
 export function useAllPlaybooks() {
-  const { data, loading, error } = useData<PlaybookRow[]>('playbook-counts', 'storage', {
+  const { data, loading, error, hasMore } = useData<PlaybookRow[]>('playbook-counts', 'storage', {
     object: ENTITY.playbook,
     sort: [{ field: 'properties.updated_at', order: 'DESC' }],
     limit: PLAYBOOKS_LIMIT,
   })
-  return { playbooks: data ?? [], loading, error }
+  return { playbooks: data ?? [], loading, error, hasMore }
 }
 
 /** One playbook, by its key. `object: ''` leaves the query disabled with no key. */

@@ -6,7 +6,7 @@ verb: create
 title: Open the conversation a playbook is changed in
 feature: feat.chat-flows.scope.three-flows
 who_may: [actor.lawyer]
-started_from: [screen.canvas.edit-with-chat, screen.playbooks-list-screen.edit-with-chat]
+started_from: [screen.canvas.edit-with-chat]
 started_by: []
 touches: [chat-thread.l.playbook, obj-lb-playbook.l.chat]
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
@@ -58,7 +58,7 @@ examples: [chat-thread.playbook-thread.x.the-address-names-the-playbook]
 proofs: []
 sources:
   - fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "(key: string) => navigate(`/chat/${pbThreadId(key)}"
   - fe:clavia/chat/ThreadScreen.tsx "<PlaybookAgentThread key={pbId} playbookKey={pbId} />"
   - fe:clavia/chat/ThreadScreen.tsx "if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })"
 ```

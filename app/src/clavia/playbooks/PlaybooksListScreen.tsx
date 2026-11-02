@@ -7,32 +7,31 @@
 // of people they are not on. That is the app's rule, not the platform's (see
 // `@/data/playbookAccess`).
 //
-// The row menu is the prototype's (playbooks.js pbMenu), on every row: View, Edit with Chat,
-// Rename, Share, Duplicate, and Delete below a rule. On a playbook someone else owns, Edit
-// with Chat, Rename, Share and Delete are there but greyed, with the reason as the tooltip:
-// only the owner changes a playbook. A row opens as before: your own playbook in its chat, with the playbook beside it, and
-// someone else's on its own page, read-only.
+// The row menu is Copy Link and Download, on every row
+// (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). Edit with chat, Rename,
+// Clone and Delete are on the playbook's own page. A row opens the playbook: your own on its
+// page, someone else's where a row of it opens, read-only.
+//
+// The list says what it could not show (obj-lb-playbook.r.the-list-says-what-went-wrong): a
+// refused read's reason in the error line, a dash for a clause count that failed or was cut,
+// and a line under the table when the playbook read or the count read was cut.
 // Last updated is the date alone.
 //
 // A playbook deleted from its own page waits out an Undo (deleteWithUndo.ts), and is gone
 // from this table meanwhile.
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
-  ENTITY,
-  OWNER_ONLY_CHAT,
-  failureMessage,
+  CLAUSES_LIMIT,
+  PLAYBOOKS_LIMIT,
   canSee,
   isOwner,
   playbookPath,
   rowOpensAt,
   sharingOn,
   useAllPlaybooks,
-  useArchivePlaybook,
-  useDuplicatePlaybook,
   usePlaybookClauseCounts,
-  useRefresh,
   useSignedInUser,
   useUserNames,
   userLabel,
@@ -40,16 +39,21 @@ import {
   type PlaybookStatus,
 } from '@/data'
 import PopMenu from '@/clavia/chat/PopMenu'
-import ListPage, { type ListColumn, type ListMenuItem, type ListTab } from '@/clavia/shared/ListPage'
+import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
-import { pbThreadId } from '@/clavia/playbooks/playbookChat'
-import { deleteWithUndo, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
-import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
-import { inStatusView, NOT_FOR_ARCHIVED } from '@/clavia/playbooks/playbookListRules'
-import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
-import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/playbookRowDialogs'
+import { useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
+import {
+  clauseCell,
+  copyRowLink,
+  downloadsCurrent,
+  inStatusView,
+  listErrorLine,
+  listNotes,
+  playbookRowMenu,
+} from '@/clavia/playbooks/playbookListRules'
+import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
 import { toast } from 'sonner'
 
 // the playbook chat made ready while the list is on screen (CopilotWarm)
@@ -58,7 +62,8 @@ const CopilotWarm = lazy(() => import('@/clavia/playbooks/CopilotWarm'))
 /** A row as the table reads it: the stored row plus what had to be looked up. */
 interface Row extends PlaybookRow {
   ownerName: string
-  clauseCount: number | undefined
+  /** a dash when the count is not known for sure (clauseCell) */
+  clauseCount: number | '—'
 }
 
 const STATUSES: { key: PlaybookStatus | 'any'; label: string }[] = [
@@ -81,13 +86,8 @@ export default function PlaybooksListScreen() {
   const [statusAt, setStatusAt] = useState<HTMLElement | null>(null)
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
   const me = useSignedInUser()
-  const [renaming, setRenaming] = useState<Row | null>(null)
-  const [sharingKey, setSharingKey] = useState<string | null>(null)
-  const { duplicate } = useDuplicatePlaybook()
-  const { archive } = useArchivePlaybook()
-  const refresh = useRefresh()
-  const confirmDelete = useConfirmDeletePlaybook()
-  const closeShare = useCallback(() => setSharingKey(null), [])
+  // one Download at a time: the row whose file is being made
+  const [downloading, setDownloading] = useState<Row | null>(null)
   // after the list is drawn, so the warm-up never slows the list itself
   const [warm, setWarm] = useState(false)
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function PlaybooksListScreen() {
   // this person may not see is never in either. While the app's settings turn sharing off,
   // only your own are listed, as the enterprise chat's page lists only "my-artifacts" then
   const hidden = useHiddenPlaybooks()
-  const { playbooks: every, loading: loadingRows, error } = useAllPlaybooks()
+  const { playbooks: every, loading: loadingRows, error, hasMore: playbooksCut } = useAllPlaybooks()
   const loading = loadingRows || me.loading
   const sharing = sharingOn()
   const playbooks = useMemo(
@@ -113,16 +113,20 @@ export default function PlaybooksListScreen() {
   const { names } = useUserNames(playbooks.map((p) => p.ownerUserId))
 
   const keys = useMemo(() => playbooks.map((p) => p.playbook_key), [playbooks])
-  const { counts: clauseCounts } = usePlaybookClauseCounts(keys)
+  const { counts: clauseCounts, loading: countsLoading, error: countsError, complete: countsComplete } = usePlaybookClauseCounts(keys)
+  const countRead = useMemo(
+    () => ({ loading: countsLoading, error: countsError, complete: countsComplete }),
+    [countsLoading, countsError, countsComplete],
+  )
 
   const rows = useMemo<Row[]>(
     () =>
       playbooks.map((p) => ({
         ...p,
         ownerName: userLabel(names, p.ownerUserId),
-        clauseCount: clauseCounts.get(p.playbook_key),
+        clauseCount: clauseCell(clauseCounts.get(p.playbook_key), countRead),
       })),
-    [playbooks, names, clauseCounts],
+    [playbooks, names, clauseCounts, countRead],
   )
 
   const columns = useMemo<ListColumn<Row>[]>(
@@ -150,10 +154,10 @@ export default function PlaybooksListScreen() {
         key: 'clauses',
         label: 'Clauses',
         num: true,
-        // em dash while the one clause read is still in flight, never a 0 that
-        // would read as "this playbook is empty"
-        render: (p) => p.clauseCount ?? '—',
-        sortValue: (p) => p.clauseCount ?? -1,
+        // a dash while the one clause read is out, when it failed or was cut: never a
+        // number that may be wrong
+        render: (p) => p.clauseCount,
+        sortValue: (p) => (p.clauseCount === '—' ? -1 : p.clauseCount),
       },
       {
         key: 'version',
@@ -200,48 +204,25 @@ export default function PlaybooksListScreen() {
   const ofStatus = (p: Row) => inStatusView(status, p.status)
   const allTabs = [{ key: 'all', match: () => true } as Pick<ListTab<Row>, 'key' | 'match'>, ...tabs]
 
-  // View: the playbook on its own page, never its chat — your own at its key, anyone else's
-  // where a row of it opens (its Details page once published)
-  const view = (row: Row) =>
+  // a row opens the playbook on its own page, never its chat — your own at its key, anyone
+  // else's where a row of it opens (its Details page once published). LB-221.
+  const openRow = (row: Row) =>
     navigate(isOwner(row, me.userId) ? playbookPath(row.playbook_key) : rowOpensAt(row, me.userId).path, {
       state: { fromList: true },
     })
-  // A ROW OPENS THE PLAYBOOK, exactly as View does (LB-221). It used to open your own in its
-  // chat, so clicking a playbook in a list of playbooks landed in a conversation instead of on
-  // the playbook. The chat is one choice away, on Edit with Chat in the row menu and in the
-  // playbook's own header.
-  const openRow = view
-  // Edit with Chat: straight into its chat, the playbook docked beside it (ThreadScreen opens it)
-  const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)
-  // Duplicate, the prototype's way: "<name> copy" lands under the list's newest and glows, and
-  // the list stays on screen. Anyone but the owner copies the version published, the only one
-  // they were shown (the duplicate automation refuses them the draft).
-  const duplicateRow = async (row: Row) => {
-    try {
-      const result = await duplicate({
-        sourcePlaybookKey: row.playbook_key,
-        name: clonedName(row.name),
-        fromVersion: isOwner(row, me.userId) ? undefined : (row.published_version ?? undefined),
-      })
-      await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
-      if (result.playbook_key) flash(result.playbook_key)
-    } catch (failure) {
-      toast(failureMessage(failure, "Couldn't duplicate this playbook. Try again."))
-    }
-  }
-  // Delete asks first (ConfirmDeletePlaybook), then the row slides out with Undo, as on its page
-  const deleteRow = (row: Row) =>
-    confirmDelete.ask(row.name, () =>
-      deleteWithUndo({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
-    )
+  // Copy Link: the row's link on the clipboard, and what happened
+  const copyLink = (row: Row) => copyRowLink(row, (words) => toast(words))
 
+  // a refused read says why, in its own words (listErrorLine)
   const statusLine = error ? (
-    <p className="pb-empty mx-alt">
-      These playbooks could not be loaded. Check your connection and try again.
-    </p>
+    <p className="pb-empty mx-alt">{listErrorLine(error)}</p>
   ) : loading ? (
     <p className="pb-empty mx-alt">Loading playbooks…</p>
   ) : null
+  // what the table could not show: a cut read, a failed or cut clause count
+  const notes = error || loading
+    ? []
+    : listNotes({ playbooksCut: playbooksCut === true, playbooksLimit: PLAYBOOKS_LIMIT, counts: countRead, clausesLimit: CLAUSES_LIMIT })
 
   // With no status chosen, every tab says what the enterprise chat's Playbooks page says when
   // it has none; the status views are this app's own and keep their words
@@ -319,33 +300,29 @@ export default function PlaybooksListScreen() {
           ? undefined
           : { label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }
       }
-      // the prototype's pbMenu, the same six on every row; what only the owner may do is greyed
-      // for anyone else, with why
-      rowMenu={(row) => {
-        const mine = isOwner(row, me.userId)
-        const notMine = (why: string) => (mine ? {} : { disabled: true, why })
-        const archived = row.status === 'archived'
-        const items: ListMenuItem<Row>[] = [
-          { label: 'View', icon: 'look', onSelect: view },
-          { label: 'Edit with Chat', icon: 'rename', onSelect: editWithChat, ...notMine(OWNER_ONLY_CHAT) },
-          { label: 'Rename', icon: 'retitle', onSelect: setRenaming, ...notMine('Only the owner can rename this playbook.') },
-          {
-            label: 'Share',
-            icon: 'share',
-            onSelect: (r) => setSharingKey(r.playbook_key),
-            ...(mine && !sharing ? { disabled: true, why: 'Sharing is turned off for this app.' } : notMine('Only the owner can share this playbook.')),
-          },
-          { label: 'Duplicate', icon: 'copy', onSelect: (r) => void duplicateRow(r) },
-          { label: 'Delete', icon: 'trash', danger: true, separator: true, onSelect: deleteRow, ...notMine('Only the owner can delete this playbook.') },
-        ]
-        // an archived playbook is restored from its own page before it is edited or shared (PB-10)
-        return archived ? items.filter((it) => !NOT_FOR_ARCHIVED.has(it.label)) : items
-      }}
+      footer={
+        notes.length > 0 ? (
+          <div className="pb-list-notes" role="note">
+            {notes.map((n) => (
+              <p key={n} className="pb-empty mx-alt">
+                {n}
+              </p>
+            ))}
+          </div>
+        ) : undefined
+      }
+      // Copy Link and Download, on every row (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)
+      rowMenu={() => playbookRowMenu<Row>({ copyLink, download: setDownloading })}
     >
       <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />
-      {renaming && <RenamePlaybookDialog row={renaming} onClose={() => setRenaming(null)} />}
-      {sharingKey && <SharePlaybookDialog playbookKey={sharingKey} onClose={closeShare} />}
-      {confirmDelete.dialog}
+      {downloading && (
+        <PlaybookDownload
+          key={downloading.playbook_key}
+          row={downloading}
+          mine={downloadsCurrent(downloading, me.userId)}
+          onDone={() => setDownloading(null)}
+        />
+      )}
       {warm && (
         <Suspense fallback={null}>
           <CopilotWarm />

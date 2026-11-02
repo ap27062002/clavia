@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all); "Edit with Chat; greyed, with the reason, on a playbook someone else owns" on Playbooks list (a row's menu).
-- **Where the code starts it:** `screen.canvas.edit-with-chat`, `screen.playbooks-list-screen.edit-with-chat`.
+- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all).
+- **Where the code starts it:** `screen.canvas.edit-with-chat`.
 - **Its own rules:** 6 (1 decided, 2 removed, 3 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-thread.l.playbook → new-for-all; obj-lb-playbook.l.chat → keep; people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
