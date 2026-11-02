@@ -27,7 +27,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import { CopilotChat, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import { WordCopilotProvider as CopilotProvider } from '@/word/ask/copilotExtras'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, useRefresh, useUpdatePlaybook } from '@/data'
@@ -37,6 +38,9 @@ import { useRecentCases, useRereadCaseLists } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
@@ -196,6 +200,8 @@ function PlaybookCopilot({
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
   const host = useRef<HTMLDivElement>(null)
+  // what a click on the reply's playbook card does, set by ImportAgentPlaybook
+  const openCard = useRef<() => void>(undefined)
 
   // A create chat names no playbook: there is none yet; its intent tags the conversation so
   // the history rail can bring it back. Otherwise the playbook, as its records read now — the
@@ -217,14 +223,18 @@ function PlaybookCopilot({
         chatId={chatId}
         {...CLAVIA_COPILOT}
         size="sm"
+        // copy, like and dislike under each reply, as the Word add-in's copilot has them
+        // (LB-229); Retry stays off (CLAVIA_COPILOT says why). Dictation is not wired here.
+        showMessageActions
+        addOns={PLAYBOOK_ADDONS}
         placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}
         runtimeContext={runtimeContext}
-        chatSource="playbook"
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <CaseChatHeader onCanSend={setCanSend} onGone={onGone} />
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
           <ClaviaAvatars root={host} />
+          <PlaybookCards root={host} onOpen={() => openCard.current?.()} />
           <CopilotChat
             onGeneratingResponseChange={(on) => {
               setGenerating(on)
@@ -234,12 +244,26 @@ function PlaybookCopilot({
         </div>
         {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
-        <ImportAgentPlaybook playbookKey={playbookKey} generating={generating} />
+        <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
     </div>
   )
 }
 
+/** The reply actions: copy, like, dislike. Nothing else the copilot offers. */
+const PLAYBOOK_ADDONS = {
+  responseActions: {
+    actions: [
+      { enabled: true, id: 'copy', type: 'copy' },
+      { enabled: true, id: 'like', type: 'like' },
+      { enabled: true, id: 'dislike', type: 'dislike' },
+      { enabled: false, id: 'voiceOutput', type: 'voiceOutput' },
+      { enabled: false, id: 'citations', type: 'citations' },
+      { enabled: false, id: 'exportToDocs', type: 'exportToDocs' },
+    ],
+    appearance: { justifyContent: 'flex-start' },
+  },
+}
 /**
  * Sends the brief once, as the person, the moment the chat can take it.
  * `useCopilotActions().sendMessage` is a silent no-op until `<CopilotChat />` has mounted, and
@@ -291,13 +315,26 @@ function Report({ onChat }: { onChat: (chatId: string) => void }) {
  * Build with AI's chat has no playbook of ours yet: the import makes one and the chat moves
  * onto it, which docks it beside the conversation.
  */
-function ImportAgentPlaybook({ playbookKey, generating }: { playbookKey: string; generating: boolean }) {
+function ImportAgentPlaybook({
+  playbookKey,
+  mountedOn,
+  generating,
+  openCard,
+}: {
+  playbookKey: string
+  /** the conversation the copilot was mounted on, known before the copilot reports it */
+  mountedOn: string | undefined
+  generating: boolean
+  openCard: React.MutableRefObject<(() => void) | undefined>
+}) {
   const isNew = playbookKey === NEW_PLAYBOOK
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   const { chatId: status } = useCopilotStatus()
-  const chatId = real(status)
+  const chatId = real(status) ?? real(mountedOn)
   const { playbook } = usePlaybook(isNew ? undefined : playbookKey)
-  const { playbooks: allPlaybooks } = useAllPlaybooks()
+  const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
   const refresh = useRefresh()
   const updatePlaybook = useUpdatePlaybook()
   const { importFromEb } = useImportPlaybooksFromEb()
@@ -353,15 +390,39 @@ function ImportAgentPlaybook({ playbookKey, generating }: { playbookKey: string;
           return
         }
         await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
-        // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into
+        // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
+        // Otherwise show it again beside the chat, closed since or never docked (LB-218)
         if (landed.playbook_key !== playbookKey) into(landed.playbook_key)
+        else openArtifact(playbookArtifact(playbookKey), { route: pathname })
       } catch (e) {
         // not retried on the next refresh: the next canvas the agent sends is
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh],
+    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh, openArtifact, pathname],
   )
+
+  // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A
+  // create chat follows the playbook the agent built, brought in first if it is not yet ours.
+  openCard.current = () => {
+    if (!isNew) return openArtifact(playbookArtifact(playbookKey), { route: pathname })
+    // one at a time: a second click before the first import lands would import it again
+    if (!chatId || opening.current) return
+    opening.current = true
+    void readConversation(chatId)
+      .then((got) => {
+        const agent = got ? agentPlaybookOf(got.messages) : undefined
+        if (!agent) return toast("Clavia's playbook is not saved yet. Try again in a moment.")
+        const made = latest.current.allPlaybooks.find((p) => p.source_eb_playbook_id === agent.entityId)
+        if (made) return into(made.playbook_key)
+        done.current = ''
+        return bringIn(agent)
+      })
+      .catch(() => toast("Clavia's playbook could not be opened."))
+      .finally(() => {
+        opening.current = false
+      })
+  }
 
   // the canvas standing when this page opened. Read once the copilot's config can read a
   // conversation, and again when a reply starts if that read did not land (the reply's own
@@ -383,6 +444,7 @@ function ImportAgentPlaybook({ playbookKey, generating }: { playbookKey: string;
           opened.current = sigOf(agent)
           // built while nobody was watching: brought in only when newer than our last save
           if (thenBringIn && agent && !isNew) void bringIn(agent)
+          if (thenBringIn && agent && isNew) setOpenedAgent(agent.entityId)
         })
         .catch(() => {})
         .finally(() => {
@@ -391,13 +453,36 @@ function ImportAgentPlaybook({ playbookKey, generating }: { playbookKey: string;
     },
     [chatId, isNew, readConversation, bringIn],
   )
+  // a create chat reopened (the history rail, a link): on to the playbook it already made, so
+  // that playbook docks beside it; one not yet ours waits for a click on its card
+  const [openedAgent, setOpenedAgent] = useState<string>()
   useEffect(() => {
-    if (configLoading || (!isNew && !playbook)) return
+    if (!isNew || !openedAgent) return
+    const made = allPlaybooks.find((p) => p.source_eb_playbook_id === openedAgent)
+    if (made) into(made.playbook_key)
+  }, [isNew, openedAgent, allPlaybooks, into])
+  useEffect(() => {
+    if (configLoading || (!isNew && !playbook) || (isNew && playbooksLoading)) return
     noteOpened(true)
-  }, [configLoading, isNew, playbook, noteOpened])
+  }, [configLoading, isNew, playbook, playbooksLoading, noteOpened])
 
-  // when a reply ends: what the agent wrote, read back and brought in
+  // when a reply ends: what the agent wrote, read back and brought in. The read-back outlives
+  // re-renders (an import changes the callbacks), so it reads the latest through refs and
+  // stops only when this chat goes.
   const was = useRef(false)
+  const opening = useRef(false)
+  // the chat and playbook on screen: a read-back started for another one stops
+  const here = useRef('')
+  here.current = `${chatId}|${playbookKey}`
+  const now = useRef({ bringIn, readConversation })
+  now.current = { bringIn, readConversation }
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
   useEffect(() => {
     const started = !was.current && generating
     const ended = was.current && !generating
@@ -406,13 +491,30 @@ function ImportAgentPlaybook({ playbookKey, generating }: { playbookKey: string;
     if (!ended) return
     if (!isNew) void refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
     if (!chatId) return
-    void readConversation(chatId)
-      .then((got) => {
-        const agent = got ? agentPlaybookOf(got.messages) : undefined
-        if (agent) void bringIn(agent)
-      })
-      .catch(() => {})
-  }, [generating, chatId, isNew, refresh, readConversation, bringIn, noteOpened])
+    // The reply's canvas can be written a moment after the reply ends: read until the
+    // conversation is done and its newest canvas is not the one already here, a few times,
+    // then bring in what is there (LB-218: a v2 read too early came back as v1 and was dropped)
+    const mine = `${chatId}|${playbookKey}`
+    const readBack = (tries: number) => {
+      void now.current
+        .readConversation(chatId)
+        .then((got) => {
+          if (!alive.current || here.current !== mine) return
+          const agent = got ? agentPlaybookOf(got.messages) : undefined
+          // still writing: worth the full wait. The same canvas as before is most often a reply
+          // with none of its own (text only), so it is looked at once more, not four times
+          const writing = !got || got.generating
+          const same = !agent || sigOf(agent) === opened.current || sigOf(agent) === done.current
+          if ((writing && tries < 4) || (same && tries < 1)) {
+            setTimeout(() => readBack(tries + 1), 1200 * (tries + 1))
+            return
+          }
+          if (agent) void now.current.bringIn(agent)
+        })
+        .catch(() => {})
+    }
+    readBack(0)
+  }, [generating, chatId, isNew, playbookKey, refresh, noteOpened])
 
   return null
 }

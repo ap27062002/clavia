@@ -27,6 +27,7 @@ import {
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 
@@ -170,6 +171,7 @@ export default function AskAboutRequest() {
         {header}
         <div ref={chatBox} className="lb-ask-chat relative min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
+          <PlaybookCards root={chatBox} />
           {/* While the copilot warms up (it reads its config before its composer exists),
               the question already sits where the copilot will show it, so the swap to the
               live chat moves nothing. */}
@@ -219,6 +221,7 @@ export default function AskAboutRequest() {
         {header}
         <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
+          <PlaybookCards root={chatBox} />
           <Copilot agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="h-full min-h-0" />
         </div>
       </Frame>
