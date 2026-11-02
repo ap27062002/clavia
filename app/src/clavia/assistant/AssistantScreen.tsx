@@ -121,7 +121,6 @@ function Opening({ onStart }: { onStart: () => void }) {
       <div className="thread-dock">
         <Composer
           mini
-          noModel
           ariaLabel="Write a message"
           placeholder="Write a message…"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
@@ -134,7 +133,8 @@ function Opening({ onStart }: { onStart: () => void }) {
 
 /**
  * The composer once the chat has started (LB-274): ours, not the copilot's, so the request chat
- * keeps what the opening's composer has: the + menu (files and tools) and dictation. It sends
+ * keeps what the opening's composer has: the + menu (files and tools), dictation and the model
+ * picker, as every other chat's composer has them. It sends
  * through the copilot as the opening does, and its send button is Stop while Clavia answers.
  * The copilot's own composer is hidden (`data-own-composer`).
  */
@@ -145,7 +145,6 @@ function Dock() {
     <div className="thread-dock">
       <Composer
         mini
-        noModel
         ariaLabel="Write a message"
         placeholder="Write a message…"
         copilot={{ agentId: CLAVIA_AGENT_ID }}
