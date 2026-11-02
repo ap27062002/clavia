@@ -92,8 +92,11 @@ describe('the link name', () => {
     expect(long.endsWith('-def123')).toBe(true)
     expect(long.split('-').slice(0, -1).join('-').length).toBeLessThanOrEqual(33)
   })
-  it('is the title and the end of the key for a clone too, whose key is made from its title', () => {
-    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned-cloned')
+  // PB-14: a copy's key is made from its title, so the key's end was added a second time
+  it('does not add the end of the key again when the title already ends with it', () => {
+    expect(defaultLinkName('Parity Test NDA (Cloned)', 'parity-test-nda-cloned')).toBe('parity-test-nda-cloned')
+    expect(defaultLinkName('Parity Test NDA copy', 'parity-test-nda-copy')).toBe('parity-test-nda-copy')
+    expect(defaultLinkName('Parity Test NDA copy', 'playbook-1z26lt')).toBe('parity-test-nda-copy-1z26lt')
   })
   it('is just the end of the key when the title gives nothing', () => {
     expect(defaultLinkName('', 'pb-xy12zz')).toBe('xy12zz')
@@ -183,9 +186,10 @@ describe('the people search', () => {
 })
 
 describe('a clone', () => {
-  it('is named "<name> (Cloned)"', () => {
-    expect(clonedName('NDA')).toBe('NDA (Cloned)')
-    expect(clonedName('  ')).toBe('Untitled playbook (Cloned)')
+  // PB-19: Clone and the list's Duplicate name a copy one way
+  it('is named "<name> copy", as Duplicate names it', () => {
+    expect(clonedName('NDA')).toBe('NDA copy')
+    expect(clonedName('  ')).toBe('Untitled playbook copy')
   })
 })
 

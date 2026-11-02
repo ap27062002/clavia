@@ -142,6 +142,7 @@ export function PlaybookCommentsPane({
   clauses,
   canComment,
   isOwner,
+  editing = false,
   draft,
   onDraft,
   onJump,
@@ -155,6 +156,9 @@ export function PlaybookCommentsPane({
   /** false on an older version: threads read, nothing is written */
   canComment: boolean
   isOwner: boolean
+  /** the sheet is the owner's text boxes, where selecting words offers no Comment (PB-13): the
+   *  empty state names the way that works there */
+  editing?: boolean
   draft: PlaybookCommentDraft | null
   onDraft: (draft: PlaybookCommentDraft | null) => void
   onJump: (clauseKey: string) => void
@@ -270,13 +274,22 @@ export function PlaybookCommentsPane({
           people={people}
           mentions={false}
           autoFocus
+          // false keeps the words in the box: a comment that was not saved never just vanishes (PB-23)
           onSend={(text) => {
-            if (text.length > MAX) return void toast.error('A comment can be at most 10,000 characters.')
-            if (draft.clauseKey && !onClause?.recordId) return void toast.error('This clause is not saved yet. Try again in a moment.')
-            void attempt(postGate, () => act.add(text, onClause?.recordId ? { id: onClause.recordId, quote: draft.quote ?? undefined } : undefined), 'The comment was not saved.').then((ok) => {
-              if (!ok) return
-              onDraft(null)
-              setOnly('open')
+            if (text.length > MAX) {
+              toast.error('A comment can be at most 10,000 characters.')
+              return false
+            }
+            if (draft.clauseKey && !onClause?.recordId) {
+              toast.error('This clause is not saved yet. Try again in a moment.')
+              return false
+            }
+            return attempt(postGate, () => act.add(text, onClause?.recordId ? { id: onClause.recordId, quote: draft.quote ?? undefined } : undefined), 'The comment was not saved.').then((ok) => {
+              if (ok) {
+                onDraft(null)
+                setOnly('open')
+              }
+              return ok
             })
           }}
         />
@@ -339,7 +352,7 @@ export function PlaybookCommentsPane({
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: CMT_D }} />
             </span>
             <b>No comments yet</b>
-            <p>{canComment ? 'Select any words in a clause and choose Comment, or choose Comment above.' : 'Comments are on the latest version.'}</p>
+            <p>{!canComment ? 'Comments are on the latest version.' : editing ? 'Choose Comment above to comment on this playbook.' : 'Select any words in a clause and choose Comment, or choose Comment above.'}</p>
           </div>
         )}
         {total > 0 && here.length === 0 && elsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}

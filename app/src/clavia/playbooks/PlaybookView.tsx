@@ -1,8 +1,10 @@
 // The playbook page (the reference's playbook-view.js pbRender): an index of
 // clauses down the left — numbered sections that fold, rename in place and
 // take clauses dragged between them — and one sheet with every clause laid out
-// as its positions: Starting Position, Not acceptable, Fallback, Fallback 2…
-// Every text is typed into where it is read; an older version reads only.
+// as its positions, in the order a negotiation walks them: Starting Position,
+// Fallback 1 … Fallback N, Not acceptable (positionCards).
+// Every text is typed into where it is read; an older version, or an archived
+// playbook (`readOnly`), reads only.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
@@ -13,6 +15,7 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
+import { clauseListLayout, isNarrowPlaybook, positionCards } from '@/clavia/playbooks/playbookModel'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
@@ -77,7 +80,6 @@ const G = {
   chev: <S w={1.4} d='<path d="M6 3.5 10.5 8 6 12.5"/>' />,
   search: <S vb="0 0 24 24" w={1.7} d='<circle cx="11" cy="11" r="7"/><path d="m21 21-5.2-5.2"/>' />,
 }
-const POS_LABEL: Record<PosKind, string> = { preferred: 'Starting Position', walkaway: 'Not acceptable', fallback: 'Fallback' }
 
 /** A field typed into where it is read; the textarea grows to fit (field-sizing in clavia.css). */
 function Field({
@@ -192,16 +194,40 @@ export default function PlaybookView({
   vi,
   change,
   newClause,
+  readOnly = false,
 }: {
   pb: Playbook
   vi: number | null
   change: (fn: (p: Playbook) => void) => void
   newClause: (section: string) => Clause
+  /** the playbook as it is now, but nothing typed into: an archived playbook (PB-10) */
+  readOnly?: boolean
 }) {
-  const editable = vi == null
-  const src = editable ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
+  const editable = vi == null && !readOnly
+  const src = vi == null ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
+  // the person's choice for a wide playbook; `listHidden` is what is drawn
   const idxHidden = useArtifactStore((s) => s.idxHidden)
-  const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
+  const setIdxChoice = useArtifactStore((s) => s.setIdxHidden)
+  /* a narrow playbook (comments open, or docked beside the chat) puts the clause list aside on
+     its own and lays it over the sheet when asked for, never squeezing the sheet (PB-04, PB-05) */
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  const [peek, setPeek] = useState(false)
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    setNarrow(isNarrowPlaybook(el.getBoundingClientRect().width))
+    const ro = new ResizeObserver(([entry]) => entry && setNarrow(isNarrowPlaybook(entry.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const layout = clauseListLayout(narrow, idxHidden, peek)
+  const listHidden = layout.hidden
+  // narrow, Show and Hide only lay the list over the sheet; the choice made for a wide playbook stands
+  const setIdxHidden = (on: boolean) => (narrow ? setPeek(!on) : setIdxChoice(on))
+  useEffect(() => {
+    if (!narrow) setPeek(false)
+  }, [narrow])
   const flash = useArtifactStore((s) => s.flash)
   const setFlash = useArtifactStore((s) => s.setFlash)
 
@@ -224,6 +250,7 @@ export default function PlaybookView({
   const [renamingSec, setRenamingSec] = useState<string | null>(null)
   const [fresh, setFresh] = useState<{ id: string; how: string } | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
+  const [focusFb, setFocusFb] = useState<string | null>(null)
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const [confirmSec, setConfirmSec] = useState<string | null>(null)
   const held = useRef(false)
@@ -251,6 +278,8 @@ export default function PlaybookView({
     const c = src.clauses.find((x) => x.id === id)
     if (!c) return
     held.current = true
+    // laid over a narrow sheet, the list steps aside once it has taken you somewhere
+    setPeek(false)
     setCur({ id, sec: c.section })
     setIdxFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
     setSecFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
@@ -265,6 +294,7 @@ export default function PlaybookView({
   }
   const goSec = (name: string) => {
     held.current = true
+    setPeek(false)
     setCur((c) => ({ ...c, sec: name }))
     setIdxFolded((s) => new Set([...s].filter((x) => x !== name)))
     requestAnimationFrame(() => scrollToEl(secNode(name)))
@@ -757,7 +787,7 @@ export default function PlaybookView({
 
   /* ── the index ── */
   const index = (
-    <aside className={`pbv-idx${idxHidden ? ' is-hidden' : ''}`} ref={idxRef} inert={idxHidden}>
+    <aside className={`pbv-idx${listHidden ? ' is-hidden' : ''}`} ref={idxRef} inert={listHidden}>
       <div className="pbv-idx-head">
         <span className="pbv-cap">Clauses</span>
         <span className="pb-grow" />
@@ -880,7 +910,7 @@ export default function PlaybookView({
   )
 
   /* ── a position card ── */
-  const posCard = (kind: PosKind, label: string, value: string, set: (v: string) => void, ph: string, del?: () => void) => (
+  const posCard = (kind: PosKind, label: string, value: string, set: (v: string) => void, ph: string, del?: () => void, focus?: boolean) => (
     <div className="pbv-pos" data-k={kind}>
       <div className="pbv-pos-head">
         <Mark k={kind} />
@@ -893,7 +923,7 @@ export default function PlaybookView({
         )}
       </div>
       {editable ? (
-        <Field tag="textarea" className="pbv-pos-t" value={value} onChange={set} placeholder={ph} />
+        <Field tag="textarea" className="pbv-pos-t" value={value} onChange={set} placeholder={ph} focusOnMount={focus} />
       ) : (
         <p className={`pbv-pos-t${value?.trim() ? '' : ' is-empty'}`}>{value?.trim() || 'Not set'}</p>
       )}
@@ -938,18 +968,23 @@ export default function PlaybookView({
         <div className="pbv-cl-body" inert={folded}>
           <div className="pbv-cl-in">
             <div className="pbv-cards">
-              {posCard('preferred', POS_LABEL.preferred, c.preferred, (v) => onClause(c.id, (x) => void (x.preferred = v)), 'Our ideal position, in plain words.')}
-              {posCard('walkaway', POS_LABEL.walkaway, c.walkaway, (v) => onClause(c.id, (x) => void (x.walkaway = v)), 'What we will not accept.')}
-              {c.fallbacks.map((f, i) => (
-                <Fragment key={i}>
-                  {posCard(
-                    'fallback',
-                    i ? `Fallback ${i + 1}` : 'Fallback',
-                    f.text,
-                    (v) => onClause(c.id, (x) => void (x.fallbacks[i]!.text = v)),
-                    'What we can concede to.',
-                    () => onClause(c.id, (x) => void x.fallbacks.splice(i, 1)),
-                  )}
+              {/* Starting Position, Fallback 1 … N, Not acceptable: the order they are conceded in (PB-02) */}
+              {positionCards(c).map((p) => (
+                <Fragment key={p.kind === 'fallback' ? `fb${p.index}` : p.kind}>
+                  {p.kind === 'preferred'
+                    ? posCard('preferred', p.label, c.preferred, (v) => onClause(c.id, (x) => void (x.preferred = v)), 'Our ideal position, in plain words.')
+                    : p.kind === 'walkaway'
+                      ? posCard('walkaway', p.label, c.walkaway, (v) => onClause(c.id, (x) => void (x.walkaway = v)), 'What we will not accept.')
+                      : posCard(
+                          'fallback',
+                          p.label,
+                          c.fallbacks[p.index]?.text ?? '',
+                          (v) => onClause(c.id, (x) => void (x.fallbacks[p.index]!.text = v)),
+                          'What we can concede to.',
+                          () => onClause(c.id, (x) => void x.fallbacks.splice(p.index, 1)),
+                          // the fallback just added takes the cursor (PB-17)
+                          focusFb === `${c.id}:${p.index}`,
+                        )}
                 </Fragment>
               ))}
             </div>
@@ -958,7 +993,14 @@ export default function PlaybookView({
                 {/* the clause object holds four fallbacks, so a fifth is not
                     offered — it would type fine and save nothing */}
                 {c.fallbacks.length < MAX_FALLBACKS && (
-                  <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>
+                  <button
+                    className="pbv-add-fb"
+                    type="button"
+                    onClick={() => {
+                      setFocusFb(`${c.id}:${c.fallbacks.length}`)
+                      onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))
+                    }}
+                  >
                     Add Fallback
                   </button>
                 )}
@@ -1168,7 +1210,10 @@ export default function PlaybookView({
   const app = typeof document !== 'undefined' ? document.querySelector('.cv-app') : null
 
   return (
-    <div className={`pbv${idxHidden ? ' is-idx-hidden' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`pbv${listHidden ? ' is-idx-hidden' : ''}${narrow ? ' is-narrow' : ''}${layout.over ? ' is-idx-over' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}
+    >
       <div className="pbv-idx-wrap">{index}</div>
       <div className="pbv-scroll" ref={scroll}>
         {sheet}

@@ -40,13 +40,15 @@ import {
   type PlaybookStatus,
 } from '@/data'
 import PopMenu from '@/clavia/chat/PopMenu'
-import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
+import ListPage, { type ListColumn, type ListMenuItem, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { deleteWithUndo, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
+import { inStatusView, NOT_FOR_ARCHIVED } from '@/clavia/playbooks/playbookListRules'
+import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/playbookRowDialogs'
 import { toast } from 'sonner'
 
@@ -195,7 +197,7 @@ export default function PlaybooksListScreen() {
     ],
     [me.userId],
   )
-  const ofStatus = (p: Row) => status === 'any' || (p.status ?? 'draft') === status
+  const ofStatus = (p: Row) => inStatusView(status, p.status)
   const allTabs = [{ key: 'all', match: () => true } as Pick<ListTab<Row>, 'key' | 'match'>, ...tabs]
 
   // View: the playbook on its own page, never its chat — your own at its key, anyone else's
@@ -218,7 +220,7 @@ export default function PlaybooksListScreen() {
     try {
       const result = await duplicate({
         sourcePlaybookKey: row.playbook_key,
-        name: `${(row.name || '').trim() || 'Untitled playbook'} copy`,
+        name: clonedName(row.name),
         fromVersion: isOwner(row, me.userId) ? undefined : (row.published_version ?? undefined),
       })
       await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
@@ -322,7 +324,8 @@ export default function PlaybooksListScreen() {
       rowMenu={(row) => {
         const mine = isOwner(row, me.userId)
         const notMine = (why: string) => (mine ? {} : { disabled: true, why })
-        return [
+        const archived = row.status === 'archived'
+        const items: ListMenuItem<Row>[] = [
           { label: 'View', icon: 'look', onSelect: view },
           { label: 'Edit with Chat', icon: 'rename', onSelect: editWithChat, ...notMine(OWNER_ONLY_CHAT) },
           { label: 'Rename', icon: 'retitle', onSelect: setRenaming, ...notMine('Only the owner can rename this playbook.') },
@@ -335,6 +338,8 @@ export default function PlaybooksListScreen() {
           { label: 'Duplicate', icon: 'copy', onSelect: (r) => void duplicateRow(r) },
           { label: 'Delete', icon: 'trash', danger: true, separator: true, onSelect: deleteRow, ...notMine('Only the owner can delete this playbook.') },
         ]
+        // an archived playbook is restored from its own page before it is edited or shared (PB-10)
+        return archived ? items.filter((it) => !NOT_FOR_ARCHIVED.has(it.label)) : items
       }}
     >
       <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />

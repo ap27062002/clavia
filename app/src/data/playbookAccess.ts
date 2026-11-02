@@ -117,10 +117,13 @@ export function linkCandidate(name: string): string {
  * fits, a dash, and the last six characters of its key. With no title, just those six.
  */
 export function defaultLinkName(title: string, playbookKey: string): string {
-  // always the title and the key's end, a clone's too ("…-cloned-cloned"), as
-  // ArtifactsHelper.getDefaultUniqueName has it.
+  // the title and the key's end, as ArtifactsHelper.getDefaultUniqueName has it — except
+  // when the title already ends with that end: a copy's key is cut from its title, so
+  // "Parity Test NDA copy" / `parity-test-nda-copy` offered "…-copy-copy" (PB-14)
   // committed form: a key ending in '_' or '-' must not leave a dash at the end of the link
   const tail = linkCandidate(normalizeLinkInput(playbookKey.slice(-SUFFIX)))
+  const whole = linkCandidate(normalizeLinkInput(title))
+  if (tail && whole.endsWith(tail)) return whole
   const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
   return head ? `${head}${SEP}${tail}` : tail
 }

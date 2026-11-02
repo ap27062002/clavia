@@ -387,8 +387,8 @@ const REOPEN_ICON = (
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-/** The date a card shows, without the time — `pbWhen(...).replace(/, \d\d:\d\d$/, '')`, as the prototype's head does. */
-const dayOf = (at: number | undefined) => (at ? pbWhen(toIso(at)).replace(/, \d\d:\d\d$/, '') : '')
+/** When a comment or a reply was said, one way for both: "Today, 16:39", "Yesterday, 09:12", "22 Sept" (PB-18). */
+const whenSaid = (at: number | undefined) => (at ? pbWhen(toIso(at)) : '')
 
 /*
  * WHO IS WHO. People here are PLATFORM USERS (dec.2026-10-31.intake-people-are-platform-users),
@@ -486,7 +486,8 @@ export function Composer({
   /** false where nobody is named (a playbook's comments, LB-267): the at sign lists no one, so
    *  nobody is named and Assign to never shows */
   mentions?: boolean
-  onSend: (text: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) => void
+  /** a send that answers `false` (now or once it settles) was not saved: its words come back */
+  onSend: (text: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) => void | boolean | Promise<boolean | void>
   autoFocus?: boolean
 }) {
   const [text, setText] = useState('')
@@ -551,8 +552,12 @@ export function Composer({
       return
     }
     const body = text.trim()
-    onSend(body, asgOn && who ? { userId: who.userId, name: who.name } : null, keptMentions(body, picked))
+    const sent = onSend(body, asgOn && who ? { userId: who.userId, name: who.name } : null, keptMentions(body, picked))
+    // a refused send must not look like a saved one: the box gets its words back (PB-23)
+    const restore = (ok: boolean | void) => ok === false && setText((now) => now || body)
     setText('')
+    if (sent instanceof Promise) void sent.then(restore, () => restore(false))
+    else restore(sent)
     setAsgOn(false)
     setAsgWho(null)
     setPicked([])
@@ -950,7 +955,8 @@ export function CommentCard({
         {/* a thread that came from Word (`author.external`) */}
         {comment.external && <span className="wd-ext">External</span>}
         <span className="wd-when">
-          {dayOf(comment.at)}
+          {/* the same words as a reply under it: "Today, 16:39" (PB-18) */}
+          {whenSaid(comment.at)}
           {comment.edited_at ? ' · edited' : ''}
         </span>
       </div>
@@ -1056,7 +1062,7 @@ export function CommentCard({
           <div className="wd-mh">
             <b>{youOr(people, reply.who_user_id, reply.who_label)}</b>
             <span className="wd-when">
-              {reply.at ? pbWhen(toIso(reply.at)) : ''}
+              {whenSaid(reply.at)}
               {reply.edited ? ' · edited' : ''}
             </span>
             {/* Yours can be edited and deleted. A delete hides the reply and keeps its words,
