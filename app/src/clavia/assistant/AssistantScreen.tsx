@@ -26,6 +26,7 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
@@ -243,6 +244,12 @@ const openRequest = () => useArtifactStore.getState().openArtifact(chatRequestAr
 export default function AssistantScreen() {
   const reread = useRereadCaseLists()
   const replied = useAssistantBridge((s) => s.replied)
+  // once per reply, when it ends: the copilot calls this after every render (see generatingChange)
+  const onGeneratingChange = useGeneratingChange((generating) => {
+    if (generating) return
+    replied()
+    void reread()
+  })
   const [started, setStarted] = useState(false)
   const chatBox = useRef<HTMLDivElement>(null)
   const begin = useCallback(() => setStarted(true), [])
@@ -265,13 +272,7 @@ export default function AssistantScreen() {
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
-          <CopilotChat
-            onGeneratingResponseChange={(generating) => {
-              if (generating) return
-              replied()
-              void reread()
-            }}
-          />
+          <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
       </CopilotProvider>
     </div>

@@ -12,6 +12,7 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
 
 export default function ClaviaCopilot({
@@ -35,6 +36,8 @@ export default function ClaviaCopilot({
   // When it stops the lists can have changed: a first message created one, and a reply moved
   // it to the top. The enterprise chat adds a new chat to its list and then reads it again.
   const reread = useRereadCaseLists()
+  // once per reply, when it ends: the copilot calls this after every render (see generatingChange)
+  const onGeneratingChange = useGeneratingChange((generating) => !generating && void reread())
   // a person the chat lets read and comment but not write (a Commenter) gets no composer
   const [canSend, setCanSend] = useState(true)
   const chatBox = useRef<HTMLDivElement>(null)
@@ -57,7 +60,7 @@ export default function ClaviaCopilot({
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
           {/* once per reply, when it ends: by then the conversation exists and has moved */}
-          <CopilotChat onGeneratingResponseChange={(generating) => !generating && void reread()} />
+          <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
       </CopilotProvider>
     </div>

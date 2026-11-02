@@ -639,7 +639,8 @@ examples: [chat-thread.x.the-lists-are-read-again]
 proofs: []
 sources:
   - fe:data/chatCase.ts:228 "refetchOnWindowFocus: true"
-  - fe:clavia/assistant/ClaviaCopilot.tsx:38 "onGeneratingResponseChange={(generating) => !generating && void reread()}"
+  - fe:clavia/assistant/ClaviaCopilot.tsx:40 "useGeneratingChange((generating) => !generating && void reread())"
+  - fe:clavia/chat/generatingChange.ts:32 "if (gate.current(generating)) latest.current(generating)"
   - fe:clavia/Shell.tsx:87 "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
   - fe:data/chatCase.ts:275 "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
 ```
