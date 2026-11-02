@@ -1,0 +1,57 @@
+{
+  "qa-draft-playbook": {
+    "note": "A fresh, never-published playbook owned by the test user, duplicated from any seeded live playbook (there are 15 on this test workspace, owned by Clavia; the test user does not own any of them, so the duplicate must name from_version -- its own published_version -- or LB | playbook.duplicate refuses with 'Only the owner ... can copy its draft or an older version'). Status draft, has at least one clause row (copied from the source) and exactly one version row (the '1 snapshot' LB | playbook.duplicate always writes). Never published, so it is always deletable -- cleanup removes it fully.",
+    "steps": [
+      {
+        "read": {
+          "object": "OBJ_lb_playbook",
+          "filters": [{"field": "status", "op": "EQUAL", "values": ["live"]}]
+        },
+        "expect": {"status": "live", "published_version": {"exists": true}},
+        "save": {"srcKey": "playbook_key", "srcVersion": "published_version"}
+      },
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "${srcKey}", "name": "QA ${run} ${row} playbook", "from_version": "${srcVersion}"},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      }
+    ],
+    "cleanup": [
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+      {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+    ]
+  },
+  "qa-archived-published-playbook": {
+    "note": "A playbook that was published at least once, then archived: duplicate -> publish (-> published_version 1) -> archive. Used for the unarchive rules about a playbook that was published before. Cannot be deleted once published (LB | playbook.archive's own delete gate, n_uztzd, requires published_version missing), so cleanup only re-archives it; the row that uses this setup must declare a `leaks` entry naming the permanent row.",
+    "steps": [
+      {
+        "read": {
+          "object": "OBJ_lb_playbook",
+          "filters": [{"field": "status", "op": "EQUAL", "values": ["live"]}]
+        },
+        "expect": {"status": "live", "published_version": {"exists": true}},
+        "save": {"srcKey": "playbook_key", "srcVersion": "published_version"}
+      },
+      {
+        "call": "6ae185aef0959a6e5a716110",
+        "input": {"source_playbook_key": "${srcKey}", "name": "QA ${run} ${row} playbook", "from_version": "${srcVersion}"},
+        "expect": {"success": true},
+        "save": {"key": "playbook_key"}
+      },
+      {
+        "call": "6ae185a10b29da15b96fce87",
+        "input": {"playbook_key": "${key}"},
+        "expect": {"success": true, "version_number": {"exists": true}}
+      },
+      {
+        "call": "6ae182ccf0959a6e5a711f6f",
+        "input": {"playbook_key": "${key}", "action": "archive"},
+        "expect": {"success": true, "action_taken": "archive"}
+      }
+    ],
+    "cleanup": [
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "archive"}}
+    ]
+  }
+}
