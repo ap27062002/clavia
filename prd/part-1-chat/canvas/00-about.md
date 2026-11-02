@@ -84,7 +84,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| canvas.l.playbook | n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md | `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { entityId: playbookKey }" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "`entityId` is a `playbook_key`" |
+| canvas.l.playbook | obj-lb-playbook | `open.artifact.props.entityId`, while `open.artifact.type` is `Playbook` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep obj-lb-playbook.r.who-may-see-a-playbook | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { entityId: playbookKey }" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "`entityId` is a `playbook_key`" |
 | canvas.l.request-draft | n/a: a request draft, which is a row of `useDraftStore` in the browser's memory and not a stored record at all; the request it becomes is part-4-requests' | `open.artifact.props.draftId`, while `open.artifact.type` is `RequestDraft` | one | nothing | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | n/a: a draft has no archive and no archived state; it is submitted, which makes a request, or it is lost on reload | n/a: drafts are never merged; nothing folds two drafts into one | n/a: a canvas is never copied; there is only ever one, and opening another replaces it | fe:clavia/artifact/getArtifactState.ts "props: { draftId }" · fe:clavia/artifact/ArtifactViewer.tsx "draftId={artifact.props.draftId}" |
 
 ## 7. Points at me
@@ -95,7 +95,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
-Nothing on another thing reaches it.
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | canvas.l.playbook | keep | The server shows a playbook only to those who may see it, and an Admin sees every one | obj-lb-playbook.r.who-may-see-a-playbook | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, or archive it when it was published or a contract uses it) | canvas.l.playbook | keep | The frame keeps a handle, not a record | canvas.r.the-frame-never-checks-what-it-points-at | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | canvas.l.playbook | keep | a canvas open on it keeps its key; the owner, its editors and an Admin still see it, and anyone else gets the no-access page on the next read | obj-lb-playbook.r.who-may-see-a-playbook | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, or archive it when it was published or a contract uses it) | canvas.l.playbook | keep | a canvas open on the playbook keeps its key; the panel reads it again and says "This playbook no longer exists." | canvas.r.the-frame-never-checks-what-it-points-at | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 
 **Its own actions that other things start:**
 

@@ -34,6 +34,41 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
 
+## obj-lb-playbook-clause
+
+Thing page: [part-2-playbooks/obj-lb-playbook-clause/00-about.md](../part-2-playbooks/obj-lb-playbook-clause/00-about.md)
+
+- [Add a clause or a section to a playbook](obj-lb-playbook-clause-add.md) (`obj-lb-playbook-clause.add`)
+- [Change a clause's title, positions and fallbacks](obj-lb-playbook-clause-edit.md) (`obj-lb-playbook-clause.edit`)
+- [Delete a clause or a whole section](obj-lb-playbook-clause-remove.md) (`obj-lb-playbook-clause.remove`)
+- [Rename a section of a playbook](obj-lb-playbook-clause-rename-section.md) (`obj-lb-playbook-clause.rename-section`)
+- [Move a clause or a section to a new place](obj-lb-playbook-clause-reorder.md) (`obj-lb-playbook-clause.reorder`)
+
+## obj-lb-playbook-version
+
+Thing page: [part-2-playbooks/obj-lb-playbook-version/00-about.md](../part-2-playbooks/obj-lb-playbook-version/00-about.md)
+
+- [Publish a playbook as a new version](obj-lb-playbook-version-lb-playbook-publish.md) (`obj-lb-playbook-version.lb-playbook-publish`)
+
+## obj-lb-playbook
+
+Thing page: [part-2-playbooks/obj-lb-playbook/00-about.md](../part-2-playbooks/obj-lb-playbook/00-about.md)
+
+- [Hand a playbook to a new owner](obj-lb-playbook-change-owner.md) (`obj-lb-playbook.change-owner`)
+- [Build a playbook by hand](obj-lb-playbook-create.md) (`obj-lb-playbook.create`)
+- [Write when a playbook should be used (its description)](obj-lb-playbook-edit-description.md) (`obj-lb-playbook.edit-description`)
+- [Archive a playbook on purpose, so reviews stop using it](obj-lb-playbook-lb-playbook-archive-archive.md) (`obj-lb-playbook.lb-playbook-archive-archive`)
+- [Delete a playbook, or archive it when it was published or a contract uses it](obj-lb-playbook-lb-playbook-archive-delete.md) (`obj-lb-playbook.lb-playbook-archive-delete`)
+- [Restore an archived playbook to drafts](obj-lb-playbook-lb-playbook-archive-unarchive.md) (`obj-lb-playbook.lb-playbook-archive-unarchive`)
+- [Copy a playbook (Duplicate, or Clone)](obj-lb-playbook-lb-playbook-duplicate.md) (`obj-lb-playbook.lb-playbook-duplicate`)
+- [Bring the agent's playbook into ours, after a chat reply](obj-lb-playbook-lb-playbook-import-from-eb.md) (`obj-lb-playbook.lb-playbook-import-from-eb`)
+- [Stamp a playbook's last change whenever one of its clauses changes](obj-lb-playbook-lb-playbook-on-clause-change.md) (`obj-lb-playbook.lb-playbook-on-clause-change`)
+- [Restore an older version's clauses into the draft](obj-lb-playbook-lb-playbook-restore-version.md) (`obj-lb-playbook.lb-playbook-restore-version`)
+- [Rename a playbook](obj-lb-playbook-rename.md) (`obj-lb-playbook.rename`)
+- [Keep the id of a playbook's chat on the playbook](obj-lb-playbook-save-chat-id.md) (`obj-lb-playbook.save-chat-id`)
+- [Choose who can view a published playbook](obj-lb-playbook-set-audience.md) (`obj-lb-playbook.set-audience`)
+- [Give a playbook its link name at the first publish](obj-lb-playbook-set-link-name.md) (`obj-lb-playbook.set-link-name`)
+
 ## legal-template
 
 Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/legal-template/00-about.md)

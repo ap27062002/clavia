@@ -1,0 +1,152 @@
+K24 block 5 part-2-playbooks/e-playbook/00-about.md part-2-playbooks/obj-lb-playbook-clause/remove.md part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md part-2-playbooks/e-playbook/00-about.md:32 part-2-playbooks/obj-lb-playbook-version/00-about.m
+    part-2-playbooks/e-playbook/00-about.md e-playbook.r.the-agent-writes-it-and-this-app-only-reads-it: quote not in fe:clavia/playbooks/agentPlaybook.ts: The agent's own playbook record in a reply's canvas, with when that reply was written.
+    part-2-playbooks/obj-lb-playbook-clause/remove.md obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too: no file be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json
+    part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md obj-lb-playbook-version.lb-playbook-publish.r.reviews-already-started-keep-their-version: no file be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json
+    part-2-playbooks/e-playbook/00-about.md:32 e-playbook.f.record-id: quote not in fe:clavia/playbooks/agentPlaybook.ts: data?.entityType === 'e_playbook' && data.entityId
+    part-2-playbooks/obj-lb-playbook-version/00-about.md:34 obj-lb-playbook-version.f.by: quote not in fe:data/playbooks.ts: NOT READ: a member key the automations still write.
+    canvas.close.k.deleted-link missing
+    canvas.close.k.empty-input missing
+    canvas.open-playbook.k.deleted-link missing
+    canvas.open-playbook.k.empty-input missing
+    canvas.open-request.k.deleted-link missing
+    canvas.open-request.k.empty-input missing
+    canvas.set-expanded.k.deleted-link missing
+    canvas.set-expanded.k.empty-input missing
+    canvas.set-version.k.deleted-link missing
+    canvas.set-version.k.empty-input missing
+    canvas.set-width.k.deleted-link missing
+    canvas.set-width.k.empty-input missing
+    chat-thread.ask.k.deleted-link missing
+    chat-thread.ask.k.empty-input missing
+    chat-thread.playbook-thread.k.deleted-link missing
+    chat-thread.playbook-thread.k.empty-input missing
+    chat-thread.remove.k.deleted-link missing
+    chat-thread.remove.k.empty-input missing
+    chat-thread.rename.k.deleted-link missing
+    chat-thread.rename.k.empty-input missing
+    chat-thread.seed.k.deleted-link missing
+    chat-thread.seed.k.empty-input missing
+    chat-thread.start.k.deleted-link missing
+    chat-thread.start.k.empty-input missing
+    legal-activity.legal-intake-add-note.k.deleted-link missing
+    legal-activity.legal-intake-add-note.k.empty-input missing
+    legal-activity.legal-intake-change-deal-team.k.deleted-link missing
+    legal-activity.legal-intake-change-deal-team.k.empty-input missing
+    legal-activity.legal-intake-update-field.k.deleted-link missing
+    legal-activity.legal-intake-update-field.k.empty-input missing
+    legal-comment.sync-comment.k.deleted-link missing
+    legal-comment.sync-comment.k.empty-input missing
+    legal-document.add.k.deleted-link missing
+    legal-document.add.k.empty-input missing
+    legal-document.delete.k.deleted-link missing
+    legal-document.delete.k.empty-input missing
+    legal-document.download.k.deleted-link missing
+    legal-document.download.k.empty-input missing
+    legal-document.open-in-editor.k.deleted-link missing
+    legal-document.open-in-editor.k.empty-input missing
+    legal-document.reclaim-as-version.k.deleted-link missing
+    legal-document.reclaim-as-version.k.empty-input missing
+    legal-document.reconnect-editor.k.deleted-link missing
+    legal-document.reconnect-editor.k.empty-input missing
+    legal-document.update.k.deleted-link missing
+    legal-document.update.k.empty-input missing
+    legal-email.create.k.deleted-link missing
+    legal-email.create.k.empty-input missing
+    legal-email.log-reply.k.deleted-link missing
+    legal-email.log-reply.k.empty-input missing
+    legal-email.mark-sent.k.deleted-link missing
+    legal-email.mark-sent.k.empty-input missing
+    legal-intake-settings.legal-intake-create-request.k.deleted-link missing
+    legal-intake-settings.legal-intake-create-request.k.empty-input missing
+    legal-request.delete.k.deleted-link missing
+    legal-request.delete.k.empty-input missing
+    legal-request.legal-intake-update-draft.k.deleted-link missing
+    legal-request.legal-intake-update-draft.k.empty-input missing
+    legal-template.create.k.deleted-link missing
+    legal-template.create.k.empty-input missing
+    legal-template.open-in-editor.k.deleted-link missing
+    legal-template.open-in-editor.k.empty-input missing
+    legal-template.reclaim-as-version.k.deleted-link missing
+    legal-template.reclaim-as-version.k.empty-input missing
+    legal-template.update.k.deleted-link missing
+    legal-template.update.k.empty-input missing
+    obj-lb-contract-review-clause.accept-all.k.deleted-link missing
+    obj-lb-contract-review-clause.accept-all.k.empty-input missing
+    obj-lb-contract-review-clause.accept-suggestion.k.deleted-link missing
+    obj-lb-contract-review-clause.accept-suggestion.k.empty-input missing
+    obj-lb-contract-review-clause.edit-clause.k.deleted-link missing
+    obj-lb-contract-review-clause.edit-clause.k.empty-input missing
+    obj-lb-contract-review-clause.reject-all.k.deleted-link missing
+    obj-lb-contract-review-clause.reject-all.k.empty-input missing
+    obj-lb-contract-review-clause.reject-suggestion.k.deleted-link missing
+    obj-lb-contract-review-clause.reject-suggestion.k.empty-input missing
+    obj-lb-contract-review-clause.restore-original.k.deleted-link missing
+    obj-lb-contract-review-clause.restore-original.k.empty-input missing
+    obj-lb-document-version.finish-review.k.deleted-link missing
+    obj-lb-document-version.finish-review.k.empty-input missing
+    obj-lb-playbook-clause.add.k.deleted-link missing
+    obj-lb-playbook-clause.add.k.empty-input missing
+    obj-lb-playbook-clause.edit.k.deleted-link missing
+    obj-lb-playbook-clause.edit.k.empty-input missing
+    obj-lb-playbook-clause.remove.k.deleted-link missing
+    obj-lb-playbook-clause.remove.k.empty-input missing
+    obj-lb-playbook-clause.rename-section.k.deleted-link missing
+    obj-lb-playbook-clause.rename-section.k.empty-input missing
+    obj-lb-playbook-clause.reorder.k.deleted-link missing
+    obj-lb-playbook-clause.reorder.k.empty-input missing
+    obj-lb-playbook-version.lb-playbook-publish.k.deleted-link missing
+    obj-lb-playbook-version.lb-playbook-publish.k.empty-input missing
+    obj-lb-playbook.change-owner.k.deleted-link missing
+    obj-lb-playbook.change-owner.k.empty-input missing
+    obj-lb-playbook.create.k.deleted-link missing
+    obj-lb-playbook.create.k.empty-input missing
+    obj-lb-playbook.edit-description.k.deleted-link missing
+    obj-lb-playbook.edit-description.k.empty-input missing
+    obj-lb-playbook.lb-playbook-archive-archive.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-archive-archive.k.empty-input missing
+    obj-lb-playbook.lb-playbook-archive-delete.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-archive-delete.k.empty-input missing
+    obj-lb-playbook.lb-playbook-archive-unarchive.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-archive-unarchive.k.empty-input missing
+    obj-lb-playbook.lb-playbook-duplicate.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-duplicate.k.empty-input missing
+    obj-lb-playbook.lb-playbook-import-from-eb.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-import-from-eb.k.empty-input missing
+    obj-lb-playbook.lb-playbook-on-clause-change.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-on-clause-change.k.empty-input missing
+    obj-lb-playbook.lb-playbook-restore-version.k.deleted-link missing
+    obj-lb-playbook.lb-playbook-restore-version.k.empty-input missing
+    obj-lb-playbook.rename.k.deleted-link missing
+    obj-lb-playbook.rename.k.empty-input missing
+    obj-lb-playbook.save-chat-id.k.deleted-link missing
+    obj-lb-playbook.save-chat-id.k.empty-input missing
+    obj-lb-playbook.set-audience.k.deleted-link missing
+    obj-lb-playbook.set-audience.k.empty-input missing
+    obj-lb-playbook.set-link-name.k.deleted-link missing
+    obj-lb-playbook.set-link-name.k.empty-input missing
+K78 block 20 obj-lb-playbook-clause.add obj-lb-playbook-clause.edit obj-lb-playbook-clause.remove obj-lb-playbook-clause.rename-section obj-lb-playbook-clause.reorder
+    obj-lb-playbook-clause.add: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-clause/add.md)
+    obj-lb-playbook-clause.edit: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-clause/edit.md)
+    obj-lb-playbook-clause.remove: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-clause/remove.md)
+    obj-lb-playbook-clause.rename-section: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-clause/rename-section.md)
+    obj-lb-playbook-clause.reorder: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-clause/reorder.md)
+    obj-lb-playbook-version.lb-playbook-publish: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md)
+    obj-lb-playbook.change-owner: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/change-owner.md)
+    obj-lb-playbook.create: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/create.md)
+    obj-lb-playbook.edit-description: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/edit-description.md)
+    obj-lb-playbook.lb-playbook-archive-archive: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md)
+    obj-lb-playbook.lb-playbook-archive-delete: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md)
+    obj-lb-playbook.lb-playbook-archive-unarchive: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md)
+    obj-lb-playbook.lb-playbook-duplicate: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md)
+    obj-lb-playbook.lb-playbook-import-from-eb: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md)
+    obj-lb-playbook.lb-playbook-on-clause-change: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md)
+    obj-lb-playbook.lb-playbook-restore-version: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md)
+    obj-lb-playbook.rename: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/rename.md)
+    obj-lb-playbook.save-chat-id: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/save-chat-id.md)
+    obj-lb-playbook.set-audience: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/set-audience.md)
+    obj-lb-playbook.set-link-name: no 'feature:' in its front matter (in part-2-playbooks/obj-lb-playbook/set-link-name.md)
+K72 block 2 screen.playbooks-list-screen.k.partly-loaded screen.playbooks-list-screen.k.piece-fails
+    screen.playbooks-list-screen.k.partly-loaded missing
+    screen.playbooks-list-screen.k.piece-fails missing
+K62 block 1 `by`
+    `by`: obj-lb-document-version.f.by is id, personal yes, holds ids of n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more; o

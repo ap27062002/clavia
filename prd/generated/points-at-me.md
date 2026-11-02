@@ -14,10 +14,24 @@ For each thing: every link that points at it, what each end-of-life action does 
 ## canvas
 None.
 
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive~canvas.l.playbook | keep | obj-lb-playbook.r.who-may-see-a-playbook |
+| obj-lb-playbook.lb-playbook-archive-delete~canvas.l.playbook | keep | canvas.r.the-frame-never-checks-what-it-points-at |
+
 ## chat-thread
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | chat-turn.l.artifact-thread | chat-turn | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive~chat-thread.l.playbook | keep | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers |
+| obj-lb-playbook.lb-playbook-archive-delete~chat-thread.l.playbook | keep | conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 
 ## chat-turn
 None.
@@ -39,6 +53,11 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.request-thread~chat-turn.s.running | keep | n/a: this action puts a finished reply in a new conversation and reads no turn of any other |
 | chat-thread.seed~chat-turn.s.running | keep | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start~chat-turn.s.running | keep | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
+
+## e-playbook
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| obj-lb-playbook.l.source-eb-playbook | obj-lb-playbook | id only | keep e-playbook.r.a-gone-agent-playbook-is-skipped | n/a: the agent's playbook has no archived state this app knows of | n/a: the agent's playbooks are never merged by this app |
 
 ## legal-activity
 None.
@@ -110,6 +129,8 @@ Actions of other things that change links this thing holds:
 | legal-document.delete~legal-request.l.main-document | keep | legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
+| obj-lb-playbook.lb-playbook-archive-archive~legal-request.l.playbook | keep | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete~legal-request.l.playbook | keep | conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 
 Actions that reach people in this thing's part-way states:
 
@@ -127,8 +148,56 @@ Actions that reach people in this thing's part-way states:
 ## obj-lb-contract-review-clause
 None.
 
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| obj-lb-playbook-clause.remove~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
+| obj-lb-playbook.lb-playbook-archive-archive~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-version |
+| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause | block | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead |
+| obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+| obj-lb-playbook.lb-playbook-restore-version~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too |
+
 ## obj-lb-document-version
 None.
+
+## obj-lb-playbook
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| canvas.l.playbook | canvas | id only | keep canvas.r.the-frame-never-checks-what-it-points-at | keep obj-lb-playbook.r.who-may-see-a-playbook | n/a: playbooks are never merged; the inventory has nine playbook actions and not one of them merges |
+| chat-thread.l.playbook | chat-thread | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | n/a: playbooks are never merged; no action merges one |
+| legal-request.l.playbook | legal-request | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake |
+| obj-lb-playbook-clause.l.playbook | obj-lb-playbook-clause | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
+| obj-lb-playbook-version.l.playbook | obj-lb-playbook-version | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one |
+
+## obj-lb-playbook-clause
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| obj-lb-contract-review-clause.l.playbook-clause | obj-lb-contract-review-clause | id only | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too | n/a: the redline never reads it | n/a: playbook clauses are never merged |
+| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-version | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive~obj-lb-playbook-clause.l.playbook | keep | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-playbook-clause.l.playbook | cascade | obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook-clause.l.playbook | copy | obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys |
+| obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-playbook-clause.l.playbook | cascade | obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+| obj-lb-playbook.lb-playbook-restore-version~obj-lb-playbook-clause.l.playbook | cascade | obj-lb-playbook.lb-playbook-restore-version.r.restore-writes-the-old-clauses-into-the-draft |
+
+## obj-lb-playbook-version
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| obj-lb-playbook-clause.remove~obj-lb-playbook-version.l.snapshot-clauses | keep | obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
+| obj-lb-playbook.lb-playbook-archive-archive~obj-lb-playbook-version.l.playbook | keep | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-playbook-version.l.playbook | cascade | obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook-version.l.playbook | clear | obj-lb-playbook.lb-playbook-duplicate.r.the-copy-gets-version-1 |
+| obj-lb-playbook.lb-playbook-restore-version~obj-lb-playbook-version.l.snapshot-clauses | keep | obj-lb-playbook-version.r.a-version-never-changes |
 
 ## obj-lb-request
 | link | held by | depends on | if deleted | if archived | if merged |

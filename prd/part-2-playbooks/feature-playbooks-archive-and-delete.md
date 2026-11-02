@@ -1,0 +1,52 @@
+---
+id: feat.playbooks-archive-and-delete
+kind: feature
+title: Copy, archive, delete and hand over a playbook
+part: part-2-playbooks
+depth: full
+status: draft
+actors: [actor.lawyer, actor.legal-admin, actor.requester]
+---
+
+# Copy, archive, delete and hand over a playbook
+
+## 1. Job
+When a playbook is old, wrong, or needs a new home, I want to copy it, put it away, delete it, or give it to someone else, so I can keep the list true without breaking the reviews that already use it.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.playbooks-archive-and-delete.scope.duplicate | in | Duplicate and Clone make one new draft, named "<name> copy", with its clauses copied and version 1. Clone says "(Cloned)" today, which is a gap | a person may start from a playbook they cannot change | pm:answers.md "one name for every copy" · pm:answers.md "a version is saved only on publish and on duplicate" |
+| feat.playbooks-archive-and-delete.scope.archive-archive | in | an Archive item in the playbook's title menu: reviews stop using the playbook, and a review already started finishes on its version. Not built yet | an owner must be able to retire a playbook on purpose | pm:answers.md "an owner archives a playbook on purpose, reviews stop using it" · pm:answers.md "a review already started finishes against the version it pinned" |
+| feat.playbooks-archive-and-delete.scope.archive-unarchive | in | Restore to drafts brings an archived playbook back, always as a draft. Today a published one goes back live, which is a gap | reviews must use it again only after someone publishes it | pm:answers.md "a restored archived playbook always comes back as a draft" |
+| feat.playbooks-archive-and-delete.scope.archive-delete | in | Delete really deletes only a playbook that was never published and that no contract uses; any other is archived instead | a contract must never point at a playbook that is gone | pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it" |
+| feat.playbooks-archive-and-delete.scope.delete-erases | in | a real delete erases the playbook, its clauses and its versions, and writes one history row with ids only | the PM asked for a record of who deleted which playbook | pm:answers.md "keeping ids and not personal values" |
+| feat.playbooks-archive-and-delete.scope.undo | in | a 6-second Undo, kept in the browser; a closed tab still sends the delete | a person who clicks by mistake can take it back | pm:answers.md "keep it: a 6-second Undo kept in the browser" |
+| feat.playbooks-archive-and-delete.scope.change-owner | in | the owner, or an Admin on the Legal team, hands a playbook to a new owner; a history row records it. Not built yet | people leave and change teams | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
+| feat.playbooks-archive-and-delete.scope.old-store | out | the old ChargePoint playbook store. It is removed once the Word add-in's agent reads Legal Brain's playbooks | it has no link to Legal Brain's playbooks | pm:answers.md "then delete the old object and its rows" |
+| feat.playbooks-archive-and-delete.scope.bin | out | a bin to bring back a deleted playbook after the Undo is gone | the PM kept a 6-second Undo and nothing more | pm:answers.md "a closed tab still sends the delete" |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.playbooks-archive-and-delete.step.duplicate | duplicate a playbook from the list | screen.playbooks-list-screen.duplicate | obj-lb-playbook.lb-playbook-duplicate |
+| feat.playbooks-archive-and-delete.step.clone | clone a playbook you are viewing | screen.playbook-artifact.clone | obj-lb-playbook.lb-playbook-duplicate |
+| feat.playbooks-archive-and-delete.step.clone-from-chat | clone a playbook whose chat is the owner's | screen.playbook-chat-gate.clone | obj-lb-playbook.lb-playbook-duplicate |
+| feat.playbooks-archive-and-delete.step.clone-from-link | clone a playbook from its link page | screen.playbook-details-page.clone | obj-lb-playbook.lb-playbook-duplicate |
+| feat.playbooks-archive-and-delete.step.archive | archive it from the title menu | screen.playbook-artifact.archive | obj-lb-playbook.lb-playbook-archive-archive |
+| feat.playbooks-archive-and-delete.step.restore | restore an archived playbook to drafts | screen.playbook-artifact.restore-to-drafts | obj-lb-playbook.lb-playbook-archive-unarchive |
+| feat.playbooks-archive-and-delete.step.delete | delete it, after the question asks first | screen.confirm-delete-playbook.delete | obj-lb-playbook.lb-playbook-archive-delete |
+| feat.playbooks-archive-and-delete.step.delete-from-list | delete it from the list, as today | screen.playbooks-list-screen.delete | obj-lb-playbook.lb-playbook-archive-delete |
+| feat.playbooks-archive-and-delete.step.change-owner | give it to a new owner | screen.playbook-artifact.change-owner | obj-lb-playbook.change-owner |
+
+## 4. Work with no screen
+None: every action here starts from a control. The delete is sent when the 6-second Undo runs out, and that wait starts from the Delete button.
+
+## 5. Targets
+None: no target with a number has been set for Playbooks yet. The 6-second Undo is a rule on the delete page, not a target.
+
+## 6. Slices
+None: no slice is written yet for part-2-playbooks.
+
+## 7. Questions about scope
+None: depth is full, from [dec.2026-11-02.playbooks-depth](../decisions/dec.2026-11-02.playbooks-depth.md). Archive, restore and delete come from [dec.2026-11-02.playbook-delete-and-archive](../decisions/dec.2026-11-02.playbook-delete-and-archive.md). Change owner comes from [dec.2026-11-02.who-may-see-and-change-a-playbook](../decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md).

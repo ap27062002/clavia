@@ -1,0 +1,527 @@
+---
+id: book.screens-part-2-playbooks
+kind: screens
+title: Screens index: Playbooks
+status: draft
+---
+
+# Screens index: Playbooks
+
+Every control on the Playbooks screens, with the action it calls. Find the words you see in the
+app, then follow the action id. A control that calls nothing says why. Behaviour is never written
+here; it is on the action page, or on the page of the thing the screen reads.
+
+The Playbooks part's route is `/playbooks`
+(fe:clavia/screens/PlaybooksScreen.tsx "<Route index element={<PlaybooksListScreen />} />").
+A playbook opened from the list takes the window over the list, inside the canvas. The canvas frame
+and its header controls belong to part 1 and are cited here, never defined again:
+screen.canvas.edit-with-chat, screen.canvas.version-history, screen.canvas.close,
+screen.canvas.full-screen, screen.canvas.back, screen.canvas.escape, and
+screen.playbooks-list-screen.open-playbook (the address /playbooks/:id), all on
+[part-1-chat.md](part-1-chat.md). The canvas answers no Escape (canvas.r.escape-answers-nothing).
+
+**Three kinds of row.** Most rows are controls the code has today. Rows marked **not built** are
+controls the PM asked for that the code does not draw yet; each cites its PM answer, so an `ours:
+no-code-yet` action page has a start. Rows of the Share dialog are today's controls of a dialog the
+PM decided to remove (pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish").
+
+**A gone linked thing.** Every person, playbook, version and clause these screens show follows
+conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person who is gone reads "Deleted user"
+(conv.deleted-link.r.a-gone-person-reads-deleted-user). Today a person the platform cannot name reads
+"Unknown user" everywhere on these screens. That is the gap, and it is not repeated under each screen.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when you press it.** Each control's action has one answer page.
+
+| control | words shown | answer page |
+|---|---|---|
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.edit-with-chat | Edit with chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.canvas.escape | Escape | [answers/canvas-close.md](../answers/canvas-close.md) or [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
+| screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.confirm-delete-playbook.delete | Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.intake-list.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.intake-list.due-button | the due date, for example 20 Nov 2026, or Set a date | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-delete | Delete (the request page's own menu keeps Delete Request) | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
+| screen.intake-list.row-follow | Follow, or Unfollow on a request you follow | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.status-option | New, Drafting, Negotiation, Waiting, Out for signature, Signed or Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.new-playbook-menu.build-manually | Build manually, with the line An empty playbook. Add sections and clauses yourself. | [answers/obj-lb-playbook-create.md](../answers/obj-lb-playbook-create.md) |
+| screen.playbook-artifact.archive | Archive | [answers/obj-lb-playbook-lb-playbook-archive-archive.md](../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| screen.playbook-artifact.change-owner | Change owner | [answers/obj-lb-playbook-change-owner.md](../answers/obj-lb-playbook-change-owner.md) |
+| screen.playbook-artifact.clone | Clone, then Cloning… while it runs | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbook-artifact.name | the playbook's name, typed over where it is written (Rename, the tooltip) | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-artifact.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-artifact.restore-to-drafts | Restore to drafts | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
+| screen.playbook-artifact.restore-version | Restore version, on an older version | [answers/obj-lb-playbook-lb-playbook-restore-version.md](../answers/obj-lb-playbook-lb-playbook-restore-version.md) |
+| screen.playbook-artifact.versions | Versions, opening the list of versions, newest first | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.playbook-chat-gate.clone | Clone, then Cloning… | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbook-chat.first-turn | Autosave: the first turn | [answers/obj-lb-playbook-save-chat-id.md](../answers/obj-lb-playbook-save-chat-id.md) |
+| screen.playbook-chat.reply-card | the playbook's card under a reply | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbook-chat.reply-done | Autosave: a reply ends | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) |
+| screen.playbook-details-page.clone | Clone | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbook-details-page.home | Home, or Back when the list opened it | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.playbook-view.add-clause-after | Add Clause | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.add-fallback | Add Fallback; gone at four | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.add-section | Add New Section | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.clause-title | the clause's title; Untitled clause when empty | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.delete-clause | Delete Clause (the tooltip), a bin | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.playbook-view.description | When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder) | [answers/obj-lb-playbook-edit-description.md](../answers/obj-lb-playbook-edit-description.md) |
+| screen.playbook-view.drag | Drag to Reorder (the grip's tooltip); a row or heading of the clause list carries too | [answers/obj-lb-playbook-clause-reorder.md](../answers/obj-lb-playbook-clause-reorder.md) |
+| screen.playbook-view.empty-add-clause | Add a clause | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.empty-add-section | Add a section | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.fallback | Fallback, Fallback 2 to Fallback 4: What we can concede to. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.fallback-remove | Delete Fallback, Delete Fallback 2 and on (the tooltip), a bin | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.not-acceptable | Not acceptable: What we will not accept. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.section-add-clause | Add Clause (the tooltip), a + | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.section-name | the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list | [answers/obj-lb-playbook-clause-rename-section.md](../answers/obj-lb-playbook-clause-rename-section.md) |
+| screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.title | the title, typed into; Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-view.undo-delete | Undo | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbooks-list-screen.delete | Delete; greyed for anyone but the owner | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| screen.playbooks-list-screen.duplicate | Duplicate | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat; greyed, with the reason, on a playbook someone else owns | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.view | View | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
+| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.rename-playbook-dialog.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
+| screen.request-page.add-stakeholder | Add a stakeholder, over a searchable picker of people | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
+| screen.request-page.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.delete-document | Delete | [answers/legal-document-delete.md](../answers/legal-document-delete.md) |
+| screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | [answers/legal-document-download.md](../answers/legal-document-download.md) |
+| screen.request-page.email-review-open-in-outlook | Open in Outlook | [answers/legal-email-create.md](../answers/legal-email-create.md) |
+| screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.more-delete | Delete Request | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
+| screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.more-message | Message <the requester's first name> | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.request-page.open-in-word | Open in Word, or Open in Word (read only) on a locked document | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | [answers/legal-document-reconnect-editor.md](../answers/legal-document-reconnect-editor.md) |
+| screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.rename-document | Rename | [answers/legal-document-update.md](../answers/legal-document-update.md) |
+| screen.request-page.rename-version | Rename a Version | [answers/legal-document-update.md](../answers/legal-document-update.md) |
+| screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.upload-document | Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.upload-our-revision | Upload Our Revision | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.upload-their-markup | Upload Their Markup | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.version-upload-dialog | Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload | [answers/legal-document-add.md](../answers/legal-document-add.md) or [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.share-playbook-dialog.invite | Invite, after Invite people | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.templates-list.edit-template | "Edit" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.templates-list.new-template | "New Template" | [answers/legal-template-create.md](../answers/legal-template-create.md) |
+| screen.templates-list.open-in-word | "Open in Word" | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.templates-list.publish | "Publish" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
+| screen.vault-file.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.vault-page.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
+| screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
+| screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
+| screen.web-review.reject-all | Reject all | [answers/obj-lb-contract-review-clause-reject-all.md](../answers/obj-lb-contract-review-clause-reject-all.md) |
+| screen.web-review.restore-original | Restore original | [answers/obj-lb-contract-review-clause-restore-original.md](../answers/obj-lb-contract-review-clause-restore-original.md) |
+| screen.web-review.suggestion-accept | Accept | [answers/obj-lb-contract-review-clause-accept-suggestion.md](../answers/obj-lb-contract-review-clause-accept-suggestion.md) |
+| screen.web-review.suggestion-reject | Reject | [answers/obj-lb-contract-review-clause-reject-suggestion.md](../answers/obj-lb-contract-review-clause-reject-suggestion.md) |
+
+<!-- made by build.py: end -->
+
+## Screens
+
+| id | screen | where | source |
+|---|---|---|---|
+| screen.playbooks-list-screen | Playbooks list | the Playbooks item in the nav rail, route /playbooks | fe:clavia/screens/PlaybooksScreen.tsx "<Route index element={<PlaybooksListScreen />} />" |
+| screen.new-playbook-menu | New Playbook menu | a small menu under New Playbook, with two ways in | fe:clavia/playbooks/NewPlaybookDialog.tsx "export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLElement" |
+| screen.playbook-create-screen | Create a new Playbook (Build with AI) | route /playbooks/new | fe:clavia/screens/PlaybooksScreen.tsx "<Route path=" |
+| screen.playbook-artifact | Playbook header and title menu | the top of a playbook in the canvas: full screen over the list, beside its chat, or on its link page | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor }) {" |
+| screen.playbook-view | Playbook sheet | the clause list on the left and the sheet of clauses, under the header | fe:clavia/playbooks/PlaybookView.tsx "export default function PlaybookView({" |
+| screen.playbook-chat | Playbook chat | route /chat/pb-ses-<key>, the agent's chat with the playbook docked beside it | fe:clavia/playbooks/PlaybookAgentThread.tsx "placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}" |
+| screen.playbook-chat-gate | This chat is the owner's | in place of the playbook chat, for someone who may see the playbook but not edit it | fe:clavia/playbooks/PlaybookChatGate.tsx "This chat is the owner's" |
+| screen.playbook-details-page | Playbook link page | route /playbooks/<link name>/details, a page of its own with no rail | fe:clavia/playbooks/PlaybookDetailsPage.tsx "export default function PlaybookDetailsPage() {" |
+| screen.artifact-blocked | No access, or broken link | in place of a playbook, on its address, its chat or its link page | fe:clavia/playbooks/ArtifactBlocked.tsx "export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; onBack?: () => void }) {" |
+| screen.rename-playbook-dialog | Rename Playbook | a dialog over the list, from a row's Rename | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
+| screen.share-playbook-dialog | Share “<name>” | a dialog over the list, from a row's Share | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
+| screen.publish-playbook-dialog | Publish Playbook | a dialog over the playbook, from Publish in its header, or from Publish in the Share dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const TITLE = 'Publish Playbook'" |
+| screen.url-field | Playbook URL | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" |
+| screen.confirm-delete-playbook | Delete Playbook | a question over the list or the playbook, before a playbook is deleted | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "title=" |
+| screen.confirm-delete-section | Delete Section | a question over the sheet, before a section is deleted | fe:clavia/playbooks/PlaybookView.tsx "title=" |
+| screen.confirm-delete-clause | Delete Clause question | **not built**: a question over the sheet before a clause is deleted | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
+| screen.playbooks-screen | Playbooks routes | the part's own routes; it draws nothing of its own | fe:clavia/screens/PlaybooksScreen.tsx "export default function PlaybooksScreen() {" |
+
+## Controls
+
+Eighty-six rows: 78 controls the code draws today (6 of them from the inventory, with their ids
+kept), and 8 **not built**.
+
+### Playbooks list
+
+- **Normal:** a table of the playbooks this person may see (an editor sees each one it may edit in
+  every state, draft, published and archived: obj-lb-playbook.r.who-may-see-a-playbook), newest change first, with Name, Status,
+  Clauses, Version, Owner and Last updated (obj-lb-playbook.r.who-may-see-a-playbook,
+  obj-lb-playbook.r.the-list-figures).
+- **Empty:** with no status chosen, "Create a Playbook" and New Playbook; under a status, "Nothing
+  published", "No drafts" or "Nothing archived"; a search that finds nothing says "No playbook
+  matches that search." (fe:clavia/playbooks/PlaybooksListScreen.tsx "noMatchLine=").
+- **Error:** "These playbooks could not be loaded. Check your connection and try again."
+  (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time).
+- **Deleted linked item:** a playbook waiting out its Undo, or really deleted, is gone from the table
+  and the counts; an owner who is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbooks-list-screen.new-playbook | New Playbook | the page's header, top right | no action: opens screen.new-playbook-menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "onNew={(e) => {" |
+| screen.playbooks-list-screen.tab-all | All, with its count | the tabs above the table; hidden while sharing is off | no action: shows every playbook of the read, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "allLabel = 'All'," |
+| screen.playbooks-list-screen.tab-yours | Yours, with its count | the tabs above the table; hidden while sharing is off | no action: shows the playbooks this person owns, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ key: 'yours', label: 'Yours', match: (p) => isOwner(p, me.userId) }," |
+| screen.playbooks-list-screen.tab-shared | Shared with you, with its count | the tabs above the table; hidden while sharing is off | no action: shows the playbooks others own that this person may see, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ key: 'shared', label: 'Shared with you', match: (p) => !isOwner(p, me.userId) }," |
+| screen.playbooks-list-screen.status-filter | Any status, or the status picked: Published, Draft, Archived | beside the tabs | no action: narrows the table by status, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "items={STATUSES.map((x) => ({ label: x.label, tick: x.key === status, run: () => setStatus(x.key) }))}" |
+| screen.playbooks-list-screen.search | Search | the search box above the table | no action: narrows the table by name, owner and description, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}" |
+| screen.playbooks-list-screen.sort | a column heading: Name, Status, Clauses, Version, Owner, Last updated | the table's head | no action: sorts the table in the browser; it starts on Last updated, newest first | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "aria-sort={on ?" |
+| screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | each row of the table | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}" |
+| screen.playbooks-list-screen.view | View | a row's menu | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'View', icon: 'look', onSelect: view }," |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat; greyed, with the reason, on a playbook someone else owns | a row's menu | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Edit with Chat', icon: 'rename', onSelect: editWithChat, ...notMine(OWNER_ONLY_CHAT) }," |
+| screen.playbooks-list-screen.rename | Rename; greyed for anyone but the owner | a row's menu | no action: opens screen.rename-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Rename', icon: 'retitle', onSelect: setRenaming, ...notMine('Only the owner can rename this playbook.') }," |
+| screen.playbooks-list-screen.share | Share; greyed for anyone but the owner, and while sharing is off | a row's menu | no action: opens screen.share-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "label: 'Share'," |
+| screen.playbooks-list-screen.duplicate | Duplicate | a row's menu; **today's code, to be removed** (Clone in the title menu stays) | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Duplicate', icon: 'copy', onSelect: (r) => void duplicateRow(r) }," |
+| screen.playbooks-list-screen.delete | Delete; greyed for anyone but the owner | a row's menu, below a rule; **today's code, to be removed** (Delete in the title menu stays) | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Delete', icon: 'trash', danger: true, separator: true, onSelect: deleteRow, ...notMine('Only the owner can delete this playbook.') }," |
+| screen.playbooks-list-screen.empty-new-playbook | New Playbook | the empty table, with no status chosen or under Draft | no action: opens screen.new-playbook-menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }" |
+| screen.playbooks-list-screen.copy-link | Copy Link | **not built**: a row's menu, as the PM decided it | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin, actor.requester | pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only" |
+| screen.playbooks-list-screen.download | Download | **not built**: a row's menu, as the PM decided it. The code for it exists and nothing mounts it | no action: builds a Word file of the playbook in the browser and writes nothing | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/downloadPlaybook.tsx "export function PlaybookDownload({ row, mine, onDone }: { row: PlaybookRow; mine: boolean; onDone: () => void }) {" |
+
+Today's row menu has six items; the PM decided Copy Link and Download only
+(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). So View, Edit with Chat,
+Rename, Share, Duplicate and Delete on a list row are **today's code, to be removed**. A copy and a
+delete stay where the playbook itself offers them: Clone is screen.playbook-artifact.clone (the title
+menu) and screen.playbook-details-page.clone (the link page); Delete is screen.playbook-artifact.delete
+(the title menu), which opens screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete
+runs the delete.
+
+### New Playbook menu and Build with AI
+
+- **Normal:** the menu offers Build with AI and Build manually. Build with AI opens a page with the
+  quill, "Create a new Playbook" and an ask box.
+- **Empty, error:** the menu reads nothing. A failed Build manually says "This playbook could not be
+  created." (fe:clavia/playbooks/NewPlaybookDialog.tsx "toast(failureMessage(failure, 'This playbook could not be created.'))").
+- **Deleted linked item:** n/a, nothing linked is shown.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.new-playbook-menu.build-with-ai | Build with AI, with the line Describe the playbook to Clavia, and it drafts starting positions and fallbacks. | the menu's first row | no action: opens screen.playbook-create-screen | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/NewPlaybookDialog.tsx "name: 'Build with AI'," |
+| screen.new-playbook-menu.build-manually | Build manually, with the line An empty playbook. Add sections and clauses yourself. | the menu's second row | obj-lb-playbook.create | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/NewPlaybookDialog.tsx "name: 'Build manually'," |
+| screen.playbook-create-screen.back | Playbooks, with an arrow | top left of the Build with AI page | no action: goes back to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookCreateScreen.tsx "onClick={() => navigate('/playbooks')}>" |
+| screen.playbook-create-screen.ask | the ask box: Upload sample contracts and define what kind of playbook you want | the middle of the Build with AI page | no action: opens the playbook chat at /chat/pb-ses-new with the brief as its first message, and writes no playbook; the playbook the agent builds is brought in by obj-lb-playbook.lb-playbook-import-from-eb | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookCreateScreen.tsx "onSend={(text, extra) => start(text, extra)}" |
+
+Who may create is the Legal team only (obj-lb-playbook.c.may-create). Today both ways are offered to
+anyone signed in, a Non-Legal person too.
+
+### Playbook header and title menu
+
+- **Normal:** the name (a menu on the full page), Edit with chat for an editor, the version switcher,
+  Publish for the owner, and full screen and close beside a chat.
+- **Empty:** a playbook with no name reads "Untitled playbook"
+  (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const PLACEHOLDER = 'Untitled playbook'").
+- **Error:** "This playbook could not be loaded. Check your connection and try again."; a failed save
+  shows a banner over the sheet (obj-lb-playbook-clause.r.typing-saves-after-700-ms); a save made
+  after the playbook was really deleted elsewhere is refused and the typing stays on screen
+  (obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused); a failed rename
+  says "Couldn't rename this artifact. Try again." with Retry.
+- **Deleted linked item:** a key that names no playbook says "This playbook no longer exists."
+  (conv.deleted-link.r.a-deleted-link-reads-as-deleted); a person it may not be shown to gets
+  screen.artifact-blocked.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbook-artifact.name | the playbook's name, typed over where it is written (Rename, the tooltip) | the header, beside a chat or after Rename in the title menu, on the newest version only; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "<NameField pb={pb} onRename={rename} autoFocus={renaming} onDone={() => setRenaming(false)} />" |
+| screen.playbook-artifact.rename | Rename | the title menu, on the newest version, while the playbook is not archived. Decided: for every editor (obj-lb-playbook.rename); today for the owner alone, a gap | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "...(latest ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : [])," |
+| screen.playbook-artifact.versions | Versions, opening the list of versions, newest first | the title menu, once there is a version. Decided: anyone who may see the playbook may open each older version (obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version, dec.2026-11-02.playbook-versions-and-history), and Restore on it is for the owner and every editor (dec.2026-11-02.playbook-new-controls-place). Today the item is the owner's alone and others switch with screen.canvas.version-history, a gap | canvas.set-version | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: 'Versions'," |
+| screen.playbook-artifact.clone | Clone, then Cloning… while it runs | the title menu: among the owner's items; for anyone else on the Legal team, beside what their right adds (Versions for a viewer, Restore version for an editor, Change owner for an Admin). Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }" |
+| screen.playbook-artifact.restore-to-drafts | Restore to drafts | the title menu, for the owner, on an archived playbook | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "...(row?.status === 'archived' ? [{ label: 'Restore to drafts', icon: 'retry', run: () => void restoreToDrafts() } as MenuEntry] : [])," |
+| screen.playbook-artifact.delete | Delete | the title menu, for the owner, below a rule | no action: opens screen.confirm-delete-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{ label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) }," |
+| screen.playbook-artifact.publish | Publish | the header, for the owner alone, while sharing is on (decided: obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes); editors who are not the owner see no Publish. Today also on an archived playbook, a gap | no action: opens screen.publish-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && (" |
+| screen.playbook-artifact.archive | Archive | **not built**: the title menu, for the owner | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer, actor.legal-admin | pm:answers.md "yes, an Archive item in the playbook's title menu" |
+| screen.playbook-artifact.restore-version | Restore version, on an older version | **not built**: the title menu, while an older version is open, for the owner and every editor | obj-lb-playbook.lb-playbook-restore-version | actor.lawyer, actor.legal-admin | pm:answers.md "add a Restore control: an owner or an editor restores an older version into the draft" |
+| screen.playbook-artifact.change-owner | Change owner | **not built**: the title menu, beside Rename | obj-lb-playbook.change-owner | actor.lawyer, actor.legal-admin | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
+
+The header's other controls are part 1's: screen.canvas.edit-with-chat, screen.canvas.version-history,
+screen.canvas.full-screen, screen.canvas.close and screen.canvas.back. Change owner and Restore sit
+in the title menu: q.obj-lb-playbook-new-controls-place is answered, and
+dec.2026-11-02.playbook-new-controls-place carries it (decided by Saumya Pandey, delegated).
+
+### Playbook sheet
+
+- **Normal:** the clause list on the left (numbered sections and clauses), and the sheet: the title,
+  the description, then each section and its clauses, each clause with Starting Position, Not
+  acceptable and its fallbacks.
+- **Empty:** "No clauses yet", with Add a clause and Add a section; an older version with none says
+  "No clauses in this version"; a search with nothing found says "No clause matches that search."
+  (fe:clavia/playbooks/PlaybookView.tsx "No clause matches that search.").
+- **Error:** the header's load error and save banner above.
+- **Deleted linked item:** a clause deleted by someone else goes from the sheet on the next read
+  (obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved); an older version that
+  cannot be opened is obj-lb-playbook-version.r.the-snapshot-holds-the-playbook-as-it-read.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbook-view.title | the title, typed into; Untitled playbook when empty | the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.name = v))}" |
+| screen.playbook-view.description | When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder) | under the title, on the newest version; read only while the playbook is archived (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only) | obj-lb-playbook.edit-description | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.description = v))}" |
+| screen.playbook-view.clause-title | the clause's title; Untitled clause when empty | each clause's heading | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => onClause(c.id, (x) => void (x.topic = v))}" |
+| screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | each clause's first card | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "'Our ideal position, in plain words.')}" |
+| screen.playbook-view.not-acceptable | Not acceptable: What we will not accept. | each clause's second card | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "'What we will not accept.')}" |
+| screen.playbook-view.fallback | Fallback, Fallback 2 to Fallback 4: What we can concede to. | each fallback card | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "'What we can concede to.'," |
+| screen.playbook-view.fallback-remove | Delete Fallback, Delete Fallback 2 and on (the tooltip), a bin | each fallback card's corner | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "() => onClause(c.id, (x) => void x.fallbacks.splice(i, 1))," |
+| screen.playbook-view.add-fallback | Add Fallback; gone at four | under a clause's cards | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "Add Fallback" |
+| screen.playbook-view.add-clause-after | Add Clause | under a clause's cards | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => addClauseAfter(c)}>" |
+| screen.playbook-view.delete-clause | Delete Clause (the tooltip), a bin | each clause's heading | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => deleteClause(c)}>" |
+| screen.playbook-view.section-name | the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list | each section's heading on the sheet, and in the clause list by the pencil or a double click | obj-lb-playbook-clause.rename-section | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "<SectionName name={g.name} rename={renameSection}" |
+| screen.playbook-view.section-add-clause | Add Clause (the tooltip), a + | each section's heading | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => addClause(g.name)}>" |
+| screen.playbook-view.delete-section | Delete Section (the tooltip), a bin | each section's heading | no action: opens screen.confirm-delete-section | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setConfirmSec(g.name)}>" |
+| screen.playbook-view.add-section | Add New Section | the small menu under the + (Add Clause or Section) in the sheet's bar | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "{ key: 'section', name: 'Add New Section', icon: ADD_SECTION_IC }," |
+| screen.playbook-view.empty-add-clause | Add a clause | the empty sheet | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "{ label: 'Add a clause', onClick: () => addClause(null) }," |
+| screen.playbook-view.empty-add-section | Add a section | the empty sheet | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "{ label: 'Add a section', onClick: addSection }," |
+| screen.playbook-view.drag | Drag to Reorder (the grip's tooltip); a row or heading of the clause list carries too | each clause and section heading on the sheet, and each row and heading of the clause list | obj-lb-playbook-clause.reorder | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onPointerDown={(e) => gripDown(e, false)}>" |
+| screen.playbook-view.undo-delete | Undo | the message after a clause or section is deleted | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) }" |
+| screen.playbook-view.search | Search clauses, or the / key | the sheet's bar | no action: view only; it shows the clauses that hold the words | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookView.tsx "onChange={(e) => setQuery(e.target.value)}" |
+| screen.playbook-view.fold | Collapse Clause, Collapse Section, Collapse All Clauses, and their Expand | each clause and section heading, and the sheet's bar | no action: view only; folding is kept in the page | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => toggle(setClFolded, c.id)}" |
+| screen.playbook-view.index-toggle | Hide Clause List, and Show Clause List | the clause list's head, and the sheet's edge | no action: view only; it hides or shows the clause list | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setIdxHidden(true)}>" |
+| screen.playbook-view.index-row | a clause's number and title, or a section's name | each row of the clause list | no action: view only; it scrolls the sheet to that clause or section | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => jump(c.id)}" |
+
+On an older version, and for anyone who may not edit, the sheet draws no control that writes; only
+search, fold, the clause list and its rows are there (canvas.set-version.r.an-older-version-is-read-only).
+On an **archived** playbook the sheet is read only too, for everyone, with a line that says it is
+archived (the words are the developers'). That covers the clauses
+(obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only), the title and the header's
+name (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) and the description
+(obj-lb-playbook.edit-description.r.an-archived-description-is-read-only), as pm:answers.md:234
+asks: "while a playbook is archived its title and description cannot be changed either". Today an
+archived playbook's sheet and name can be typed in: a gap.
+Today Delete Clause deletes at once; the PM decided it opens screen.confirm-delete-clause first
+(obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first).
+
+### Playbook chat
+
+- **Normal:** the agent's chat, with the playbook docked beside it; a reply that built or changed
+  the playbook ends with the playbook's card.
+- **Empty:** a new chat's box says "Describe the playbook you need…".
+- **Error:** each way a bring-in can fail, and its words, is on the import's page
+  (obj-lb-playbook.lb-playbook-import-from-eb).
+- **Deleted linked item:** an agent's playbook that is gone is skipped with its reason
+  (e-playbook.r.a-gone-agent-playbook-is-skipped); a deleted chat starts a new one
+  (q.obj-lb-playbook-chat-id-when-copied-or-gone).
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbook-chat.composer | Ask Clavia to change this playbook… or Describe the playbook you need… | the foot of the chat | no action: a turn with the agent, which writes its own playbook; this app's rows change only when it is brought in | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookAgentThread.tsx "placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}" |
+| screen.playbook-chat.reply-card | the playbook's card under a reply | a reply that built or changed the playbook | obj-lb-playbook.lb-playbook-import-from-eb or canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookAgentThread.tsx "<PlaybookCards root={host} onOpen={() => openCard.current?.()} />" |
+| screen.playbook-chat.reply-done | Autosave: a reply ends | `event: auto`, when the agent's reply ends | obj-lb-playbook.lb-playbook-import-from-eb | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookAgentThread.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
+| screen.playbook-chat.first-turn | Autosave: the first turn | **not built**: `event: auto`, when the first turn of a playbook's chat is sent | obj-lb-playbook.save-chat-id | actor.lawyer, actor.legal-admin | pm:answers.md "store it: the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
+| screen.playbook-chat-gate.clone | Clone, then Cloning… | the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={() =>" |
+
+The gate's normal state says "This chat is the owner's" and "Only the owner of this artifact can
+start a chat on it. Clone it first." **Screen text that does not match (match: no):** the PM decided
+that anyone who may open the chat behind a playbook may edit it
+(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers), so the gate is to stop only someone who
+may not edit, and its words are to say that, not "the owner's". Today no chat is shared, so the gate
+lets only the owner in. Its other states are screen.artifact-blocked's.
+
+**Who may clone.** Only the Legal team may clone, because a clone is a kind of create
+(pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook").
+A Non-Legal viewer sees no Clone on the title menu, the link page or the gate; they can still view,
+and download once Download is built. Today Clone is shown to them too. The rule is the copy page's
+(obj-lb-playbook.lb-playbook-duplicate).
+
+### Playbook link page, and the blocked pages
+
+- **Normal:** the published version, read only for everyone, its owner too, with Home (or Back from
+  the list) and a name menu that holds Clone.
+- **Empty:** nothing shows while it is read (obj-lb-playbook.r.a-link-opens-one-playbook).
+- **Error, and deleted linked item:** a link nobody holds says "This artifact link is broken" and
+  "The artifact may have been deleted, or the link is invalid."; a person who may not see it gets
+  "You need access to this artifact".
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbook-details-page.home | Home, or Back when the list opened it | top left of the link page | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>" |
+| screen.playbook-details-page.clone | Clone | the name menu on the link page. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Today it is drawn for every viewer, a gap | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "? [cloneItem]" |
+| screen.artifact-blocked.back | Back to artifacts | under the no-access or broken-link words | no action: goes to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester, actor.link-guesser | fe:clavia/playbooks/ArtifactBlocked.tsx "onClick={onBack ?? (() => navigate('/playbooks'))}>" |
+
+The button says "Back to artifacts" and goes to the Playbooks list; the PM's request says "Back to
+playbooks" (pm:request-2026-10-31-playbook-publish-parity.md "Back to playbooks"). Its words do not
+match where it goes.
+
+### Rename Playbook dialog
+
+- **Normal:** the name, selected, ready to type over; Rename is off while the name is blank or the
+  same.
+- **Empty, deleted linked item:** n/a, the dialog opens on the row the list already holds.
+- **Error:** "Couldn't rename this playbook. Try again."; an Undo that fails says "The old name could
+  not be put back."
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | the dialog's field; Enter saves | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "onChange={(e) => setName(e.target.value)}" |
+| screen.rename-playbook-dialog.rename | Rename | the foot of the dialog, on the right | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "disabled={!can} onClick={() => void keep(close)}>" |
+| screen.rename-playbook-dialog.cancel | Cancel | the foot of the dialog, on the left | no action: closes the dialog and saves nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "Cancel" |
+| screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | the message after a rename | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "label: 'Undo'," |
+
+### Share dialog (today's; the PM decided to remove it)
+
+- **Normal:** Invite people, the people with access (the owner, then each viewer), General access,
+  and Copy Link; on a draft it says "Not published yet" with Publish.
+- **Empty:** a playbook shared with nobody lists only its owner.
+- **Error:** "Couldn’t load who has access"; a failed write says "Something went wrong"; a clipboard
+  that cannot be reached says "Could not reach the clipboard."
+- **Deleted linked item:** a playbook deleted while the dialog is open stops its write ("gone");
+  a person who is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.share-playbook-dialog.invite | Invite, after Invite people | the foot of the invite step | obj-lb-playbook.set-audience | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "disabled={busy} onClick={invite}>" |
+| screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | the people with access | obj-lb-playbook.set-audience | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "extra: { label: 'Remove access', run: onRemove }" |
+| screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | General access | obj-lb-playbook.set-audience | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "{generalOpts[audience]?.label ?? GENERAL[audience].label}" |
+| screen.share-playbook-dialog.copy-link | Copy Link | the dialog's header | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "onClick={copy} data-copied={copied}>" |
+| screen.share-playbook-dialog.publish | Publish, beside Not published yet | the people with access, on a draft | no action: opens screen.publish-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "onClick={() => setPublishing(true)}>" |
+| screen.share-playbook-dialog.back | Back (the aria-label), an arrow | the invite step's header | no action: leaves the invite step and adds nobody | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "onClick={resetCompose}>" |
+| screen.share-playbook-dialog.close | Close (the aria-label), an × | the dialog's header | no action: closes the dialog; what was changed is already written | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "onClick={close}>" |
+
+### Publish Playbook dialog
+
+- **Normal:** Playbook URL, Visible to, and Publish; after a publish, the Published banner and Done;
+  later, Publish Changes (obj-lb-playbook-version.lb-playbook-publish).
+- **Empty:** a first publish offers a link name made from the title; Publish waits while the name is
+  blank ("Enter a name for the link") or taken ("This URL is already taken. Try another slug").
+- **Error:** a refused publish keeps the dialog open with the failure's words
+  (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes).
+- **Deleted linked item:** a playbook deleted while the dialog is open is refused by the publish
+  (obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused); a person picked who
+  is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | Playbook URL | obj-lb-playbook.set-link-name | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onChange={(e) => onChange(e.target.value)}" |
+| screen.publish-playbook-dialog.who-can-view | Visible to: Restricted, or Everyone at <workspace>; it opens Who can view this? | under Playbook URL | no action: opens the Who can view this? panel; the choice is written only by Publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onOpen={() => {" |
+| screen.publish-playbook-dialog.add-people | Add people | the Restricted panel | no action: picks people, held in the dialog until Done and written only by Publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "placeholder={picked.length ? undefined : 'Add people'}" |
+| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs | the foot of the dialog | obj-lb-playbook.set-link-name, obj-lb-playbook.set-audience, obj-lb-playbook-version.lb-playbook-publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onClick={canPublish ? () => void run() : undefined" |
+| screen.publish-playbook-dialog.back | Back (the aria-label), an arrow | the head of the Who can view this? and Restricted panels | no action: steps back one panel and throws away the panel's picks | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "<PanelHeader onBack={() => setView('main')} onClose={close} autoFocusBack />" |
+| screen.publish-playbook-dialog.close | Close (the aria-label), an ×; held while a publish runs | the dialog's head, on every panel | no action: closes the dialog; nothing not yet published is written | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "locked={busy} onClick={close}>" |
+| screen.url-field.copied-copy-link | Copy link, then Copied; held back until the first publish | the end of the Playbook URL row | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "disabled={!copyName} onClick={() => void copy()}>" |
+
+Publish saves the typing first. Then it writes the link name and who can view it. Then it
+publishes. When only who can view it changed, it skips the publish and writes no version
+(obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back).
+
+### Delete questions
+
+- **Normal:** a title, one sentence on what will happen, Cancel (with the focus) and Delete.
+- **Empty, error, deleted linked item:** n/a, a question reads nothing; what a delete does when the
+  thing is already gone is on its action page.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.confirm-delete-playbook.delete | Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | the question's foot, on the right | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "onConfirm={pending.run}" |
+| screen.confirm-delete-playbook.cancel | Cancel | the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | fe:clavia/shared/ClaviaConfirm.tsx "Cancel" |
+| screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | the question's foot, on the right | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onConfirm={() => deleteSection(confirmSec)}" |
+| screen.confirm-delete-section.cancel | Cancel | the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClose={() => setConfirmSec(null)}" |
+| screen.confirm-delete-clause.delete | Delete | **not built**: the question's foot, on the right | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
+| screen.confirm-delete-clause.cancel | Cancel | **not built**: the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
+
+The playbook question's words do not match its rule: the rule counts any contract, open or closed
+(obj-lb-playbook.c.delete-is-real). That row is the delete page's.
+
+### Playbooks routes
+
+- **Normal:** the routes draw the list, the Build with AI page, or a playbook over the list.
+- **Empty, error:** n/a, the routes read nothing; each screen they draw has its own.
+- **Deleted linked item:** a key waiting out its Undo goes back to the list
+  (obj-lb-playbook.r.a-link-opens-one-playbook); a key no playbook holds says the playbook no longer
+  exists (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.playbooks-screen.gone-redirect | Autosave: a playbook's address is opened | `event: auto`, on /playbooks/<key> for a key waiting out its Undo | no action: goes back to the list and opens nothing | actor.lawyer, actor.legal-admin | fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate" |
+
+## Screen cases
+| id | case | rule, example or reason |
+|---|---|---|
+| screen.playbooks-list-screen.k.figures | figures | obj-lb-playbook.r.the-list-figures |
+| screen.playbooks-list-screen.k.before-first-answer | before-first-answer | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time |
+| screen.playbooks-list-screen.k.loads-in-pieces | loads-in-pieces | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time |
+| screen.playbooks-list-screen.k.direct-link | direct-link | obj-lb-playbook.r.a-link-opens-one-playbook |
+| screen.playbooks-list-screen.k.filter-cleared | filter-cleared | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time |
+| screen.playbooks-list-screen.k.partly-loaded | partly-loaded | obj-lb-playbook.r.the-list-figures |
+| screen.playbooks-list-screen.k.piece-fails | piece-fails | n/a: the list has three reads and none has a piece-level rule of its own yet: when the playbooks read fails, the table says These playbooks could not be loaded; when the clause-count read fails, the Clauses column keeps its dash; when the names read fails, the Owner column says Unknown user |
+| screen.new-playbook-menu.k.figures | figures | n/a: the menu shows no number |
+| screen.new-playbook-menu.k.before-first-answer | before-first-answer | n/a: the menu reads nothing and draws at once |
+| screen.new-playbook-menu.k.loads-in-pieces | loads-in-pieces | n/a: the menu reads nothing |
+| screen.playbook-create-screen.k.figures | figures | n/a: the page shows no number |
+| screen.playbook-create-screen.k.before-first-answer | before-first-answer | n/a: the page reads nothing and draws at once |
+| screen.playbook-create-screen.k.loads-in-pieces | loads-in-pieces | n/a: the page reads nothing |
+| screen.playbook-artifact.k.figures | figures | obj-lb-playbook-version.r.the-versions-list-reads-up-to-100 |
+| screen.playbook-artifact.k.before-first-answer | before-first-answer | obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses |
+| screen.playbook-artifact.k.loads-in-pieces | loads-in-pieces | n/a: the header waits for the playbook, its clauses, its versions and the names of its people, and then draws once |
+| screen.playbook-view.k.figures | figures | obj-lb-playbook-clause.r.the-sheet-counts-its-clauses |
+| screen.playbook-view.k.before-first-answer | before-first-answer | obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses |
+| screen.playbook-view.k.loads-in-pieces | loads-in-pieces | n/a: the sheet is drawn from one read of every clause, held back until the versions have answered too |
+| screen.playbook-chat.k.figures | figures | n/a: the chat shows no number of this app's; its turns are the platform copilot's |
+| screen.playbook-chat.k.before-first-answer | before-first-answer | n/a: the chat is the platform copilot's own view, and the playbook beside it is screen.playbook-view's |
+| screen.playbook-chat.k.loads-in-pieces | loads-in-pieces | n/a: this app reads nothing in pieces here; a reply's playbook is read again a few times until its canvas is written, then brought in whole |
+| screen.playbook-chat-gate.k.figures | figures | n/a: the gate shows no number |
+| screen.playbook-chat-gate.k.before-first-answer | before-first-answer | n/a: it draws an empty frame until the playbook and the signed-in person are read, then the chat or the gate |
+| screen.playbook-chat-gate.k.loads-in-pieces | loads-in-pieces | n/a: one read of the playbook decides it |
+| screen.playbook-details-page.k.figures | figures | n/a: the link page shows the published version's clauses and no number of its own; the sheet's count is screen.playbook-view's |
+| screen.playbook-details-page.k.before-first-answer | before-first-answer | obj-lb-playbook.r.a-link-opens-one-playbook |
+| screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it shows nothing until the link name is read, then the published version whole |
+| screen.artifact-blocked.k.figures | figures | n/a: the page shows no number |
+| screen.artifact-blocked.k.before-first-answer | before-first-answer | n/a: it is drawn only after the read that blocks it has answered |
+| screen.artifact-blocked.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |
+| screen.rename-playbook-dialog.k.figures | figures | n/a: the dialog shows no number |
+| screen.rename-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens filled with the name the list already holds |
+| screen.rename-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads the row again only when Rename is pressed |
+| screen.share-playbook-dialog.k.figures | figures | n/a: a dialog the PM decided to remove; its one number, People with access (n), counts the owner and each id the playbook is shared with, as the dialog read them |
+| screen.share-playbook-dialog.k.before-first-answer | before-first-answer | n/a: a dialog the PM decided to remove; it says it is loading who has access until the read answers |
+| screen.share-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: one read of the playbook fills it |
+| screen.publish-playbook-dialog.k.figures | figures | n/a: the dialog shows no total; the Visible to row shows the first two people picked and +n for the rest, counted from the dialog's own picks, not from a read |
+| screen.publish-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens on the playbook the canvas already read; only the link name's check waits, and it says Checking availability… meanwhile |
+| screen.publish-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing in pieces; the people search reads more names as the list is scrolled, and that list is the platform's |
+| screen.url-field.k.figures | figures | n/a: the row shows no number |
+| screen.url-field.k.before-first-answer | before-first-answer | n/a: the row draws the name it is given at once |
+| screen.url-field.k.loads-in-pieces | loads-in-pieces | n/a: the row reads nothing |
+| screen.confirm-delete-playbook.k.figures | figures | n/a: the question shows no number |
+| screen.confirm-delete-playbook.k.before-first-answer | before-first-answer | n/a: the question reads nothing; it opens with the name the screen holds |
+| screen.confirm-delete-playbook.k.loads-in-pieces | loads-in-pieces | n/a: the question reads nothing |
+| screen.confirm-delete-section.k.figures | figures | obj-lb-playbook-clause.remove.r.a-section-delete-asks-first |
+| screen.confirm-delete-section.k.before-first-answer | before-first-answer | n/a: the question reads nothing; it counts the clauses already on the sheet |
+| screen.confirm-delete-section.k.loads-in-pieces | loads-in-pieces | n/a: the question reads nothing |
+| screen.confirm-delete-clause.k.figures | figures | n/a: not built; the question is to name one clause and no number |
+| screen.confirm-delete-clause.k.before-first-answer | before-first-answer | n/a: not built; it is to read nothing |
+| screen.confirm-delete-clause.k.loads-in-pieces | loads-in-pieces | n/a: not built; it is to read nothing |
+| screen.playbooks-screen.k.figures | figures | n/a: the routes draw nothing of their own |
+| screen.playbooks-screen.k.before-first-answer | before-first-answer | n/a: the routes draw nothing of their own |
+| screen.playbooks-screen.k.loads-in-pieces | loads-in-pieces | n/a: the routes read nothing |

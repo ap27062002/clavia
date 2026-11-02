@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 92. Full grid (every action x every link of its thing, in or out): 270 pairs, 216 not answered anywhere. The full grid is only counted.
+Required pairs: 148. Full grid (every action x every link of its thing, in or out): 457 pairs, 371 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -22,6 +22,25 @@ Required pairs: 92. Full grid (every action x every link of its thing, in or out
 | legal-request.delete | legal-comment.l.request | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
 | legal-request.delete | legal-email.l.request | end-of-life, link in | keep legal-email.r.an-email-survives-its-request |
+| obj-lb-playbook-clause.remove | obj-lb-contract-review-clause.l.playbook-clause | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
+| obj-lb-playbook-clause.remove | obj-lb-playbook-version.l.snapshot-clauses | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
+| obj-lb-playbook.lb-playbook-archive-archive | canvas.l.playbook | end-of-life, link in | keep obj-lb-playbook.r.who-may-see-a-playbook |
+| obj-lb-playbook.lb-playbook-archive-archive | chat-thread.l.playbook | end-of-life, link in | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers |
+| obj-lb-playbook.lb-playbook-archive-archive | legal-request.l.playbook | end-of-life, link in | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-clause.l.playbook | end-of-life, link in | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-version.l.playbook | end-of-life, link in | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete | canvas.l.playbook | end-of-life, link in | keep canvas.r.the-frame-never-checks-what-it-points-at |
+| obj-lb-playbook.lb-playbook-archive-delete | chat-thread.l.playbook | end-of-life, link in | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+| obj-lb-playbook.lb-playbook-archive-delete | legal-request.l.playbook | end-of-life, link in | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-clause.l.playbook | end-of-life, link in | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-version.l.playbook | end-of-life, link in | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.chat | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.last-editor | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.old-member-owner | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.owner | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.shared-with | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-artifact | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-playbook | copy, link out | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
 | obj-lb-request.delete | obj-lb-request-activity.l.request | end-of-life, link in | cascade obj-lb-request.delete.r.takes-the-thread |
 | canvas.close | canvas.l.playbook | touches | clear canvas.close.r.closing-records-nothing-and-asks-nothing |
 | canvas.close | canvas.l.request-draft | touches | clear canvas.close.r.closing-records-nothing-and-asks-nothing |
@@ -74,6 +93,43 @@ Required pairs: 92. Full grid (every action x every link of its thing, in or out
 | legal-request.legal-intake-update-draft | legal-request.l.submitter | touches | copy legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
 | legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
+| obj-lb-playbook-clause.add | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked |
+| obj-lb-playbook-clause.remove | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
+| obj-lb-playbook-clause.remove | obj-lb-playbook-version.l.snapshot-clauses | touches | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
+| obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.author | touches | keep obj-lb-playbook-version.r.the-author-is-the-platform-stamp |
+| obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.playbook | touches | keep obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live |
+| obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.snapshot-clauses | touches | copy obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live |
+| obj-lb-playbook.change-owner | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over |
+| obj-lb-playbook.change-owner | obj-lb-playbook.l.owner | touches | clear obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over |
+| obj-lb-playbook.lb-playbook-archive-archive | canvas.l.playbook | touches | keep obj-lb-playbook.r.who-may-see-a-playbook |
+| obj-lb-playbook.lb-playbook-archive-archive | chat-thread.l.playbook | touches | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers |
+| obj-lb-playbook.lb-playbook-archive-archive | legal-request.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-version |
+| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-version.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete | canvas.l.playbook | touches | keep canvas.r.the-frame-never-checks-what-it-points-at |
+| obj-lb-playbook.lb-playbook-archive-delete | chat-thread.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+| obj-lb-playbook.lb-playbook-archive-delete | legal-request.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-contract-review-clause.l.playbook-clause | touches | block obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-version.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook-clause.l.playbook | touches | copy obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook-version.l.playbook | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.the-copy-gets-version-1 |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.last-editor | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.old-member-owner | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.owner | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.shared-with | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-artifact | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-playbook | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
+| obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+| obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+| obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-playbook.l.source-eb-playbook | touches | keep obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook |
+| obj-lb-playbook.lb-playbook-restore-version | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too |
+| obj-lb-playbook.lb-playbook-restore-version | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-restore-version.r.restore-writes-the-old-clauses-into-the-draft |
+| obj-lb-playbook.lb-playbook-restore-version | obj-lb-playbook-version.l.snapshot-clauses | touches | keep obj-lb-playbook-version.r.a-version-never-changes |
+| obj-lb-playbook.save-chat-id | obj-lb-playbook.l.chat | touches | keep obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id |
+| obj-lb-playbook.set-audience | obj-lb-playbook.l.shared-with | touches | clear obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request | touches | keep obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.who | touches | copy obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member |
 | obj-lb-request.assign | obj-lb-request.l.assignee | touches | new-for-all obj-lb-request.assign.r.points-it-at-the-person-picked |

@@ -59,7 +59,8 @@ Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the r
 
 - `pm` decides behaviour. A rule becomes `decided` only when it quotes a PM answer row.
 - `proto` shows screens only: which screens exist, their buttons, what starts an action, and the text on screen. It never decides behaviour on its own (check K67). Its sample data is never a rule.
-- `be` and `fe` are code. They say what runs now, so they are the only aliases that make a rule `today`. They never make a rule `decided`: what the code does is a candidate for a PM question, not a fact about what the app must do.
+- `be` and `fe` are code. They say what runs now, so they and `live` below are the only aliases that make a rule `today`. They never make a rule `decided`: what the code does is a candidate for a PM question, not a fact about what the app must do.
+- `live` is code too: the TypeScript of six automations, read from the tenant on 2026-11-02 with the automation tool. It is newer than `backend/entities`, so where both exist a page quotes `live`. Like `be` and `fe`, it may make a rule `today`.
 
 | alias | path |
 |---|---|
@@ -67,6 +68,7 @@ Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the r
 | proto | ../prototype |
 | be | ../backend |
 | fe | ../app/src |
+| live | ../prd-work/spec/live-2026-11-02 |
 
 ## Checks
 From the repo root:

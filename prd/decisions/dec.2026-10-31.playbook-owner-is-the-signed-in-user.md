@@ -22,7 +22,7 @@ door: one-way
 decided_by: Harshal Kotti
 date: 2026-10-31
 answers: []
-changes: []
+changes: [obj-lb-playbook.r.the-owner-is-who-created-it, obj-lb-playbook-version.r.the-author-is-the-platform-stamp, obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries, obj-lb-playbook-version.lb-playbook-publish~obj-lb-playbook-version.l.author, obj-lb-playbook.l.last-editor, obj-lb-playbook.l.old-member-owner, obj-lb-playbook.l.owner, obj-lb-playbook.l.shared-with, obj-lb-playbook.l.source-eb-artifact, obj-lb-playbook.l.source-eb-playbook, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.last-editor, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.old-member-owner, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.owner, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.shared-with, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.source-eb-artifact, obj-lb-playbook.lb-playbook-duplicate~obj-lb-playbook.l.source-eb-playbook]
 may_change_if: playbooks need an owner who is not the person who created them — a hand-over, or an owner on another team — which a creation stamp cannot say
 ```
 
@@ -37,4 +37,6 @@ may_change_if: playbooks need an owner who is not the person who created them �
 
 **The rows already saved as Ana's.** Their stored `owner` says Ana, and their `ownerUserId` says who really made them. The screens now show the second, so nothing has to be rewritten.
 
-`changes` and `answers` are empty because part-2-playbooks has no pages yet, so there are no rows to change and no questions for an answer row to close; the words are carried by the request file instead. When the playbook chapter is written, its owner, last-editor, publish, restore and duplicate rows cite this decision.
+**Filled on 2026-11-02.** part-2-playbooks now has pages, so `changes` lists the rows that carry this choice. `answers` stays empty: the words come from the request file, not from a question.
+
+**Its `may_change_if` came true on 2026-11-02.** The PM asked for a hand-over, pm:answers.md "may hand a playbook to a new owner". So the owner is the creator only until a hand-over. That part now lives in [dec.2026-11-02.who-may-see-and-change-a-playbook](dec.2026-11-02.who-may-see-and-change-a-playbook.md).

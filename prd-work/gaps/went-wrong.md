@@ -34,3 +34,5 @@ slice: gaps
 | write-prd | K62 | todo.27 |
 | write-prd | - | none |
 | write-prd | K67 | todo.28 |
+| write-prd | readers/unifyapps (Way 3 step 1) | todo.29 |
+| write-prd | check.py D2/R16 | todo.30 |

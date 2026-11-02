@@ -1,0 +1,449 @@
+---
+id: obj-lb-playbook.lb-playbook-import-from-eb
+kind: action
+thing: obj-lb-playbook
+verb: create
+title: Bring the agent's playbook into ours, after a chat reply
+feature: feat.playbooks-build.scope.import-from-eb
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.playbook-chat.reply-done, screen.playbook-chat.reply-card]
+started_by: []
+touches: [obj-lb-playbook.l.source-eb-playbook, obj-lb-playbook-clause.l.playbook, obj-lb-contract-review-clause.l.playbook-clause]
+writes_fields: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.name, obj-lb-playbook.f.description, obj-lb-playbook.f.status, obj-lb-playbook.f.version, obj-lb-playbook.f.updated-at, obj-lb-playbook.f.source-eb-playbook-id, obj-lb-playbook.f.source-eb-artifact-id, obj-lb-playbook-clause.f.clause-key, obj-lb-playbook-clause.f.playbook, obj-lb-playbook-clause.f.section, obj-lb-playbook-clause.f.section-order, obj-lb-playbook-clause.f.clause-order, obj-lb-playbook-clause.f.title, obj-lb-playbook-clause.f.covers, obj-lb-playbook-clause.f.starting-position, obj-lb-playbook-clause.f.not-acceptable, obj-lb-playbook-clause.f.fallback-1, obj-lb-playbook-clause.f.fallback-2, obj-lb-playbook-clause.f.fallback-3, obj-lb-playbook-clause.f.fallback-4]
+writes_history: []
+edits_kinds: []
+reads: [e-playbook, obj-lb-playbook-clause]
+status: draft
+old_ids: [obj-lb-playbook.lb-playbook-import-from-eb.r.only-the-owner-imports-into-a-playbook -> obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook]
+---
+
+# Bring the agent's playbook into ours, after a chat reply
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+In a playbook's chat, the agent keeps its own copy of the playbook (e-playbook). When a reply ends,
+or when the person clicks the reply's playbook card, the browser calls `LB | playbook.import_from_eb`
+with the canvas id the reply names. The automation maps the agent's sections and clauses onto our
+clause rows. A first import makes a new draft; a later one updates the same playbook, found by
+`source_eb_playbook_id`.
+
+**Which code runs is not fully known.** Version 3 is saved and is quoted here. Version 2 is deployed,
+and it is not in the repo (f.playbook-import-deployed-version-unknown). So whether the deployed
+import still writes a version row cannot be read from the code. The PM decided it must not
+(obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v3 writes none
+(live:playbook.import_from_eb.v3.ts "It writes no version: a version is what a publish takes").
+
+The newer-wins check is in the browser, not in the automation. Before the call, the browser also
+writes our row itself to tag it, with no server check
+(obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first).
+
+## 2. Rules
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning · The agent's playbook is brought in only when it is newer, and then it wins with no warning
+**When** a reply ends and its canvas names an agent playbook, **the system shall** bring it in only when its canvas is newer than our playbook's last change, and then write it over our playbook with no warning.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning
+ears: event
+uses: [obj-lb-playbook.f.updated-at]
+cases: [same-time]
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.e-playbook-import-wins-when-newer]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause, obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left]
+proofs: []
+sources:
+  - pm:answers.md "the agent's playbook is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!askedHere && !(agent.at > (pb.updated_at ?? 0))) return"
+```
+
+Today the browser also brings in a canvas that arrived after the page opened even when it is older
+than our last change (the `askedHere` path), so there the older copy wins. That is a code gap,
+f.playbook-import-older-copy-when-asked.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Before the first import into a playbook, the browser tags our row itself
+**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser write our row itself with that id and the sheet's name and description, and only then call the import.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first
+ears: event
+uses: [obj-lb-playbook.f.source-eb-playbook-id]
+cases: [who-may]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
+proofs: []
+sources:
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "source_eb_playbook_id: agent.entityId,"
+```
+
+This write goes round the editor check the PM asked for
+(obj-lb-playbook.r.every-write-checks-the-editor). The gap is f.playbook-writes-skip-the-editor-check.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-new-agent-playbook-makes-a-new-draft · A first import makes a new draft
+**When** no playbook of ours holds the agent playbook's id, **the system shall** make a new draft with the key `eb-` and the agent's name in lower case with dashes (a number added when taken), the agent's name and description, version 1, the time now and both agent ids; the person who ran it owns it, and the chat moves onto it.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-new-agent-playbook-makes-a-new-draft
+ears: event
+uses: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.source-eb-playbook-id]
+cases: [create]
+states: [obj-lb-playbook.s.draft]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.build-with-ai-makes-a-draft]
+proofs: []
+sources:
+  - live:playbook.import_from_eb.v3.ts "Create the new playbook drafts"
+  - live:playbook.import_from_eb.v3.ts "def base = prefix + slug(ebName)"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (landed.playbook_key !== playbookKey) into(landed.playbook_key)"
+```
+
+Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates; who may import into one that exists is obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook: the same
+rule holds for a playbook the import makes. Today anyone signed in may.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses
+**When** a playbook of ours already holds the agent playbook's id, **the system shall** set its name, its description, both agent ids and its last change from the agent's copy, write every clause of the agent's copy over the clause row with the same key, and leave its status, version, published version and who can view it as they were.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook
+ears: event
+uses: [obj-lb-playbook.f.source-eb-playbook-id, obj-lb-playbook.f.name]
+cases: []
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
+proofs: []
+sources:
+  - live:playbook.import_from_eb.v3.ts "Refresh the playbooks an earlier import already created"
+  - live:playbook.import_from_eb.v3.ts "Write the clause rows"
+```
+
+On a published playbook the change is unpublished work: reviews keep the published version until
+the next publish. The agent's tools read the current name and description at once, though
+(obj-lb-playbook.r.the-agent-reads-the-current-name-and-description). How the agent's fields map
+onto ours (blank `covers` and drafting, joined red lines, a fifth fallback put into the fourth) is
+obj-lb-playbook-clause.r.at-most-four-fallbacks and the e-playbook page.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import · An archived playbook takes no import
+**If** a later import would write into a playbook that is archived, **then the system shall** skip it, write nothing for it, and give the reason that it must be restored to a draft first.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import
+ears: unwanted
+uses: [obj-lb-playbook.f.status]
+cases: [locked]
+states: [obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-02.playbook-delete-and-archive
+questions: [q.obj-lb-playbook-clause-archived-is-read-only]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-archived-playbook-is-skipped]
+proofs: []
+sources:
+  - pm:answers.md "the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
+```
+
+This is obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only for the import. Today
+the import does not look at the status, and writes into an archived playbook
+(f.playbook-import-writes-into-archived).
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in · A name another published playbook holds is not brought in
+**If** a later import into a published playbook carries a name that another published playbook already has, **then the system shall** bring in the clauses and the description, keep our playbook's own name, and say that the agent's name is taken.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in
+ears: unwanted
+uses: [obj-lb-playbook.f.name]
+cases: [bad-input]
+states: [obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-import-taken-name]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-picks-a-taken-name]
+proofs: []
+sources:
+  - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+  - pm:answers.md "two live playbooks may not share a name"
+```
+
+Names are compared as obj-lb-playbook.rename.r.how-a-live-name-is-compared says. A draft may hold any
+name; the check comes when it is published. Today nothing checks this (f.playbook-import-ignores-live-names).
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed · Clauses the agent's copy no longer holds are removed, even one a review cites
+**When** a later import runs, **the system shall** delete every clause row of our playbook that the agent's copy no longer holds, even one a contract review cites, since that review goes on reading the clause's pinned wording.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed
+ears: event
+uses: [obj-lb-playbook-clause.f.clause-key]
+cases: [cascade]
+states: []
+status: decided
+decision: dec.2026-11-02.playbook-versions-and-history
+questions: [q.obj-lb-playbook-replaced-clause-a-review-cites]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.a-cited-clause-is-dropped]
+proofs: []
+sources:
+  - pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike"
+  - live:playbook.import_from_eb.v3.ts "Remove the clause rows the Enterprise Brain playbook no longer holds"
+```
+
+The import already does this. Restore does not yet: it keeps a cited clause, which is now the gap
+(obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too).
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook · Anyone who may edit the playbook may bring the agent's changes into it
+**When** a person who may edit the playbook (obj-lb-playbook.c.may-edit) runs a later import, **the system shall** write the agent's copy into that playbook; **if** the person may not edit it, **then it shall** skip it, write nothing for it, and give the reason.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook
+ears: complex
+uses: [obj-lb-playbook.c.may-edit]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+questions: [q.playbook-publish-who-edits]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped]
+proofs: []
+sources:
+  - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it"
+  - live:playbook.import_from_eb.v3.ts "can import into it. Nothing was written for it."
+```
+
+**Today the import is the owner's alone**: it skips anyone else with "Only the owner of playbook <key>
+can import into it." So an editor who is not the owner works in the chat and the sheet never gets
+the change. That is a code gap, f.playbook-import-owner-only. No chat is shared yet, so today the
+two are the same person.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why · An import that brings nothing in says why
+**If** nothing is brought in, or the call fails, **then the system shall** show "Clavia's playbook could not be brought in", with the skip reason in brackets when there is one, and shall not try again until the agent sends a new canvas.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why
+ears: unwanted
+uses: []
+cases: [not-found, call-fails]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped]
+proofs: []
+sources:
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "could not be brought in"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "not retried on the next refresh: the next canvas the agent sends is"
+```
+
+Why an agent playbook is skipped (gone, empty, no clause ids) is e-playbook.r.a-gone-agent-playbook-is-skipped.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import · A step that fails after the first write leaves a part import
+**If** a later step of the import fails after the playbook row is written, **then the system shall**, today, stop there and leave what it wrote: a new draft with no clauses, or an updated name with the old clauses.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import
+ears: unwanted
+uses: []
+cases: [part-done, call-fails]
+states: [obj-lb-playbook.s.draft]
+status: today
+decision: none
+questions: []
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-clause-step-fails]
+proofs: []
+sources:
+  - live:playbook.import_from_eb.v3.ts "Create the new playbook drafts"
+  - live:playbook.import_from_eb.v3.ts "Write the clause rows"
+```
+
+The import reads at most 500 playbooks and 500 clause rows of all playbooks, and says so in its
+message when there are more (live:playbook.import_from_eb.v3.ts "More than 500 clause rows exist, so stale clause rows may remain."). That is a code cap for the findings owner.
+
+## 3. Examples
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning, obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first, obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook]
+case: update
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana's draft "Vendor MSA" has 12 clauses and was built by hand, so it holds no agent id
+when: in its chat Ana asks the agent to add a clause on audit rights, and the reply ends
+then:
+  - the browser writes "Vendor MSA" with the agent playbook's id, then calls the import
+  - "Vendor MSA" now has 13 clauses, the new one on audit rights, and is still a draft at version 1
+  - no warning is shown
+  - read back: the sheet beside the chat, read again, shows the audit rights clause
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning]
+case: same-time
+states: [obj-lb-playbook.s.draft]
+given:
+  - the agent's last canvas for "Vendor MSA" is from 10:00
+  - Ana edited a clause on the sheet at 10:05
+when: Ana opens the chat again at 10:10
+then:
+  - nothing is brought in, and Ana's edit of 10:05 stays
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.build-with-ai-makes-a-draft
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-new-agent-playbook-makes-a-new-draft]
+case: create
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana starts Build with AI and asks for a SaaS reseller playbook
+when: the agent's reply ends with a playbook named "SaaS Reseller" of 9 clauses in 3 sections
+then:
+  - a new draft with key eb-saas-reseller exists, owned by Ana, at version 1, with 9 clauses
+  - the chat moves onto it and docks it beside the conversation
+  - read back: the Playbooks list, read again, shows "SaaS Reseller" under Yours as a Draft with 9 clauses
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.an-archived-playbook-is-skipped
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import]
+case: locked
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana's "SaaS Reseller" is archived, and its chat is still open
+when: the agent replies with a change, which runs obj-lb-playbook.lb-playbook-import-from-eb
+then:
+  - the import is skipped with the reason that it must be restored to a draft first
+  - read back: the sheet, read again, is unchanged
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-picks-a-taken-name
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in]
+case: bad-input
+states: [obj-lb-playbook.s.live]
+given:
+  - "NDA" and Ana's "SaaS Reseller" are both published
+when: the agent renames its copy of "SaaS Reseller" to "NDA" and changes a clause, and the reply ends
+then:
+  - the clause change is brought in, and the name stays "SaaS Reseller"
+  - the screen says the name "NDA" is taken by another published playbook
+  - read back: the Playbooks list, read again, still shows "SaaS Reseller"
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.a-cited-clause-is-dropped
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed]
+case: cascade
+states: [obj-lb-playbook.s.live]
+given:
+  - "SaaS Reseller" is published, and a contract review cites its clause "Liability cap"
+when: Ana asks the agent to drop "Liability cap", and the reply ends
+then:
+  - the clause row "Liability cap" is deleted
+  - the review goes on, and shows "Liability cap" as worded in the version it pinned
+  - read back: the sheet, read again, has no "Liability cap"
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook, obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - "SaaS Reseller" is Ana's, made by an import
+  - Ben may open its chat, so he may edit it; Sam may see it and may not open its chat
+when: Ben asks the agent for a change and the reply ends; then Sam's direct call runs the import
+then:
+  - Ben's change is brought into "SaaS Reseller"
+  - Sam's import is skipped with a reason, and Sam sees "Clavia's playbook could not be brought in" with it
+  - read back: the sheet, read again, has Ben's change and nothing from Sam
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.the-clause-step-fails
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import]
+case: part-done
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana starts Build with AI, and the agent's playbook has 9 clauses
+when: the new draft row is written and the clause step fails
+then:
+  - today a draft with no clauses exists, and the screen says Clavia's playbook could not be brought in
+  - read back: the Playbooks list, read again, shows the draft with 0 clauses
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-playbook.l.source-eb-playbook | obj-lb-playbook.l.source-eb-playbook | keep | set by the first import and kept after it; a later import finds our playbook by it | obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook | today | see obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook |
+| obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-playbook-clause.l.playbook | obj-lb-playbook-clause.l.playbook | cascade | our clause rows follow the agent's copy: new ones are written, changed ones written over, and dropped ones removed | obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed | decided | see obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+| obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause | obj-lb-contract-review-clause.l.playbook-clause | keep | The review clause keeps the removed clause's key and reads its wording from the version it pinned. The store holds that key with a foreign key, so the foreign key must let the clause row go (f.review-clause-fk-blocks-clause-delete) | obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed | decided | see obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
+
+## 5. People part way through
+None: a playbook has no part-way state (obj-lb-playbook, section 4). A review under way uses its
+pinned published version, which the import never changes.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| obj-lb-playbook.lb-playbook-import-from-eb.k.same-time | same-time | obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.copy | copy | n/a: a copy holds no agent id, so no import ever writes into it (obj-lb-playbook.lb-playbook-duplicate) |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.outside | outside | n/a: the agent's playbook is read inside the same tenant, and nothing is sent anywhere |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.who-may | who-may | obj-lb-playbook.create.r.only-the-legal-team-creates |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.time | time | obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.part-done | part-done | obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.call-fails | call-fails | obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.changed-while-open | changed-while-open | obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.empty-input | empty-input | e-playbook.r.a-gone-agent-playbook-is-skipped |
+| obj-lb-playbook.lb-playbook-import-from-eb.k.deleted-link | deleted-link | e-playbook.r.a-gone-agent-playbook-is-skipped |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| obj-lb-playbook.lb-playbook-import-from-eb.t.not-brought-in | screen.playbook-chat.reply-done | Clavia's playbook could not be brought in (<reason>). | nothing was written for it; it is not tried again until the agent sends a new canvas | obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why | yes |
+| obj-lb-playbook.lb-playbook-import-from-eb.t.silent-overwrite | screen.playbook-chat.reply-done | (nothing) | the agent's copy is written over ours with no word on screen, which the PM chose | obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning | yes |
+
+## 8. Open questions
+
+```question
+id: q.e-playbook-import-wins-when-newer
+blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning]
+ask: When the agent's playbook and ours both changed, which one wins, and is the person warned?
+options: [as today: the agent's is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning (recommended); ask the person each time]
+recommended: as today: the agent's is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning (recommended)
+default_if_no_answer: as today: the agent's is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the first option — pm:answers.md "the agent's playbook is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning". dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-import-taken-name
+blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in]
+ask: A later import sets a published playbook's name from the agent's copy. If that name is another published playbook's, what happens?
+options: [bring the rest in, keep our name, and say the name is taken (recommended); refuse the whole import]
+recommended: bring the rest in, keep our name, and say the name is taken (recommended)
+default_if_no_answer: bring the rest in, keep our name, and say the name is taken (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: answered
+answer: the recommended option — pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks". Decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-10-27.pm-is-the-reference carries it
+```
