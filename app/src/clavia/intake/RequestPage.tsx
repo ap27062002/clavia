@@ -73,6 +73,8 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import {
   AssigneeButton,
+  CELL_CHEV,
+  CellWho,
   Due,
   FieldPicker,
   FieldText,
@@ -1741,17 +1743,10 @@ export default function RequestPage() {
         )}
       </div>
     )
-  const who = (name: string | null, sub?: string) =>
-    name ? (
-      <span className="rqv-who">
-        <Face name={name} className="pb-av rqv-av" />
-        <span>{name}</span>
-        {sub && <span className="rqv-faint">{sub}</span>}
-      </span>
-    ) : (
-      <span className="rqv-none">Unassigned</span>
-    )
+  const who = (name: string | null, sub?: string) => <CellWho name={name} sub={sub} none="Unassigned" />
   const dueDays = daysUntil(r.due)
+  // the assignee or a legal admin (dec.2026-11-02.who-may-change-a-request), as DueButton
+  const mayChangeDue = !editing && canWorkRequest(signedIn, r.assignee_user_id)
   const details = (
     <>
       <section className="rqv">
@@ -1763,6 +1758,7 @@ export default function RequestPage() {
           {cell(
             'Type',
             <FieldPicker
+              cell
               value={r.type}
               options={Object.entries(REQUEST_TYPE_LABEL).map(([code, label]) => ({ code, label }))}
               disabled={editing}
@@ -1775,7 +1771,7 @@ export default function RequestPage() {
               carries the guards that come with it (Done is the end, a backwards move asks
               first). A second status control of this tab's own would be a second set of
               rules to keep in step. */}
-          {cell('Status', <StatusButton r={r} chev />)}
+          {cell('Status', <StatusButton r={r} cell />)}
           {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
               request's `pipe`, while this screen and the book speak in named rungs and the
               ladders do not line up — the book models 9 names plus a separate index. The status
@@ -1786,7 +1782,9 @@ export default function RequestPage() {
           {cell(
             'Priority',
             <FieldPicker
+              cell
               value={r.urgent ? 'urgent' : 'normal'}
+              display={<span className={`rqd-pri${r.urgent ? ' is-urgent' : ''}`}>{r.urgent ? 'Urgent' : 'Normal'}</span>}
               options={[
                 { code: 'normal', label: 'Normal' },
                 { code: 'urgent', label: 'Urgent' },
@@ -1798,26 +1796,29 @@ export default function RequestPage() {
           {cell(
             'Due',
             longDate(r.due) ? (
-              <span className="rqv-who">
-                {longDate(r.due)}
-                {dueDays !== null && isOpen(r) && (
-                  <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
-                    {dueDays === 0
-                      ? 'today'
-                      : dueDays === 1
-                        ? 'tomorrow'
-                        : dueDays > 1
-                          ? `in ${dueDays} days`
-                          : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
-                  </span>
-                )}
-                {/* our own calendar, anchored to this value — see `useDatePicker` */}
-                {duePicker.picker}
-              </span>
+              <>
+                <span className="rqv-who">
+                  {longDate(r.due)}
+                  {dueDays !== null && isOpen(r) && (
+                    <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
+                      {dueDays === 0
+                        ? 'today'
+                        : dueDays === 1
+                          ? 'tomorrow'
+                          : dueDays > 1
+                            ? `in ${dueDays} days`
+                            : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
+                    </span>
+                  )}
+                  {/* our own calendar, anchored to this value — see `useDatePicker` */}
+                  {duePicker.picker}
+                </span>
+                {mayChangeDue && CELL_CHEV}
+              </>
             ) : null,
             // Clicking the DATE picks a new one, as the prototype does. There is no second
             // "change it" row: one fact, one row, and the row is the control.
-            editing ? undefined : duePicker.open,
+            mayChangeDue ? duePicker.open : undefined,
           )}
           {/* ONLY WHEN IT IS ACTUALLY RECORDED. `dueSourceSaid` answers "where this date
               came from is not recorded" for an absent value, and on this tenant that is 13
@@ -1840,11 +1841,12 @@ export default function RequestPage() {
           )}
           {/* EDITABLE, same reasoning: `AssigneeButton` is the control the list and the
               header use. */}
-          {cell('Assignee', <AssigneeButton r={r} people={people} />)}
+          {cell('Assignee', <AssigneeButton r={r} people={people} cell />)}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
           {cell(
             'Waiting on',
             <FieldPicker
+              cell
               value={r.waiting_on}
               options={Object.entries(WAITING_ON_LABEL).map(([code, label]) => ({ code, label }))}
               disabled={editing}
@@ -1872,6 +1874,7 @@ export default function RequestPage() {
           {cell(
             'Proposed in',
             <FieldPicker
+              cell
               value={r.proposed_in}
               options={Object.entries(PROPOSED_IN_LABEL).map(([code, label]) => ({ code, label }))}
               placeholder="Set"
@@ -1996,6 +1999,7 @@ export default function RequestPage() {
             {cell(
               'Deal stage',
               <FieldPicker
+                cell
                 value={deal.stage}
                 options={Object.entries(DEAL_STAGE_LABEL).map(([code, label]) => ({ code, label }))}
                 placeholder="Set a stage"
@@ -2008,20 +2012,19 @@ export default function RequestPage() {
             )}
             {cell(
               'Expected close',
-              <span className="rqd-v is-act" role="button" tabIndex={0} onClick={closePicker.open} onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  closePicker.open(e)
-                }
-              }}>
+              <>
                 {longDate(deal.expected_close) || <span className="rqv-none">Set a date</span>}
                 {closePicker.picker}
-              </span>,
+                {!editing && CELL_CHEV}
+              </>,
+              // quiet while a save is out, as the pickers beside it are
+              editing ? undefined : closePicker.open,
             )}
             {/* the deal's owner is a platform USER id, named from the app's users */}
             {cell(
               'Owner',
               <DealOwnerButton
+                cell
                 r={r}
                 people={people}
                 userId={deal.owner_user_id}
@@ -2040,6 +2043,7 @@ export default function RequestPage() {
           {cell(
             'Starts from',
             <FieldPicker
+              cell
               value={r.paper}
               options={Object.entries(PAPER_LABEL).map(([code, label]) => ({ code, label }))}
               disabled={editing}
