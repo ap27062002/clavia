@@ -5,9 +5,9 @@ name: "Legal Document | SharePoint"
 summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
 entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
-updatedAt: "2026-11-01T12:30:00.000Z"
+updatedAt: "2026-11-02T12:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_7.json`.
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_12.json` (draft v12, not deployed; the deployed v7 is what callers get until it is).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -30,11 +30,19 @@ Legal: a signed-in app user whose Legal Brain app role is Legal (`6ae6e7c2bb03e4
 
 History: v4 read roles through the same node without the grant and failed for every app user ("User does not have any of the required permissions: [VIEW]", about 6 runs over about 2 minutes). v5 read `USER.roleIds`, which automations do not have, so it answered "Only legal" to everyone. v6 is the fix. v7 (review): ids only, no role names; refusals carry `code`.
 
-The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The document records it in `legal_document.editorFile` (`folder`, `fileName`, `webUrl`, `viewUrl`, `desktopUrl`, `version`, `openedBy`, `openedAt`, `syncedAt`, `reclaimedAt`, `gone`). While it is there and not `gone`, and someone opened it after Word's text last came back (`reclaimedAt`) and within 8 hours, the request page shows "Editing in Word since … by …" and re-reads the documents and comments on focus and once a minute.
+The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The document records it in `legal_document.editorFile` (`folder`, `fileName`, `webUrl`, `viewUrl`, `desktopUrl`, `version`, `openedBy`, `openedAt`, `syncedAt`, `reclaimedAt`, `gone`). While it is there and not `gone`, and `openedAt` is later than `reclaimedAt` (or the session was never closed), the request page shows "Editing in Word since … by …" and re-reads the documents and comments on focus and once a minute.
 
 ## op sync (not called by the app)
 
 Every 5 minutes, a file nobody has touched for `idleMinutes` (default 10) is read back: changed text becomes a new version "Edited in Word", new Word comments become threads, and Clavia's comment changes are written into the file when Word has not changed it since. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v12 (2026-11-02, not deployed)
+
+- **One live test** everywhere (also in Signing, Editor Sync and the app's `liveEditorFile`): `uniqueId` set, not `gone`, and `reclaimedAt` empty or `openedAt` later than it. Every open re-stamps `openedAt`, a second person's included.
+- **Idle close**: an idle live session is closed (`reclaimedAt`, and `syncedAt`) whether or not its text changed; a changed text is first saved as "Edited in Word".
+- **Closed session, not gone, not locked**: if the file changed since the last sync and its text differs from what was last pulled, the version is saved and `openedAt` is re-stamped (answer `reopened`), so the session is live until its next idle close. A comment-only change runs the comment read and stamps only `spModified`/`syncedAt`.
+- **Rotation**: every sync that reads the file and changes nothing stamps only `properties.editorFile.syncedAt` (a narrow write that cannot overwrite a concurrent open), so Editor Sync's least-recently-synced order moves on.
+- **Who may sync**: node `n_spick` ("May this caller sync"; the run log still shows its old name "Its SharePoint file") lets the timer or app role Legal/Admin through; `n_0xqw6` refuses the rest. In v7 `n_spick` was the file picker, which is now `n_39u4f`.
 
 ## How it was proved (2026-11-01, local app against orbit UAT)
 

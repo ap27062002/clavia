@@ -1,7 +1,7 @@
 {
   "automation": "6ae5fdc8bd879d1920878b09",
   "name": "Legal Document | SharePoint",
-  "note": "Test data as in the Change Comment file (request via Create Request (gated), document via Legal Document | Add, session via op open). Cleanup via Legal Intake | Delete Request. The SharePoint file made by open cannot be removed by any automation (declared in each row's leaks). The sync-after-write rows that prove LB-226 sit in 6add009cf14ba609d4f88640.json. p1 (LB-226) was added after the SharePoint draft v2 was saved, so it was never run against v1: --mode deployed needs app/.env.local's test sign-in, which this worktree lacks. Its pre-fix failure is proved by code read only (v1's trigger lists ops open|sync; any other op falls into the sync path).",
+  "note": "Test data as in the Change Comment file (request via Create Request (gated), document via Legal Document | Add, session via op open). Cleanup via Legal Intake | Delete Request. The SharePoint file made by open cannot be removed by any automation (declared in each row's leaks). The sync-after-write rows that prove LB-226 sit in 6add009cf14ba609d4f88640.json. p1 (LB-226) was added after the SharePoint draft v2 was saved, so it was never run against v1: --mode deployed needs app/.env.local's test sign-in, which this worktree lacks. Its pre-fix failure is proved by code read only (v1's trigger lists ops open|sync; any other op falls into the sync path). Rows r4 (second person joins), r6 (Word text edited after an idle close) and Signing g5 (pre-send sync errors) are NOT written: no automation can add a person, write text into the live SharePoint file, or make sync answer an error (see ticket word-sync-timer-and-session-close); they are proved by code read.",
   "rows": [
     {
       "id": "s1-open-still-works",
@@ -490,7 +490,7 @@
       "id": "r3-reopen-after-idle-close",
       "rule": "legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version",
       "ticket": "word-sync-timer-and-session-close",
-      "why": "GAP: after an idle close (reclaimedAt set) open again makes the session live again: the open answers ok and openedAt exists; openedAt later than reclaimedAt is proved by code read (run_tests has no numeric compare)",
+      "why": "GAP: after an idle close (reclaimedAt set) open again makes the session live again: the open answers ok and openedAt exists (openedAt later than reclaimedAt is proved by code read: run_tests has no numeric compare); the live session is seen by Signing send, which is refused (ok false, error names 'open', no envelope) and the document stays unlocked",
       "steps": [
         {
           "call": "6ae307518ca2527ac1dab5bb",
@@ -583,6 +583,49 @@
               "contains": "Vinay"
             }
           }
+        },
+        {
+          "call": "6addd56ffabd1f57db884308",
+          "input": {
+            "requestId": "${rid}",
+            "op": "send",
+            "documents": [
+              {
+                "documentId": "${did}",
+                "v": 1
+              }
+            ],
+            "signers": [
+              {
+                "name": "QA ${run} Signer",
+                "email": "qa-signer@example.com",
+                "side": "them",
+                "level": 0
+              }
+            ]
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "open"
+            },
+            "envelopeId": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "locked": {
+              "one_of": [
+                false
+              ]
+            }
+          }
         }
       ],
       "cleanup": [
@@ -600,6 +643,175 @@
           "input": {
             "op": "cleanup",
             "prefix": "QA ${run} r3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_comment",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "SharePoint: opening the document uploads 'Mutual NDA.docx' into the site's Clavia/RQ-<number> QA ... folder. No automation removes a SharePoint file or folder, so it stays on the test site."
+      ]
+    },
+    {
+      "id": "r5-idle-close-without-edit-then-send-allowed",
+      "rule": "legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open",
+      "ticket": "word-sync-timer-and-session-close",
+      "why": "GAP-guard: a session closed by an idle sync with no edit (idleMinutes 0) does not refuse a send: envelope made, document locked, and the send added no version (versions still 1)",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} r5 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "title": "Mutual NDA",
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "readOnly": false
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "sync",
+            "documentId": "${did}",
+            "idleMinutes": 0
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.reclaimedAt": {
+              "exists": true
+            }
+          }
+        },
+        {
+          "call": "6addd56ffabd1f57db884308",
+          "input": {
+            "requestId": "${rid}",
+            "op": "send",
+            "documents": [
+              {
+                "documentId": "${did}",
+                "v": 1
+              }
+            ],
+            "signers": [
+              {
+                "name": "QA ${run} Signer",
+                "email": "qa-signer@example.com",
+                "side": "them",
+                "level": 0
+              }
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "error": "",
+            "envelopeId": {
+              "exists": true
+            }
+          },
+          "save": {
+            "eid": "envelopeId"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "locked": true,
+            "signing.state": "out",
+            "signing.envelopeId": "${eid}",
+            "versions": {
+              "length": 1
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae43df83687116aedfd403d",
+          "input": {
+            "id": "${rid}"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r5 "
           },
           "expect": {
             "ok": true

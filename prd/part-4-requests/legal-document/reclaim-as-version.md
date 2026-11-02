@@ -57,7 +57,11 @@ sources:
 `Legal Document | Editor Sync`, a scheduled automation, runs every 5 minutes and calls
 `Legal Document | SharePoint` `sync` for each document with a live session; a sync that finds the file
 idle for 10 minutes stamps `editorFile.reclaimedAt`. A session is live exactly while `openedAt` is later
-than `reclaimedAt` (or `reclaimedAt` is empty). SharePoint's own file-closed signal is not read.
+than `reclaimedAt` (or `reclaimedAt` is empty) and the file is not gone; Signing, Editor Sync and
+SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a second person's too. The
+timer also syncs a closed session's file while the document is not locked: text typed in Word after
+the close is saved as a version and re-stamps `openedAt`, so the session is live again until its next
+idle close. SharePoint's own file-closed signal is not read.
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
 **When** a reclaimed version is saved and the document's last version had an approval waiting on it, **the system shall not** replace, reset or otherwise touch that approval — an in-place Word edit is not treated as a fresh upload, on the ground that small wording changes should not restart a sign-off every time.
@@ -105,7 +109,11 @@ sources:
 **This rule's enforcement belongs to sending for signature, not to this page.** `Legal Intake |
 Signing` is itself a not-written row on [legal-document/00-about.md](00-about.md)'s own actions
 table; the refusal this rule states is owed there, under the same `ours: no-code-yet`, and that
-page's row now names it so the gap is not lost between the two.
+page's row now names it so the gap is not lost between the two. So that no Word edit is
+lost to the send, Signing asks SharePoint to `sync` the document just before it decides, so any text
+typed since the last timer run is pulled in first, and then applies the live-session test above; if
+that sync fails, the send is refused with the reason rather than let through
+([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)).
 
 ## 3. Examples
 
@@ -152,7 +160,7 @@ when: v4 is saved
 then:
   - the approval waiting on v3 is left exactly as it is — not replaced, not reset
   - Roger's manager is not asked again just because v4 now exists
-  - today none of this runs, because neither the reclaim nor the approve action exists yet
+  - today the reclaim runs, but the approve action does not exist yet, so there is no waiting approval for it to leave alone
 proof: none
 ```
 
@@ -168,7 +176,7 @@ then:
   - the send is refused, with a reason naming Ana and the open session
   - Ana's session continues; nothing about it is closed or saved
   - the document never reaches legal-document.s.out-for-signature with a session still open on it
-  - today none of this runs, because neither the editor session nor the send refusal exists yet
+  - today the editor session runs, and the refusal is saved in a Signing draft that is not deployed yet
 proof: none
 ```
 

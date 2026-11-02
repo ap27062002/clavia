@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae5fdc8bd879d1920878b09",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
-  "version": 10,
-  "cachedAt": "2026-11-02T05:23:52.136Z",
+  "version": 12,
+  "cachedAt": "2026-11-02T05:54:18.691Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -372,28 +372,28 @@
         "fromNodeId": "n_f26hl",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_qs6oc",
+        "toNodeId": "n_rxuwb",
         "type": "next"
       },
       {
-        "fromNodeId": "n_qs6oc",
+        "fromNodeId": "n_rxuwb",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_stR",
+        "toNodeId": "n_wgj6n",
         "type": "next"
       },
       {
-        "fromNodeId": "n_stR",
+        "fromNodeId": "n_wgj6n",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_3rnkz",
+        "toNodeId": "n_dpgny",
         "type": "next"
       },
       {
-        "fromNodeId": "n_3rnkz",
+        "fromNodeId": "n_dpgny",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_stopRd",
+        "toNodeId": "n_9yjzg",
         "type": "next"
       },
       {
@@ -603,7 +603,7 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_9v0zi",
+        "toNodeId": "n_gs73j",
         "type": "next"
       },
       {
@@ -625,6 +625,29 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_wmx68",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gs73j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3oava",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_gs73j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9v0zi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3oava",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9v0zi",
         "type": "next"
       },
       {
@@ -670,9 +693,9 @@
     "id": "6ae5fdc8bd879d1920878b09",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793596689416,
+    "lastPlatformUpdateOn": 1793598504581,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1793596689416,
+    "modifiedTime": 1793598504581,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {
@@ -1866,7 +1889,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// the document's SharePoint file, if it has one\nMap d = row(binding.hasVariable('document') ? document : null)\nMap ef = asMap(d.editorFile)\nif (!d.id || d.removed == true || !str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') {\n    // a session left open on a file that is gone, or on a removed document, is closed so it never stays live\n    long rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\n    boolean close = d.id && str(ef.uniqueId) && opAt > 0 && !(rcAt > 0 && rcAt >= opAt)\n    return [any: false, n: 0, ef: [:], close: close, updates: close ? [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: [:] + ef + [reclaimedAt: nowMs()]]] : []]\n}\nString parent = str(ef.folder)\nreturn [any: true, n: (num(ef.version) ?: 1) as int, ef: ef, parent: parent, folderEnc: encPath(parent), fileName: str(ef.fileName),\n        locked: lockedOf(d), title: str(d.title)]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// the document's SharePoint file, if it has one\nMap d = row(binding.hasVariable('document') ? document : null)\nMap ef = asMap(d.editorFile)\nif (!d.id || d.removed == true || !str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') {\n    // a session left open on a file that is gone, or on a removed document, is closed so it never stays live\n    // the one live test's time part (reclaimedAt empty, or openedAt later than it): a file gone is never live, so this only\n    // stamps the close for the record\n    long rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\n    boolean close = d.id && str(ef.uniqueId) && (rcAt == 0 || opAt > rcAt)\n    return [any: false, n: 0, ef: [:], close: close, updates: close ? [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: [:] + ef + [reclaimedAt: nowMs()]]] : []]\n}\nString parent = str(ef.folder)\nreturn [any: true, n: (num(ef.version) ?: 1) as int, ef: ef, parent: parent, folderEnc: encPath(parent), fileName: str(ef.fileName),\n        locked: lockedOf(d), title: str(d.title)]",
           "captureStdOutput": false,
           "parameters": {
             "document": "{{ n_doc.outputs }}"
@@ -2036,6 +2059,22 @@
               },
               "reclaim": {
                 "type": "boolean"
+              },
+              "live": {
+                "type": "boolean"
+              },
+              "reopen": {
+                "type": "boolean"
+              },
+              "stamp": {
+                "type": "boolean"
+              },
+              "stampUpdates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
               }
             },
             "required": []
@@ -2071,7 +2110,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// what to do now: take Word's changes back once nobody has touched the file for a while, or write Clavia's comment\n// changes into it when Word has not changed it since it was last read or written\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap det = asMap(asMap(binding.hasVariable('details') ? details : null).d)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\nList cs = asList(binding.hasVariable('comments') ? comments : null).collect { asMap(it) }\nMap ef = asMap(pk.ef)\nlong now = nowMs()\nint idleMin = num(p.idleMinutes) != null ? (num(p.idleMinutes) as int) : (num(st.idleMinutes) != null ? (num(st.idleMinutes) as int) : 10)\nboolean exists = str(det.Name) != ''\nlong mod = isoMs(det.TimeLastModified), was = isoMs(ef.spModified)\nboolean changed = exists && mod > was\nboolean idle = now - mod >= idleMin * 60000L\nlong latest = (cs.collect { (num(it.modifiedTime) ?: num(it.createdTime) ?: 0) as long }.max() ?: 0L) as long\nboolean push = latest > ((num(ef.pushedAt) ?: 0) as long)\n// op push (right after a Clavia comment change): only write Clavia's comments into the live file; never pull, reclaim\n// or mark it gone. A file Word has changed since it was last read is left for sync to read first, so nothing of Word's is lost\nboolean pushOp = str(p.op) == 'push'\n// the session is closed once reclaimedAt is at or after openedAt; an idle sync closes an open one, text changed or not\nlong rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\nboolean closed = rcAt > 0 && rcAt >= opAt\nboolean reclaim = !pushOp && exists && idle && !closed\nString action = pushOp ? ((exists && !changed && push) ? 'push' : 'none') :\n    (!exists ? 'gone' : changed ? (pk.locked == true ? (reclaim ? 'close' : 'none') : (idle ? 'pull' : 'wait')) : (push ? 'push' : (reclaim ? 'close' : 'none')))\n// latest: the newest comment change this round reads, so the stamp covers exactly what was written\nreturn [action: action, modified: str(det.TimeLastModified), changed: changed, idle: idle, push: push, idleMinutes: idleMin, latest: latest, reclaim: reclaim]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// what to do now: take Word's changes back once nobody has touched the file for a while, or write Clavia's comment\n// changes into it when Word has not changed it since it was last read or written\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap det = asMap(asMap(binding.hasVariable('details') ? details : null).d)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\nList cs = asList(binding.hasVariable('comments') ? comments : null).collect { asMap(it) }\nMap ef = asMap(pk.ef)\nlong now = nowMs()\nint idleMin = num(p.idleMinutes) != null ? (num(p.idleMinutes) as int) : (num(st.idleMinutes) != null ? (num(st.idleMinutes) as int) : 10)\nboolean exists = str(det.Name) != ''\nlong mod = isoMs(det.TimeLastModified), was = isoMs(ef.spModified)\nboolean changed = exists && mod > was\nboolean idle = now - mod >= idleMin * 60000L\nlong latest = (cs.collect { (num(it.modifiedTime) ?: num(it.createdTime) ?: 0) as long }.max() ?: 0L) as long\nboolean push = latest > ((num(ef.pushedAt) ?: 0) as long)\n// op push (right after a Clavia comment change): only write Clavia's comments into the live file; never pull, reclaim\n// or mark it gone. A file Word has changed since it was last read is left for sync to read first, so nothing of Word's is lost\nboolean pushOp = str(p.op) == 'push'\n// the one live test (dec.2026-11-02.an-editor-session-closes-on-idle), epoch ms: the file is up (uniqueId), not gone, and\n// reclaimedAt is empty or openedAt is later than it. An idle sync closes a live session, text changed or not\nlong rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\nboolean live = str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true' && (rcAt == 0 || opAt > rcAt)\nboolean reclaim = !pushOp && exists && idle && live\n// a closed session: only Word text typed after the close is taken back (pull; a new text reopens the session), and only\n// when the document is not locked; anything else does nothing. A file gone is marked gone as for a live one\nboolean reopen = !pushOp && !live && exists && changed && pk.locked != true\nString action = pushOp ? ((exists && !changed && push) ? 'push' : 'none') :\n    (!exists ? 'gone' : !live ? (reopen ? 'pull' : 'none') :\n    changed ? (pk.locked == true ? (reclaim ? 'close' : 'none') : (idle ? 'pull' : 'wait')) : (push ? 'push' : (reclaim ? 'close' : 'none')))\n// latest: the newest comment change this round reads, so the stamp covers exactly what was written\n// rotation: a sync that read the file and does nothing else still stamps syncedAt (Editor Sync takes the least recently\n// synced first), and spModified only when the file did not change, so a change still waiting (wait, or a locked file) is\n// never forgotten. Only these two keys are set: openedAt and reclaimedAt are never touched here\nboolean stamp = !pushOp && exists && (action == 'none' || action == 'wait')\nList stampUpdates = [[actionType: 'SET', fieldName: 'properties.editorFile.syncedAt', setValue: now]] +\n    ((!changed && str(det.TimeLastModified)) ? [[actionType: 'SET', fieldName: 'properties.editorFile.spModified', setValue: str(det.TimeLastModified)]] : [])\nreturn [action: action, modified: str(det.TimeLastModified), changed: changed, idle: idle, push: push, idleMinutes: idleMin, latest: latest, reclaim: reclaim, live: live, reopen: reopen,\n        stamp: stamp, stampUpdates: stampUpdates]",
           "captureStdOutput": false,
           "parameters": {
             "pick": "{{ n_39u4f.outputs.result }}",
@@ -2433,6 +2472,9 @@
               "version": {
                 "type": "integer"
               },
+              "action": {
+                "type": "string"
+              },
               "updates": {
                 "type": "array",
                 "items": {
@@ -2467,7 +2509,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// the file's new text is now the document's newest version, and the file holds that version\nMap d = row(binding.hasVariable('document') ? document : null)\nMap st = asMap(binding.hasVariable('state') ? state : null)\nMap hs = asMap(binding.hasVariable('hash') ? hash : null)\nMap added = asMap(binding.hasVariable('added') ? added : null)\nint to = (num(added.versionN) ?: 0) as int\nif (!(added.ok == true) || to < 1) return [ok: false, error: str(added.error) ?: 'the new version was not added', updates: []]\nMap ef = [:] + asMap(d.editorFile)\nef += [version: to, textHash: str(hs.hash), spModified: str(st.modified), syncedAt: nowMs(), reclaimedAt: nowMs()]\nreturn [ok: true, error: '', version: to, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef]]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// the file's new text is now the document's newest version, and the file holds that version\nMap d = row(binding.hasVariable('document') ? document : null)\nMap st = asMap(binding.hasVariable('state') ? state : null)\nMap hs = asMap(binding.hasVariable('hash') ? hash : null)\nMap added = asMap(binding.hasVariable('added') ? added : null)\nint to = (num(added.versionN) ?: 0) as int\nif (!(added.ok == true) || to < 1) return [ok: false, error: str(added.error) ?: 'the new version was not added', updates: []]\nMap ef = [:] + asMap(d.editorFile)\n// a live session closes here (reclaimedAt); a closed one whose file got new text reopens (openedAt), live until its next idle close\nboolean reopen = str(st.reopen) == 'true'\nlong now = nowMs()\nef += [version: to, textHash: str(hs.hash), spModified: str(st.modified), syncedAt: now] + (reopen ? [openedAt: now] : [reclaimedAt: now])\nreturn [ok: true, error: '', version: to, action: reopen ? 'reopened' : 'new version from Word', updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef]]]",
           "captureStdOutput": false,
           "parameters": {
             "document": "{{ n_31596.outputs }}",
@@ -2577,7 +2619,7 @@
           "result": {
             "ok": true,
             "error": "=\"\"",
-            "action": "new version from Word"
+            "action": "{{ n_move.outputs.result.action }}"
           }
         },
         "options": {
@@ -2666,7 +2708,7 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
-        "id": "n_qs6oc",
+        "id": "n_rxuwb",
         "index": 46,
         "inputs": {
           "object_type": "legal_document",
@@ -2689,7 +2731,6 @@
       {
         "context": {
           "appName": "code_by_unifyapps",
-          "resourceVersion": 1072,
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
         },
@@ -2697,7 +2738,7 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
-        "id": "n_stR",
+        "id": "n_wgj6n",
         "index": 47,
         "inputs": {
           "output": {
@@ -2706,6 +2747,9 @@
             "properties": {
               "ok": {
                 "type": "boolean"
+              },
+              "action": {
+                "type": "string"
               },
               "updates": {
                 "type": "array",
@@ -2730,17 +2774,21 @@
               },
               "read": {
                 "type": "boolean"
+              },
+              "closed": {
+                "type": "boolean"
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// the file as now read or written: SharePoint's own modified time, and when\nMap d = row(binding.hasVariable('document') ? document : null)\nMap up = asMap(asMap(binding.hasVariable('upload') ? upload : null).d)\nString modified = str(binding.hasVariable('modified') ? modified : null)\nboolean pushed = str(binding.hasVariable('pushed') ? pushed : null) == 'true'\nboolean gone = str(binding.hasVariable('gone') ? gone : null) == 'true'\n// read: the idle file was downloaded and read; when it could not be, nothing is closed and the next round reads it again\nboolean read = str(binding.hasVariable('read') ? read : null) == 'true'\nif (pushed && !str(up.TimeLastModified)) return [ok: false, updates: []]   // SharePoint refused it (open for editing?): next round\nlong now = nowMs()\nMap ef = [:] + asMap(d.editorFile)\nif (gone) return [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [gone: true, goneAt: now]],\n                                      [actionType: 'SET', fieldName: 'properties.inSharePoint', setValue: false]]]\nif (!read) return [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [syncedAt: now]]]]\nef += [spModified: pushed ? str(up.TimeLastModified) : modified, syncedAt: now, reclaimedAt: now] + (pushed ? [pushedAt: now] : [:])\nreturn [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef]]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// the file as now read or written: SharePoint's own modified time, and when\nMap d = row(binding.hasVariable('document') ? document : null)\nMap up = asMap(asMap(binding.hasVariable('upload') ? upload : null).d)\nString modified = str(binding.hasVariable('modified') ? modified : null)\nboolean pushed = str(binding.hasVariable('pushed') ? pushed : null) == 'true'\nboolean gone = str(binding.hasVariable('gone') ? gone : null) == 'true'\n// read: the idle file was downloaded and read; when it could not be, nothing is closed and the next round reads it again\nboolean read = str(binding.hasVariable('read') ? read : null) == 'true'\nif (pushed && !str(up.TimeLastModified)) return [ok: false, updates: []]   // SharePoint refused it (open for editing?): next round\nlong now = nowMs()\nMap ef = [:] + asMap(d.editorFile)\nif (gone) return [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [gone: true, goneAt: now]],\n                                      [actionType: 'SET', fieldName: 'properties.inSharePoint', setValue: false]]]\nif (!read) return [ok: true, action: 'comments from Word', updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [syncedAt: now]]]]\n// closed: a closed session whose file changed but not its text: its comments are read, and only spModified and syncedAt move\nboolean closed = str(binding.hasVariable('closed') ? closed : null) == 'true'\nef += [spModified: pushed ? str(up.TimeLastModified) : modified, syncedAt: now] + (closed ? [:] : [reclaimedAt: now]) + (pushed ? [pushedAt: now] : [:])\nreturn [ok: true, action: closed ? 'comments from Word; the session stays closed' : 'comments from Word', updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef]]]",
           "captureStdOutput": false,
           "parameters": {
-            "document": "{{ n_qs6oc.outputs }}",
+            "document": "{{ n_rxuwb.outputs }}",
             "modified": "{{ n_e37o5.outputs.result.modified }}",
-            "read": "{{ n_pdec.outputs.result.read }}"
+            "read": "{{ n_pdec.outputs.result.read }}",
+            "closed": "{{ n_e37o5.outputs.result.reopen }}"
           }
         },
         "options": {
@@ -2750,7 +2798,7 @@
         },
         "skip": false,
         "subTitle": "Groovy",
-        "title": "Taken back",
+        "title": "Execute Groovy code",
         "type": "ACTION"
       },
       {
@@ -2763,7 +2811,7 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
-        "id": "n_3rnkz",
+        "id": "n_dpgny",
         "index": 48,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
@@ -2773,11 +2821,11 @@
           "skipPermissionCheck": false,
           "updateFields": {
             "ua:type": "mappedArray",
-            "source": "{{ n_stR.outputs.result.updates }}",
+            "source": "{{ n_wgj6n.outputs.result.updates }}",
             "items": {
-              "fieldName": "{{ n_stR.outputs.result.updates[0].fieldName }}",
-              "actionType": "{{ n_stR.outputs.result.updates[0].actionType }}",
-              "setValue": "{{ n_stR.outputs.result.updates[0].setValue }}"
+              "fieldName": "{{ n_wgj6n.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_wgj6n.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_wgj6n.outputs.result.updates[0].setValue }}"
             }
           },
           "skipSchemaValidation": true,
@@ -2796,7 +2844,6 @@
       {
         "context": {
           "appName": "callables",
-          "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
         },
@@ -2804,13 +2851,13 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
-        "id": "n_stopRd",
+        "id": "n_9yjzg",
         "index": 49,
         "inputs": {
           "result": {
             "ok": true,
             "error": "=\"\"",
-            "action": "comments from Word"
+            "action": "{{ n_wgj6n.outputs.result.action }}"
           }
         },
         "options": {
@@ -3889,7 +3936,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// an idle file with nothing to take back: the session is closed, everything else on the editor file is kept and no version is added\nMap d = row(binding.hasVariable('document') ? document : null)\nMap ef = [:] + asMap(d.editorFile)\nif (!d.id || !ef) return [ok: false, updates: []]\nreturn [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [reclaimedAt: System.currentTimeMillis()]]]]\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// an idle file with nothing to take back: the session is closed, everything else on the editor file is kept and no version is added\nMap d = row(binding.hasVariable('document') ? document : null)\nMap ef = [:] + asMap(d.editorFile)\nif (!d.id || !ef) return [ok: false, updates: []]\nreturn [ok: true, updates: [[actionType: 'SET', fieldName: 'properties.editorFile', setValue: ef + [reclaimedAt: System.currentTimeMillis(), syncedAt: System.currentTimeMillis()]]]]\n",
           "captureStdOutput": false,
           "parameters": {
             "document": "{{ n_d5z90.outputs }}"
@@ -3976,6 +4023,80 @@
       },
       {
         "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_tmpiv@n_g3mte@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n",
+        "id": "n_gs73j",
+        "index": 78,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_e37o5.outputs.result.stamp }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_gs73j@n_tmpiv@n_g3mte@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
+        "id": "n_3oava",
+        "index": 79,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_e37o5.outputs.result.stampUpdates }}",
+            "items": {
+              "fieldName": "{{ n_e37o5.outputs.result.stampUpdates[0].fieldName }}",
+              "actionType": "{{ n_e37o5.outputs.result.stampUpdates[0].actionType }}",
+              "setValue": "{{ n_e37o5.outputs.result.stampUpdates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Synced: syncedAt (and spModified when unchanged) only",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
@@ -3985,7 +4106,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n",
         "id": "n_9v0zi",
-        "index": 78,
+        "index": 80,
         "inputs": {
           "result": {
             "ok": true,
@@ -4014,7 +4135,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n",
         "id": "n_r3a1d",
-        "index": 79,
+        "index": 81,
         "inputs": {
           "filters": [
             {
@@ -4048,7 +4169,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@y",
         "id": "n_9rokh",
-        "index": 80,
+        "index": 82,
         "inputs": {
           "result": {
             "ok": true,
@@ -4077,7 +4198,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n",
         "id": "n_83jim",
-        "index": 81,
+        "index": 83,
         "inputs": {
           "filters": [
             {
@@ -4111,7 +4232,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_jn25b",
-        "index": 82,
+        "index": 84,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4151,7 +4272,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_h9zv8",
-        "index": 83,
+        "index": 85,
         "inputs": {
           "result": {
             "ok": true,
@@ -4180,7 +4301,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@n",
         "id": "n_mmjcp",
-        "index": 84,
+        "index": 86,
         "inputs": {
           "result": {
             "ok": true,
@@ -4213,7 +4334,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 10,
+    "version": 12,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

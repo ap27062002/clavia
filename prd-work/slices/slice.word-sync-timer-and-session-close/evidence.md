@@ -37,3 +37,30 @@ it; its rules are proved by the SharePoint and Signing rows plus code read.
 - Word author matched by an exact unique full name, and a shared name staying external (no way to make a .docx with a chosen author);
 - the sweep deleting a marked file older than 24 hours (the platform refuses a back-dated asset);
 - `openedAt` later than `reclaimedAt` after a re-open (run_tests has no numeric compare; seen in the r3 run's read: openedAt 1793596803054 > reclaimedAt 1793596801233).
+
+## Rework after the fresh review (2026-11-02, second pass)
+Drafts now: SharePoint v12, Signing v8, Editor Sync v4, Word Comments v19 (unchanged). Nothing deployed.
+
+Test writer first, on the drafts before this rework (SharePoint v10, Signing v6): r3 (now ends with a send that must be refused) PASS, new r5 (idle close with no edit, then send allowed, versions still 1) PASS. Both are guard rows: v10 already closed untouched sessions and re-stamped `openedAt` on a re-open.
+
+`run_tests.py --mode draft` after the rework:
+| automation | draft | summary line |
+|---|---|---|
+| Legal Document \| SharePoint 6ae5fdc8bd879d1920878b09 | v12 | 6 rows: 6 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Signing 6addd56ffabd1f57db884308 | v8 | 4 rows: 4 pass, 0 fail, 0 error (draft) |
+| Legal Document \| Word Comments 6ae5dd923687116aedc93336 | v19 | 6 rows: 6 pass, 0 fail, 0 error (draft) |
+| Legal Intake \| Change Comment 6add009cf14ba609d4f88640 (unchanged, calls push) | v11 | 7 rows: 7 pass, 0 fail, 0 error (draft) |
+
+The first SharePoint run that day answered `6 rows: 5 pass, 1 fail` (s1-open-still-works, the open-then-sync still-works row); the immediate re-run passed all 6. Not reproduced; recorded as a flake to watch.
+
+Editor Sync v4 test trigger `6ae825402099302ffbf93c1e`: `{checked:8, synced:8, failed:0, triedStamped:0, live:6, closed:2, sweepError:"no such document", truncated:false, pages:1}`.
+
+Builder runs on their own QA records: SharePoint open → idle close → closed sync `none` (syncedAt advanced, openedAt/reclaimedAt unchanged) → re-open (openedAt > reclaimedAt); Signing refused "Vinay has Mutual NDA open in Word. Sending waits until that editing session closes: it closes once Word has had no change for 10 minutes and the next editor sync runs."
+
+Proved by code read only (no row can drive them with one signed-in test user and no tool that types into a Word file):
+- r4: a second person's open re-stamps `openedAt` (SharePoint v12 open writes `ef + [openedBy: ob, openedAt: now]` in that branch);
+- r6: text typed after an idle close is pulled by the next sync, saved as a version, and re-opens the session (`reopened`);
+- g5: Signing refuses when its pre-send SharePoint sync fails ("Could not check … for unsaved Word edits before sending …");
+- Editor Sync's failure stamp (no sync failed in the test runs).
+Known: Signing's pre-send call goes to the DEPLOYED SharePoint (`version: -1`), so the deploy order below matters.
+App: `liveEditorFile` now uses the same test (no 8-hour window, no `openedBy[].at` max); `openInWord.test.ts` 6 pass.

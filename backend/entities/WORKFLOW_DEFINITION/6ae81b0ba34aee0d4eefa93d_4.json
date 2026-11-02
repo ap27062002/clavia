@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae81b0ba34aee0d4eefa93d",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae81b0ba34aee0d4eefa93d",
-  "version": 1,
-  "cachedAt": "2026-11-02T05:23:52.044Z",
+  "version": 4,
+  "cachedAt": "2026-11-02T05:54:18.598Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,7 +14,7 @@
     "appsUsed": [],
     "createdTime": 1793596171645,
     "deleted": false,
-    "description": "Every 5 minutes: finds legal documents with a live Word editor session (editorFile.uniqueId set, not removed, not gone, reclaimedAt empty or older than openedAt), pages through every non-removed document (500 a page, at most 20 pages; truncated: true in the output when the cap is hit), calls Legal Document | SharePoint op sync for at most 50 of them (oldest syncedAt first; one failure never stops the rest), then Legal Document | Word Comments op sweep once. Writes nothing itself. Book: legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version.",
+    "description": "Every 5 minutes: reads legal documents with an editor file in SharePoint (inSharePoint true, not removed; 500 a page, at most 20 pages; truncated: true when the cap is hit), picks live sessions plus closed but not gone sessions of unlocked documents, calls Legal Document | SharePoint op sync for at most 50 of them (least recently synced or tried first; one failure never stops the rest), stamps editorFile.syncTriedAt on each failed one so it goes to the back, then calls Legal Document | Word Comments op sweep once. Book: legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version; dec.2026-11-02.an-editor-session-closes-on-idle section 11.",
     "edges": [
       {
         "fromNodeId": "n_5kkeb",
@@ -91,6 +91,13 @@
         "fromNodeId": "n_eyncz",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_4i0q0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4i0q0",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_9n06a",
         "type": "next"
       },
@@ -98,14 +105,21 @@
         "fromNodeId": "n_9n06a",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_pewqi",
+        "toNodeId": "n_bokqb",
         "type": "loop"
       },
       {
         "fromNodeId": "n_9n06a",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_2xxhg",
+        "toNodeId": "n_cu108",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bokqb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pewqi",
         "type": "next"
       },
       {
@@ -141,6 +155,73 @@
         "type": "next"
       },
       {
+        "fromNodeId": "n_cu108",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsqdm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsqdm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ho16w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ho16w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m0rds",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_ho16w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2xxhg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m0rds",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iw2bh",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_m0rds",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgbnh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iw2bh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yv2ty",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yv2ty",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ho16w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lgbnh",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ho16w",
+        "type": "next"
+      },
+      {
         "fromNodeId": "n_2xxhg",
         "priority": 0,
         "skip": false,
@@ -158,9 +239,9 @@
     "id": "6ae81b0ba34aee0d4eefa93d",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793596380321,
+    "lastPlatformUpdateOn": 1793598776673,
     "lcName": "legal document | editor sync",
-    "modifiedTime": 1793596380321,
+    "modifiedTime": 1793598776673,
     "name": "Legal Document | Editor Sync",
     "nodes": [
       {
@@ -639,7 +720,9 @@
           "numberOfRecordsToFetch": "MULTIPLE",
           "fields": [
             "properties.editorFile",
-            "properties.removed"
+            "properties.removed",
+            "properties.locked",
+            "properties.inSharePoint"
           ],
           "includeTotalCount": false,
           "readThroughSessionVariables": false
@@ -680,6 +763,9 @@
                     },
                     "key": {
                       "type": "integer"
+                    },
+                    "closed": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -706,7 +792,7 @@
               }
             }
           },
-          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList docs = (value('docs') instanceof List) ? (value('docs') as List) : []\nList live = []\ndocs.each { d ->\n  if (!(d instanceof Map)) return\n  Map p = (d.properties instanceof Map) ? d.properties : [:]\n  Map ef = (p.editorFile instanceof Map) ? p.editorFile : [:]\n  String id = str(d.id)\n  if (!id || str(p.removed).toLowerCase() == 'true') return\n  if (!str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') return\n  long opened = num(ef.openedAt)\n  long reclaimed = num(ef.reclaimedAt)\n  if (reclaimed > 0 && !(opened > reclaimed)) return\n  long key = num(ef.syncedAt) ?: opened\n  live << [id: id, key: key]\n}\nboolean more = str(value('hasMore')).toLowerCase() == 'true' || docs.size() >= 500\nresult = [live: live, count: docs.size(), more: more]",
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList docs = (value('docs') instanceof List) ? (value('docs') as List) : []\nList live = []\ndocs.each { d ->\n  if (!(d instanceof Map)) return\n  Map p = (d.properties instanceof Map) ? d.properties : [:]\n  Map ef = (p.editorFile instanceof Map) ? p.editorFile : [:]\n  String id = str(d.id)\n  if (!id || str(p.removed).toLowerCase() == 'true') return\n  if (!str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') return\n  long opened = num(ef.openedAt)\n  long reclaimed = num(ef.reclaimedAt)\n  boolean isLive = reclaimed <= 0 || opened > reclaimed\n  if (!isLive && str(p.locked).toLowerCase() == 'true') return\n  long key = Math.max(num(ef.syncedAt), num(ef.syncTriedAt)) ?: opened\n  live << [id: id, key: key, closed: !isLive]\n}\nboolean more = str(value('hasMore')).toLowerCase() == 'true' || docs.size() >= 500\nresult = [live: live, count: docs.size(), more: more]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -748,7 +834,8 @@
             "source": "{{ n_p29ti.outputs.result.live }}",
             "items": {
               "id": "{{ n_p29ti.outputs.result.live[0].id }}",
-              "key": "{{ n_p29ti.outputs.result.live[0].key }}"
+              "key": "{{ n_p29ti.outputs.result.live[0].key }}",
+              "closed": "{{ n_p29ti.outputs.result.live[0].closed }}"
             }
           },
           "listName": "{{ n_bwkmk.outputs.items[0] }}"
@@ -831,6 +918,9 @@
               "live": {
                 "type": "integer"
               },
+              "closed": {
+                "type": "integer"
+              },
               "pages": {
                 "type": "integer"
               },
@@ -856,7 +946,7 @@
               }
             }
           },
-          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList all = (value('live') instanceof List) ? (value('live') as List) : []\nMap seen = [:]\nall.each { x -> if (x instanceof Map && str(x.id) && !seen.containsKey(str(x.id))) seen[str(x.id)] = [id: str(x.id), key: num(x.key)] }\nList live = seen.values() as List\nlive.sort { a, b -> (a.key <=> b.key) ?: (a.id <=> b.id) }\nresult = [ids: live.take(50).collect { [id: it.id] }, live: live.size(), pages: num(value('pages')) as int,\n  truncated: str(value('more')).toLowerCase() == 'true']",
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v -> if (v instanceof Number) return (v as long); def s = str(v); s.isLong() ? s.toLong() : 0L }\nList all = (value('live') instanceof List) ? (value('live') as List) : []\nMap seen = [:]\nall.each { x -> if (x instanceof Map && str(x.id) && !seen.containsKey(str(x.id))) seen[str(x.id)] = [id: str(x.id), key: num(x.key), closed: str(x.closed).toLowerCase() == 'true'] }\nList picked = seen.values() as List\npicked.sort { a, b -> (a.key <=> b.key) ?: (a.id <=> b.id) }\nint closed = picked.count { it.closed } as int\nresult = [ids: picked.take(50).collect { [id: it.id] }, live: picked.size() - closed, closed: closed, pages: num(value('pages')) as int,\n  truncated: str(value('more')).toLowerCase() == 'true']",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1145,6 +1235,68 @@
       },
       {
         "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_4i0q0",
+        "index": 11,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "default": "",
+                "title": "Document Id"
+              }
+            },
+            "required": [
+              "documentId"
+            ]
+          }
+        },
+        "inputs": {
+          "documentId": "=\"\""
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "default": "",
+                "title": "Document Id"
+              }
+            },
+            "required": [
+              "documentId"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "The document being synced or stamped now (read by the error paths)",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "loop",
           "resourceName": "loop_for_each",
           "type": "APPLICATION"
@@ -1154,7 +1306,7 @@
         "fallbackMode": "STOP",
         "groupId": "90rpg-1",
         "id": "n_9n06a",
-        "index": 11,
+        "index": 12,
         "inputs": {
           "listSource": "{{ n_304t4.outputs.result.ids }}",
           "captureIterations": true
@@ -1171,6 +1323,36 @@
       },
       {
         "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_9n06a@90rpg-1@l",
+        "id": "n_bokqb",
+        "index": 13,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_4i0q0.outputs.documentId }}",
+              "value": "{{ n_9n06a.outputs.item.id }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Remember this document for the error path",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_call_automation",
           "type": "APPLICATION"
@@ -1180,7 +1362,7 @@
         "fallbackMode": "MANUAL",
         "groupId": "n_9n06a@90rpg-1@l",
         "id": "n_pewqi",
-        "index": 12,
+        "index": 14,
         "inputs": {
           "automationId": "6ae5fdc8bd879d1920878b09",
           "runtimeConnections": {},
@@ -1213,7 +1395,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pewqi@n_9n06a@90rpg-1@l@success",
         "id": "n_hk0a2",
-        "index": 13,
+        "index": 15,
         "inputs": {
           "itemToAdd": {
             "documentId": "{{ n_9n06a.outputs.item.id }}",
@@ -1245,12 +1427,12 @@
         "fallbackMode": "STOP",
         "groupId": "n_pewqi@n_9n06a@90rpg-1@l@error",
         "id": "n_qgg9s",
-        "index": 14,
+        "index": 16,
         "inputs": {
           "itemToAdd": {
-            "documentId": "{{ n_9n06a.outputs.item.id }}",
+            "documentId": "{{ n_4i0q0.outputs.documentId }}",
             "threw": true,
-            "out": "{{ n_pewqi.outputs }}"
+            "out": {}
           },
           "insertLocation": "END",
           "captureAddedItem": false,
@@ -1268,6 +1450,513 @@
       },
       {
         "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_cu108",
+        "index": 17,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "synced": {
+                "type": "integer"
+              },
+              "failures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "documentId": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "failedIds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "checked": {
+                "type": "integer"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef errOf = { Map o ->\n  Map n = (o.errors instanceof Map) ? o.errors : o\n  str(o.error) ?: str(n.message) ?: str(n.errorMessage) ?: str(n.rootCauseMessage) ?: str(o.message) ?: str(o.errorMessage) ?: str(o.rootCauseMessage)\n}\nList rs = (value('results') instanceof List) ? (value('results') as List) : []\nint synced = 0\nList failures = []\nList failedIds = []\nrs.each { r ->\n  Map m = (r instanceof Map) ? r : [:]\n  Map o = (m.out instanceof Map) ? m.out : [:]\n  boolean threw = str(m.threw).toLowerCase() == 'true'\n  if (!threw && str(o.ok).toLowerCase() == 'true') { synced++; return }\n  String e = (threw ? '' : errOf(o)) ?: (threw ? 'the sync call failed' : 'the sync answered no ok')\n  failures << [documentId: str(m.documentId), error: e.take(500)]\n  if (str(m.documentId) && !failedIds.any { it.id == str(m.documentId) }) failedIds << [id: str(m.documentId)]\n}\nresult = [synced: synced, failures: failures, failedIds: failedIds, checked: rs.size()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "results": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_eyncz.outputs.items }}",
+              "items": "{{ n_eyncz.outputs.items[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Judge the syncs: which answered ok, which failed",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_dsqdm",
+        "index": 18,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "ui:title": "",
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "items": {
+                "ui:title": "Initial list items",
+                "ui:description": "Set the initial values of the list (defaults to empty)"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ]
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "object",
+                          "properties": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of String"
+                        },
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Integers"
+                        },
+                        "items": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Numbers"
+                        },
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "format": "ua:source",
+                          "title": "List of Booleans"
+                        },
+                        "items": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "ua:title": {
+                "type": "string"
+              },
+              "ua:list_type": {
+                "type": "string",
+                "title": "List Type",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "default": "OBJECT"
+              },
+              "createList": {
+                "type": "object",
+                "properties": {
+                  "ua:type": {
+                    "type": "string",
+                    "default": "mappedArray"
+                  },
+                  "source": {
+                    "type": "string",
+                    "format": "ua:source",
+                    "title": "List Item Source"
+                  },
+                  "items": {
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ],
+                    "properties": {},
+                    "additionalProperties": false,
+                    "required": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "stamps",
+          "ua:list_type": "OBJECT"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "title": "stamps",
+                "disableActions": true,
+                "items": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Each failed sync's attempt stamp",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "90rpg-1",
+        "id": "n_ho16w",
+        "index": 19,
+        "inputs": {
+          "listSource": "{{ n_cu108.outputs.result.failedIds }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Each failed document",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ho16w@90rpg-1@l",
+        "id": "n_m0rds",
+        "index": 20,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ho16w.outputs.item.id }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Stamp only a failed document that has an id",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_m0rds@n_ho16w@90rpg-1@l@y",
+        "id": "n_iw2bh",
+        "index": 21,
+        "inputs": {
+          "recordId": "{{ n_ho16w.outputs.item.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.editorFile.syncTriedAt",
+              "actionType": "SET",
+              "setValue": "{{ __RUN__.outputs.currentTime }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Write the attempt time: sets only editorFile.syncTriedAt, nothing else in editorFile",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m0rds@n_ho16w@90rpg-1@l@y",
+        "id": "n_yv2ty",
+        "index": 22,
+        "inputs": {
+          "itemToAdd": {
+            "documentId": "{{ n_ho16w.outputs.item.id }}",
+            "written": "{{ n_iw2bh.outputs.success }}",
+            "reason": "=\"\""
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_dsqdm.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Note the stamp",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m0rds@n_ho16w@90rpg-1@l@n",
+        "id": "n_lgbnh",
+        "index": 23,
+        "inputs": {
+          "itemToAdd": {
+            "documentId": "=\"\"",
+            "written": false,
+            "reason": "no document id"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_dsqdm.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Note why nothing was stamped",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_call_automation",
           "type": "APPLICATION"
@@ -1277,7 +1966,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "90rpg-1",
         "id": "n_2xxhg",
-        "index": 15,
+        "index": 24,
         "inputs": {
           "automationId": "6ae5dd923687116aedc93336",
           "runtimeConnections": {},
@@ -1310,7 +1999,7 @@
         "fallbackMode": "STOP",
         "groupId": "90rpg-1",
         "id": "n_xd1wj",
-        "index": 16,
+        "index": 25,
         "inputs": {
           "output": {
             "type": "object",
@@ -1338,6 +2027,23 @@
                   }
                 }
               },
+              "triedStamped": {
+                "type": "integer"
+              },
+              "stampSkipped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "documentId": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
               "swept": {
                 "type": "integer"
               },
@@ -1345,6 +2051,9 @@
                 "type": "string"
               },
               "live": {
+                "type": "integer"
+              },
+              "closed": {
                 "type": "integer"
               },
               "runUserId": {
@@ -1361,7 +2070,10 @@
           "input": {
             "type": "object",
             "properties": {
-              "results": {
+              "judged": {
+                "type": "object"
+              },
+              "stamps": {
                 "type": "array",
                 "items": {
                   "type": "object"
@@ -1371,6 +2083,9 @@
                 "type": "object"
               },
               "live": {
+                "type": "integer"
+              },
+              "closed": {
                 "type": "integer"
               },
               "runUserId": {
@@ -1387,17 +2102,19 @@
               }
             }
           },
-          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef errOf = { Map o ->\n  Map n = (o.errors instanceof Map) ? o.errors : o\n  str(o.error) ?: str(n.message) ?: str(n.errorMessage) ?: str(n.rootCauseMessage) ?: str(o.message) ?: str(o.errorMessage) ?: str(o.rootCauseMessage)\n}\nList rs = (value('results') instanceof List) ? (value('results') as List) : []\nint synced = 0\nList failures = []\nrs.each { r ->\n  Map m = (r instanceof Map) ? r : [:]\n  Map o = (m.out instanceof Map) ? m.out : [:]\n  boolean threw = str(m.threw).toLowerCase() == 'true'\n  if (!threw && str(o.ok).toLowerCase() == 'true') { synced++; return }\n  String e = errOf(o) ?: (threw ? 'the sync call failed' : 'the sync answered no ok')\n  failures << [documentId: str(m.documentId), error: e.take(500)]\n}\nMap sw = (value('sweep') instanceof Map) ? (value('sweep') as Map) : [:]\nboolean swOk = str(sw.ok).toLowerCase() == 'true'\ndef del = sw.deleted\nint swept = swOk ? ((del instanceof Number) ? (del as int) : (str(del).isInteger() ? str(del).toInteger() : 0)) : 0\nString sweepError = swOk ? '' : (errOf(sw) ?: 'the sweep answered no ok').take(500)\nresult = [checked: rs.size(), synced: synced, failed: failures.size(), failures: failures.take(20),\n  swept: swept, sweepError: sweepError, live: (value('live') ?: 0) as int, runUserId: str(value('runUserId')),\n  truncated: str(value('truncated')).toLowerCase() == 'true', pages: (value('pages') ?: 0) as int]",
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { v -> v == null ? '' : v.toString().trim() }\ndef int0 = { v -> (v instanceof Number) ? (v as int) : (str(v).isInteger() ? str(v).toInteger() : 0) }\ndef errOf = { Map o ->\n  Map n = (o.errors instanceof Map) ? o.errors : o\n  str(o.error) ?: str(n.message) ?: str(n.errorMessage) ?: str(n.rootCauseMessage) ?: str(o.message) ?: str(o.errorMessage) ?: str(o.rootCauseMessage)\n}\nMap j = (value('judged') instanceof Map) ? (value('judged') as Map) : [:]\nList failures = (j.failures instanceof List) ? (j.failures as List) : []\nList st = (value('stamps') instanceof List) ? (value('stamps') as List) : []\nint triedStamped = 0\nList stampSkipped = []\nst.each { x ->\n  Map m = (x instanceof Map) ? x : [:]\n  if (str(m.written).toLowerCase() == 'true') { triedStamped++; return }\n  stampSkipped << [documentId: str(m.documentId), reason: str(m.reason) ?: 'the write failed']\n}\nMap sw = (value('sweep') instanceof Map) ? (value('sweep') as Map) : [:]\nboolean swOk = str(sw.ok).toLowerCase() == 'true'\nint swept = swOk ? int0(sw.deleted) : 0\nString sweepError = swOk ? '' : (errOf(sw) ?: 'the sweep answered no ok').take(500)\nresult = [checked: int0(j.checked), synced: int0(j.synced), failed: failures.size(), failures: failures.take(20),\n  triedStamped: triedStamped, stampSkipped: stampSkipped.take(20),\n  swept: swept, sweepError: sweepError, live: int0(value('live')), closed: int0(value('closed')), runUserId: str(value('runUserId')),\n  truncated: str(value('truncated')).toLowerCase() == 'true', pages: int0(value('pages'))]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "results": {
+            "judged": "{{ n_cu108.outputs.result }}",
+            "stamps": {
               "ua:type": "mappedArray",
-              "source": "{{ n_eyncz.outputs.items }}",
-              "items": "{{ n_eyncz.outputs.items[0] }}"
+              "source": "{{ n_dsqdm.outputs.items }}",
+              "items": "{{ n_dsqdm.outputs.items[0] }}"
             },
             "sweep": "{{ n_2xxhg.outputs }}",
             "live": "{{ n_304t4.outputs.result.live }}",
+            "closed": "{{ n_304t4.outputs.result.closed }}",
             "runUserId": "{{ __RUN__.outputs.userId }}",
             "runType": "{{ __RUN__.outputs.workflowRunTimeType }}",
             "truncated": "{{ n_304t4.outputs.result.truncated }}",
@@ -1424,7 +2141,7 @@
         "fallbackMode": "STOP",
         "groupId": "90rpg-1",
         "id": "n_syvs7",
-        "index": 17,
+        "index": 26,
         "inputs": {},
         "options": {
           "disableLogging": false,
@@ -1452,7 +2169,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 4,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

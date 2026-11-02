@@ -1,0 +1,18 @@
+| code | what it does | source |
+|---|---|---|
+| Legal Document \| SharePoint `sync`, idle branch | closes an idle session by stamping `reclaimedAt`, whether or not the text changed; adds an "Edited in Word" version only when it did | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version, dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| SharePoint `sync`, idle window | waits for 10 minutes with no change before closing (the timeout) | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
+| Legal Document \| SharePoint live-session test | a session is live only while `openedAt` is later than `reclaimedAt` (or it is empty) and the file is not gone | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version, dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| SharePoint `open` | every open, a second person's included, re-stamps `openedAt` so the session is live again | dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| SharePoint `sync`, closed session | when the Word file's text changed after an idle close and the document is not locked, saves the version and re-stamps `openedAt` (session live again); a locked document's closed session is left alone (filter) | legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| SharePoint `sync` who-may | refuses a caller who is neither the timer nor app role Legal/Admin | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act |
+| Legal Intake \| Signing `send`, pre-send sync | syncs each document with an editor file just before deciding, and refuses the send when that sync fails | legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Intake \| Signing `send`, live refusal | refuses the send, before any write, while a document's session is live | legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open |
+| Legal Document \| Editor Sync schedule | runs every 5 minutes, one run at a time | dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| Editor Sync filter | reads only documents with an editor file; syncs live sessions and closed, not-gone sessions of unlocked documents | dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| Editor Sync order | least recently synced or tried first; a failed sync stamps its try time | dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| Editor Sync caps | at most 50 syncs a run, 500 rows a page, 20 pages | dec.2026-11-02.an-editor-session-closes-on-idle |
+| Legal Document \| Word Comments `memberOf` | matches a Word author by email, then by an exact full name held by exactly one member, never a first name | legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name |
+| Legal Document \| Word Comments `read` who-may | refuses a caller who is not the timer, a legal member or the request's submitter | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act |
+| Legal Document \| Word Comments `sweep` | deletes marked Download files older than 24 hours, at most 200 a run, timer or legal only | dec.2026-11-02.download-copies-are-swept-after-a-day |
+| app/src/data/intakeRecords.ts `liveEditorFile` | shows "Editing in Word" exactly while the session is live by the one test (no time window) | legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open, dec.2026-11-02.an-editor-session-closes-on-idle |

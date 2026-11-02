@@ -24,7 +24,7 @@ slice: slice.word-sync-timer-and-session-close
 question: What closes an editor session - the 10-minute idle timeout alone, SharePoint reporting the file closed, or a person ending it?
 options: [the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not; the idle timeout plus SharePoint's own file-closed signal; a person-facing "I'm done" control]
 chosen: the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not
-reason: the PM left the trigger to the developers, pm:answers.md:180 "leave it for devs", after the idle length itself was settled at pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs"; and a session is open exactly while reclaimedAt is empty or older than the last open, pm:answers.md:182 "reclaimedAt being set is what". The idle timeout is the one trigger the book already decided; SharePoint gives no reliable file-closed event to this platform, and a person-facing control would be a new screen nobody asked for.
+reason: the PM left the trigger to the developers, pm:answers.md:180 "leave it for devs", after the idle length itself was settled at pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs"; and a session is open exactly while reclaimedAt is empty or older than the last open, pm:answers.md:182 "reclaimedAt being set is what". That one test, openedAt later than reclaimedAt on a file not gone, is the only meaning of a live session in Signing, Editor Sync and SharePoint sync alike; a second person opening the file re-stamps openedAt, and so does a sync that finds text typed after the close, so neither is lost under a closed stamp (pm:answers.md:104 "the send itself is refused while anybody has the document open for editing, so the two can never race"). The idle timeout is the one trigger the book already decided; SharePoint gives no reliable file-closed event to this platform, and a person-facing control would be a new screen nobody asked for.
 door: two-way
 decided_by: the developers (Vinay Khatri's dev-loop, word-sync-timer-and-session-close), delegated by Apoorva Ankit on 2026-11-01 (pm:answers.md:180); step: recommended
 date: 2026-11-02
@@ -43,7 +43,7 @@ door_tests:
 - sends to real people: no, nothing is sent
 - money: no, nothing is charged
 - law or privacy: no, no personal data is added or exposed
-- permissions: no, who may open, edit or send is unchanged
+- permissions: no, who may open, edit or send is unchanged; the per-run caps under "Limits" below bound how much the timer does in one run, not how much any person may do: nobody is refused anything by them, a document past a cap is reached on a later run
 may_change_if: a document is found locked out of signing by a session nobody holds, or people ask to end a session sooner than 10 minutes, at which point a file-closed signal or an explicit control is added
 ```
 
@@ -85,7 +85,10 @@ n/a: a timestamp on the document's own record; no personal data.
 
 ### 9. Pick and why
 Option 1: it is the trigger the book already decided, needs nothing new, and makes the signing refusal
-safe. Pre-mortem: "it failed 3 months later because the timer stopped running and every opened document
+safe. Two more things keep it from losing edits: Signing asks SharePoint to `sync` the document just
+before it decides (and refuses, with the reason, when that sync fails), and the timer keeps reading a
+closed session's file, so text typed after an idle close is saved as a version and makes the session
+live again until its next idle close. Pre-mortem: "it failed 3 months later because the timer stopped running and every opened document
 was stuck unsignable" - so the timer's runs are watched in the run history, and a failed sync for one
 document never stops the others.
 
@@ -94,6 +97,19 @@ Given a document opened in Word and left untouched
 When the sync runs with the file idle
 Then `editorFile.reclaimedAt` is set, no new version is added, and sending it for signature is no longer
 refused for an open session.
+
+### 11. Limits of the timer
+
+The timer's own bounds, chosen by the developers with this page (two-way: each is a number in
+`Legal Document | Editor Sync`, changed by a redeploy, and no person is refused anything by it).
+
+| limit | value | reason |
+|---|---|---|
+| syncs per run | 50 documents | each sync is one or more SharePoint calls; 50 at a time keeps one run well inside the 5-minute interval, so runs do not pile up behind each other (the schedule is sequential) |
+| which documents | only those with an editor file, not gone; a closed session only when the document is not locked. The store read can filter only on `removed` today (the automation compiler refuses `editorFile` and `inSharePoint` as filter columns), so the editor-file test runs on each page in code | a document never opened in Word has nothing to sync; a closed one is still read so text typed after an idle close is not lost; a locked one is out for signature and must not change |
+| order | least recently synced or tried first | a document that failed is stamped with its try time and goes to the back, so a few failing files never crowd the others out of the 50 |
+| page size and pages | 500 rows a page, at most 20 pages (10,000 rows) | one read is bounded; past 20 pages the run says `truncated` and the rest wait for a later run |
+| deletes per run (Download sweep) | 200 files | set by [dec.2026-11-02.download-copies-are-swept-after-a-day](dec.2026-11-02.download-copies-are-swept-after-a-day.md); repeated here because the same run calls it |
 
 The standing authority for an answer of this kind is
 [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).
