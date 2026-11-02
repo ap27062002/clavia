@@ -89,6 +89,15 @@ describe('failureMessage', () => {
     expect(failureMessage({ payload: { message: 'Workflow execution failed' } }, 'fb')).toBe('Workflow execution failed')
   })
 
+  it('keeps the generic sentence when a stopped run crashed rather than refused', () => {
+    const payload = {
+      message: 'Workflow execution failed',
+      rootCauseMessage: 'NullPointerException at node n_12 reading record e_6ae1a3d90b29da15b98ab40e',
+      output: { message: 'internal: lookup failed' },
+    }
+    expect(failureMessage({ payload }, 'fb')).toBe('Workflow execution failed')
+  })
+
   it('leaves a specific message alone even when a root cause is present', () => {
     const payload = { message: 'Not allowed', rootCauseMessage: 'stack detail' }
     expect(failureMessage({ payload }, 'fb')).toBe('Not allowed')
