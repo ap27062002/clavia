@@ -7,8 +7,13 @@ import { PlaybookMark } from '@/clavia/artifact/components/icons'
 
 const CARD = '[data-type="interface-thumbnail"], [data-type="card-thumbnail"]'
 
-/** A copilot card is a playbook's when its second line reads "Playbook · v<n>". */
-const isPlaybookCard = (card: HTMLElement) => /^\s*Playbook\b/m.test(card.innerText.split('\n').filter(Boolean)[1] ?? '')
+/**
+ * A copilot card is a playbook's when its subtitle reads exactly "Playbook · v<n>". The card
+ * carries no artifact type in the DOM, so its own subtitle element is matched whole, never a
+ * wrapped title line; `textContent` reads it without forcing layout.
+ */
+const isPlaybookCard = (card: HTMLElement) =>
+  /^\s*Playbook\s*·\s*v\d+\s*$/.test(card.querySelector('[data-block-type="Typography"][data-variant="text-xs"]')?.textContent ?? '')
 
 /**
  * The copilot's playbook cards, made ours. Like ClaviaAvatars, each card's icon gets a slot of
@@ -27,10 +32,11 @@ export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDi
     const el = root.current
     if (!el) return
     const scan = () => {
+      frame = 0
       const found: HTMLElement[] = []
       el.querySelectorAll<HTMLElement>(CARD).forEach((card) => {
         // a card draws its words a moment after its frame: unmarked until it says what it is
-        if (!isPlaybookCard(card)) return
+        if (!('lbPlaybook' in card.dataset) && !isPlaybookCard(card)) return
         card.dataset.lbPlaybook = ''
         const icon = card.querySelector<HTMLElement>('[data-block-type="Icon"]')
         if (!icon) return
@@ -44,13 +50,21 @@ export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDi
       })
       setSlots((prev) => (prev.length === found.length && prev.every((x, i) => x === found[i]) ? prev : found))
     }
+    // once a frame at most, however many tokens a streaming reply writes in it
+    let frame = 0
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(scan)
+    }
     scan()
-    const watch = new MutationObserver(scan)
+    const watch = new MutationObserver(later)
     watch.observe(el, { childList: true, subtree: true, characterData: true })
     const click = (e: MouseEvent) => {
       if (!open.current) return
       const card = (e.target as Element | null)?.closest<HTMLElement>(CARD)
       if (!card || !el.contains(card) || !isPlaybookCard(card)) return
+      // a control of the card's own (a menu, a download) keeps its own click
+      const control = (e.target as Element).closest('button, a, [role="button"], [role="menuitem"]')
+      if (control && control !== card && card.contains(control)) return
       e.preventDefault()
       e.stopPropagation()
       open.current()
@@ -58,6 +72,7 @@ export default function PlaybookCards({ root, onOpen }: { root: RefObject<HTMLDi
     el.addEventListener('click', click, true)
     return () => {
       watch.disconnect()
+      cancelAnimationFrame(frame)
       el.removeEventListener('click', click, true)
     }
   }, [root])

@@ -223,8 +223,8 @@ function PlaybookCopilot({
         chatId={chatId}
         {...CLAVIA_COPILOT}
         size="sm"
-        // copy, like and dislike under each reply, and the mic in the composer, as the Word
-        // add-in's copilot has them (LB-229); Retry stays off (CLAVIA_COPILOT says why)
+        // copy, like and dislike under each reply, as the Word add-in's copilot has them
+        // (LB-229); Retry stays off (CLAVIA_COPILOT says why). Dictation is not wired here.
         showMessageActions
         addOns={PLAYBOOK_ADDONS}
         placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}
@@ -406,7 +406,9 @@ function ImportAgentPlaybook({
   // create chat follows the playbook the agent built, brought in first if it is not yet ours.
   openCard.current = () => {
     if (!isNew) return openArtifact(playbookArtifact(playbookKey), { route: pathname })
-    if (!chatId) return
+    // one at a time: a second click before the first import lands would import it again
+    if (!chatId || opening.current) return
+    opening.current = true
     void readConversation(chatId)
       .then((got) => {
         const agent = got ? agentPlaybookOf(got.messages) : undefined
@@ -417,6 +419,9 @@ function ImportAgentPlaybook({
         return bringIn(agent)
       })
       .catch(() => toast("Clavia's playbook could not be opened."))
+      .finally(() => {
+        opening.current = false
+      })
   }
 
   // the canvas standing when this page opened. Read once the copilot's config can read a
@@ -465,6 +470,10 @@ function ImportAgentPlaybook({
   // re-renders (an import changes the callbacks), so it reads the latest through refs and
   // stops only when this chat goes.
   const was = useRef(false)
+  const opening = useRef(false)
+  // the chat and playbook on screen: a read-back started for another one stops
+  const here = useRef('')
+  here.current = `${chatId}|${playbookKey}`
   const now = useRef({ bringIn, readConversation })
   now.current = { bringIn, readConversation }
   const alive = useRef(true)
@@ -485,14 +494,18 @@ function ImportAgentPlaybook({
     // The reply's canvas can be written a moment after the reply ends: read until the
     // conversation is done and its newest canvas is not the one already here, a few times,
     // then bring in what is there (LB-218: a v2 read too early came back as v1 and was dropped)
+    const mine = `${chatId}|${playbookKey}`
     const readBack = (tries: number) => {
       void now.current
         .readConversation(chatId)
         .then((got) => {
-          if (!alive.current) return
+          if (!alive.current || here.current !== mine) return
           const agent = got ? agentPlaybookOf(got.messages) : undefined
-          const early = !got || got.generating || !agent || sigOf(agent) === opened.current || sigOf(agent) === done.current
-          if (early && tries < 4) {
+          // still writing: worth the full wait. The same canvas as before is most often a reply
+          // with none of its own (text only), so it is looked at once more, not four times
+          const writing = !got || got.generating
+          const same = !agent || sigOf(agent) === opened.current || sigOf(agent) === done.current
+          if ((writing && tries < 4) || (same && tries < 1)) {
             setTimeout(() => readBack(tries + 1), 1200 * (tries + 1))
             return
           }
@@ -501,7 +514,7 @@ function ImportAgentPlaybook({
         .catch(() => {})
     }
     readBack(0)
-  }, [generating, chatId, isNew, refresh, noteOpened])
+  }, [generating, chatId, isNew, playbookKey, refresh, noteOpened])
 
   return null
 }
