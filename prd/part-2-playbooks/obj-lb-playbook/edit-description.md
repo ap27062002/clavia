@@ -34,6 +34,9 @@ it shortly after typing stops, with the playbook's last change.
 rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
 automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor). So this page is
 the target.
+On the server, op `set_description` of the edit automation writes the description only when it
+differs from the stored one (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "case 'set_description':"). No screen calls it yet, which is why
+the mark `ours: no-code-yet` stays.
 
 ## 2. Rules
 
@@ -55,6 +58,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/usePlaybookEditor.ts "description: next.description !== base.description ? next.description : current.description,"
   - fe:clavia/playbooks/PlaybookView.tsx "Clavia reads this to pick it for a contract."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (d != cur) pbUpdates << set('description', d)"
 ```
 
 When the save waits and how a failed save is shown is obj-lb-playbook-clause.r.typing-saves-after-700-ms.
@@ -96,6 +100,7 @@ examples: [obj-lb-playbook.edit-description.x.an-archived-one]
 proofs: []
 sources:
   - pm:answers.md "while a playbook is archived its title and description cannot be changed either; restore it to a draft to change anything"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 ## 3. Examples

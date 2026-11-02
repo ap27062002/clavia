@@ -27,6 +27,9 @@ deleted clauses again. Marked `ours: no-code-yet`: the new row is to be made by 
 person is an editor (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser makes it,
 unchecked (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Where the new clause
 lands and what it holds stay as written here.
+Op `add_clause` of the edit automation is that automation, deployed; it refuses a key already on the
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). The sheet does not call it
+yet, so `ours: no-code-yet` stays on this page.
 
 A section is not a record (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so
 adding a section is adding one clause under a new section name. Each add starts

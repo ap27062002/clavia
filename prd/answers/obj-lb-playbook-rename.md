@@ -28,6 +28,9 @@ Today the name goes straight from the browser into the row
 (obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
 automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor), and today's
 browser checks move into it. So this page is the target.
+The server half is built: op `rename` of the edit automation trims the name and writes it with the
+last change (obj-lb-playbook.r.every-write-checks-the-editor says who it refuses). The app still
+renames through the browser, so this page keeps `ours: no-code-yet`.
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one
 (obj-lb-playbook.rename.r.a-blank-name). The agent finds a published playbook by its current name,

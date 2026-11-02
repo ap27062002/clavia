@@ -32,6 +32,8 @@ no-code-yet`: the words are to be saved by an editor-checked automation
 (obj-lb-playbook.r.every-write-checks-the-editor), and today the browser saves them with no check
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Which fields an edit writes stays
 as written here.
+The server side exists as op `edit_clause` of the edit automation, and it refuses a field it does not
+know (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Unknown clause field: "). Until the sheet calls it, the page stays `ours: no-code-yet`.
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.
@@ -56,6 +58,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const edited = editedSince(want, was)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const row = { ...toPayload(have), ...edited } as typeof want"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "List fs = WORDING.findAll { f2.containsKey(it) }"
 ```
 
 When the same field is changed in two places at once, the last write wins
@@ -80,6 +83,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),"
   - fe:clavia/playbooks/PlaybookView.tsx "{c.topic || 'Untitled clause'}"
   - fe:clavia/playbooks/PlaybookView.tsx "{value?.trim() || 'Not set'}"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "kept[k] = val == null ? '' : val.toString()"
 ```
 
 Publish reads a Starting Position of spaces only as empty, because it trims the words first

@@ -31,6 +31,9 @@ deleted clauses again. Marked `ours: no-code-yet`: the new row is to be made by 
 person is an editor (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser makes it,
 unchecked (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Where the new clause
 lands and what it holds stay as written here.
+Op `add_clause` of the edit automation is that automation, deployed; it refuses a key already on the
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). The sheet does not call it
+yet, so `ours: no-code-yet` stays on this page.
 
 A section is not a record (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so
 adding a section is adding one clause under a new section name. Each add starts
@@ -58,6 +61,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "const section = secName && names.includes(secName) ? secName : (names[names.length - 1] ?? 'General')"
   - fe:data/playbooks.ts "export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`"
   - fe:clavia/playbooks/usePlaybookEditor.ts "if (!have) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "at = list.findIndexOf { it.key == after } + 1"
 ```
 
 The new clause has no title, so it shows as "Untitled clause", and the cursor goes into its title
@@ -106,7 +110,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "rowsRef.current.delete(was.id)"
-  - live:playbook.restore_version.v2.ts "def pc = txt(p['playbook_clause'])"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def pc = txt(p['playbook_clause'])"
 ```
 
 The row it writes gets a new record id; only the clause key is the same. Undo puts back the whole

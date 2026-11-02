@@ -26,10 +26,13 @@ menu. The older version's clauses are written back into the playbook as its draf
 published: the published version, and what reviews use, stay as they were until someone publishes.
 A history row records who restored which version and when.
 
-**Nothing starts this today.** `LB | playbook.restore_version` exists (v2 on the tenant), and the
-app's wrapper is never called (fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {").
-The control `screen.playbook-artifact.restore-version` is not built. Today the automation lets only
-the owner restore and writes no history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
+**Nothing starts this today.** `LB | playbook.restore_version` exists (v5 is deployed and is the
+export quoted here, LB-307), and the app's wrapper is never called
+(fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {"). The control
+`screen.playbook-artifact.restore-version` is not built. Since v5 the automation refuses an
+anonymous caller first (be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
+then anyone but the owner, then an archived playbook, and it never writes the status. It still lets
+only the owner restore and writes no history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
 so both are gaps.
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md))

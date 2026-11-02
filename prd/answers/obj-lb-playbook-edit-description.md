@@ -29,6 +29,9 @@ it shortly after typing stops, with the playbook's last change.
 rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
 automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor). So this page is
 the target.
+On the server, op `set_description` of the edit automation writes the description only when it
+differs from the stored one (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "case 'set_description':"). No screen calls it yet, which is why
+the mark `ours: no-code-yet` stays.
 
 (from [part-2-playbooks/obj-lb-playbook/edit-description.md](../part-2-playbooks/obj-lb-playbook/edit-description.md))
 

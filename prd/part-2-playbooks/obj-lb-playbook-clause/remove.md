@@ -31,6 +31,9 @@ no-code-yet`, for two gaps. First, the delete is to run in an automation that ch
 (obj-lb-playbook.r.every-write-checks-the-editor); today the browser deletes the row unchecked
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Second, a clause delete is to ask
 first, as a section delete does; today the bin on a clause deletes at once.
+For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
+so this page keeps `ours: no-code-yet`.
 
 The clauses after it are numbered again (obj-lb-playbook-clause.r.order-is-worked-out-on-each-save),
 and a section left with no clause is gone (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share).
@@ -103,6 +106,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((c) => c.section !== name)))"
   - fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)"
   - fe:clavia/playbooks/PlaybookView.tsx "toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) } })"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "List list2 = L.findAll { !(it.key in ks) }"
 ```
 
 A section's clauses are deleted one by one. If one delete fails, the ones before it are gone and the
@@ -124,8 +128,8 @@ examples: [obj-lb-playbook-clause.remove.x.v1-still-holds-liability]
 proofs: []
 sources:
   - pm:answers.md "a version is saved only on publish and on duplicate"
-  - live:playbook.restore_version.v2.ts "upserts the snapshot's clause rows"
-  - live:playbook.restore_version.v2.ts "def ck = key + '-' + id"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def ck = key + '-' + id"
 ```
 
 A delete writes no version, so the published version is not changed either. Reviews keep reading

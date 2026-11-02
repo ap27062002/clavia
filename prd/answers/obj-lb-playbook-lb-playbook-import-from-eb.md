@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the playbook's card under a reply" on Playbook chat (a reply that built or changed the playbook); "Autosave: a reply ends" on Playbook chat (`event: auto`, when the agent's reply ends).
 - **Where the code starts it:** `screen.playbook-chat.reply-done`, `screen.playbook-chat.reply-card`.
-- **Its own rules:** 10 (5 decided, 5 today).
+- **Its own rules:** 11 (5 decided, 5 today, 1 unknown).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook.l.source-eb-playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -27,11 +27,12 @@ with the canvas id the reply names. The automation maps the agent's sections and
 clause rows. A first import makes a new draft; a later one updates the same playbook, found by
 `source_eb_playbook_id`.
 
-**Which code runs is not fully known.** Version 3 is saved and is quoted here. Version 2 is deployed,
-and it is not in the repo (f.playbook-import-deployed-version-unknown). So whether the deployed
-import still writes a version row cannot be read from the code. The PM decided it must not
-(obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v3 writes none
-(live:playbook.import_from_eb.v3.ts "It writes no version: a version is what a publish takes").
+**Version 7 is deployed, and it is the export quoted here** (LB-306). It refuses an anonymous
+caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
+finds our playbook by `source_eb_playbook_id` alone, and reads the clause rows of these playbooks
+only, page by page. The PM decided an import writes no version row
+(obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
 
 The newer-wins check is in the browser, not in the automation. Before the call, the browser also
 writes our row itself to tag it, with no server check
@@ -71,6 +72,11 @@ writes our row itself to tag it, with no server check
 **If** a later import into a published playbook carries a name that another published playbook already has, **then the system shall** bring in the clauses and the description, keep our playbook's own name, and say that the agent's name is taken.
 - Status: decided; open: q.obj-lb-playbook-import-taken-name.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-picks-a-taken-name: Given "NDA" and Ana's "SaaS Reseller" are both published. When the agent renames its copy of "SaaS Reseller" to "NDA" and changes a clause, and the reply ends. Then the clause change is brought in, and the name stays "SaaS Reseller"; the screen says the name "NDA" is taken by another published playbook; read back: the Playbooks list, read again, still shows "SaaS Reseller".
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name · What a first import does when another playbook already has the agent's name
+**When** a first import makes a new draft whose agent name another playbook of ours already holds, **the system shall** do what q.obj-lb-playbook-import-first-taken-name decides. Today it makes the draft under the agent's name and adds a note naming the other playbook.
+- Status: unknown; open: q.obj-lb-playbook-import-first-taken-name.
+- Example obj-lb-playbook.lb-playbook-import-from-eb.x.a-first-import-meets-a-taken-name: Given a playbook of ours is already named "Mutual NDA". When Ana starts Build with AI, and the agent's new playbook is also named "Mutual NDA". Then today a new draft named "Mutual NDA" is made, and the message notes that its name is shared with the other playbook; read back: the Playbooks list, read again, shows two playbooks named "Mutual NDA".
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed · Clauses the agent's copy no longer holds are removed, even one a review cites
 **When** a later import runs, **the system shall** delete every clause row of our playbook that the agent's copy no longer holds, even one a contract review cites, since that review goes on reading the clause's pinned wording.
@@ -147,6 +153,7 @@ None: no row on its page says the screen and the system disagree.
 - [q.playbook-publish-who-edits](../part-2-playbooks/obj-lb-playbook/00-about.md) (one-way door, answered): Who besides the owner may edit a playbook? If no answer: wait.
 - [q.e-playbook-import-wins-when-newer](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) (two-way door, answered): When the agent's playbook and ours both changed, which one wins, and is the person warned? If no answer: as today: the agent's is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning (recommended).
 - [q.obj-lb-playbook-clause-archived-is-read-only](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) (two-way door, answered): May the clauses of an archived playbook be edited, added or removed? If no answer: no, read only: restore it to a draft first (recommended).
+- [q.obj-lb-playbook-import-first-taken-name](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) (two-way door, open): A first import makes a new draft. If another playbook of ours already has the agent's name, what happens? Today the draft takes the agent's name, and the import's message notes the clash. If no answer: make the draft under the agent's name and note the clash, as today (recommended).
 - [q.obj-lb-playbook-import-taken-name](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) (two-way door, answered): A later import sets a published playbook's name from the agent's copy. If that name is another published playbook's, what happens? If no answer: bring the rest in, keep our name, and say the name is taken (recommended).
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

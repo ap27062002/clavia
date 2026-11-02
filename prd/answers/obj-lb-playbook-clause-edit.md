@@ -27,6 +27,8 @@ no-code-yet`: the words are to be saved by an editor-checked automation
 (obj-lb-playbook.r.every-write-checks-the-editor), and today the browser saves them with no check
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Which fields an edit writes stays
 as written here.
+The server side exists as op `edit_clause` of the edit automation, and it refuses a field it does not
+know (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Unknown clause field: "). Until the sheet calls it, the page stays `ours: no-code-yet`.
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.

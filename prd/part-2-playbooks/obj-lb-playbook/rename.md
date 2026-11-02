@@ -33,6 +33,9 @@ Today the name goes straight from the browser into the row
 (obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
 automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor), and today's
 browser checks move into it. So this page is the target.
+The server half is built: op `rename` of the edit automation trims the name and writes it with the
+last change (obj-lb-playbook.r.every-write-checks-the-editor says who it refuses). The app still
+renames through the browser, so this page keeps `ours: no-code-yet`.
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one
 (obj-lb-playbook.rename.r.a-blank-name). The agent finds a published playbook by its current name,
@@ -59,6 +62,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "name: to, updated_at: Date.now() })"
   - fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "pbUpdates << set('name', str(v('name')))"
 ```
 
 The header's name field also folds runs of spaces into one
@@ -82,6 +86,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Nothing to change; nothing was written."
 ```
 
 #### obj-lb-playbook.rename.r.a-blank-name · An emptied name keeps the old name, everywhere
@@ -101,6 +106,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const name = keep && next && !untouched ? next : was.current"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A playbook needs a name; the old name was kept. Nothing was written."
 ```
 
 Today the dialog and the header already keep the old name, and the sheet's title saves the empty
@@ -144,9 +150,11 @@ examples: [obj-lb-playbook.rename.x.an-archived-one]
 proofs: []
 sources:
   - pm:answers.md "while a playbook is archived its title and description cannot be changed either; restore it to a draft to change anything"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 Today Rename and the sheet's title stay open on an archived playbook (f.playbook-archived-name-editable).
+`LB | playbook.edit` refuses the rename on the server, but the screens do not call it yet.
 
 #### obj-lb-playbook.rename.r.the-dialog-offers-undo · The Rename dialog offers Undo, which writes the old name back
 **When** a rename from the dialog is written, **the system shall** close the dialog, make the row glow and say "Renamed to “<name>”" with Undo; Undo writes the old name back, and says "The old name could not be put back." when it fails.
