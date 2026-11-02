@@ -328,11 +328,11 @@ def split_sources(v):
 
 
 def resolve(source, aliases):
-    """(full path, line, quote) for alias:path:line "quote", or None."""
+    """(full path, quote) for alias:path "quote", or None."""
     m = SRC.fullmatch(source.strip())
-    if not m or m.group(1) not in aliases:
+    if not m or m["alias"] not in aliases:
         return None
-    return os.path.join(aliases[m.group(1)], m.group(2)), int(m.group(3)), m.group(4)
+    return os.path.join(aliases[m["alias"]], m["path"]), m["quote"]
 
 
 def is_code_source(source, aliases, book):

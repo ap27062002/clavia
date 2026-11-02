@@ -6,6 +6,7 @@ It reads <slice-dir>/tasks.md, proofs.md and chg.md (if there), and the book.
 It picks the UnifyApps Headless agent of each task from its entity, groups the tasks into one
 brief per agent call, puts the briefs in build order, and copies in every book row
 and proof each brief must quote, word for word.
+It also copies each row of <work>/tool-limits.md whose tool the brief's agent uses into its care table.
 It leaves "<fill: ...>" marks where an agent must think: how to read each row for
 this build, what to take care of, what not to touch, and the read-back to return.
 check.py fails while any mark is left.
@@ -16,8 +17,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (AGENT_FOR_ENTITY, CARES, CARE_WORDS, KEEP_AS_IS, READS_OF_AGENT, SIDES_OF_AGENT,  # noqa: E402
-                    TEST_KIND_OF_AGENT, BookText, cell, entity_kind, read_proof_tests, read_proofs,
-                    read_tasks, test_agents)
+                    TEST_KIND_OF_AGENT, BookText, cell, entity_kind, limit_care, limits_for, read_limits,
+                    read_proof_tests, read_proofs, read_tasks, test_agents)
 
 AGENT_ORDER = ["ua:fde-agent", "ua:automation-agent", "ua:agent-builder", "ua:app-agent",
                "ua:code-app-agent", "ua:page-reviewer", "ua:test-author-agent"]
@@ -118,7 +119,7 @@ def think_rows(b, book):
     return rows
 
 
-def write(slice_dir, book_dir, briefs, tasks, proofs, book):
+def write(slice_dir, book_dir, briefs, tasks, proofs, book, limits=()):
     sid = os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
     out = ["---", f"id: nebula-brief.{sid.removeprefix('slice.')}", "kind: nebula-brief", f"slice: {sid}",
            f"book: {book_dir}", "status: draft", "---", "",
@@ -158,6 +159,8 @@ def write(slice_dir, book_dir, briefs, tasks, proofs, book):
                 "### What to take care of", "", "| care | for this build | source |", "|---|---|---|"]
         for c in CARES:
             out.append(f"| {c} | <fill: {CARE_WORDS[c]}; or n/a: reason> | <fill: code quote or book id> |")
+        for lim in limits_for(b["agent"], limits):
+            out.append("| " + " | ".join(cell(v) for v in limit_care(lim)) + " |")
         out += ["", "### What not to touch", "",
                 "- Releases: no deploy and no publish. release-to-test (S7) does them with the person's yes.",
                 "- Old rows: no backfill and no data fix. release-to-test (S7) moves old data."]
@@ -197,7 +200,7 @@ def main():
     book = BookText(a.book, os.path.join(a.slice_dir, "chg.md"), os.path.join(a.slice_dir, "cases.md"))
     briefs = plan(tasks, read_proof_tests(os.path.join(a.slice_dir, "proofs.md")))
     with open(dst, "w") as fh:
-        fh.write(write(a.slice_dir, a.book.rstrip("/"), briefs, tasks, proofs, book))
+        fh.write(write(a.slice_dir, a.book.rstrip("/"), briefs, tasks, proofs, book, read_limits(a.slice_dir)))
     print(f"wrote {dst}: {len(briefs)} briefs, {len(tasks)} tasks, "
           f"{len(set(range(1, 1 + max((b['wave'] for b in briefs), default=0))))} waves")
 

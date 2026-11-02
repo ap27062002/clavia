@@ -15,4 +15,4 @@ One meaning per word. "Code word" is the name in the code. "Not the same as" nam
 <!-- EXAMPLE ROW below (made-up projects-and-tasks app). Replace it. -->
 | id | word | meaning | code word | not the same as | thing | source |
 |---|---|---|---|---|---|---|
-| word.archive | archive | end a project; it stays readable but takes no new tasks | `status = archived` | delete, which never happens to a project | project | app:server/projects.py:1 "There is no delete." |
+| word.archive | archive | end a project; it stays readable but takes no new tasks | `status = archived` | delete, which never happens to a project | project | app:server/projects.py "There is no delete." |

@@ -4,6 +4,7 @@ kind: action
 thing: chat-thread
 verb: create
 title: Take in a conversation another screen wrote
+feature: feat.chat-flows.scope.two-prefixes-are-not-flows
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.project-page.chat, screen.template-page.create-draft]
 started_by: []
@@ -47,16 +48,16 @@ questions: []
 examples: [chat-thread.seed.x.takes-what-it-is-given]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:283 "seed: (thread) => {"
-  - fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
-  - fe:clavia/chat/chatStore.ts:285 "return thread.id"
+  - fe:clavia/chat/chatStore.ts "seed: (thread) => {"
+  - fe:clavia/chat/chatStore.ts "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
+  - fe:clavia/chat/chatStore.ts "return thread.id"
 ```
 
 Both opening exchanges are written by the screen that hands them over, and both put words in the
 person's own bubble that the person never said: a project's chat opens with the project's stored
 question, and a template's draft opens with a sentence asking for that template to be drafted
-(`fe:clavia/projects/ProjectPage.tsx:50 "{ role: 'user', text: c.q },"`,
-`fe:clavia/templates/TemplatePage.tsx:269 "{ role: 'user', text: `Draft ${/^[aeiou]/i.test(t.name) ? 'an' : 'a'} ${t.name}${who ? ` for ${who}` : ''}.` },"`).
+(`fe:clavia/projects/ProjectPage.tsx "{ role: 'user', text: c.q },"`,
+`fe:clavia/templates/TemplatePage.tsx "{ role: 'user', text: `Draft ${/^[aeiou]/i.test(t.name) ? 'an' : 'a'} ${t.name}${who ? ` for ${who}` : ''}.` },"`).
 The same thing is done by chat-thread.playbook-thread, and what it costs a reader is set out there.
 
 #### chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone · A conversation already there is returned untouched
@@ -74,8 +75,8 @@ questions: []
 examples: [chat-thread.seed.x.a-handle-already-in-the-list-is-left-alone]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
-  - fe:clavia/projects/ProjectPage.tsx:46 "id: `proj-ses-${p.id}-${c.id}`,"
+  - fe:clavia/chat/chatStore.ts "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
+  - fe:clavia/projects/ProjectPage.tsx "id: `proj-ses-${p.id}-${c.id}`,"
 ```
 
 Which of the two screens this protects is decided by how each builds its handle. A project chat's
@@ -99,8 +100,8 @@ questions: []
 examples: [chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time]
 proofs: []
 sources:
-  - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
-  - fe:clavia/data/pbFormat.ts:5 "export const pbUid = (pre: string) => `${pre}-${Math.random().toString(36).slice(2, 7)}`"
+  - fe:clavia/templates/TemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
+  - fe:clavia/data/pbFormat.ts "export const pbUid = (pre: string) => `${pre}-${Math.random().toString(36).slice(2, 7)}`"
 ```
 
 Two drafts of the same template are two different pieces of work, so a conversation each is the
@@ -164,7 +165,7 @@ no draft id, so neither chat-thread.l.playbook nor chat-thread.l.draft has anyth
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.seed~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation is untouched, and the conversation taken in has no reply running in it: every turn it arrives with is already finished, and this action starts none | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn | today | fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))" |
+| chat-thread.seed~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation is untouched, and the conversation taken in has no reply running in it: every turn it arrives with is already finished, and this action starts none | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn | today | fe:clavia/chat/chatStore.ts "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

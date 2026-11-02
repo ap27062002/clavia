@@ -11,7 +11,7 @@ by a person yet. It starts a batch only when there are `--size` of them, or with
 batch to `<pm>/carry-in.json` and prints the brief for the run (`agents/carry-in.md`).
 
 `check` reads the book after the run and, for each answer in the batch, checks that:
-1. the question is `status: answered`, and its `answer` quotes its row, `pm:answers.md:<line>`;
+1. the question is `status: answered`, and its `answer` quotes its row, `pm:answers.md`;
 2. no rule or row still waits on it (write-prd's K50, for this question only);
 3. a one-way door has a decision page that `answers:` it, decided by a person, never `agent`.
 For a slice question it checks the block is still answered, a decision page of the slice answers it,
@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import next_questions  # noqa: E402
 import md  # noqa: E402
-from parse import parse  # noqa: E402
+from parse import SRC, parse  # noqa: E402
 
 CARD = os.path.join(os.path.dirname(HERE), "agents", "carry-in.md")
 
@@ -63,6 +63,7 @@ def start(book, pm, size=5, all_=False):
     state["running"] = {
         "ids": [i["id"] for i in batch],
         "lines": {i["id"]: i["row"]["line"] for i in batch if not i.get("slice")},
+        "answers": {i["id"]: i["row"]["answer"] for i in batch if not i.get("slice")},
         "slices": {i["id"]: i["slice_dir"] for i in batch if i.get("slice")},
         "open_before": open_ids(book, pm, B),
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -96,13 +97,14 @@ def brief(book, pm, batch):
     return "\n".join(lines)
 
 
-def problems(B, qid, line):
+def problems(B, qid, row_answer):
     q = B["questions"].get(qid, {})
     out = []
     if q.get("status", "").strip() != "answered":
         return ["the question is still open in the book"]
-    if f"pm:answers.md:{line}" not in q.get("answer", ""):
-        out.append(f"its answer does not quote pm:answers.md:{line}")
+    if not any(m["alias"] == "pm" and m["path"] == "answers.md" and m["quote"] in row_answer
+               for m in SRC.finditer(q.get("answer", ""))):
+        out.append('its answer does not quote its row: pm:answers.md "<words from the answer cell>"')
     for rid, d in sorted(B["rules"].items()):
         qs = md.as_list(d.get("questions"))
         if qid in qs and d.get("status") in ("unknown", "conflict") and all(
@@ -167,7 +169,7 @@ def check(book, pm):
         in_slice.update(slice_problems(book, sdir, [q for q in run["ids"] if slices.get(q) == sdir]))
     carried, returned = [], {}
     for qid in run["ids"]:
-        bad = in_slice.get(qid, []) if qid in slices else problems(B, qid, run["lines"][qid])
+        bad = in_slice.get(qid, []) if qid in slices else problems(B, qid, run.get("answers", {}).get(qid, ""))
         if bad:
             returned[qid] = {"reason": "; ".join(bad), "after_line": run["lines"].get(qid)}
             if qid in slices:

@@ -21,7 +21,7 @@ id: dec.2026-11-01.sync-timing-matches-the-code
 question: What timing does Word comment sync follow, in each direction?
 options: [match the code: no "within a minute" promise — pull waits for the same 10-minute idle window reclaim already uses, and push waits while Word has unsaved changes (recommended); keep "within a minute" as the target, and treat the code's waits as a bug to close; leave it for devs]
 chosen: match the code: no "within a minute" promise — pull waits for the same 10-minute idle window reclaim already uses, and push waits while Word has unsaved changes
-reason: pm:answers.md:175 "match the code: no"
+reason: pm:answers.md "match the code: no"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

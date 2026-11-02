@@ -4,6 +4,7 @@ kind: action
 thing: project
 verb: create
 title: Create a project
+feature: feat.tasks.scope.projects
 who_may: [actor.member]
 started_from: [screen.project-list.new-project]
 touches: []
@@ -40,7 +41,7 @@ questions: []
 examples: [project.create.x.empty-name]
 proofs: []
 sources:
-  - app:server/projects.py:8 "name is required"
+  - app:server/projects.py "name is required"
 ```
 
 ## 3. Examples

@@ -426,7 +426,7 @@ def run(book, slice_dir, final=False, inventory=None):
             if m.group(1) not in B["defs"] and m.group(1) not in rows:
                 bad.append(f"{rid}: source names {m.group(1)}, which the book does not have")
         elif not SRC.fullmatch(src):
-            bad.append(f"{rid}: source '{src}' is not alias:path:line \"quote\" or see <id>")
+            bad.append(f"{rid}: source '{src}' is not alias:path \"quote\" or see <id>")
         elif why := quote_found(src, alias_map):
             bad.append(f"{rid}: source does not resolve: {why}")
         if blank(r["why no build"]):

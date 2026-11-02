@@ -59,12 +59,12 @@ A feature written now would therefore be a page about a call that 404s, not a pa
 
 ### What was replaced, later on 2026-10-30
 The question §3 said was the PM's call and nobody else's was put to them, and they reversed this decision.
-pm:answers.md:82 "documents come back into scope, reversing dec.2026-10-28.intake-documents-out".
+pm:answers.md "documents come back into scope, reversing dec.2026-10-28.intake-documents-out".
 
 The chosen option above is therefore no longer the book's answer. Three things carried the reversal, and
 each of them is a paragraph of §3 read the other way round. The ground this page gave — every control a
 message with nothing behind it — had fallen to one surviving clause, because
-pm:answers.md:82 "Upload stores for real, Compare is a deployed automation, and seven automations write the object with real refusals".
+pm:answers.md "Upload stores for real, Compare is a deployed automation, and seven automations write the object with real refusals".
 The `may_change_if` this page wrote for itself named file storage landing, and it had landed. And the one
 thing still broken, a single call answered 404, is a ticket and a depth rather than a reason to leave a
 built record undescribed.

@@ -22,7 +22,7 @@ status: draft
 id: task.complete.r.notify
 status: today
 sources:
-  - app:server.py:9 "history.write(\"done\""
+  - app:server.py "history.write(\"done\""
 ```
 
 ## 4. Ripple

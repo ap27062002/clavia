@@ -40,7 +40,7 @@ judged: <the hash python3 <plugin>/scripts/judged.py <slice-dir>/tasks.md prints
 <!-- EXAMPLE ROW below. -->
 | id | row | task | does the task really build or re-check it | evidence |
 |---|---|---|---|---|
-| s.1 | project.archive~task.s.reminder-due | task:archive-cancels-every-reminder | yes: the task removes the 200 cap that skips tasks | app:server/projects.py:18 "cancelled" |
+| s.1 | project.archive~task.s.reminder-due | task:archive-cancels-every-reminder | yes: the task removes the 200 cap that skips tasks | app:server/projects.py "cancelled" |
 
 ## 3. Send back
 None: nothing to send back.

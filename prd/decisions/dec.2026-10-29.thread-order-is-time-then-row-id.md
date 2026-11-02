@@ -11,13 +11,13 @@ status: agreed
 The old thread had an order number. A writer read the highest number on the request and added one, and
 the read ordered by that number, then the clock, then the row id. LB-72 moved the thread to
 `legal_activity`, which has **no order number at all**: the read now sorts by the clock and then by
-the row's own id (`fe:data/intakeRecords.ts:1999 "{ field: 'properties.at', order: 'DESC' }"` and
-`fe:data/intakeRecords.ts:2000 "{ field: 'id', order: 'DESC' }"`, both descending since LB-97, with
+the row's own id (`fe:data/intakeRecords.ts "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts "{ field: 'id', order: 'DESC' }"`, both descending since LB-97, with
 the adapted list turned round before it is drawn —
-`fe:data/intakeRecords.ts:2015 ".map(adaptActivity)"` — so the keys and their order
+`fe:data/intakeRecords.ts ".map(adaptActivity)"` — so the keys and their order
 are the ones chosen here and the thread still reads oldest-first), and the three automations that used
 to allocate the number say in their own deployment notes that the allocation went with the move
-(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json "seq allocation and duplicate retry removed"`).
 
 So the first key of the ordering is gone, and with it the only record of which of two writes landed
 first. Ticket LB-52, which the old code's comment named as the open fix for two posts sharing a
@@ -31,7 +31,7 @@ id: dec.2026-10-29.thread-order-is-time-then-row-id
 question: What orders a request's thread now that the order number is gone, and should a field record the order in which entries were written?
 options: [ordering a thread by time and then by the row's own id is enough, no field records write order, and the book says plainly that two entries landing in the same millisecond may read in the wrong order; an order number is restored on legal_activity and every writer allocates it, so the order of writing is always recoverable; the store hands out a counter per request and the thread is ordered by it, so no writer has to allocate anything; ordering by time alone, with two entries in one millisecond left in whatever order the store returns them]
 chosen: ordering a thread by time and then by the row's own id is enough, no field records write order, and the book says plainly that two entries landing in the same millisecond may read in the wrong order
-reason: the PM answered on 2026-10-29, pm:answers.md:31 "ordering a thread by time and then by row id is enough, and no field needs to record write order". The second half of the answer is a condition on how it is written, not a caveat to be buried — pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order and the book says so rather than pretending otherwise" — so the rule this decision carries states the imperfection in its own sentence.
+reason: the PM answered on 2026-10-29, pm:answers.md "ordering a thread by time and then by row id is enough, and no field needs to record write order". The second half of the answer is a condition on how it is written, not a caveat to be buried — pm:answers.md "two entries landing in the same millisecond may read in the wrong order and the book says so rather than pretending otherwise" — so the rule this decision carries states the imperfection in its own sentence.
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
@@ -73,5 +73,5 @@ The screen that draws the thread said in its own header comment that the server 
 `(seq, at)`, over a read that no longer sorts on `seq` — a stale comment, raised for the developers as
 `f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`. It changed nothing about the
 order the code produces. LB-52 corrected it to name the read's own order
-(`fe:clavia/intake/RequestPage.tsx:421 "ordered by (at, id)"`), and gave the contract page's merge of
-its two activity reads the same row-id tiebreak (`fe:data/contracts.ts:520 "(a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)"`).
+(`fe:clavia/intake/RequestPage.tsx "ordered by (at, id)"`), and gave the contract page's merge of
+its two activity reads the same row-id tiebreak (`fe:data/contracts.ts "(a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)"`).

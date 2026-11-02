@@ -27,7 +27,7 @@ id: dec.2026-10-28.follower-is-a-person-row
 question: Where is a follower stored, given the request carries one boolean that cannot say who follows it?
 options: [a new record, one row per person per request, which also lets two people follow the same request at once and could carry a stakeholder's part in the same column; a list of member keys on the request itself; keep the single mark and read it as "somebody in legal is watching this", which is not what Follow means]
 chosen: a new record, one row per person per request, which also lets two people follow the same request at once and could carry a stakeholder's part in the same column
-reason: the PM answered on 2026-10-28, pm:answers.md:10 "a new record, one row per person per request, the same record that stores a stakeholder". One boolean on the request cannot name a person, so the Following view can only ever show everybody the same rows. A row per person per request names the person, lets two people follow one request, and is the same shape a deal-team stakeholder needs, so one record with a column for the part a person plays carries both.
+reason: the PM answered on 2026-10-28, pm:answers.md "a new record, one row per person per request, the same record that stores a stakeholder". One boolean on the request cannot name a person, so the Following view can only ever show everybody the same rows. A row per person per request names the person, lets two people follow one request, and is the same shape a deal-team stakeholder needs, so one record with a column for the part a person plays carries both.
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-28

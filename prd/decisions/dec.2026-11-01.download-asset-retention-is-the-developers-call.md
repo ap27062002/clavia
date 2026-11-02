@@ -20,7 +20,7 @@ id: dec.2026-11-01.download-asset-retention-is-the-developers-call
 question: How long should the per-person e_asset files a Download write makes be kept?
 options: [a short retention window, then swept; kept forever, same as everything else this book keeps for good; deleted right after the download link has been opened, or expires shortly after; leave it for devs]
 chosen: leave it for devs
-reason: pm:answers.md:178 "leave it for devs"
+reason: pm:answers.md "leave it for devs"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

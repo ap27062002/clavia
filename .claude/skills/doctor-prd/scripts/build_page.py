@@ -219,6 +219,13 @@ def build_page(h, jobs, app_name):
         unk += f'<p class="kv"><b>No page yet</b> · {E(", ".join(u["no_page_first"]))}</p>'
     parts.append(section("Not yet known", src.get("unknown"), unk))
 
+    if "progress" in h:
+        parts.append(section("What the person did", src.get("progress"), stats(h, [
+            ("Steps the person took", "progress.person_steps"), ("Questions asked", "progress.questions_asked"),
+            ("Proofs passed the first time", "progress.proofs_first_time"),
+            ("Proofs with a first result", "progress.proofs_run")]),
+            "Each version of product-book should make the first two smaller and the third bigger."))
+
     pm = stats(h, [("Open questions", "pm.questions_open"), ("One-way", "pm.one_way_open"), ("Two-way", "pm.two_way_open"),
                    ("Answers in the last 7 days", "pm.answers_7_days"), ("Tickets waiting on the PM", "pm.awaiting_pm"),
                    ("Oldest wait since last update (days)", "pm.awaiting_pm_oldest_days")])
@@ -226,6 +233,8 @@ def build_page(h, jobs, app_name):
 
     s = h["sync"]
     sync = stats(h, [("Tickets read", "sync.tickets_read"), ("Out of step in total", "sync.total")])
+    if isinstance(s.get("by_status"), dict):
+        sync += f'<p class="kv"><b>By status</b> · {counts(h, "sync.by_status")}</p>'
     if s.get("problem"):
         sync += f'<p class="alert">Not checked: {E(s["problem"])}.</p>'
     sync += table(["check", "count", "first 20"],

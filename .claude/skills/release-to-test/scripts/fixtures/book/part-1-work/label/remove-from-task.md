@@ -24,7 +24,7 @@ status: today
 examples: []
 proofs: []
 sources:
-  - app:server/labels.py:30 "len(task_ids) > 100"
+  - app:server/labels.py "len(task_ids) > 100"
 ```
 
 #### label.remove-from-task.r.event-keeps-id · The history row keeps the label id
@@ -37,5 +37,5 @@ status: today
 examples: []
 proofs: [proof.event-keeps-label-id]
 sources:
-  - app:server/labels.py:41 "label_id"
+  - app:server/labels.py "label_id"
 ```

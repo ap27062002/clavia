@@ -1,6 +1,6 @@
 ---
 name: doctor-prd
-description: Use when someone who oversees an app's product book wants to know its health without reading files - features and their state, gaps and bugs, open questions, what is not yet scanned or still unknown, whether the book follows the standard, and whether the issue tracker and the main branch agree with the book. Read-only. Writes one health.json and publishes one page with the top 10 jobs.
+description: Use when /next-step needs health.json, or when someone who oversees an app's product book wants to know its health without reading files - features and their state, gaps and bugs, open questions, what is not yet scanned or still unknown, whether the book follows the standard, and whether the issue tracker and the main branch agree with the book. Read-only. Writes one health.json and publishes one page with the top 10 jobs.
 ---
 
 # doctor-prd
@@ -9,6 +9,13 @@ description: Use when someone who oversees an app's product book wants to know i
 Scripts read the book, the work folder, `origin/main` and the live issue tracker, and write one
 `health.json`. One agent reads it and picks the top 10 jobs, each naming the number behind it.
 A script builds one page from both, checks it, and publishes it to the same link as last time.
+
+`/next-step` runs steps 1 to 5 before each step it picks, and reads `health.json`: `sync.by_status`
+(tickets per status key), `pm.ready_to_answer` (questions pm-loop's session can show now) and the
+book and gap numbers. `progress` holds the three numbers each version of product-book is measured
+by: `person_steps` (lines of `<work>/next-step/log.jsonl` where the person acted), `questions_asked`
+(answers a person gave on a session card) and `proofs_first_time` out of `proofs_run` (round-1
+results in each slice's `proof-results.md`).
 
 ## What it reuses
 - write-prd `check.py` (the book standard) and `generated/coverage.md`, `questions.md`.

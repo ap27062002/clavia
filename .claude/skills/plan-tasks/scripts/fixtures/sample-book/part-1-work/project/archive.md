@@ -4,6 +4,7 @@ kind: action
 thing: project
 verb: archive
 title: Archive a project
+feature: feat.tasks.scope.projects
 who_may: [actor.member]
 started_from: [screen.project-list.archive]
 touches: [task.l.project]
@@ -41,7 +42,7 @@ questions: []
 examples: [project.archive.x.tasks-stay]
 proofs: []
 sources:
-  - app:server/projects.py:17 "open tasks keep their project_id"
+  - app:server/projects.py "open tasks keep their project_id"
 ```
 
 #### project.archive.r.stop-reminders · Archiving cancels waiting reminders
@@ -59,7 +60,7 @@ questions: [q.archive-while-sending]
 examples: [project.archive.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/projects.py:18 "cancelled"
+  - app:server/projects.py "cancelled"
 ```
 
 ## 3. Examples

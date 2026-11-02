@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: domain
 title: Reconnect the editor connector after a token expires
+feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.reconnect-editor]
 started_by: []
@@ -45,7 +46,7 @@ questions: []
 examples: [legal-document.reconnect-editor.x.reconnecting-catches-up-what-was-queued]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 #### legal-document.reconnect-editor.r.the-band-clears-once-caught-up · The "Not syncing" band clears once the catch-up finishes
@@ -63,7 +64,7 @@ questions: []
 examples: [legal-document.reconnect-editor.x.the-band-clears-once-caught-up]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
 ```
 
 ## 3. Examples
@@ -134,7 +135,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred to Settings — pm:answers.md:106 "whoever can reach Settings › Connectors, not a document-page question". Not the recommended option, and not decided here: who may reconnect is a connector-permission question for the Settings chapter (part-9-settings) to settle alongside its other connector rules, once that chapter is written. Until then this page asserts no gate; who_may above is the document-page default and not a confirmed answer
+answer: deferred to Settings — pm:answers.md "whoever can reach Settings › Connectors, not a document-page question". Not the recommended option, and not decided here: who may reconnect is a connector-permission question for the Settings chapter (part-9-settings) to settle alongside its other connector rules, once that chapter is written. Until then this page asserts no gate; who_may above is the document-page default and not a confirmed answer
 ```
 
 ```question
@@ -147,5 +148,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' own call — pm:answers.md:115 "let devs decide these". Not the recommended option. This book asserts neither a disabling control nor a tolerant catch-up: which way the second press behaves is left to whoever builds this page, the same way the create and update pages leave their own same-time races to the developers
+answer: the developers' own call — pm:answers.md "let devs decide these". Not the recommended option. This book asserts neither a disabling control nor a tolerant catch-up: which way the second press behaves is left to whoever builds this page, the same way the create and update pages leave their own same-time races to the developers
 ```

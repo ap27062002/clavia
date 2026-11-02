@@ -19,7 +19,7 @@ status: open
      source: the code quote now in the rule block, from the newest saved version. EXAMPLE ROW below. -->
 | rule | proof | was | now | source | page |
 |---|---|---|---|---|---|
-| task.remind.r.send-once | proof.remind-once | decided | today | app:server/automations/send-reminders_3.json:4 "marks the reminder sent in the same write" | part-1-work/task/remind.md |
+| task.remind.r.send-once | proof.remind-once | decided | today | app:server/automations/send-reminders_3.json "marks the reminder sent in the same write" | part-1-work/task/remind.md |
 
 ## 2. Bugs
 <!-- One row per row of bugs.md, and one per proof that failed in any round (bug id fail:<proof id>).

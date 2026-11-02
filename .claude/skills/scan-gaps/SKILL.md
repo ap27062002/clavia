@@ -1,6 +1,7 @@
 ---
 name: scan-gaps
 description: Use when an app has a target product book (write-prd Way 4) and you need the list of every place its code, frontend and backend, does not do what the book says. Writes one gap row per difference into <work>/gaps/gaps.json and gaps.md, with the book row, a code quote, a severity and a slice, so a team can fix the gaps day to day. Also seeds the list from a findings file of bugs already written down.
+user-invocable: false
 ---
 
 # scan-gaps
@@ -22,7 +23,7 @@ Folder names in `<angle brackets>` come from `product-book.json` (see `SETTINGS.
 
 - **write-prd's book reader.** `scripts/common.py` imports `parse.py`, `ids.py` and `md.py` from `../write-prd/book/scripts/`. scan-gaps never reads a book page itself. If write-prd changes the book shape, scan-gaps follows.
 - **write-prd's code reader output.** `inventory.json` from `write-prd/readers/<stack>/read.py`, including its `gaps` part (actions nothing starts, automation ids with no saved file, buttons that ask for a job the automation does not do).
-- **write-prd's ids.** Book ids, source quotes (`alias:path:line "quote"`) and slice ids (`slice.<thing>-<slug>`) are the same as in the book.
+- **write-prd's ids.** Book ids, source quotes (`alias:path "quote"`) and slice ids (`slice.<thing>-<slug>`) are the same as in the book.
 - **write-prd's way of working.** Agent cards in the same 8 parts. One owner per part. A fresh reviewer who wrote nothing.
 
 One new thing: the **gap row**. write-prd's review findings judge the book. A gap row judges the code against the book, so it needs a different shape.
@@ -35,7 +36,7 @@ One new thing: the **gap row**. write-prd's review findings judge the book. A ga
 | `scripts/chunk.py` | splits a `todo/<part>.json` over 60 rows into `todo/<part>-<n>.json` chunks of at most 60, by thing |
 | `scripts/seed.py` | turns a findings file into candidate rows (`find.py --seed` calls it) |
 | `scripts/join.py` | joins candidates with the agents' `done/<part>.json` into `gaps.json` and `gaps.md` |
-| `scripts/check.py` | checks `gaps.json`: book id, source quote, kind, severity, slice, no candidate left |
+| `scripts/check.py` | checks `gaps.json`: book id, source quote, kind, severity, slice, home feature, no candidate left |
 | `scripts/pick_sample.py` | picks the 20% the fresh reviewer re-checks |
 | `scripts/show_code.py` | shows an automation's code node bodies split the way a person reads them, and checks a candidate quote |
 | `scripts/test_scan.py` | plants 3 known gaps in a tiny fixture and fails unless all 3 are found |
@@ -80,9 +81,10 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
  "part": "part-1-billing",
  "target_says": "Void an invoice. A clerk voids an open invoice. Started from: screen.invoice-list.void.",
  "code_does": "invoice statuses are open and paid only; nothing voids an invoice",
- "source": "app:server/billing.py:4 \"INVOICE_STATUSES = [\"",
+ "source": "app:server/billing.py \"INVOICE_STATUSES = [\"",
  "severity": "money",
  "slice": "slice.invoice-void",
+ "feature": "feat.billing.scope.invoices",
  "status": "confirmed",
  "reason": "",
  "found_by": "gap-confirmer-part-1",
@@ -92,11 +94,12 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 
 - `id` is `<kind>:<book id>`. A seeded row starts as `seed:<first words>` and keeps that id.
 - `book_id` is a row id from the target book (action, rule, ripple row, part-way row, control, history row, keep row), or an id the inventory has when the target book has no page for it.
-- `source` is what the code does, as `alias:path:line "3 to 8 words from that line"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch.
+- `source` is what the code does, as `alias:path "3 to 8 words from one line of the file"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch.
 - `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
+- `feature` is the row's one home feature: a row marked `in`, in the "2. In and out" table of a feature page (`feat.<page>.scope.<row>`). People get tickets feature by feature, so every row of one slice names the same one. `find.py` copies it from the `feature:` front matter of the slice's trigger action in `slices.md`, else of the row's own action (write-prd K78). A row with no action (a rule on a thing, a seeded row) gets a blank one, and the confirmer picks it. A row with no `feature` key at all was confirmed before rows had one: G12 skips it and R3 lists it, so an old gap list does not block. `join.py` keeps the key missing only when both the done row and its candidate lack it.
 - `reason` is needed when `status` is `dropped`, and on a confirmed `one-way-door` row as `cannot undo: <what is sent or lost for good>` (G10).
 - `hint` is where a seeded row came from, and where its evidence may be.
-- `keep_near` (optional) is a list, one line per guard, early return or why-comment the confirmer saw in its 20-line read around the quoted line, as `alias:path:line "quote"`. A fix of the gap must keep each one, or say why not. dev-loop's `pick.py` copies it into the group's gaps, the build brief lists it, and the review checks the diff does not remove it.
+- `keep_near` (optional) is a list, one line per guard, early return or why-comment the confirmer saw in its 20-line read around the quoted line, as `alias:path "quote"`. A fix of the gap must keep each one, or say why not. dev-loop's `pick.py` copies it into the group's gaps, the build brief lists it, and the review checks the diff does not remove it.
 
 ### Kinds
 
@@ -150,7 +153,7 @@ A seeded row has no book id and no source yet. Its part is `unplaced`. The confi
 
 A bullet that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A bullet naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one bullet.
 
-**Known platform hazards.** A trap of the app's platform (an emptiness test that lets an empty value through, a library's own address rule) is fixed once and then ships again, when it is written only in notes no scan reads. Write it in the app's settings as `platform.hazards` (`SETTINGS.md`): one sentence, and the code text that marks a line that may fall in it. `find.py` lists every code line under the inventory's code roots that holds that text, saved automation files too, as a candidate `seed:hazard-<words>@<alias>:<path>:<line>`, part `unplaced`. The confirmer drops each line the hazard cannot reach, quoting why.
+**Known platform hazards.** A trap of the app's platform (an emptiness test that lets an empty value through, a library's own address rule) is fixed once and then ships again, when it is written only in notes no scan reads. Write it in the app's settings as `platform.hazards` (`SETTINGS.md`): one sentence, and the code text that marks a line that may fall in it. `find.py` lists every code line under the inventory's code roots that holds that text, saved automation files too, as a candidate `seed:hazard-<words>@<alias>:<path>`, part `unplaced`. The confirmer drops each line the hazard cannot reach, quoting why.
 
 Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings folder>`.
 
@@ -183,10 +186,13 @@ It prints the count by kind and by part. What it joins:
 | part-way row whose answer differs, or a `decided` row the as-built book lacks | `part-way-differs` |
 | a cross-cutting concern (rollback of a half-finished write, duplicate or repeated call, reach outside the caller's workspace, an allowed-list gate, token or HTML escaping, a write that shows in its list at once, nothing changed means nothing written, an item crossing between two areas) settled on one action of a verb and never mentioned on a sibling action of the same verb. One row per silent sibling. A sibling is cleared by: one mention in its own page (one line of prose saying why it does not apply is enough) or in a shared rule it follows (its thing's own rules, or another page's rule it names); its other-cases row that answers the concern (`same-time` answers duplicate, `part-done` answers rollback); or, for allowed-list and escaping, an action that writes no text field and sends nothing | `sibling-differs` |
 | a field whose `required` cell is `when <mode field id> = <value>` (a mode field picks which field holds the content): a code file that reads some of that mode's fields but not one that some code file writes | `reader-misses-shape` |
+| every screen with a control that calls something (one row per screen, always): what it shows when an answer is not a plain success. A script cannot see a screen, so the row holds 5 questions for the confirmer: `refused:`, `failed:`, `no status:`, `new scope:`, `dialog input:` | `rule-differs` (id `rule-differs:<screen>.not-ok-answer`) |
 | a screen control that starts a write (its action `writes` a table), in a code file with no busy state (`BUSY_WORDS`: disabled, loading, pending, busy, ...), unless every action it starts answers `input-while-busy` with `n/a` | `rule-differs` (id `rule-differs:<control>.second-press`) |
 | an id kept inside a stored value (inventory `json_id_paths`: a filter, a step setting, a JSON field) whose link row says `keep` when the target is deleted, and neither that cell nor a rule that uses the link says what a reader does with an id that no longer resolves (refuse it, or mark it missing) | `rule-differs` (id `rule-differs:<link>.target-gone`) |
 | action whose `who_may` differs | `access` |
 | as-built history row that copies a personal field the target does not let it copy; keep-and-erase rule that differs, for a thing that has a personal field | `privacy` |
+
+`not-ok-answer` is a list of questions, not a guess: every other join reads the good answer only, so a refusal shown as an empty table, a failed count shown as 0, an answer with no status taken as success, old values kept live after a scope change, and a dialog that closed and lost its typed input were never listed (#91). The confirmer answers each question in the row's `reason` (dropped) or `code_does` (confirmed), or writes `n/a: <why>`. `check.py` G11 blocks a row that skips one.
 
 `second-press` is the one join that reads how a control behaves when it is used. Every other join compares book text with book text. It is a text guess from the control's file, so a file with any busy word is left alone. The confirmer reads the handler of every write control in its rows for 3 more faults the script cannot see (see the gap-confirmer card): success shown before the write answers, a stored result taken from the caller's plan instead of the callee's answer, and a filter option whose words do not match the rows it picks.
 
@@ -235,7 +241,7 @@ A scoped run in a scratch folder (`find.py --out <scratch>`) is joined alone, bu
 | Check | Blocks | What it asks |
 |---|---|---|
 | G1 | yes | every confirmed row has a book id the target book, the as-built book or the inventory has |
-| G2 | yes | every confirmed row has a source quote in the shape `alias:path:line "quote"` |
+| G2 | yes | every confirmed row has a source quote in the shape `alias:path "quote"` |
 | G3, G4 | yes | kind and severity are from the lists |
 | G5 | yes | every confirmed row names a slice id |
 | G6 | yes | every row id is used once |
@@ -243,8 +249,11 @@ A scoped run in a scratch folder (`find.py --out <scratch>`) is joined alone, bu
 | G8 | yes | every status is from the list; every dropped row has a reason, and that reason is not just the as-built text find.py already quoted (that text argues the gap is real, not that it should be dropped) |
 | G9 | yes | every confirmed row says what the target says and what the code does |
 | G10 | yes | every confirmed `one-way-door` row has `reason: cannot undo: <what>` |
+| G11 | yes | every checked `<screen>.not-ok-answer` row answers `refused:`, `failed:`, `no status:`, `new scope:` and `dialog input:` in its `reason` or `code_does` (`n/a: <why>` is an answer) |
+| G12 | yes | every confirmed row with a `feature` key names a row marked `in` on a live feature page, and every row of one slice names the same one |
 | R1 | report | source quotes not found again in their file |
 | R2 | report | suggested slices the target book's `slices.md` does not have yet. A book with no `slices.md` (a new target book) reports 0: the suggested ids are the slice ids until write-back adds the file (`skills/LINE.md`) |
+| R3 | report | confirmed rows with no `feature` key, from a gap list made before rows had one. Confirm them again to give each one |
 
 ## Step 4. Fresh review of a sample
 

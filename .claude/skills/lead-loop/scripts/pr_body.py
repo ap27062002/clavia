@@ -9,11 +9,18 @@ Kept items (a root note or a slice file left in place on purpose) are listed as 
 they never make a draft. The commands in nightly.after_merge are listed under "After merge, run".
 The body always ends with a "**Found or missed:** found." line, so the app's PR check
 (improve-loop's pr_answer.py) passes: the night's own review found every row it writes.
+
+On a night with a part, the CLI also reads N3's book review next to the report: the line
+"today rows sampled: <read> of <total>" in review-facts.md (when N3 split pass 4 off), else in
+review.md. A missing review, a missing line, or fewer rows than the floor (at least 20%, and at
+least 30, or every row when there are fewer) is a failed step, so the PR is a draft.
 """
 import argparse
 import importlib.util
 import json
+import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -25,6 +32,29 @@ def after_merge_commands():
     spec.loader.exec_module(mod)
     got = mod.load().get("nightly.after_merge") or []
     return [g for g in got if isinstance(g, str) and g.strip()]
+
+
+SAMPLED = re.compile(r"^\W*today rows sampled\W*(\d+)\s+of\s+(\d+)", re.I | re.M)
+
+
+def review_failure(night_dir):
+    """The N3 failure for the night's book review, or None when it met the reading floor."""
+    for name in ("review-facts.md", "review.md"):
+        path = os.path.join(night_dir, name)
+        if os.path.isfile(path):
+            break
+    else:
+        return {"step": "N3", "what": f"no book review in {night_dir} (review.md or review-facts.md)"}
+    with open(path, encoding="utf-8") as fh:
+        m = SAMPLED.search(fh.read())
+    if not m:
+        return {"step": "N3", "what": f"{name} has no line 'today rows sampled: <read> of <total>'"}
+    read, total = int(m.group(1)), int(m.group(2))
+    floor = max(math.ceil(total * 0.2), min(30, total))
+    if read >= floor:
+        return None
+    return {"step": "N3", "what": f"the book review read {read} of {total} today rows; the floor is {floor} "
+                                  f"(at least 20%, and at least 30). Missed by {floor - read}"}
 
 
 def body(report, after_merge=None):
@@ -83,6 +113,10 @@ if __name__ == "__main__":
     except (OSError, ValueError) as e:
         print(f"refused: cannot read the report {a.report}: {e}")
         sys.exit(1)
+    if rep.get("part") not in (None, "unknown", "cleanup-only"):
+        missed = review_failure(os.path.dirname(os.path.abspath(a.report)))
+        if missed:
+            rep["failures"] = (rep.get("failures") or []) + [missed]
     t, b, d = body(rep, after_merge_commands())
     print(t)
     print("draft" if d else "ready")

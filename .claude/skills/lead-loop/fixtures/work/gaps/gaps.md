@@ -35,12 +35,12 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
-| rule-differs:widget.delete.r.in-use-locks | access | widget.delete.r.in-use-locks | [decided] A widget that anything names cannot be deleted. | a delete is never refused. | be:fixture.json:1 "no in-use check" | slice.widget-delete |
+| rule-differs:widget.delete.r.in-use-locks | access | widget.delete.r.in-use-locks | [decided] A widget that anything names cannot be deleted. | a delete is never refused. | be:fixture.json "no in-use check" | slice.widget-delete |
 
 ## Confirmed: normal (3)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
-| rule-differs:widget.archive.r.lock | access | widget.archive.r.lock | An archived widget cannot be edited. | an archived widget can still be edited. | be:fixture.json:8 "no archive lock" | slice.widget-archive |
-| rule-differs:widget.clone.r.name-unique | access | widget.clone.r.name-unique | A clone needs a name no other widget has. | a clone is always written, with any name. | be:fixture.json:5 "no name check" | slice.widget-clone |
-| rule-differs:widget.export.r.row-cap | access | widget.export.r.row-cap | An export stops at 10,000 rows with a warning. | an export has no row cap. | be:fixture.json:14 "no row cap" | slice.widget-export |
+| rule-differs:widget.archive.r.lock | access | widget.archive.r.lock | An archived widget cannot be edited. | an archived widget can still be edited. | be:fixture.json "no archive lock" | slice.widget-archive |
+| rule-differs:widget.clone.r.name-unique | access | widget.clone.r.name-unique | A clone needs a name no other widget has. | a clone is always written, with any name. | be:fixture.json "no name check" | slice.widget-clone |
+| rule-differs:widget.export.r.row-cap | access | widget.export.r.row-cap | An export stops at 10,000 rows with a warning. | an export has no row cap. | be:fixture.json "no row cap" | slice.widget-export |

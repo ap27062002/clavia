@@ -17,4 +17,4 @@ status: draft
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
 | project.archive~task.s.reminder-due | part-way | task.s.reminder-due | keep | new-for-all | members already waiting get no reminder | q.task-reminder-after-archive | one-way | see dec.2026-01-21.reminders-after-archive |
-| project.archive~reminder.s.queued | part-way | reminder.s.queued | keep | clear | old queued rows would stay forever | q.project-archive-delete-old-reminders | one-way | app:server/reminders.py:40 "queue.add(reminder)" |
+| project.archive~reminder.s.queued | part-way | reminder.s.queued | keep | clear | old queued rows would stay forever | q.project-archive-delete-old-reminders | one-way | app:server/reminders.py "queue.add(reminder)" |

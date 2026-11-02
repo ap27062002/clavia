@@ -60,8 +60,8 @@ questions: []
 examples: [obj-lb-request.delete.x.thread-goes-too]
 proofs: []
 sources:
-  - pm:answers.md:8 "its thread, its documents and their versions away for good at once"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:5 "OBJ_lb_request_activity"
+  - pm:answers.md "its thread, its documents and their versions away for good at once"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "OBJ_lb_request_activity"
 ```
 
 #### obj-lb-request.delete.r.takes-the-documents-and-the-contract · A deleted request's documents, their versions and its contract go with it
@@ -79,11 +79,11 @@ questions: []
 examples: [obj-lb-request.delete.x.documents-go-too]
 proofs: []
 sources:
-  - pm:answers.md:8 "refuse the delete while a contract opened from it exists"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:53 "ENTITY_ID:OBJ_lb_request"
-  - be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:58 "ENTITY_ID:OBJ_lb_request_document"
-  - be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:262 "ENTITY_ID:OBJ_lb_request"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1687 "document_key: dk.toString()"
+  - pm:answers.md "refuse the delete while a contract opened from it exists"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json "ENTITY_ID:OBJ_lb_request"
+  - be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "ENTITY_ID:OBJ_lb_request_document"
+  - be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json "ENTITY_ID:OBJ_lb_request"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "document_key: dk.toString()"
 ```
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
@@ -101,8 +101,8 @@ questions: []
 examples: [obj-lb-request.delete.x.a-lawyer-is-refused]
 proofs: []
 sources:
-  - pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:396 "if (role == 'admin' || role == 'lawyer')"
+  - pm:answers.md "a legal admin only, and nobody else sees Delete at all"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "if (role == 'admin' || role == 'lawyer')"
 ```
 
 #### obj-lb-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
@@ -120,9 +120,9 @@ questions: []
 examples: [obj-lb-request.delete.x.number-not-handed-out-again]
 proofs: []
 sources:
-  - pm:answers.md:8 "keep the number reserved so it is never handed out again"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "if (n > highest) { highest = n }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1266 "request_key: ('RQ-' + (highest + 1L)).toString()"
+  - pm:answers.md "keep the number reserved so it is never handed out again"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "if (n > highest) { highest = n }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "request_key: ('RQ-' + (highest + 1L)).toString()"
 ```
 
 ## 3. Examples
@@ -195,7 +195,7 @@ One row, for the one link into a request whose holder has a thing page in this b
 
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.delete~obj-lb-request-activity.l.request | obj-lb-request-activity.l.request | cascade | every activity entry on the request is deleted in the same run, so none is left pointing at a request that has gone; dec.2026-10-28.delete-is-a-hard-delete settles that the run really removes them, at once | obj-lb-request.delete.r.takes-the-thread | decided | pm:request-2026-10-28.md:91 "Copy Link, and Delete Request" |
+| obj-lb-request.delete~obj-lb-request-activity.l.request | obj-lb-request-activity.l.request | cascade | every activity entry on the request is deleted in the same run, so none is left pointing at a request that has gone; dec.2026-10-28.delete-is-a-hard-delete settles that the run really removes them, at once | obj-lb-request.delete.r.takes-the-thread | decided | pm:request-2026-10-28.md "Copy Link, and Delete Request" |
 
 ## 5. People part way through
 None: a delete takes the request away, so nobody is left part way through it. The two waits on the thing page go with the row.
@@ -229,7 +229,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
 status: answered
-answer: take the request, its thread, its documents and their versions away for good at once, refuse the delete while a contract opened from it exists, and keep the number reserved so it is never handed out again (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md:8 "away for good at once")
+answer: take the request, its thread, its documents and their versions away for good at once, refuse the delete while a contract opened from it exists, and keep the number reserved so it is never handed out again (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md "away for good at once")
 ```
 
 ```question
@@ -241,7 +241,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
 status: answered
-answer: the decision stands and the code is the gap (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md:27 "the decision stands and the code is wrong"). Delete takes the request, its thread, its documents and their versions away for good, so the Undo goes and the soft-delete flag is not what Delete means. That is a gap for the developers to close, not a change to the decision, so no rule on this page moves to match the code.
+answer: the decision stands and the code is the gap (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md "the decision stands and the code is wrong"). Delete takes the request, its thread, its documents and their versions away for good, so the Undo goes and the soft-delete flag is not what Delete means. That is a gap for the developers to close, not a change to the decision, so no rule on this page moves to match the code.
 ```
 
 ```question
@@ -254,5 +254,5 @@ default_if_no_answer: a legal admin only
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a legal admin only, and nobody else sees Delete at all (pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all")
+answer: a legal admin only, and nobody else sees Delete at all (pm:answers.md "a legal admin only, and nobody else sees Delete at all")
 ```

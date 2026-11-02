@@ -16,8 +16,8 @@ import argparse
 import os
 import sys
 
-from common import (SRC, STATUSES, aliases, inventory_ids, is_slice_id, load_json, parse, quote_found,
-                    row_problems)
+from common import (SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
+                    quote_found, row_problems)
 
 BLANK = ("", "-", "n/a", "unknown")
 
@@ -62,6 +62,22 @@ def run(gaps_path, draft=False):
     def blank(v):
         return (v or "").strip().lower() in BLANK or (v or "").strip().lower().startswith("unknown:")
 
+    # A row with no feature key at all was confirmed before rows named a feature: R3 lists it, G12 skips it.
+    homes = live_features(T)
+    g12, features_of = [], {}
+    for r in conf:
+        if "feature" not in r:
+            continue
+        f = (r["feature"] or "").strip()
+        if not f:
+            g12.append(f"{r['id']}: no feature")
+            continue
+        if f not in homes:
+            g12.append(f"{r['id']}: feature '{f}' is not a row marked in, in section 2 of a live feature page")
+        features_of.setdefault(r.get("slice"), set()).add(f)
+    g12 += [f"{s}: its rows name {len(fs)} features ({', '.join(sorted(fs))}); a slice has one"
+            for s, fs in sorted(features_of.items()) if len(fs) > 1]
+
     seen, dup = set(), []
     for r in rows:
         if r.get("id") in seen:
@@ -80,7 +96,7 @@ def run(gaps_path, draft=False):
     checks = [
         ("G1", True, "every confirmed row has a book id the target book, the as-built book or the inventory has",
          [f"{r['id']}: '{r.get('book_id')}'" + old_id_hint(T, r.get("book_id")) for r in conf if r.get("book_id") not in known]),
-        ("G2", True, "every confirmed row has a source quote: alias:path:line \"quote\"",
+        ("G2", True, "every confirmed row has a source quote: alias:path \"quote\"",
          [f"{r['id']}: '{r.get('source')}'" for r in conf if "G2" in row_problems(r)]),
         ("G3", True, "every row's kind is from the list",
          [f"{r.get('id')}: '{r.get('kind')}'" for r in rows if "G3" in row_problems(r)]),
@@ -104,7 +120,14 @@ def run(gaps_path, draft=False):
         ("G10", True, "every confirmed one-way-door row says in its reason what cannot be undone: "
                       "'cannot undo: <what is sent or lost for good>'",
          [r["id"] for r in conf if "G10" in row_problems(r)]),
+        ("G11", True, "every checked <screen>.not-ok-answer row answers each question in its reason or code_does "
+                      "(refused:, failed:, no status:, new scope:, dialog input:; n/a with why is an answer)",
+         [f"{r['id']}: skips {', '.join(not_ok_skipped(r))}" for r in rows if not_ok_skipped(r)]),
+        ("G12", True, "every confirmed row names its home feature: a row marked in, in the In and out table of a "
+                      "live feature page; every row of one slice names the same one", g12),
         ("R2", False, r2_name, r2_items),
+        ("R3", False, "confirmed rows with no feature key, from before rows named a feature: confirm them again to "
+                      "give each one", [r["id"] for r in conf if "feature" not in r]),
         ("R1", False, "source quotes not found again in their file",
          [f"{r['id']}: {why}" for r in conf for why in [quote_found(r.get("source"), alias_map)]
           if why and SRC.fullmatch((r.get("source") or "").strip())]),

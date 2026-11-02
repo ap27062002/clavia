@@ -17,10 +17,13 @@ status: draft
      role: build (a row a task names) or keep (another ripple or part-way row of a touched action, which must still hold).
      care: the 6 cares are needed in every brief: read-limit, paging, tree-read, lock, history-name, hidden-json-link.
             Extra cares you may add: part-way, outside-send, version, mirror-file, permission, privacy, contract.
-            A care line that is not "n/a: <reason>" needs a source: a code quote (alias:path:line "quote") or "see <book id>".
+            A care line that is not "n/a: <reason>" needs a source: a code quote (alias:path "quote") or "see <book id>".
      hazard: a fault known before the briefs are split, with the exact search that finds it. Every brief gets one care row
             per hazard: care = the hazard id, for this build = the hazard text, source = "search: <the search>" (H18).
             Each builder report answers it: "hazards": {"<id>": "<what the search returned>"} (H15).
+     limit: a row of <work>/tool-limits.md whose tool is the brief's agent or one of its reads. draft.py writes its care row:
+            care = the limit id, for this build = "<wrong answer> Do instead: <do instead>", source = "tool-limits.md, <date>".
+            Leave it word for word (H19).
      read with: a read the brief's own agent has (check.py holds the list per agent).
      Lines after an "EXAMPLE" note are made up (a billing app). Replace them. -->
 
@@ -84,7 +87,7 @@ waits_on: []
 
 | care | for this build | source |
 |---|---|---|
-| read-limit | the reminder read stops at 100 rows; page through all of them | app:server/billing.py:26 "reminders.list(inv.id, limit=100)" |
+| read-limit | the reminder read stops at 100 rows; page through all of them | app:server/billing.py "reminders.list(inv.id, limit=100)" |
 | paging | n/a: no list is shown | n/a |
 | tree-read | n/a: invoices are not a tree | n/a |
 | lock | a payment can land while the void runs; refuse if the status changed since the read | see invoice.void.k.same-time |

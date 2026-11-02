@@ -24,7 +24,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
-from parse import SRC, parse, sections  # noqa: E402,F401  (write-prd)
+from parse import SRC, live_features, parse, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
 from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
@@ -69,8 +69,10 @@ KINDS = {
 # worst first; gaps.md lists rows in this order
 SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
 STATUSES = ["candidate", "confirmed", "dropped"]
+# feature: the row's home feature, a scope row id (feat.<page>.scope.<row>). Every row of one
+# slice names the same one (check.py G12).
 ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
-            "slice", "status", "reason", "found_by", "hint", "keep_near"]
+            "slice", "feature", "status", "reason", "found_by", "hint", "keep_near"]
 UNPLACED = "unplaced"
 
 
@@ -84,11 +86,12 @@ def work_dir(book):
     return here + "-work"
 
 
-def row(kind, book_id, part, target_says, code_does, source="", severity="normal", slice_="",
+def row(kind, book_id, part, target_says, code_does, source="", severity="normal", slice_="", feature="",
         status="candidate", reason="", found_by="find.py", hint="", rid=None):
     return {"id": rid or f"{kind}:{book_id}", "kind": kind, "book_id": book_id, "part": part,
             "target_says": target_says, "code_does": code_does, "source": source, "severity": severity,
-            "slice": slice_, "status": status, "reason": reason, "found_by": found_by, "hint": hint}
+            "slice": slice_, "feature": feature, "status": status, "reason": reason, "found_by": found_by,
+            "hint": hint}
 
 
 def is_slice_id(v):
@@ -97,6 +100,28 @@ def is_slice_id(v):
 
 
 ONE_WAY_REASON = "cannot undo:"
+
+# What a screen shows when an answer is not a plain success (#91). find.py lists one
+# `<screen>.not-ok-answer` row per screen that calls something; the confirmer reads the screen
+# and answers each question in the row, or writes `n/a: <why>`. check.py G11 blocks a row that
+# skips one. A script cannot see a screen, so the questions are what it can hold the confirmer to.
+NOT_OK_SUFFIX = ".not-ok-answer"
+NOT_OK_QUESTIONS = {
+    "refused:": "what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank)",
+    "failed:": "what it shows when a call fails or times out (an error, never old or zero values as if true)",
+    "no status:": "what it does with an answer that has no status (not taken as success)",
+    "new scope:": "for a screen that reads in a scope (a workspace, a project, a filter): what shows while "
+                  "a new scope loads (never the old scope's values with live controls)",
+    "dialog input:": "for a dialog with typed input: it stays open with the input after a failed or unclear answer",
+}
+
+
+def not_ok_skipped(r):
+    """The questions a checked `.not-ok-answer` row does not answer in its reason or code_does."""
+    if not (r.get("id") or "").endswith(NOT_OK_SUFFIX) or r.get("status") == "candidate":
+        return []
+    said = f"{r.get('reason') or ''} {r.get('code_does') or ''}".lower()
+    return [q for q in NOT_OK_QUESTIONS if q not in said]
 
 
 def row_problems(r):
@@ -110,7 +135,7 @@ def row_problems(r):
     if r.get("status") != "confirmed":
         return out
     if not SRC.fullmatch((r.get("source") or "").strip()):
-        out["G2"] = f"source {r.get('source')!r} is not alias:path:line \"quote\" (a quote holds no double quote)"
+        out["G2"] = f"source {r.get('source')!r} is not alias:path \"quote\" (a quote holds no double quote)"
     if not is_slice_id(r.get("slice")):
         out["G5"] = f"slice {r.get('slice')!r} is not slice.<thing>-<slug>"
     reason = (r.get("reason") or "").strip()
@@ -158,11 +183,11 @@ def aliases(inv, book_dirs, inv_dir="."):
 
 
 def quote_found(source, alias_map):
-    """None when the quote is found in its file (near the line is fine), else why not."""
+    """None when the quote is found in its file, else why not."""
     m = SRC.fullmatch((source or "").strip())
     if not m:
         return "not a source"
-    alias, path, _line, quote = m.groups()
+    alias, path, quote = m.groups()
     base = alias_map.get(alias)
     if not base:
         return f"no alias {alias}"

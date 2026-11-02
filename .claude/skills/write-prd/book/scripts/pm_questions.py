@@ -1,16 +1,14 @@
-"""Writes the questions file the PM team reads, and starts the file they answer in.
+"""Reads the book's open questions and the PM's saved answers, and counts them.
 
 A new app has no reference docs. The agent writes the book and every question itself.
-The PM team reads questions.md, then confirms or corrects each choice in answers.md.
+The PM answers them as cards in pm-loop's session; `save_answer.py` writes each answer as one
+row of <pm-dir>/answers.md. Nobody types rows into that file by hand.
 
-Run: python3 book/scripts/pm_questions.py <book-dir> --out <pm-dir>
+Run: python3 book/scripts/pm_questions.py <book-dir> --pm <pm-dir>
      (pm-dir is usually <work>/pm)
 
-It writes:
-- <pm-dir>/questions.md, always rewritten. Open questions, one-way doors first.
-- <pm-dir>/answers.md, only when it does not exist yet. It is never overwritten.
-
-Same input, same output.
+It prints the counts and writes nothing. pm-loop's `next_questions.py` and `question_card.py`
+use `collect`, `answer_rows` and the text helpers below.
 """
 import argparse
 import os
@@ -104,22 +102,6 @@ def thing_name(q):
     return os.path.basename(os.path.dirname(q["_file"])) or "book"
 
 
-def options_lines(q):
-    """The options as list lines, with the recommended one marked."""
-    opts = split_options(q.get("options", ""))
-    rec = (q.get("recommended") or "").strip()
-    lines, marked = [], False
-    for o in opts:
-        is_rec = (rec and (o == rec or bare(o) == bare(rec))) or (not rec and o.endswith(REC))
-        if is_rec and not o.endswith(REC):
-            o = f"{o} {REC}"
-        marked = marked or is_rec
-        lines.append(f"   - {o}")
-    if rec and not marked:
-        lines.append(f"   - {rec} {REC}")
-    return lines
-
-
 def default_text(q):
     d = (q.get("default_if_no_answer") or "").strip()
     if q.get("door", "").strip() == "one-way" and d.lower() == "wait":
@@ -156,105 +138,35 @@ def collect(book, pm_dir):
     return items, titles
 
 
-def render(items, titles):
-    waiting = [i for i in items if i["row"]]
+def counts(items):
+    """Open questions, one-way and two-way doors among them, and answers saved but not yet
+    carried into the book."""
     open_ = [i for i in items if not i["row"]]
-    one = [i for i in open_ if i["door"] == "one-way"]
-    two = [i for i in open_ if i["door"] == "two-way"]
-    out = [
-        "# Questions for the product team",
-        "",
-        "The agent wrote the book and every question in it. Please confirm or correct each choice.",
-        "This file is made by pm_questions.py. Do not edit it; it is rewritten on each run.",
-        "",
-        "## How to answer",
-        "",
-        "1. Copy the answer line of a question into answers.md.",
-        "2. Put your name and the date (yyyy-mm-dd) in it.",
-        "3. Write your answer in plain words. You may pick an option or write your own.",
-        "",
-        "## Counts",
-        "",
-        f"- Open questions: {len(open_)}",
-        f"- One-way doors (cannot be undone): {len(one)}",
-        f"- Two-way doors (can change later): {len(two)}",
-        f"- Answered, not yet carried into the book: {len(waiting)}",
-        "",
-    ]
-    n = 0
-    for title, group in (("Choices that cannot be undone (one-way doors)", one),
-                         ("Choices we can change later (two-way doors)", two)):
-        out += [f"## {title}", ""]
-        if not group:
-            out += ["None.", ""]
-            continue
-        part = thing = None
-        for i in group:
-            if i["part"] != part:
-                part, thing = i["part"], None
-                out += [f"### {part}", ""]
-            if i["thing"] != thing:
-                thing = i["thing"]
-                out += [f"#### {thing}", ""]
-            n += 1
-            q = i["q"]
-            out += [f"{n}. {q.get('ask', '').strip()} ({i['id']})", "", "   Options:"]
-            out += options_lines(q)
-            out += ["",
-                    f"   If you say nothing: {default_text(q)}",
-                    f"   This decides: {decides_text(q, titles)}",
-                    f"   Who should answer: {q.get('who', '').strip() or 'not given'}",
-                    f"   Answer line: `| {i['id']} | <your name> | <yyyy-mm-dd> | <your answer> |`",
-                    ""]
-    out += ["## Answered, not yet carried into the book", ""]
-    if not waiting:
-        out += ["None.", ""]
-    else:
-        out += ["| question | ask | who | date | answer |", "|---|---|---|---|---|"]
-        for i in waiting:
-            r = i["row"]
-            cells = [i["id"], i["q"].get("ask", "").strip(), r["who"], r["date"], r["answer"]]
-            out.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
-        out.append("")
-    counts = {"open": len(open_), "one-way": len(one), "two-way": len(two), "waiting": len(waiting)}
-    return "\n".join(out), counts
+    return {"open": len(open_), "one-way": sum(1 for i in open_ if i["door"] == "one-way"),
+            "two-way": sum(1 for i in open_ if i["door"] == "two-way"),
+            "waiting": sum(1 for i in items if i["row"])}
 
 
 ANSWERS_START = """# Answers from the product team
 
-Copy a question's answer line from questions.md into the table, then fill in who, date and answer.
+pm-loop's session writes one row per answer (`save_answer.py`). Do not edit this file by hand.
 
 | question | who | date | answer |
 |---|---|---|---|
 """
 
 
-def run(book, pm_dir):
-    os.makedirs(pm_dir, exist_ok=True)
-    items, titles = collect(book, pm_dir)
-    text, counts = render(items, titles)
-    qpath = os.path.join(pm_dir, "questions.md")
-    with open(qpath, "w") as f:
-        f.write(text)
-    apath = os.path.join(pm_dir, "answers.md")
-    if not os.path.exists(apath):
-        with open(apath, "w") as f:
-            f.write(ANSWERS_START)
-    return counts, qpath, apath
-
-
 def main():
-    ap = argparse.ArgumentParser(description="Write the questions file for the product team.")
+    ap = argparse.ArgumentParser(description="Count the open questions and the saved answers.")
     ap.add_argument("book")
-    ap.add_argument("--out", required=True, help="the pm folder, usually <work>/pm")
+    ap.add_argument("--pm", required=True, help="the pm folder, usually <work>/pm")
     a = ap.parse_args()
-    counts, qpath, apath = run(a.book, a.out)
-    print(f"open questions: {counts['open']}")
-    print(f"one-way doors: {counts['one-way']}")
-    print(f"two-way doors: {counts['two-way']}")
-    print(f"answered, not yet carried into the book: {counts['waiting']}")
-    print(f"questions: {qpath}")
-    print(f"answers: {apath}")
+    items, _titles = collect(a.book, a.pm)
+    c = counts(items)
+    print(f"open questions: {c['open']}")
+    print(f"one-way doors: {c['one-way']}")
+    print(f"two-way doors: {c['two-way']}")
+    print(f"answered, not yet carried into the book: {c['waiting']}")
 
 
 if __name__ == "__main__":

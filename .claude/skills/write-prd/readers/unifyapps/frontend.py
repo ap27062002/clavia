@@ -290,7 +290,7 @@ class Frontend:
                     name = f"{name}.{k}"
         self.unknown_ids[aid] = {
             "automation_id": aid, "binding": name,
-            "source": f'{self.alias}:{fi.rel}:{line} "{quote_of(fi.lines.text(line), aid)}"',
+            "source": f'{self.alias}:{fi.rel} "{quote_of(fi.lines.text(line), aid)}"',
         }
 
     def find_unknown_ids(self):
@@ -1764,7 +1764,7 @@ class Frontend:
             return
         line, quote = fi.source(k, words[0][:30] if words else None)
         rows.append({"screen": self.screen_of(fi, k), "kind": kind, "text": text, "built_from": built_from,
-                     "source": f'{self.alias}:{fi.rel}:{line} "{quote}"'})
+                     "source": f'{self.alias}:{fi.rel} "{quote}"'})
 
     def controls(self):
         """Every screen control that ends in at least one automation call."""
@@ -2334,7 +2334,7 @@ class Frontend:
             "file": fi, "offset": offset, "line": line, "label": label or "", "event": event,
             "screen": self.screen_of(fi, offset),
             "hits": {(i, untag(d)) for i, d in hits},
-            "source": f'{self.alias}:{fi.rel}:{line} "{quote_of(text, needle)}"',
+            "source": f'{self.alias}:{fi.rel} "{quote_of(text, needle)}"',
         }
 
 

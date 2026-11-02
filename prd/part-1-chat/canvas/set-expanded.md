@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Put the canvas full screen, or beside the conversation again
+feature: feat.chat-canvas.scope.full-screen
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.canvas.full-screen, screen.canvas.escape]
 started_by: []
@@ -43,9 +44,9 @@ questions: []
 examples: [canvas.set-expanded.x.full-screen-takes-the-conversation-off-the-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:50 "setExpanded: (on) => set({ expanded: on })"
-  - fe:clavia/clavia.css:1445 "grid-template-columns: 0 0 minmax(0, 1fr)"
-  - fe:clavia/clavia.css:1448 ".split { pointer-events: none; }"
+  - fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })"
+  - fe:clavia/clavia.css "grid-template-columns: 0 0 minmax(0, 1fr)"
+  - fe:clavia/clavia.css ".split { pointer-events: none; }"
 ```
 
 This is a layout that hides the conversation rather than one that scrolls it away: the column is
@@ -73,9 +74,9 @@ questions: []
 examples: [canvas.set-expanded.x.the-same-control-puts-it-back]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:238 "if (!expanded) return setExpanded(true)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:240 "setExpanded(false)"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!expanded) return setExpanded(true)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "setExpanded(false)"
 ```
 
 **The request canvas and the playbook canvas reach the same place by two different routes.** On a
@@ -98,10 +99,10 @@ questions: [q.canvas-a-list-canvas-can-never-leave-full-screen]
 examples: [canvas.set-expanded.x.a-playbook-opened-from-a-list-can-never-leave-full-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:207 "const full = (open.fromList && expanded)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:475 "{!full && !open.page && ("
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:239 "if (open.fromList) return editWithChat()"
-  - fe:clavia/screens/PlaybooksScreen.tsx:21 "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const full = (open.fromList && expanded)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{!full && !open.page && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) return editWithChat()"
+  - fe:clavia/screens/PlaybooksScreen.tsx "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
 ```
 
 **Why the branch cannot be reached, traced rather than asserted.** Every way of opening from a list
@@ -113,7 +114,7 @@ from its own call and so changes what is open as well. So nothing leaves a canva
 full-screen control is never drawn on it, and the branch that reads the mark inside the toggle can
 never run. It is dead code behind a control the person never sees, and Edit with Chat is on the
 header already as a control of its own
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:400 "onClick={editWithChat}>"`), for its owner.
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={editWithChat}>"`), for its owner.
 
 What is a product question rather than a code one is the behaviour the dead branch was written for:
 whether a playbook taking the whole window should be able to be put beside its conversation at all.
@@ -134,9 +135,9 @@ questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.set-expanded.x.escape-leaves-full-screen-on-a-playbook]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:250 "if (expanded && !open.fromList) setExpanded(false)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "Escape leaves full screen, then closes"
-  - pm:answers.md:66 "so one key never does two different things"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (expanded && !open.fromList) setExpanded(false)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes"
+  - pm:answers.md "so one key never does two different things"
 ```
 
 What the same key does when the canvas is not full screen, and what it does on a request canvas, is
@@ -162,9 +163,9 @@ questions: []
 examples: [canvas.set-expanded.x.each-press-flips-what-is-on-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}"
-  - fe:clavia/artifact/artifactStore.ts:50 "setExpanded: (on) => set({ expanded: on })"
-  - fe:clavia/artifact/artifactStore.ts:41 "export const useArtifactStore = create<ArtifactStore>((set) => ({"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })"
+  - fe:clavia/artifact/artifactStore.ts "export const useArtifactStore = create<ArtifactStore>((set) => ({"
 ```
 
 ## 3. Examples

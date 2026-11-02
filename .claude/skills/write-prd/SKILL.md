@@ -21,7 +21,7 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 | `CONTRACT.md` | shared shapes: commands, `inventory.json`, front matter | nobody edits |
 | `book/templates/` | one template per page kind | book builder |
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
-| `book/scripts/pm_questions.py` | write the questions file the PM team answers | book builder |
+| `book/scripts/pm_questions.py` | read and count the open questions and the PM's saved answers | book builder |
 | `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
 | `book/scripts/score_journeys.py` | score `journeys.md` against known bugs, next to a walk baseline | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
@@ -62,7 +62,7 @@ Give an agent its card path. Do not give it a title or a persona. The card is th
   - `notes/<agent-name>.md` (one per agent: questions, ids it needs from others, things it could not do)
   - `check/round-<n>.txt` (the check output of each round)
   - `review/round-<n>.md` (the reviewer's findings)
-  - `pm/` for a book the PM team confirms: `request-<date>.md` (the request, word for word, with `who:` and `date:` front matter), `questions.md` (made by `pm_questions.py`), `answers.md` (the PM's rows)
+  - `pm/` for a book the PM team confirms: `request-<date>.md` (the request, word for word, with `who:` and `date:` front matter), `answers.md` (one row per answer, written by pm-loop's session)
   - `frames.md` (from the frames reader), `shots/` (notes of screenshots, walk-throughs and videos), `web/` (saved help pages), when the start uses them
 
 ## Pick your start
@@ -79,7 +79,7 @@ Give an agent its card path. Do not give it a title or a persona. The card is th
 
 ## Where facts come from
 
-A source is `<alias>:<path>:<line> "<quote>"`. The alias name says what kind of source it is.
+A source is `<alias>:<path> "<quote>"`. The alias name says what kind of source it is.
 
 | Alias | What it is | It may make a rule | Rank when two disagree |
 |---|---|---|---|
@@ -91,7 +91,7 @@ A source is `<alias>:<path>:<line> "<quote>"`. The alias name says what kind of 
 | any other alias (`be`, `fe`, `app`) | the app's code | `today` | not ranked: it says what runs now |
 
 - **A rule is `unknown` until something outside the agent confirms it.** The agent's guess goes in the question: it is the recommended option, and the default for a two-way door. A one-way door waits.
-- **A PM answer confirms it.** The rule becomes `decided`, names `dec.<date>.pm-is-the-reference`, and quotes the answer row: `pm:answers.md:7 "keep only the owner's id"`. The question gets `status: answered`. A one-way door also gets its own decision page.
+- **A PM answer confirms it.** The rule becomes `decided`, names `dec.<date>.pm-is-the-reference`, and quotes the answer row: `pm:answers.md "keep only the owner's id"`. The question gets `status: answered`. A one-way door also gets its own decision page.
 - **Two sources disagree:** the rule is `conflict`, with a question to the PM. The higher-ranked source is the recommended option.
 - **A floor decision names its alias.** `dec.<date>.reference-is-the-floor` has `reference: [<docs alias>]` (or `[shot, web]`); `dec.<date>.pm-is-the-reference` has `reference: [pm]`. K46 then blocks a rule under it that quotes none of them.
 - **`today` needs code.** K48 blocks a `today` row whose sources are all `pm`, `fig`, `proto`, `shot` or `web`.
@@ -179,6 +179,9 @@ Start one reviewer with `agents/reviewer.md`. It must be a new agent that wrote 
 It tries to break the pages and checks facts against the source quotes.
 It hunts for invented actions and for pages that cite an old version.
 It writes `review/round-<n>.md`. Each finding has an id, a page, a kind, the evidence, and `blocking: yes` or `no`.
+Its header has the line `today rows sampled: <read> of <total>`.
+When a part has more than 150 `today` rows, start one more fresh reviewer for pass 4 of that part alone, in the same message. One agent for every pass read 10% of a 310-row part, half its floor.
+A review below the floor (at least 20%, and at least 30) is not done. Start a new reviewer for the rows left.
 
 ### Step 8. Fix
 
@@ -234,7 +237,7 @@ The agents write the book and every question. **The PM team is the reference:** 
    - From here on, the waves run with `--inventory <work>/inventory.json`, as in Way 1. Every action page starts from a frame control (INV1).
 
 5. **A clickable prototype (start b2).** Read it like a set of frames, by hand. There is no reader script for it.
-   - The menu gives the parts. Each screen gives its controls and screen text, quoted as `proto:<path>:<line> "<words>"`.
+   - The menu gives the parts. Each screen gives its controls and screen text, quoted as `proto:<path> "<words>"`.
    - Every behaviour the prototype shows (what a button does, what is saved, who can see it) becomes an `unknown` rule with a question. The prototype's way is the recommended option. Sample data is never a rule.
    - Its README and build notes often say why a screen works the way it does. Quote them as `proto:` too, and still ask the PM.
    - The prototype keeps changing. Quote the line as it is today. When it moves, K24 shows the quote is gone, and the page is updated.
@@ -271,16 +274,19 @@ Differences:
 
 ### Step 4. Ask the PM team, carry the answers in
 
-1. Run `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --out <work>/pm`. It writes `questions.md`: one-way doors first, grouped by part and thing, in plain words, each with options, the recommended one, and what happens if nobody answers. It starts `answers.md` the first time.
-2. Send `questions.md` to the person. They pass it to the PM team. The PM writes one row per answer in `answers.md`: `| q.<id> | <who> | <yyyy-mm-dd> | <answer> |`.
-3. For each answer row, the owner of the page the question blocks carries it in:
-   - the rule says the answer, gets `status: decided`, names the PM decision, and quotes the row (`pm:answers.md:<line> "<words from the answer cell>"`);
+The PM answers every question as a card in pm-loop's `session`. That is the one way in. Nobody
+sends a file of questions, and nobody types rows into `answers.md` by hand.
+
+1. Run `/pm-loop session` (`/next-step` does it for you when questions are open). The PM answers
+   one card at a time. `save_answer.py` writes each answer as one row in `<work>/pm/answers.md`:
+   `| q.<id> | <who> | <yyyy-mm-dd> | <answer> |`.
+2. For each batch of answer rows, a background run carries them in (`pm-loop/agents/carry-in.md`):
+   - the rule says the answer, gets `status: decided`, names the PM decision, and quotes the row (`pm:answers.md "<words from the answer cell>"`);
    - the question gets `status: answered`, and its `answer` quotes the same row;
    - every other row the question blocked is checked again (K50 lists rows still waiting);
    - a one-way door also gets a decision page, `decided_by: <the PM's name>`, with the row quoted in its reason. The same owner writes it. One file per decision, so two owners never share a file.
    - so every confirmed rule names the PM who confirmed it: in the `who` cell of its quoted row (K47 checks it), or in `decided_by`. A rule no PM confirmed stays a question for the PM. Never write `decided_by: agent` on a new app's rule.
-4. Run the script again. Its last part lists answers not yet carried in. Repeat until the PM has no more answers to give.
-   To let the PM answer many questions without waiting, use `/pm-loop session`: the PM answers one card at a time, and a background run does sub-step 3 for each batch of 5 answers.
+3. `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --pm <work>/pm` counts what is left: open questions, and answers not yet carried in. Repeat until the PM has no more answers to give.
 
 ### Step 5. Build, check, review
 
@@ -374,6 +380,8 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A rule id moved to `old_ids`, and gap rows still cite it; scan-gaps blocks later, far from the rename | 5 rows looked up by hand | K74 blocks; old_ids names the live id |
 | A write is checked only where it was made, never where it is shown again | 3, found after merge | K76 asks each write rule's example for a `read back:` line |
 | A case answered in one form only: same-time n/a on an action that sends, one half-way rule on an action of 2 writes | 7 in one part, 1 one-way door | K26 refuses same-time n/a when outside is answered; asks `call-fails` beside `part-done` |
+| No action page says what happens on empty input, or when a linked item is already gone | 133 pages in one part, 2 cases each | K77 asks `empty-input` and `deleted-link` of every live action |
+| An action names no feature, or 2 or 3, so its tickets have no one place to go | 81 of 536 actions with none, 24 with 2 or 3 | K78 asks each live action for one `feature:` scope row |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |
 | A decision with an empty `changes` list | 246 of 618 | R16 lists; `--done` D2 blocks |

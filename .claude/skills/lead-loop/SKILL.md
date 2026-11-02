@@ -1,6 +1,6 @@
 ---
 name: lead-loop
-description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying the same true thing for a module or for every module, nightly by timer or any time by hand. Rescans for gaps, syncs the book into Atlas, reconciles the three copies of each slice's status, closes gaps whose Atlas ticket reached Done, lists ready work with no owner, and writes a skill-todo line for each run's own misses. It is not a new line — it runs scan-gaps and fix-group unchanged and adds the two pieces that did not exist yet: reconcile and close-done."
+description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying the same true thing for a module or for every module, nightly by timer or any time by hand. Rescans for gaps, syncs the book into Atlas, reconciles the three copies of each slice's status, closes gaps whose Atlas ticket reached Done, lists ready work with no owner, and writes a skill-todo line for each run's own misses. It is not a new line — it runs scan-gaps and dev-loop's `sync_atlas.py` unchanged and adds the two pieces that did not exist yet: reconcile and close-done."
 ---
 
 # lead-loop
@@ -12,7 +12,7 @@ from its `atlas.*` keys; a missing key stops the script and names the key. `<plu
 of this plugin.
 
 In three sentences:
-1. lead-loop finds gaps (`scan-gaps`, unchanged) and loads them into Atlas (`fix-group`'s
+1. lead-loop finds gaps (`scan-gaps`, unchanged) and loads them into Atlas (dev-loop's
    `sync_atlas.py`, unchanged) — this is the book telling Atlas what work exists.
 2. It reconciles three copies of each slice's status — the gap row, the Atlas ticket, the
    book's own slice row — and reports every place they disagree, without picking a winner.
@@ -31,7 +31,7 @@ to check.
 |---|---|---|---|
 | 0 | after merge | `scripts/after_merge.py` (`--mode now` only) | **new** |
 | 1 | rescan | `scan-gaps` (`../scan-gaps/scripts/find.py`, `join.py`, `check.py`) | reused, unchanged |
-| 2 | sync | `../fix-group/scripts/sync_atlas.py plan` (and `plan --update` for old tickets) | reused; the only ticket loader |
+| 2 | sync | `../dev-loop/scripts/sync_atlas.py plan` (and `plan --update` for old tickets) | reused; the only ticket loader |
 | 3 | reconcile | `scripts/reconcile.py` | **new** |
 | 4 | close-done | `scripts/close_done.py` | **new** |
 | 5 | dispatch | `scripts/dispatch.py` | **new**, thin |
@@ -58,13 +58,13 @@ gap list must never reach Atlas.
 
 ### Stage 2 — sync (book → Atlas)
 
-For a module not yet in Atlas: `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan --module <name> --existing
+For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
 <existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
 never only in the title). `--existing` is the project's tickets as `list_issues` returns them,
 with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
 created again, and an unchanged ticket gets no update. Every lead-loop script reads a ticket
-row the same way, through fix-group's `ticket_status_key` and `ticket_book_id`.
+row the same way, through dev-loop's `ticket_status_key` and `ticket_book_id`.
 **One-file rule**: before any of these scripts run, `python3 <plugin>/skills/dev-loop/scripts/one_version.py`
 runs if that script exists (keeps one version of a slice's working files in flight); if
 `dev-loop` has not been built yet on this checkout, lead-loop skips the check and says so in
@@ -77,7 +77,7 @@ the report — it never fails the whole run over a sibling skill that is still i
 row per slice: the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
 status (`unchecked` when none matches), and the book's own slice row (`unchecked` when
 `slices.md` has no row for it yet — true for most slices before write-back has run on them). Reports, never writes:
-- `missing_in_atlas` — a slice with gap rows but no matching Atlas issue.
+- `missing_in_atlas` — a slice with a confirmed gap row but no matching Atlas issue. A slice whose rows are all dropped (fixed, or rejected by scan-gaps) is not listed.
 - `ticket_no_gap_row` — an Atlas issue whose `book_id` names a slice with zero gap rows ever,
   not even a dropped one (a ticket closed by hand, with no code change behind it).
 - `status_drift` — the gap row and the Atlas ticket disagree, most importantly *Atlas says
@@ -87,7 +87,8 @@ status (`unchecked` when none matches), and the book's own slice row (`unchecked
   ticket's own frozen text falling behind the book it was filed from: a rule id it
   cites that the book now carries only in a page's `old_ids:` (reported with that page's live
   id), or an option it marks as "the book's answer" that no longer matches the book's CURRENT
-  decision for the rule it names. Reported, never rewritten — a person fixes the ticket text.
+  decision for the rule it names. A rule decided under the floor decision is checked against
+  its own text in the book, because the floor decision's text is the same for every such rule. Reported, never rewritten — a person fixes the ticket text.
 - `blocking_check` (with `--check-report`) — the current blocking count from write-prd's own
   `check.py`, read from a JSON file an agent already ran it into (this script never runs
   `check.py` itself), with the last commit to touch each failing page named against it, until a CI gate runs the check on every PR.
@@ -154,11 +155,11 @@ lead-loop's own stages only.
 | N0 | pick the part | `python3 <plugin>/skills/lead-loop/scripts/pick_part.py --book <book> --date <today> --report <work>/nightly/<date>/report.json` (add `--part <part>` when `--part` is given). It prints the part, or `cleanup-only`, and creates `report.json` with `date`, `part` and empty `counts`, `failures` and `not_written`. An existing report keeps its counts. `cleanup-only` skips N1-N3 |
 | N1 | rescan | stage 1 above, narrowed to the part, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py find --book <book> --part <part> -- --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings`: it runs scan-gaps' `find.py` on the book with one `--only <thing>` per thing folder under `<book>/<part>/` (a folder name is the thing's id, the prefix of every id on its pages). Run it as written; never copy its flags into a shell variable. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. Then confirm them, with scan-gaps' own steps 2 to 4 on the scratch folder: `new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part>` (the todo/ folder then holds only the new candidates), scan-gaps' `chunk.py` on the scratch folder, one agent per todo file with scan-gaps' `agents/gap-confirmer.md` (all in one message, writing to the scratch `done/`), `join.py` and `check.py --draft` on the scratch folder, then 1 fresh agent with scan-gaps' `agents/gap-reviewer.md` on `pick_sample.py <scratch> --round 1` (refuted rows go back once, then `join.py` again). Then `new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --work <work> --date <date> --report <report.json>`: it copies the new rows that were checked (confirmed or dropped) into `<work>/gaps/done/<part>-nightly-<date>-confirmed.json` and sets `counts.confirmed_gaps`, `counts.dropped_candidates` and `counts.candidates_left`. Then scan-gaps' `join.py <work>/gaps`. A row still `candidate` is never copied; the PR names how many are left |
 | N2 | code review | 3 agents with `agents/code-finder.md`, one per job (`edge-cases`, `mirrors`, `repeated-code`), started in one message. Then 1 fresh agent with `agents/code-judge.md`; it runs `code_findings.py --work <work> --part <part> --date <date> --judged <judged.json> --report <report.json>`. A re-run for the same night adds nothing ("already written"), and adds 0 to `counts.gap_rows`. One bad finding (even one with no `id`) is refused and listed; the rest are written. Then scan-gaps' `join.py` |
-| N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on `<book>/<part>/` only. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then `build.py <book>` |
+| N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on `<book>/<part>/` only. It writes `<work>/nightly/<date>/review.md`, whose header has the line `today rows sampled: <read> of <total>`. When the part has more than 150 `today` rows, start 2 fresh agents in one message instead: one for pass 4 alone, writing `review-facts.md` there, and one for the other passes, writing `review.md`. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then `build.py <book>` |
 | N4 | checks | `check.py <book>` with no flags (0 blocking, or the PR is a draft); `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --repoint` when the app has a backend |
 | N5 | cleanup | See below. Each one is its own commit |
 | N6 | learn | `python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice gaps --skill lead-loop --step <N-step> --what "..." --fix "..."` for each step that hit a problem; one line per book error from N2, naming its `missed_by` step |
-| N7 | PR | First `python3 <plugin>/skills/lead-loop/scripts/merge_main.py --book <book> --report <work>/nightly/<date>/report.json`: it runs `git fetch origin <default branch>` and merges it, so the PR is not stale. When only built files conflict (`<book>/generated/`, `<book>/answers/`, `<book>/00-contents.md`), it takes main's version, reruns `build.py` and commits. When any other file conflicts, it aborts the merge and adds a failure naming the files; go on and open the PR as before. Then `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Kept items are "kept" lines, never a draft. The commands in `nightly.after_merge` are listed under "After merge, run". The body ends with a `**Found or missed:** found.` line, so the app's "found or missed" PR check passes. Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
+| N7 | PR | First `python3 <plugin>/skills/lead-loop/scripts/merge_main.py --book <book> --report <work>/nightly/<date>/report.json`: it runs `git fetch origin <default branch>` and merges it, so the PR is not stale. When only built files conflict (`<book>/generated/`, `<book>/answers/`, `<book>/00-contents.md`), it takes main's version, reruns `build.py` and commits. When any other file conflicts, it aborts the merge and adds a failure naming the files; go on and open the PR as before. Then `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. On a night with a part, a missing review, or a sample line below the floor (at least 20%, and at least 30), is a failed N3 step and a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Kept items are "kept" lines, never a draft. The commands in `nightly.after_merge` are listed under "After merge, run". The body ends with a `**Found or missed:** found.` line, so the app's "found or missed" PR check passes. Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
 
 N5, in order:
 1. `python3 <plugin>/skills/lead-loop/scripts/close_findings.py --findings <work>/findings --date <date> --close <id>=<commit or ticket> --report <report.json>`.
@@ -188,7 +189,7 @@ found (how many rows, what kind)`.
 
 | Path | What it is |
 |---|---|
-| `scripts/common.py` | shared constants and readers, re-exported from `../fix-group/scripts/common.py` so Atlas's team/status/field ids live in exactly one place |
+| `scripts/common.py` | shared constants and readers, re-exported from `../dev-loop/scripts/atlas_common.py` so Atlas's team/status/field ids live in exactly one place |
 | `scripts/reconcile.py` | stage 3: the 3-copy drift report, reads only, writes nothing |
 | `scripts/close_done.py` | stage 4: the one script allowed to turn an Atlas Done into a `gaps.json` row closed |
 | `scripts/dispatch.py` | stage 5: ready-to-assign list, grouped by Area, suggests only |
@@ -196,7 +197,7 @@ found (how many rows, what kind)`.
 | `scripts/merge_main.py` | N7: merges the default branch before push; built-file conflicts are rebuilt, any other conflict aborts |
 | `scripts/report_json.py` | adds counts, kept items and failures to the night's `report.json` |
 | `scripts/test_lead_loop.py` | fixture tests for `reconcile.py` and `close_done.py`, with planted faults |
-| `fixtures/` | a tiny `widget` module: 4 slices covering missing-in-Atlas, ticket-no-gap-row, status drift, and a clean match, laid out the same way `fix-group`'s own fixtures are (`candidates.json` + `done/*.json`, joined by `join.py`) |
+| `fixtures/` | a tiny `widget` module: 4 slices covering missing-in-Atlas, ticket-no-gap-row, status drift, and a clean match, laid out the same way dev-loop's `fixtures/sync-atlas/` are (`candidates.json` + `done/*.json`, joined by `join.py`) |
 | `fixtures/book/` | a tiny fixture book (one `widget.delete` page with an `old_ids` entry and a decided rule, one decision page) for `ticket_text_drift` |
 | `fixtures/check-report.json` | a tiny fixture `check.py`-shaped report for `blocking_check` |
 
@@ -205,7 +206,7 @@ found (how many rows, what kind)`.
 A script, not lead-loop's own word: `<plugin>/skills/lead-loop/scripts/test_lead_loop.py` plants the four faults named
 in the brief (double close refused, close of a non-Done ticket refused, drift found, missing
 ticket found) and the run must catch every one. `scan-gaps`'s own `check.py` still gates stage
-1; `fix-group`'s own `test_fix_group.py` still gates stage 2 — lead-loop adds no new way for
+1; dev-loop's `test_sync_atlas.py` still gates stage 2 — lead-loop adds no new way for
 either to pass without its check.
 
 ## Decides alone
@@ -218,7 +219,7 @@ a winner between the book, the gaps list and Atlas when they disagree — a pers
 ## Must ask
 
 Nothing of its own at the module level — a module with every slice waiting on a PM answer is
-not a lead-loop problem, it is reported as "waiting on PM" the same way `fix-group` already
+not a lead-loop problem, it is reported as "waiting on PM" the same way dev-loop already
 reports it. A drift row with no rule that fits (all three copies disagree in a way stage 3
 does not recognise) is reported as `rows` with `drift: null`, for a person to look at — never
 guessed at.

@@ -463,18 +463,25 @@ class Reader:
 
     def match_previous(self, rows):
         """{id(row): the previous inventory's row for the same control}. Same
-        file, line and event first (the same label wins a tie); then same file,
-        event and label when the previous inventory has one such control."""
+        source (file and quoted words) and event first (the same label wins a tie);
+        then same file, event and label, then same file, event and what it calls, each
+        when the previous inventory has one such control left."""
         def where(c):
+            return c["source"]
+
+        def file_of(c):
             return c["source"].split(' "', 1)[0]
 
         def event(c):
             # a start with no click may be read as on load, then as autosave
             return "load" if c["event"] in ("load", "auto") else c["event"]
-        by_place, by_label = {}, {}
+        def does(c):
+            return file_of(c), event(c), c.get("calls"), c.get("job"), tuple(sorted(c.get("actions", [])))
+        by_place, by_label, by_call = {}, {}, {}
         for c in self.previous:
             by_place.setdefault((where(c), event(c)), []).append(c)
-            by_label.setdefault((where(c).rsplit(":", 1)[0], event(c), c["label"]), []).append(c)
+            by_label.setdefault((file_of(c), event(c), c["label"]), []).append(c)
+            by_call.setdefault(does(c), []).append(c)
         out, taken = {}, set()
         for r in rows:
             cands = [c for c in by_place.get((where(r), event(r)), []) if id(c) not in taken]
@@ -482,13 +489,14 @@ class Reader:
             if pick:
                 out[id(r)] = pick
                 taken.add(id(pick))
-        for r in rows:
-            if id(r) in out:
-                continue
-            cands = by_label.get((where(r).rsplit(":", 1)[0], event(r), r["label"]), [])
-            if len(cands) == 1 and id(cands[0]) not in taken:
-                out[id(r)] = cands[0]
-                taken.add(id(cands[0]))
+        for key, index in ((lambda c: (file_of(c), event(c), c["label"]), by_label), (does, by_call)):
+            for r in rows:
+                if id(r) in out:
+                    continue
+                cands = [c for c in index.get(key(r), []) if id(c) not in taken]
+                if len(cands) == 1:
+                    out[id(r)] = cands[0]
+                    taken.add(id(cands[0]))
         return out
 
     def pick_job(self, aid, job, label):
@@ -644,7 +652,7 @@ class Reader:
                     tables = [bare.get(n) or (n if n in self.things else None) for n in names]
                     if names and all(tables) and m.group(1) not in out:
                         quote = m.group(0) if '"' not in m.group(0) else m.group(1)
-                        out[m.group(1)] = (sorted(set(tables)), f'{alias}:{rel}:{i} "{quote}"')
+                        out[m.group(1)] = (sorted(set(tables)), f'{alias}:{rel} "{quote}"')
 
         for aid in sorted(self.autos):
             a = self.autos[aid]
@@ -997,7 +1005,7 @@ class Reader:
                 continue
             def source_at(offset):
                 line = fi.lines.line_of(offset)
-                return f'{self.fe.alias}:{fi.rel}:{line} "{quote_of(fi.lines.text(line))}"'
+                return f'{self.fe.alias}:{fi.rel} "{quote_of(fi.lines.text(line))}"'
             for holder, path in sorted(set(bases)):
                 groups = [(path, targets, src_at)] if spec.get("export") else \
                     [(path.replace("{key}", k), by_key[k], key_at[k]) for k in sorted(by_key)]
@@ -1042,7 +1050,7 @@ class Reader:
         if at < 0:
             return None
         line = fi.lines.line_of(at)
-        return f'{self.fe.alias}:{fi.rel}:{line} "{quote_of(fi.lines.text(line), quote)}"'
+        return f'{self.fe.alias}:{fi.rel} "{quote_of(fi.lines.text(line), quote)}"'
 
     def _json_id_paths(self):
         rows = []

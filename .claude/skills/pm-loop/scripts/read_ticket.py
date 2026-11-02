@@ -1,5 +1,5 @@
 """Stage 0 of pm-loop (SKILL.md), before any subcommand that reads a ticket (`/pm-loop`'s own
-intake and `answer`): turns one Atlas `fetch_issue_details` result into the small ticket file
+intake, and `answer.py record` in the carry-in run): turns one Atlas `fetch_issue_details` result into the small ticket file
 every later pm-loop step reads (`load_ticket` in answer.py; the shape is
 `skills/pm-loop/fixtures/ticket-*.json`).
 

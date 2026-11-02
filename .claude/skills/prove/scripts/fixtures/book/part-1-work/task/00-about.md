@@ -23,7 +23,7 @@ ears: state
 status: today
 proofs: [proof.task-labels-kept]
 sources:
-  - app:server/tasks.py:40 "label_ids"
+  - app:server/tasks.py "label_ids"
 ```
 
 #### task.r.open-keeps · An open task keeps its labels while it is worked on
@@ -35,5 +35,5 @@ ears: state
 status: today
 proofs: []
 sources:
-  - app:server/tasks.py:44 "open"
+  - app:server/tasks.py "open"
 ```

@@ -25,7 +25,7 @@ id: dec.2026-10-31.comment-word-sync-in-full
 question: How far does the comments feature's Word/Google sync go: WD-3 in full and both editors, fetch-only, one editor first, or held until Open in Word (WD-1/WD-2) exists?
 options: [WD-3 in full: both directions, both editors, as the 2026-10-30 spec's section 9.9 lays it out; fetch only — Word/Google comments show in Clavia's panel, tagged where they came from, with nothing sent back; one editor only for now, both directions, with the other editor's sync a later slice; hold this open until Open in Word itself is built]
 chosen: WD-3 in full: both directions, both editors, as the 2026-10-30 spec's section 9.9 lays it out
-reason: pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out". The same answer carries WD-1 and WD-2 in with it — pm:answers.md:99 "because two-way comment sync has nothing to sync with until a document can actually be opened and edited in one of the two; Open in Word stays a stub otherwise"
+reason: pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out". The same answer carries WD-1 and WD-2 in with it — pm:answers.md "because two-way comment sync has nothing to sync with until a document can actually be opened and edited in one of the two; Open in Word stays a stub otherwise"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-31

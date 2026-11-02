@@ -23,7 +23,7 @@ id: dec.2026-11-01.teams-and-roles-decide-visibility
 question: What decides which requests, messages, comments and mentions each person sees?
 options: [the Teams by Roles matrix the PM gave: two teams (Legal, Non-Legal) crossed with three roles (Admin, Senior, Junior) plus a reporting line, the role picking which requests show and the team picking the view and the comment layer (recommended); only the team overlay now, with the role layer waiting until the developers have mapped it onto the platform's stored roles; keep the 2026-10-31 group answer alone and treat roles as a Settings concern outside this book]
 chosen: the Teams by Roles matrix the PM gave: two teams (Legal, Non-Legal) crossed with three roles (Admin, Senior, Junior) plus a reporting line, the role picking which requests show and the team picking the view and the comment layer
-reason: pm:request-2026-11-01-teams-roles-visibility.md:16 "Roles > Admin , Senior , Junior" and pm:request-2026-11-01-teams-roles-visibility.md:15 "Teams > Legal , Non - Legal" — the PM gave the model whole, request visibility by role, the team overlays, the comment and message layer, and the mention boundary, all in her own words today
+reason: pm:request-2026-11-01-teams-roles-visibility.md "Roles > Admin , Senior , Junior" and pm:request-2026-11-01-teams-roles-visibility.md "Teams > Legal , Non - Legal" — the PM gave the model whole, request visibility by role, the team overlays, the comment and message layer, and the mention boundary, all in her own words today
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01
@@ -54,21 +54,21 @@ comments and messages the person reads:
 | **mentions in a reply** | may mention anyone on the deal team; tagging somebody outside it raises an alert offering to add that person to the deal team, and the tag lands once they are on it | may mention anyone on the deal team; may not tag outside it — the tag is refused |
 
 Sources, line by line: requests by role
-(`pm:request-2026-11-01-teams-roles-visibility.md:17 "Admin > view all requests , raise request , see all the things inside"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:18 "see all the things inside of their and their junior / reportee"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:19 "Junior > view only their requests , raise request"`);
+(`pm:request-2026-11-01-teams-roles-visibility.md "Admin > view all requests , raise request , see all the things inside"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "see all the things inside of their and their junior / reportee"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "Junior > view only their requests , raise request"`);
 the team overlays
-(`pm:request-2026-11-01-teams-roles-visibility.md:20 "Legal > legal view , no per doc access"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:21 "Non-legal >> requester view , can access activity reply , take part in convo"`);
+(`pm:request-2026-11-01-teams-roles-visibility.md "Legal > legal view , no per doc access"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "Non-legal >> requester view , can access activity reply , take part in convo"`);
 comments and messages
-(`pm:request-2026-11-01-teams-roles-visibility.md:24 "junir legal and legal admin can see all the comments"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:25 "they can see all the tagged items of them in request"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:26 "a junior non legal can see only their messages of request and"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:28 "they are tagged and all can post their replied respectively"`);
+(`pm:request-2026-11-01-teams-roles-visibility.md "junir legal and legal admin can see all the comments"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "they can see all the tagged items of them in request"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "a junior non legal can see only their messages of request and"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "they are tagged and all can post their replied respectively"`);
 mentions
-(`pm:request-2026-11-01-teams-roles-visibility.md:30 "they can also mention anyone from the deal team"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:31 "if someone is tagged outside the deal team the non legal cannot do"`,
-`pm:request-2026-11-01-teams-roles-visibility.md:32 "they get a alert to add them the"`).
+(`pm:request-2026-11-01-teams-roles-visibility.md "they can also mention anyone from the deal team"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "if someone is tagged outside the deal team the non legal cannot do"`,
+`pm:request-2026-11-01-teams-roles-visibility.md "they get a alert to add them the"`).
 
 ### The edges carried with it
 
@@ -81,13 +81,13 @@ dec.2026-10-31.simple-request-accessibility therefore stands unchanged beneath t
 **The reporting line is part of the model; its build is deferred.** Each junior has one named
 senior, and that line is what "their reportees" means — the PM answered it in as many words today
 and placed it later:
-`pm:answers.md:184 "each junior has a named senior — but will come later in the flow"`.
+`pm:answers.md "each junior has a named senior — but will come later in the flow"`.
 So the book writes the line as the model and owes no store, screen or mapping for it tomorrow.
 
 **Senior Legal's comment visibility is an inference, not her words.** The request names
 "junir legal and legal admin"; a senior is read as included because every narrower reading has a
 senior seeing less than their junior
-(`pm:request-2026-11-01-teams-roles-visibility.md:82 "reading is absurd (a senior seeing less than their junior). Inference marked on the row."`).
+(`pm:request-2026-11-01-teams-roles-visibility.md "reading is absurd (a senior seeing less than their junior). Inference marked on the row."`).
 The inference mark travels onto
 legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags and is not to be dropped.
 
@@ -95,7 +95,7 @@ legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags and is 
 the next day whether a tagged person can reply through the requester view's conditional "Legal needs
 something from you" board in both conditions — tagged in a doc comment, and tagged in an activity
 message — and what a tagged person's reply does to the request, the PM answered verbatim
-(`pm:answers.md:188 "the tagged person would be able to see their messages and comments and will be able to reply to that thus"`),
+(`pm:answers.md "the tagged person would be able to see their messages and comments and will be able to reply to that thus"`),
 answering q.legal-activity-a-tag-grants-sight-and-reply. Sight and reply are her words, for both
 places at once: doc comments already behave this way (the per-comment reply gated by mention), and
 activity messages must too. What the reply does to the request is not her words: the answer names no

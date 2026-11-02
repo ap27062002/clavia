@@ -143,14 +143,6 @@ def views(B):
     for aid, x in sorted(actions.items()):
         for b in x["started_by"]:
             starts[aid].append(b)
-    feats = defaultdict(list)
-    for rel, t in files.items():
-        if pages[rel].get("kind") == "feature":
-            for tb in md.tables(t):
-                if tb["header"][:1] == ["id"] and "action" in tb["header"]:
-                    for r in tb["rows"]:
-                        for i in ids_in(r["action"]):
-                            feats[i].append(pages[rel]["id"])
     listens = defaultdict(list)
     for kid, r in kinds.items():
         for h in ids_in(r["listens to"]):
@@ -158,11 +150,11 @@ def views(B):
     rows = []
     for a, x in sorted(actions.items()):
         trig = sorted({t for h in x["writes_history"] for t in listens.get(h, [])})
-        rows.append((a, x["verb"], ", ".join(sorted(set(feats.get(a, [])))) or "none",
+        rows.append((a, x["verb"], x["feature"] or "none",
                      ", ".join(starts.get(a, [])) or "none", ", ".join(x["started_from"]) or "none",
                      ", ".join(x["writes_history"]) or "none", ", ".join(trig) or "none", x["rel"]))
     out["generated/action-index.md"] = head("book.gen-action-index", "Action index") + "\n" + \
-        table(["action", "verb", "features", "started from", "where the code starts it", "history it writes",
+        table(["action", "verb", "feature", "started from", "where the code starts it", "history it writes",
                "triggers that listen", "page"], rows)
 
     # trigger-again.md (fix 1)

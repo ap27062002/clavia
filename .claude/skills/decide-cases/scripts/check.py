@@ -39,7 +39,7 @@ def qs_of(cell):
 
 def quote_found(src_match, aliases):
     """None when the quote is found, else a reason."""
-    alias, path, quote = src_match.group(1), src_match.group(2), src_match.group(4)
+    alias, path, quote = src_match["alias"], src_match["path"], src_match["quote"]
     root = aliases.get(alias)
     if not root:
         return f"alias '{alias}' is not known"

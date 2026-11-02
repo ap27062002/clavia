@@ -806,8 +806,8 @@ are not the recommended option**, so each was read off the answer row rather tha
 ### Rows that came off `unknown` — two, and both now cite the PM's own row
 | row | was | now | authority |
 |---|---|---|---|
-| `feat.intake-triage.scope.due-date` | `unknown (q.intake-due-date-winner)` | **in** | `pm:answers.md:11 "the date asked for always wins"` |
-| `feat.intake-list.scope.reopen` | `unknown (q.obj-lb-request-reopen-a-done-request)` | **out** | `pm:answers.md:12 "no: Done is the end, and Reopen is taken off the row menu"` |
+| `feat.intake-triage.scope.due-date` | `unknown (q.intake-due-date-winner)` | **in** | `pm:answers.md "the date asked for always wins"` |
+| `feat.intake-list.scope.reopen` | `unknown (q.obj-lb-request-reopen-a-done-request)` | **out** | `pm:answers.md "no: Done is the end, and Reopen is taken off the row menu"` |
 
 No `unknown` is left on any page of mine.
 
@@ -909,7 +909,7 @@ which is how a request Clavia never starts gets moved at all", which is the PM's
 ### The stakeholder narrowing vindicated the conservative reading
 "Freely" turned out to mean freedom of participation, not breadth of visibility, which is how
 `actor.stakeholder` was already written — read and post on the requester-visible layer, never a
-comment or a note. Only the quote changed, to `pm:answers.md:21 "read and post on the
+comment or a note. Only the quote changed, to `pm:answers.md "read and post on the
 requester-visible layer only"`.
 
 What did need undoing was my own overstatement on `duty.intake-note-never-reaches-requester`. I had
@@ -989,7 +989,7 @@ So the entry is rebuilt around what the value actually is:
   saying where that date came from, which is what the field's name suggests and the one thing it
   cannot be trusted for"*. That is the sentence a reader needs, and the glossary is the right home
   for it, because the trap is the field's own name.
-- `pm:answers.md:25 "the source records the requester"` is added beside the code source, so the
+- `pm:answers.md "the source records the requester"` is added beside the code source, so the
   caveat rests on the decision rather than on my reading of it.
 
 I wrote it in my own words and checked theirs first to stay clear of all three: the kind row's

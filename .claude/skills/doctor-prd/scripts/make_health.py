@@ -37,9 +37,10 @@ SOURCES = {
     "findings": "<work>/findings/*.md",
     "proofs": "<book>/proofs.md",
     "unknown": "<work>/inventory.json, book page ids, git log",
-    "pm": "<book>/generated/questions.md, <work>/pm/answers.md, tracker.json",
+    "pm": "<book>/generated/questions.md, <work>/pm/answers.md, tracker.json; ready_to_answer from pm-loop next_questions.py",
     "sync": "tracker.json (or tracker-*.json) and lead-loop reconcile, on the working copy and on origin/main",
     "stale_files": "git log",
+    "progress": "<work>/next-step/log.jsonl, <work>/pm/answers.md, <work>/slices/*/questions.md and proof-results.md",
 }
 
 
@@ -98,6 +99,17 @@ def main_problem(root, folders, main_commit):
     return None
 
 
+def ready_to_answer(root, folders):
+    """(questions a person can answer now, problem). Uses pm-loop's own picker, so the number is
+    the one the session cards will show: returned answers plus ready questions."""
+    nq = common.load("doctor_prd_next_questions", os.path.join(common.SKILLS, "pm-loop", "scripts", "next_questions.py"))
+    try:
+        p = nq.pick(os.path.join(root, folders["book"]), os.path.join(root, folders["work"], "pm"))
+    except (OSError, ValueError, KeyError) as e:
+        return common.NOT_CHECKED, f"pm-loop next_questions.py could not read the book: {e}"
+    return p["ready_count"], None
+
+
 def make_health(root, folders, today, tracker_path, check_output, skill_version):
     work_dir = os.path.join(root, folders["work"])
     issues, fetched_at, why = count_sync.read_tracker(tracker_path)
@@ -114,7 +126,9 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
         "tracker_drift": sync["total"],
         "days_since_gap_scan": common.days_since(work["gaps"]["made_at"], today),
     }
-    pm = {"questions_open": b["questions_open"], "one_way_open": b["one_way_open"],
+    ready, ready_problem = ready_to_answer(root, folders)
+    pm = {"questions_open": b["questions_open"], "ready_to_answer": ready, "ready_problem": ready_problem,
+          "one_way_open": b["one_way_open"],
           "two_way_open": b["two_way_open"], "answers_7_days": work["pm_answers_7_days"],
           "awaiting_pm": sync["awaiting_pm"], "awaiting_pm_oldest_days": sync["awaiting_pm_oldest_days"]}
     main_commit = common.main_commit(root)
@@ -126,6 +140,7 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
         "tiles": tiles, "book": b, "features": book["features"], "gaps": work["gaps"],
         "findings": work["findings"], "proofs": work["proofs"], "unknown": unknown, "pm": pm,
         "sync": sync, "stale_files": work["stale_files"], "skill_todo_open": work["skill_todo_open"],
+        "progress": work["progress"],
         "sources": SOURCES, "last": last_run(work_dir, today),
     }
 

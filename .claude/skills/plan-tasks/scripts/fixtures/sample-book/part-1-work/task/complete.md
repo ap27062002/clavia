@@ -4,6 +4,7 @@ kind: action
 thing: task
 verb: domain
 title: Mark a task done
+feature: feat.tasks.scope.tasks
 who_may: [actor.member]
 started_from: [screen.task-board.mark-done]
 touches: []
@@ -40,7 +41,7 @@ questions: []
 examples: [task.complete.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/tasks.py:20 "cancelled"
+  - app:server/tasks.py "cancelled"
 ```
 
 ## 3. Examples

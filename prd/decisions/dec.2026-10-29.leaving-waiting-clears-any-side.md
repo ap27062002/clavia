@@ -19,7 +19,7 @@ id: dec.2026-10-29.leaving-waiting-clears-any-side
 question: When a request leaves Waiting, should the side it waits on be cleared whichever it is?
 options: [yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it; no: only the requester's wait is cleared, as today; the side is kept as a record of the last wait, and screens show it only while the status is Waiting]
 chosen: yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it
-reason: the recommended option, and the one the PM's own answers lead to. The PM asked for a second line on leaving Waiting saying who is no longer being waited on, pm:answers.md:24 "one saying who is no longer being waited on", and said a side may be stored only while the request is Waiting, pm:answers.md:15 "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting". A side kept after Waiting would break the second rule and contradict the first line.
+reason: the recommended option, and the one the PM's own answers lead to. The PM asked for a second line on leaving Waiting saying who is no longer being waited on, pm:answers.md "one saying who is no longer being waited on", and said a side may be stored only while the request is Waiting, pm:answers.md "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting". A side kept after Waiting would break the second rule and contradict the first line.
 door: two-way
 decided_by: build agent for LB-88 (delegated by Sujal Aggarwal, 2026-10-29); step: recommended
 date: 2026-10-29

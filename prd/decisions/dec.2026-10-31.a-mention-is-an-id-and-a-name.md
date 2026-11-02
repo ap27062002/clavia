@@ -14,7 +14,7 @@ status: agreed
 store marked as neither personal nor encrypted, the line holding it is kept for ever with nothing masked
 and nothing erased, and no screen read the field back at all. The PM was asked what a mention should
 store and **delegated the choice to the developers** on 2026-10-30, with three consequences in front of
-them (`pm:answers.md:84 "the developers' call: they will build this"`). This is that choice, made under
+them (`pm:answers.md "the developers' call: they will build this"`). This is that choice, made under
 the delegation. It is a one-way door: once rows carry mentions, the shape cannot be changed.
 
 ## 2. Choice
@@ -24,7 +24,7 @@ id: dec.2026-10-31.a-mention-is-an-id-and-a-name
 question: The stored object declares `mentions` as a list of plain strings; two automations write a list of objects holding a person's id and their own name. So a person's name is kept in an undeclared shape, in a field the store marks as neither personal nor encrypted, for ever and with nothing masked or erased — and nothing in the app reads it back. What should a mention store on an activity line?
 options: [the person's id only, so the name is read from the member record at the time of drawing and no copy of it is kept on the line; the id and the name together, as the automations write today, with the field declared that way and marked personal so an erase could at least find it; the name only, as a plain string, which is the shape the object declares today; nothing: drop the field from this object, because no screen reads it and the mention is already carried in the words of `what`]
 chosen: the id and the name together, as the automations write today, with the field declared that way and marked personal so an erase could at least find it
-reason: the PM delegated the shape to the developers on 2026-10-30 with all three consequences in front of them, pm:answers.md:84 "the developers' call: they will build this". The developers chose the second option on 2026-10-31, against each consequence in turn, and the reasoning is §3 of this page. In short: visibility must rest on an id and not on a spelling, because a spelling collides and a rename breaks it (pm:answers.md:84 "so the shape decides whether visibility rests on an id or on a spelling"); of the two sides of pm:answers.md:84 "the code already disagrees with the record", the record is the side that moves, because the deployed automations already write an id and a name and `legal_comment` already declares that very shape; and on pm:answers.md:84 "any name copied onto a line stays there for ever with no route to remove it", the name is on the line for ever either way, inside the words of `what`, so the choice is only whether the one copy is findable — a declared, personal-marked field is, and free text is not. The store has NOT yet been moved to the chosen shape: the platform refuses the change on an object that holds rows and the only route is a field delete, so the declaration still reads a list of plain strings and the conflict row stays open — see "The store has not been moved to this shape yet" below.
+reason: the PM delegated the shape to the developers on 2026-10-30 with all three consequences in front of them, pm:answers.md "the developers' call: they will build this". The developers chose the second option on 2026-10-31, against each consequence in turn, and the reasoning is §3 of this page. In short: visibility must rest on an id and not on a spelling, because a spelling collides and a rename breaks it (pm:answers.md "so the shape decides whether visibility rests on an id or on a spelling"); of the two sides of pm:answers.md "the code already disagrees with the record", the record is the side that moves, because the deployed automations already write an id and a name and `legal_comment` already declares that very shape; and on pm:answers.md "any name copied onto a line stays there for ever with no route to remove it", the name is on the line for ever either way, inside the words of `what`, so the choice is only whether the one copy is findable — a declared, personal-marked field is, and free text is not. The store has NOT yet been moved to the chosen shape: the platform refuses the change on an object that holds rows and the only route is a field delete, so the declaration still reads a list of plain strings and the conflict row stays open — see "The store has not been moved to this shape yet" below.
 door: one-way
 decided_by: the developers, delegated by Apoorva Ankit on 2026-10-30 (pm:answers.md:84); step: safest for people's data
 date: 2026-10-31
@@ -74,12 +74,12 @@ The name is already on the line twice over, whatever this field holds:
   clear, for ever, by the same decisions. A mentioned person's name is not a new kind of exposure on this
   object; it is the kind already weighed and accepted.
 - The mention itself goes into the words. The PM settled that the name is stored in the words
-  (`pm:answers.md:69 "the name is stored, and the person named is told"`), and the prototype's own
+  (`pm:answers.md "the name is stored, and the person named is told"`), and the prototype's own
   composer puts the `@name` into the sentence as text rather than lifting it into a pill, on the ground
   that in a conversation an `@` is part of what you are saying
-  (`proto:src/composer.js:423 "In a conversation an @ is part of the sentence"`), and its request
+  (`proto:src/composer.js "In a conversation an @ is part of the sentence"`), and its request
   composer inserts the picked name straight into the words
-  (`proto:src/modules-work.js:2711 "const c = before.length + p.name.length + 2"`). Those words land in
+  (`proto:src/modules-work.js "const c = before.length + p.name.length + 2"`). Those words land in
   `legal-activity.f.what`, which is free text, personal, and kept for ever.
 
 So the id-only option — the one the question marked recommended — would have removed **no name from the
@@ -145,7 +145,7 @@ and not in the store, and the book says so on the row rather than implying the m
 target. No foreign key is declared on the field and no link row is drawn for it. In practice the app
 writes a platform user's id, because the picker offers the app's platform users under
 [dec.2026-10-31.intake-people-are-platform-users](dec.2026-10-31.intake-people-are-platform-users.md)
-(`pm:request-2026-10-31-intake-people.md:21 "Platform user search (Recommended)"`). The sibling field's
+(`pm:request-2026-10-31-intake-people.md "Platform user search (Recommended)"`). The sibling field's
 target is still open as `q.legal-activity-who-userid-target`, and the comment object's as
 `q.legal-comment-mentions-userid-target`; both are two-way doors and neither is answered here.
 

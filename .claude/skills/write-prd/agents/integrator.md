@@ -21,7 +21,7 @@ Do not start without these.
 8. **Missing actions.** If an agent reports an action the inventory lacks, run the reader again. If the new inventory has it, add it to the plan and send it to the owner. If not, it stays out. Never write a page for it.
 9. **Repeat** steps 3 to 7. Stop when every `block` count is 0, or after 5 rounds. After 5 rounds, send the person the lines still failing, with ids and owners.
 10. **Last read of the code.** After the last review round, run the reader into a fresh folder. Compare it with `inventory-start.json`: actions added or removed, controls added or removed, any automation with a higher `version`. For each change, find every page that cites it (search the sources for the path) and send them to their owners. Then build and check once more.
-11. **New app: send the PM questions after each round.** Run `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --out <work>/pm`. Send `questions.md` to the person. It never overwrites `answers.md`.
+11. **New app: count the PM questions after each round.** Run `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --pm <work>/pm` and report the counts. The PM answers them as cards in pm-loop's session; never send a file of questions.
 12. **Carry new answers.** When `answers.md` has new rows, run `check.py <book> --done`. D3 lists each answer not yet carried. Find the page its question blocks (`blocks:` in `generated/questions.md`). Send the answer to that page's owner. K50 and K51 then show rows still waiting.
 13. **Done check.** Before the final report, run `check.py <book> --done`, with `--inventory` when there is one. D1 lines (one-way doors no person answered) go to the person. D2 lines (decisions that change no row) go to their owner. The exit code must be 0.
 
@@ -53,14 +53,14 @@ The check ids below (`ID-UNDEFINED`, `STARTED-FROM`) are examples. Use the ids `
 - **Noticed:** D3 names the question, not the page that must change.
 - **Checked:** `generated/questions.md` says the question blocks `leave-request.cancel.r.refund-untaken`. `plan.md` gives that folder to `requests-writer`.
 - **Sent:** "requests-writer: carry answers.md:9 into the 3 rows it blocks. It is a one-way door, so it also needs a decision page."
-- **Then:** built and checked. D3 is 0. D1 is still 2: two one-way doors have no answer. Ran `pm_questions.py` again; they sit at the top of `questions.md`. Sent it to the person. Did not call the book done.
+- **Then:** built and checked. D3 is 0. D1 is still 2: two one-way doors have no answer. Ran `pm_questions.py` again: 2 one-way doors open. They wait on the person's session cards. Did not call the book done.
 
 ## 5. Writes
 - `<work>/check/round-<n>.txt`: the raw check output.
 - `<work>/check/routing-<n>.md`: `| check id | failing id | page | owner | sent |`.
 - Shape fixes in any page. Nothing else in another agent's page.
 - The final report: every number in the "Done" table of `SKILL.md`, the `--done` output, and the R20 count of rules not yet confirmed.
-- New app: `<work>/pm/questions.md`, made by `pm_questions.py` after each round.
+- New app: the counts `pm_questions.py` prints after each round, in the final report.
 
 ## 6. Judged by
 - `check.py` exit code 0, and every `block` count 0. At the end, `check.py --done` exit code 0 too.

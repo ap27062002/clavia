@@ -23,7 +23,7 @@ ask: When a project is archived, should the reminders of its open tasks still go
 options: [cancel waiting reminders; still send waiting reminders]
 recommended: cancel waiting reminders
 default_if_no_answer: cancel waiting reminders
-reference: mk:pages/taskboard/archive-a-project.md:7 "Archiving a project cancels every reminder that has not been sent yet."
+reference: mk:pages/taskboard/archive-a-project.md "Archiving a project cancels every reminder that has not been sent yet."
 reference_option: cancel waiting reminders
 door: one-way
 door_tests:

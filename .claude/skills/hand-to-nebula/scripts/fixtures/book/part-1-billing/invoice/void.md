@@ -30,7 +30,7 @@ ears: unwanted
 status: decided
 examples: [invoice.void.x.paid]
 sources:
-  - app:server/billing.py:22 "if inv.status == 'paid':"
+  - app:server/billing.py "if inv.status == 'paid':"
 ```
 
 #### invoice.void.r.reminders-stop · Voiding stops the reminders
@@ -42,7 +42,7 @@ ears: event
 status: decided
 examples: [invoice.void.x.reminder]
 sources:
-  - app:server/billing.py:27 "cancel_reminders(inv.id)"
+  - app:server/billing.py "cancel_reminders(inv.id)"
 ```
 
 ## 3. Examples

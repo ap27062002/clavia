@@ -17,5 +17,5 @@ Everyone and everything that starts an action: people by role, timers, programs,
 <!-- EXAMPLE ROWS below (made-up projects-and-tasks app). Replace them. -->
 | id | name | type | wants | may | must not | starts actions | source |
 |---|---|---|---|---|---|---|---|
-| actor.reminder-timer | Reminder job | timer | send reminders for due tasks | runs every 5 minutes with no user | send a second reminder for one task | task.remind | app:server/reminders.py:1 "Runs every 5 minutes." |
-| actor.outsider | Outsider | attacker | change work they have no right to, by calling the server directly | nothing beyond their role | change anything without the write permission | n/a: an attacker starts nothing that is allowed | app:server/store.py:1 "Every write checks" |
+| actor.reminder-timer | Reminder job | timer | send reminders for due tasks | runs every 5 minutes with no user | send a second reminder for one task | task.remind | app:server/reminders.py "Runs every 5 minutes." |
+| actor.outsider | Outsider | attacker | change work they have no right to, by calling the server directly | nothing beyond their role | change anything without the write permission | n/a: an attacker starts nothing that is allowed | app:server/store.py "Every write checks" |

@@ -177,7 +177,7 @@ The gate is back at exit 0 and my files carry 0 of R02.
    `no action:`.** This is the lesson-2 shape and the reviewer was right. `ThreadScreen.tsx:275-283`
    is `run: () => { setDraft(thread.title); setEditing(true) }` — two pieces of local React state and
    nothing else. The store's writer is called from exactly one place,
-   `fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())"`,
+   `fe:clavia/chat/ThreadScreen.tsx "if (save && draft.trim()) rename(thread.id, draft.trim())"`,
    inside `commit`, which is screen.thread-rename.commit. So **the control that opens the box is not
    the control that commits the name**, and screen.thread-rename.commit is now the only control in
    this part that reaches chat-thread.rename. I added a paragraph to the screens page saying this in

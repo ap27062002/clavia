@@ -4,6 +4,7 @@ kind: action
 thing: obj-lb-contract-review-clause
 verb: domain
 title: Reject one suggested change on the web Review screen
+feature: feat.web-review-redline.scope.suggestion-cards
 who_may: [actor.lawyer]
 started_from: [screen.web-review.suggestion-reject]
 started_by: []
@@ -43,7 +44,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
 examples: [obj-lb-contract-review-clause.reject-suggestion.x.reject-their-cap]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:14 "Suggestion cards with Accept and Reject."
+  - pm:request-2026-11-01-web-review-redline.md "Suggestion cards with Accept and Reject."
 ```
 
 ## 3. Examples

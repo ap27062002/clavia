@@ -131,15 +131,15 @@ worry about `screen.request-page.status-button` is gone: request-writer cites
 control does today (`fe:clavia/intake/IntakeListScreen.tsx:373`) and still names
 `obj-lb-request.lb-intake-change-status` in its action cell, because that is what it calls. Its `where`
 cell now says it is **a control the PM has decided to take off the menu**, quoting
-`pm:answers.md:12 "no: Done is the end, and Reopen is taken off the row menu"`, and says why it can
+`pm:answers.md "no: Done is the end, and Reopen is taken off the row menu"`, and says why it can
 only fail: the status automation's own move table gives Done no onward move, which I read on the line
 rather than taking on trust —
-`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "'waiting': ['progress', 'done'], 'done': []]"`.
+`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json "'waiting': ['progress', 'done'], 'done': []]"`.
 The action cell is left as the bare action id on purpose: K14 splits an action cell on `, ` and ` or `,
 so a caveat written into that cell fails the check. The caveat belongs in `where`.
 
 **`screen.request-page.status-option-cancelled` — now a decided target.** Sources are
-`pm:answers.md:14 "add it, and allow it from New, In progress and Waiting but not from Done"` first,
+`pm:answers.md "add it, and allow it from New, In progress and Waiting but not from Done"` first,
 then the walkthrough line as before. The row no longer implies the option always appears: it says the
 option is offered from New, In progress and Waiting only, so the shared menu shows four options on a
 Done request and five on every other. Still a target, because the stored value does not exist.

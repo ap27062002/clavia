@@ -17,7 +17,7 @@ id: dec.2026-10-31.intake-people-are-platform-users
 question: What decides who you are and who can be named on intake, and what replaces the member role gate?
 options: [the signed-in platform user and the app's platform users, with no member record; any signed-in user may act until roles are added; the same, but delete limited to the submitter or assignee; screens only, keeping the member gate in the automations]
 chosen: the signed-in platform user and the app's platform users, with no member record; any signed-in user may act until roles are added
-reason: asked for on 2026-10-31, pm:request-2026-10-31-intake-people.md:13 "I want to remove the members logic from the intake itself", and pm:request-2026-10-31-intake-people.md:13 "Everything should work depending on the who the logged in user is". For the gate, pm:request-2026-10-31-intake-people.md:17 "will add roles later". For the pickers, pm:request-2026-10-31-intake-people.md:21 "Platform user search (Recommended)". It follows dec.2026-10-31.playbook-owner-is-the-signed-in-user.
+reason: asked for on 2026-10-31, pm:request-2026-10-31-intake-people.md "I want to remove the members logic from the intake itself", and pm:request-2026-10-31-intake-people.md "Everything should work depending on the who the logged in user is". For the gate, pm:request-2026-10-31-intake-people.md "will add roles later". For the pickers, pm:request-2026-10-31-intake-people.md "Platform user search (Recommended)". It follows dec.2026-10-31.playbook-owner-is-the-signed-in-user.
 door: one-way
 decided_by: Harshal Kotti
 date: 2026-10-31

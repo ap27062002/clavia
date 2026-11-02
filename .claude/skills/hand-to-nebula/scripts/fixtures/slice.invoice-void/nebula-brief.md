@@ -61,7 +61,7 @@ A customer can have three reminders waiting for one invoice. Cancelling only the
 
 | care | for this build | source |
 |---|---|---|
-| read-limit | the reminder read stops at 100 rows; page through all of them | app:server/billing.py:26 "reminders.list(inv.id, limit=100)" |
+| read-limit | the reminder read stops at 100 rows; page through all of them | app:server/billing.py "reminders.list(inv.id, limit=100)" |
 | paging | n/a: no list is shown | n/a |
 | tree-read | n/a: invoices are not a tree | n/a |
 | lock | a payment can land while the void runs; refuse if the status changed since the read | see invoice.void.k.same-time |

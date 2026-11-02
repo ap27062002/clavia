@@ -693,7 +693,7 @@ class ReaderTest(unittest.TestCase):
         self.assertIn("Moving isn't available yet", texts)
         plain = texts["Moving isn't available yet"]
         self.assertEqual((plain["kind"], plain["screen"], plain["built_from"]), ("toast", "widgets", []))
-        self.assertTrue(plain["source"].startswith('fe:pages/widgets.tsx:'), plain["source"])
+        self.assertTrue(plain["source"].startswith('fe:pages/widgets.tsx "'), plain["source"])
         self.assertIn("isn't available yet", plain["source"])
         built = texts["<name> is used by <count> forms and cannot be removed"]
         self.assertEqual((built["kind"], built["built_from"]), ("error", ["name", "count"]))
@@ -790,7 +790,7 @@ class ReaderTest(unittest.TestCase):
         hook = rows.get(("dynamic-list", "rule_tree.children[].constraints.K-42"))
         self.assertTrue(hook, sorted(rows))
         self.assertEqual(hook["points_to"], "hook-endpoint")
-        self.assertIn("ruleConstraints.ts:6", hook["source"])
+        self.assertIn('fe:lib/ruleConstraints.ts "', hook["source"])
         self.assertEqual(rows[("dynamic-list", "rule_tree.children[].constraints.K-07")]["points_to"], "static-list")
         self.assertNotIn(("dynamic-list", "rule_tree.children[].constraints.K-34"), rows)  # a field name, not an id
 
@@ -812,7 +812,7 @@ class ReaderTest(unittest.TestCase):
     #    The dynamic view picks the kind from row data; config view_facts says which.
     def test_view_kind_picks_one_writer(self):
         got = {}  # label -> [actions in the static view, actions in the dynamic view]
-        for c in sorted(self.controls, key=lambda c: int(c["source"].split(":")[2].split()[0])):
+        for c in sorted(self.controls, key=lambda c: c["source"].split(' "')[0]):
             if c["screen"] == "lists":
                 got.setdefault(c["label"], []).append(c["actions"])
         self.assertEqual(got["Archive"], [["static-list.archive"], ["dynamic-list.archive"]])
@@ -831,7 +831,7 @@ class ReaderTest(unittest.TestCase):
             self.assertEqual(c["calls"], "none: browser only")
             self.assertEqual(c["browser_work"], ["download"])
             self.assertEqual(c["actions"], [])
-            self.assertRegex(c["source"], r'^fe:pages/exports\.tsx:\d+ ".+"$')
+            self.assertRegex(c["source"], r'^fe:pages/exports\.tsx ".+"$')
         self.assertEqual(self.inv["gaps"]["browser_only_controls"],
                          sorted([button["id"], item["id"]]))
         # no words a person sees, or no browser work: not a control
@@ -849,8 +849,8 @@ class ReaderTest(unittest.TestCase):
             self.assertTrue(row, sorted(k for k in rows if k[0] == "report"))
             self.assertEqual(row["points_to"], "hook-endpoint")
             self.assertEqual(row["field"], "dynamic_list")
-            self.assertIn("ruleConstraints.ts:6", row["source"])
-            self.assertEqual(row["field_source"], 'fe:lib/reportStore.ts:3 "export type ReportDynamicList = Group;"')
+            self.assertIn('fe:lib/ruleConstraints.ts "', row["source"])
+            self.assertEqual(row["field_source"], 'fe:lib/reportStore.ts "export type ReportDynamicList = Group;"')
         self.assertEqual(rows[("report", "dynamic_list.children[].constraints.K-07")]["points_to"], "static-list")
 
     # 6. on a table whose save moves one list's ids out of the rule's constraints
@@ -861,13 +861,13 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(dynamic["kinds"], ["task_template"])
         self.assertEqual(dynamic["by_kind"], {"task_template": "task-template"})
         self.assertEqual(dynamic["moved_out"], [{"kind": "crm_project", "to": "crm_project_id",
-                                               "source": 'fe:lib/ruleTree.ts:5 "leaf.crm_project_id = ids;"'}])
+                                               "source": 'fe:lib/ruleTree.ts "leaf.crm_project_id = ids;"'}])
         # the report keeps the editor's rules as they are: both lists stay
         report = rows[("report", "dynamic_list.children[].constraints.K-29")]
         self.assertEqual(report["by_kind"], {"crm_project": "outside", "task_template": "task-template"})
         self.assertNotIn("moved_out", report)
         outside = self.inv["gaps"]["json_ids_outside"]
-        self.assertIn('dynamic-list rule_tree.children[].crm_project_id: fe:lib/ruleTree.ts:5 "leaf.crm_project_id = ids;"', outside)
+        self.assertIn('dynamic-list rule_tree.children[].crm_project_id: fe:lib/ruleTree.ts "leaf.crm_project_id = ids;"', outside)
 
 
 class PreviousIdsTest(unittest.TestCase):

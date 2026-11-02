@@ -21,7 +21,7 @@ id: dec.2026-11-01.outlook-connection-lives-in-settings
 question: Where does the Outlook OAuth connection record live?
 options: [leave it to Settings' own connector infrastructure, the same way the editor connection was (recommended); give it a page of its own in this part, since Email with Outlook is the first feature to need it; both: a thin reference field here, with the connection itself still owned by Settings]
 chosen: leave it to Settings' own connector infrastructure, the same way the editor connection was
-reason: pm:answers.md:153 "leave it to Settings' own connector infrastructure, the same way the editor connection was"
+reason: pm:answers.md "leave it to Settings' own connector infrastructure, the same way the editor connection was"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

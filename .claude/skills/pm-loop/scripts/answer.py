@@ -1,21 +1,19 @@
-"""`/pm-loop answer <MAR>` -- Stage 1 of pm-loop (SKILL.md). Shows the PM the plain question and
-the book's suggested option every time, even when the book already has a decided answer
-(SKILL.md risk 1: never skip straight to "confirm?" with no text shown). Refuses a ticket that
-names no question (SKILL.md "Must ask"; the old shape before `sync_atlas.py plan` was
+"""Carries one answer the PM already gave in the session onto the ticket that asked it. Only the
+carry-in run calls it (`agents/carry-in.md` step 5); the PM answers on the session cards, never
+here. Refuses a ticket that names no question (the old shape before `sync_atlas.py plan` was
 fixed to always write one -- kept here as a planted test case so this skill never trusts the
 live ticket to stay fixed).
 
-    python3 answer.py show --ticket ticket.json --book <book>
     python3 answer.py record --ticket ticket.json --pick A [--about <book id>] --pm "<pm name>" \\
         --book <book> --slice <slice-id> --out-dir <dir> --date 2026-10-19
 
 A ticket can hold several questions, one per decision (#920). `record` takes one pick per
 question (`--about` names which), and moves the ticket out of Awaiting Customer only once every
-question has its own answer. Both calls refuse a question whose rows need more than one book
+question has its own answer. It refuses a question whose rows need more than one book
 question, naming each with its `who:`: one pick would give them all one reason.
 
-Neither call talks to Atlas. Like `sync_atlas.py`, this is a pure function from a ticket read to
-the exact next calls an agent must make: `show` only reads; `record` writes the PM's answer to a
+It never talks to Atlas. Like `sync_atlas.py`, this is a pure function from a ticket read to
+the exact next calls an agent must make: `record` writes the PM's answer to a
 small file and prints the comment text, the `sync_atlas.py decision` command to run, and the
 status the ticket moves to (SKILL.md "Writes": "an Atlas comment with the choice; calls
 `sync_atlas.py decision`... Atlas status moves to Dev Todo or Design Todo").
@@ -67,11 +65,9 @@ ATLAS_WRITE_ORDER = [
 def refuse_no_question(identifier):
     sys.exit(
         f"refused: {identifier or '?'} names no question with lettered options "
-        "`pm_question.py` can read back. Run `python3 ask.py --ticket <ticket.json> "
-        "--book <book> --out <ticket.json>` first -- it drafts the two options from the "
-        "ticket's own book rule id and writes them onto the ticket's description (#842). If "
-        "the ticket also names no book rule id anywhere in its text, `ask.py`'s own refusal "
-        "says exactly that, rather than this one leaving the missing part unnamed."
+        "`pm_question.py` can read back. Its question must be a book question first: write "
+        "it as a `question` block on the rule's page, and `sync_atlas.py plan --update` writes "
+        "the lettered options onto the ticket. The PM then answers it on the session cards."
     )
 
 
@@ -122,23 +118,9 @@ def refuse_if_two_decisions(book, text, question, identifier):
         f"{len(settled_by)} decisions: {named}."
         + (f" They are not even decided by the same person: {whos}." if len(whos) > 1 else "")
         + " One pick would write one reason for all of them. Split it into one PM question "
-        "per row (`sync_atlas.py plan --update` rewrites a loader-filed ticket that way; "
-        "`ask.py` drafts one per rule id for a hand-filed one), then ask each on its own."
+        "per row (`sync_atlas.py plan --update` rewrites the ticket that way), then ask each "
+        "on its own."
     )
-
-
-def cmd_show(args):
-    issue, text, questions = load_questions(args)
-    if args.book:
-        for q in questions:
-            refuse_if_two_decisions(args.book, text, q, issue.get("identifier"))
-    print(json.dumps({
-        "identifier": issue.get("identifier"),
-        "title": issue.get("title"),
-        "questions": [{"number": n + 1, **{k: q[k] for k in
-                                          ("about", "question", "options", "book_answer_letter")}}
-                      for n, q in enumerate(questions)],
-    }, indent=2))
 
 
 # A "Screen" line may name a control and still say in the same breath that nothing visible
@@ -458,7 +440,7 @@ def cmd_record(args):
     options_arg = "; ".join(option_texts)
     changes_arg = args.changes or ""
     sync_cmd = (
-        "python3 <plugin>/skills/fix-group/scripts/sync_atlas.py decision "
+        "python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py decision "
         f"--book {args.book} --slice {args.slice} --question {question_id} "
         f'--pm "{args.pm}" --answer-file {answer_path} --date {args.date} '
         f'--options "{options_arg}"'
@@ -487,13 +469,6 @@ def cmd_record(args):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-
-    s = sub.add_parser("show")
-    s.add_argument("--ticket", required=True)
-    s.add_argument("--book", default="",
-                   help="when given, show refuses a question whose rows need more than one "
-                        "decision (#920), naming the book questions and who decides each")
-    s.set_defaults(func=cmd_show)
 
     r = sub.add_parser("record")
     r.add_argument("--ticket", required=True)

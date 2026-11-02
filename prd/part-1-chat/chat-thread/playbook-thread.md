@@ -4,6 +4,7 @@ kind: action
 thing: chat-thread
 verb: create
 title: Open the conversation a playbook is changed in
+feature: feat.chat-flows.scope.three-flows
 who_may: [actor.lawyer]
 started_from: [screen.canvas.edit-with-chat]
 started_by: []
@@ -50,9 +51,9 @@ questions: []
 examples: [chat-thread.playbook-thread.x.one-conversation-for-each-playbook]
 proofs: []
 sources:
-  - fe:clavia/playbooks/playbookChat.ts:14 "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
-  - fe:clavia/chat/chatStore.ts:288 "const id = pbThreadId(pb.id)"
-  - fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id"
+  - fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
+  - fe:clavia/chat/chatStore.ts "const id = pbThreadId(pb.id)"
+  - fe:clavia/chat/chatStore.ts "if (get().threads.some((t) => t.id === id)) return id"
 ```
 
 #### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store did not hold used to open nothing
@@ -70,8 +71,8 @@ questions: []
 examples: [chat-thread.playbook-thread.x.a-playbook-the-store-does-not-hold-gets-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:55 "playbookThread: (pb: Playbook) => string"
-  - fe:clavia/chat/chatStore.ts:287 "playbookThread: (pb) => {"
+  - fe:clavia/chat/chatStore.ts "playbookThread: (pb: Playbook) => string"
+  - fe:clavia/chat/chatStore.ts "playbookThread: (pb) => {"
 ```
 
 **This is not what the maker does now.** LB-169 removed the lookup this rule described: the maker
@@ -97,9 +98,9 @@ questions: []
 examples: [chat-thread.playbook-thread.x.both-halves-of-the-first-exchange-are-written]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:295 "{ role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },"
-  - fe:clavia/chat/chatStore.ts:298 "steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`"
-  - fe:clavia/playbooks/playbookChat.ts:25 "export function pbSummary(pb: Playbook) {"
+  - fe:clavia/chat/chatStore.ts "{ role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },"
+  - fe:clavia/chat/chatStore.ts "steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`"
+  - fe:clavia/playbooks/playbookChat.ts "export function pbSummary(pb: Playbook) {"
 ```
 
 Three of this part's six conversation shapes do this, and it is the same cost each time: a turn
@@ -155,7 +156,7 @@ then:
   - the reply counts its clauses and its sections and says nothing is published yet
   - the reply's one trace step says it read the playbook and gives the real number of clauses
   - nothing in the conversation marks either turn as written rather than said
-  - read back: the rail's History holds a row named for the DPA playbook; opening it draws the Clavia agent's conversation for the playbook, not these two turns, because since the playbook's chat became the agent's the address of a pb-ses- conversation is drawn by the agent (`fe:clavia/chat/ThreadScreen.tsx:369 "if (pbId)"`)
+  - read back: the rail's History holds a row named for the DPA playbook; opening it draws the Clavia agent's conversation for the playbook, not these two turns, because since the playbook's chat became the agent's the address of a pb-ses- conversation is drawn by the agent (`fe:clavia/chat/ThreadScreen.tsx "if (pbId)"`)
 proof: none
 ```
 
@@ -167,7 +168,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is interrupted and nothing is started: a reply running elsewhere goes on, and if this playbook's conversation already exists with a reply running in it, that reply is left exactly as it was and the conversation is handed back as it stands | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read | today | fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id" |
+| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is interrupted and nothing is started: a reply running elsewhere goes on, and if this playbook's conversation already exists with a reply running in it, that reply is left exactly as it was and the conversation is handed back as it stands | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read | today | fe:clavia/chat/chatStore.ts "if (get().threads.some((t) => t.id === id)) return id" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

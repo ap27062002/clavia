@@ -132,7 +132,7 @@
    "holder": "project",
    "path": "pinned.task_ids[]",
    "points_to": "task",
-   "source": "app:server/tasks.py:3 \"pinned.task_ids\""
+   "source": "app:server/tasks.py \"pinned.task_ids\""
   }
  ]
 }

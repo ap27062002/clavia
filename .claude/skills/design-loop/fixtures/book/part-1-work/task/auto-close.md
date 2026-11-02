@@ -37,7 +37,7 @@ questions: []
 examples: [task.auto-close.x.main]
 proofs: []
 sources:
-  - app:server/tasks.py:40 "closed = true"
+  - app:server/tasks.py "closed = true"
 ```
 
 ## 3. Examples

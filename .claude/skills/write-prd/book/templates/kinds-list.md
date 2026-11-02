@@ -21,7 +21,7 @@ status: draft
 <!-- EXAMPLE ROW below. -->
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.task-event.reminded | `reminded` | Reminder sent | built | n/a: a history row calls nothing | n/a: it names its task only | no | n/a: a history row is not a trigger | app:server/store.py:9 "HISTORY_TYPES" |
+| kind.task-event.reminded | `reminded` | Reminder sent | built | n/a: a history row calls nothing | n/a: it names its task only | no | n/a: a history row is not a trigger | app:server/store.py "HISTORY_TYPES" |
 
 ## 3. Open questions
 None: the list is closed and known.

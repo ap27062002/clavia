@@ -22,7 +22,7 @@ status: draft
 id: project.edit-steps.r.live
 status: today
 sources:
-  - app:server.py:11 "people part way through walk the new steps"
+  - app:server.py "people part way through walk the new steps"
 ```
 
 ## 5. People part way through

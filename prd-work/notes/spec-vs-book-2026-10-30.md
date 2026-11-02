@@ -23,17 +23,17 @@ The brief says there is **no approval concept anywhere in the `legal_*` objects 
 `Legal Intake | *` automations**. That is wrong, and it changes how lists 2 and 3 have to be read.
 The approval concept is built, deployed, and already recorded by the book as owed:
 
-- `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:26 "Approvals on a document's version: ask, approve, ask for changes, remind, reassign, cancel, withdraw, replaced by a newer version; the Activity lines say who was asked and who answered."`
-- its eight operations: `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:147 "ask | approve | changes | remind | reassign | cancel | withdraw | replace"`
-- the store it writes: `be:entities/ENTITY_TYPE/legal_document_4.json:288 "Approval"` — the `ap` map on each entry of `legal_document.versions`
+- `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "Approvals on a document's version: ask, approve, ask for changes, remind, reassign, cancel, withdraw, replaced by a newer version; the Activity lines say who was asked and who answered."`
+- its eight operations: `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "ask | approve | changes | remind | reassign | cancel | withdraw | replace"`
+- the store it writes: `be:entities/ENTITY_TYPE/legal_document_4.json "Approval"` — the `ap` map on each entry of `legal_document.versions`
 - the chain, the levels, the any-of rule, the due date in working days, the "next in line" line and
   the "Not needed" skip are all in the one Groovy node:
-  `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:316 "if (str(lv.rule) == 'any') asList(lv.who).each { Map q -> if (!q.is(who) && str(q.state) == 'waiting') q.state = 'skipped' }"`
+  `be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "if (str(lv.rule) == 'any') asList(lv.who).each { Map q -> if (!q.is(who) && str(q.state) == 'waiting') q.state = 'skipped' }"`
 
 The same is true of signing: `Legal Intake | Signing` is deployed with seven operations
-(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_0.json:361 "send | sign | decline | void | remind | resend | change_signer"`),
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_0.json "send | sign | decline | void | remind | resend | change_signer"`),
 and `legal_request.envelopes` is a declared array with signers, levels, order, provider and state
-(`be:entities/ENTITY_TYPE/legal_request_1.json:1018 "envelopes"`, with its eleven filterable
+(`be:entities/ENTITY_TYPE/legal_request_1.json "envelopes"`, with its eleven filterable
 sub-paths at `:1019` to `:1029` — `envelopes.signers`, `envelopes.provider`, `envelopes.state`,
 `envelopes.levels`, `envelopes.order` among them).
 
@@ -47,7 +47,7 @@ automations are built, deployed, and **reachable by nobody**: no app callable, n
 node, no trigger.
 
 - `app/src/data/callables.ts` declares four `LEGAL_*` callables and neither id is among them
-  (`fe:data/intakeActions.ts:51 "LEGAL_ADD_NOTE,"` names the four the app imports).
+  (`fe:data/intakeActions.ts "LEGAL_ADD_NOTE,"` names the four the app imports).
 - In `backend/.nebula/wiring.json` both ids appear 18 times and in every one of them they are the
   `from` end. No `call node` edge names either as its `to`.
 - Neither id appears anywhere in `app/src/` or `prototype/`.
@@ -103,24 +103,24 @@ including Cancelled) returns **nothing** either.
 
 | # | spec claim | what the code does | already in the book? |
 |---|---|---|---|
-| 2.1 | **E-20** (l.780) "Sending a version that needs approval: Send is disabled with '{doc} needs approval first'" — Works today. Repeated at §10.2 l.635 and §16.7 l.1024 | The send branch refuses on four things and approval is not one of them: `be:…/6addd56ffabd1f57db884308_0.json:631 "if (!people) return fail('who signs? give signers [{name, email, side, level}]')"`, the locked test, the version test, and `:631 "for (Map x : people) if (!str(x.name) || !str(x.email)) return fail('every signer needs a name and an email')"`. The word approval is absent from the file | Partly. `prd/generated/coverage.md:84` records the approval action as owed; no row anywhere says the send does not check it, because the send has no page either (`coverage.md:88`) |
-| 2.2 | **E-15** (l.1058) "The request is cancelled while an approval is pending: 'Withdraw and cancel' confirm. Approvals are withdrawn and approvers are told" — Works today | The `withdraw` op **does** exist and does exactly what the spec describes: `be:…/6addd575fabd1f57db8843f2_0.json:316 "ap.state = 'withdrawn'; ap.at = now"` and `:316 "'withdrew the approval asked for '"`. But nothing calls it, and the cancel path cannot: `Legal Intake | Update Field`'s `case 'status'` writes the status and the stage and nothing else (`be:…/6adca4097922217b4163b717_0.json:272 "act('moved this to ' + STATUS_LABEL[k], 'status'); break"`), and the file names no approval and no envelope | No. The book has no row for either side of this |
+| 2.1 | **E-20** (l.780) "Sending a version that needs approval: Send is disabled with '{doc} needs approval first'" — Works today. Repeated at §10.2 l.635 and §16.7 l.1024 | The send branch refuses on four things and approval is not one of them: `be:…/6addd56ffabd1f57db884308_0.json "if (!people) return fail('who signs? give signers [{name, email, side, level}]')"`, the locked test, the version test, and `:631 "for (Map x : people) if (!str(x.name) || !str(x.email)) return fail('every signer needs a name and an email')"`. The word approval is absent from the file | Partly. `prd/generated/coverage.md:84` records the approval action as owed; no row anywhere says the send does not check it, because the send has no page either (`coverage.md:88`) |
+| 2.2 | **E-15** (l.1058) "The request is cancelled while an approval is pending: 'Withdraw and cancel' confirm. Approvals are withdrawn and approvers are told" — Works today | The `withdraw` op **does** exist and does exactly what the spec describes: `be:…/6addd575fabd1f57db8843f2_0.json "ap.state = 'withdrawn'; ap.at = now"` and `:316 "'withdrew the approval asked for '"`. But nothing calls it, and the cancel path cannot: `Legal Intake | Update Field`'s `case 'status'` writes the status and the stage and nothing else (`be:…/6adca4097922217b4163b717_0.json "act('moved this to ' + STATUS_LABEL[k], 'status'); break"`), and the file names no approval and no envelope | No. The book has no row for either side of this |
 | 2.3 | **E-16** (l.1059) "A document is deleted while an approval is pending: same as E-15, with 'Withdraw and delete'" — Works today | `Legal Document | Change` owns the document delete and the approval `withdraw` op is in a different automation that nothing calls. There is no busy check anywhere | No. `legal-document.change` is a not-written row (`coverage.md:85`) |
 | 2.4 | **E-21** (l.781) "Sending with open comments or unanswered points: 'Some of this is still open', with Send anyway" — Works today | `comment` appears nowhere in the Signing automation. Independently, the whole comment store has no caller at all | Yes, the second half: `legal-comment.conflict.no-screen-reaches-it` and `f.the-whole-comment-store-has-no-caller` |
-| 2.5 | **E-22** (l.782) "Documents fit different Signing rules: they're split into separate envelopes, and the dialog says so" — Works today | The send branch builds exactly one envelope from the caller's whole document list and stamps one id on every document: `be:…:631 "docSet[d.id] = [signing: [state: 'out', envelopeId: envId], locked: true]"` inside one `items.each`. There is no signing rule, no rule read, and no split | No |
-| 2.6 | **E-23** (l.783) "The Signing rule says Clavia signs by itself: only the counterparty signs" — Works today | There is no such concept. Signers are whatever the caller passes and an empty list is refused outright (`be:…:631 "if (!people) return fail('who signs? …')"`), so an envelope with nobody on our side cannot be made | No |
-| 2.7 | **E-24** (l.784) "The counterparty signer has no email: Send is blocked: 'Add an email address'" — Works today | Substantively present but not as specified: the check is on **every** signer, ours included, both name and email together, with a different message — `be:…:631 "every signer needs a name and an email"`. **Partial, and the only "Works today" in §13.1 I would call substantially right** | No |
-| 2.8 | **E-25/E-26** (ll.785-786) the upload refusals, with their two exact messages — Works today | The equivalent refusal exists on the **send** side, not the upload side: `be:…:631 "return fail(docName(d) + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already')"`. **I could not determine** whether `Legal Document | Save Version` or `Legal Document | Add` refuses an upload to a locked document; I did not open either body. The lock itself is real: `legal-document.f.locked` | Partly — `legal-document.f.locked` and the four signing states record the lock |
+| 2.5 | **E-22** (l.782) "Documents fit different Signing rules: they're split into separate envelopes, and the dialog says so" — Works today | The send branch builds exactly one envelope from the caller's whole document list and stamps one id on every document: `be:… "docSet[d.id] = [signing: [state: 'out', envelopeId: envId], locked: true]"` inside one `items.each`. There is no signing rule, no rule read, and no split | No |
+| 2.6 | **E-23** (l.783) "The Signing rule says Clavia signs by itself: only the counterparty signs" — Works today | There is no such concept. Signers are whatever the caller passes and an empty list is refused outright (`be:… "if (!people) return fail('who signs? …')"`), so an envelope with nobody on our side cannot be made | No |
+| 2.7 | **E-24** (l.784) "The counterparty signer has no email: Send is blocked: 'Add an email address'" — Works today | Substantively present but not as specified: the check is on **every** signer, ours included, both name and email together, with a different message — `be:… "every signer needs a name and an email"`. **Partial, and the only "Works today" in §13.1 I would call substantially right** | No |
+| 2.8 | **E-25/E-26** (ll.785-786) the upload refusals, with their two exact messages — Works today | The equivalent refusal exists on the **send** side, not the upload side: `be:… "return fail(docName(d) + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already')"`. **I could not determine** whether `Legal Document | Save Version` or `Legal Document | Add` refuses an upload to a locked document; I did not open either body. The lock itself is real: `legal-document.f.locked` | Partly — `legal-document.f.locked` and the four signing states record the lock |
 | 2.9 | **E-31** (l.791) "The request is cancelled while out for signature: 'Void and cancel' confirm, then envelopes are voided and signers told" — Works today | `Legal Intake | Update Field` writes `status: 'cancelled'` and touches no envelope (no `envelope` string in the file). The Signing automation's `void` op exists and nothing reaches it | No |
-| 2.10 | **E-43** (l.803) "Status set to Signed or Cancelled by mistake: Undo on the toast restores it and removes the log line" — Works today | The only Undo in the status automation is the delete-flag one: `be:…/6adca4097922217b4163b717_0.json:140 "removed (true deletes the request, false undoes it)"`. A status move writes an activity line and nothing takes one back out — the book's `legal-activity.r.written-once` says the thread is append-only | Yes, the write-once half: `legal-activity.r.written-once`, and `f.update-field-delete-is-soft` for the delete Undo |
+| 2.10 | **E-43** (l.803) "Status set to Signed or Cancelled by mistake: Undo on the toast restores it and removes the log line" — Works today | The only Undo in the status automation is the delete-flag one: `be:…/6adca4097922217b4163b717_0.json "removed (true deletes the request, false undoes it)"`. A status move writes an activity line and nothing takes one back out — the book's `legal-activity.r.written-once` says the thread is append-only | Yes, the write-once half: `legal-activity.r.written-once`, and `f.update-field-delete-is-soft` for the delete Undo |
 | 2.11 | **E-45** (l.805) "Bulk delete that includes busy rows: after one confirm, busy rows have signing voided and approvals withdrawn first" — Works today | There is no bulk anything in any automation, and delete is a flag: `f.update-field-delete-is-soft`. Three of the four claims in the row have no code behind them | Yes, the delete half |
-| 2.12 | **E-46** (l.806) "The assignee is removed from the Deal Team: the request is unassigned and it's logged" — Works today | Half true, and the automation is unreachable. `Legal Intake | Change Deal Team` does unassign — `be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']"` — but it clears the key and leaves the name, and the one line it logs says only that a person was removed from the deal team | Yes, in `prd-work/notes/uncalled-legal-automations.md`: `legal-activity.legal-intake-change-deal-team.r.removing-the-person-holding-the-request-leaves-nobody-holding-it`, with `q.legal-activity-change-deal-team-unassign-leaves-the-name` |
-| 2.13 | **E-47** (l.807) "The requester answers while Legal is waiting on them: the request goes back to Legal, Waiting on becomes Legal" — Works today | The side is cleared only when it was already the requester, and never set to legal: `be:…/6adca4097922217b4163b717_0.json:272 "if (k == 'waiting') set('waitingOn', 'requester') else if (str(pr.waitingOn) == 'requester') unset('waitingOn')"` | Yes: `legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared`, `f.update-field-leaves-a-stale-waiting-side` |
+| 2.12 | **E-46** (l.806) "The assignee is removed from the Deal Team: the request is unassigned and it's logged" — Works today | Half true, and the automation is unreachable. `Legal Intake | Change Deal Team` does unassign — `be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']"` — but it clears the key and leaves the name, and the one line it logs says only that a person was removed from the deal team | Yes, in `prd-work/notes/uncalled-legal-automations.md`: `legal-activity.legal-intake-change-deal-team.r.removing-the-person-holding-the-request-leaves-nobody-holding-it`, with `q.legal-activity-change-deal-team-unassign-leaves-the-name` |
+| 2.13 | **E-47** (l.807) "The requester answers while Legal is waiting on them: the request goes back to Legal, Waiting on becomes Legal" — Works today | The side is cleared only when it was already the requester, and never set to legal: `be:…/6adca4097922217b4163b717_0.json "if (k == 'waiting') set('waitingOn', 'requester') else if (str(pr.waitingOn) == 'requester') unset('waitingOn')"` | Yes: `legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared`, `f.update-field-leaves-a-stale-waiting-side` |
 
 **Not an edge case, but the same class.** §3's baseline table (l.88) and **BL-2** (l.97) say that in
 Part 1 every envelope goes through DocuSign and that nobody can send until DocuSign is connected.
 The deployed send defaults to Clavia e-sign and tests no connection:
-`be:…/6addd56ffabd1f57db884308_0.json:631 "provider: str(p.provider) ?: 'clavia'"`, with the service
+`be:…/6addd56ffabd1f57db884308_0.json "provider: str(p.provider) ?: 'clavia'"`, with the service
 declared as a free string of three words (`:371 "send: clavia | docusign | adobe"`). The word
 DocuSign appears in `prd/` nowhere at all.
 
@@ -130,13 +130,13 @@ Worth as much as the reverse, because each is a requirement that would be writte
 already does it.
 
 - **LC-2** (l.164) "Changing the status by hand also moves the stage to match | *The status changes
-  but the stage doesn't*". It does: `be:…/6adca4097922217b4163b717_0.json:272 "// the stage follows the status where the path has that step"`,
+  but the stage doesn't*". It does: `be:…/6adca4097922217b4163b717_0.json "// the stage follows the status where the path has that step"`,
   and the `stage` case sets the status back the other way (`:272 "set('stage', i); String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'; set('status', st2)"`).
   The automation's own description says so (`:26 "status and stage keep each other consistent"`), and
   the book records it as `legal-activity.legal-intake-update-field.r.the-stage-and-the-status-keep-each-other-in-step`.
 - **E-32** (l.792) "marked Signed by hand with unsigned documents: 'Mark as signed?' confirm" — Works
   today, and it genuinely is, as a refusal with an override rather than a dialog:
-  `be:…/6adca4097922217b4163b717_0.json:272 "errors << 'unsigned documents; pass force=true to mark it ' + STATUS_LABEL[k].toLowerCase() + ' anyway'"`.
+  `be:…/6adca4097922217b4163b717_0.json "errors << 'unsigned documents; pass force=true to mark it ' + STATUS_LABEL[k].toLowerCase() + ' anyway'"`.
   This one I would leave alone.
 - **E-40** (l.800) "No routing rule fits: left unassigned, logged as 'no routing rule fits it'" — also
   genuinely true, and the book has it on
@@ -178,7 +178,7 @@ book records does not exist, or the reverse.
 
 | # | book row | what it records | why the silence matters |
 |---|---|---|---|
-| 4.1 | `legal-request.s.draft` and the heading text of §3 on `legal-request/00-about.md` | `legal_request.status` declares **eight** values and the spec's §4.1 lists **seven** — the spec omits `draft` (`be:entities/ENTITY_TYPE/legal_request_1.json:196 "draft"`, title "Draft, not sent to legal yet") | The spec's §5.3 chat intake is the **only** thing that can produce a `draft` request, through `Legal Intake | Update Draft`. So the spec specifies the writer of a status it does not list, and `f.the-stores-eighth-status-cannot-be-set` already records that nothing can move a request back into it. The seven the spec lists are exactly the seven of the code's label map — which suggests the spec was written from the list screen, not from the store |
+| 4.1 | `legal-request.s.draft` and the heading text of §3 on `legal-request/00-about.md` | `legal_request.status` declares **eight** values and the spec's §4.1 lists **seven** — the spec omits `draft` (`be:entities/ENTITY_TYPE/legal_request_1.json "draft"`, title "Draft, not sent to legal yet") | The spec's §5.3 chat intake is the **only** thing that can produce a `draft` request, through `Legal Intake | Update Draft`. So the spec specifies the writer of a status it does not list, and `f.the-stores-eighth-status-cannot-be-set` already records that nothing can move a request back into it. The seven the spec lists are exactly the seven of the code's label map — which suggests the spec was written from the list screen, not from the store |
 | 4.2 | `legal-request.f.followers` plus `obj-lb-request.follow.r.marks-it-followed` and `q.obj-lb-request-follow-what-arrives` (`pm:answers.md:52`) | Followers are a declared list on the request, `followers` **is** one of the twenty fields `Legal Intake | Update Field` can set (`be:…/6adca4097922217b4163b717_0.json:140` names it), and the PM settled that a follower gets "picked up, waiting on you, and done" | The spec has a Following view (§7.1 l.249) and a goal that "requesters can follow their own requests" (l.43), and **no Follow control anywhere and no follower row in the §12 notification table**. So the spec assumes following does not need building while the book has a settled answer about what it delivers. The live layer can write the field; the retired layer could not (`f.following-field-with-no-control`) |
 | 4.3 | `legal-document.f.contract-id`, `legal-document.conflict.contract-is-never-written`, `q.legal-document-contract-never-written` (one-way door, `pm:answers.md:78`) | A document declares a foreign key to the contract object with an index of its own, and the automation that opens a contract copies the request's documents into the **two retired** document objects instead, so a document in Intake and the same document under a contract are already two rows that can disagree | The spec's §1 "Not in this release" (ll.49-51) excludes matter management but says nothing about the contract boundary, and §10.6 has the signed copy "read for obligations" with no word on where the contract comes from. A spec that is silent on the join will be built on top of the divergence |
 | 4.4 | `legal-activity.conflict.mentions-is-a-list-of-people`, `q.legal-activity-mentions-shape` (one-way door, `pm:answers.md:84`) | The store declares `mentions` as plain strings; two automations write objects holding a userId and a name; the frontend row type does not read the field at all | The spec mentions @mentions four times (§8.2, §8.11, §9.7, §12) and treats them as settled. Since `pm:answers.md:71` made a mention the thing that **grants sight of a comment**, the undeclared shape is now an access-control shape, and the spec's silence means nobody will notice it is being decided by whoever writes the next row |
@@ -212,15 +212,15 @@ self-serve NDAs. **All four are real code, and all four are in a different file 
 rows are about** — `app/src/clavia/intake/requestDraft.ts`, not `clavia/chat/`:
 
 - the fixed question order is literally the spec's eight, in the spec's order:
-  `fe:clavia/intake/requestDraft.ts:233 "export function next(d: RequestDraft) {"`, beginning
+  `fe:clavia/intake/requestDraft.ts "export function next(d: RequestDraft) {"`, beginning
   `:236 "if (needsDoc(d)) return 'file'"` and ending `:245 "if (need('due', !d.dueSaid)) return 'due'"`
 - the lookups exist and are labelled as the spec labels them:
-  `fe:clavia/intake/requestDraft.ts:178 "export function lookUp(d: RequestDraft): TraceStep[] {"`,
+  `fe:clavia/intake/requestDraft.ts "export function lookUp(d: RequestDraft): TraceStep[] {"`,
   `:197 "source: 'registry',"`. They resolve against three objects compiled into the browser
   (`COUNTERPARTIES`, `DEALS`, `CONTACTS`, imported at `:7`), and present themselves to the user as
   Companies House and Salesforce (`:137 "reg: uk ? 'Companies House' : 'Public registry'"`)
 - self-serve NDAs are a one-line predicate matching the spec's five conditions exactly:
-  `fe:clavia/intake/requestDraft.ts:218 "export const selfServe = (d: RequestDraft) => d.type === 'NDA' && d.ndaKind === 'Mutual' && d.paper === 'ours' && !!d.co && d.co.reg !== 'You' && !d.files.length"`
+  `fe:clavia/intake/requestDraft.ts "export const selfServe = (d: RequestDraft) => d.type === 'NDA' && d.ndaKind === 'Mutual' && d.paper === 'ours' && !!d.co && d.co.reg !== 'You' && !d.files.length"`
 
 **The precise tension, in three parts.**
 
@@ -237,7 +237,7 @@ rows are about** — `app/src/clavia/intake/requestDraft.ts`, not `clavia/chat/`
 3. **The ending is the part that matters, and the spec asserts the opposite of the code.** §5.3 l.200
    says a self-serve NDA is drafted and sent for signature "straight away" and "marked as resolved by
    Clavia". The code writes a browser store and says so:
-   `fe:clavia/chat/chatStore.ts:133 "useIntakeStore.getState().add(makeSelfServe(d, id, tpl))"` then
+   `fe:clavia/chat/chatStore.ts "useIntakeStore.getState().add(makeSelfServe(d, id, tpl))"` then
    `:135` replies that the request "is out for signature". Nothing is. This is
    `f.submit-with-ai-reports-a-success-it-did-not-have` in `findings.md`, and it is the one place
    where §5.3 and the book are in flat contradiction rather than talking past each other. Note that

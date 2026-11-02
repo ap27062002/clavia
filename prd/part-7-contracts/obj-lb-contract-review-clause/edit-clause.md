@@ -4,6 +4,7 @@ kind: action
 thing: obj-lb-contract-review-clause
 verb: domain
 title: Edit one clause's wording on the web Review screen
+feature: feat.web-review-redline.scope.edit-per-clause
 who_may: [actor.lawyer]
 started_from: [screen.web-review.clause-edit-save]
 started_by: []
@@ -43,7 +44,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
 examples: [obj-lb-contract-review-clause.edit-clause.x.edit-with-track-changes-on]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:18 "Edit per clause"
+  - pm:request-2026-11-01-web-review-redline.md "Edit per clause"
 ```
 
 #### obj-lb-contract-review-clause.edit-clause.r.track-changes-decides-what-an-edit-becomes · Track changes decides whether an edit is a suggestion or a direct change
@@ -61,7 +62,7 @@ questions: [q.obj-lb-contract-review-clause-untracked-edit-allowed]
 examples: [obj-lb-contract-review-clause.edit-clause.x.edit-with-track-changes-on, obj-lb-contract-review-clause.edit-clause.x.edit-with-track-changes-off]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:17 "an edit becomes its own tracked suggestion card, or it replaces the text directly"
+  - pm:request-2026-11-01-web-review-redline.md "an edit becomes its own tracked suggestion card, or it replaces the text directly"
 ```
 
 #### obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes · Edit is off while a clause has open changes
@@ -79,7 +80,7 @@ questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
 examples: [obj-lb-contract-review-clause.edit-clause.x.edit-is-off-while-a-card-is-open]
 proofs: []
 sources:
-  - pm:request-2026-11-01-web-review-redline.md:18 "disabled while that clause has open changes"
+  - pm:request-2026-11-01-web-review-redline.md "disabled while that clause has open changes"
 ```
 
 ## 3. Examples
@@ -153,7 +154,7 @@ None: the control is not built yet (`ours: no-code-yet`), so there are no words 
 ## 8. Open questions
 This page also waits on q.obj-lb-contract-review-clause-where-redline-work-is-saved, q.obj-lb-contract-review-clause-who-may-redline and q.obj-lb-contract-review-clause-two-people-same-clause, on [00-about.md](00-about.md).
 
-The Word add-in offers both ways today: its Apply menu has "Apply without tracking" (fe:word/review/labels.ts:37 "Apply without tracking"), and its chat asks before an untracked edit to a legal document, offering "Apply directly" (fe:word/ask/wordSystemPrompt.txt:712 "Apply directly"). That is a fact about the add-in and Word, not a decision for the web.
+The Word add-in offers both ways today: its Apply menu has "Apply without tracking" (fe:word/review/labels.ts "Apply without tracking"), and its chat asks before an untracked edit to a legal document, offering "Apply directly" (fe:word/ask/wordSystemPrompt.txt "Apply directly"). That is a fact about the add-in and Word, not a decision for the web.
 
 ```question
 id: q.obj-lb-contract-review-clause-untracked-edit-allowed

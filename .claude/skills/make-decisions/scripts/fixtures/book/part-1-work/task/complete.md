@@ -40,7 +40,7 @@ questions: []
 examples: [task.complete.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/tasks.py:20 "cancelled"
+  - app:server/tasks.py "cancelled"
 ```
 
 ## 3. Examples

@@ -12,6 +12,8 @@ Run:  python3 test_check.py
    'screen, api' proof split into one task per agent passes, and H16 and H17 catch a brief that drops either.
 8. A known hazard: H18 passes it in all three briefs with its search, and fails a brief without it or with
    another search; H15 refuses a report that does not answer it.
+9. A tool limit in <work>/tool-limits.md: draft.py pastes it into the brief whose agent uses the tool, and H19
+   fails that brief when it drops the limit or changes its words.
 """
 import json
 import os
@@ -369,6 +371,48 @@ def main():
             fails.append("H15 should refuse task.2, whose report does not answer hazard.1:\n" + out)
         else:
             print("ok   H15 caught a report that does not say what the hazard's search returned")
+
+    # #9: a tool's recorded limit lives in <work>/tool-limits.md, and every brief whose agent uses the tool carries it
+    limits = ("| id | tool | wrong answer | date | do instead |\n|---|---|---|---|---|\n"
+              "| limit.run-steps-empty | inspect_workflow_run | a run started by another automation returns no steps "
+              "| 2026-10-28 | read the rows the run wrote with get_records |\n"
+              "| limit.eval-score-blank | ua:agent-builder | a scorecard leaves the score blank | 2026-10-28 "
+              "| read each item's score |\n")
+    limit_row = ("| limit.run-steps-empty | a run started by another automation returns no steps Do instead: "
+                 "read the rows the run wrote with get_records | tool-limits.md, 2026-10-28 |\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        work = os.path.join(tmp, "work")
+        s = copy_slice(os.path.join(work, "slices"))
+        open(os.path.join(work, "tool-limits.md"), "w").write(limits)
+        bp = os.path.join(s, "nebula-brief.md")
+        t = open(bp).read()
+        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        if c.get("H19") != 1:
+            fails.append(f"H19 should catch brief.1 (automation agent) without the inspect_workflow_run limit, got {c.get('H19')}")
+        else:
+            print("ok   H19 caught a brief that uses a tool with a recorded limit and does not carry it")
+        good = t.replace(care_head, care_head + limit_row, 1)
+        open(bp, "w").write(good)
+        code, out = run(CHECK + [s, "--book", BOOK])
+        if code != 0 or counts(out).get("H19") != 0:
+            fails.append("brief.1 carries the limit; the other briefs use no limited tool. It must pass:\n" + out)
+        else:
+            print("ok   H19 passes when only the brief whose agent uses the tool carries its limit")
+        open(bp, "w").write(good.replace("Do instead: read the rows", "Do instead: read the steps", 1))
+        if counts(run(CHECK + [s, "--book", BOOK])[1]).get("H19") != 1:
+            fails.append("H19 should catch a limit row whose 'Do instead' is not the list's words")
+        else:
+            print("ok   H19 caught a limit row with other words")
+        os.remove(bp)
+        code, out = run(DRAFT + [s, "--book", BOOK])
+        t = open(bp).read() if code == 0 else ""
+        b1 = t.split("## brief.1", 1)[-1].split("## brief.2", 1)[0]
+        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        if code != 0 or limit_row not in b1 or t.count("limit.run-steps-empty") != 1 or "limit.eval-score-blank" in t \
+                or c.get("H19") != 0:
+            fails.append(f"draft.py should paste the limit into brief.1 only (H19={c.get('H19')}):\n{out}")
+        else:
+            print("ok   draft.py pastes a tool's recorded limit into the brief whose agent uses that tool")
 
     if fails:
         print("\nFAILED:\n- " + "\n- ".join(fails))

@@ -22,8 +22,8 @@ Do not start without these.
 8. **Glossary: one meaning per word.** Add "not the same as" for words people mix up.
 9. **Feature pages are thin.** Job, in and out, journey steps that each link to one action id, work with no screen, targets. No behaviour. Behaviour lives on action pages.
 10. **Keep plan ids.** Use the actor and feature ids from `plan.md`. You may add new ones. Never rename one.
-11. **Save the request word for word** (new app). Write `<work>/pm/request-<date>.md`. Its front matter has `who:` (who asked) and `date:`. Never edit it. A later message from the person is a new file. Add a `pm` row to the README alias table, pointing at `<work>/pm/`. A request line is then a source: `pm:request-2026-10-19.md:<line> "<words>"` (K47).
-12. **Questions go through the script.** Depth and in or out go to the person in batches, as in step 4. Every other question is a block on the page it blocks. `pm_questions.py` gathers them into `questions.md`, one-way doors first. Never keep a second list by hand.
+11. **Save the request word for word** (new app). Write `<work>/pm/request-<date>.md`. Its front matter has `who:` (who asked) and `date:`. Never edit it. A later message from the person is a new file. Add a `pm` row to the README alias table, pointing at `<work>/pm/`. A request line is then a source: `pm:request-2026-10-19.md "<words>"` (K47).
+12. **Questions go through the script.** Depth and in or out go to the person in batches, as in step 4. Every other question is a block on the page it blocks. pm-loop's session shows them to the PM as cards, one-way doors first. Never keep a second list by hand.
 13. **Copy with no docs: collect first.** Ask the person for:
     - screenshots, each with a plain name (`project-bin-open.png`);
     - notes from a walk-through of a trial account: one line per thing seen, with the image name or the video time;

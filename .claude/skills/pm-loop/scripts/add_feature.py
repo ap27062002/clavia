@@ -49,7 +49,7 @@ def cmd_check(args):
     if re.search(r"status:\s*unknown", text):
         sys.exit(
             f"refused: {change_path} still has an `unknown` row. Every one-way door must be "
-            "decided by a person (/pm-loop answer) before a ticket is filed."
+            "decided by a person (on a pm-loop session card) before a ticket is filed."
         )
 
     if args.skip_check_py:

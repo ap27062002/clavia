@@ -73,6 +73,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 - **changed-while-open**: n/a, the project list reloads the row after any write, and the row has no edits to lose.
 - **copy**: n/a, projects cannot be copied.
+- **deleted-link**: n/a, a task deleted before the archive has no reminder left to cancel.
+- **empty-input**: n/a, Archive takes no input; it acts on the open project.
 - **input-while-busy**: n/a, Archive turns off until the call ends.
 - **outside**: [project.archive.x.reminder-cancelled](../part-1-work/project/archive.md). Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
 - **same-time**: [q.archive-while-sending](../part-1-work/project/archive.md). Open question: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?

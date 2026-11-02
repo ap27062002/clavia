@@ -1,6 +1,7 @@
 ---
 name: hand-to-nebula
 description: Use when a slice of the line has its tasks.md and locked proofs.md, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
+user-invocable: false
 ---
 
 # hand-to-nebula (line step S6)
@@ -49,6 +50,8 @@ One new thing: the **brief**. UnifyApps Headless's router writes its own builder
 | `proofs.md` `oracle`, `setup` and `action` columns | write-proofs (S4) | which agent runs a test task (see "Which agent runs a test" below) |
 | the book | write-prd | every id, and the text of each rule and row |
 
+Also `<work>/tool-limits.md`, beside the slice folders. It is one lasting list of what a tool we do not own answers wrongly or leaves out. It has one table, `id | tool | wrong answer | date | do instead`. `tool` is a builder agent (`ua:automation-agent`) or a read one has (`inspect_workflow_run`, from `READS_OF_AGENT`). It lives across slices, so a limit found once is never found again at full cost. The file may be missing: then no brief carries a limit.
+
 Column rules for `tasks.md`:
 - `side` is `backend`, `frontend`, `test` or `move`. A task that needs both sides is two tasks. `draft.py` refuses it.
 - A `move` task (a data move) gets its own brief, to fde-agent or automation-agent. The brief builds and saves the one-off and says "never run it". release-to-test (S7) runs it after the person's answer. H15 fails a move task whose report says it moved, updated or deleted rows.
@@ -62,6 +65,7 @@ Column rules for `tasks.md`:
 - front matter with `slice: <slice-id>`;
 - a build order table and a task map, under bold labels, not headings;
 - a `Known hazards` table (`id | hazard | search`) when something is known to go wrong before the split. Every brief carries every hazard, not only the briefs whose files are thought to have it;
+- in each brief's care table, one row per `tool-limits.md` row whose tool is the brief's agent or one of its reads. `draft.py` writes it: care = the limit id, for this build = `<wrong answer> Do instead: <do instead>`, source = `tool-limits.md, <date>`;
 - **one `## brief.<n> · <title>` heading per UnifyApps Headless agent call.** Every `##` heading in the file is a brief, so review-pack can count calls;
 - under each brief, a ```brief block (id, agent, side, wave, tasks, proofs, waits_on, and `questions` when a task waits on a person's answer) and six `###` sections, in this order: What to build, How to think about it, What to take care of, What not to touch, Proofs it must pass, Read-back evidence to return.
 
@@ -147,6 +151,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 | H16 | yes | a test brief's agent is the one the tasks.md row names; a proof with a `stored`, `api` or `run` part, or a setup needing the engine, a timer or a worker, has a test brief for automation-agent; a proof with no screen part has none for test-author-agent. It reads the files itself and never calls `test_agents` (`<plugin>/skills/LINE.md`, lesson 9) |
 | H17 | yes | every `q.` id a task waits on (tasks.md `waits on`) is in its brief's `questions` |
 | H18 | yes | every brief carries every row of the file's `Known hazards` table as a care row: the hazard id, its text word for word, and `search: <the exact search>` |
+| H19 | yes | every brief carries, word for word, each `tool-limits.md` row whose tool is its agent or one of that agent's reads |
 | H14 | yes | the build order table and task map match the brief blocks |
 | H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved UnifyApps Headless report, saved with our task id, with status ok, a read-back line and an answer for each known hazard (`hazards: {<id>: <what the search returned>}`); a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
 | R01 | report | proofs no brief names (plan-tasks left them without a task) |
@@ -239,4 +244,6 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill hand-to-nebula`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
+
+A tool we do not own that answered wrongly in this run (said it did work it did not do, warned about a correct edit, left out a detail a measurement needs) is neither. Add one row to `<work>/tool-limits.md`: the tool, the wrong or missing answer, today's date, and what to do instead. If the file is new, start it with the header `| id | tool | wrong answer | date | do instead |`. Then the next brief that uses the tool carries it (H19). Also file the cause against the tool's own tracker through `improve-loop` (`tool: <word>`).
 The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.

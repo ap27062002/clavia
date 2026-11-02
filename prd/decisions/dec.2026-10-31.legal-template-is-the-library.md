@@ -25,7 +25,7 @@ id: dec.2026-10-31.legal-template-is-the-library
 question: Which list is the real template library — the stored legal_template object, or the Templates screens' own browser list?
 options: [the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes (recommended); the browser list stays the library and the stored object goes, with a draft made from whatever the screens hold at the time; both stay, with the stored object as the approved copy drafts read and the screens as a place to draft a new template before it is approved]
 chosen: the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes
-reason: pm:answers.md:143 "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
+reason: pm:answers.md "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-31

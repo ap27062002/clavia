@@ -4,6 +4,7 @@ kind: action
 thing: legal-activity
 verb: domain
 title: Add a person to a request's deal team, or take them off
+feature: feat.intake-work.scope.prototype-controls
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.add-stakeholder, screen.request-page.remove-stakeholder]
 started_by: []
@@ -41,10 +42,10 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "no UnifyApps user "
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "' is already on the deal team'"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
-  - fe:clavia/intake/RequestPage.tsx:2007 "onPick={(id) => void changeTeam('add', id)}"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "no UnifyApps user "
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "' is already on the deal team'"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns · Taking the assignee off the deal team unassigns the request
@@ -62,8 +63,8 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.priya-is-taken-off]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "removing the assignee also unassigns the request"
-  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "that person is not on the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "removing the assignee also unassigns the request"
+  - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "that person is not on the deal team"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · A deal-team member is an entry on the request with the part they play
@@ -81,8 +82,8 @@ questions: [q.legal-activity-change-deal-team-title-from-the-member-row]
 examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added]
 proofs: []
 sources:
-  - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
-  - pm:answers.md:9 "carrying the part they play"
+  - pm:answers.md "a follower and a deal-team member are held as lists on the request itself"
+  - pm:answers.md "carrying the part they play"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.a-member-takes-part-and-does-not-own · A deal-team member takes part on the requester's side and owns nothing
@@ -100,7 +101,7 @@ questions: []
 examples: [legal-activity.legal-intake-change-deal-team.x.raj-reads-but-does-not-own]
 proofs: []
 sources:
-  - pm:answers.md:21 "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
+  - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
 ```
 
 ## 3. Examples
@@ -206,7 +207,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md:113 "legal, and the person the request is assigned to, and nobody else". No code performs this test today; `Legal Intake | Change Deal Team` still checks nothing about who is calling
+answer: the recommended option — pm:answers.md "legal, and the person the request is assigned to, and nobody else". No code performs this test today; `Legal Intake | Change Deal Team` still checks nothing about who is calling
 ```
 
 ```question
@@ -219,18 +220,18 @@ default_if_no_answer: the second run reads the list again just before it writes 
 door: two-way
 who: the agent team that owns the Legal Intake automations (LB-68)
 status: answered
-answer: the PM defers this to the owning team — pm:answers.md:117 "developers' call". Neither of the other two options is taken; the recommended option stands as what the team builds against, not as something the book asserts is already true
+answer: the PM defers this to the owning team — pm:answers.md "developers' call". Neither of the other two options is taken; the recommended option stands as what the team builds against, not as something the book asserts is already true
 ```
 
 ```question
 id: q.legal-activity-change-deal-team-title-from-the-member-row
 blocks: [legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side]
-ask: The PM chose that a deal-team entry carries the part the person plays (pm:answers.md:9 "carrying the part they play"). Since PR #48 the Deal Team tab adds a person in one click and copies the title and side from their own member row, so the part recorded is their job title, which is not always the part they play on this deal. Is the member's title enough?
+ask: The PM chose that a deal-team entry carries the part the person plays (pm:answers.md "carrying the part they play"). Since PR #48 the Deal Team tab adds a person in one click and copies the title and side from their own member row, so the part recorded is their job title, which is not always the part they play on this deal. Is the member's title enough?
 options: [copy the member's title and side, and let the adder change them on the row afterwards (recommended); the member's title is enough, as the screen does today; ask for the part on this deal before adding, as the screen did before]
 recommended: copy the member's title and side, and let the adder change them on the row afterwards
 default_if_no_answer: copy the member's title and side, and let the adder change them on the row afterwards
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the second option, not the recommended one — pm:answers.md:118 "the member's title is enough, as the screen does today". What PR #48 built is confirmed as the target rather than a gap to close
+answer: the second option, not the recommended one — pm:answers.md "the member's title is enough, as the screen does today". What PR #48 built is confirmed as the target rather than a gap to close
 ```

@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 import md  # noqa: E402
 
 SKIP = ("generated", "answers", "check", "scripts", "templates")
-SRC = re.compile(r'([a-z]+:[^\s:"]+:\d+ )"((?:[^"\\]|\\")*\\"(?:[^"\\]|\\")*)"')
+SRC = re.compile(r'([a-z]+:[^\s:"]+ )"((?:[^"\\]|\\")*\\"(?:[^"\\]|\\")*)"')
 
 
 def perm_pattern(words, verbs):
@@ -42,7 +42,7 @@ def tidy_text(t, perm):
     for ln in n.split("\n"):
         if ln.startswith("```"):
             fence = not fence
-        if fence and re.match(r"\s*- [a-z]+:\S+:\d+ ", ln):
+        if fence and re.match(r'\s*- [a-z]+:\S+ "', ln):
             out.append(ln)  # a source line inside a block
         else:
             out.append(fix_perm(ln, perm))

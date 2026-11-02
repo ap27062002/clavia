@@ -130,10 +130,10 @@ questions: []
 examples: [chat-thread.request-thread.x.the-draft-comes-first-and-names-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:236 "const draftId = useDraftStore.getState().create()"
-  - fe:clavia/chat/chatStore.ts:237 "const id = `rq-ses-${draftId}`"
-  - fe:clavia/intake/draftStore.ts:27 "const id = `request-draft-${Date.now().toString(36)}${++n}`"
-  - fe:clavia/intake/IntakeListScreen.tsx:219 "run: () => navigate(`/chat/${requestThread()}`)"
+  - fe:clavia/chat/chatStore.ts "const draftId = useDraftStore.getState().create()"
+  - fe:clavia/chat/chatStore.ts "const id = `rq-ses-${draftId}`"
+  - fe:clavia/intake/draftStore.ts "const id = `request-draft-${Date.now().toString(36)}${++n}`"
+  - fe:clavia/intake/IntakeListScreen.tsx "run: () => navigate(`/chat/${requestThread()}`)"
 ```
 
 The draft's id is the clock in base thirty-six and a counter, so two drafts made in the same
@@ -157,10 +157,10 @@ questions: []
 examples: [chat-thread.request-thread.x.it-opens-with-a-written-greeting-and-runs-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:246 "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
-  - fe:clavia/chat/chatStore.ts:247 "suggest: STARTS,"
-  - fe:clavia/intake/requestDraft.ts:21 "export const STARTS = ["
-  - fe:clavia/chat/chatStore.ts:240 "title: 'New request',"
+  - fe:clavia/chat/chatStore.ts "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
+  - fe:clavia/chat/chatStore.ts "suggest: STARTS,"
+  - fe:clavia/intake/requestDraft.ts "export const STARTS = ["
+  - fe:clavia/chat/chatStore.ts "title: 'New request',"
 ```
 
 The conversation is called New request until the intake flow works out a title for the draft and
@@ -208,7 +208,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts:242 "messages: [" |
+| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts "messages: [" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

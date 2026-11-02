@@ -16,8 +16,8 @@ id is the question's `about`. An older ticket's single question names no id and 
 import re
 
 OPTION_RE = re.compile(r"^\s*([A-Z])\.\s+(.*)$")
-# `sync_atlas.py plan` and `ask.py` both write "(book's answer)" when the book has no named
-# decider yet, but append provenance inside the same parens once one exists -- e.g.
+# `sync_atlas.py plan` writes "(book's answer)" when the book has no named
+# decider yet, and appends provenance inside the same parens once one exists -- e.g.
 # "(book's answer -- decided by jordan@example.com; book cites pm:...)" (#841, #845). Matching
 # only the exact closed phrase missed every provenance-bearing option; match the whole
 # parenthetical instead, so the marker still fires however much is written inside it.

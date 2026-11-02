@@ -140,7 +140,7 @@ print("ok: node missing -> exit 2, 0 calls, no fix-up ran")
 print("-- repoint_quotes CHANGED lines exit non-zero and are reprinted at the end")
 root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_1.json", "{}")])
 changed_line = ('CHANGED (code no longer has these words; a person or write-back must look): '
-                 'prd/part-1/x.md: be:entities/WORKFLOW_DEFINITION/auto1_1.json:3 "old words"')
+                 'prd/part-1/x.md: be:entities/WORKFLOW_DEFINITION/auto1_1.json "old words"')
 fake = FakeCall(fixup_overrides={"repoint_quotes.py": (1, f"moved: 0 quotes to the newest export file\n{changed_line}", "")})
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
@@ -154,7 +154,7 @@ print("ok: CHANGED quotes -> exit 3, heading printed, the line reprinted at the 
 print("-- planted: a CHANGED quote on ANOTHER item is listed apart and does not fail the sync")
 root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_1.json", "{}")])
 other_line = ('CHANGED (code no longer has these words; a person or write-back must look): '
-              'prd/part-1/y.md: be:entities/WORKFLOW_DEFINITION/someone_else_4.json:9 "their words"')
+              'prd/part-1/y.md: be:entities/WORKFLOW_DEFINITION/someone_else_4.json "their words"')
 fake = FakeCall(fixup_overrides={"repoint_quotes.py": (1, f"moved: 0 quotes to the newest export file\n{other_line}", "")})
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
@@ -202,7 +202,7 @@ print("ok: snapshot_entities matches only '<id>_<digits>.json', not another item
 print("-- planted: a CHANGED quote on 'tb_email_send_6.json' is not mistaken for item 'tb_email's own quote")
 root = make_root(entities=[("ENTITY_TYPE", "tb_email_1.json", "{}")])
 other_item_line = ('CHANGED (code no longer has these words; a person or write-back must look): '
-                    'prd/part-1/z.md: be:entities/ENTITY_TYPE/tb_email_send_6.json:7 "their words"')
+                    'prd/part-1/z.md: be:entities/ENTITY_TYPE/tb_email_send_6.json "their words"')
 fake = FakeCall(fixup_overrides={"repoint_quotes.py": (1, f"moved: 0 quotes to the newest export file\n{other_item_line}", "")})
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):

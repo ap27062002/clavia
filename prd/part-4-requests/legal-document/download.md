@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: domain
 title: Download a version as a Word file with the comments the person may read
+feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]
 started_from: [screen.request-page.download]
 started_by: []
@@ -50,10 +51,10 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:28 "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:2499 "publicAcl: false, accessScope: 'USER'"
-  - fe:data/intakeActions.ts:1188 "only({ op: 'write', documentId: input.documentId, version: input.version })"
-  - fe:clavia/intake/RequestPage.tsx:1409 "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "publicAcl: false, accessScope: 'USER'"
+  - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
+  - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
 
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
@@ -70,8 +71,8 @@ questions: [q.legal-document-download-invited-legal]
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
 **The assignee half of this is settled since 2026-11-01, against what ships.** Under
@@ -96,7 +97,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -113,10 +114,10 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:758 "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:2661 "nothing to make: a signed copy, or a version with no file and no text"
-  - fe:clavia/intake/RequestPage.tsx:1443 "if (v.url) name = await saveFromUrl(v.url, base)"
-  - fe:clavia/intake/RequestPage.tsx:1445 "This version has no file and no text, so there is nothing to download."
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "nothing to make: a signed copy, or a version with no file and no text"
+  - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
+  - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
 ```
 
 #### legal-document.download.r.a-refusal-is-shown-as-it-comes · A document that is gone, or a copy that could not be made, shows the server's reason
@@ -133,8 +134,8 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:758 "return no + [error: 'no such document']"
-  - fe:clavia/intake/RequestPage.tsx:1423 "toast.error(result.error || 'Could not make the Word file. Try again.')"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json "return no + [error: 'no such document']"
+  - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 
 #### legal-document.download.r.one-copy-at-a-time · One copy at a time per page
@@ -151,8 +152,8 @@ questions: []
 examples: [legal-document.download.x.a-double-click-makes-one-copy]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1429 "const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))"
-  - fe:clavia/intake/RequestPage.tsx:2392 "disabled={wordGate.busy} onClick={() => download(doc, ver)}"
+  - fe:clavia/intake/RequestPage.tsx "const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))"
+  - fe:clavia/intake/RequestPage.tsx "disabled={wordGate.busy} onClick={() => download(doc, ver)}"
 ```
 
 ## 3. Examples
@@ -302,7 +303,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: no, the recommended option — settled by the Teams × Roles model of 2026-11-01, dec.2026-11-01.teams-and-roles-decide-visibility. A Non-Legal reader sees only the comments they are tagged in, pm:request-2026-11-01-teams-roles-visibility.md:27 "a senior non legal can see all the messages of them tasgged and the comments", with no assignee carve-out anywhere in the PM's words, so an assignee who is not legal reads like anyone else. The shipped carve-out is `f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md`
+answer: no, the recommended option — settled by the Teams × Roles model of 2026-11-01, dec.2026-11-01.teams-and-roles-decide-visibility. A Non-Legal reader sees only the comments they are tagged in, pm:request-2026-11-01-teams-roles-visibility.md "a senior non legal can see all the messages of them tasgged and the comments", with no assignee carve-out anywhere in the PM's words, so an assignee who is not legal reads like anyone else. The shipped carve-out is `f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md`
 ```
 
 ```question
@@ -315,5 +316,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: leave it for devs, pm:answers.md:178 "leave it for devs". Not the recommended option. See dec.2026-11-01.download-asset-retention-is-the-developers-call
+answer: leave it for devs, pm:answers.md "leave it for devs". Not the recommended option. See dec.2026-11-01.download-asset-retention-is-the-developers-call
 ```

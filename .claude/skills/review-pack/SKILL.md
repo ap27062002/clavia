@@ -1,6 +1,7 @@
 ---
 name: review-pack
 description: Use when a slice has been built, released to test and proved (steps S1 to S8 of the line are done) and a person must say yes or no to it going live. Builds review.md, one page in the slice folder with what changed, the doors decided and still open, proof results with evidence, risks left, how to undo, and the exact things the person says yes to.
+user-invocable: false
 ---
 
 # review-pack

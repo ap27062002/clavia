@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx:64 "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
+- **Started from:** "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
 - **Where the code starts it:** `screen.vault-page.ask-clavia`, `screen.vault-file.ask-clavia`.
 - **Its own rules:** 6 (6 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
@@ -29,7 +29,7 @@ goes back to it instead of starting another
 (chat-thread.start.r.the-same-vault-question-reopens-its-conversation). **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
 Ask Clavia on one file in it, and both compose the message themselves rather than taking what somebody
 typed. The home screen's box did it until then; New Chat is now the Clavia agent through the
-platform's own copilot (`fe:clavia/home/HomeScreen.tsx:1 "New Chat: the Clavia agent, through the platform's own copilot."`),
+platform's own copilot (`fe:clavia/home/HomeScreen.tsx "New Chat: the Clavia agent, through the platform's own copilot."`),
 so nothing a person types on the greeting reaches this action. A request page's own ask box did it
 until LB-81, and now leaves this surface altogether
 (chat-thread.start.r.a-request-page-ask-leaves-this-surface). The handle this action hands out carries

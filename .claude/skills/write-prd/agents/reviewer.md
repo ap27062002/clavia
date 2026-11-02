@@ -21,7 +21,7 @@ Do the passes in this order. Each finding gets one row.
 1. **Invented actions (every action page).** For each action page, find its id in the inventory `actions`. Missing means invented. Then open each `started_from` source. Check the control or automation really exists, really calls this action, and is shown or run. A control in a shared menu that this screen does not render does not count.
 2. **Absent actions (every thing page).** For each `n/a` row in a thing's actions table, check the code really has no such action. For each inventory action, check it has a page or a `not-written` reason.
 3. **Old versions (every cited automation).** For each automation a page cites, list the version files on disk. If the page cites any version that is not the highest saved one, it is stale. Open the highest one and check the rule still holds.
-4. **Facts against sources (a sample).** Take at least 20% of `today` rows, and at least 30. Pick them across every part. Pick every rule with a refusal or a number. For each: open the path, find the quote, read 20 lines around it. Does the code do what the rule says? Watch for a missed condition (an `&&`, an override, an early return).
+4. **Facts against sources (a sample).** Take at least 20% of `today` rows, and at least 30 (every row when there are fewer). Pick them across every part. Pick every rule with a refusal or a number. For each: open the path, find the quote, read 20 lines around it. Does the code do what the rule says? Watch for a missed condition (an `&&`, an override, an early return).
 5. **Try to break each answer page.** For each action, write one Given/When/Then the rules do not answer. Good places to look: two people at once; a person part way through; the linked record already deleted; the user without permission calling the backend directly; a timer firing twice; history erased or expired.
 6. **Screens against behaviour.** For each screen text row marked `match: yes`, check the screen words really match what the code does.
 7. **Re-check old findings** (round 2 and later). Each one is fixed, or still open.
@@ -31,6 +31,8 @@ Do the passes in this order. Each finding gets one row.
 11. **Quotes against rules (every decided rule with a number or a refusal).** Start from report lines R21 and R22. Does the quote hold the number? Is a refusal quote a server rule, or only a click step or a tip? Same action, same moment? A quote that does not say the rule is `decorative-quote`.
 12. **Decisions carried (every one-way door, a sample of the rest).** Open each row in `changes`. Does it say the choice? Then search the book for the old words. A row that still says the old thing is `not-carried`.
 
+When what you review has more than 150 `today` rows, the caller starts a second fresh reviewer for pass 4 alone. One agent doing every pass read 31 of 310 rows, half its floor. If you are that pass 4 agent, do only pass 4 and write its rows and the sample line to the file the caller names.
+
 ## 4. Thinking examples
 
 ### Taskboard (example only): an invented label Archive page
@@ -38,7 +40,7 @@ Do the passes in this order. Each finding gets one row.
 - **Checked:** the inventory `actions` has no `label.archive`. The quoted source is a shared "More" menu used by the task grid.
 - **Noticed:** the label detail page passes its own list of menu items. Archive is not in it. No automation archives a label.
 - **Decided:** invented. Two test readers trusted this page in an earlier run, so it is blocking.
-- **Wrote:** `| r1.01 | label/archive.md | invented | inventory has no label.archive; label detail menu items at fe:pages/label.tsx:88 "items={[rename, recolor, del]}" | blocking: yes |`.
+- **Wrote:** `| r1.01 | label/archive.md | invented | inventory has no label.archive; label detail menu items at fe:pages/label.tsx "items={[rename, recolor, del]}" | blocking: yes |`.
 
 ### Taskboard (example only): a stale version
 - **Read:** `task/remind.md` rule `task.remind.r.next-by-position`. Its source quotes `task-remind_36.json`.
@@ -56,7 +58,7 @@ Do the passes in this order. Each finding gets one row.
 - **Tried:** "Given Ana's leave is approved and started yesterday. When Ana cancels it. Then ...?"
 - **Checked:** `leave-request/cancel.md` has rules for draft and submitted only. The code allows cancel in any state. It refunds the full balance.
 - **Noticed:** this refunds days Ana already took.
-- **Wrote:** `| r1.04 | leave-request/cancel.md | missing | cancel after start refunds all days at be:cancelLeave_3.ts:12 "balance += req.days" | blocking: yes |`.
+- **Wrote:** `| r1.04 | leave-request/cancel.md | missing | cancel after start refunds all days at be:cancelLeave_3.ts "balance += req.days" | blocking: yes |`.
 
 ### Taskboard (example only): a decorative quote
 - **Read:** rule `label.delete.r.takes-empty-groups`: "delete groups deepest first". Its only quote: "It is like the label never existed."
@@ -68,7 +70,7 @@ Do the passes in this order. Each finding gets one row.
 - **Read:** decision `calendar-error-delete-task` says "the reference docs are silent".
 - **Checked:** searched "Remove the task" and "delete from calendar". Found `delete-task-from-calendar.md:135 "Remove the task from the linked calendar"`.
 - **Noticed:** about 1 in 20 "silent" claims read were wrong. So I search every one, not a sample.
-- **Wrote:** `| r1.06 | decisions/dec.2026-10-18.calendar-error-delete-task.md | wrong-fact | ref:pages/tasks/delete-task-from-calendar.md:135 "Remove the task from the linked calendar" | blocking: yes |`.
+- **Wrote:** `| r1.06 | decisions/dec.2026-10-18.calendar-error-delete-task.md | wrong-fact | ref:pages/tasks/delete-task-from-calendar.md "Remove the task from the linked calendar" | blocking: yes |`.
 
 ### Taskboard (example only): a decision not carried
 - **Read:** decision `import-log-uploader-email` chose "user id only".
@@ -79,7 +81,8 @@ Do the passes in this order. Each finding gets one row.
 ## 5. Writes
 `<work>/review/round-<n>.md`:
 - A header with the counts: action pages checked, `started_from` sources opened, automations checked for version, `today` rows sampled, cases tried, `pm:` quotes opened, eye-read controls checked, "silent" claims searched again.
-- One row per finding: `| id | page | kind | evidence (path:line "quote") | blocking |`.
+- The sample count is one line in this exact shape, because a script reads it: `today rows sampled: <read> of <total>`. `<total>` is every `today` row in what you were asked to review. Write the true numbers, also when they miss the floor. A missed floor is a failed review, never a quiet pass.
+- One row per finding: `| id | page | kind | evidence (path "quote") | blocking |`.
 - Kinds: `invented`, `stale`, `wrong-fact`, `missing`, `screen-text`, `decorative-quote`, `not-carried`, `unclear`.
 - Blocking is `yes` for invented, stale, wrong-fact, decorative-quote, not-carried, and missing behaviour of an inventory action. Blocking is `no` for wording that is only unclear.
 

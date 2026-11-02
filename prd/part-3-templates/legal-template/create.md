@@ -4,6 +4,7 @@ kind: action
 thing: legal-template
 verb: create
 title: Add a template to the library
+feature: feat.templates-library.scope.the-stored-record
 who_may: [actor.legal-admin]
 started_from: [screen.templates-list.new-template]
 started_by: []
@@ -46,7 +47,7 @@ questions: []
 examples: [legal-template.create.x.a-new-template-starts-as-a-draft]
 proofs: []
 sources:
-  - pm:answers.md:143 "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
+  - pm:answers.md "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
 ```
 
 #### legal-template.create.r.a-key-already-in-use-is-refused · A key already in use is refused
@@ -64,7 +65,7 @@ questions: []
 examples: [legal-template.create.x.a-duplicate-title-is-refused]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/legal_template_0.json:45 "uniqueKey"
+  - be:entities/ENTITY_TYPE/legal_template_0.json "uniqueKey"
 ```
 
 #### legal-template.create.r.who-may · Only a legal admin may create a template
@@ -82,7 +83,7 @@ questions: [q.legal-template-create-who-else-may]
 examples: [legal-template.create.x.a-lawyer-does-not-see-the-control]
 proofs: []
 sources:
-  - pm:answers.md:143 "a legal admin approves a template by making it live"
+  - pm:answers.md "a legal admin approves a template by making it live"
 ```
 
 ## 3. Examples
@@ -162,6 +163,6 @@ default_if_no_answer: legal admin only, for both authoring and approval, read li
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred — pm:answers.md:146 "that we will take up later". The recommended option stands in the meantime, since it was already the default and this is a two-way door: legal admin only, for both authoring and approval, read literally. Not reopened as part of this pass
+answer: deferred — pm:answers.md "that we will take up later". The recommended option stands in the meantime, since it was already the default and this is a two-way door: legal admin only, for both authoring and approval, read literally. Not reopened as part of this pass
 answer: none
 ```

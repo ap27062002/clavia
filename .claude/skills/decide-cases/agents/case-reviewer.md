@@ -40,7 +40,7 @@ You must not be the case decider or the judge.
 `<slice-dir>/review-cases.md`. Write it first, with only its front matter and `status: started`, so a restart does not lose it. Then fill it:
 - Front matter `slice: <slice-id>`, `round: <n>`, `status: done`.
 - A header with counts (rows checked, one-way rows checked) and the ids of the sampled rows.
-- One row per finding: `| id | row id | kind | evidence | blocking | status |`. `id` is `r<round>.<nn>`. Kinds: `wrong-answer`, `wrong-fact`, `wrong-door`, `should-be-unknown`, `unclear`. Evidence is a code quote `alias:path:line "quote"`, or a book or slice file as `book:<path>:<line> "quote"` or `slice:<file>:<line> "quote"`. `status` is `open` or `fixed`.
+- One row per finding: `| id | row id | kind | evidence | blocking | status |`. `id` is `r<round>.<nn>`. Kinds: `wrong-answer`, `wrong-fact`, `wrong-door`, `should-be-unknown`, `unclear`. Evidence is a code quote `alias:path "quote"`, or a book or slice file as `book:<path> "quote"` or `slice:<file> "quote"`. `status` is `open` or `fixed`.
 
 Round 2 and later: rename the last `review-cases.md` to `review-cases-round-<n-1>.md` first. Then write a new `review-cases.md` with `round: <n>`. Copy every earlier finding with the status you see now (`fixed` only when you re-read the row and it holds), then add your new findings. Check the same sampled rows again, plus every row the decider changed.
 

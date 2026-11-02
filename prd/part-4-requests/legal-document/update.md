@@ -4,6 +4,7 @@ kind: action
 thing: legal-document
 verb: update
 title: Rename a document or one of its versions
+feature: feat.intake-work.scope.tabs
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.rename-document, screen.request-page.rename-version]
 started_by: []
@@ -45,7 +46,7 @@ questions: []
 examples: [legal-document.update.x.no-such-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (!d.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (!d.id) return [ok: false, error: 'no such document']"
 ```
 
 #### legal-document.update.r.a-bad-version-number-is-refused · Renaming a version that does not exist is refused
@@ -63,7 +64,7 @@ questions: []
 examples: [legal-document.update.x.bad-version-number]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]"
 ```
 
 #### legal-document.update.r.an-empty-name-is-refused · An empty new name or title is refused
@@ -81,8 +82,8 @@ questions: []
 examples: [legal-document.update.x.empty-name, legal-document.update.x.empty-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (!str(p.name)) return [ok: false, error: 'the new name is empty']"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "if (!str(p.title)) return [ok: false, error: 'the new title is empty']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (!str(p.name)) return [ok: false, error: 'the new name is empty']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "if (!str(p.title)) return [ok: false, error: 'the new title is empty']"
 ```
 
 #### legal-document.update.r.a-version-rename-rewrites-the-whole-list · Renaming a version rewrites the whole versions list, with just that one entry's name changed
@@ -100,8 +101,8 @@ questions: []
 examples: [legal-document.update.x.rename-a-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)"
 ```
 
 #### legal-document.update.r.a-title-rename-writes-one-field · Renaming the document writes its title alone
@@ -119,8 +120,8 @@ questions: []
 examples: [legal-document.update.x.rename-the-title]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "what = 'renamed ' + str(d.title) + ' to ' + str(p.title)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json "what = 'renamed ' + str(d.title) + ' to ' + str(p.title)"
 ```
 
 ## 3. Examples
@@ -244,7 +245,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred to the broader request-level accessibility rule, kept simple on purpose — pm:answers.md:110 "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here". There is no separate rename, delete or restore check: whoever may reach the request under legal-request.r.who-may-read-a-request may do all three, and this book asks no finer question of this automation than that
+answer: deferred to the broader request-level accessibility rule, kept simple on purpose — pm:answers.md "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here". There is no separate rename, delete or restore check: whoever may reach the request under legal-request.r.who-may-read-a-request may do all three, and this book asks no finer question of this automation than that
 ```
 
 ```question
@@ -257,5 +258,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' own judgement — pm:answers.md:107 "the developers' own judgement, once there is a real multi-user test to run against". Not the recommended option. This book asserts neither acceptable-as-is nor a guard: whether the race needs a conditional update is for whoever builds this page to decide once there is a real multi-user test to run it against, the same way q.legal-document-open-in-editor-folder-made-then-file-fails leaves its own half-made-write question to the real two-step call's own behaviour
+answer: the developers' own judgement — pm:answers.md "the developers' own judgement, once there is a real multi-user test to run against". Not the recommended option. This book asserts neither acceptable-as-is nor a guard: whether the race needs a conditional update is for whoever builds this page to decide once there is a real multi-user test to run it against, the same way q.legal-document-open-in-editor-folder-made-then-file-fails leaves its own half-made-write question to the real two-step call's own behaviour
 ```

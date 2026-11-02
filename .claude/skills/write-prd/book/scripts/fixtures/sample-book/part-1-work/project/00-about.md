@@ -20,15 +20,15 @@ One piece of shared work that groups tasks. A project is never deleted. When the
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| project.f.name | name | `name` | text | yes | no | n/a: not an id | the name people see on the board | app:server/projects.py:7 "if not name.strip():" |
-| project.f.owner-name | owner name | `owner_name` | text | yes | yes | n/a: not an id | the name of the person who made it | app:server/projects.py:9 "owner_name" |
-| project.f.status | status | `status` | choice | yes | no | n/a: not an id | active or archived | app:server/projects.py:16 "archived" |
+| project.f.name | name | `name` | text | yes | no | n/a: not an id | the name people see on the board | app:server/projects.py "if not name.strip():" |
+| project.f.owner-name | owner name | `owner_name` | text | yes | yes | n/a: not an id | the name of the person who made it | app:server/projects.py "owner_name" |
+| project.f.status | status | `status` | choice | yes | no | n/a: not an id | active or archived | app:server/projects.py "archived" |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| project.s.active | Active | tasks can be added | `status = active` | project.create | project.archive | no | app:server/projects.py:9 "active" |
-| project.s.archived | Archived | the work has ended; no new tasks | `status = archived` | project.archive | n/a: nothing brings a project back (q.project-restore) | yes | app:server/projects.py:16 "archived" |
+| project.s.active | Active | tasks can be added | `status = active` | project.create | project.archive | no | app:server/projects.py "active" |
+| project.s.archived | Archived | the work has ended; no new tasks | `status = archived` | project.archive | n/a: nothing brings a project back (q.project-restore) | yes | app:server/projects.py "archived" |
 
 ## 4. Part-way states
 None: a project holds no people waiting. The waiting people are task owners; their state is on [task/00-about.md](../task/00-about.md).
@@ -36,7 +36,7 @@ None: a project holds no people waiting. The waiting people are task owners; the
 ## 5. Part-way things that reach it
 | id | part-way states | through link | source |
 |---|---|---|---|
-| project.reach.open-reminders | task.s.reminder-due | task.l.project | app:server/projects.py:18 "reminder_state" |
+| project.reach.open-reminders | task.s.reminder-due | task.l.project | app:server/projects.py "reminder_state" |
 
 ## 6. Links it stores
 None: a project stores no other record's id.
@@ -83,7 +83,7 @@ questions: []
 examples: [project.x.outsider-refused]
 proofs: []
 sources:
-  - app:server/store.py:1 "Every write checks the caller's permission on the server."
+  - app:server/store.py "Every write checks the caller's permission on the server."
 ```
 
 ```example
@@ -104,29 +104,29 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | project.create | app:web/ProjectList.tsx:5 "New project" |
-| update | n/a: a project's name cannot be changed in this app | app:server/projects.py:1 "Projects: create and archive." |
-| delete | n/a: projects are never deleted | app:server/projects.py:1 "There is no delete." |
-| archive | project.archive | app:web/ProjectList.tsx:8 "Archive this project?" |
-| restore | n/a: nothing brings an archived project back; see q.project-restore | app:server/projects.py:1 "Projects: create and archive." |
-| move | n/a: projects sit in one flat list | app:web/ProjectList.tsx:1 "The list of projects." |
-| copy | n/a: projects cannot be copied | app:server/projects.py:1 "Projects: create and archive." |
-| merge | n/a: projects are never merged | app:server/projects.py:1 "Projects: create and archive." |
+| create | project.create | app:web/ProjectList.tsx "New project" |
+| update | n/a: a project's name cannot be changed in this app | app:server/projects.py "Projects: create and archive." |
+| delete | n/a: projects are never deleted | app:server/projects.py "There is no delete." |
+| archive | project.archive | app:web/ProjectList.tsx "Archive this project?" |
+| restore | n/a: nothing brings an archived project back; see q.project-restore | app:server/projects.py "Projects: create and archive." |
+| move | n/a: projects sit in one flat list | app:web/ProjectList.tsx "The list of projects." |
+| copy | n/a: projects cannot be copied | app:server/projects.py "Projects: create and archive." |
+| merge | n/a: projects are never merged | app:server/projects.py "Projects: create and archive." |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| project.history.log | project.create, project.archive | one log row per change; the create row also keeps the owner name | project.f.name, project.f.owner-name | yes: the row keeps the name it copied | no limit | app:server/projects.py:10 "log(" · app:server/projects.py:10 "the log keeps the owner name too" |
+| project.history.log | project.create, project.archive | one log row per change; the create row also keeps the owner name | project.f.name, project.f.owner-name | yes: the row keeps the name it copied | no limit | app:server/projects.py "log(" · app:server/projects.py "the log keeps the owner name too" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| project.keep.forever | Projects and their log rows are kept with no time limit. | n/a: no duty names projects | app:server/projects.py:1 "There is no delete." |
+| project.keep.forever | Projects and their log rows are kept with no time limit. | n/a: no duty names projects | app:server/projects.py "There is no delete." |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| project.conflict.log-copies-owner | the owner name is marked personal | the create log row (project.history.log) copies the owner name | q.project-history-personal | app:server/projects.py:9 "owner_name" · app:server/projects.py:10 "the log keeps the owner name too" |
+| project.conflict.log-copies-owner | the owner name is marked personal | the create log row (project.history.log) copies the owner name | q.project-history-personal | app:server/projects.py "owner_name" · app:server/projects.py "the log keeps the owner name too" |
 
 ## 14. Open questions
 

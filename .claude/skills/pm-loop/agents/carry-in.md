@@ -13,7 +13,7 @@ the question id, the words, and the person with the date.
 Do write-prd's Way 2 step 4 ("Ask the PM team, carry the answers in", `skills/write-prd/SKILL.md`):
 
 1. **The rule says the answer.** Each rule the question blocks gets the answer, `status: decided`,
-   and quotes the row: `pm:answers.md:<line> "<words from the answer cell>"`.
+   and quotes the row: `pm:answers.md "<words from the answer cell>"`.
 2. **The question is closed.** It gets `status: answered`, and its `answer` quotes the same row.
 3. **Rows that waited are checked again.** For each row the question blocked: if it still waits on
    something, write a new open `question` block for it, with options, a recommended option and a

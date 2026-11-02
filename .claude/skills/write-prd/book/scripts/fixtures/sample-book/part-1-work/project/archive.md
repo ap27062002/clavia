@@ -4,6 +4,7 @@ kind: action
 thing: project
 verb: archive
 title: Archive a project
+feature: feat.tasks.scope.projects
 who_may: [actor.member]
 started_from: [screen.project-list.archive]
 touches: [task.l.project, label.l.scope-project]
@@ -42,7 +43,7 @@ questions: []
 examples: [project.archive.x.tasks-stay]
 proofs: []
 sources:
-  - app:server/projects.py:17 "open tasks keep their project_id"
+  - app:server/projects.py "open tasks keep their project_id"
 ```
 
 #### project.archive.r.stop-reminders · Archiving cancels waiting reminders
@@ -60,9 +61,9 @@ questions: [q.archive-while-sending]
 examples: [project.archive.x.reminder-cancelled]
 proofs: []
 sources:
-  - app:server/projects.py:18 "cancelled"
-  - pm:request-2026-01-10.md:8 "Archiving a project must stop its reminders."
-  - pm:answers.md:7 "yes, one email may still go"
+  - app:server/projects.py "cancelled"
+  - pm:request-2026-01-10.md "Archiving a project must stop its reminders."
+  - pm:answers.md "yes, one email may still go"
 ```
 
 ## 3. Examples
@@ -117,6 +118,8 @@ proof: none
 | project.archive.k.time | time | n/a: the archive takes effect at once |
 | project.archive.k.changed-while-open | changed-while-open | n/a: the project list reloads the row after any write, and the row has no edits to lose |
 | project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
+| project.archive.k.empty-input | empty-input | n/a: Archive takes no input; it acts on the open project |
+| project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -134,5 +137,5 @@ default_if_no_answer: yes, one email may still go (today, as far as the code sho
 door: two-way
 who: product owner
 status: answered
-answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go")
+answer: yes, one email may still go (pm:answers.md "yes, one email may still go")
 ```

@@ -22,7 +22,7 @@ id: dec.2026-11-01.resolve-reopen-stays-ungated
 question: Who may resolve or reopen someone else's comment thread?
 options: [only the thread's own author or its current assignee, the same narrower circle edit and delete already use on this object (recommended); the deal team as a whole, wider than author/assignee but narrower than everyone; anyone who can already reach the request, the way both builds do it today; leave it for devs]
 chosen: anyone who can already reach the request, the way both builds do it today
-reason: pm:answers.md:168 "anyone who can already reach the request, the way both builds do it today"
+reason: pm:answers.md "anyone who can already reach the request, the way both builds do it today"
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01

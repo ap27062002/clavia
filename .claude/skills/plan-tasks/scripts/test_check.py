@@ -172,7 +172,7 @@ FAULTS = [
      lambda b, s: os.remove(os.path.join(os.path.dirname(b), "inventory.json"))),
     ("a section 4 code quote that is not in its file", "P13",
      lambda b, s: edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |",
-                       '| app:server/projects.py:17 "tasks move to the archive" |')),
+                       '| app:server/projects.py "tasks move to the archive" |')),
     # #921: code read stood in for a run
     ("a section 4 row names no input that makes the code run", "P13",
      lambda b, s: edit(os.path.join(s, T), "| archive project P1, which has 3 open tasks |", "| |")),
@@ -388,7 +388,7 @@ def main():
     #     their search
     b, s = copy()
     edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |",
-         '| app:server/projects.py:17 "open tasks keep their project_id" |')
+         '| app:server/projects.py "open tasks keep their project_id" |')
     edit(os.path.join(s, T), "not only the first 200 |", "not only the first 200, through a new helper that pages "
          "the tasks (searched: def page_ in app:server/) |")
     edit(os.path.join(s, T), "| project-crud |", "| new, searched: archive_project in app:server/ |")

@@ -114,6 +114,19 @@ def main():
     check("an Atlas ticket pointed at a rejected-only slice is reported ticket_no_gap_row",
           "TB-920" in rejected_with_ticket["ticket_no_gap_row"])
 
+    # planted fault (#95): a slice whose only rows are dropped as fixed is finished work. No
+    # sync makes a ticket for it, so it is not listed as missing a ticket.
+    fixed_only_rows = common.all_gaps_rows(work) + [{
+        "id": "seed:fixed-by-hand", "book_id": "widget.r.old", "part": "p",
+        "slice": "slice.widget-fixed", "status": "dropped", "severity": "normal",
+        "target_says": "", "code_does": "", "source": "",
+        "reason": "fixed: by hand (2026-10-01)", "found_by": "f", "kind": "k",
+    }]
+    fixed_report = reconcile.build_report("widget", fixed_only_rows, atlas_issues(), {})
+    check("a slice whose rows are all dropped (fixed or rejected) is never listed as "
+          "missing a ticket; only a slice with a confirmed row is",
+          fixed_report["missing_in_atlas"] == ["slice.widget-clone"])
+
     # planted fault: a reconcile that only ever checked Atlas-says-Done-gap-still-open and
     # never the other direction would miss a gap closed outside the line. Prove the rule
     # function itself covers it (even though this fixture has no such row today).
@@ -253,6 +266,24 @@ def main():
     check("on a two-question ticket, each question is checked against its own rule's "
           "decision only, so a fresh ticket reports no drift (planted fault)",
           reconcile.ticket_text_drift_of(two_questions, FIXTURE_BOOK) is None)
+
+    # #96: a rule decided under the floor decision shares one general `chosen` sentence with
+    # every other such rule. A ticket quoting the rule's own text is not drift.
+    floor_ticket = (
+        "About widget.delete.r.recycle-bin.\n\n**PM question**\n`widget.delete.r.recycle-bin`: kept?\n"
+        "A. Build it as the book decided: If a widget is deleted, then the system shall keep it "
+        "in the recycle bin for 30 days. (book's answer -- decided by jordan@example.com)\n"
+        "B. Keep today's behaviour: delete at once."
+    )
+    check("a rule decided under the floor decision raises no drift when the ticket quotes the "
+          "rule's own text",
+          reconcile.ticket_text_drift_of(floor_ticket, FIXTURE_BOOK) is None)
+    stale_floor_drift = reconcile.ticket_text_drift_of(floor_ticket.replace("30 days", "7 days"), FIXTURE_BOOK)
+    check("a floor-decided rule whose ticket quotes old rule text is still reported, "
+          "against the rule's own text, not the floor sentence",
+          stale_floor_drift is not None and
+          stale_floor_drift["contradicts_live_decision"][0]["book_now_says"] ==
+          "If a widget is deleted, then the system shall keep it in the recycle bin for 30 days.")
 
     check("with no --book given, ticket_text_drift is never computed -- a copy this run "
           "cannot check is not reported as agreeing or disagreeing",

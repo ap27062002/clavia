@@ -46,7 +46,10 @@ def join(gaps_dir, also=None):
             # two chunks of one part (todo.3) can both touch an id their split put
             # on the border; the later chunk file wins, not a refused write (todo.19)
             owner[rid] = name
-            rows[rid] = {k: r.get(k, rows.get(rid, {}).get(k, "")) for k in ROW_KEYS}
+            old = rows.get(rid, {})
+            rows[rid] = {k: r.get(k, old.get(k, "")) for k in ROW_KEYS}
+            if "feature" not in r and "feature" not in old:
+                del rows[rid]["feature"]    # confirmed before rows named a feature: check.py R3 lists it
     # a gap two confirmers both found can get dropped twice, each "same as" the
     # other, so neither is ever confirmed; list that instead of losing it (todo.19)
     same_as_unconfirmed = []

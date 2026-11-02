@@ -4,6 +4,7 @@ kind: action
 thing: label
 verb: delete
 title: Delete a label
+feature: feat.labels.scope.delete
 who_may: [actor.member]
 started_from: [screen.label-admin.delete]
 touches: [task.l.labels]
@@ -41,8 +42,8 @@ questions: []
 examples: [label.delete.x.untag]
 proofs: []
 sources:
-  - app:server/labels.py:7 "tags.label_id"
-  - app:server/labels.py:10 "db.delete("
+  - app:server/labels.py "tags.label_id"
+  - app:server/labels.py "db.delete("
 ```
 
 ## 3. Examples
@@ -77,6 +78,8 @@ None: no person waits on a label.
 | label.delete.k.outside | outside | n/a: nothing leaves the app |
 | label.delete.k.who-may | who-may | project.r.who-may |
 | label.delete.k.time | time | n/a: the delete takes effect at once |
+| label.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the label it sits on |
+| label.delete.k.deleted-link | deleted-link | n/a: a task deleted before the label has no tag left to remove |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

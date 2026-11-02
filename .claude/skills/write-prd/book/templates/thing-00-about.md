@@ -36,8 +36,8 @@ old_ids: []
      A nested part the store may leave out is `no`. scan-gaps checks every reader handles every shape. -->
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| task.f.assignee-email | assignee email | `assignee_email` | text | yes | yes | n/a: not an id | where the reminder goes | app:server/tasks.py:12 "assignee_email" |
-| task.f.labels | tags | `tags` | json | no | no | task.l.labels | the labels on the task, as a list of label ids | app:server/tasks.py:10 "label_id" |
+| task.f.assignee-email | assignee email | `assignee_email` | text | yes | yes | n/a: not an id | where the reminder goes | app:server/tasks.py "assignee_email" |
+| task.f.labels | tags | `tags` | json | no | no | task.l.labels | the labels on the task, as a list of label ids | app:server/tasks.py "label_id" |
 
 ## 3. States
 <!-- Each state of one thing has its own label in "state" (check K70). When "enters by" names the state
@@ -45,20 +45,20 @@ old_ids: []
      (cases: [locked]) must not refuse that action in that state (check K69). EXAMPLE ROW below. -->
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| task.s.done | Done | the work is finished | `done = true` | task.complete | n/a: a done task is never opened again | yes | app:server/tasks.py:20 "True" |
+| task.s.done | Done | the work is finished | `done = true` | task.complete | n/a: a done task is never opened again | yes | app:server/tasks.py "True" |
 
 ## 4. Part-way states
 <!-- Only for a thing that holds people part way through something that moves on its own. EXAMPLE ROW below. -->
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| task.s.reminder-due | Waiting for a reminder | `reminder_state = due` | task.create, when the task has a due date | task.remind, task.complete, project.archive | app:server/tasks.py:11 "due" |
+| task.s.reminder-due | Waiting for a reminder | `reminder_state = due` | task.create, when the task has a due date | task.remind, task.complete, project.archive | app:server/tasks.py "due" |
 
 ## 5. Part-way things that reach it
 <!-- Part-way states that this thing's actions reach, and the link they go through.
      Every action on this thing then needs one part-way row per state named here (check K18). EXAMPLE ROW below. -->
 | id | part-way states | through link | source |
 |---|---|---|---|
-| project.reach.open-reminders | task.s.reminder-due | task.l.project | app:server/projects.py:18 "reminder_state" |
+| project.reach.open-reminders | task.s.reminder-due | task.l.project | app:server/projects.py "reminder_state" |
 
 ## 6. Links it stores
 <!-- One row per id this thing stores, on the side that stores it. This row is the one home of what
@@ -70,7 +70,7 @@ old_ids: []
      EXAMPLE ROW below. -->
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| task.l.labels | label | `tags[].label_id` | many | nothing | id only | clear label.delete.r.untag | n/a: labels have no archive | n/a: labels are never merged | n/a: tasks are never copied | app:server/tasks.py:10 "label_id" |
+| task.l.labels | label | `tags[].label_id` | many | nothing | id only | clear label.delete.r.untag | n/a: labels have no archive | n/a: labels are never merged | n/a: tasks are never copied | app:server/tasks.py "label_id" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -79,7 +79,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 <!-- A named yes/no test that several rules use. EXAMPLE ROW below. -->
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| task.c.can-remind | can get a reminder | the task is not done, its reminder is due, its due time has come, and its project is active | app:server/reminders.py:8 "if task.done or project.status" |
+| task.c.can-remind | can get a reminder | the task is not done, its reminder is due, its due time has come, and its project is active | app:server/reminders.py "if task.done or project.status" |
 
 ## 9. Always-true rules
 <!-- EXAMPLE rule and example below. A rule is a "#### <id> · <title>" heading, one bold EARS sentence,
@@ -103,7 +103,7 @@ questions: []
 examples: [project.x.outsider-refused]
 proofs: []
 sources:
-  - app:server/store.py:1 "Every write checks the caller's permission on the server."
+  - app:server/store.py "Every write checks the caller's permission on the server."
 ```
 
 ```example
@@ -128,15 +128,15 @@ proof: none
      (a screen delete and a flow-step delete). EXAMPLE ROWS below. -->
 | verb | action | source |
 |---|---|---|
-| create | task.create | app:web/TaskBoard.tsx:5 "Add task" |
-| update | n/a: editing a task is not written yet; see the Not written list on the features page | app:server/tasks.py:1 "Tasks live in one project." |
-| delete | n/a: tasks are finished, never deleted | app:server/tasks.py:1 "Tasks live in one project." |
-| archive | n/a: tasks have no archive | app:server/tasks.py:1 "Tasks live in one project." |
-| restore | n/a: nothing to restore | app:server/tasks.py:1 "Tasks live in one project." |
-| move | n/a: a task cannot move to another project | app:server/tasks.py:1 "Tasks live in one project." |
-| copy | n/a: tasks are never copied | app:server/tasks.py:1 "Tasks live in one project." |
-| merge | n/a: tasks are never merged | app:server/tasks.py:1 "Tasks live in one project." |
-| complete | task.complete | app:web/TaskBoard.tsx:8 "Mark done" |
+| create | task.create | app:web/TaskBoard.tsx "Add task" |
+| update | n/a: editing a task is not written yet; see the Not written list on the features page | app:server/tasks.py "Tasks live in one project." |
+| delete | n/a: tasks are finished, never deleted | app:server/tasks.py "Tasks live in one project." |
+| archive | n/a: tasks have no archive | app:server/tasks.py "Tasks live in one project." |
+| restore | n/a: nothing to restore | app:server/tasks.py "Tasks live in one project." |
+| move | n/a: a task cannot move to another project | app:server/tasks.py "Tasks live in one project." |
+| copy | n/a: tasks are never copied | app:server/tasks.py "Tasks live in one project." |
+| merge | n/a: tasks are never merged | app:server/tasks.py "Tasks live in one project." |
+| complete | task.complete | app:web/TaskBoard.tsx "Mark done" |
 
 ## 11. History rule
 <!-- "copies fields" lists field ids. A field marked personal may never be copied (check F2).
@@ -148,19 +148,19 @@ proof: none
      sit beside them. EXAMPLE ROW below. -->
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| task.history.events | task.create, task.complete | one task history row, of a type from kind.task-event | task.f.title | yes: the row keeps the title it copied | 365 days | app:server/store.py:10 "HISTORY_KEEP_DAYS = 365" |
+| task.history.events | task.create, task.complete | one task history row, of a type from kind.task-event | task.f.title | yes: the row keeps the title it copied | 365 days | app:server/store.py "HISTORY_KEEP_DAYS = 365" |
 
 ## 12. Keep and erase rule
 <!-- EXAMPLE ROW below. -->
 | id | rule | duty | source |
 |---|---|---|---|
-| task.keep.with-project | Tasks are kept as long as their project. History rows go after a year. | n/a: no duty names tasks | app:server/store.py:10 "HISTORY_KEEP_DAYS = 365" |
+| task.keep.with-project | Tasks are kept as long as their project. History rows go after a year. | n/a: no duty names tasks | app:server/store.py "HISTORY_KEEP_DAYS = 365" |
 
 ## 13. Conflicts
 <!-- Two sources that disagree. Each row names the question that settles it. EXAMPLE ROW below. -->
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| task.conflict.due-time | the code sends at the due minute | the help page says the evening before | q.reminder-time | app:server/reminders.py:6 "due_at_before" |
+| task.conflict.due-time | the code sends at the due minute | the help page says the evening before | q.reminder-time | app:server/reminders.py "due_at_before" |
 
 ## 14. Open questions
 

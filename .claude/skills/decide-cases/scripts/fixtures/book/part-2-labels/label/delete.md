@@ -22,7 +22,7 @@ status: draft
 id: label.delete.r.untag
 status: today
 sources:
-  - app:server.py:3 "limit=500"
+  - app:server.py "limit=500"
 ```
 
 ## 4. Ripple

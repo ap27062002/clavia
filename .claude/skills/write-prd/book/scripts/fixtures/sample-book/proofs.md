@@ -12,4 +12,4 @@ The full proof (setup, action, expected and what counts as fail) is in the slice
 
 | id | proves | setup | action | oracle | status | last run | source |
 |---|---|---|---|---|---|---|---|
-| proof.remind-once | task.remind.r.send-once | "task T1 is due at 09:00 and waits for its reminder" | "the reminder job runs at 09:05" | stored, screen | locked | not run; test case: none yet | app:server/reminders.py:1 "Sends one reminder email per due task." |
+| proof.remind-once | task.remind.r.send-once | "task T1 is due at 09:00 and waits for its reminder" | "the reminder job runs at 09:05" | stored, screen | locked | not run; test case: none yet | app:server/reminders.py "Sends one reminder email per due task." |

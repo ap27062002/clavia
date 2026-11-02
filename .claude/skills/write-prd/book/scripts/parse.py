@@ -21,7 +21,13 @@ ANSWERS = {"block", "cascade", "clear", "keep", "copy", "old-for-started", "new-
 STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
 CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done", "call-fails",
-              "changed-while-open", "input-while-busy", "scope"]
+              "changed-while-open", "input-while-busy", "scope", "empty-input", "deleted-link"]
+# Two cases asked of every live action page (check.py's K77, not K26, so a book that already lists
+# K26 faults as known can list these on their own):
+# "empty-input": what happens when an input is empty, blank or missing (no title, no file, no choice).
+# "deleted-link": what happens when an item this action links to or reads is gone by the time it runs
+#   (the project was deleted, the person left, the channel was removed).
+EVERY_PAGE_CASES = {"empty-input", "deleted-link"}
 # Two cases about a run that stops half way, asked of an action whose writes reach more than one
 # stored thing (check.py's K26 decides that from writes_fields), because only then can a half-finished
 # run leave two things in different states:
@@ -45,14 +51,21 @@ READ_ONLY_CASES = {"scope"}
 # "before-first-answer": what shows before the first read answers: the same layout, or a named placeholder.
 # "loads-in-pieces": the order the pieces come in, and what it shows before the last one.
 # When loads-in-pieces is answered (not n/a), also "direct-link" (what is open and loaded when the screen
-# is opened from a link to one item) and "filter-cleared" (what comes back when a filter is cleared).
-SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared"]
-PIECES_ONLY_CASES = {"direct-link", "filter-cleared"}
+# is opened from a link to one item), "filter-cleared" (what comes back when a filter is cleared),
+# "partly-loaded" (what the loading sign does once some rows are drawn and more are still coming) and
+# "piece-fails" (what each piece shows when its read fails or is refused).
+SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared",
+                     "partly-loaded", "piece-fails"]
+PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 # A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.
 WHEN_MODE = re.compile(r"^\s*when\s+([a-z][\w-]*\.f\.[\w-]+)\s*(?:=|is)\s*`?([^`\s,;]+)", re.I)
-SRC = re.compile(r'([a-z]+):([^\s:"]+):(\d+) "([^"]+)"')
+# A source: `<alias>:<path> "<quote>"`, the file and words found in it. No line number: code moves, and a
+# number made people repoint thousands of quotes by hand. Groups: alias, path, quote.
+SRC = re.compile(r'(?<![\w.:/-])(?P<alias>[a-z]+):(?P<path>[^\s:",;]+) "(?P<quote>[^"]+)"')
+# The shape before 2026-11: `<alias>:<path>:<line> "<quote>"`. upgrade_book.py drops the line; K24 names any left.
+OLD_SRC = re.compile(r'(?<![\w.:/-])([a-z][\w-]*):([^\s:"]+):\d+ (?=\\?")')
 NOT_WRITTEN_HEADER = ["inventory id", "what", "reason"]
 
 T = {  # exact table headers, by page kind and section
@@ -214,7 +227,7 @@ def load_changes(root):
 def not_started_from(v):
     """Front matter 'not_started_from', one indented line per ref the inventory gives wrongly:
          not_started_from:
-           - screen.task-members.change-status: the handler calls only H4 (fe:TaskMembers.tsx:194 "...")
+           - screen.task-members.change-status: the handler calls only H4 (fe:TaskMembers.tsx "...")
     Returns [(ref, reason)]. A line with no reason keeps reason ''."""
     out = []
     for line in (v or "").splitlines():
@@ -338,6 +351,13 @@ def live_actions(B):
     return {a: x for a, x in B["actions"].items() if x.get("status") != "removed"}
 
 
+def live_features(B):
+    """The scope rows an action or a gap row may name as its home feature: rows marked `in`
+    on a feature page whose status is not removed."""
+    return {k for k, r in B["scope_rows"].items()
+            if r["in or out"].strip() == "in" and B["pages"].get(r["_file"], {}).get("status") != "removed"}
+
+
 def parse(root):
     files = load(root)
     notes = []
@@ -353,6 +373,7 @@ def parse(root):
     journeys, journeys_page = [], None  # journeys.md: long user stories an agent writes by hand
     not_written = {}
     screen_texts = {}                   # <action>.t.<slug> rows: screen text that must match
+    scope_rows = {}                     # feat.<page>.scope.<row> rows: the features a person sees
     code_words = set()                  # dotted words the book writes as code (`asset.write`): names, not ids
     blank, unknown_noq, src_cells, block_sources, shape_bad = [], [], [], [], []
     aliases = {}
@@ -377,8 +398,8 @@ def parse(root):
             old_ids[o].append(rel)
             if live:
                 live_id_of[o] = live
-        for k in ("who_may", "touches", "writes_fields", "writes_history", "edits_kinds", "features", "actors", "uses",
-                  "started_by"):
+        for k in ("who_may", "touches", "writes_fields", "writes_history", "edits_kinds", "features", "feature", "actors",
+                  "uses", "started_by"):
             for v in md.as_list(fm.get(k)):
                 refs[v].add(rel)
         for k in ("thing", "parent", "held_by"):
@@ -402,6 +423,8 @@ def parse(root):
                             "started_from": md.as_list(fm.get("started_from")),
                             "started_by": md.as_list(fm.get("started_by")),
                             "ours": (fm.get("ours") or "").strip(),
+                            # the one scope row of a feature page this action belongs to (K78)
+                            "feature": (fm.get("feature") or "").strip(),
                             # reads: the things it reads besides its own; undoes: the action it takes back
                             "reads": md.as_list(fm.get("reads")), "has_reads": "reads" in fm,
                             "undoes": "" if (fm.get("undoes") or "").strip() in ("", "none", "[]")
@@ -519,6 +542,8 @@ def parse(root):
                     actors[rid] = dict(r, _file=rel)
                 elif s == "screen-text":
                     screen_texts[rid] = dict(r, _file=rel)
+                elif s == "feature-row" and ".scope." in rid:
+                    scope_rows[rid] = dict(r, _file=rel)
 
     # change notes: read for their shape only; the ids they add do not exist yet
     changes = load_changes(root)
@@ -539,7 +564,7 @@ def parse(root):
                 reach=reach, links=links, conds=conds, verb_rows=verb_rows, history=history, keeps=keeps,
                 rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs,
                 ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, screens=screens, screen_cases=screen_cases, choices=choices, actors=actors, conflicts=conflicts,
-                not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
+                not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, scope_rows=scope_rows, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
                 block_sources=block_sources, shape_bad=shape_bad, aliases=aliases, old_ids=old_ids, live_id_of=live_id_of,
                 changes=changes)
 

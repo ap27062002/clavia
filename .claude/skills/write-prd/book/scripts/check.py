@@ -44,9 +44,9 @@ import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
-from parse import (parse, live_actions, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
-                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES,
-                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, WHEN_MODE, EARS, SRC)
+from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
@@ -74,7 +74,7 @@ INV_REPORTS = [("R10", "book actions the inventory does not have"),
 # A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
 # it can't be judged - it silently passes). This is every such pair today.
-DEPENDS = {"R02": {"K24"}, "K20": {"K19"}, "R07": {"F1"}, "R08": {"F3"}, "R14": {"F2"}}
+DEPENDS = {"K20": {"K19"}, "R07": {"F1"}, "R08": {"F3"}, "R14": {"F2"}}
 
 
 def expand_only(ids):
@@ -315,7 +315,6 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     history, keeps, verb_rows = B["history"], B["keeps"], B["verb_rows"]
     partway_states, decisions, notes = B["partway_states"], B["decisions"], B["notes"]
     live = live_actions(B)
-    moved = []
 
     # ---- ids and shape
     add("K01", "every id matches the grammar", lambda: [k for k in defs if not FULL.match(k)])
@@ -435,7 +434,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         m = SRC.fullmatch(s.strip())
         if not m:
             return f"{where}: not a source '{s}'"
-        alias, path, line, quote = m.group(1), m.group(2), int(m.group(3)), m.group(4)
+        alias, path, quote = m["alias"], m["path"], m["quote"]
         base = B["aliases"].get(alias)
         if not base:
             return f"{where}: no alias {alias}"
@@ -447,12 +446,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         if full not in cache:
             with open(full, errors="ignore") as f:
                 cache[full] = f.read().splitlines()
-        lines = cache[full]
-        if line <= len(lines) and quote in lines[line - 1]:
-            return None
-        near = [i + 1 for i, ln in enumerate(lines) if quote in ln]
-        if near:
-            moved.append(f"{where}: {alias}:{path}:{line} -> {min(near, key=lambda n: abs(n - line))}")
+        if any(quote in ln for ln in cache[full]):
             return None
         return f"{where}: quote not in {alias}:{path}: {quote}"
 
@@ -492,7 +486,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 if e:
                     bad.append(e)
         # a source quoted anywhere else (prose, a meaning cell, a decision's reason, a quote from the reference docs)
-        # is checked the same way: its file exists, its quote is on its line, or R02 says where it moved
+        # is checked the same way: its file exists, and its quote is on one of its lines
         done = {(rel, s.strip()) for rel, _, s in B["block_sources"]}
         done |= {(rel, p.strip()) for rel, _, _, v in B["src_cells"] for p in v.split(" · ")}
         for rel, t_ in B["files"].items():
@@ -503,6 +497,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                         e = check_src(f"{rel}:{n}", m.group(0))
                         if e:
                             bad.append(e)
+                for m in OLD_SRC.finditer(ln):
+                    bad.append(f"{rel}:{n}: {m.group(0)}... still has a line number; run "
+                               f"write-prd/book/scripts/upgrade_book.py <book> <work> to drop it")
         return bad
     add("K24", "every source names a file that exists, and its quote is found in it; a source never cites the book itself",
         k24)
@@ -918,7 +915,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         writers = own_thing_writers()
         for a, x in actions.items():
-            needed = [c for c in CASE_KINDS if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES]
+            needed = [c for c in CASE_KINDS
+                      if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES | EVERY_PAGE_CASES]
             if len(stored_things_written(a, x)) > 1:
                 needed += sorted(MULTI_WRITE_ONLY_CASES)
             if x["verb"] == "read":
@@ -953,6 +951,28 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "it is a read (from a paged or filtered list: also which filters it follows or how much it reads), changed-while-open when a screen action's record has another writer, "
                "input-while-busy when a screen action calls outside the app); same-time is not n/a "
                "when the outside case is answered", k26)
+
+    # #94: no live action page had a row for empty input or for a linked item that is gone, so a
+    # whole part never answered them. Its own id (not K26), so the copy step lists it as a new check that
+    # warns, where a rise in K26 would block the copy.
+    add("K77", "every live action answers empty-input and deleted-link (a rule, example, question or n/a: reason)",
+        lambda: [f"{a}.k.{c} missing" for a in sorted(live_actions(B)) for c in sorted(EVERY_PAGE_CASES)
+                 if f"{a}.k.{c}" not in cases])
+
+    def k78():
+        homes, bad = live_features(B), []
+        for a, x in sorted(live.items()):
+            f = x["feature"]
+            if not f:
+                bad.append(f"{a}: no 'feature:' in its front matter (in {x['rel']})")
+            elif len(md.as_list(f)) > 1:
+                bad.append(f"{a}: feature '{f}' names {len(md.as_list(f))}; an action has one home feature (in {x['rel']})")
+            elif f not in homes:
+                bad.append(f"{a}: feature '{f}' is not a row marked in, in section 2 of a live feature page "
+                           f"(in {x['rel']})")
+        return bad
+    add("K78", "every live action names its one home feature: 'feature: feat.<page>.scope.<row>', a row "
+               "marked in, in the In and out table of a live feature page", k78)
 
     def k27():
         bad = []
@@ -1029,9 +1049,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             if not base:
                 bad.append(f"{where}: a pm: source, and the README alias table has no pm row")
                 continue
-            e = pm_line_bad(os.path.join(base, m.group(2)), int(m.group(3)), m.group(4), questions)
+            e = pm_line_bad(os.path.join(base, m["path"]), m["quote"], questions)
             if e:
-                bad.append(f"{where}: pm:{m.group(2)}:{m.group(3)} {e}")
+                bad.append(f"{where}: pm:{m['path']} {e}")
         return bad
     add("K47", "every pm: source is a PM answer row (question, who, date, answer) whose question exists, "
                "or a line of a request file with who: and date:", k47)
@@ -1435,7 +1455,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "that shows the result, after the person leaves the page or reopens the record>'", k76)
 
     add("K72", "every screen says what it works out for itself (figures, before-first-answer, "
-               "loads-in-pieces; direct-link and filter-cleared when it loads in pieces)", k72)
+               "loads-in-pieces; direct-link, filter-cleared, partly-loaded and piece-fails when it loads in pieces)", k72)
 
     sweep_actions = [a for a, x in sorted(live.items()) if x["verb"] not in END_COLS and re.search(r"sweep|erase|purge|clean|retention|clear-old", a)]
     links_into = defaultdict(list)
@@ -1756,7 +1776,6 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     # ---- report only
     add("R01", "rules with no proof", lambda: [k for k, d in rules.items() if not md.as_list(d.get("proofs"))], blocking=False)
-    add("R02", "source lines moved (quote still found; fix the line number)", lambda: moved, blocking=False)
 
     def r03():
         texts = defaultdict(list)
@@ -1844,7 +1863,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def r21():
         out_ = []
         for rid, d in sorted(rules.items()):
-            quotes = [m.group(4) for s in rule_srcs(d) for m in [SRC.search(s)] if m]
+            quotes = [m["quote"] for s in rule_srcs(d) for m in [SRC.search(s)] if m]
             if quotes and REFUSE.search(rule_sentence(d)) and all(CLICK.search(q) for q in quotes):
                 out_.append(f"{rid} refuses, and every quote is a click step or a screen tip: {quotes[0][:50]}")
         return out_
@@ -1854,7 +1873,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def r22():
         out_ = []
         for rid, d in sorted(rules.items()):
-            quotes = " ".join(m.group(4) for s in rule_srcs(d) for m in [SRC.search(s)] if m)
+            quotes = " ".join(m["quote"] for s in rule_srcs(d) for m in [SRC.search(s)] if m)
             if d.get("status") != "decided" or not quotes:
                 continue
             nums = [n for n in re.findall(r"\b\d[\d,.]*\b", re.sub(r"[\w.-]*\d[\w.-]*\.[a-z][\w.-]*", " ",
@@ -2005,7 +2024,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         for rel, t_ in sorted(B["files"].items()):
             for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
                 for m in SRC.finditer(ln):
-                    alias, path, line = m.group(1), m.group(2), int(m.group(3))
+                    alias, path, quote = m["alias"], m["path"], m["quote"]
                     base = B["aliases"].get(alias)
                     if not base or not path.lower().endswith(DATA_EXT):
                         continue
@@ -2015,18 +2034,15 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                     if full not in cache:
                         with open(full, errors="ignore") as f:
                             cache[full] = f.read().splitlines()
-                    lines = cache[full]
-                    if line > len(lines):
+                    keys = [PROSE_KEY.match(ln) for ln in cache[full] if quote in ln]
+                    if not keys or not all(keys):
                         continue
-                    k = PROSE_KEY.match(lines[line - 1])
-                    if not k:
-                        continue
-                    key = (rel, alias, path, line, m.group(4))
+                    key = (rel, alias, path, quote)
                     if key in seen:
                         continue
                     seen.add(key)
-                    out_.append(f"{rel}:{n} cites {alias}:{path}:{line}, the '{k.group(1)}' field: prose about "
-                                f"the code, not a line that runs")
+                    out_.append(f"{rel}:{n} cites {alias}:{path} \"{quote}\", the '{keys[0].group(1)}' field: "
+                                f"prose about the code, not a line that runs")
         return out_
     add("R32", "a source quotes a prose field of a data file (description, title, notes) instead of a line that "
                "executes: the words can stay true on the line while the behaviour under them changes",
@@ -2098,7 +2114,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             by_person = [i for i in decs if not re.match(r"agent\b", decisions[i].get("decided_by", "").strip().lower())]
             if d.get("status") != "answered":
                 bad.append(f"{q} is a one-way door with no answer")
-            elif not by_person and not re.search(r'\bpm:\S+:\d+ "', ans):
+            elif not by_person and not re.search(r'\bpm:\S+ "', ans):
                 bad.append(f"{q} is answered, but the answer names no decision by a person and quotes no pm: row")
         return bad
 
@@ -2161,7 +2177,7 @@ def pm_files(base):
     return sorted(os.path.join(d, n) for d, _, ns in os.walk(base) for n in ns if n.endswith(".md"))
 
 
-def pm_line_bad(path, line, quote, questions):
+def pm_line_bad(path, quote, questions):
     """Why a pm: source is not a PM answer, or None. A PM answer is a row '| q.<id> | who | yyyy-mm-dd | answer |'
     whose question is in the book and whose answer cell holds the quote, or any line of a file (the request)
     whose front matter names who: and date:."""
@@ -2169,25 +2185,35 @@ def pm_line_bad(path, line, quote, questions):
         return "names no file"
     with open(path, errors="ignore") as f:
         text = f.read()
-    lines = text.splitlines()
-    ln = lines[line - 1] if 0 < line <= len(lines) else ""
-    if ln.strip().startswith("|"):
-        cells = md.split_row(ln)
-        if len(cells) != 4:
-            return "is a table row, but not '| question | who | date | answer |'"
-        q, who, date, ans = cells
-        if q not in questions:
-            return f"answers {q}, which is no question of the book"
-        if not who or who.startswith("<"):
-            return "names no one in the who cell"
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
-            return f"date '{date}' is not yyyy-mm-dd"
-        if quote not in ans:
-            return "quote is not in the answer cell"
+    lines = [ln for ln in text.splitlines() if quote in ln.replace("\\|", "|")]
+    rows = [ln for ln in lines if ln.strip().startswith("|")]
+    why = [answer_row_bad(ln, quote, questions) for ln in rows]
+    if None in why:
         return None
+    # A source names no line, so the quote may also sit in a summary table of a request file.
+    # Then the plain line counts, as any line of a request file does.
+    if rows and len(rows) == len(lines):
+        return why[0]
     fm = md.front_matter(text) or {}
     if not fm.get("who") or not fm.get("date"):
         return "is not an answer row, and its file's front matter has no who: and date:"
+    return None
+
+
+def answer_row_bad(ln, quote, questions):
+    """Why one table row of a PM answer file is not '| question | who | date | answer |' holding the quote."""
+    cells = md.split_row(ln)
+    if len(cells) != 4:
+        return "is a table row, but not '| question | who | date | answer |'"
+    q, who, date, ans = cells
+    if q not in questions:
+        return f"answers {q}, which is no question of the book"
+    if not who or who.startswith("<"):
+        return "names no one in the who cell"
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        return f"date '{date}' is not yyyy-mm-dd"
+    if quote not in ans:
+        return "quote is not in the answer cell"
     return None
 
 
@@ -2399,38 +2425,59 @@ def first_id(item):
 
 
 KNOWN_FILE = "known-faults.json"
+KNOWN_ABOUT = ("Checks that only warn in this book, each with its count when it started to warn. "
+               "scripts/copy_to_app.py lists a check here when a skills update brings a check this book fails. "
+               "A listed check blocks when its count goes above the number, and for good once a full check.py "
+               "run sees it at 0: that run takes it off this list.")
 
 
 def read_known(root):
-    """`<book>/known-faults.json`: {check id: [item, ...]}. Items listed there were failing when a
-    person wrote the list (a new or stricter check met an old book). They are reported, not blocking.
-    Any item not on the list still blocks, so the list can only stop old faults, never new ones."""
+    """`<book>/known-faults.json`: {check id: count}. A listed check warns and does not block while its count
+    is at or below the listed count. A list of items is the shape before 2026-11: upgrade_book.py turns it into
+    counts."""
     path = os.path.join(root, KNOWN_FILE)
     if not os.path.isfile(path):
         return {}
     with open(path) as f:
         data = json.load(f)
-    return {k: list(v) for k, v in data.items() if not k.startswith("_")}
+    known = {k: v for k, v in data.items() if not k.startswith("_")}
+    old = [k for k, v in known.items() if not isinstance(v, int)]
+    if old:
+        raise ValueError(f"{', '.join(old)} list items, not a count: run book/scripts/upgrade_book.py <book>")
+    return known
 
 
-def apply_known(res, known, full_run=True):
-    """Moves listed items out of `items` into `known`. In a full run, an entry that no longer fails
-    goes in `fixed`; a narrow run cannot tell fixed from out of scope, so it lists none."""
-    for cid, listed in known.items():
+def apply_known(res, known):
+    """A listed check at or below its count moves its items to `warned`, so they do not block."""
+    for cid, limit in known.items():
         r = res.get(cid)
         if not r or r.get("skipped"):
             continue
-        listed_set = set(listed)
-        r["known"] = [i for i in r["items"] if i in listed_set]
-        r["items"] = [i for i in r["items"] if i not in listed_set]
-        now = set(r["known"])
-        r["fixed"] = [i for i in listed if i not in now] if full_run else []
+        r["listed"] = limit
+        if len(r["items"]) <= limit:
+            r["warned"], r["items"] = r["items"], []
+
+
+def save_known(root, known):
+    data = {"_about": KNOWN_ABOUT}
+    data.update({k: known[k] for k in sorted(known)})
+    with open(os.path.join(root, KNOWN_FILE), "w") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+
+def drop_fixed_known(root, res, known):
+    """In a full run, a listed check that fails nothing leaves the list, so it blocks from now on."""
+    fixed = [c for c in known if c in res and not res[c].get("skipped")
+             and not res[c]["items"] and not res[c].get("warned")]
+    if fixed:
+        save_known(root, {c: n for c, n in known.items() if c not in fixed})
+    return fixed
 
 
 def write_known(root, res, cids):
-    """Writes the failing items of `cids` to the known list. The first write of a check lists what
-    fails now. After that a write only drops fixed items: a new failure is refused, so the list can
-    only shrink. Returns the refused items."""
+    """Lists each check in `cids` with its count now, so it warns. A listed check may only go down.
+    Returns the refused ones."""
     known = read_known(root)
     refused = []
     for cid in cids:
@@ -2438,21 +2485,13 @@ def write_known(root, res, cids):
         if not r or r.get("skipped"):
             refused.append(f"{cid}: did not run")
             continue
-        failing = r["items"] + r.get("known", [])
-        if cid in known:
-            new = [i for i in failing if i not in set(known[cid])]
-            refused += [f"{cid}: {i}" for i in new]
-            if new:
-                continue
-        known[cid] = sorted(set(failing))
+        count = len(r["items"]) + len(r.get("warned", []))
+        if count > known.get(cid, count):
+            refused.append(f"{cid}: {count} is above its listed {known[cid]}")
+        elif count:
+            known[cid] = count
     if not refused:
-        data = {"_about": "Faults that were failing when a person wrote this list. check.py reports them "
-                          "and does not block on them. Fix them and run --write-known again to drop them; "
-                          "a new fault is never added here. Made by check.py --write-known."}
-        data.update({k: known[k] for k in sorted(known) if known[k]})
-        with open(os.path.join(root, KNOWN_FILE), "w") as f:
-            json.dump(data, f, indent=1, ensure_ascii=False)
-            f.write("\n")
+        save_known(root, known)
     return refused
 
 
@@ -2462,15 +2501,20 @@ def show(res, full=False, stream=sys.stdout):
         if r.get("skipped"):
             print(f"{cid} {kind} 0 skipped: {r.get('skip_reason', 'no --inventory given')}", file=stream)
             continue
-        ids = " ".join(first_id(i) for i in r["items"][:5])
-        print(f"{cid} {kind} {len(r['items'])} {ids}".rstrip(), file=stream)
+        if "warned" in r:
+            kind, items = "warn", r["warned"]
+        else:
+            items = r["items"]
+        ids = " ".join(first_id(i) for i in items[:5])
+        # above its listed count, a check blocks on the extra items only: the listed ones stay old faults
+        count = len(items) - r.get("listed", 0) if kind == "block" else len(items)
+        print(f"{cid} {kind} {count} {ids}".rstrip(), file=stream)
         if full:
-            for it in r["items"]:
+            for it in items:
                 print(f"    {it}", file=stream)
-        if r.get("known") or r.get("fixed"):
-            print(f"{cid} known {len(r.get('known', []))} listed in {KNOWN_FILE}, not blocking; "
-                  f"{len(r.get('fixed', []))} listed are fixed now"
-                  + (f" (drop them: --write-known {cid})" if r.get("fixed") else ""), file=stream)
+        if "listed" in r:
+            print(f"{cid} listed in {KNOWN_FILE} at {r['listed']}: it warns until it reaches 0, "
+                  f"and blocks on any item above {r['listed']} (it fails {len(items)} now)", file=stream)
 
 
 def git_changed_since(ref, root):
@@ -2527,9 +2571,9 @@ def main(argv=None):
                     help="use 'git diff --name-only' against this git ref to find the changed files "
                          "(pages, and code the pages quote), instead of listing them with --changed")
     ap.add_argument("--write-known", metavar="IDS",
-                    help="comma list of check ids: write their failing items to <book>/known-faults.json, "
-                         "so they report and do not block. A full run only. The first write lists what "
-                         "fails now; later writes only drop fixed items and refuse any new one")
+                    help="comma list of check ids: list each in <book>/known-faults.json with its count now, "
+                         "so it warns and does not block. A full run only. A listed count may only go down. "
+                         "scripts/copy_to_app.py runs it for checks a skills update brings")
     a = ap.parse_args(argv)
     if not os.path.isdir(a.book):
         print(f"no such folder: {a.book}", file=sys.stderr)
@@ -2574,19 +2618,22 @@ def main(argv=None):
         print(f"cannot read {KNOWN_FILE}: {e}", file=sys.stderr)
         return 2
     full_run = changed_pages is None and only is None
-    apply_known(res, known, full_run)
     if a.write_known:
         if not full_run:
             print("--write-known needs a full run: no --changed, --changed-since or --only", file=sys.stderr)
             return 2
         refused = write_known(root, res, [c.strip() for c in a.write_known.split(",") if c.strip()])
         if refused:
-            print(f"{KNOWN_FILE} not written; a later write may only drop fixed items. Refused:", file=sys.stderr)
+            print(f"{KNOWN_FILE} not written; a listed count may only go down. Refused:", file=sys.stderr)
             for x in refused:
                 print(f"    {x}", file=sys.stderr)
             return 1
-        apply_known(res, read_known(root))
+        known = read_known(root)
         print(f"wrote {KNOWN_FILE}", file=sys.stderr)
+    apply_known(res, known)
+    if full_run:
+        for cid in drop_fixed_known(root, res, known):
+            print(f"{cid} reached 0: taken off {KNOWN_FILE}, so it blocks from now on", file=sys.stderr)
     show(res, a.full)
     return 1 if any(r["blocking"] and r["items"] for r in res.values()) else 0
 

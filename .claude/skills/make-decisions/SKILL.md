@@ -1,6 +1,7 @@
 ---
 name: make-decisions
 description: Use when a slice of a change has open questions in its cases.md and hard-parts.md (from decide-cases) and each must be decided or put to the person. Step S3 of the line. Decides two-way doors as book decision pages, and writes one-way doors as questions for the person.
+user-invocable: false
 ---
 
 # make-decisions
@@ -47,7 +48,7 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 | chg.md | the same folder (from check-today) | yes, to name the decisions |
 | the book | `<book>/` | yes |
 | reference docs | the book's alias from `reference.aliases`, else `<reference-docs>/` | yes, when the app copies a product |
-| the PM's answers | the book's alias `pm` (`pm:answers.md:<line> "<words>"`); run with `--ref-alias pm --reference <folder of answers.md>` | yes, for a new app with no reference product |
+| the PM's answers | the book's alias `pm` (`pm:answers.md "<words>"`); run with `--ref-alias pm --reference <folder of answers.md>` | yes, for a new app with no reference product |
 | standing answers | `<work>/notes/defaults-used.md` | no |
 | findings folder | `<work>/findings/` | no |
 

@@ -1,6 +1,7 @@
 ---
 name: agent-test
 description: Use when a change to an AI agent - its instructions, tools, model, skills or guardrails - must be tested, and neither a browser check nor backend test rows can do it, because the same question gives different wording, a different number of tool calls and a different field choice every run. Runs seventeen checks that assert on the trace (which tools were offered, which were called, with which arguments) and on the tool contract (the values a description offers against the values the implementation accepts and one live call per value, and whether two descriptions that name each other agree) instead of on the answer, and writes agent-test-results.md with a numeric bar, what was measured and evidence per check.
+user-invocable: false
 ---
 
 # agent-test

@@ -4,6 +4,7 @@ kind: action
 thing: canvas
 verb: domain
 title: Resize the canvas
+feature: feat.chat-canvas.scope.width
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.canvas.resize]
 started_by: []
@@ -43,9 +44,9 @@ questions: []
 examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:30 "main.style.setProperty('--artifact-w'"
-  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
-  - fe:clavia/artifact/artifactStore.ts:52 "setWidth: (w) => set({ width: w })"
+  - fe:clavia/artifact/ArtifactPanel.tsx "main.style.setProperty('--artifact-w'"
+  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })"
 ```
 
 Keeping it only at the end is what makes the drag cheap: while it lasts, the layout's own width is
@@ -68,8 +69,8 @@ questions: []
 examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:34 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
+  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
 ```
 
 The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
@@ -93,9 +94,9 @@ questions: []
 examples: [canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}"
-  - fe:clavia/clavia.css:1448 ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx:44 "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/Shell.tsx "data-artifact={artifact ? 'open' : 'closed'}"
+  - fe:clavia/clavia.css ".split { pointer-events: none; }"
+  - fe:clavia/artifact/ArtifactPanel.tsx "tabIndex={0} onPointerDown={drag} />"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
@@ -119,9 +120,9 @@ questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:44 "tabIndex={0} onPointerDown={drag}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:22 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
-  - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
+  - fe:clavia/artifact/ArtifactPanel.tsx "tabIndex={0} onPointerDown={drag}"
+  - fe:clavia/artifact/ArtifactPanel.tsx "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+  - pm:answers.md "which is what a control announced as a separator is expected to answer"
 ```
 
 The line is given a focus stop, the separator role and a name that says what it is for, and the only
@@ -146,8 +147,8 @@ questions: []
 examples: [canvas.set-width.x.the-keyboard-moves-the-line]
 proofs: []
 sources:
-  - pm:answers.md:70 "the arrow keys move the line by a step and Home and End take it to each limit"
-  - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
+  - pm:answers.md "the arrow keys move the line by a step and Home and End take it to each limit"
+  - pm:answers.md "which is what a control announced as a separator is expected to answer"
 ```
 
 **What the answer settles and what it leaves to whoever builds it.** It settles which keys and what
@@ -175,9 +176,9 @@ questions: []
 examples: [canvas.set-width.x.each-tab-keeps-its-own-width]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
-  - fe:clavia/artifact/artifactStore.ts:52 "setWidth: (w) => set({ width: w })"
-  - fe:clavia/artifact/artifactStore.ts:41 "export const useArtifactStore = create<ArtifactStore>((set) => ({"
+  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })"
+  - fe:clavia/artifact/artifactStore.ts "export const useArtifactStore = create<ArtifactStore>((set) => ({"
 ```
 
 One pointer cannot run two drags at once in one tab, so the only two writers there can be are two
@@ -313,5 +314,5 @@ default_if_no_answer: the arrow keys move the line by a step and Home and End ta
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the design system
 status: answered
-answer: the arrow keys move the line by a step and Home and End take it to each limit (pm:answers.md:70 "the arrow keys move the line by a step and Home and End take it to each limit"), because that is what a control announced as a separator is expected to answer (pm:answers.md:70 "which is what a control announced as a separator is expected to answer"). Carried by canvas.set-width.r.the-keyboard-moves-the-line under dec.2026-10-27.pm-is-the-reference; canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it is kept as the record of today
+answer: the arrow keys move the line by a step and Home and End take it to each limit (pm:answers.md "the arrow keys move the line by a step and Home and End take it to each limit"), because that is what a control announced as a separator is expected to answer (pm:answers.md "which is what a control announced as a separator is expected to answer"). Carried by canvas.set-width.r.the-keyboard-moves-the-line under dec.2026-10-27.pm-is-the-reference; canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it is kept as the record of today
 ```

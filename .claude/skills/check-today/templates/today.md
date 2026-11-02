@@ -13,7 +13,7 @@ book_change: <feature only: the change note id that put the feature's rows in th
 ---
 <!-- TEMPLATE for <work>/slices/<slice-id>/today.md. Keep the 8 headings and the table headers exactly.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them.
-     Every claim cites the CODE: alias:path:line "3 to 8 words from that line". Never the book. -->
+     Every claim cites the CODE: alias:path "3 to 8 words from one line of the file". Never the book. -->
 
 # Today: <the slice in plain words>
 
@@ -47,7 +47,7 @@ Seeds given to find_touched.py: <ids>.
      not-in-book (no row says it; book id may be none). Every no or not-in-book needs a row in section 6. -->
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
-| <EXAMPLE> t.01 | The reminder job sends only to open tasks whose time has passed. | task.complete.r.cancel-reminder | app:flows/remind_4.json:4 "where status is open and reminder_at has passed" | no |
+| <EXAMPLE> t.01 | The reminder job sends only to open tasks whose time has passed. | task.complete.r.cancel-reminder | app:flows/remind_4.json "where status is open and reminder_at has passed" | no |
 
 ## 5. Hidden links
 
@@ -66,7 +66,7 @@ Seeds given to find_touched.py: <ids>.
 <!-- Name every json path from touched.json in "stored at". "what breaks" says what goes wrong for this slice. -->
 | id | kind | from | to | stored at | what breaks | book id | source |
 |---|---|---|---|---|---|---|---|
-| <EXAMPLE> h.01 | json | project | task | `pinned.task_ids[]` | a deleted task leaves a dead id pinned | project.l.pinned-task | app:server/tasks.py:3 "keeps its pinned task ids inside a JSON field" |
+| <EXAMPLE> h.01 | json | project | task | `pinned.task_ids[]` | a deleted task leaves a dead id pinned | project.l.pinned-task | app:server/tasks.py "keeps its pinned task ids inside a JSON field" |
 
 ## 6. Book and code disagree
 <!-- kind: wrong-fact | source-stale | missing-in-book | version-stale | alias-moved | unknown-settled

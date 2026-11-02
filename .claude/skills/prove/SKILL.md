@@ -1,6 +1,7 @@
 ---
 name: prove
 description: Use when a slice of the line has been built and released to the test tenant, and its locked proofs must be run. Runs every proof in the slice's proofs.md, plus the old proofs of every rule the change's ripple rows reach, and writes proof-results.md with pass or fail and evidence for each. Step S8 of the line.
+user-invocable: false
 ---
 
 # prove

@@ -38,6 +38,28 @@ def case(name, files, want_check, want_left=None):
 case("one file per item", ["WORKFLOW_DEFINITION/abc_8.json", "ENTITY_TYPE/tb_form_11.json"], 0)
 case("non-export names are ignored", ["WORKFLOW_DEFINITION/README.md", "WORKFLOW_DEFINITION/notes.json"], 0)
 
+
+def bad_file_case(name, text, want_in_output):
+    with tempfile.TemporaryDirectory() as root:
+        make(root, ["WORKFLOW_DEFINITION/abc_7.json", "WORKFLOW_DEFINITION/abc_8.json"])
+        open(os.path.join(root, "WORKFLOW_DEFINITION", "abc_8.json"), "w").write(text)
+        for extra in ([], ["--fix"]):
+            r = run(root, *extra)
+            assert r.returncode == 1, f"{name}: exit {r.returncode} with {extra}, wanted 1\n{r.stdout}"
+            assert "abc_8.json" in r.stdout and want_in_output in r.stdout, f"{name}: output\n{r.stdout}"
+        assert os.path.exists(os.path.join(root, "WORKFLOW_DEFINITION", "abc_7.json")), f"{name}: --fix deleted a file"
+    print(f"ok  {name}")
+
+
+bad_file_case("planted: export file with git conflict markers",
+              '{\n<<<<<<< HEAD\n  "a": 1\n=======\n  "a": 2\n>>>>>>> main\n}\n', "conflict marker on line 2")
+bad_file_case("planted: export file that is not valid JSON", '{"a": ', "not valid JSON")
+with tempfile.TemporaryDirectory() as _root:
+    make(_root, ["WORKFLOW_DEFINITION/abc_8.json"])
+    open(os.path.join(_root, "WORKFLOW_DEFINITION", "notes.json"), "w").write("<<<<<<< not json")
+    assert run(_root).returncode == 0, "a file that is not an export must not be parsed"
+print("ok  a file that is not an export is not parsed")
+
 # planted faults: must fail, and --fix must keep only the highest version
 case("planted: automation left with version 7 beside 8",
      ["WORKFLOW_DEFINITION/6abd3f3718428644f7fef5d3_7.json", "WORKFLOW_DEFINITION/6abd3f3718428644f7fef5d3_8.json"],
@@ -103,7 +125,7 @@ def book_case(name, entities, book_pages, args, want_code, want_left, want_in_er
 
 
 BOTH = ["WORKFLOW_DEFINITION/6abd3f37_7.json", "WORKFLOW_DEFINITION/6abd3f37_8.json"]
-CITES_7 = 'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37_7.json:3 "refuse a dead list"\n'
+CITES_7 = 'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37_7.json "refuse a dead list"\n'
 
 # planted: the regression itself. The book quotes _7; --fix alone must REFUSE, delete nothing.
 book_case("planted: --fix alone deletes a file the book still quotes",
@@ -122,7 +144,7 @@ book_case("--repoint moves the quote onto the newest file",
           BOTH, {"part-1/thing/00-about.md": CITES_7}, ["--repoint"],
           want_code=0, want_left=["WORKFLOW_DEFINITION/6abd3f37_8.json"],
           want_book={"part-1/thing/00-about.md":
-                     'be:entities/WORKFLOW_DEFINITION/6abd3f37_8.json:4 "refuse a dead list"'},
+                     'be:entities/WORKFLOW_DEFINITION/6abd3f37_8.json "refuse a dead list"'},
           contents={"WORKFLOW_DEFINITION/6abd3f37_8.json": NEW8})
 
 # planted: --repoint must NOT report success when the words are genuinely gone from the new file.
@@ -138,7 +160,7 @@ book_case("planted: --repoint exits non-zero when the words are gone from the ne
 book_case("a quote on the surviving version does not refuse",
           BOTH,
           {"part-1/thing/00-about.md":
-           'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37_8.json:3 "refuse a dead list"\n'},
+           'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37_8.json "refuse a dead list"\n'},
           [], want_code=0, want_left=["WORKFLOW_DEFINITION/6abd3f37_8.json"])
 
 # must NOT refuse: a different item that merely starts with the same characters. Matching on a
@@ -146,14 +168,14 @@ book_case("a quote on the surviving version does not refuse",
 book_case("planted: an item id that is a prefix of the deleted one is not confused",
           BOTH,
           {"part-1/thing/00-about.md":
-           'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37ff_7.json:3 "other item"\n'},
+           'r.gate: be:entities/WORKFLOW_DEFINITION/6abd3f37ff_7.json "other item"\n'},
           [], want_code=0, want_left=["WORKFLOW_DEFINITION/6abd3f37_8.json"])
 
 # must NOT refuse: same item and version, but another KIND. Same reason as above.
 book_case("a same-numbered file under a different kind is not confused",
           BOTH,
           {"part-1/thing/00-about.md":
-           'r.gate: be:entities/ENTITY_TYPE/6abd3f37_7.json:3 "an object, not the automation"\n'},
+           'r.gate: be:entities/ENTITY_TYPE/6abd3f37_7.json "an object, not the automation"\n'},
           [], want_code=0, want_left=["WORKFLOW_DEFINITION/6abd3f37_8.json"])
 
 # a checkout with no book beside --root keeps the old behaviour exactly.

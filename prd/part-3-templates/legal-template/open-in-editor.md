@@ -4,6 +4,7 @@ kind: action
 thing: legal-template
 verb: domain
 title: Open a template in Word or Google Docs
+feature: feat.templates-library.scope.the-stored-record
 who_may: [actor.legal-admin]
 started_from: [screen.templates-list.open-in-word]
 started_by: []
@@ -49,7 +50,7 @@ questions: []
 examples: [legal-template.open-in-editor.x.first-open-makes-the-folder]
 proofs: []
 sources:
-  - pm:answers.md:144 "one shared library folder, one file per template"
+  - pm:answers.md "one shared library folder, one file per template"
 ```
 
 #### legal-template.open-in-editor.r.a-templates-file-is-made-once · A template's editor file is made once and reused after
@@ -67,7 +68,7 @@ questions: []
 examples: [legal-template.open-in-editor.x.second-open-joins-the-first]
 proofs: []
 sources:
-  - pm:answers.md:144 "one shared library folder, one file per template"
+  - pm:answers.md "one shared library folder, one file per template"
 ```
 
 #### legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download · With no editor connected, Open in Word falls back to a download
@@ -85,7 +86,7 @@ questions: []
 examples: [legal-template.open-in-editor.x.no-editor-connected-falls-back-to-download]
 proofs: []
 sources:
-  - pm:answers.md:144 "one shared library folder, one file per template"
+  - pm:answers.md "one shared library folder, one file per template"
 ```
 
 #### legal-template.open-in-editor.r.who-may · Only a legal admin may open a template in an editor
@@ -103,7 +104,7 @@ questions: [q.legal-template-create-who-else-may]
 examples: [legal-template.open-in-editor.x.a-lawyer-does-not-see-the-control]
 proofs: []
 sources:
-  - pm:answers.md:143 "a legal admin approves a template by making it live"
+  - pm:answers.md "a legal admin approves a template by making it live"
 ```
 
 ## 3. Examples
@@ -208,5 +209,5 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the developers' call — pm:answers.md:149 "developers' call", the same answer the document side of this question was given. Not the recommended option. This book asserts neither target: whether a half-made folder is kept or rolled back is for whoever writes legal-template.open-in-editor to record from the real write's own behaviour
+answer: the developers' call — pm:answers.md "developers' call", the same answer the document side of this question was given. Not the recommended option. This book asserts neither target: whether a half-made folder is kept or rolled back is for whoever writes legal-template.open-in-editor to record from the real write's own behaviour
 ```

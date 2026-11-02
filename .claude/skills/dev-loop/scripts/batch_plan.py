@@ -11,7 +11,7 @@
       "slice": "slice.form-clone",
       "module": "form",
       "path": "short" | "full",        # size_slice.py's own answer
-      "severity": "normal",            # the slice's worst gap severity (fix-group's own rule)
+      "severity": "normal",            # the slice's worst gap severity (atlas_common's slice_severity)
       "pm_question_open": false,
       "files": ["be:entities/WORKFLOW_DEFINITION/6abd..._8.json", "fe:app/src/..."]
     }
@@ -35,7 +35,7 @@ and the same, one line per batch, in plain words, to stderr.
 Rules (agreed with the owner, dev-loop SKILL.md "Batch mode"):
   1. A ticket with an open PM question is refused: it gets its own single-ticket batch.
   2. A ticket whose slice's severity is law / one-way-door / privacy / part-way goes alone
-     (same door severities fix-group already treats as "needs a PM").
+     (same door severities `atlas_common.DOOR_SEVERITIES` treats as "needs a PM").
   3. Two tickets may share a batch only when they are the same path (both short or both full)
      and either the same module or at least one shared file.
   4. A batch holds at most 5 tickets. A connected group bigger than 5 is cut into chunks of 5.
@@ -68,7 +68,7 @@ def alone_reason(t):
         return "open PM question: must go alone, no batch can include it until it is answered"
     if t.get("severity") in DOOR_SEVERITIES:
         return (f"severity '{t['severity']}' is a one-way-door kind "
-                "(law / one-way-door / privacy / part-way): must go alone, same rule fix-group "
+                "(law / one-way-door / privacy / part-way): must go alone, same rule `atlas_common` "
                 "uses for 'needs a PM'")
     return None
 
