@@ -26,6 +26,11 @@ describe('the agent playbook thread', () => {
     expect(agentPlaybookOf([canvas(5, 'e_old'), msg({ messageType: 'Fan', text: 'change it' }), canvas(9, 'e_new')])?.entityId).toBe('e_new')
   })
 
+  // LB-218: the conversation is read back newest first, so the newest canvas is the FIRST one
+  it('takes the newest canvas when the conversation is read back newest first', () => {
+    expect(agentPlaybookOf([canvas(9, 'e_new'), msg({ messageType: 'Fan', text: 'change it' }), canvas(5, 'e_old')])).toEqual({ artifactId: 'e_art', entityId: 'e_new', at: 9 })
+  })
+
   it('hands the agent the playbook as it reads now, sections and fallbacks included', () => {
     const text = playbookForAgent({
       name: 'NDA',
