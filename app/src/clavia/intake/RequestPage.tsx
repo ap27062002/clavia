@@ -773,12 +773,10 @@ export default function RequestPage() {
   const [renameVer, setRenameVer] = useState<{ d: IntakeDocument; n: number; name: string; anchor: HTMLElement } | null>(null)
   // Which document a picked file becomes the next version OF. One hidden input is shared by
   // every row rather than one per row, so the count does not grow with the document list.
-  // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
-  // the version from it — "<Counterparty>'s markup" against `theirs`, "Our revision" against
-  // `ours` — so those two are the real cases and the menu offers both rather than picking one.
-  // `whose` set: the ⋯ menu's Upload Their Markup / Our Revision, uploaded at once. `ask`: the
-  // version menu's Upload a New Version, which names the version in a dialog first
-  const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | { d: IntakeDocument; ask: true } | null>(null)
+  // The document a picked file becomes the next version of. Both ways in (the ⋯ menu and the
+  // version menu) are Upload a New Version, whose dialog names the version and says whose paper
+  // it is before anything is uploaded (LB-319)
+  const newVersionFor = useRef<{ d: IntakeDocument } | null>(null)
   // the file picked for Upload a New Version, while its dialog is open
   const [versionUp, setVersionUp] = useState<{ d: IntakeDocument; file: File } | null>(null)
   const newVersionInput = useRef<HTMLInputElement>(null)
@@ -1064,11 +1062,7 @@ export default function RequestPage() {
     if (refusedDocx) toast.error(refusedDocx)
     if (!docx.length) return
     // Upload a New Version names the version first, in its dialog; one file is one version
-    if ('ask' in target) {
-      setVersionUp({ d: target.d, file: docx[0]! })
-      return
-    }
-    await uploadVersion(target.d, docx, { whose: target.whose })
+    setVersionUp({ d: target.d, file: docx[0]! })
   }
 
   /** Upload the files and add each as the next version of `d` (Legal Document | Add); a
@@ -3086,7 +3080,7 @@ export default function RequestPage() {
               lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
               name: 'Upload a New Version',
               run: () => {
-                newVersionFor.current = { d: doc, ask: true }
+                newVersionFor.current = { d: doc }
                 newVersionInput.current?.click()
               },
             },
@@ -3153,7 +3147,19 @@ export default function RequestPage() {
                 disabled: !v,
                 run: () => v && download(d, v),
               },
-              { rule: true },
+              // the prototype's menu (modules-work.js docDots, LB-319): Open in Word, Download,
+              // Upload a New Version, Rename, then Delete. One Upload a New Version, as in the
+              // version menu: its dialog asks whose paper it is, so the menu no longer splits it
+              // into Upload Their Markup and Upload Our Revision. Compare stays out: the book
+              // has it out (feat.intake-documents.scope.compare) and it has no automation yet.
+              {
+                label: 'Upload a New Version',
+                icon: 'files' as const,
+                run: () => {
+                  newVersionFor.current = { d }
+                  newVersionInput.current?.click()
+                },
+              },
               // RENAME takes the anchor the menu was pressed from, because the menu itself is
               // gone by the time the popover opens and `menu.anchor` would be a detached node.
               {
@@ -3171,24 +3177,6 @@ export default function RequestPage() {
                     run: () => setVerRenameMode({ d, anchor: menu.anchor }),
                   }] as MenuEntry[])
                 : []),
-              // TWO ITEMS, not one. `whose` decides the version's name on the automation side,
-              // so "upload a new version" alone would have to guess whose paper it is.
-              {
-                label: 'Upload Their Markup',
-                icon: 'files' as const,
-                run: () => {
-                  newVersionFor.current = { d, whose: 'theirs' }
-                  newVersionInput.current?.click()
-                },
-              },
-              {
-                label: 'Upload Our Revision',
-                icon: 'files' as const,
-                run: () => {
-                  newVersionFor.current = { d, whose: 'ours' }
-                  newVersionInput.current?.click()
-                },
-              },
               { rule: true },
               // NO CONFIRMATION, deliberately: the delete is reversible and the toast carries
               // the Undo. A dialog here would make an undoable act look like the request

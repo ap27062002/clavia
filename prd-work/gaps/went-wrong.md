@@ -46,3 +46,4 @@ slice: gaps
 | dev-loop | sync_atlas.py ticket (book_id_status) | todo.38 |
 | dev-loop | sync_atlas.py ticket (plain words) | todo.39 |
 | dev-loop | sync_atlas.py ticket | todo.40 |
+| write-prd | K43 | todo.41 |

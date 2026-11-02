@@ -6,7 +6,7 @@ verb: create
 title: Add a document to a request, or a new version to a document, and only a Word .docx
 feature: feat.intake-documents.scope.first-draft
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.request-page.upload-document, screen.request-page.upload-their-markup, screen.request-page.upload-our-revision, screen.request-page.version-upload-dialog, screen.request-form.submit]
+started_from: [screen.request-page.upload-document, screen.request-page.version-upload-dialog, screen.request-form.submit]
 started_by: []
 touches: [legal-document.l.request, legal-activity.l.request]
 writes_fields: [legal-document.f.request-id, legal-document.f.title, legal-document.f.source, legal-document.f.shared, legal-document.f.current-version, legal-document.f.locked, legal-document.f.removed, legal-document.f.versions, legal-document.f.artifact-id]
@@ -24,7 +24,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-`Legal Document | Add` brings a document onto a request. Given a request, it makes a new document from an uploaded file or from a template's first draft; given a document, it puts the uploaded file on it as the next version. Four controls reach it: Upload a document at the bottom of the Documents tab, Upload Their Markup and Upload Our Revision on a document's ⋯ menu, and Submit Request on the New Request dialog, which calls it once per template picked and once per file put under Their paper.
+`Legal Document | Add` brings a document onto a request. Given a request, it makes a new document from an uploaded file or from a template's first draft; given a document, it puts the uploaded file on it as the next version. Three controls reach it: Upload a document at the bottom of the Documents tab, Upload in the Upload v<n> dialog that Upload a New Version opens from a document's ⋯ menu and from its version menu, and Submit Request on the New Request dialog. Submit Request calls it once per template picked and once per file put under Their paper.
 
 Since 2026-10-30 the only file it takes is a Word .docx ([dec.2026-10-30.documents-are-docx-only](../../decisions/dec.2026-10-30.documents-are-docx-only.md), LB-192). That rule, its refusal and its words are what this page was written for. The rest of the action is written as the code does it today, at the depth the refusal needs; nothing about it is decided here beyond the .docx rule, and what is unsettled is asked in section 8.
 
@@ -142,7 +142,7 @@ case: outside
 states: [legal-document.s.live]
 given:
   - the Northwind NDA on RQ-1052 has two versions, and a comparison of them sits beside it
-when: Ana picks Upload Their Markup on the NDA with Northwind-NDA-v3.docx, then tries the same on the comparison
+when: Ana picks Upload a New Version on the NDA with Northwind-NDA-v3.docx and uploads it as Northwind's markup, then tries the same on the comparison
 then:
   - the NDA gets version 3, named as Northwind's markup, and one Version line goes on the thread
   - the comparison refuses: it takes no new version, and nothing is written
@@ -173,7 +173,7 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload Their Markup and Upload Our Revision say <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
+| legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload a New Version says <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 | legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx "<span>Upload a Word .docx</span>") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 
 ## 8. Open questions

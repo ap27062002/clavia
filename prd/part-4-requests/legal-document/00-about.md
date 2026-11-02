@@ -320,7 +320,7 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - RQ-1052 has one document, the Northwind NDA, a .docx with two versions
-when: Ana adds Northwind-MSA.pdf on the Documents tab, then picks Upload Their Markup on the NDA with Northwind-NDA-v3.doc, then asks Clavia in the chat to attach Northwind-SOW.rtf
+when: Ana adds Northwind-MSA.pdf on the Documents tab, then picks Upload a New Version on the NDA with Northwind-NDA-v3.doc, then asks Clavia in the chat to attach Northwind-SOW.rtf
 then:
   - all three are refused with the same words, and none of the three is written
   - the NDA still has two versions, and RQ-1052 still has one document
