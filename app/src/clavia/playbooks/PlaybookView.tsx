@@ -9,7 +9,6 @@ import { toast } from 'sonner'
 import { MAX_FALLBACKS } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { WaysMenu } from '@/clavia/shared/Menus'
-import { Face } from '@/clavia/shared/Face'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -193,17 +192,11 @@ export default function PlaybookView({
   vi,
   change,
   newClause,
-  pins,
-  onPin,
 }: {
   pb: Playbook
   vi: number | null
   change: (fn: (p: Playbook) => void) => void
   newClause: (section: string) => Clause
-  /** Open comment threads by clause key (LB-267): the prototype's pin, a face on the clause */
-  pins?: Map<string, { threadId: string; name: string }[]>
-  /** a pin was clicked: show its thread */
-  onPin?: (threadId: string) => void
 }) {
   const editable = vi == null
   const src = editable ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
@@ -913,16 +906,6 @@ export default function PlaybookView({
     const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
     return (
       <section key={c.id} className={cls} data-id={c.id}>
-        {/* the prototype's pin: who left a comment here, the newest on top (LB-267) */}
-        {!!pins?.get(c.id)?.length && (
-          <span className="cmt-pins">
-            {pins.get(c.id)!.slice(0, 3).map((p) => (
-              <button key={p.threadId} className="cmt-pin" type="button" title={`${p.name} commented here`} aria-label={`Comment from ${p.name}`} onClick={() => onPin?.(p.threadId)}>
-                <Face name={p.name} className="cmt-pin-face" />
-              </button>
-            ))}
-          </span>
-        )}
         <div className="pbv-cl-head">
           {/* picked up, the sheet folds to an outline and the clause is put in order as a line (LB-188) */}
           {editable && !q && (

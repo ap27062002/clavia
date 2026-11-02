@@ -458,6 +458,7 @@ export function Composer({
   busy,
   people,
   storesMentions = false,
+  mentions = true,
   onSend,
   autoFocus,
 }: {
@@ -476,6 +477,9 @@ export function Composer({
    * file header for why a reply cannot carry one.
    */
   storesMentions?: boolean
+  /** false where nobody is named (a playbook's comments, LB-267): the at sign lists no one, so
+   *  nobody is named and Assign to never shows */
+  mentions?: boolean
   onSend: (text: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) => void
   autoFocus?: boolean
 }) {
@@ -502,7 +506,7 @@ export function Composer({
     query: at?.query ?? '',
   })
 
-  const scan = (value: string, caret: number) => setAt(scanMention(value, caret))
+  const scan = (value: string, caret: number) => setAt(mentions ? scanMention(value, caret) : null)
 
   useLayoutEffect(() => {
     const el = box.current
@@ -807,6 +811,9 @@ export function CommentCard({
   onDelete,
   canReply = true,
   canChangeStatus = true,
+  canReopen = true,
+  mentions = true,
+  onSend,
 }: {
   comment: CommentRow
   people: People
@@ -829,6 +836,12 @@ export function CommentCard({
   canReply?: boolean
   /** may this person resolve or reopen it — legal, or their own thread */
   canChangeStatus?: boolean
+  /** false where a resolved thread stays resolved (a playbook's comments, LB-267) */
+  canReopen?: boolean
+  /** false where nobody is named: the reply box lists no one */
+  mentions?: boolean
+  /** Send to Clavia on the ⋯, where a thread can be handed to the assistant (a playbook's owner) */
+  onSend?: () => void
 }) {
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
@@ -917,8 +930,9 @@ export function CommentCard({
   ) : null
 
   const ways = threadWays(comment.status, mine, canChangeStatus).filter((key) =>
-    key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true,
+    key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : key === 'reopen' ? canReopen : true,
   )
+  const menu: Way[] = [...(onSend && !done ? [{ key: 'send', name: 'Send to Clavia', icon: SEND_ICON }] : []), ...ways.map((key) => THREAD_WAY[key])]
   const head = (
     <div className="wd-top">
       <Face name={nameOf(people, comment.who_user_id, comment.who_label)} className="pb-av wd-av" />
@@ -933,17 +947,18 @@ export function CommentCard({
       </div>
       <span className="pb-grow" />
       {/* right edge: ⋯ (on hover), then the status, which is itself the way to change it */}
-      {rewriting !== 'thread' && ways.length > 0 && (
+      {rewriting !== 'thread' && menu.length > 0 && (
         <MenuButton
           className="wd-dots"
           label="More actions"
-          ways={ways.map((key) => THREAD_WAY[key])}
+          ways={menu}
           disabled={changingStatus || editing}
           onPick={(key) => {
             if (key === 'edit') {
               if (!open) onOpen()
               setRewriting('thread')
             } else if (key === 'delete') onDelete?.()
+            else if (key === 'send') onSend?.()
             else if (key === 'resolve') onResolve()
             else onReopen()
           }}
@@ -953,7 +968,7 @@ export function CommentCard({
       )}
       {/* open is the default and shows nothing; Replied and Resolved show their mark */}
       {k !== 'open' &&
-        (canChangeStatus ? (
+        (canChangeStatus && (canReopen || !done) ? (
           <MenuButton
             className={`wd-st wd-tag wd-tag--ic is-${k}`}
             label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
@@ -1073,11 +1088,12 @@ export function CommentCard({
       <Face name={me} className="pb-av wd-av" />
       <div className="wd-reply-col">
         <Composer
-          placeholder="@mention or reply"
+          placeholder={mentions ? '@mention or reply' : 'Reply'}
           label="Reply"
           sendLabel="Reply"
           busy={replying}
           people={people}
+          mentions={mentions}
           onSend={onReply}
         />
       </div>
@@ -1140,20 +1156,18 @@ export function StatusFilter({
   only,
   onOnly,
   children,
+  statuses = ['open', 'replied', 'resolved'],
 }: {
   counts: Record<CommentStatus, number>
+  /** the statuses a thread can have here; a playbook's are open and resolved (LB-267) */
+  statuses?: CommentStatus[]
   only: CommentStatus | null
   onOnly: (status: CommentStatus | null) => void
   /** what sits at the row's right edge: the assignee filter */
   children?: React.ReactNode
 }) {
   const all = counts.open + counts.replied + counts.resolved
-  const tabs: [CommentStatus | null, number][] = [
-    [null, all],
-    ['open', counts.open],
-    ['replied', counts.replied],
-    ['resolved', counts.resolved],
-  ]
+  const tabs: [CommentStatus | null, number][] = [[null, all], ...statuses.map((st): [CommentStatus, number] => [st, counts[st]])]
   return (
     <div className="rqp-cp-tools">
       <div className="rqp-cp-row rqp-cp-row2">
