@@ -24,7 +24,7 @@ Replaces the app's generic storage reads of legal_* rows with automations that c
 |---|---|---|---|
 | Legal Intake \| List Requests (gated) | 6ae72a5f6c50a7193ca4b114 | where, sort, search, offset, limit (max 100), count_only | {success, message, rows, total, hasMore}; count_only returns {success, message, total} |
 | Legal Intake \| Get Request (gated) | 6ae72c41bd879d1920d323be | exactly one of request_key, id, draft_case_id | {success, message, row}; a draft only for its submitter or legal |
-| Legal Intake \| List Activity (gated) | 6ae7293a2d67f044dba61625 | request_id, offset, limit | {success, message, rows, total, hasMore}; non-legal sees only internal == false lines |
+| Legal Intake \| List Activity (gated) | 6ae7293a2d67f044dba61625 | request_id, offset, limit | {success, message, rows, total, hasMore}; non-legal sees `internal == false` lines plus the safe kinds with no flag (`submit`, `status`, `team`, `version`, `field`, `assign`); never comments (`event`), internal notes, emails or Clavia lines (v3, 2 Nov) |
 | Legal Intake \| List Documents (gated) | 6ae7293d2d67f044dba6168a | request_id | {success, message, rows}; every non-removed document with its versions |
 | Legal Intake \| List Comments (gated) | 6ae7293f2d67f044dba616d4 | request_id | {success, message, rows, total, hasMore}; non-legal sees only threads that mention them |
 
@@ -52,3 +52,13 @@ Proven on orbit, 1 Nov 2026: as Admin (51870, not on RQ-1422) every read returns
 ## Not yet proven
 - Whether a role given through the Legal team comes back from fetch_users_roles.
 - Documents: everyone past the gate sees all documents; the app's requester view today shows only shared ones. PM to confirm.
+## List Activity v3: what a requester sees (2 Nov 2026)
+Before v3 a submitter or deal-team member got only `internal == false` lines, which is only replies to them:
+every submit, status, version and field line carries no `internal` flag, so a requester saw almost nothing.
+Harshal Kotti chose the safe list (2 Nov): `internal == false`, or no flag AND `ev` in
+`submit, status, team, version, field, assign`. Comment lines (`event`, they quote the comment), internal
+notes, emails and Clavia's first-pass lines (`clavia`) stay legal-only; the router's `assign` lines carry
+`internal: true` and stay legal-only too.
+
+Proven on RQ-1737 (hk2, the submitter, taken off the Legal team for the test and put back): 19 lines, no note,
+no comment line, no "routed this request"; legal reads all 30.

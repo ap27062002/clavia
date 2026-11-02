@@ -163,7 +163,6 @@ export interface LegalRequestRow {
   dealName?: string
   paper?: string
   templateIds?: string[]
-  summary?: Record<string, unknown>
   purpose?: string
   missing?: string[]
   /** the agent's own verdict on the draft: nothing left that blocks a submit */
@@ -453,12 +452,10 @@ export interface RequestRow {
    */
   deal_team?: { user_id?: string; email?: string; name: string; title?: string; side?: string }[]
   removed?: boolean
-  /** `gist` — the ONE part of the summary a model wrote. Everything else is built from the
-   *  request by `requestSummary`, which is why only this line is marked as Clavia's. */
+  /** `gist` — the "Where it stands" line Refresh Summary stored. The Overview's box comes
+   *  whole from `Legal Intake | Request Summary` (`useRequestSummary`), not from the row. */
   gist?: string
   gist_at?: number
-  ai_summary_intro?: string
-  ai_summary_points?: { lead?: string; text?: string }[]
   thread_ref?: Record<string, unknown>
 }
 
@@ -498,6 +495,8 @@ export interface RequestActivityRow {
   who_external?: boolean
   /** an email line's ids: what "Add as new version" under a reply is sent */
   email?: { email_id: string; message_id?: string; has_attachments: boolean; doc_ids: string[] }
+  /** the document version the line is about (`ref.docId` and `ref.v`): the "on v2" chip */
+  doc_ref?: { doc_id: string; v: number }
 }
 
 export interface RequestDocumentRow {
@@ -1320,26 +1319,6 @@ const valueText = (deal: LegalRequestRow['deal']) => {
   }
 }
 
-function summaryOf(summary: Record<string, unknown> | undefined): Pick<
-  RequestRow,
-  'ai_summary_intro' | 'ai_summary_points'
-> {
-  if (!summary) return {}
-  const intro = [summary.intro, summary.text, summary.summary].find(
-    (v): v is string => typeof v === 'string' && v.trim() !== '',
-  )
-  const points = Array.isArray(summary.points)
-    ? summary.points.flatMap((p: unknown): { lead?: string; text?: string }[] =>
-        typeof p === 'string'
-          ? [{ text: p }]
-          : p && typeof p === 'object'
-            ? [{ lead: (p as { lead?: string }).lead, text: (p as { text?: string }).text }]
-            : [],
-      )
-    : undefined
-  return { ai_summary_intro: intro, ai_summary_points: points }
-}
-
 export function adaptRequest(row: LegalRequestRow): RequestRow {
   const sub = row.submitter
   const cp = row.counterparty
@@ -1418,7 +1397,6 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
     ),
     removed: row.removed,
     thread_ref: row.thread,
-    ...summaryOf(row.summary),
   }
 }
 
@@ -1491,12 +1469,14 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     message_body: said ? row.what : row.msg?.body,
     rule_text: row.rule,
     links: (row.attachments ?? []).flatMap((a) => (a?.name ? [a.name] : [])),
-    // Only a row marked `internal: false` reaches the requester. A row that says nothing
-    // (the automations' own status, assign and submit lines) stays inside legal.
+    // A line of the requester portal's message thread: only a row marked `internal: false`
+    // (a reply to them). Which rows a requester's Activity tab lists is decided on the
+    // server by List Activity (gated): these plus the safe kinds with no flag.
     portal: row.internal === false,
     // The people the line names, in whichever shape the store hands them over (LB-96).
     mentions: readMentions(row.mentions),
     who_external: row.who?.external === true || undefined,
+    doc_ref: row.ref?.docId && typeof row.ref.v === 'number' ? { doc_id: row.ref.docId, v: row.ref.v } : undefined,
     email: row.ref?.emailId
       ? {
           email_id: row.ref.emailId,

@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae7293a2d67f044dba61625",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae7293a2d67f044dba61625",
-  "version": 2,
-  "cachedAt": "2026-11-01T14:56:18.164Z",
+  "version": 3,
+  "cachedAt": "2026-11-02T11:39:24.788Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,17 +14,17 @@
     "appsUsed": [],
     "createdTime": 1793534266195,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793544928961,
+      "deployedAt": 1793619482239,
       "deployedBy": 51870,
-      "deployedDefinitionId": "6ae752e06db84f2d757e480e",
-      "deploymentNotes": "Legal or Admin app roles count as legal; roles read safely (userRoles is not a java List).",
+      "deployedDefinitionId": "6ae8761afbdd550a9a7196bf",
+      "deploymentNotes": "Requesters see the safe activity kinds (submit, status, team, version, field, assign with no internal flag) plus internal=false lines; never comments, internal notes, emails or Clavia lines. Chosen by Harshal Kotti, 2 Nov.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 2
+      "version": 3,
+      "workflowVersion": 3
     },
-    "description": "A request's activity for the signed-in user: Legal sees every line, the submitter and deal team see only lines marked internal = false. Anyone else, or a request that does not exist, gets Request not found.",
+    "description": "A request's activity for the signed-in user: Legal sees every line, the submitter and deal team see lines marked internal = false and the safe kinds with no internal flag (submit, status, team, version, field, assign); never comments, internal notes, emails or Clavia lines. Anyone else, or a request that does not exist, gets Request not found.",
     "edges": [
       {
         "fromNodeId": "n_tehxj",
@@ -178,9 +178,9 @@
     "id": "6ae7293a2d67f044dba61625",
     "lastModifiedBy": 51870,
     "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793544928962,
+    "lastPlatformUpdateOn": 1793619482240,
     "lcName": "legal intake | list activity (gated)",
-    "modifiedTime": 1793544928962,
+    "modifiedTime": 1793619482240,
     "name": "Legal Intake | List Activity (gated)",
     "nodes": [
       {
@@ -858,11 +858,74 @@
                 }
               },
               {
-                "property": "properties_internal",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": false
-                }
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_internal",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": false
+                    }
+                  },
+                  {
+                    "operator": "AND",
+                    "filters": [
+                      {
+                        "property": "properties_internal",
+                        "filter": {
+                          "operator": "MISSING"
+                        }
+                      },
+                      {
+                        "operator": "OR",
+                        "filters": [
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "submit"
+                            }
+                          },
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "status"
+                            }
+                          },
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "team"
+                            }
+                          },
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "version"
+                            }
+                          },
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "field"
+                            }
+                          },
+                          {
+                            "property": "properties_ev",
+                            "filter": {
+                              "operator": "EQUAL",
+                              "value": "assign"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -896,7 +959,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Only the lines marked for the requester (internal = false), newest first",
+        "subTitle": "changes, assign and route). Never comments, internal notes, emails or Clavia's first pass.",
         "title": "Fetch records",
         "type": "ACTION"
       },
@@ -1012,7 +1075,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 2,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

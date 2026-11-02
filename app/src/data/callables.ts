@@ -801,3 +801,21 @@ export const LEGAL_PLAYBOOK_COMMENTS = {
   overridable: ["op", "playbook_id", "comment_id", "reply_id", "clause_id", "quote", "text"],
 } as const
 // <<< callable 6ae85901f6f76639f80ab5ec
+
+// >>> callable 6ae868b4fbdd550a9a51b0ff
+export const LEGAL_INTAKE_REQUEST_SUMMARY = {
+  id: "e_6ae87130f410ab7b2f20e9a9",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3198},
+  automationId: "6ae868b4fbdd550a9a51b0ff",
+  storedInputs: {
+  "automationId": "6ae868b4fbdd550a9a51b0ff",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6ae868b4fbdd550a9a51b0ff
