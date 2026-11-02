@@ -65,7 +65,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
-import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
+import { PeopleMenu, Popover, TICK, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { pbWhen } from '@/clavia/data/pbFormat'
@@ -1338,7 +1338,7 @@ function StatusMenu({
                 {key ? <StMark k={statusKey(key)} tab /> : <span className="rqp-st-ic is-all" dangerouslySetInnerHTML={{ __html: STI_ALL }} />}
                 <span className="rqp-fpop-l">{label}</span>
                 <span className="rqp-fpop-n">{n}</span>
-                <span className="rqp-fpop-ck">{only === key ? TICK14 : null}</span>
+                <span className="rqp-fpop-ck">{only === key ? TICK : null}</span>
               </button>
             ))}
           </div>
@@ -1350,12 +1350,6 @@ function StatusMenu({
 
 const STI_ALL =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg>'
-const TICK14 = (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-)
-
 /** The key the assignee filter files a thread under: who has it, or nobody. */
 const NONE = '__none'
 const whoKey = (c: CommentRow) => c.assignee?.trim() || (c.assignee_name ? `name:${c.assignee_name}` : NONE)
@@ -1624,7 +1618,8 @@ export function CommentsPane({
     anchorable && focused && focused.version === version && focused.document === documentId
       ? focused.quote
       : undefined
-  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}`, scrollRef)
+  // the text is in the key: a .docx draws after this runs, and its words arrive as `text`
+  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}:${text.length}`, scrollRef)
 
   // The draft's own words stay marked while it is being written, so it is obvious what the
   // comment will be about. A second registry name, so it does not fight the focus highlight.
@@ -1800,8 +1795,6 @@ export function CommentsPane({
       }
     })
 
-  // This document's threads only — the counts have to agree with the list underneath them,
-  // and `comments` is the whole request.
   /**
    * Hand a thread to someone, or to nobody, with Undo (proto `reassign`, src/modules-work.js:3569).
    * The Undo puts back whoever had it — nobody included — and is not gated: the gate is still
@@ -1835,6 +1828,8 @@ export function CommentsPane({
       }
     })
 
+  // This document's threads only — the counts have to agree with the list underneath them,
+  // and `comments` is the whole request.
   const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
   // The two filters, as in the prototype: who it's with, then where it stands. The tab counts
   // follow the assignee filter; the assignee counts follow the status tab.

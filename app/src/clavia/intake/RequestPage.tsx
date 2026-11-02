@@ -63,6 +63,7 @@ import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeU
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import {
+  CommentsEmpty,
   CommentsPane,
   SelectionButton,
   pageText,
@@ -1323,11 +1324,18 @@ export default function RequestPage() {
   // address when it has threads (a shared link), else the one with the most threads, as the
   // prototype opens it (src/modules-work.js:1917).
   const [cmtDocId, setCmtDocId] = useState<string | null>(null)
-  const threadsOn = (id: string) => comments.filter((c) => c.document === id)
+  const threadsByDoc = useMemo(() => {
+    const m = new Map<string, typeof comments>()
+    for (const c of comments) if (c.document) m.set(c.document, [...(m.get(c.document) ?? []), c])
+    return m
+  }, [comments])
+  const threadsOn = (id: string) => threadsByDoc.get(id) ?? []
   const cmtDoc =
     docs.find((d) => d.id === cmtDocId) ??
     (docId && doc?.id === docId && threadsOn(docId).length ? doc : null) ??
     docs.reduce<IntakeDocument | null>((best, d) => (!best || threadsOn(d.id).length > threadsOn(best.id).length ? d : best), null)
+  // the tab's document is the one open beside it, so its version and words are the ones on screen
+  const cmtBeside = !!cmtDoc && cmtDoc.id === doc?.id
 
   // "Show earlier activity" keeps the reader on the row they were reading (LB-107).
   //
@@ -2585,14 +2593,14 @@ export default function RequestPage() {
     comments: cmtDoc ? (
       <CommentsPane
         documentId={cmtDoc.id}
-        version={cmtDoc.id === doc?.id ? at + 1 : cmtDoc.versions.length}
+        version={cmtBeside ? at + 1 : cmtDoc.versions.length}
         comments={comments}
         loading={commentsLoading}
         people={people}
         pageRef={pageRef}
         scrollRef={docScrollRef}
-        text={cmtDoc.id === doc?.id ? verText : ''}
-        anchorable={cmtDoc.id === doc?.id ? anchorable : true}
+        text={cmtBeside ? verText : ''}
+        anchorable={cmtBeside ? anchorable : true}
         draft={null}
         onDraft={setDraft}
         error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
@@ -2619,11 +2627,17 @@ export default function RequestPage() {
             setCmtPane(false)
             const d = docs.find((x) => x.id === c.document)
             if (!d) return
-            openDoc(d.id, c.version != null && c.version < d.versions.length ? c.version : undefined)
+            // replace: going from thread to thread is one stop in the history, not one per thread
+            moveTo({ doc: d.id, v: c.version != null && c.version < d.versions.length ? c.version : undefined }, true)
+            setDocHidden(false)
           },
         }}
       />
-    ) : null,
+    ) : (
+      <aside className="rqp-cpanel rqp-cpanel--tab" aria-label="Comments">
+        <CommentsEmpty anchorable={false} canStart={false} />
+      </aside>
+    ),
     details,
     team: (
       <>
