@@ -10,6 +10,8 @@
 
 export const MIN_GAP = 24
 export const LEAD_FLOOR = 160
+/** How far the gap may close once the lead is at its floor, before the table scrolls. */
+export const TIGHT_GAP = 12
 
 export interface FitResult {
   /** Each column's grid track. */
@@ -31,6 +33,11 @@ export function fitColumns(widths: readonly number[], avail: number): FitResult 
   if (tight) {
     gap = MIN_GAP
     w[lead] = Math.max(LEAD_FLOOR, w[lead]! - (sum + MIN_GAP * (n - 1) - avail))
+    // the lead at its floor and still too wide: the gaps close, down to TIGHT_GAP, before the
+    // last column is pushed out of sight. Routing rules' 8 columns in Settings' 862px clipped
+    // the On switch at a 24px gap (LB-273).
+    const left = avail - w.reduce((a, b) => a + b, 0)
+    if (left < MIN_GAP * (n - 1)) gap = Math.max(TIGHT_GAP, Math.floor((left / (n - 1)) * 10) / 10)
   } else {
     // down to the tenth, never up, so the row never asks for more than `avail`
     gap = Math.floor(gap * 10) / 10
