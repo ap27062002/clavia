@@ -1,78 +1,60 @@
-import { cn } from '@/lib/utils'
-
 import type { ClausePosition } from '../types'
 
-const RING: Record<ClausePosition, string> = {
-  unacceptable: 'bg-[var(--pos-walkaway-bg,#F1E2DC)]',
-  fallback: 'bg-[var(--pos-fallback-bg,#F1E9D8)]',
-  preferred: 'bg-[var(--pos-preferred-bg,#E1EDE4)]',
-  missing: 'bg-[var(--cv-bg-sunk)]',
-  unscored: 'bg-[var(--cv-bg-sunk)]',
-  none: 'bg-[var(--cv-bg-sunk)]',
+/** The down triangle, flipped for Unacceptable so the two read as mirrored. */
+function Triangle({ up = false }: { up?: boolean }) {
+  return (
+    <svg aria-hidden className="word-rv-mark-glyph" style={up ? { transform: 'rotate(180deg)' } : undefined} viewBox="0 0 8 8">
+      <path d="M0.6 1.6h6.8L4 7z" fill="currentColor" />
+    </svg>
+  )
 }
 
 function Glyph({ position }: { position: ClausePosition }) {
   switch (position) {
     case 'unacceptable':
-      return (
-        <svg aria-hidden className="size-2 text-[var(--pos-walkaway,#B4472F)]" viewBox="0 0 8 8">
-          <path d="M4 1 7.5 7h-7z" fill="currentColor" />
-        </svg>
-      )
+      return <Triangle up />
     case 'fallback':
-      return (
-        <svg aria-hidden className="size-2 text-[var(--pos-fallback,#8A6B22)]" viewBox="0 0 8 8">
-          <path d="M4 7 .5 1h7z" fill="currentColor" />
-        </svg>
-      )
+      return <Triangle />
     case 'preferred':
-      return <span className="size-2 rounded-full bg-[var(--pos-preferred,#2F6B45)]" />
+      return <span className="word-rv-mark-dot" />
     case 'missing':
-      return (
-        <svg aria-hidden className="size-2.5 text-[var(--cv-text-faint)]" viewBox="0 0 10 10">
-          <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      )
+      return <span className="word-rv-mark-plus" />
     case 'unscored':
-      return <span className="size-2 rounded-full border border-[var(--cv-text-faint)]" />
+      return <span className="word-rv-mark-ring" />
     case 'none':
-      return <span className="size-1.5 rounded-full bg-[var(--cv-text-faint)]" />
+      return <span className="word-rv-mark-small" />
   }
 }
 
-/** The small round mark that says where a clause landed. */
+/**
+ * The mark that says where a clause landed, as www's ClauseMark draws it: an 8px glyph in a
+ * tinted ring — 18px in a row and the filter menu (`md`), 14px in a position menu (`sm`), 10px
+ * and bare on the suggestion card's chip (`xs`). Styles in review.css, `.word-rv-mark*`.
+ */
 export default function ClauseMark({
   position,
   label,
   size = 'md',
-  hideRing = false,
+  bare = false,
 }: {
   position: ClausePosition
   /** Read out by screen readers; without it the mark is hidden from them. */
   label?: string
-  size?: 'sm' | 'md'
-  hideRing?: boolean
+  size?: 'xs' | 'sm' | 'md'
+  /** Drops the tinted ring and leaves the glyph (the chip). */
+  bare?: boolean
 }) {
   return (
     <span
       aria-hidden={label ? undefined : true}
       aria-label={label}
+      className="word-rv-mark"
+      data-bare={bare}
+      data-position={position}
+      data-size={size}
       role={label ? 'img' : undefined}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full',
-        size === 'md' ? 'size-[18px]' : 'size-3.5',
-        !hideRing && RING[position],
-      )}
     >
       <Glyph position={position} />
     </span>
   )
 }
-
-/** The solid fill each counted position uses on the risk bar and the library dots. */
-// Clavia's own position colours; the fallbacks cover menus and sheets drawn outside .cv-app
-export const POSITION_FILL = {
-  unacceptable: 'bg-[var(--pos-walkaway,#B4472F)]',
-  fallback: 'bg-[var(--pos-fallback,#8A6B22)]',
-  preferred: 'bg-[var(--pos-preferred,#2F6B45)]',
-} as const

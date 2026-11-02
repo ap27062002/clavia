@@ -1,11 +1,13 @@
-import { Button } from '@/components/ui/button'
-
 interface Control {
   label: string
   press: () => void
 }
 
-/** An empty or error state: a title, a sentence, and up to two ways on. */
+/**
+ * An empty or error state, as www's ReviewPlaceholder draws every one of them: a dashed card with
+ * a title, a sentence of at most two lines, an outlined button and a link. Styles in review.css,
+ * `.word-rv-placeholder*`.
+ */
 export default function Placeholder({
   title,
   description,
@@ -17,28 +19,22 @@ export default function Placeholder({
   description: string
   action?: Control
   link?: Control
+  /** An error is announced; it is drawn the same. */
   tone?: 'quiet' | 'error'
 }) {
   return (
-    <div
-      className="flex flex-col items-start gap-1.5 px-4 py-6 animate-in fade-in-0 duration-200"
-      role={tone === 'error' ? 'alert' : undefined}
-    >
-      <p className={tone === 'error' ? 'text-sm font-medium text-destructive' : 'text-sm font-medium text-[var(--cv-text)]'}>
-        {title}
-      </p>
-      <p className="text-[13px] leading-[1.55] text-[var(--cv-text-soft)]">{description}</p>
+    <div className="word-rv-placeholder" role={tone === 'error' ? 'alert' : undefined}>
+      <p className="word-rv-placeholder-title">{title}</p>
+      <p className="word-rv-placeholder-text" title={description}>{description}</p>
       {action ? (
-        <Button className="mt-2" onClick={action.press} size="sm" variant="outline">
-          {action.label}
-        </Button>
+        <div className="word-rv-placeholder-actions">
+          <button className="word-rv-placeholder-action" onClick={action.press} type="button">
+            {action.label}
+          </button>
+        </div>
       ) : null}
       {link ? (
-        <button
-          className="mt-1 text-[13px] text-[var(--cv-gold)] underline-offset-2 hover:underline"
-          onClick={link.press}
-          type="button"
-        >
+        <button className="word-rv-placeholder-link" onClick={link.press} type="button">
           {link.label}
         </button>
       ) : null}

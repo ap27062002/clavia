@@ -111,6 +111,14 @@ export type ApplyMode = 'tracked' | 'untracked' | 'comment'
  */
 export type DocumentActionResult = boolean | void | Promise<boolean | void>
 
+/** One drafted wording a playbook clause holds: contract language the pane can propose. */
+export interface PlaybookWording {
+  label: string
+  /** Where the document lands once this wording is in. */
+  position: CountedPosition
+  wording: string
+}
+
 /** One playbook clause, as the playbook defines it. */
 export interface PlaybookClause {
   id: string
@@ -118,4 +126,9 @@ export interface PlaybookClause {
   startingPosition: string
   notAcceptable: string[]
   fallbacks: string[]
+  /**
+   * The drafted wordings, starting position first, then each fallback: what the pane proposes
+   * for a clause the analysis wrote no wording for. Absent when the playbook drafted none.
+   */
+  wordings?: PlaybookWording[]
 }

@@ -1,12 +1,11 @@
 import { Check, Loader2, TextCursorInput } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
 import { POSITION_FIELD_LABEL } from '../labels'
 import type { ClausePosition, PlaybookClause } from '../types'
 import ClauseMark from './ClauseMark'
+import ReviewSheet from './ReviewSheet'
 
 interface Wording {
   slot: string
@@ -63,32 +62,33 @@ function WordingCard({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[var(--cv-line)] bg-[var(--cv-surface)] p-3">
-      <div className="flex items-center gap-2">
-        <ClauseMark position={wording.position} size="sm" />
-        <span className="flex-1 text-xs font-medium text-[var(--cv-text-soft)]">{wording.label}</span>
+    <div className="word-rv-wording">
+      <div className="word-rv-wording-head">
+        <ClauseMark position={wording.position} />
+        <span className="word-rv-wording-label">{wording.label}</span>
         {canPut ? (
-          <Button
+          <button
             aria-label={`Put the ${wording.label.toLowerCase()} wording on your selection in Word`}
+            className="word-cp-soft-button"
+            data-shape="square"
             disabled={state === 'busy'}
             onClick={() => void put()}
-            size="xs"
-            variant="ghost"
+            type="button"
           >
             {state === 'busy' ? (
-              <Loader2 className="size-3 animate-spin" />
+              <Loader2 aria-hidden className="animate-spin" />
             ) : state === 'done' ? (
-              <Check className="size-3 text-success" />
+              <Check aria-hidden />
             ) : (
-              <TextCursorInput className="size-3" />
+              <TextCursorInput aria-hidden />
             )}
             {state === 'done' ? 'Added' : 'Use at selection'}
-          </Button>
+          </button>
         ) : null}
       </div>
-      <p className="ps-[22px] text-[13px] leading-[1.6] text-[var(--cv-text)]">{wording.text}</p>
+      <p className="word-rv-wording-text">{wording.text}</p>
       {state === 'failed' ? (
-        <p className="ps-[22px] text-xs text-destructive" role="alert">
+        <p className="word-rv-wording-error" role="alert">
           Word did not take the wording. Select the text to replace, or place the cursor, and try again.
         </p>
       ) : null}
@@ -112,22 +112,21 @@ export default function PlaybookClauseSheet({
   const wordings = clause ? clauseWordings(clause) : []
 
   return (
-    <Sheet onOpenChange={(open) => { if (!open) onClose() }} open={Boolean(clause)}>
-      <SheetContent className="max-h-[85vh] gap-0 rounded-t-2xl px-0 pt-4 pb-0" side="bottom">
-        <SheetHeader className="px-4 pb-3">
-          <SheetTitle className="truncate text-[15px]">{clause?.title || 'Playbook clause'}</SheetTitle>
-          <SheetDescription className="text-xs">What the playbook says for this clause</SheetDescription>
-        </SheetHeader>
-        <SheetBody className="gap-2.5 px-4 pb-5">
-          {wordings.length === 0 ? (
-            <p className="text-[13px] text-[var(--cv-text-soft)]">This playbook clause has no wording written yet.</p>
-          ) : (
-            wordings.map((wording) => (
-              <WordingCard key={`${clause?.id ?? ''}-${wording.slot}`} onPutOnSelection={onPutOnSelection} wording={wording} />
-            ))
-          )}
-        </SheetBody>
-      </SheetContent>
-    </Sheet>
+    <ReviewSheet
+      bodyClassName="word-rv-drawer-body"
+      description="What the playbook says for this clause"
+      isOpen={Boolean(clause)}
+      onClose={onClose}
+      title={clause?.title || 'Playbook clause'}
+      variant="clause"
+    >
+      {wordings.length === 0 ? (
+        <p className="word-rv-drawer-empty">This playbook has no wording for this clause yet.</p>
+      ) : (
+        wordings.map((wording) => (
+          <WordingCard key={`${clause?.id ?? ''}-${wording.slot}`} onPutOnSelection={onPutOnSelection} wording={wording} />
+        ))
+      )}
+    </ReviewSheet>
   )
 }

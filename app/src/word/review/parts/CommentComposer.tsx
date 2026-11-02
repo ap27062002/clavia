@@ -1,17 +1,18 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-
 /**
- * A Word comment drafted on the card. The draft is kept if the comment does not land, so nothing
- * typed is lost. A Word comment is visible to anyone who opens the file.
+ * A Word comment drafted on the card, as www's SuggestionComposer draws it: a bordered box with a
+ * two-row field, then Cancel and a dark button on the right. The draft is kept if the comment does
+ * not land, so nothing typed is lost. A Word comment is visible to anyone who opens the file.
+ * Styles in review.css, `.word-rv-composer*`.
  */
 export default function CommentComposer({
   submitLabel,
   onSubmit,
   onCancel,
 }: {
+  /** "Apply" while proposing, "Add comment" on an applied clause. */
   submitLabel: string
   /** Answers whether the comment landed. */
   onSubmit: (text: string) => Promise<boolean>
@@ -36,32 +37,33 @@ export default function CommentComposer({
   }
 
   return (
-    <div className="flex flex-col gap-2 animate-in fade-in-0 slide-in-from-top-1 duration-150">
-      <textarea
-        aria-label="Comment"
-        className="min-h-16 w-full resize-none rounded-lg border border-[var(--cv-line)] bg-[var(--cv-surface)] px-2.5 py-2 text-[13px] leading-[1.5] text-[var(--cv-text)] outline-none transition-colors placeholder:text-[var(--cv-text-faint)] focus:border-[var(--cv-line-strong)]"
-        disabled={isSending}
-        onChange={(event) => {
-          setDraft(event.target.value)
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') onCancel()
-          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void send()
-        }}
-        placeholder="Add a comment for the document"
-        ref={boxRef}
-        rows={2}
-        value={draft}
-      />
-      {error ? <p className="text-xs text-destructive" role="alert">{error}</p> : null}
-      <div className="flex items-center justify-end gap-1.5">
-        <Button disabled={isSending} onClick={onCancel} size="xs" variant="ghost">
+    <div className="word-rv-composer">
+      <div className="word-rv-composer-box">
+        <textarea
+          aria-label="Comment for the other side…"
+          disabled={isSending}
+          onChange={(event) => {
+            setDraft(event.target.value)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') onCancel()
+            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void send()
+          }}
+          placeholder="Comment for the other side…"
+          ref={boxRef}
+          rows={2}
+          value={draft}
+        />
+      </div>
+      {error ? <p className="word-rv-message" data-error="true" role="alert">{error}</p> : null}
+      <div className="word-rv-composer-row">
+        <button className="word-cp-ghost-button" disabled={isSending} onClick={onCancel} type="button">
           Cancel
-        </Button>
-        <Button disabled={isSending || !draft.trim()} onClick={() => void send()} size="xs">
-          {isSending ? <Loader2 className="size-3 animate-spin" /> : null}
+        </button>
+        <button className="word-cp-solid-button" disabled={isSending || !draft.trim()} onClick={() => void send()} type="button">
+          {isSending ? <Loader2 aria-hidden className="animate-spin" /> : null}
           {submitLabel}
-        </Button>
+        </button>
       </div>
     </div>
   )

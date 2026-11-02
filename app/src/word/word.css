@@ -276,6 +276,12 @@ html:has(.word-pane) body {
 .word-pane [data-block-id='sdkCopilotInputPanel'] {
   padding-top: 8px;
   padding-bottom: 12px;
+  /* the same 16px inset as the rest of the pane (header, greeting, clause cards), set here so
+     the composer never runs wider than the content column (LB-252). The SDK's own ps-xl / pe-xl
+     sit under :where() and an ancestry test, so they are not relied on. */
+  padding-inline: 16px;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 /* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
@@ -284,13 +290,50 @@ html:has(.word-pane) body {
    `border` and a theme border colour (border-secondary / border-tertiary) that is near-white
    here. Its rules sit under :where(), so these win on class count alone. */
 .word-pane .ua-copilot-input {
+  /* never wider than its panel (LB-252): w-full plus the border, or a long chip, must not push
+     it past the pane's inset */
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   border-width: 1px;
   border-style: solid;
-  border-color: #edebe8;
+  /* at rest: the ChargePoint composer's very light line and soft shadow on white (Sujal's
+     side-by-side, 2026-11-02). The mid-grey is for :focus-within only — and since the composer
+     no longer autofocuses (copilotSettings.ts), "at rest" really is unfocused. */
+  border-color: #e6e4e1;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(32, 31, 30, 0.06), 0 1px 2px rgba(32, 31, 30, 0.04);
+  /* the typed text and the placeholder at ChargePoint's ~15px; the SDK sizes them from these
+     two variables under [data-copilot-scale], and the plain rule below covers it otherwise */
+  --copilot-ds-input-size: 15px;
+  --copilot-ds-input-lh: 22px;
   transition: border-color 120ms ease;
 }
 .word-pane .ua-copilot-input:focus-within {
   border-color: #b4ada7;
+}
+/* Empty, the SDK draws the compact row (data-mode="compact"): "+", the field and send on one
+   line. ChargePoint's is a round pill about 50px tall; centre the row in it. */
+.word-pane .ua-copilot-input[data-mode='compact'] {
+  min-height: 50px;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.word-pane .ua-copilot-input :is(.ProseMirror, textarea) {
+  font-size: 15px;
+  line-height: 22px;
+}
+/* the placeholder, "Ask, or tell Clavia what to do", in ChargePoint's light grey */
+.word-pane .ua-copilot-input .ProseMirror p.is-editor-empty:first-child::before,
+.word-pane .ua-copilot-input .ProseMirror p.is-empty:first-child::before,
+.word-pane .ua-copilot-input textarea::placeholder {
+  color: #8d8a86;
+}
+/* "+" on the left: a thin grey glyph about 18px */
+.word-pane .ua-copilot-input-start-actions svg {
+  width: 18px;
+  height: 18px;
+  color: #8f8a85;
 }
 
 /* The copilot values the old page's theme sets on top of the palettes (read off its live copilot
@@ -311,6 +354,8 @@ html:has(.word-pane) body {
   --copilot-pill-text: #4a4745;
   --copilot-table-header-border-color: #edebe8;
   --copilot-table-row-border-color: #edebe8;
+  /* Clavia's quill beside "Thoughts" and on replies, at the reference add-in's 16px (LB-265) */
+  --copilot-message-avatar-size: 16px;
 }
 
 /* Ask Clavia's clause cards (src/word/ask/clauseCard). They are portalled into the copilot's
@@ -331,4 +376,673 @@ html:has(.word-pane) body {
 /* the fallback list sits above the composer, inset like the thread */
 .word-pane .word-ask-card-fallback {
   padding: 0 16px 8px;
+}
+
+/* ChargePoint's card parts, to the pixel. The values are www's design-system tokens resolved
+   against the add-in's theme (default token mapping over the "UA | Enterprise Chat Theme" warm
+   grey palette above), so each hex below names its token:
+     #ffffff bg-primary   #fefdfb bg-secondary   #f7f5f3 bg-tertiary   #f2f0ee bg-quaternary
+     #edebe8 border-secondary   #f2f0ee border-tertiary   #dbd6d1 border-primary
+     #201f1e text-primary   #4a4745 text-secondary   #6a6662 text-tertiary   #8f8a85 text-quaternary
+     #8f8a85 icon-secondary   #b4ada7 icon-tertiary   #2f2e2d bg-solid-secondary
+     #d92d20 text-error-primary   #079455 text-success-primary   #ecfdf3 utility-success-50
+   Spacing: xxs 2, xs 4, sm 6, md 8, lg 12, xl 16. Radius: sm 6, 2xl 8, md 8, 4xl 12.
+   Type: text-xs 12/16, text-sm 14/20, para-xs 12/18, para-sm 14/22, in Inter.
+   Plain classes, not the app's Tailwind, so the SDK's same-named utilities in the thread cannot
+   repaint them; this sheet is unlayered, so it also wins over the app's own utilities. The menu
+   and the composer's classes sit outside .word-pane because the menus are portalled to <body>. */
+.word-pane .word-ask-card,
+.word-ask-card {
+  /* DocSuggestions SuggestionCard: overflow-hidden rounded-4xl border border-secondary bg-primary */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #edebe8;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  text-align: left;
+  transition: opacity 160ms ease-out;
+}
+/* head: items-center justify-between gap-md border-b border-tertiary bg-secondary ps-xl pe-lg py-md.
+   The band's tint and the divider are what the live ChargePoint card shows (Sujal's side-by-side,
+   2026-11-02): a warm off-white band over a hairline, which the default mapping's bg-secondary
+   (#fefdfb) and border-tertiary (#f2f0ee) did not — on white they read as no band and no line.
+   So bg-secondary takes the platform mapping's step (#f7f5f3, gray-50) and the hairline the
+   card's own outline (#edebe8, border-secondary). Selectors carry .word-ask-card so the SDK
+   thread's own styles cannot undo them. */
+.word-ask-card .word-ask-card-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid #edebe8;
+  background: #f7f5f3;
+}
+/* CardTitle: text-sm semi-bold, the size overridden to 13 (line height stays text-sm's 20),
+   text-primary, one line that truncates */
+.word-ask-card-name,
+.word-ask-card .word-ask-card-name {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 0%;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #201f1e;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* RedlineBody: px-xl py-lg on bg-primary; the notes (deletion, outside Word) ride in the same box */
+.word-ask-card .word-ask-card-body {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+}
+.word-ask-card-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: #8f8a85;
+}
+.word-ask-card-note[data-tone='delete'] {
+  font-weight: 500;
+  color: #d92d20;
+}
+.word-ask-card-error {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #d92d20;
+}
+/* the redline: HtmlContent para-sm (14/22) text-secondary; del text-error-primary line-through
+   decoration-1; ins bg-utility-success-50 text-success-primary underline decoration-1 */
+.word-cp-redline {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: #4a4745;
+  overflow-wrap: break-word;
+}
+.word-cp-redline del {
+  color: #d92d20;
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+}
+.word-cp-redline ins {
+  background-color: #ecfdf3;
+  color: #079455;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+}
+/* swapping strength replays a 140ms fade (doc-suggestions-redline) */
+.word-cp-redline-in {
+  animation: word-cp-fade-in 140ms ease-out;
+}
+@keyframes word-cp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* the reasoning panel opens by grid rows in 160ms; the clipped child carries no padding */
+.word-cp-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 160ms ease-out;
+}
+.word-cp-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.word-cp-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+/* ReasoningParagraphs: gap-md px-xl pb-lg, para-xs (12/18) text-tertiary */
+.word-cp-reasoning {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.word-cp-reasoning p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: #6a6662;
+}
+/* CardFoot: items-center justify-between gap-md border-t border-tertiary bg-secondary px-lg py-md,
+   in the head's band tint over the same hairline (see the head) */
+.word-ask-card .word-ask-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid #edebe8;
+  background: #f7f5f3;
+}
+.word-cp-foot-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.word-cp-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Reasoning, Dismiss: the neutral soft Button at xs — 8/4 padding inside a 1px transparent
+   border, capped at 24 tall, a 52 floor, 12/16 medium, text-tertiary on nothing; bg-quaternary
+   and text-secondary under the pointer. 6px corners for Reasoning, a pill for Dismiss. */
+.word-cp-soft-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  max-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #6a6662;
+  cursor: pointer;
+}
+.word-cp-soft-button[data-shape='pill'] {
+  border-radius: 9999px;
+}
+.word-cp-soft-button svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.word-cp-soft-button:hover:not(:disabled),
+.word-cp-soft-button:active:not(:disabled) {
+  background: #f2f0ee;
+  color: #4a4745;
+}
+.word-cp-soft-button:disabled {
+  color: #8f8a85;
+  cursor: default;
+  pointer-events: none;
+}
+/* ApplyPill: min-w-[52px] gap-xxs rounded-full bg-solid-secondary px-md py-[5px], 26 tall;
+   the label px-xxs 12/16 medium white, a 12px white chevron; busy is opacity-70 */
+.word-cp-apply {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: #2f2e2d;
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+}
+.word-cp-apply svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+.word-cp-apply-label {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #ffffff;
+}
+.word-cp-apply:disabled,
+.word-cp-apply[data-busy='true'] {
+  opacity: 0.7;
+  cursor: default;
+  pointer-events: none;
+}
+/* the position chip (PositionPicker CHIP_CLASS): min-w-[52px] shrink-0 gap-xxs rounded-full
+   border border-tertiary bg-primary px-md py-xs, 26 tall; bg-quaternary under the pointer and
+   while open; disabled is opacity-70 */
+.word-cp-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 52px;
+  height: 26px;
+  padding: 4px 8px;
+  /* the live card's pill outline reads on the tinted band; border-tertiary's #f2f0ee did not */
+  border: 1px solid #edebe8;
+  border-radius: 9999px;
+  background: #ffffff;
+  font-family: inherit;
+  white-space: nowrap;
+}
+button.word-cp-chip {
+  cursor: pointer;
+}
+button.word-cp-chip:hover,
+button.word-cp-chip[data-open='true'] {
+  background: #f2f0ee;
+}
+button.word-cp-chip:disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+/* its label: px-xxs text-xs font-medium text-tertiary, text-secondary on hover and while open */
+.word-cp-chip-label {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #6a6662;
+}
+button.word-cp-chip:hover .word-cp-chip-label,
+button.word-cp-chip[data-open='true'] .word-cp-chip-label {
+  color: #4a4745;
+}
+.word-cp-chip-chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #b4ada7;
+}
+/* PositionMark: a 12px (chip) or 14px (menu) ring in the position's soft fill around an 8px
+   glyph — bg-success-primary #f6fef9 / bg-success-solid #079455 dot for the strongest,
+   bg-warning-primary #fffcf5 / icon-warning #dc6803 down triangle for the fallback */
+.word-cp-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #f6fef9;
+}
+.word-cp-mark[data-size='sm'] {
+  width: 14px;
+  height: 14px;
+}
+.word-cp-mark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #079455;
+}
+.word-cp-mark[data-strength='moderate'] {
+  background: #fffcf5;
+  color: #dc6803;
+}
+.word-cp-mark-triangle {
+  width: 8px;
+  height: 8px;
+}
+.word-cp-mark[data-strength='light'] {
+  background: #f7f5f3;
+}
+.word-cp-mark[data-strength='light'] .word-cp-mark-dot {
+  background: #8f8a85;
+}
+/* the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide, rounded-md, border-secondary,
+   bg-primary, p-xs, the gray-300 two-drop shadow; 6px below its trigger */
+.word-cp-menu {
+  box-sizing: border-box;
+  width: 160px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid #edebe8;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px -2px #dbd6d1, 0 12px 12px -80px #dbd6d1;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+/* a row (MENU_ROW_CLASS over the shared sm row): 32 tall, flush, ps-md pe-sm, rounded-sm;
+   bg-secondary_hover under the pointer, the chosen one bg-secondary */
+.word-cp-menu .word-cp-menu-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 6px 6px 8px;
+  gap: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.word-cp-menu .word-cp-menu-row[data-active='true'] {
+  background: #fefdfb;
+}
+.word-cp-menu .word-cp-menu-row:hover,
+.word-cp-menu .word-cp-menu-row[data-highlighted] {
+  background: #f7f5f3;
+}
+/* the mark and the word: 6 apart (8 in the position menu, MENU_ROW_LABEL_CLASS) */
+.word-cp-menu-label {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: auto;
+}
+.word-cp-menu-label[data-gap='md'] {
+  gap: 8px;
+}
+/* the shared row's title: text-xs, regular, text-secondary, truncating */
+.word-cp-menu-text {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: #4a4745;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.word-cp-menu-check {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #8f8a85;
+}
+/* SettledRow: gap-md rounded-2xl bg-tertiary px-lg py-md; a 14px check in icon-success (or the
+   cross); the title text-sm medium, primary when applied and quaternary when dismissed; the state
+   word text-xs quaternary; a spacer; Undo the xs soft icon button on 6px corners */
+.word-cp-settled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f7f5f3;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+.word-cp-settled-glyph {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #8f8a85;
+}
+.word-cp-settled-glyph[data-applied='true'] {
+  color: #079455;
+}
+.word-cp-settled-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #8f8a85;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.word-cp-settled[data-applied='true'] .word-cp-settled-title {
+  color: #201f1e;
+}
+.word-cp-settled-word {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #8f8a85;
+}
+.word-cp-settled-spacer {
+  height: 1px;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+/* the xs soft IconButton: 24 square, 6px corners, a 12px glyph in text-tertiary */
+.word-cp-icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #6a6662;
+  cursor: pointer;
+}
+.word-cp-icon-button svg {
+  width: 12px;
+  height: 12px;
+}
+.word-cp-icon-button:hover:not(:disabled) {
+  background: #f2f0ee;
+  color: #4a4745;
+}
+.word-cp-icon-button:disabled {
+  color: #8f8a85;
+  cursor: default;
+}
+/* CommentComposer: border-t border-secondary px-xl py-lg, gap-md; the Textarea at sm (p-lg,
+   text-xs, 6px corners, border-tertiary, border-secondary on hover, border-primary with focus,
+   no ring), three rows; Cancel the ghost xs Button, Apply the solid one at 26 */
+.word-cp-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #edebe8;
+}
+.word-cp-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 74px;
+  padding: 12px;
+  resize: none;
+  border: 1px solid #f2f0ee;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  color: #201f1e;
+}
+.word-cp-field::placeholder {
+  color: #0000004d;
+}
+.word-cp-field:hover {
+  border-color: #edebe8;
+}
+.word-cp-field:focus {
+  border-color: #dbd6d1;
+}
+.word-cp-field:disabled {
+  background: #f7f5f3;
+  color: #8f8a85;
+}
+.word-cp-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.word-cp-ghost-button,
+.word-cp-solid-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.word-cp-ghost-button svg,
+.word-cp-solid-button svg {
+  width: 12px;
+  height: 12px;
+}
+.word-cp-ghost-button {
+  color: #6a6662;
+}
+.word-cp-ghost-button:hover:not(:disabled) {
+  color: #4a4745;
+  text-decoration: underline;
+}
+.word-cp-solid-button {
+  min-width: 52px;
+  background: #2f2e2d;
+  color: #ffffff;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+}
+.word-cp-solid-button:hover:not(:disabled) {
+  background: #201f1e;
+}
+.word-cp-ghost-button:disabled {
+  color: #8f8a85;
+  cursor: default;
+}
+.word-cp-solid-button:disabled {
+  background: #f7f5f3;
+  color: #8f8a85;
+  cursor: default;
+}
+.word-cp-soft-button:focus-visible,
+.word-cp-chip:focus-visible,
+.word-cp-apply:focus-visible,
+.word-cp-icon-button:focus-visible,
+.word-cp-ghost-button:focus-visible,
+.word-cp-solid-button:focus-visible {
+  outline: 2px solid #edebe8;
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-cp-redline-in,
+  .word-cp-reveal,
+  .word-ask-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* An apply that did not land (www common/word/unapplied): the card shell at 16 above, 15 at the
+   sides and 14 below, gap-lg; the message box rounded-md px-lg, pt-lg pb-[13px], on the state's
+   softest fill (bg-error-primary #fffbfa, bg-warning-primary #fffcf5, bg-tertiary #f7f5f3), 13 on
+   para-sm's 22 in text-primary; the foot gap-md, the status gap-sm with a 12px glyph
+   (utility-error-600 / utility-warning-600 / icon-tertiary) and 13 medium in the matching ink
+   (text-error-primary / text-warning-primary / text-tertiary); the actions gap-xxs, Dismiss 13
+   medium tertiary and Try again / Undo 13 semi-bold with a 12px glyph 4px from the word. */
+.word-cp-unapplied {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 16px 15px 14px;
+  border: 1px solid #edebe8;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: 'Inter', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+.word-cp-unapplied-message {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 12px 13px;
+  border-radius: 8px;
+  background: #fffbfa;
+}
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-message {
+  background: #fffcf5;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-message {
+  background: #f7f5f3;
+}
+.word-cp-unapplied-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 22px;
+  color: #201f1e;
+}
+.word-cp-unapplied-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.word-cp-unapplied-status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #d92d20;
+}
+.word-cp-unapplied-status svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #d92d20;
+}
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-status,
+.word-cp-unapplied[data-state='may-have-changed'] .word-cp-unapplied-status svg {
+  color: #dc6803;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-status {
+  color: #6a6662;
+}
+.word-cp-unapplied[data-state='no-change'] .word-cp-unapplied-status svg {
+  color: #b4ada7;
+}
+.word-cp-unapplied-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+.word-cp-unapplied-actions .word-cp-soft-button {
+  font-size: 13px;
+}
+.word-cp-unapplied-actions .word-cp-soft-button[data-role='primary'] {
+  gap: 4px;
+  font-weight: 600;
 }

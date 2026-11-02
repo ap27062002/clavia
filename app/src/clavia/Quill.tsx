@@ -106,6 +106,33 @@ function quillSVG() {
 // The drawing never changes, so it is built once.
 const QUILL_SVG = quillSVG()
 
+// The paper-tone quill, still, as a file of its own: what an <img> shows with none of
+// clavia.css around it (the copilot's agent avatar, LB-265). The cq- rules it needs are written
+// into the drawing; the flourish and the ink dot stay hidden, as in the static state.
+const STANDALONE_STYLE =
+  '.cq-qb{fill:none;stroke:#0E5B45;stroke-width:.8;stroke-linecap:round}' +
+  '.cq-qs{fill:#093D2F}.cq-qn{fill:#B08A4E}' +
+  '.cq-slit{stroke:#FFFFFF;stroke-width:.35;stroke-linecap:round}' +
+  '.cq-swash,.cq-cursive,.cq-inkdot{display:none}'
+// a slow fade while the assistant thinks, in place of the moving pen it has in the app
+const STANDALONE_PULSE =
+  '@keyframes cqPulse{0%,100%{opacity:1}50%{opacity:.4}}' +
+  '.cq-body{animation:cqPulse 1.4s ease-in-out infinite}' +
+  '@media (prefers-reduced-motion:reduce){.cq-body{animation:none}}'
+
+/** The quill as a standalone SVG document; `pulse` fades it in and out. */
+export function quillSvgDocument(motion: 'still' | 'pulse' = 'still'): string {
+  const style = `<style>${STANDALONE_STYLE}${motion === 'pulse' ? STANDALONE_PULSE : ''}</style>`
+  return QUILL_SVG.replace(
+    '<svg class="cq-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${style}`,
+  )
+}
+
+/** The same, as a data: URL an <img> can load. */
+export const quillDataUrl = (motion: 'still' | 'pulse' = 'still') =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(quillSvgDocument(motion))}`
+
 // how long each one-off runs before it settles
 const QUILL_ONCE: Partial<Record<QuillState, number>> = { greet: 2800, done: 1400 }
 

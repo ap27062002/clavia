@@ -180,6 +180,35 @@ export function toClauseCard(message: CopilotMessage): ClauseCardModel | undefin
   }
 }
 
+/**
+ * What the card's "Reasoning" section says, as short paragraphs, in reading order: why the
+ * chosen wording, what is wrong with the clause, the agent's notes, then what the clause does,
+ * what to watch for and what to do next. Every field the card reads is here; the card shows it
+ * folded away under the redline, as the ChargePoint add-in does, instead of always open.
+ * A list becomes one paragraph per line, with its heading on the first.
+ */
+export function reasoningFor(card: ClauseCardModel, option?: CardOption): string[] {
+  const notes: [string, string | undefined][] = [
+    ['Assessment', card.assessment],
+    ['Risk', card.risk],
+    ['Confidence', card.confidence],
+    ['Response', card.response],
+    ['Match', card.match],
+    ['Matched provision', card.matchedProvision],
+    ['Basis', card.basis],
+    ['Jurisdiction', card.jurisdictionNote],
+  ]
+  const headed = (heading: string, items: string[]) => items.map((item, index) => (index === 0 ? `${heading}: ${item}` : item))
+  return [
+    ...(option?.description ? [option.description] : []),
+    ...card.findings,
+    ...notes.flatMap(([label, value]) => (value ? [`${label}: ${value}`] : [])),
+    ...headed('What it does', card.whatItDoes),
+    ...headed('Watch for', card.watchItems),
+    ...headed('Next steps', card.actions),
+  ]
+}
+
 /** Every card in a conversation's messages, in the order they were posted. */
 export function cardsIn(messages: CopilotMessage[]): ClauseCardModel[] {
   const sorted = [...messages].sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))

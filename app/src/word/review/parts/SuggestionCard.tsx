@@ -1,8 +1,6 @@
 import { Check, Loader2, MessageSquare, Sparkles, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage } from '@/word/unapplied/unapplied'
 
@@ -29,12 +27,10 @@ export interface SuggestionActions {
   onViewPlaybookClause?: () => void
 }
 
-const CARD_CLASS =
-  'flex flex-col gap-3 rounded-xl border border-[var(--cv-line)] bg-[var(--cv-surface)] px-3.5 pt-3 pb-3 animate-in fade-in-0 duration-200'
-
 /**
  * The proposal for one clause, in whichever state it is in: proposed, applied, put away, or an
- * apply Word did not take.
+ * apply Word did not take. Drawn as www's SuggestionSection, AppliedCard and DismissedCard; the
+ * styles are review.css's `.word-rv-card*`.
  */
 export default function SuggestionCard({
   suggestion,
@@ -138,42 +134,34 @@ function ProposalCard({
   const redlineKey = suggestion.redline.map((span) => span.text).join('')
 
   return (
-    <div className={CARD_CLASS}>
-      <div className="flex items-center justify-between gap-2">
+    <div className="word-rv-card">
+      <div className="word-rv-card-head">
         <PositionChip disabled={isRewriting} onChange={onChangePosition} suggestion={suggestion} />
         {onViewPlaybookClause ? (
-          <button
-            className="shrink-0 text-xs text-[var(--cv-gold)] underline-offset-2 hover:underline"
-            onClick={onViewPlaybookClause}
-            type="button"
-          >
+          <button className="word-rv-link" onClick={onViewPlaybookClause} type="button">
             View playbook clause
           </button>
         ) : null}
       </div>
 
-      <div
-        aria-busy={isRewriting}
-        className={cn('word-review-fade-in', isRewriting && 'word-review-rewriting')}
-        key={redlineKey}
-      >
+      <div aria-busy={isRewriting} className="word-rv-redline" data-rewriting={isRewriting} key={redlineKey}>
         <Redline suggestion={suggestion} />
       </div>
+
+      {refineError && panel === 'refine' ? (
+        <p className="word-rv-card-error" role="alert">{refineError}</p>
+      ) : null}
 
       {panel === 'comment' && onApplyWithComment ? (
         <CommentComposer
           onCancel={() => { setPanel('none') }}
           onSubmit={onApplyWithComment}
-          submitLabel="Apply with comment"
+          submitLabel="Apply"
         />
       ) : null}
 
-      {refineError && panel === 'refine' ? (
-        <p className="text-xs text-destructive" role="alert">{refineError}</p>
-      ) : null}
-
       {panel !== 'comment' && (onApply || onEditWithAi) ? (
-        <div className="flex min-h-8 items-center gap-2">
+        <div className="word-rv-card-foot" data-refine={Boolean(onEditWithAi)}>
           {panel === 'refine' && onEditWithAi ? (
             <RefinePrompt
               onChange={setInstruction}
@@ -184,24 +172,36 @@ function ProposalCard({
           ) : (
             <>
               {onEditWithAi ? (
-                <Button
-                  className="text-[13px]"
+                <button
+                  aria-pressed={false}
+                  className="word-rv-ai-button"
                   disabled={isRewriting}
                   onClick={() => { setPanel('refine') }}
-                  size="xs"
-                  variant="secondary"
+                  type="button"
                 >
-                  {isRewriting ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3 text-[var(--cv-gold)]" />}
-                  {isRewriting ? 'Rewriting…' : 'Edit with AI'}
-                </Button>
+                  {isRewriting ? <Loader2 aria-hidden className="animate-spin" /> : <Sparkles aria-hidden />}
+                  Edit with AI
+                </button>
               ) : null}
-              <span className="min-w-0 flex-1" />
+              <span className="word-rv-spacer" />
             </>
           )}
           {onApply ? (
             <ApplyMenu disabled={isRewriting} modes={modes} onApply={pickMode} />
           ) : null}
         </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** The rationale under the title, one line (www AppliedCard / DismissedCard head). */
+function CardHead({ suggestion }: { suggestion: ClauseSuggestion }) {
+  return (
+    <div className="word-rv-applied-head">
+      <SuggestionTitle suggestion={suggestion} />
+      {suggestion.rationale ? (
+        <p className="word-rv-rationale" title={suggestion.rationale}>{suggestion.rationale}</p>
       ) : null}
     </div>
   )
@@ -221,38 +221,39 @@ function AppliedCard({
   const [isCommenting, setIsCommenting] = useState(false)
 
   return (
-    <div className={CARD_CLASS}>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <SuggestionTitle suggestion={suggestion} />
-        {suggestion.rationale ? (
-          <p className="truncate text-xs text-[var(--cv-text-soft)]">{suggestion.rationale}</p>
-        ) : null}
-      </div>
+    <div className="word-rv-card">
+      <CardHead suggestion={suggestion} />
 
-      <div className="flex items-center gap-1">
+      <div className="word-rv-applied-foot">
         {isPending ? (
-          <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--cv-text-soft)]" role="status">
-            <Loader2 className="size-3.5 animate-spin" />
+          <span className="word-rv-applied-state" data-tone="pending" role="status">
+            <Loader2 aria-hidden className="animate-spin" />
             Working in Word…
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs font-medium text-success animate-in fade-in-0 zoom-in-95 duration-200">
-            <Check className="size-3.5" />
+          <span className="word-rv-applied-state">
+            <Check aria-hidden />
             Applied
           </span>
         )}
-        <span className="min-w-0 flex-1" />
+        <span className="word-rv-spacer" />
         {onComment && !isCommenting ? (
-          <Button disabled={isPending} onClick={() => { setIsCommenting(true) }} size="xs" variant="ghost">
-            <MessageSquare className="size-3" />
+          <button
+            className="word-cp-soft-button"
+            data-shape="square"
+            disabled={isPending}
+            onClick={() => { setIsCommenting(true) }}
+            type="button"
+          >
+            <MessageSquare aria-hidden />
             Add comment
-          </Button>
+          </button>
         ) : null}
         {onUndo ? (
-          <Button disabled={isPending} onClick={onUndo} size="xs" variant="ghost">
-            <Undo2 className="size-3" />
+          <button className="word-cp-soft-button" data-shape="square" disabled={isPending} onClick={onUndo} type="button">
+            <Undo2 aria-hidden />
             Undo
-          </Button>
+          </button>
         ) : null}
       </div>
 
@@ -273,22 +274,21 @@ function AppliedCard({
 
 function DismissedCard({ suggestion, onRestore }: { suggestion: ClauseSuggestion; onRestore?: () => void }) {
   return (
-    <div className={CARD_CLASS}>
-      <SuggestionTitle suggestion={suggestion} />
-      <div className="flex items-center gap-1">
-        <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--cv-text-soft)]">
-          <X className="size-3.5" />
-          Suggestion dismissed
+    <div className="word-rv-card">
+      <CardHead suggestion={suggestion} />
+      <div className="word-rv-applied-foot">
+        <span className="word-rv-applied-state" data-tone="rejected">
+          <X aria-hidden />
+          Rejected
         </span>
-        <span className="min-w-0 flex-1" />
+        <span className="word-rv-spacer" />
         {onRestore ? (
-          <Button onClick={onRestore} size="xs" variant="ghost">
-            <Undo2 className="size-3" />
+          <button className="word-cp-soft-button" data-shape="square" onClick={onRestore} type="button">
+            <Undo2 aria-hidden />
             Undo
-          </Button>
+          </button>
         ) : null}
       </div>
     </div>
   )
 }
-

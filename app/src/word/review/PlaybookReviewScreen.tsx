@@ -1,8 +1,6 @@
 import { Play } from 'lucide-react'
 import { Component, type ReactNode, useMemo, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-
 import './review.css'
 
 import { withAppliedPositions } from './logic/appliedPositions'
@@ -18,7 +16,6 @@ import ReviewHead from './parts/ReviewHead'
 import RunStatusBar from './parts/RunStatusBar'
 import type { SuggestionActions } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
-import { useEstimatedProgress } from './session/useEstimatedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
 import type { ClausePosition, ContractReview, ReviewedClause } from './types'
 
@@ -47,7 +44,7 @@ function ReviewScreen() {
   const sheetClauseText = review?.clauses.find((clause) => clause.id === sheetClauseId)?.clauseText
 
   return (
-    <div className="cv-app word-review flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
+    <div className="cv-app word-review relative flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
       {review ? (
         <ReviewBody
           key={session.reviewKey}
@@ -125,9 +122,6 @@ function ReviewBody({
     [clauses],
   )
   const visible = useMemo(() => filterClauses(clauses, query, position), [clauses, query, position])
-  // the analysis sends nothing until it is done, so the count is an estimate from the clock; the
-  // total is the playbook's clauses, which is every row of the list while a run is going
-  const estimatedDone = useEstimatedProgress(session.runStartedAt, clauses.length)
   // the playbook was opened to read, not run: nothing is scored and nothing is running
   const isNotRunYet = !isRunning && clauses.length > 0 && others.unscored === clauses.length
 
@@ -205,33 +199,36 @@ function ReviewBody({
       />
 
       {isNotRunYet && !session.runFailure ? (
-        <div className="mx-4 mt-3 flex shrink-0 items-center gap-3 rounded-xl bg-[var(--cv-bg-sunk)] px-3 py-2.5 animate-in fade-in-0 duration-200">
-          <p className="min-w-0 flex-1 text-xs leading-[1.5] text-[var(--cv-text-soft)]">
+        // no www counterpart: a note in the pane's own tertiary fill, with the outlined Run button
+        // the playbook rows use
+        <div className="word-rv-note" style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 0 }}>
+          <p style={{ flex: 1, minWidth: 0, margin: 0 }}>
             {session.onRerun
               ? 'These are the playbook’s clauses. Run it to check your document against them.'
               : 'These are the playbook’s clauses. Open this pane in Word to check a document against them.'}
           </p>
           {session.onRerun ? (
-            <Button className="shrink-0" onClick={session.onRerun} size="sm">
-              <Play className="size-3" />
+            <button className="word-rv-pb-action" data-kind="run" onClick={session.onRerun} type="button">
+              <Play aria-hidden />
               Run
-            </Button>
+            </button>
           ) : null}
         </div>
       ) : null}
 
       {session.runFailure ? (
         <Placeholder
-          action={session.onRerun ? { label: 'Run again', press: session.onRerun } : undefined}
+          action={session.onRerun ? { label: 'Re-run playbook', press: session.onRerun } : undefined}
           description={session.runFailure}
           link={onOpenLibrary ? { label: 'Run another playbook', press: onOpenLibrary } : undefined}
-          title="The review did not finish"
+          title="Couldn't run the playbook"
           tone="error"
         />
       ) : (
         <ClauseList
           clauses={visible}
           isFiltered={Boolean(query.trim()) || Boolean(position)}
+          isSearching={Boolean(query.trim())}
           isRunning={isRunning}
           layoutKey={layoutKey}
           onOpen={openClause}
@@ -249,7 +246,7 @@ function ReviewBody({
         />
       )}
 
-      {isRunning ? <RunStatusBar done={estimatedDone} total={clauses.length} /> : null}
+      {isRunning ? <RunStatusBar /> : null}
     </>
   )
 }

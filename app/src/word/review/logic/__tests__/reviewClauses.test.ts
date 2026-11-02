@@ -37,7 +37,7 @@ describe('the clause as the pane draws it', () => {
         position: 'preferred',
         optionId: 'option-0',
         positions: [
-          { id: 'option-0', position: 'preferred' },
+          { id: 'option-0', position: 'preferred', label: 'Starting Position' },
           { id: 'option-1', position: 'fallback', label: 'Fallback 1' },
         ],
       },

@@ -11,12 +11,15 @@ import type {
 } from '../types'
 import { buildRedline } from './buildRedline'
 import { cannotBeApplied } from './clauseSections'
+import { positionOptionLabels } from './positionLabels'
 
 /** One playbook wording the reader can pick for a clause. */
 export interface WordingOption {
   id: string
   position: CountedPosition
   label?: string
+  /** The analysis's key for the option (`starting`, `fallback_2`), when it wrote one. */
+  key?: string
   wording: string
   /** A redline of this wording from Edit with AI; the Word engine finds the clause by its old side. */
   diffHtml?: string
@@ -36,6 +39,8 @@ export interface ReviewClause {
   title: string
   position: ClausePosition
   clauseText?: string
+  /** The OBJ_lb_playbook_clause key the review row was graded against (`playbook_clause`). */
+  playbookClauseKey?: string
   /** Why the clause landed where it did, and the points behind it. */
   summary?: string
   reasons?: ClauseReason[]
@@ -82,13 +87,15 @@ export function selectedOption(clause: ReviewClause): WordingOption | undefined 
 export function toReviewedClause(clause: ReviewClause): ReviewedClause {
   const { id, title, position, clauseText, summary, reasons } = clause
   const shown = clause.hideSuggestion || cannotBeApplied(position) ? undefined : selectedOption(clause)
+  // the picker names each wording by where it lands: Starting Position, Fallback 1…N (LB-263)
+  const labels = positionOptionLabels(clause.options)
   const suggestion = shown && {
     position: shown.position,
     optionId: shown.id,
     positions: clause.options.map((option) => ({
       id: option.id,
       position: option.position,
-      ...(option.label ? { label: option.label } : {}),
+      label: labels.get(option.id) ?? option.label,
     })),
     ...(shown.redline?.length
       ? // the analysis's spans, joined as they were written

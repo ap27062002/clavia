@@ -11,7 +11,7 @@ export const POSITION_LABEL: Record<ClausePosition, string> = {
   fallback: 'Fallback',
   preferred: 'Preferred',
   missing: 'Missing',
-  none: 'Not covered',
+  none: 'Not in playbook',
   unscored: 'Not reviewed',
 }
 
@@ -21,6 +21,9 @@ export const POSITION_FIELD_LABEL: Record<CountedPosition, string> = {
   fallback: 'Fallback',
   unacceptable: 'Not acceptable',
 }
+
+/** The position picker's name for the playbook's starting position (LB-263). */
+export const STARTING_POSITION_LABEL = 'Starting Position'
 
 /** The same chip, when the wording adds a clause the document does not have. */
 export const POSITION_INSERT_LABEL: Record<CountedPosition, string> = {
@@ -47,4 +50,4 @@ export const MIN_SEGMENT_WIDTH_PCT = 10.5
 
 /** The section headings under the scored list. */
 export const MISSING_SECTION_LABEL = 'Missing from this document'
-export const UNCOVERED_SECTION_LABEL = 'Not in the playbook'
+export const UNCOVERED_SECTION_LABEL = 'Not covered by this playbook'

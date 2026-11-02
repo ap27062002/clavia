@@ -1,5 +1,5 @@
 import type { Clause } from '@/clavia/data/playbooks'
-import type { PlaybookClause } from '../types'
+import type { PlaybookClause, PlaybookWording } from '../types'
 
 // A Legal Brain playbook's clauses as the pane shows them under "View playbook clause". They
 // arrive in the playbook editor's view model (`@/clavia/playbooks/playbookModel`), read from the
@@ -9,6 +9,7 @@ import type { PlaybookClause } from '../types'
 /** One editor clause as the pane's playbook clause: its positions, wording by wording. */
 export function toPlaybookClause(clause: Clause): PlaybookClause {
   const walkaway = clause.walkaway.trim()
+  const wordings = draftedWordings(clause)
   return {
     id: clause.id,
     title: clause.topic,
@@ -16,10 +17,37 @@ export function toPlaybookClause(clause: Clause): PlaybookClause {
     notAcceptable: walkaway ? [walkaway] : [],
     // a gap the editor keeps in place under a later fallback is not a wording
     fallbacks: clause.fallbacks.map((fallback) => fallback.text).filter((wording) => wording.trim()),
+    ...(wordings.length ? { wordings } : {}),
   }
 }
 
+/**
+ * The clause's drafted contract language (`starting_drafting`, then `fallback_N_drafting`), in
+ * the order the position picker offers it. A fallback keeps its own number, so "Fallback 3"
+ * stays 3 when 2 has no drafting.
+ */
+function draftedWordings(clause: Clause): PlaybookWording[] {
+  const starting = clause.preferred_language.trim()
+  const fallbacks = clause.fallbacks.flatMap((fallback, index) => {
+    const wording = fallback.language.trim()
+    return wording ? [{ label: `Fallback ${String(index + 1)}`, position: 'fallback' as const, wording }] : []
+  })
+  return [...(starting ? [{ label: 'Starting position', position: 'preferred' as const, wording: starting }] : []), ...fallbacks]
+}
+
 export const clauseTitleKey = (title: string) => title.trim().toLowerCase()
+
+/**
+ * The playbook clause an analysed one was graded against: by the review row's
+ * `playbook_clause` key when it has one, else by title.
+ */
+export function matchPlaybookClause(
+  clauses: PlaybookClause[],
+  clause: { playbookClauseKey?: string; title?: string },
+): PlaybookClause | undefined {
+  const key = clause.playbookClauseKey?.trim()
+  return (key ? clauses.find((candidate) => candidate.id === key) : undefined) ?? findPlaybookClause(clauses, clause.title)
+}
 
 /** The playbook's own clause for an analysed one, matched by title (case and spaces ignored). */
 export function findPlaybookClause(clauses: PlaybookClause[], title: string | undefined): PlaybookClause | undefined {
