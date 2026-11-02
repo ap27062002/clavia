@@ -4,8 +4,8 @@ kind: action
 thing: legal-comment
 verb: domain
 title: Sync a comment with Word or Google Docs
-who_may: [actor.editor-connector]
-started_from: [6add009cf14ba609d4f88640]
+who_may: [actor.editor-connector, timer.editor-idle]
+started_from: [6add009cf14ba609d4f88640, timer.editor-idle]
 started_by: []
 touches: [legal-comment.l.document, legal-comment.l.request]
 writes_fields: [legal-comment.f.text, legal-comment.f.author, legal-comment.f.origin, legal-comment.f.external-id, legal-comment.f.quote, legal-comment.f.status, legal-comment.f.replies, legal-comment.f.mentions, legal-comment.f.assignee, legal-comment.f.removed]
@@ -309,7 +309,7 @@ so each gets its own row.
 | legal-comment.sync-comment.k.same-time | same-time | legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia |
 | legal-comment.sync-comment.k.copy | copy | n/a: syncing a comment never copies a document or a request; it creates or updates one legal_comment row |
 | legal-comment.sync-comment.k.outside | outside | legal-comment.sync-comment.x.commented-text-removed-in-the-editor |
-| legal-comment.sync-comment.k.who-may | who-may | n/a: this page's own `who_may` names only actor.editor-connector, but a 2026-11-01 audit found the real calls run under a person's own session (Document Add for the read, a comment reply or resolve for the push) — left as the developers' call, q.legal-document-editor-sync-who-may |
+| legal-comment.sync-comment.k.who-may | who-may | n/a: decided by the developers in dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act: `sync` runs for the editor timer (no signed-in person) or a signed-in lawyer or legal admin; `read` for the timer or whoever legal-document.add lets add a document to that request; `push` is unchanged and still runs under whoever replied |
 | legal-comment.sync-comment.k.time | time | legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways |
 
 ## 7. Screen text that must match

@@ -56,6 +56,12 @@ sources:
   - fe:clavia/intake/RequestPage.tsx:1409 "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
 
+**The platform file underneath is swept after a day.** Each press still makes a platform file. Since
+[dec.2026-11-02.download-copies-are-swept-after-a-day](../../decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md),
+`write` marks the file as Download's own, and the editor timer (`Legal Document | Editor Sync`) deletes
+marked files older than 24 hours; files made before the marker, and every file another feature made,
+are never touched. A person whose link is older than a day presses Download again.
+
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
 **Where** the person who pressed Download is legal (a member whose role is admin or lawyer), **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
 

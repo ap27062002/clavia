@@ -1,0 +1,99 @@
+---
+id: dec.2026-11-02.an-editor-session-closes-on-idle
+kind: decision
+title: An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed
+status: agreed
+---
+
+# An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed
+
+## 1. Question
+`q.legal-document-reclaim-session-close-trigger` asked what actually closes an editor session, and the
+PM left it to the developers (`pm:answers.md:180 "leave it for devs"`, recorded on
+[dec.2026-11-01.session-close-trigger-is-the-developers-call](dec.2026-11-01.session-close-trigger-is-the-developers-call.md)).
+The live code stamps `editorFile.reclaimedAt` only when the document's text changed, and nothing calls
+`sync` on a clock at all, so a session where nobody typed never closes and
+`legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open` could not
+ship without locking such a document out of signing for ever. This page is the developers' choice.
+
+## 2. Choice
+
+```decision
+id: dec.2026-11-02.an-editor-session-closes-on-idle
+slice: slice.word-sync-timer-and-session-close
+question: What closes an editor session - the 10-minute idle timeout alone, SharePoint reporting the file closed, or a person ending it?
+options: [the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not; the idle timeout plus SharePoint's own file-closed signal; a person-facing "I'm done" control]
+chosen: the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not
+reason: the PM left the trigger to the developers, pm:answers.md:180 "leave it for devs", after the idle length itself was settled at pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs"; and a session is open exactly while reclaimedAt is empty or older than the last open, pm:answers.md:182 "reclaimedAt being set is what". The idle timeout is the one trigger the book already decided; SharePoint gives no reliable file-closed event to this platform, and a person-facing control would be a new screen nobody asked for.
+door: two-way
+decided_by: the developers (Vinay Khatri's dev-loop, word-sync-timer-and-session-close), delegated by Apoorva Ankit on 2026-11-01 (pm:answers.md:180); step: recommended
+date: 2026-11-02
+answers: [q.legal-document-reclaim-session-close-trigger]
+cases: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version, legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open]
+changes: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version, legal-document.reclaim-as-version~legal-document.l.request]
+row_answer: keep
+rule_text:
+- legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version: **When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.
+reference: [pm]
+reference_option: the 10-minute idle timeout alone, run by a timer every 5 minutes, stamping reclaimedAt on every idle sync whether the text changed or not
+door_tests:
+- stored data: no, reclaimedAt and openedAt already exist on editorFile; no field is added or reshaped (pm:answers.md:182 settled no new field)
+- people part way: no, a session open today closes at its next idle sync exactly as the rule already says; nobody inside loses anything, since a text change is still saved as a version first
+- deletes data: no, closing a session stamps a time; nothing is removed
+- sends to real people: no, nothing is sent
+- money: no, nothing is charged
+- law or privacy: no, no personal data is added or exposed
+- permissions: no, who may open, edit or send is unchanged
+may_change_if: a document is found locked out of signing by a session nobody holds, or people ask to end a session sooner than 10 minutes, at which point a file-closed signal or an explicit control is added
+```
+
+## 3. Why
+
+### 1. Restate the case
+One trigger (the editor idle timer, `timer.editor-idle`), one actor (no person), one result: a session
+that has seen no change for 10 minutes is closed - `editorFile.reclaimedAt` is stamped - and, only if the
+text changed, a new "Edited in Word" version is added first. Rows: the two rules in `cases:`.
+
+### 2. Who is hurt, and how many
+Every document that was opened in Word and then left without typing: today its session never closes, so
+under the signing refusal it could never be sent for signature. Every person who re-opens a reclaimed
+document is unaffected: `open` stamps a new `openedAt`, later than `reclaimedAt`, so the session is live
+again.
+
+### 3. What the reference product does
+The PM is the reference. The PM settled the length (pm:answers.md:102), what "cleared" means
+(pm:answers.md:182) and left the trigger to the developers (pm:answers.md:180).
+
+### 4. What our code does today
+`be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_7.json` op `sync` stamps `reclaimedAt` only in
+the branch that adds a version (text changed), and no automation calls `sync` on a schedule.
+
+### 5. Options
+1. Idle timeout alone, run every 5 minutes, stamping on every idle sync (picked).
+2. Idle plus SharePoint's file-closed signal: needs a webhook subscription this solution does not have.
+3. An "I'm done" control: a new screen control the PM did not ask for, and one people forget to press.
+
+### 6. Cost to people part way through
+A session open when this ships closes at the first idle sync after it, the same as any other. Under
+option 3 it would stay open until somebody pressed a control.
+
+### 7. Data shape and undo
+No new field. Undo is a redeploy of the old `sync`; stamped times stay harmless.
+
+### 8. Law and privacy
+n/a: a timestamp on the document's own record; no personal data.
+
+### 9. Pick and why
+Option 1: it is the trigger the book already decided, needs nothing new, and makes the signing refusal
+safe. Pre-mortem: "it failed 3 months later because the timer stopped running and every opened document
+was stuck unsignable" - so the timer's runs are watched in the run history, and a failed sync for one
+document never stops the others.
+
+### 10. Proof that it works
+Given a document opened in Word and left untouched
+When the sync runs with the file idle
+Then `editorFile.reclaimedAt` is set, no new version is added, and sending it for signature is no longer
+refused for an open session.
+
+The standing authority for an answer of this kind is
+[dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).

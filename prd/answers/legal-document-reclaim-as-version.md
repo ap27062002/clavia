@@ -31,10 +31,11 @@ Google Docs", with the editors' names, and clears the live session off
 
 ## 2. Rules it follows
 
-#### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · A closed or idle editing session is saved as a new version
-**When** an editor file is closed or has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, and **shall** clear the session off the document, so the document's version list always reflects what the outside file last held.
+#### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
+**When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.
 - Status: decided.
 - Example legal-document.reclaim-as-version.x.idle-session-becomes-a-version: Given Ana and Roger both have the Northwind NDA open in Word, inside RQ-1052's folder; neither has typed anything for the idle length the connector watches for. When the idle timeout fires. Then a new version is saved, named "Edited in Word", carrying both Ana's and Roger's names; the document's editor-file is cleared, so the band showing who has it open disappears; approvals and comparisons on this new version work exactly as they would on an uploaded one.
+- Example legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version: Given Ana opens the Northwind NDA in Word and closes it without typing anything. When the editor timer's sync finds the file idle for 10 minutes. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time; no new version is added, since the text did not change; read back: the document can now be sent for signature.
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
 **When** a reclaimed version is saved and the document's last version had an approval waiting on it, **the system shall not** replace, reset or otherwise touch that approval — an in-place Word edit is not treated as a fresh upload, on the ground that small wording changes should not restart a sign-off every time.
@@ -50,8 +51,8 @@ Google Docs", with the editors' names, and clears the live session off
 
 ### Links this action changes
 
-- **legal-document.l.request** (legal-document → legal-request): **keep**. The request is unaffected; only the one document gains a version.
-  - Rule [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version](../part-4-requests/legal-document/reclaim-as-version.md) · A closed or idle editing session is saved as a new version (its words are above).
+- **legal-document.l.request** (legal-document → legal-request): **keep**. The request is unaffected; only the one document gains a version, or only its session closes.
+  - Rule [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version](../part-4-requests/legal-document/reclaim-as-version.md) · An idle editing session is closed, and saved as a new version when its text changed (its words are above).
 
 ## 4. People part way through
 
