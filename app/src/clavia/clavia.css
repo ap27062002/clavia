@@ -5078,6 +5078,13 @@ body[data-bare] .br-pane { display: none; }
 .lb-quill-slot { position: absolute; inset: 0; display: grid; place-items: center; }
 .lb-quill-slot .cq { width: 60%; height: 60%; display: block; }
 .lb-quill-slot .cq svg { width: 100%; height: 100%; display: block; }
+/* While Clavia answers, the copilot marks the avatar beside its thoughts THINKING; the quill fades
+   in and out there, as the Word add-in's thinking avatar does (quillDataUrl('pulse'), LB-284). */
+[data-avatar-state="THINKING"] .lb-quill-slot .cq-body { animation: lbQuillThink 1.4s ease-in-out infinite; }
+@keyframes lbQuillThink { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-avatar-state="THINKING"] .lb-quill-slot .cq-body { animation: none; }
+}
 /* A playbook card in a copilot reply wears the Playbooks list's ruled sheet, not the
    platform's blue glyph (LB-233): PlaybookCards adds a slot of its own to the card's icon and
    draws PlaybookMark there; the copilot's own svg is hidden. */
