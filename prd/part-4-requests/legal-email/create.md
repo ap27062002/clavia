@@ -93,6 +93,63 @@ then:
 proof: none
 ```
 
+#### legal-email.create.r.to-is-typed-on-review · From and To are not on compose; To is typed on Review
+**The system shall** show neither From nor To on the compose step, **shall** let the person move to Review with nobody addressed, **shall** show From and a typed To field, empty at first, on the Review step, and **shall** let Open in Outlook run only once To holds at least one address and nothing in it that is not an address.
+
+```rule
+id: legal-email.create.r.to-is-typed-on-review
+ears: ubiquitous
+uses: [legal-email.f.to]
+cases: [empty, bad-input]
+states: []
+status: decided
+decision: dec.2026-11-01.email-with-outlook-is-the-spec
+questions: []
+examples: [legal-email.create.x.to-is-typed-on-review, legal-email.create.x.a-typed-to-that-is-not-an-address]
+proofs: []
+sources:
+  - pm:request-2026-11-02-email-outlook-no-to.md:11 "I don't want to show from and to here, only subject attachment and remaining thing should be shown"
+  - pm:request-2026-11-02-email-outlook-no-to.md:15 "I would like two to be free-falling input for now. And later will be an drop-down"
+```
+
+**Replaces the recipient picker, for now.** The 2026-11-01 spec drew a To picker of the deal team
+and the contact (pm:answers.md:156). Harshal Kotti asked on 2026-11-02 for From and To to leave
+the compose step, and for To to be a typed field on Review, with a picker to come later.
+Addresses are split on commas, semicolons or spaces, each kept once, and stored in
+`legal-email.f.to` with the address as the name. An empty To is not offered: `Legal Email |
+Create` refuses it, though Outlook itself would accept a draft with nobody addressed.
+
+```example
+id: legal-email.create.x.to-is-typed-on-review
+rules: [legal-email.create.r.to-is-typed-on-review]
+case: empty
+states: []
+given:
+  - Roger opens Email with Outlook on the Mutual NDA for RQ-1050
+when: Roger ticks Mutual NDA v3, presses Review, types omar@acme.com in To, then presses Open in Outlook
+then:
+  - the compose step shows Subject, Attach, What changed and Message, and no From or To
+  - Review is enabled with nobody addressed
+  - the Review step shows From as the connected mailbox and an empty To; Open in Outlook is off until an address is typed
+  - the draft opens in Outlook to omar@acme.com with v3 attached; the toast reads "Opened in Outlook as a draft to omar@acme.com"
+  - read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3"
+proof: none
+```
+
+```example
+id: legal-email.create.x.a-typed-to-that-is-not-an-address
+rules: [legal-email.create.r.to-is-typed-on-review]
+case: bad-input
+states: []
+given:
+  - Roger is on the Review step for RQ-1050
+when: Roger types "omar@acme.com, Layla" in To
+then:
+  - an inline error reads "Layla is not an email address."
+  - Open in Outlook stays off until it is fixed
+proof: none
+```
+
 #### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
 **When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
 
@@ -202,7 +259,7 @@ proof: none
 ```
 
 #### legal-email.create.r.writes-the-draft-created-line · A successful handoff writes one row and one activity line, never a sent line
-**When** the handoff to Outlook succeeds, **the system shall** write one `legal-email` row with status `draft`, **shall** toast that it opened as a draft to the first recipient, and **shall** write one `legal_activity` line reading "Draft created", naming every attached document and version, before anything has been sent.
+**When** the handoff to Outlook succeeds, **the system shall** write one `legal-email` row with status `draft`, **shall** toast that it opened as a draft (naming the first recipient when there is one), and **shall** write one `legal_activity` line reading "Draft created", naming every attached document and version, before anything has been sent.
 
 ```rule
 id: legal-email.create.r.writes-the-draft-created-line
@@ -300,6 +357,8 @@ None: this action reaches no part-way state.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
+| legal-email.create.k.empty | empty | legal-email.create.r.to-is-typed-on-review |
+| legal-email.create.k.bad-input | bad-input | legal-email.create.r.to-is-typed-on-review |
 | legal-email.create.k.same-time | same-time | legal-email.create.r.a-second-handoff-at-once-is-refused |
 | legal-email.create.k.copy | copy | n/a: an email is never copied; a second handoff from the same request and documents is a second, separate row |
 | legal-email.create.k.outside | outside | legal-email.create.r.writes-the-draft-created-line |

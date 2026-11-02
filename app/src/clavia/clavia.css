@@ -6226,13 +6226,6 @@ button.pbp-scope:hover { background: var(--tint); }
 .mx-em-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #F0EDE8; }
 .mx-em-k { font-size: 13px; color: var(--text-faint); }
 .mx-em-subj { border: 0 !important; box-shadow: none !important; padding: 4px 0 !important; font-size: 14px; background: none; }
-.mx-em-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.mx-em-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 4px; border-radius: 999px; background: #F3F1EC; font-size: 13px; }
-.mx-em-av { width: 20px; height: 20px; font-size: 9px; }
-.mx-em-chip-x { width: 18px; height: 18px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--text-faint); cursor: pointer; }
-.mx-em-chip-x:hover { background: #E8E4DD; color: var(--text); }
-.mx-em-add { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
-.mx-em-add:hover { background: #F3F1EC; color: var(--text); }
 .mx-em-docs { display: flex; flex-direction: column; border-radius: 12px; box-shadow: inset 0 0 0 1px #ECE9E3; }
 .mx-em-doc { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; }
 .mx-em-doc + .mx-em-doc { box-shadow: inset 0 1px 0 #F0EDE8; }
@@ -6265,7 +6258,6 @@ button.pbp-scope:hover { background: var(--tint); }
 .mx-em-att { display: inline-flex; align-items: center; gap: 10px; max-width: 280px; padding: 8px 12px 8px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px #E8E4DD; }
 .mx-em-go { display: inline-flex; align-items: center; gap: 8px; }
 .mx-em-go .mx-em-ol { width: 16px; height: 16px; }
-.mx-em-from { font-size: 13.5px; color: var(--text-soft); }
 .mx-em-sum-wait { font-size: 13px; color: var(--text-faint); animation: mxRead 300ms var(--ease-out, ease) backwards; }
 .mx-em-sum-err { font-size: 12.5px; color: #B4442F; }
 .mx-em-sum-none { margin-top: 2px; font-size: 12.5px; color: var(--text-faint); }
