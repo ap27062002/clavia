@@ -421,7 +421,7 @@ questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx "useRequestActivity(r?.id, 1, true)"
+  - fe:clavia/intake/RequesterPortal.tsx "useRequestActivity(r?.id, activityPages, true)"
   - fe:data/intakeRecords.ts "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
   - fe:clavia/intake/RequesterPortal.tsx "filter((a) => a.portal === true)"
 ```

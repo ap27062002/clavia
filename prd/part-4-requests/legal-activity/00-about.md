@@ -230,7 +230,7 @@ object did the same thing when this page was first drafted. It no longer does: t
 for newest-first (`fe:data/intakeRecords.ts "{ field: 'properties.at', order: 'DESC' },"`), a
 page is fifty lines (`fe:data/intakeRecords.ts "export const ACTIVITY_PAGE_SIZE = 50"`), and
 pressing for more grows the one read's ceiling rather than walking an offset
-(`fe:data/intakeRecords.ts "const limit = ACTIVITY_PAGE_SIZE * Math.max(1, pages)"`), so no line is
+(`fe:data/intakeRecords.ts "const want = ACTIVITY_PAGE_SIZE * Math.max(1, pages)"`), so no line is
 out of reach and the newest is always on the first page.
 
 **Why the growing limit and not an offset pager, in the code's own words:** `fe:data/intakeRecords.ts "an entry posted between two presses cannot be skipped or shown twice, which a"`.

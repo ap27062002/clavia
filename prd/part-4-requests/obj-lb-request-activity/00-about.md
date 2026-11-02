@@ -404,9 +404,9 @@ examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
   - fe:data/intakeRecords.ts "export const ACTIVITY_PAGE_SIZE = 50"
-  - fe:data/intakeRecords.ts "const limit = ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
+  - fe:data/intakeRecords.ts "const want = ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
   - fe:data/intakeRecords.ts "{ field: 'properties.at', order: 'DESC' }"
-  - fe:clavia/intake/RequestPage.tsx "{(moreActivity || morePending) && ("
+  - fe:clavia/intake/RequestPage.tsx "{(moreActivity || morePending || earlierFailed) && ("
   - fe:clavia/intake/RequestPage.tsx "anchorRef.current = captureAnchor(leftRef.current)"
   - fe:clavia/intake/RequestPage.tsx "Show earlier activity"
 ```

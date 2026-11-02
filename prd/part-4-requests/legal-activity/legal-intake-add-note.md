@@ -403,7 +403,7 @@ sources:
   - pm:answers.md "the box offers the legal team and the deal team to pick from"
   - pm:answers.md "the name is stored, and the person named is told"
   - fe:clavia/intake/mentions.ts "export function mentionRows"
-  - fe:clavia/intake/RequestPage.tsx "kind: sayKind, text, mentions"
+  - fe:clavia/intake/RequestPage.tsx "kind: sayAs, text, mentions"
   - proto:src/modules-work.js "Mention someone"
 ```
 
