@@ -22,7 +22,7 @@ door: one-way
 decided_by: Harshal Kotti
 date: 2026-10-31
 answers: []
-changes: []
+changes: [legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked]
 may_change_if: roles are added — then delete, the requester view and "who works for legal" are narrowed by role again
 ```
 

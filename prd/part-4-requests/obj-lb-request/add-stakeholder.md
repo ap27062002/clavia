@@ -136,7 +136,7 @@ old_ids: []
 proofs: []
 sources:
   - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "may not act on it"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "mayAct = true"
 ```
 
 ## 3. Examples

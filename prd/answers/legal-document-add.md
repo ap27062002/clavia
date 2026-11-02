@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload Our Revision" on Request page (a document's ⋯ menu on the Documents tab); "Upload Their Markup" on Request page (a document's ⋯ menu on the Documents tab).
-- **Where the code starts it:** `screen.request-page.upload-document`, `screen.request-page.upload-their-markup`, `screen.request-page.upload-our-revision`, `screen.request-form.submit`.
+- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload Our Revision" on Request page (a document's ⋯ menu on the Documents tab); "Upload Their Markup" on Request page (a document's ⋯ menu on the Documents tab); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed).
+- **Where the code starts it:** `screen.request-page.upload-document`, `screen.request-page.upload-their-markup`, `screen.request-page.upload-our-revision`, `screen.request-page.version-upload-dialog`, `screen.request-form.submit`.
 - **Its own rules:** 3 (1 decided, 2 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep; legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.

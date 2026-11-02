@@ -21,8 +21,7 @@ export const ENTITY = {
   // Contracts and playbook review
   contract: 'OBJ_lb_contract',
   contractReviewClause: 'OBJ_lb_contract_review_clause',
-  // People, parties and workspace config
-  member: 'OBJ_lb_member',
+  // Parties and workspace config (people are platform users, not records)
   counterparty: 'OBJ_lb_counterparty',
   deal: 'OBJ_lb_deal',
   workspace: 'OBJ_lb_workspace',

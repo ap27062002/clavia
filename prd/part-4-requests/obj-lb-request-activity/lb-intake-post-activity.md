@@ -57,13 +57,13 @@ reply. Either way one activity row is added to the request's timeline and the re
 stamped as updated. Nothing is sent anywhere outside the app.
 
 The automation behind it is `LB | intake.post_activity`, at saved version 1
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161`). One run writes two
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:161`). One run writes two
 stored things: the new row, and obj-lb-request.f.updated-at on the request it sits on. That is
 why this page answers the `part-done` case as well as the other five.
 
-**What "today" means on this page, and what the deployment note adds.** Version 1 is the version that is live: the export says so at `be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25`, where `workflowVersion` is 1, matching the saved version at `:6`. (The `deployedVersion` at `:17` is a count of deployments, not a version of the workflow — on the creation automation it reads lower than the live workflow version, which is what gives it away.) So a `today` rule on this page means what the running definition does, not what some older copy of it did.
+**What "today" means on this page, and what the deployment note adds.** Version 1 is the version that is live: the export says so at `be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:25`, where `workflowVersion` is 1, matching the saved version at `:6`. (The `deployedVersion` at `:17` is a count of deployments, not a version of the workflow — on the creation automation it reads lower than the live workflow version, which is what gives it away.) So a `today` rule on this page means what the running definition does, not what some older copy of it did.
 
-The deployment note beside it is still worth reading, because it says what the last change to this automation was for: ticket LB-50 — the author is resolved from the signed-in user rather than taken from the caller's input, the run refuses without writing when that person may not act on the request, and `who_member_key` becomes an admin-only override (`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22`). All three are in the node graph this page is written from — the resolve call at `:492`, the refusal branch at `:581`, and the override path quoted on obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member — so the note and the definition agree, and the two rules that carry them are the newest behaviour of the automation and not a leftover.
+The deployment note beside it is still worth reading, because it says what the last change to this automation was for: ticket LB-50 — the author is resolved from the signed-in user rather than taken from the caller's input, the run refuses without writing when that person may not act on the request, and `who_member_key` becomes an admin-only override (`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:22`). All three are in the node graph this page is written from — the resolve call at `:492`, the refusal branch at `:581`, and the override path quoted on obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member — so the note and the definition agree, and the two rules that carry them are the newest behaviour of the automation and not a leftover.
 
 ## 2. Rules
 
@@ -114,13 +114,13 @@ gone, and the wrapper takes `reply` or `note` only
 `fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "ev: reply ? 'reply' : 'note'"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note'"`),
 so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "an empty note"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "an empty note"`).
 
 **That silent fallback fails safe, and it is worth saying which way.** The flag that decides who may
 read a row is computed from the very same boolean as the kind
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "internal: !reply"`), in one
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`), in one
 expression, so the kind and the flag can never disagree. A row is marked for the requester **only**
 when the kind asked for is exactly `reply`; every other value — a mislabelled kind, a typo, a kind
 from the old nine, an empty one — lands as a note and is therefore held back from the person who asked.
@@ -233,22 +233,21 @@ sources:
 
 **Why this is removed: the automation it describes is the retired one.** The rule reads
 `LB | intake.post_activity`, which no composer calls any more. What replaced it,
-`Legal Intake | Add Note`, went for a while with no check of this kind at all and then got one back.
+`Legal Intake | Add Note`, went for a while with no check of this kind at all, got one back, and lost it again.
 
-**The gap opened and has since been closed, and the book should not be read as if it were still
-open.** When the re-point landed, `Legal Intake | Add Note` was seven nodes — work out the row, ask
-whether there is anything to post, write it, stamp the request, answer — and the only question it
-asked before writing was whether there were any words:
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "an empty note"`. It did not
-read the request it was posting on, so it could not ask who may touch it. LB-84 put the read and the
-test back. The
-deployed definition is twelve nodes, and the four in front of the composing step read the request,
-read the team, resolve which member the signed-in person is, and refuse without writing when they
-are not allowed
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_start.outputs.id }}"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "OBJ_lb_member"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_3ba3q.outputs.result.verdict }}"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_3ba3q.outputs.result.message }}"`).
+**The gap opened, was closed, and is open again.** When the re-point landed, `Legal Intake | Add Note`
+was seven nodes — work out the row, ask whether there is anything to post, write it, stamp the
+request, answer — and the only question it asked before writing was whether there were any words:
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "an empty note"`. It did not
+read the request it was posting on, so it could not ask who may touch it. LB-84 put the read and a
+member-and-role test back in version 4. Version 5 took the test out again under
+dec.2026-10-31.intake-people-are-platform-users, which the run's deployment note records
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "LB-84 waits for the roles work"`): the run still reads
+the request and still branches on a verdict before composing, but the verdict asks only whether
+somebody is signed in and whether the request could be read
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_start.outputs.id }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.verdict }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.message }}"`).
 
 The author is still overwritten rather than refused: the run takes the signed-in user from the
 platform and ignores any actor the caller passes
@@ -258,7 +257,7 @@ obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member
 What the new gate measures is not the same thing as obj-lb-request.c.may-touch, so this rule is not
 revived under its old id: the PM's answer is the rule now, and
 obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post below carries
-it, with the one part the code still does not reach named there.
+it, with what the code does not reach named there.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post · Only the people on a request may post to it
 **If** the person signed in is not one of the people on the request — the person who asked, the person it is assigned to, the deal team, or legal — **then the system shall** refuse the post and write nothing. **The code tests three of those four and not the deal team**, so this rule is still what the app must do rather than a reading of what it does.
@@ -280,22 +279,21 @@ sources:
   - pm:answers.md "the missing test is a gap for the developers"
 ```
 
-**What the code does instead, named exactly.** `Legal Intake | Add Note` loads the request and the
-team before it composes anything, works out which member row the signed-in person is, and refuses
-without writing when they are not allowed
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "verdict: mayAct ? 'allow' : 'deny'"`
-and `be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "{{ n_3ba3q.outputs.result.message }}"`);
+**What the code does instead, named exactly.** `Legal Intake | Add Note` decides whether the caller
+may act before it composes anything, and refuses without writing when they may not
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "verdict: mayAct ? 'allow' : 'deny'"`
+and `be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.message }}"`);
 only then does its write node post the row
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "legal_activity"`). What it
-measures is the person's **role** on their member row, not their presence on this request: a lawyer
-or an admin may post on any request, a requester only on the one they submitted, anybody with no
-member row at all is refused, and any other role is refused
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "may not act on it. Nothing was recorded."`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "legal_activity"`). What it
+measures is only whether somebody is signed in. LB-84 had made it a member-and-role test in version 4,
+and version 5 took that out again under dec.2026-10-31.intake-people-are-platform-users: no member row
+is read and no role is checked, so any signed-in user may post on any request
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "You are not signed in, so nothing was recorded."`).
 
-**So one of the four the rule names is still not reached: the deal team.** Nothing compares the
-caller with the request's `dealTeam` list, so somebody outside legal who is on the deal team, and did
-not submit the request, is refused by the code although this rule allows them. That remainder is
-`f.add-note-is-not-gated` in `prd-work/findings.md`, narrowed to the deal team and still raised to
+**So none of the four the rule names is what the code tests.** Nothing compares the caller with the
+request's submitter, assignee or `dealTeam` list, or asks whether they are legal, so the deal team is
+let in, and so is everybody else who is signed in, although this rule refuses them. That is
+`f.add-note-is-not-gated` in `prd-work/findings.md`, whole again, still raised to
 the developers under dec.2026-10-27.pm-is-the-reference rather than re-asked of the PM.
 `Legal Intake | Update Field`, which writes the other changes to a request, still has no gate of any
 kind. The read that fills the requester's own view did not have one either, and now has two: LB-85
@@ -449,7 +447,7 @@ spelling of it.
 activity object holds, the mark is only ever true or missing, and never false, so no row that reached
 the page before is held back now. It also means the Messages area shows nothing at all until somebody
 posts a reply, because a reply is the one thing that writes the mark false
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "internal: !reply"`). The
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`). The
 boundary is in the right place and barely exercised.
 
 **"Never sent" holds for the page, not for a person who writes the call by hand, and LB-109 found
@@ -517,19 +515,18 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "Read the highest activity seq on this request"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "seq = maxSeq + 1L"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json "seq allocation and duplicate retry removed"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "legal_activity"
 ```
 
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts "activity_key: row.id"`). That the allocation itself is gone is not an
-absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
-sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
-the same words on `LB | review.decide_clause`
-(`be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "seq allocation and duplicate retry removed"`)
+(`fe:data/intakeRecords.ts "activity_key: row.id"`). The automations that allocated it on the
+Contracts side moved to `legal_activity`, and their write nodes name that object and carry no order
+number: the quote cited above on `LB | review.start`, and the same object on `LB | review.decide_clause`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "legal_activity"`)
 and on `LB | review.complete`
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json "seq allocation and duplicate retry removed"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json "legal_activity"`).
 
 **So LB-52 is answered by deletion, not by a fix, and q.obj-lb-request-activity-seq-collides loses
 its subject.** Two posts landing together can no longer share a number because there is no number.
@@ -649,7 +646,7 @@ sources:
 This rule survived the re-point with only the call under it changed: the requester view's one send
 still asks for a reply and for nothing else, now through `Legal Intake | Add Note` rather than
 `LB | intake.post_activity`. It is the one kind of the two that automation knows which marks the row
-for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "internal: !reply"`),
+for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`),
 so a requester still cannot post anything the requester cannot then read.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row · A failed stamp never takes a post back

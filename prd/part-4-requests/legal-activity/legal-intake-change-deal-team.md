@@ -23,7 +23,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-`Legal Intake | Change Deal Team` adds a platform user to a request's deal team, with the part they play and their side, or takes one off, and writes one thread line. It is what the Deal Team tab reaches: Add a stakeholder opens a searchable list, and picking a person adds them at once with the title and side copied from their own member row, so the screen no longer asks what they do on this deal; Remove sits behind the ⋯ on a deal-team row. It replaced the retired add-stakeholder page under chg.2026-10-29.intake-moves-to-legal-objects.
+`Legal Intake | Change Deal Team` adds a platform user to a request's deal team, with the part they play and their side, or takes one off, and writes one thread line. It is what the Deal Team tab reaches: Add a stakeholder opens a searchable list, and picking a person adds them at once with no title and no side sent (`fe:clavia/intake/RequestPage.tsx "No title or side is sent: nothing of the app's"`), so the automation's default side, business, stands and the screen does not ask what they do on this deal. The member row the title and side used to be copied from is no longer read (dec.2026-11-02.no-member-records); Remove sits behind the ⋯ on a deal-team row. It replaced the retired add-stakeholder page under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ## 2. Rules
 
@@ -68,7 +68,7 @@ sources:
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · A deal-team member is an entry on the request with the part they play
-**When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab. Today the part they play is the job title on their member row, copied in; nobody is asked for it (q.legal-activity-change-deal-team-title-from-the-member-row).
+**When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab. The PM's answer to q.legal-activity-change-deal-team-title-from-the-member-row was that the job title on their member row, copied in, is enough. Since dec.2026-11-02.no-member-records no member row is read and the app keeps no title of its own for a platform user, so today no title is sent, the side defaults to business, and nobody is asked; `f.2026-11-02-deal-team-title-has-no-source` in `prd-work/findings.md` records it.
 
 ```rule
 id: legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side
@@ -113,7 +113,7 @@ case: outside
 states: []
 given:
   - RQ-1052 is assigned to Priya, and Raj in sales has a user in the tenant
-when: Priya picks Raj from the Add a stakeholder list, and his member row says Account Executive on the business side
+when: Priya picks Raj from the Add a stakeholder list, and his title is Account Executive on the business side
 then:
   - one entry names Raj, Account Executive, business, added by Priya, now
   - one line says Priya added Raj to the deal team
@@ -200,7 +200,7 @@ None: the deal team changes nobody's wait.
 ```question
 id: q.legal-activity-change-deal-team-who-may
 blocks: [legal-activity.legal-intake-change-deal-team.k.who-may]
-ask: `Legal Intake | Change Deal Team` checks nothing about who is calling: unlike Update Field and Add Note, it has no member or role test, so anybody who can call it can add or remove anybody on any request. Who may change a request's deal team?
+ask: `Legal Intake | Change Deal Team` checks nothing about who is calling: it has no role test (Update Field has one for status, due date and assignee, and Add Note has none since its version 5), so anybody who can call it can add or remove anybody on any request. Who may change a request's deal team?
 options: [legal, and the person the request is assigned to, and nobody else (recommended); legal and the person who asked; anybody who may post on the request]
 recommended: legal, and the person the request is assigned to, and nobody else
 default_if_no_answer: wait

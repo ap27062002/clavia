@@ -3,38 +3,32 @@
   "key": "WORKFLOW_DEFINITION:6add009cf14ba609d4f88640",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add009cf14ba609d4f88640",
-  "version": 11,
-  "cachedAt": "2026-11-01T14:56:14.300Z",
+  "version": 12,
+  "cachedAt": "2026-11-02T09:36:28.865Z",
   "source": "read",
   "ref": {
     "kind": "automation",
-    "id": "6add009cf14ba609d4f88640"
+    "id": "6add009cf14ba609d4f88640",
+    "name": "Legal Intake | Change Comment"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793182471894,
     "deleted": false,
-    "deployedVersion": 6,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793543798654,
+      "deployedAt": 1793612177185,
       "deployedBy": 51870,
-      "deployedDefinitionId": "6ae74e762d67f044dbf3d98f",
-      "deploymentNotes": "Legal for comments now read from the app roles (Legal or Admin), like the gated reads, Open in Word and Email.",
+      "deployedDefinitionId": "6ae85991fbdd550a9a4d3312",
+      "deploymentNotes": "Remove OBJ_lb_member read; legal = app Legal role matched against the roles answer's text (userRoles is not a Groovy List, so the old list check always said not legal).",
       "status": "DEPLOYED",
-      "version": 6,
-      "workflowVersion": 11
+      "version": 7,
+      "workflowVersion": 12
     },
     "description": "Starts a comment thread on words in a document version (op add), or replies to, resolves, reopens, edits or deletes one.",
     "edges": [
       {
         "fromNodeId": "n_start",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_mbrs",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_mbrs",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_j0pze",
@@ -240,9 +234,9 @@
     "id": "6add009cf14ba609d4f88640",
     "lastModifiedBy": 51870,
     "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793543798655,
+    "lastPlatformUpdateOn": 1793612177186,
     "lcName": "legal intake | change comment",
-    "modifiedTime": 1793543798655,
+    "modifiedTime": 1793612177186,
     "name": "Legal Intake | Change Comment",
     "nodes": [
       {
@@ -368,43 +362,6 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_mbrs",
-        "index": 2,
-        "inputs": {
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 500,
-            "paginateBy": "OFFSET"
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "includeTotalCount": false,
-          "readThroughSessionVariables": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "Members (who is legal)",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "standard_entities",
           "resourceName": "standard_entities_fetch_users_roles",
           "type": "APPLICATION"
@@ -414,7 +371,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "_rr-1",
         "id": "n_j0pze",
-        "index": 3,
+        "index": 2,
         "inputs": {
           "applicationId": "app-7d0745e1e831",
           "user": "{{ __RUN__.outputs.userId }}"
@@ -440,7 +397,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_4c3oo",
-        "index": 4,
+        "index": 3,
         "inputs": {
           "filters": [
             {
@@ -475,7 +432,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@y",
         "id": "n_doc",
-        "index": 5,
+        "index": 4,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -505,7 +462,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@y",
         "id": "n_1cx1v",
-        "index": 6,
+        "index": 5,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -541,13 +498,6 @@
                 "additionalProperties": true,
                 "type": "object"
               },
-              "members": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
               "roles": {
                 "additionalProperties": true,
                 "type": "object"
@@ -569,7 +519,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (the app's Legal or Admin role, as every gated read decides it; the member record is not read)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (meId ? mbrs.find { str(it.platform_user_id) == meId } : null) ?: (meEmail ? mbrs.find { str(it.email).equalsIgnoreCase(meEmail) } : null) ?: [:]\ndef userRoles = asMap(binding.hasVariable('roles') ? roles : null).userRoles\nList roleIds = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = roleIds.any { String r -> r == '6ae6e7c2bb03e47586493e1f' || r == '66f6619ee1b7374cd11869e1' || r == '69d62dc61f85b1915f7de6fd' }\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nString text = str(p.text)\nif (!doc.id || doc.removed == true) return [ok: false, error: 'no such document']\nif (!text) return [ok: false, error: 'an empty comment']\nif (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']\nlong now = nowMs()\nMap by = actorFor(str(doc.requestId))\nint v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)\nList mentions = asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }\nMap c = [requestId: str(doc.requestId), documentId: doc.id, version: v, quote: str(p.quote).take(400), blockId: str(p.blockId),\n         clause: str(p.clause), author: by, text: text, mentions: mentions, status: 'open', replies: [], at: now, removed: false]\nMap asg = asMap(p.assignTo) ?: asMap(p.assignee)\nif (str(asg.userId)) { c.assignee = str(asg.userId); c.assigneeName = str(asg.name) }\nelse if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }\nString to = mentions ? ('@' + str(mentions[0].name) + ' ') : ''\nreturn [ok: true, error: '', comment: c, now: now,\n        activity: [requestId: str(doc.requestId), who: by, ev: 'event', what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140),\n                   ref: [docId: doc.id, v: v], mentions: mentions, at: now]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (an app Legal role; people are platform users)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\n// userRoles does not arrive as a Groovy List: match the role ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry { Object rr = binding.hasVariable('roles') ? roles : null; Object ur = rr instanceof Map ? ((Map) rr).get('userRoles') : rr?.userRoles; roleText = ur == null ? '' : String.valueOf(ur) } catch (Exception e) { roleText = '' }\nboolean legal = meId != '' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { roleText.contains(it) }\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nString text = str(p.text)\nif (!doc.id || doc.removed == true) return [ok: false, error: 'no such document']\nif (!text) return [ok: false, error: 'an empty comment']\nif (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']\nlong now = nowMs()\nMap by = actorFor(str(doc.requestId))\nint v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)\nList mentions = asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }\nMap c = [requestId: str(doc.requestId), documentId: doc.id, version: v, quote: str(p.quote).take(400), blockId: str(p.blockId),\n         clause: str(p.clause), author: by, text: text, mentions: mentions, status: 'open', replies: [], at: now, removed: false]\nMap asg = asMap(p.assignTo) ?: asMap(p.assignee)\nif (str(asg.userId)) { c.assignee = str(asg.userId); c.assigneeName = str(asg.name) }\nelse if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }\nString to = mentions ? ('@' + str(mentions[0].name) + ' ') : ''\nreturn [ok: true, error: '', comment: c, now: now,\n        activity: [requestId: str(doc.requestId), who: by, ev: 'event', what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140),\n                   ref: [docId: doc.id, v: v], mentions: mentions, at: now]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -579,12 +529,9 @@
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}",
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
-            },
-            "roles": "{{ n_j0pze.outputs }}"
+            "roles": {
+              "userRoles": "{{ n_j0pze.outputs.userRoles }}"
+            }
           }
         },
         "options": {
@@ -608,7 +555,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@y",
         "id": "n_frabv",
-        "index": 7,
+        "index": 6,
         "inputs": {
           "filters": [
             {
@@ -643,7 +590,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
         "id": "n_addSave",
-        "index": 8,
+        "index": 7,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_1cx1v.outputs.result.comment }}",
@@ -675,7 +622,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
         "id": "n_2fhfk",
-        "index": 9,
+        "index": 8,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_1cx1v.outputs.result.activity }}",
@@ -707,7 +654,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
         "id": "n_ae41r",
-        "index": 10,
+        "index": 9,
         "inputs": {
           "filters": [
             {
@@ -761,7 +708,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_ae41r@n_frabv@n_4c3oo@_rr-1@y@y@y",
         "id": "n_gwzwl",
-        "index": 11,
+        "index": 10,
         "inputs": {
           "automationId": "6ae5fdc8bd879d1920878b09",
           "synchronous": true,
@@ -794,7 +741,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_frabv@n_4c3oo@_rr-1@y@y",
         "id": "n_stopA",
-        "index": 12,
+        "index": 11,
         "inputs": {
           "result": {
             "comment": "{{ n_1cx1v.outputs.result.comment }}",
@@ -824,7 +771,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_frabv@n_4c3oo@_rr-1@y@n",
         "id": "n_3euvk",
-        "index": 13,
+        "index": 12,
         "inputs": {
           "result": {
             "error": "{{ n_1cx1v.outputs.result.error }}",
@@ -853,7 +800,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@n",
         "id": "n_c",
-        "index": 14,
+        "index": 13,
         "inputs": {
           "object_type": "legal_comment",
           "includeRoleMappings": false,
@@ -883,7 +830,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@n",
         "id": "n_3mpky",
-        "index": 15,
+        "index": 14,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -922,13 +869,6 @@
                 "additionalProperties": true,
                 "type": "object"
               },
-              "members": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
               "roles": {
                 "additionalProperties": true,
                 "type": "object"
@@ -950,7 +890,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (the app's Legal or Admin role, as every gated read decides it; the member record is not read)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (meId ? mbrs.find { str(it.platform_user_id) == meId } : null) ?: (meEmail ? mbrs.find { str(it.email).equalsIgnoreCase(meEmail) } : null) ?: [:]\ndef userRoles = asMap(binding.hasVariable('roles') ? roles : null).userRoles\nList roleIds = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = roleIds.any { String r -> r == '6ae6e7c2bb03e47586493e1f' || r == '66f6619ee1b7374cd11869e1' || r == '69d62dc61f85b1915f7de6fd' }\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap c = row(binding.hasVariable('comment') ? comment : null)\nString op = str(p.op) ?: 'reply'\nlong now = nowMs()\nif (!c.id || c.removed == true) return [ok: false, error: 'no such comment']\nMap by = actorFor(str(c.requestId))\nList replies = asList(c.replies).collect { asMap(it) }\nList ups = []\ndef set = { String f, Object v -> ups << [actionType: 'SET', fieldName: 'properties.' + f, setValue: v] }\nString what = ''\nswitch (op) {\n    case 'reply':\n        if (!legal && !namesMe(c) && !isMine(c.author)) return [ok: false, error: 'you can reply only to a comment that mentions you']\n        if (!str(p.text)) return [ok: false, error: 'an empty reply']\n        Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]\n        replies << rep; set('replies', replies); set('status', 'replied')\n        Map to = asMap(p.assignTo)\n        if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }\n        what = 'replied on v' + c.version + ': ' + str(p.text).take(140); break\n    case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'resolved'); what = 'resolved a comment on v' + c.version; break\n    case 'reopen': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'open'); what = 'reopened a comment on v' + c.version; break\n    case 'status':\n        if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']\n        if (!(str(p.status) in ['open', 'replied', 'resolved'])) return [ok: false, error: 'status must be open, replied or resolved']\n        set('status', str(p.status)); break\n    case 'edit':\n        if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']\n        if (!str(p.text)) return [ok: false, error: 'an empty comment']\n        set('text', str(p.text)); set('editedAt', now); break\n    case 'delete':\n        // a thread brought in from a Word file has no account behind it: whoever brought the file in may delete it\n        boolean importer = meId && str(asMap(asMap(c.word).importedBy).userId) == meId\n        if (!isMine(c.author) && !importer) return [ok: false, error: 'only its author can delete a thread']\n        set('removed', true); what = 'deleted a comment on v' + c.version; break\n    case 'editReply': case 'deleteReply':\n        Map hit = replies.find { str(it.id) == str(p.replyId) }\n        if (!hit) return [ok: false, error: 'no such reply']\n        if (!isMine(hit.author)) return [ok: false, error: 'only its author can change a reply']\n        if (op == 'editReply') { if (!str(p.text)) return [ok: false, error: 'an empty reply']; hit.text = str(p.text); hit.edited = true }\n        else replies.remove(hit)\n        set('replies', replies); break\n    default: return [ok: false, error: 'op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply']\n}\nreturn [ok: true, error: '', updates: ups, writeActivity: what != '',\n        activity: [requestId: str(c.requestId), who: by, ev: 'event', what: what, ref: [docId: str(c.documentId), v: c.version], at: now]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nboolean agentCall = str(binding.hasVariable('agentCase') ? agentCase : null) != ''\ndef actorFor = { String requestId -> (agentCall && meId) ? [name: 'Clavia', agent: true, onBehalfOf: me] : me }\ndef isMine = { Object author -> Map a = asMap(author); meId && (str(a.userId) == meId || str(asMap(a.onBehalfOf).userId) == meId) }\n// who may do what (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (an app Legal role; people are platform users)\n// may start, reply to, resolve and reopen any thread; anyone else may only reply to a thread that mentions them\n// userRoles does not arrive as a Groovy List: match the role ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry { Object rr = binding.hasVariable('roles') ? roles : null; Object ur = rr instanceof Map ? ((Map) rr).get('userRoles') : rr?.userRoles; roleText = ur == null ? '' : String.valueOf(ur) } catch (Exception e) { roleText = '' }\nboolean legal = meId != '' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { roleText.contains(it) }\ndef namesMe = { Map t -> meId && asList(t.mentions).any { str(asMap(it).userId) == meId } }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap c = row(binding.hasVariable('comment') ? comment : null)\nString op = str(p.op) ?: 'reply'\nlong now = nowMs()\nif (!c.id || c.removed == true) return [ok: false, error: 'no such comment']\nMap by = actorFor(str(c.requestId))\nList replies = asList(c.replies).collect { asMap(it) }\nList ups = []\ndef set = { String f, Object v -> ups << [actionType: 'SET', fieldName: 'properties.' + f, setValue: v] }\nString what = ''\nswitch (op) {\n    case 'reply':\n        if (!legal && !namesMe(c) && !isMine(c.author)) return [ok: false, error: 'you can reply only to a comment that mentions you']\n        if (!str(p.text)) return [ok: false, error: 'an empty reply']\n        Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]\n        replies << rep; set('replies', replies); set('status', 'replied')\n        Map to = asMap(p.assignTo)\n        if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }\n        what = 'replied on v' + c.version + ': ' + str(p.text).take(140); break\n    case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'resolved'); what = 'resolved a comment on v' + c.version; break\n    case 'reopen': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']; set('status', 'open'); what = 'reopened a comment on v' + c.version; break\n    case 'status':\n        if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']\n        if (!(str(p.status) in ['open', 'replied', 'resolved'])) return [ok: false, error: 'status must be open, replied or resolved']\n        set('status', str(p.status)); break\n    case 'edit':\n        if (!isMine(c.author)) return [ok: false, error: 'only its author can edit a comment']\n        if (!str(p.text)) return [ok: false, error: 'an empty comment']\n        set('text', str(p.text)); set('editedAt', now); break\n    case 'delete':\n        // a thread brought in from a Word file has no account behind it: whoever brought the file in may delete it\n        boolean importer = meId && str(asMap(asMap(c.word).importedBy).userId) == meId\n        if (!isMine(c.author) && !importer) return [ok: false, error: 'only its author can delete a thread']\n        set('removed', true); what = 'deleted a comment on v' + c.version; break\n    case 'editReply': case 'deleteReply':\n        Map hit = replies.find { str(it.id) == str(p.replyId) }\n        if (!hit) return [ok: false, error: 'no such reply']\n        if (!isMine(hit.author)) return [ok: false, error: 'only its author can change a reply']\n        if (op == 'editReply') { if (!str(p.text)) return [ok: false, error: 'an empty reply']; hit.text = str(p.text); hit.edited = true }\n        else replies.remove(hit)\n        set('replies', replies); break\n    default: return [ok: false, error: 'op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply']\n}\nreturn [ok: true, error: '', updates: ups, writeActivity: what != '',\n        activity: [requestId: str(c.requestId), who: by, ev: 'event', what: what, ref: [docId: str(c.documentId), v: c.version], at: now]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -960,12 +900,9 @@
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}",
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
-            },
-            "roles": "{{ n_j0pze.outputs }}"
+            "roles": {
+              "userRoles": "{{ n_j0pze.outputs.userRoles }}"
+            }
           }
         },
         "options": {
@@ -989,7 +926,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c3oo@_rr-1@n",
         "id": "n_lvpl1",
-        "index": 16,
+        "index": 15,
         "inputs": {
           "filters": [
             {
@@ -1024,7 +961,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
         "id": "n_save",
-        "index": 17,
+        "index": 16,
         "inputs": {
           "recordId": "{{ n_start.outputs.commentId }}",
           "writeThroughSessionVariables": false,
@@ -1064,7 +1001,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
         "id": "n_b4hxn",
-        "index": 18,
+        "index": 17,
         "inputs": {
           "filters": [
             {
@@ -1098,7 +1035,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b4hxn@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
         "id": "n_n9pm9",
-        "index": 19,
+        "index": 18,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_3mpky.outputs.result.activity }}",
@@ -1130,7 +1067,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
         "id": "n_cumjd",
-        "index": 20,
+        "index": 19,
         "inputs": {
           "filters": [
             {
@@ -1170,7 +1107,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
         "id": "n_01jvs",
-        "index": 21,
+        "index": 20,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -1200,7 +1137,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y",
         "id": "n_s54so",
-        "index": 22,
+        "index": 21,
         "inputs": {
           "filters": [
             {
@@ -1254,7 +1191,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_s54so@n_cumjd@n_lvpl1@n_4c3oo@_rr-1@n@y@y@y",
         "id": "n_62ry5",
-        "index": 23,
+        "index": 22,
         "inputs": {
           "automationId": "6ae5fdc8bd879d1920878b09",
           "synchronous": true,
@@ -1287,7 +1224,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@y",
         "id": "n_stop",
-        "index": 24,
+        "index": 23,
         "inputs": {
           "result": {
             "error": "=\"\"",
@@ -1315,7 +1252,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lvpl1@n_4c3oo@_rr-1@n@n",
         "id": "n_xrytg",
-        "index": 25,
+        "index": 24,
         "inputs": {
           "result": {
             "error": "{{ n_3mpky.outputs.result.error }}",
@@ -1347,7 +1284,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 11,
+    "version": 12,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

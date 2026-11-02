@@ -29,7 +29,7 @@ the Intake agent sending on the draft it has been building in a chat. Whichever 
 and which ladder it walks, routes it with the first routing rule that fits, **claims its number from
 the stored counter on the settings row**, writes the request, writes the first two lines of its
 activity thread, and asks a second automation to make a document for each template picked and each
-file sent (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "claims its number by compare-and-set"`).
+file sent (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "claims its number by compare-and-set"`).
 
 **This page sits in the settings folder because the number allocator is the settings row's.** The
 request is the record this run writes most of, and its page is
@@ -40,7 +40,7 @@ it. An action lives on the thing whose record it writes, and the counter is what
 settings row's.
 
 Saved version 0 is what the platform runs, which the file says of itself
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "workflowVersion"`); so every
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "workflowVersion"`); so every
 quote below comes from the definition in use. It replaced `LB | intake.create_request`, whose page is
 [obj-lb-request/lb-intake-create-request.md](../../part-4-requests/obj-lb-request/lb-intake-create-request.md)
 and is kept as the historical record under chg.2026-10-29.intake-moves-to-legal-objects.
@@ -73,11 +73,11 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.the-counter-hands-out-the-number]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "properties_nextNumber"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "INCREMENT"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "properties.nextNumber"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Integer n = ok(v('ok1')) ? asInt(v('n1'))"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "String number = 'RQ-' + next"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "properties_nextNumber"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "INCREMENT"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "properties.nextNumber"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Integer n = ok(v('ok1')) ? asInt(v('n1'))"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "String number = 'RQ-' + next"
 ```
 
 **This is also what honours the PM's reservation, and it honours it by its shape rather than by a
@@ -120,10 +120,10 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.three-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "properties_nextNumber"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "properties_nextNumber"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "busy"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "busy: other requests took the next three numbers first; submit again"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "properties_nextNumber"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "properties_nextNumber"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "busy"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "busy: other requests took the next three numbers first; submit again"
   - fe:data/intakeActions.ts "result.error === 'busy'"
 ```
 
@@ -148,10 +148,10 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.an-nda-on-our-paper]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "if (!TYPES.contains(type)) {"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "paper = !files.isEmpty() ? 'theirs'"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "String pipe = type == 'Advice' ? 'advice'"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "stage: 0, status: 'new'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (!TYPES.contains(type)) {"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "paper = !files.isEmpty() ? 'theirs'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "String pipe = type == 'Advice' ? 'advice'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "stage: 0, status: 'new'"
 ```
 
 The ladders themselves are on [kinds-legal-request-pipe.md](../../part-4-requests/kinds-legal-request-pipe.md),
@@ -173,9 +173,9 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Map w = asMap(asMap(st.design).settings)"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "req.ruleName = str(rt.rule)"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "no routing rule fits; unassigned, due in "
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map w = asMap(asMap(st.design).settings)"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "req.ruleName = str(rt.rule)"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "no routing rule fits; unassigned, due in "
 ```
 
 **Two things on this rule a reader should not have to find out the hard way.** The rules it obeys are
@@ -207,9 +207,9 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.a-friday-evening-ask]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "long due = dueAfter(received, dueIn, st)"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "if (!isWork(t) || afterCutoff)"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "long due = dueAfter(received, dueIn, st)"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (!isWork(t) || afterCutoff)"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()"
 ```
 
 **This run does not record where the date came from; the run after it does.** This run writes the
@@ -217,13 +217,13 @@ date and no due source, so
 [legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is empty
 when the row is first stored. Legal Intake | Route Request, which the gated wrapper calls once the
 row exists, writes it
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "properties.dueSource"`):
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "properties.dueSource"`):
 `requester` when the person asked for a date
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "dueSource = 'requester'"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "dueSource = 'requester'"`),
 `rule` when the matched rule's days set it
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "dueSource = 'rule'"`), and
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "dueSource = 'rule'"`), and
 otherwise the source the row already had, which is often empty
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "dueSource = existingSource"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "dueSource = existingSource"`).
 A due date set by hand later records `manual`
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('dueSource', 'manual')"`).
 [legal-request.conflict.due-source-values](../../part-4-requests/legal-request/00-about.md#13-conflicts)
@@ -245,23 +245,23 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.a-review-with-no-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "def BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Before it can go to legal: "
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "if (str(d.status) != 'draft') return [ok: false, error: 'already submitted as '"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "set.missing = []"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "def BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Before it can go to legal: "
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (str(d.status) != 'draft') return [ok: false, error: 'already submitted as '"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "set.missing = needs(st, d + set).missing"
 ```
 
-**This whole check runs on the draft path only.** A request made straight from the form or from a
-channel is never measured against the workspace's list for its type, and the two columns the check
-writes — what is still missing, and whether it is ready — are written only where a draft becomes a
-request (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "set.ready = true"`).
-So a form submission that is short of four of its type's details is stored with neither column set,
-and nothing anywhere says it was not checked. What must happen instead is
+**The refusal runs on the draft path only.** A request made straight from the form or from a
+channel is never stopped by a blocking label. Since version 7 it does store what is still missing
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "req.missing = needs(st, req + [draftFiles: files]).missing"`), but whether it is ready is written
+only where a draft becomes a request (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "set.ready = true"`).
+So a form submission that is short of four of its type's details is stored with those four on its
+missing list and no ready flag. What must happen instead is
 legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list, which is where
 the PM's answer about an unchecked list lives, on the run that does the measuring;
 `f.a-request-is-only-measured-when-it-was-a-draft` in `prd-work/findings.md` is this half of it, and
-`f.create-marks-every-draft-ready` is the other — the submission empties the stored list and marks
-the request ready whatever it checked.
+`f.create-marks-every-draft-ready` is the other — the submission marks the request ready whatever is
+still on its missing list.
 
 #### legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents · The request is written first, then its thread, then its documents
 **When** the run has claimed its number and built the row, **the system shall** write the request, then write its first activity lines, then make its documents one at a time, so a run that stops after the first of those three leaves a request a person can find with no thread under it and no documents on it.
@@ -278,9 +278,9 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.the-thread-write-fails]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "n_create"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "n_acts"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "n_each"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "n_create"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "n_acts"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "n_each"
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call · Each document is a separate call, and one that fails does not stop the rest
@@ -298,10 +298,10 @@ questions: [q.legal-intake-settings-create-document-count-is-a-promise]
 examples: [legal-intake-settings.legal-intake-create-request.x.a-document-call-fails]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "automationIds.add_doc"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "CONTINUE"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "items = asList(p.templateIds).collect { str(it) }.findAll { it }.collect { [templateKey: it, name: 'First draft', whose: 'clavia'] }"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "documentCount: files.size() + templateIds.size()"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "automationIds.add_doc"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "CONTINUE"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "items = asList(p.templateIds).collect { str(it) }.findAll { it }.collect { [templateKey: it, name: 'First draft', whose: 'clavia'] }"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "documentCount: files.size() + templateIds.size()"
 ```
 
 **On the one path a person can reach, this loop never runs at all.** The form sends neither the
@@ -328,9 +328,9 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.the-thread-opens-with-two-lines]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "ev: 'submit'"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "ev: 'clavia', rule: ruleLine"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "at: received + 1000"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "ev: 'submit'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "ev: 'clavia', rule: ruleLine"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "at: received + 1000"
 ```
 
 Both lines leave the line between what legal says to itself and what the person who asked may read
@@ -398,9 +398,9 @@ sources:
   - pm:answers.md "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md "the source records the requester, because they did answer and their date was only overridden by the floor"
   - pm:answers.md "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "due = Math.max(neededBy, floorMs)"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "due = Math.max(neededBy, existingDue)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_14.json "set.neededBy = onWorkingDay(e)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "due = Math.max(neededBy, floorMs)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "due = Math.max(neededBy, existingDue)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_16.json "set.neededBy = onWorkingDay(e)"
 ```
 
 **One rule now, where the old layer had two.** The resolving half was decided on the submit page and
@@ -419,7 +419,7 @@ that date and the floor as the due date and writes `requester` as the due source
 matched rule's working days; where no rule fits, or the rule sets no days, it is the due date the
 row already carries. That is the date this run stamped: the days of the rule, or the fallback rule, its
 own routing picked, else the settings' default, else five
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "int dueIn = rt.dueIn instanceof Number ? rt.dueIn as int : ((st.defaultDueIn instanceof Number) ? st.defaultDueIn as int : 5)"`). Before LB-94 that second path
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "int dueIn = rt.dueIn instanceof Number ? rt.dueIn as int : ((st.defaultDueIn instanceof Number) ? st.defaultDueIn as int : 5)"`). Before LB-94 that second path
 kept the default and ignored the asked date (RQ-1422, RQ-1541 were due Thursday 5 Nov when Friday
 20 Nov was asked). A due date later set by hand records `manual` instead
 (legal-request.f.due-source).
@@ -532,7 +532,7 @@ was a few lines inside the submitting run with no way in of its own, and the tri
 written by nothing — so there was nothing to refuse and nothing to test. LB-113 made routing an
 automation again: `Legal Intake | Route Request` sets the triaged mark and refuses a second run on an
 already-triaged request unless the caller asks for it again on purpose
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "triaged is refused unless the caller asks for it again on purpose"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "triaged is refused unless the caller asks for it again on purpose"`),
 which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
 submission and never passes the ask-again flag
 (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json "again"`).
@@ -564,7 +564,7 @@ sources:
 **The run still passes over it in silence, and more quietly than the old one did.** A threshold is
 compared by pulling the digits out of both sides and reading the first number it finds; where there is
 no number the comparison is against a not-a-number and is simply false
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "m.find() ? Double.parseDouble(m.group(1)) : Double.NaN"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "m.find() ? Double.parseDouble(m.group(1)) : Double.NaN"`).
 So a rule saved with a threshold of about a million never fits anything, the request is routed by
 whatever comes after it, and no warning is given. Half of the answer — the check at the builder — is
 the Routing rules screen's and not this run's.
@@ -594,7 +594,7 @@ read it capped has gone.
 
 **A different read cap arrived in its place, and it is not this one.** To answer a rule that says to
 take turns, the run reads the open requests to count who holds how many, and that read stops at five
-hundred (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Open requests, for a rule that takes turns"` · `be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "limit"`). On a
+hundred (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Open requests, for a rule that takes turns"` · `be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "limit"`). On a
 workspace with more open requests than that, taking turns counts only some of them and hands the
 request to somebody who is not in fact the least busy. A read cap is a bug candidate rather than a
 product rule, so it is `f.take-turns-counts-only-five-hundred-open-requests` in
@@ -646,15 +646,18 @@ sources:
 notion of a role: it takes the signed-in person's handle, name and email from the platform and writes
 them as the submitter, and where the payload names a submitter by name or email it writes that
 instead with the signed-in person's handle still attached
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName"`).
-The gate is on the wrapper the app calls: it reads the team, resolves the acting member, decides
-whether they may create a request, and refuses without creating anything when they may not
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName"`).
+The gate is on the wrapper the app calls: it decides whether the caller may create a request, and
+refuses without creating anything when they may not
 (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json "Resolve the acting member and decide whether they may create a request"`,
 `be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json "Refuse without creating anything"`).
-That is the same gate, built the same way, as the ones on
-legal-activity.legal-intake-update-field.r.only-a-member-may-change and
-legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked, which is what the answer asked
-for: gate it like the others. `f.create-is-not-gated` is closed.
+It once read the team and resolved a member row; since dec.2026-10-31.intake-people-are-platform-users
+it reads no member row and checks no role, and refuses only a caller who is not signed in
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later."`).
+That is the same gate as the one on legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked
+today, which the answer asked for in shape — gate it like the others — but not in what it tests: any
+signed-in user may file, so a caller who may not touch the request is not refused and
+`f.create-is-not-gated` is open again for that half.
 
 **Two halves of this rule are not met by that, and the page says which.** The gate is on the wrapper
 and not on the automation, so the agent's own submit tool — which calls the automation directly —
@@ -684,7 +687,7 @@ sources:
 
 Honoured, and honoured because nothing was built: one call makes one row, no node reads a message for
 several asks, and the column declared for other requests one is tied to is written by nothing
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "linkedTo: []"`). The switch the
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "linkedTo: []"`). The switch the
 settings row still declares for splitting is
 [legal-intake-settings.conflict.the-split-switch-was-decided-away](00-about.md#13-conflicts).
 
@@ -704,9 +707,9 @@ examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
 proofs: []
 sources:
   - pm:answers.md "routing leaves the status alone"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "properties.assigneeName"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "properties.handling"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json "properties.triaged"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "properties.assigneeName"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "properties.triaged"
 ```
 
 Honoured at this end. Route Request's write sets the owner, the handling, the rule's name, the due
@@ -1028,10 +1031,10 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName" |
-| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "legal_template" |
-| legal-intake-settings.legal-intake-create-request~legal-activity.l.request | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "asMap(a) + [requestId: requestId]" |
-| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "acts << [who: submitter, ev: 'submit'" |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName" |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "legal_template" |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.request | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "asMap(a) + [requestId: requestId]" |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "acts << [who: submitter, ev: 'submit'" |
 
 ## 5. People part way through
 None: a request is made here, so nobody is yet part way through it. The three waits the request

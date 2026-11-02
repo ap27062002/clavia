@@ -11,15 +11,17 @@ import {
   ENTITY,
   clauseComment,
   failureMessage,
+  followerId,
+  isLegalUser,
   playbookOf,
   useCompleteReview,
   useContract,
   useContractReviewClauses,
   useContractText,
   useDecideClause,
-  useMemberIndex,
   usePlaybook,
   useRefresh,
+  useSignedInUser,
   useStartReview,
   type ClauseStatus,
   type ContractRow,
@@ -79,27 +81,21 @@ function Review({ contract }: { contract: ContractRow }) {
   const text = useContractText(key)
   const playbookKey = contract.review_playbook_key || playbookOf(contract)
   const { playbook } = usePlaybook(playbookKey)
-  const index = useMemberIndex()
-  const me = index.current?.member_key
+  const signedIn = useSignedInUser()
+  /** the signed-in person's platform user id — what `decided_by` and `by_member_key` now hold */
+  const me = followerId(signedIn)
 
   /**
-   * A clause decision is recorded against the member who made it (`decided_by`), so it may not
-   * run without one. (Start and Complete may — see `start` below.) Before LB-106 this was unreachable: the member came from a stored flag that
-   * one row always carried, so `me` was always set — and the `if (!me) return` guards below
-   * were dead code. The member is now resolved from the platform session, so an absent one
-   * is a real state, both briefly while the session read is in flight and permanently for a
-   * session no member row claims.
-   *
-   * It has to SAY something. A bare `return` was tolerable while it could not happen; now it
-   * would mean a grade or an Apply that does nothing at all, with no sign why, which reads
-   * as a broken button. The words match the authority gate's, because the cause and the
-   * remedy are the same.
+   * A clause decision is recorded against the person who made it (`decided_by`, a platform
+   * user id since dec 2026-11-02), so it may not run without one. (Start and Complete may —
+   * see `start` below.) Absent is real only while the session read is in flight, or for a
+   * session that names nobody; either way the click must say why it did nothing.
    */
   const noMember = () =>
     toast(
-      index.loading
+      signedIn.loading
         ? 'Still working out who you are. Try again in a moment.'
-        : 'You have no member record in this workspace, so this could not be recorded against you. An administrator must add you to the team.',
+        : 'You are not signed in, so this could not be recorded against you. Sign in and try again.',
     )
   const refresh = useRefresh()
 
@@ -231,13 +227,9 @@ function Review({ contract }: { contract: ContractRow }) {
   const applyAll = (targets: ReviewClauseRow[]) =>
     void decide(targets, { decision: 'tracked' }, `Applied ${targets.length} clauses as tracked changes`)
 
-  // STARTING AND COMPLETING NEED NO MEMBER ROW. `LB | review.start` and `LB | review.complete`
-  // treat `by_member_key` as optional (they only check its length), so a person whose session
-  // matches no `OBJ_lb_member` row — most people, since intake people are platform users
-  // (dec.2026-10-31.intake-people-are-platform-users) — may still run them. The key is sent when
-  // there is one. Deciding a clause is different: `LB | review.decide_clause` requires it and
-  // stores it as `decided_by`, a member foreign key, so that guard stays until the review
-  // objects move to platform users.
+  // WHO ACTS IS THE SESSION. Since dec.2026-11-02.no-member-records the review automations take
+  // the caller from the signed-in user and refuse anyone without a Legal role; `by_member_key`
+  // is still sent (the signed-in user id) but ignored. `decided_by` stores the caller's user id.
   const start = async () => {
     try {
       const result = await startReview({ contractKey: key, byMemberKey: me || undefined })
@@ -271,7 +263,11 @@ function Review({ contract }: { contract: ContractRow }) {
   ]
     .filter(Boolean)
     .join(' ')
-  const canDecide = Boolean(me)
+  // THE REVIEW AUTOMATIONS ARE LEGAL ONLY (dec.2026-11-02.no-member-records): LB | review.start,
+  // decide_clause and complete refuse anyone without an app Legal role, so the controls are drawn
+  // for legal only rather than offering a save the server will refuse
+  const legal = isLegalUser(signedIn.roleIds)
+  const canDecide = Boolean(me) && legal
   const busy = deciding || starting || completing
 
   return (
@@ -288,7 +284,7 @@ function Review({ contract }: { contract: ContractRow }) {
           </p>
         </div>
         {clauses.length > 0 && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => void complete()}>
+          <Button size="sm" variant="outline" disabled={busy || !legal} title={legal ? undefined : 'Only someone with a Legal role can complete a review'} onClick={() => void complete()}>
             {completing ? 'Completing…' : 'Complete review'}
           </Button>
         )}
@@ -309,9 +305,9 @@ function Review({ contract }: { contract: ContractRow }) {
               {contract.first_pass_summary && (
                 <p className="text-xs text-[var(--cv-text-soft)]">{contract.first_pass_summary}</p>
               )}
-              {!canDecide && !index.loading && (
+              {!canDecide && !signedIn.loading && (
                 <p className="mt-1 text-xs text-[var(--destructive-subtle-foreground)]">
-                  No member is marked as you, so clause decisions can’t be saved. You can still start and complete the review.
+                  {me ? 'Only someone with a Legal role can start, decide or complete a review.' : 'You are not signed in, so clause decisions can’t be saved.'}
                 </p>
               )}
             </div>
@@ -329,7 +325,7 @@ function Review({ contract }: { contract: ContractRow }) {
                   : 'This contract has no playbook yet. Choose one on the contract page, then start the review.'}
               </p>
               {playbookKey && (
-                <Button disabled={busy} onClick={() => void start()}>
+                <Button disabled={busy || !legal} title={legal ? undefined : 'Only someone with a Legal role can start a review'} onClick={() => void start()}>
                   {starting ? 'Starting…' : 'Start review'}
                 </Button>
               )}

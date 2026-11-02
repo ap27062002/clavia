@@ -18,6 +18,10 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
+import { LoaderCircle } from 'lucide-react'
+import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
+import RoundReview from '@/clavia/intake/RoundReview'
+import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -84,6 +88,7 @@ import {
   useDatePicker,
   useEditField,
   useStatusMove,
+  ManualMark,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
@@ -591,6 +596,23 @@ function DocRow({
   )
 }
 
+/** Compare in the version menu: hidden until the book has it in and its automation is bound. */
+const COMPARE_IN_VERSION_MENU = false
+/** Review v{n} as {side}’s Changes in the version menu: hidden until compare is available
+ *  (asked 2026-11-02). It needs both versions' text, which only a compare can give today. */
+const REVIEW_IN_VERSION_MENU = false
+const EYE13 = (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+)
+const COMPARE13 = (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
+  </svg>
+)
+
 // How long a fold keeps what it folds away mounted: `--rqp-fold` in clavia.css (340ms) plus a frame.
 const FOLD_MS = 360
 
@@ -698,8 +720,18 @@ export default function RequestPage() {
   // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
   // the version from it — "<Counterparty>'s markup" against `theirs`, "Our revision" against
   // `ours` — so those two are the real cases and the menu offers both rather than picking one.
-  const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | null>(null)
+  // `whose` set: the ⋯ menu's Upload Their Markup / Our Revision, uploaded at once. `ask`: the
+  // version menu's Upload a New Version, which names the version in a dialog first
+  const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | { d: IntakeDocument; ask: true } | null>(null)
+  // the file picked for Upload a New Version, while its dialog is open
+  const [versionUp, setVersionUp] = useState<{ d: IntakeDocument; file: File } | null>(null)
   const newVersionInput = useRef<HTMLInputElement>(null)
+  // Review as their changes: the rounds made on this page, by document, the one open, and the
+  // decisions on its points (by `docId:v`). On the page only — where a round is stored is a
+  // data-shape decision not made yet, so leaving the request drops them (reviewRound.ts)
+  const [rounds, setRounds] = useState<Record<string, Round[]>>({})
+  const [openRound, setOpenRound] = useState<{ docId: string; v: number } | null>(null)
+  const [decisions, setDecisions] = useState<Record<string, Record<number, Decision>>>({})
   // WHO SEES DELETE. Any signed-in user until roles exist
   // (dec.2026-10-31.intake-people-are-platform-users); `Legal Intake | Delete Request` checks
   // the same. Vinay's lawyer-or-admin answer of 2026-10-30 comes back with roles.
@@ -956,11 +988,23 @@ export default function RequestPage() {
     const target = newVersionFor.current
     newVersionFor.current = null
     if (!r || !target || !picked.length) return
-    const { d, whose } = target
     // LB-192: a new version is a Word .docx too; anything else is named and never uploaded
     const { ok: docx, message: refusedDocx } = splitDocx(picked)
     if (refusedDocx) toast.error(refusedDocx)
     if (!docx.length) return
+    // Upload a New Version names the version first, in its dialog; one file is one version
+    if ('ask' in target) {
+      setVersionUp({ d: target.d, file: docx[0]! })
+      return
+    }
+    await uploadVersion(target.d, docx, { whose: target.whose })
+  }
+
+  /** Upload the files and add each as the next version of `d` (Legal Document | Add); a
+   *  comment from the Upload a New Version dialog goes on that version in Activity. */
+  const uploadVersion = async (d: IntakeDocument, docx: File[], v: { whose: 'ours' | 'theirs'; name?: string; comment?: string }) => {
+    if (!r) return
+    const { whose } = v
     let results
     try {
       results = await upload.addFiles(docx)
@@ -974,8 +1018,16 @@ export default function RequestPage() {
         continue
       }
       try {
-        await addDocument({ documentId: d.id, file: toLegalFile(f), whose })
+        const added = await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })
         toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
+        // the comment goes on the version the automation wrote, as it numbered it
+        if (v.comment && added.versionN != null) {
+          try {
+            await addNote({ id: r.id, kind: 'note', text: v.comment, ref: { docId: d.id, v: added.versionN } })
+          } catch (failure) {
+            toast.error(failureMessage(failure, 'The version is in, but its comment could not be posted.'))
+          }
+        }
       } catch (failure) {
         toast.error(`${f.name} could not be added`, {
           description: failureMessage(failure, 'Legal Document | Add did not finish.'),
@@ -1260,10 +1312,12 @@ export default function RequestPage() {
     return () => window.removeEventListener('resize', unpin)
   }, [cmtFocus])
 
+  // A circular loader in the middle of the page until the request is read (asked 2026-11-02);
+  // the words stay as its label, for a screen reader
   if (loading) {
     return (
-      <div className="rqp-host">
-        <p className="pb-empty mx-alt">Loading this request…</p>
+      <div className="rqp-host rqp-page-loading" role="status" aria-label="Loading this request…">
+        <LoaderCircle className="size-6 animate-spin" aria-hidden />
       </div>
     )
   }
@@ -1308,6 +1362,33 @@ export default function RequestPage() {
   const deal = r.deal_info
   const cpName = cp?.name ?? null
   const missing = r.missing_details ?? []
+
+  // a round, opened, takes the request page's place (the prototype's mxRoundPage)
+  const roundDoc = openRound ? docs.find((d) => d.id === openRound.docId) : undefined
+  const round = roundDoc && rounds[roundDoc.id]?.find((x) => x.v === openRound!.v)
+  if (openRound && roundDoc && round) {
+    const key = `${roundDoc.id}:${round.v}`
+    return (
+      <RoundReview
+        round={round}
+        side={sideOf(cpName)}
+        title={shortTitle(roundDoc, cpName)}
+        decisions={decisions[key] ?? {}}
+        onDecide={(row, d) =>
+          setDecisions((all) => {
+            const mine = { ...all[key] }
+            if (d) mine[row] = d
+            else delete mine[row]
+            return { ...all, [key]: mine }
+          })
+        }
+        onBack={() => setOpenRound(null)}
+        // the response's text is responseBlocks(round, decisions); making it a .docx and adding
+        // it as the next version waits on the document automations
+        onRespond={() => toast('Creating our response is not available yet.')}
+      />
+    )
+  }
 
   const paperless = docs.length === 0
   const openDoc = (id: string, v?: number) => {
@@ -2493,16 +2574,25 @@ export default function RequestPage() {
             <div className="br-meta rqp-meta">
               <span className="rqp-id">{r.request_key}</span>
               <span className="mt-sep">·</span>
-              <span className="rqp-from">
-                From {submitter ?? 'someone in the business'}
-                {channel && (
-                  <>
-                    {' via '}
-                    <img className="rqp-via" src={channel.logo} alt="" />
-                    {channel.name}
-                  </>
-                )}
-              </span>
+              <span className="rqp-from">From {submitter ?? 'someone in the business'}</span>
+              {/* WHERE IT CAME IN, as the prototype's header has it ("From Priya Shah via
+                  Outlook"), set off with its own dot like the other parts (asked 2026-11-02), and
+                  said as the list's Source column says it: the channel's logo, the quill for one
+                  made in the app (Manual), or the source's name alone */}
+              {(channel || sourceLabel(r.source)) && (
+                <>
+                  <span className="mt-sep">·</span>
+                  <span className="rqp-from">
+                    {'via '}
+                    {channel ? (
+                      <img className="rqp-via" src={channel.logo} alt="" />
+                    ) : (
+                      isManualSource(r.source) && <ManualMark className="rqp-via-q" />
+                    )}
+                    {channel ? channel.name : sourceLabel(r.source)}
+                  </span>
+                </>
+              )}
               <span className="mt-sep">·</span>
               <span className="rqp-due" title={dueSourceSaid(r.due_source)}>
                 Due <Due due={r.due} done={!isOpen(r)} />
@@ -2799,6 +2889,57 @@ export default function RequestPage() {
               run: () => setVi(i === latestI ? null : i),
             }))
             .reverse()}
+          // the prototype's version menu (modules-work.js, docRow): under the versions, a rule,
+          // then Upload a New Version and Compare
+          actions={[
+            {
+              key: 'upload',
+              lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
+              name: 'Upload a New Version',
+              run: () => {
+                newVersionFor.current = { d: doc, ask: true }
+                newVersionInput.current?.click()
+              },
+            },
+            // COMPARE IS IN THE MENU BUT HIDDEN (asked 2026-11-02): the book has it out
+            // (feat.intake-documents.scope.compare) and `Legal Document | Compare` has no
+            // binding yet, so the item would only fail. Turn the flag on once both are done.
+            ...(COMPARE_IN_VERSION_MENU
+              ? [{ key: 'compare', lead: <span className="rqp-ver-add">{COMPARE13}</span>, name: 'Compare', run: () => toast('Compare is not available yet.') }]
+              : []),
+            // REVIEW AS THEIR CHANGES, HIDDEN (asked 2026-11-02): the version on show read as the
+            // other side's markup of the one before it. Offered on a version that is not a
+            // comparison, not v1, and has no round yet (the prototype's canReview)
+            ...(REVIEW_IN_VERSION_MENU && canReview(doc.versions, at, rounds[doc.id] ?? [])
+              ? [
+                  {
+                    key: 'review',
+                    lead: <span className="rqp-ver-add">{EYE13}</span>,
+                    name: `Review v${at + 1} as ${sideOf(cpName)}’s Changes`,
+                    run: () => {
+                      const made = roundFromVersions(doc.versions, at + 1, at)
+                      if (!made) return void toast(`v${at + 1} cannot be compared yet: its text is not read.`)
+                      setRounds((all) => ({ ...all, [doc.id]: [...(all[doc.id] ?? []), made] }))
+                      setOpenRound({ docId: doc.id, v: made.v })
+                    },
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+      {versionUp && (
+        <UploadVersionDialog
+          file={versionUp.file}
+          d={versionUp.d}
+          title={shortTitle(versionUp.d, cpName)}
+          counterparty={cpName}
+          onClose={() => setVersionUp(null)}
+          onUpload={(v) => {
+            const { d, file } = versionUp
+            setVersionUp(null)
+            void uploadVersion(d, [file], v)
+          }}
         />
       )}
       {menu?.kind === 'team' && menu.row && (

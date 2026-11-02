@@ -413,6 +413,8 @@ export function useAddRequestNote() {
        * The names are in `text` as well, which is where the thread reads them from.
        */
       mentions?: { userId?: string; name?: string }[]
+      /** the document version the note is on: a comment on an uploaded version */
+      ref?: { docId: string; v: number }
     }) => {
       // The automation's own parameters, typed, then spread — `__internals__` is added
       // below and so is deliberately not part of this type.
@@ -425,6 +427,7 @@ export function useAddRequestNote() {
         // An empty list is left off rather than sent, so a note that names nobody writes
         // nothing to the field.
         mentions: input.mentions?.length ? input.mentions : undefined,
+        ref: input.ref,
       }
       const envelope = await mutateAsync({
         data: {

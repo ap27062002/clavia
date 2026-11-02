@@ -8,10 +8,10 @@ import {
   CONTRACT_STATUS_LABEL,
   CONTRACT_TYPE_LABEL,
   labelOf,
-  memberName,
+  personName,
   useContracts,
   useCounterparties,
-  useMemberIndex,
+  usePeople,
   type ContractRow,
   type ContractStatus,
 } from '@/data'
@@ -80,7 +80,7 @@ const tabs = CONTRACT_STATUSES.map(statusTab)
 
 export default function RequestsListScreen() {
   const { contracts, loading, error } = useContracts()
-  const index = useMemberIndex()
+  const people = usePeople()
   const { data: counterparties } = useCounterparties()
   const navigate = useNavigate()
 
@@ -88,10 +88,11 @@ export default function RequestsListScreen() {
     const cpName = new Map((counterparties ?? []).map((c) => [c.id, c.name ?? c.counterparty_key]))
     return contracts.map((c) => ({
       ...c,
-      requesterName: memberName(index, c.requester) ?? '',
+      // `requester` holds a platform user id; a cleared or unknown one shows as —
+      requesterName: personName(people, c.requester) ?? '',
       counterpartyName: (c.counterparty && cpName.get(c.counterparty)) || '',
     }))
-  }, [contracts, counterparties, index])
+  }, [contracts, counterparties, people])
 
   const status = error ? (
     <p className="pb-empty mx-alt">These contracts could not be loaded. Check your connection and try again.</p>

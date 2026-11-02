@@ -58,7 +58,7 @@ export interface ContractRow {
   title?: string
   /** contract_review | new_contract | legal_question | signature */
   type?: string
-  /** an OBJ_lb_member row id */
+  /** a platform USER id (was a member key until dec 2026-11-02; "" when cleared) */
   requester?: string
   team?: string
   status?: ContractStatus
@@ -172,7 +172,7 @@ export interface ReviewClauseRow {
   /** the OBJ_lb_playbook_clause key it was graded against */
   playbook_clause?: string
   decision?: ClauseDecision
-  /** a member key */
+  /** a platform USER id (was a member key until dec 2026-11-02) */
   decided_by?: string
   /** epoch ms */
   decided_at?: number
@@ -201,6 +201,7 @@ export interface ContractVersionRow {
   document: string
   number?: number
   name?: string
+  /** a platform USER id (was a member key until dec 2026-11-02) */
   by?: string
   by_label?: string
   /** ours | theirs */
@@ -220,6 +221,7 @@ interface ContractActivitySeedRow {
   activity_key: string
   contract?: string
   seq?: number
+  /** a platform USER id (was a member key until dec 2026-11-02) */
   who?: string
   who_label?: string
   what?: string
