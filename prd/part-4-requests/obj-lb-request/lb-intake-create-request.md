@@ -39,8 +39,8 @@ chg.2026-10-29.intake-moves-to-legal-objects, and the two rules below that a per
 carried onto that page under new ids, so nothing here is the only copy of a decision.
 
 The automation behind it is `LB | intake.create_request`, at saved version 3
-(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:6`), which is the version the platform
-has live (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25`). So every quote below is
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:6`), which is the version the platform
+has live (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:25`). So every quote below is
 from the definition that runs.
 
 Somebody fills the short form in and presses Submit Request, or a channel hands an ask in. One automation then does the whole of it: it works out who is filing, checks the payload, picks the next request number, derives the pipeline and the stage, stores the row, stores any attached document with a first version, puts the submission on the activity thread, and finishes by checking the details and running the routing rules.
@@ -476,7 +476,7 @@ proof: none
 |---|---|---|---|---|---|---|
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx "the legal request keeps it as text, not as a lookup" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal row is not written; the request stores its key when the caller gives one | n/a: the deal row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "deal_key" |
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | the member row is read to work out who is filing, and is never written | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "objects[0].properties.member_key" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | no member row is read or written: since dec.2026-11-02.no-member-records the actor is the signed-in platform user, and the member key the resolver returns is always blank | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "member_key: ''," |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread | obj-lb-request.l.thread | keep | nothing of this app is written: the thread handle is stored on the request as it was given | n/a: the thread lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "thread_id" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread-message | obj-lb-request.l.thread-message | keep | nothing of this app is written: the message handle is stored on the request as it was given | n/a: the message lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "message_id" |
 

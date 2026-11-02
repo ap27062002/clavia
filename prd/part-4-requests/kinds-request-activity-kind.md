@@ -25,7 +25,7 @@ refused — see obj-lb-request-activity.c.postable-kind.
 reads this list is no longer the one the app runs: `Legal Intake | Add Note` writes `legal_activity`
 and knows a reply and a note only (`fe:data/intakeActions.ts "Those are the only two kinds the automation knows"`),
 so **Comment cannot be posted at all**, and a kind outside the two is not refused but written as a
-note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "ev: reply ? 'reply' : 'note'"`).
+note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note'"`).
 The whole of this list is therefore the record of a superseded layer, kept here under
 chg.2026-10-29.intake-moves-to-legal-objects. It is still declared on the stored object, the object
 still exists, and nothing the app calls reads either of them.
@@ -51,8 +51,8 @@ them, and which the Contracts and Intake action pages carry in full:
   named for them here — and none of them writes this list any more. All three moved to
   `legal_activity` under LB-73, where the field that says what a row is is `ev` and not `kind`, and
   each of them now writes `ev: clavia` rather than a value of this list
-  (`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json "instead of OBJ_lb_request_activity"`
-  and `be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json "clavia"`). So the only
+  (`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json "legal_activity"`
+  and `be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json "clavia"`). So the only
   writers this list has left are the four superseded `LB | intake.*` automations, which nothing calls
   (`fe:data/automationTypes.ts "The five retired intake automations"`). The list that replaced it
   is kind.legal-activity-ev, an added row of chg.2026-10-29.intake-moves-to-legal-objects that this
@@ -90,7 +90,7 @@ them, and which the Contracts and Intake action pages carry in full:
 | kind.obj-lb-request-activity-kind.reply | `reply` | Reply | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "reply" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "portal = (kind == 'reply')" |
 | kind.obj-lb-request-activity-kind.version | `version` | Version | removed | n/a: nothing saved writes one yet; it stays in the list and the documents part owes it (pm:answers.md "all three stay, and each is written when the part that owns it is written") | n/a: it would name a document version, through obj-lb-request-activity.l.version-ref, which nothing fills | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "version" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "ENTITY_ID:OBJ_lb_document_version" |
 | kind.obj-lb-request-activity-kind.status | `status` | Status | removed | obj-lb-request.lb-intake-change-status | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "status" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "status" · pm:answers.md "say both, as two entries" |
-| kind.obj-lb-request-activity-kind.assign | `assign` | Assignment | removed | obj-lb-request.lb-intake-route-request | obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "assign" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json "assign" |
+| kind.obj-lb-request-activity-kind.assign | `assign` | Assignment | removed | obj-lb-request.lb-intake-route-request | obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "assign" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_3.json "assign" |
 | kind.obj-lb-request-activity-kind.email | `email` | Email | removed | n/a: nothing saved writes one yet; it stays in the list and the channels part, part-9, owes it (pm:answers.md "all three stay, and each is written when the part that owns it is written") | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "email" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "via" |
 | kind.obj-lb-request-activity-kind.clavia | `clavia` | Clavia | removed | n/a: nothing saved writes one yet; it stays in the list and Clavia's own first pass, carried by actor.clavia, owes it (pm:answers.md "all three stay, and each is written when the part that owns it is written") | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "clavia" · pm:request-2026-10-28.md "does the first pass on each one" |
 

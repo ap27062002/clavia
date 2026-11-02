@@ -39,7 +39,7 @@ export interface PlaybookRow {
   description?: string
   status?: PlaybookStatus
   /**
-   * NOT READ. It held a member key, and a new playbook no longer writes one: the owner is
+   * NOT READ. It held a member key (a platform user id since dec 2026-11-02); the owner is
    * `ownerUserId`, the platform user who was signed in when the row was created. Kept on
    * the type because old rows still carry a value.
    */
@@ -104,7 +104,7 @@ export interface PlaybookVersionRow {
   playbook: string
   number: number
   name?: string
-  /** NOT READ: a member key the automations still write. The author is `ownerUserId`. */
+  /** NOT READ: a platform user id since dec 2026-11-02 (was a member key). The author is `ownerUserId`. */
   by?: string
   /** A name the automations stored. Read only when `ownerUserId` names nobody this app can see. */
   by_label?: string

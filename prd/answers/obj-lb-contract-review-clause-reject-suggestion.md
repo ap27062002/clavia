@@ -56,7 +56,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **outside**: n/a, nothing leaves Legal Brain; the counterparty sees nothing until a version is sent.
 - **same-time**: [obj-lb-contract-review-clause.r.a-stale-redline-is-refused](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Two people deciding one clause at once (unknown; open: q.obj-lb-contract-review-clause-two-people-same-clause).
 - **time**: n/a, it takes effect at once.
-- **who-may**: [obj-lb-contract-review-clause.r.who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Who may accept, reject and edit (unknown; open: q.obj-lb-contract-review-clause-who-may-redline).
+- **who-may**: [obj-lb-contract-review-clause.r.who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Only someone with an app Legal role may start, decide or complete a review (today; open: q.obj-lb-contract-review-clause-who-may-redline).
 
 ## 8. Where the screen says something else
 
@@ -65,12 +65,12 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-contract-review-clause.r.a-stale-redline-is-refused](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Two people deciding one clause at once (unknown; open: q.obj-lb-contract-review-clause-two-people-same-clause).
-- [obj-lb-contract-review-clause.r.who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Who may accept, reject and edit (unknown; open: q.obj-lb-contract-review-clause-who-may-redline).
+- [obj-lb-contract-review-clause.r.who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) · Only someone with an app Legal role may start, decide or complete a review (today; open: q.obj-lb-contract-review-clause-who-may-redline).
 
 ## 10. Open questions on the way
 
 - [q.obj-lb-contract-review-clause-where-redline-work-is-saved](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) (one-way door, open): Where should the web Review screen save accepted, rejected and edited text while a review is in progress, and when a review is finished? The Word add-in never makes a version: it edits the open .docx through Word, and Word's own save is the only history; the backend keeps only the analysis. The web has no Word file, its text is one block of HTML on a document version, and no code splits it by clause yet. Whatever is picked, the Word add-in writes the same contract and review-clause rows, so a new field there changes its records too. If no answer: wait.
-- [q.obj-lb-contract-review-clause-who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) (one-way door, open): Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Today every review write needs a member row. Intake moved to "any signed-in user may act until roles exist" (dec.2026-10-31.intake-people-are-platform-users), but that decision left contracts and reviews on member rows. If no answer: wait.
+- [q.obj-lb-contract-review-clause-who-may-redline](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) (one-way door, open): Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Since dec.2026-11-02.no-member-records no member row is read: the review automations and the screen let only a signed-in holder of an app Legal role start, decide or complete a review. Intake lets any signed-in user act (dec.2026-10-31.intake-people-are-platform-users). Is the Legal role who should redline? If no answer: wait.
 - [q.obj-lb-contract-review-clause-two-people-same-clause](../part-7-contracts/obj-lb-contract-review-clause/00-about.md) (two-way door, open): Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen? If no answer: the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere.
 
 See also: [the obj-lb-contract-review-clause page](../part-7-contracts/obj-lb-contract-review-clause/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

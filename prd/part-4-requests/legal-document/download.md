@@ -51,8 +51,8 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "publicAcl: false, accessScope: 'USER'"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
   - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
@@ -64,7 +64,7 @@ marked files older than 24 hours; files made before the marker, and every file a
 are never touched. A person whose link is older than a day presses Download again.
 
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
-**Where** the person who pressed Download is legal (a member whose role is admin or lawyer), **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+**Where** the person who pressed Download is legal (they hold an app Legal role, read from the platform; no member record is read, dec.2026-11-02.no-member-records), or the request is assigned or delegated to them, **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
 
 ```rule
 id: legal-document.download.r.the-copy-holds-only-threads-the-person-may-read
@@ -73,12 +73,14 @@ uses: [legal-comment.f.mentions, legal-comment.f.author]
 cases: [who-may]
 states: []
 status: today
-questions: [q.legal-document-download-invited-legal]
+decision: dec.2026-11-02.no-member-records
+questions: []
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
 **The assignee half of this is settled since 2026-11-01, against what ships.** Under
@@ -86,8 +88,9 @@ dec.2026-11-01.teams-and-roles-decide-visibility a Non-Legal reader, assignee or
 reads only the comments they are tagged in, so the server's carve-out that hands every thread to
 whoever the request is assigned or delegated to is a defect for the developers, recorded as
 `f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md` — a findings row, not
-a rewrite of this `today` rule, which keeps saying what the code does. Who counts as legal by member
-status is still open (q.legal-document-download-invited-legal).
+a rewrite of this `today` rule, which keeps saying what the code does. Who counts as legal is no longer a member's role
+or status: since dec.2026-11-02.no-member-records it is whoever holds an app Legal role, which
+answers q.legal-document-download-invited-legal.
 
 #### legal-document.download.r.only-the-threads-of-that-version · The copy holds the threads made on that version only
 **When** a version is downloaded, **the system shall** put in only the threads made on that version (or carried onto it from Word) and leave out deleted threads, so an older version's copy never carries comments about words it does not have.
@@ -103,7 +106,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -120,8 +123,8 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "nothing to make: a signed copy, or a version with no file and no text"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "nothing to make: a signed copy, or a version with no file and no text"
   - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
   - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
 ```
@@ -140,7 +143,7 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "return no + [error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "return no + [error: 'no such document']"
   - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 
@@ -185,7 +188,7 @@ case: who-may
 states: []
 given:
   - v1 of a document has two threads, one mentioning the person who asked and one that does not
-when: a lawyer presses Download on v1
+when: a lawyer who holds the app's Legal role presses Download on v1
 then:
   - the Word file holds both threads with their replies
   - read back: the person who asked, pressing Download on v1, gets a file with only the thread that mentions them
@@ -199,7 +202,7 @@ case: who-may
 states: []
 given:
   - v1 of Lumen-Acme-Mutual-NDA-TEST has one thread, written by a lawyer and mentioning nobody
-when: a signed-in user who is not a member and is not named in it presses Download on v1
+when: a signed-in user who holds no Legal role, does not have the request and is not named in it presses Download on v1
 then:
   - the Word file holds the document and no comment
 proof: none
@@ -296,7 +299,8 @@ recommended: only a member whose status is member counts as legal, and an invite
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: neither option: member records are no longer read, and legal is whoever holds an app Legal role (dec.2026-11-02.no-member-records, pm:request-2026-11-02-no-member-records.md "App Legal role (Recommended)"). A member's status no longer matters because nothing reads it
 ```
 
 ```question

@@ -17,9 +17,9 @@ import {
   conditionInWords,
   failureMessage,
   labelOf,
-  memberName,
+  personName,
   toPayload,
-  useMemberIndex,
+  usePeople,
   useRoutingRules,
   useUpdateRoutingRule,
   type RoutingRuleRow,
@@ -34,7 +34,9 @@ const NO_NEW_RULE = 'Writing a rule here is not available yet.'
 
 export default function RoutingRulesPage() {
   const { data: rules, loading, error } = useRoutingRules()
-  const index = useMemberIndex()
+  const people = usePeople()
+  // `assign_to` holds a platform user id; a cleared or unknown one names nobody
+  const assignee = (r: RoutingRuleRow) => personName(people, r.assign_to)
   const updateRule = useUpdateRoutingRule()
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -73,7 +75,7 @@ export default function RoutingRulesPage() {
       key: 'assign',
       label: 'Assign to',
       render: (r) => {
-        const who = memberName(index, r.assign_to)
+        const who = assignee(r)
         return who ? (
           <span className="mx-rule-who">
             <Face name={who} className="pb-av" />
@@ -83,7 +85,7 @@ export default function RoutingRulesPage() {
           <span className="mx-none">No one</span>
         )
       },
-      sortValue: (r) => (memberName(index, r.assign_to) ?? '~').toLowerCase(),
+      sortValue: (r) => (assignee(r) ?? '~').toLowerCase(),
     },
     {
       key: 'handle',
@@ -158,7 +160,7 @@ export default function RoutingRulesPage() {
             columns={columns}
             tabs={[]}
             searchPlaceholder="Search routing rules"
-            searchText={(r) => [nameOf(r), whenOf(r), memberName(index, r.assign_to) ?? '', handledBy(r)].join(' ')}
+            searchText={(r) => [nameOf(r), whenOf(r), assignee(r) ?? '', handledBy(r)].join(' ')}
             defaultSort={{ key: 'n', dir: 1 }}
             // a narrow window: Rule, Assign to and Handled by narrow with an ellipsis, so Due in
             // and On stay in the card (LB-273)

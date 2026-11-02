@@ -48,7 +48,7 @@ sources:
 ```
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
-**If** the member picked is not on the legal side of the team, **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today, and the member record's own side column is the only thing that could be tested.
+**If** the member picked is not on the legal side of the team, **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today. The member record's side column was the only thing that could have been tested; since dec.2026-11-02.no-member-records no member row is read, and the side the retired resolver reports is legal exactly when the person holds an app Legal role.
 
 ```rule
 id: obj-lb-request.assign.r.only-the-legal-side-may-be-picked
@@ -64,7 +64,7 @@ proofs: []
 sources:
   - pm:answers.md "any member on the legal side, and the picker offers nobody else"
   - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json "side"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "side = lower(effective.side)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "String side = legal ? 'legal' : 'business'"
 ```
 
 #### obj-lb-request.assign.r.unassign-is-the-same-control · The same picker takes a request off somebody

@@ -442,6 +442,12 @@ Keeping one export per backend item retired `Legal Intake | Update Draft` export
 | f.2026-11-02-code-only-scope-row | skill gap | feat.intake-list.scope.paging was an `in` scope row whose only source was the app's own code. K67 blocks a decided rule that quotes only the prototype, but nothing blocks one that quotes only the code on a book the PM confirms | the row before 2026-11-02 quoted only fe:clavia/intake/IntakeListScreen.tsx:5 | nothing now; a skill fix in unify-apps/product-book |
 | ~~f.2026-11-02-update-field-takes-any-caller~~ | **FIXED by Update Field v11 (2026-11-02)** — the server now refuses a status, stage or due change from anyone but the assignee or a legal admin, and an assignee change from anyone but a legal admin (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "Only the assignee or a legal admin can change the status, so nothing was changed."`); proven with direct calls from hk2 off the Legal team (refused) and on it (saved), see `backend/docs/automations/legal-intake-update-field-who-may.md` | pm:answers.md "Assigned to: legal admin only" | nothing |
 
+## From the no-member-records change (2026-11-02)
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.2026-11-02-deal-team-title-has-no-source | book | The PM answered that a deal-team entry's part is the job title copied from the person's member row (q.legal-activity-change-deal-team-title-from-the-member-row). dec.2026-11-02.no-member-records stopped every read of member rows, and the app keeps no title for a platform user, so Add a stakeholder now sends no title and no side and the side defaults to business. The decided rule has nothing left to copy; the PM needs to say where the part comes from now | fe:clavia/intake/RequestPage.tsx "No title or side is sent: nothing of the app's" | legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side |
+
 ## From the chat ↔ playbook QA pass (2026-11-02, fix/chat-playbook-faults)
 
 | id | kind | what | evidence | what it blocks |

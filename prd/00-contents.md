@@ -138,7 +138,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
-| [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 3 | 3 |
+| [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 2 | 3 |
 | [Accept every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-all.md) | obj-lb-contract-review-clause.accept-all | action | draft | 1 | 1 | 0 |
 | [Accept one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md) | obj-lb-contract-review-clause.accept-suggestion | action | draft | 1 | 1 | 0 |
 | [Edit one clause's wording on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/edit-clause.md) | obj-lb-contract-review-clause.edit-clause | action | draft | 3 | 3 | 1 |
@@ -225,6 +225,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [An editor session closes when a sync finds the file idle for 10 minutes, whether or not its text changed](decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md) | dec.2026-11-02.an-editor-session-closes-on-idle | decision | agreed | 0 | 0 | 0 |
 | [A Download's Word copy is swept 24 hours after it was made, and only copies Download itself marked](decisions/dec.2026-11-02.download-copies-are-swept-after-a-day.md) | dec.2026-11-02.download-copies-are-swept-after-a-day | decision | agreed | 0 | 0 | 0 |
 | [The Word sync and the Word comment read run for the editor timer, or for a signed-in caller who may already act on the document](decisions/dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act.md) | dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act | decision | agreed | 0 | 0 | 0 |
+| [No part of the app reads member records; people are the app's platform users everywhere](decisions/dec.2026-11-02.no-member-records.md) | dec.2026-11-02.no-member-records | decision | agreed | 0 | 0 | 0 |
 | [A playbook comment is a legal_comment row with a playbook and a clause, read and written through one gated automation](decisions/dec.2026-11-02.playbook-comments-are-legal-comments.md) | dec.2026-11-02.playbook-comments-are-legal-comments | decision | agreed | 0 | 0 | 0 |
 | [Playbook comments behave as ChargePoint UAT's artifact comments do](decisions/dec.2026-11-02.playbook-comments-follow-chargepoint.md) | dec.2026-11-02.playbook-comments-follow-chargepoint | decision | agreed | 0 | 0 | 0 |
 | [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |

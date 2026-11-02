@@ -469,7 +469,8 @@ export interface RequestActivityRow {
   request?: string
   /**
    * NOT SET for a legal row: who did it is `who_user_id` and `who_label`. Only a contract's
-   * own seeded activity, drawn beside a request's, still carries a member row id here.
+   * own seeded activity, drawn beside a request's, carries a platform user id here (a member
+   * key until dec 2026-11-02).
    */
   who?: string
   /** who it was, as the legal row names them — "Clavia", a counterparty's name */
@@ -650,7 +651,7 @@ export interface RoutingRuleRow {
   name?: string
   rule_order?: number
   conditions?: RoutingRuleCondition[]
-  /** an OBJ_lb_member row id */
+  /** a platform USER id (was a member key until dec 2026-11-02; "" when cleared) */
   assign_to?: string
   handling?: string
   due_days?: number

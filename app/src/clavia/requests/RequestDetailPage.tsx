@@ -12,8 +12,8 @@ import {
   ENTITY,
   failureMessage,
   labelOf,
-  memberName,
   mergeActivity,
+  personName,
   playbookOf,
   useAddRequestNote,
   useContract,
@@ -24,7 +24,7 @@ import {
   useDocumentVersions,
   useLinkedRequest,
   useMatchContract,
-  useMemberIndex,
+  usePeople,
   usePlaybook,
   usePlaybooks,
   useRefresh,
@@ -93,7 +93,7 @@ function PageNote({ children }: { children: React.ReactNode }) {
 
 function ContractPage({ contract }: { contract: ContractRow }) {
   const navigate = useNavigate()
-  const index = useMemberIndex()
+  const people = usePeople()
   const { data: counterparties } = useCounterparties()
   const key = contract.contract_key
   const linkedId = contract.legalRequestId || undefined
@@ -135,7 +135,8 @@ function ContractPage({ contract }: { contract: ContractRow }) {
   }
 
   const status = (contract.status ?? 'new') as ContractStatus
-  const requester = memberName(index, contract.requester)
+  // a platform user id; a cleared or unknown one names nobody
+  const requester = personName(people, contract.requester)
   const counterparty =
     (contract.counterparty && counterparties?.find((c) => c.id === contract.counterparty)?.name) ||
     contract.counterparty ||
@@ -257,7 +258,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
                 <div key={a.id} className="flex gap-2 text-sm">
                   <span className="w-32 flex-none text-xs text-[var(--cv-text-soft)]">{day(a.at)}</span>
                   <span>
-                    <b>{a.who_label || memberName(index, a.who) || 'Someone'}</b> {a.what || a.message_body}
+                    <b>{a.who_label || personName(people, a.who) || 'Someone'}</b> {a.what || a.message_body}
                     {a.kind === 'note' && <span className="ml-1.5 text-xs text-[var(--cv-text-soft)]">(internal note)</span>}
                   </span>
                 </div>

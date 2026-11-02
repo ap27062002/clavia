@@ -590,7 +590,8 @@ export type DecideClauseInput = {
   /** 1 to 200 items, each 160 characters or fewer. Deduplicated. */
   clause_keys: string[]
   /** REQUIRED here, and here only — every other `*_member_key` in this file is optional.
-   *  Easy to make uniformly optional by mistake. */
+   *  Easy to make uniformly optional by mistake. Despite the name, every `*_member_key`
+   *  input now carries the caller's platform user id (dec 2026-11-02: no member records). */
   by_member_key: string
   /** At least one of `status` or `decision` must be given, or the automation answers
    *  `'Give a status or a decision to set.'` The compiler cannot express that, so it stays

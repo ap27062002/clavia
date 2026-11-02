@@ -9,6 +9,11 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-02: chg.2026-11-02.no-member-records — no automation or screen reads member records; people are the app's platform users, legal is the app Legal role, and stored member keys were migrated to user ids (unmatched sample people cleared).
+- 2026-11-02: chg.2026-11-02.review-as-their-changes — Review v<n> as <side>’s Changes is in the code and hidden: a round from two versions, the review page and the response text, with no server part; storage and compare stay open.
+- 2026-11-02: chg.2026-11-02.version-popover — the version list ends, under a rule, with Upload a New Version, which names the version in a dialog as the prototype does; Compare is in the code and hidden.
+- 2026-11-02: chg.2026-11-02.request-page-via — the request page's header says where the request came in, after who it is from and set off with its own dot: via the channel's logo and name, or via the quill and Manual for one made in the app.
+- 2026-11-02: chg.2026-11-02.request-page-loader — the request page shows one circular loader in the middle of the page until the request is read, not the words Loading this request… at its top left; the words stay as the loader's label.
 - 2026-11-02: chg.2026-11-02.playbook-comments — comments on a playbook behave as ChargePoint UAT's artifact comments do (dec.2026-11-02.playbook-comments-follow-chargepoint), stored on legal_comment with a playbook and a clause and read and written only through one gated automation (dec.2026-11-02.playbook-comments-are-legal-comments).
 - 2026-11-02: chg.2026-11-02.who-may-change-a-request — status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning is a legal admin's only (dec.2026-11-02.who-may-change-a-request). The screens follow it, and the server refuses everyone else from Update Field v11.
 - 2026-11-02: chg.2026-11-02.intake-column-sort — a column's heading sorts the Intake list on the server, as the prototype's table does; a press keeps the rows and the column widths on screen. Also opens q.legal-activity-update-field-who-may-change-status-assignee-done for the PM.

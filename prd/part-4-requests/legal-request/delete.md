@@ -98,7 +98,7 @@ examples: [legal-request.delete.x.the-number-stays-used]
 proofs: []
 sources:
   - pm:answers.md "keep the number reserved so it is never handed out again"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "INCREMENT"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "INCREMENT"
 ```
 
 ## 3. Examples
