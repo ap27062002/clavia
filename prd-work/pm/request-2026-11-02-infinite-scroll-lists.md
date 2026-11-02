@@ -17,3 +17,5 @@ why showing this footer now 71
 intake?page=3 while URL params you are sending page. I think anywhere in infinite scroll based pagination, this does not happen.
 
 Been in intake when I'm scrolling down, why it is for a brief moment shows that loading more. Shouldn't that loading be done before I reach at bottom itself?
+
+Currently, when I add or remove some filters, there is a lot of layout shifts, and most of the layout shift is occurring because of the open count. The count hides for sometimes and then come back. So I think when we don't have count of open index, I think zero count should be shown.

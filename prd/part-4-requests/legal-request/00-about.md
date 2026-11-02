@@ -602,7 +602,7 @@ proof: none
 Today no read of a request asks anything. Every screen reads `legal_request`, `legal_activity` and `legal_document` through one general data source that serves every object in the app, and the browser names the object and writes the whole filter itself, so the store returns whatever the call asks for to anybody signed in. That includes the two narrowings LB-85 put on the requester view: the requester view asks for the marked rows only, but the same data source answers a call that leaves the clause out. A filter the browser writes is the app being polite, not a boundary, and it stays that way while the general data source is open to every object. The one read with a test of its own on the server is `Legal Intake | Get Request`, which LB-84 gated, and the app never calls it.
 
 #### legal-request.r.the-intake-list-counts-what-the-server-counts · Every number on the Intake list is a total the server states
-**The system shall** show beside each view and each filter choice on the Intake list the total that a one-row read of that view, with the filters ticked now, states; it **shall** count no deleted request and no draft, and show nothing in a count's place until its read answers. There is no count line under the table: the list loads as you scroll (feat.intake-list.scope.paging), and the prototype's list has none.
+**The system shall** show beside each view and each filter choice on the Intake list the total that a one-row read of that view, with the filters ticked now, states; it **shall** count no deleted request and no draft. While a count is read again after a change, the last number stays in its place, and before any number has answered the place says 0, so the filter bar never shifts as counts come and go. There is no count line under the table: the list loads as you scroll (feat.intake-list.scope.paging), and the prototype's list has none.
 
 ```rule
 id: legal-request.r.the-intake-list-counts-what-the-server-counts
@@ -617,7 +617,8 @@ examples: [legal-request.x.the-open-view-says-14]
 proofs: []
 sources:
   - fe:clavia/intake/IntakeListScreen.tsx:98 "const n = useRequestCount(filters)"
-  - fe:clavia/intake/IntakeListScreen.tsx:99 "return <span className={className}>{n ?? ''}</span>"
+  - fe:clavia/intake/IntakeListScreen.tsx:107 "return <span className={className}>{n ?? last.current ?? 0}</span>"
+  - pm:request-2026-11-02-infinite-scroll-lists.md:21 "I think zero count should be shown"
   - fe:data/intakeRecords.ts:1806 "// never a deleted request, never an unsubmitted draft"
   - pm:request-2026-11-02-infinite-scroll-lists.md:15 "why showing this footer now 71"
 ```
@@ -633,12 +634,12 @@ when: Priya opens the Intake list on the Open view and ticks no filter
 then:
   - the view picker says Open 14, and the deleted request and the draft are in no count
   - nothing under the table counts the rows
-  - while a view's count read is still out its place beside the view's name is blank, never 0
+  - while a view's first count read is still out its place beside the view's name says 0, and after Priya ticks a filter the old number stays until the new one answers
 proof: none
 ```
 
 #### legal-request.r.the-intake-list-loads-in-three-reads · The Intake list draws its rows, its counts and its people from separate reads, and its address holds what is asked for
-**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, a blank beside each count still out, and Loading people… in a people menu still waiting; it **shall** keep the view, the filters and the search in the address, so a link opens the same list, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared.
+**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters and the search in the address, so a link opens the same list, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared.
 
 ```rule
 id: legal-request.r.the-intake-list-loads-in-three-reads
@@ -670,7 +671,7 @@ given:
 when: she sends the address to Tom, who opens it, and then presses Clear filters
 then:
   - Tom's list opens on Following at the top, with Waiting ticked, and says Loading… until its rows answer
-  - each count beside a view stays blank until its own read answers
+  - each count beside a view says 0 until its own read answers, never blank
   - Clear filters takes the ticks off and starts again at the top of Following, with every request he follows
 proof: none
 ```

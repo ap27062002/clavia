@@ -93,10 +93,18 @@ const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFi
   due: p.due[0] as DueWindow | undefined,
 })
 
-/** How many rows a filter set lists, as the reference's faint number beside a choice. */
+/**
+ * How many rows a filter set lists, as the reference's faint number beside a choice.
+ *
+ * NEVER BLANK (asked 2026-11-02). A count going blank while its read is out, then coming
+ * back, shifted the whole filter bar on every tick. So while a new count is read the last
+ * one stays, and before any count has answered the place says 0.
+ */
 function Count({ filters, className = 'mx-fpop-n' }: { filters: RequestFilters; className?: string }) {
   const n = useRequestCount(filters)
-  return <span className={className}>{n ?? ''}</span>
+  const last = useRef<number | undefined>(undefined)
+  if (n !== undefined) last.current = n
+  return <span className={className}>{n ?? last.current ?? 0}</span>
 }
 
 const Chev = () => (

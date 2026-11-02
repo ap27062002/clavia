@@ -21,7 +21,7 @@ The Playbooks list has no page in the book: `part-2-playbooks/` is empty. Its ha
 | screen.intake-list.list-end | added | screens/part-4-requests.md | the end of the table coming into reach starts the next read; shows Loading more… or Retry only while it waits or fails |
 | screen.intake-list.prev-page | changed | screens/part-4-requests.md | gone from the code, on purpose |
 | screen.intake-list.next-page | changed | screens/part-4-requests.md | gone from the code, on purpose |
-| legal-request.r.the-intake-list-counts-what-the-server-counts | changed | part-4-requests/legal-request/00-about.md | no count line under the table any more |
+| legal-request.r.the-intake-list-counts-what-the-server-counts | changed | part-4-requests/legal-request/00-about.md | no count line under the table any more; a count keeps its last number while it is read again, and says 0 before any has answered |
 | legal-request.r.the-intake-list-loads-in-three-reads | changed | part-4-requests/legal-request/00-about.md | the address holds view, filters and search, never the scroll |
 
 ## 3. New and changed rows in full
