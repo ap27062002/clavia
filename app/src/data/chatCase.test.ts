@@ -11,6 +11,10 @@ import {
   casesOf,
   hasMoreOf,
   historyListParameters,
+  HISTORY_ORDER,
+  LISTED_SOURCES,
+  mergeCaseLists,
+  PINNED_ORDER,
   railRowsOf,
   unmark,
   deleteParameters,
@@ -210,6 +214,55 @@ describe('railRowsOf', () => {
 
   it('dates a row by its last message when the list carries one', () => {
     expect(railRowsOf([{ caseId: 'e_1', lastFanMessageTime: 900, modifiedTime: 500 }], {}, false)[0]!.at).toBe(900)
+  })
+})
+
+describe('reading New Chat conversations as well', () => {
+  it("lists the untagged conversations and New Chat's", () => {
+    expect(LISTED_SOURCES).toEqual([undefined, 'new_chat'])
+  })
+
+  it('sends chatSource only for a tagged read: no tag reads the untagged ones', () => {
+    expect(caseListParameters({ pinned: false, chatSource: 'new_chat' })).toMatchObject({ chatSource: 'new_chat' })
+    expect(caseListParameters({ pinned: false })).not.toHaveProperty('chatSource')
+    expect(historyListParameters({ pinned: false, sort: 'recent', chatSource: 'new_chat' })).toMatchObject({ chatSource: 'new_chat' })
+    expect(historyListParameters({ pinned: false, sort: 'recent' })).not.toHaveProperty('chatSource')
+  })
+})
+
+describe('mergeCaseLists', () => {
+  const c = (caseId: string, modifiedTime: number, summary = caseId) => ({ caseId, modifiedTime, summary })
+  const ids = (r: { cases: { caseId: string }[] }) => r.cases.map((x) => x.caseId)
+
+  it('merges two newest-first reads into one newest-first list', () => {
+    const playbook = [c('p1', 50), c('p2', 10)]
+    const home = [c('h1', 40), c('h2', 30), c('h3', 5)]
+    expect(ids(mergeCaseLists([playbook, home], HISTORY_ORDER.recent))).toEqual(['p1', 'h1', 'h2', 'p2', 'h3'])
+  })
+
+  it('stops at the limit and says how many of each read it used', () => {
+    const r = mergeCaseLists([[c('p1', 50), c('p2', 10)], [c('h1', 40), c('h2', 30)]], HISTORY_ORDER.recent, 3)
+    expect(ids(r)).toEqual(['p1', 'h1', 'h2'])
+    expect(r.taken).toEqual([1, 2])
+  })
+
+  it('keeps each read in its own order, comparing only the heads', () => {
+    // the platform orders by the last message, which the rows do not carry
+    expect(ids(mergeCaseLists([[c('p1', 10), c('p2', 60)], [c('h1', 30)]], HISTORY_ORDER.recent))).toEqual(['h1', 'p1', 'p2'])
+  })
+
+  it('orders by name for A to Z and Z to A, ignoring search marks', () => {
+    expect(ids(mergeCaseLists([[c('1', 0, '**Alpha**'), c('2', 0, 'Delta')], [c('3', 0, 'Bravo')]], HISTORY_ORDER.az))).toEqual(['1', '3', '2'])
+    expect(ids(mergeCaseLists([[c('2', 0, 'Delta'), c('1', 0, 'Alpha')], [c('3', 0, 'Bravo')]], HISTORY_ORDER.za))).toEqual(['2', '3', '1'])
+  })
+
+  it('orders pinned rows by when the case was made, newest first', () => {
+    const p = (caseId: string, createdTime: number) => ({ caseId, createdTime })
+    expect(ids(mergeCaseLists([[p('a', 9), p('b', 1)], [p('c', 5)]], PINNED_ORDER))).toEqual(['a', 'c', 'b'])
+  })
+
+  it('lists a case once', () => {
+    expect(mergeCaseLists([[c('x', 5)], [c('x', 5)]], HISTORY_ORDER.recent).cases).toHaveLength(1)
   })
 })
 
