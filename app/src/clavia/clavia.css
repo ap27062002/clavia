@@ -37,6 +37,8 @@
   --radius: var(--cv-radius);
   --radius-lg: var(--cv-radius-lg);
   --rail-w: var(--cv-rail-w);
+  /* the comments pane's width, beside a request's document and beside a playbook */
+  --cp-w: clamp(380px, 38%, 480px);
   --rail-pad: var(--cv-rail-pad);
   --item-pad: var(--cv-item-pad);
   --ease: var(--cv-ease);
@@ -3852,7 +3854,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-cp-fc { display: grid; color: var(--text-faint); }
 .rqp-cp-tools { grid-template-columns: minmax(0, 1fr); }
 .rqp-cp-q input { width: 100%; }
-.rqp-cpanel { width: clamp(380px, 38%, 480px); }
+.rqp-cpanel { width: var(--cp-w); }
 .rqp-cp-head { height: 52px; padding: 0 12px 0 20px; border-bottom: 0; }
 .rqp-cp-tools { padding: 0 20px 14px; border-bottom: 1px solid #F0EDE8; }
 .rqp-cp-list { padding: 4px 0 16px; gap: 0; }
@@ -3872,7 +3874,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-cp-empty { justify-items: center; gap: 6px; margin: 16px 20px; padding: 28px 24px; border: 1.5px dashed #DDD8CF; border-radius: 12px; text-align: center; }
 .rqp-cp-empty-ic { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 50%; background: #F6F4F0; color: var(--text-soft); }
 .rqp-cp-empty p { max-width: 280px; }
-.rqp-right.has-cmts { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 38%, 480px); grid-template-rows: auto minmax(0, 1fr); }
+.rqp-right.has-cmts { display: grid; grid-template-columns: minmax(0, 1fr) var(--cp-w); grid-template-rows: auto minmax(0, 1fr); }
 .rqp-right.has-cmts .rqp-docbody { display: contents; }
 .rqp-right.has-cmts > .rqp-bar { grid-column: 1; grid-row: 1; }
 .rqp-right.has-cmts .rqp-scroll { grid-column: 1; grid-row: 2; }
@@ -6014,7 +6016,7 @@ button.pbp-scope:hover { background: var(--tint); }
   /* The document column is the two-track grid whether the pane is up or not, so opening it
      grows a track from 0 instead of swapping layouts. */
   .rqp-right { display: grid; grid-template-columns: minmax(0, 1fr) 0px; grid-template-rows: auto minmax(0, 1fr); transition: grid-template-columns var(--rqp-fold); }
-  .rqp-right.has-cmts { grid-template-columns: minmax(0, 1fr) clamp(380px, 38%, 480px); }
+  .rqp-right.has-cmts { grid-template-columns: minmax(0, 1fr) var(--cp-w); }
   .rqp-right--empty { grid-template-columns: none; grid-template-rows: none; }
   .rqp-docbody { display: contents; }
   .rqp-right > .rqp-bar { grid-column: 1; grid-row: 1; }
@@ -6367,9 +6369,10 @@ button.pbp-scope:hover { background: var(--tint); }
 .cmt-acts { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
 .cmt-acts .btn { font-size: 12.6px; }
 /* ---- playbook comments (LB-267): a request's comments pane (rqp-cpanel) beside the sheet ---- */
-/* the pane keeps the request page's own width (.rqp-cpanel); the sheet takes the rest */
-.artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) auto; }
-.rqp-cpanel.pbv-cpanel { display: flex; }
+/* the pane's column is the request page's (--cp-w), named, because the pane is a size container
+   (container: cp) and reports no width of its own to an auto column; it fills the column */
+.artifact-shell[data-comments="on"] { grid-template-columns: minmax(0, 1fr) var(--cp-w); }
+.rqp-cpanel.pbv-cpanel { display: flex; width: auto; min-width: 0; }
 .pbc-item { display: flex; flex-direction: column; gap: 4px; }
 .pbc-on { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; color: var(--text-faint); }
 .pbc-on-cl {
