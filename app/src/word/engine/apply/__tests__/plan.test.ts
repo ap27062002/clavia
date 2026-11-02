@@ -199,4 +199,27 @@ describe('isAgreedChange (STEP 8b)', () => {
     const restoring = { ...plan, ops: [{ from: 6, to: 6, text: 'promptly ' }] };
     expect(isAgreedChange(change('promptly', 'shall ', false), restoring)).toBe(false);
   });
+
+  // the counterparty struck "three (3)" and inserted "ten (10)"; our edit puts "three (3)" back,
+  // which the diff writes as "ten (10" -> "three (3" with the shared ")" left standing
+  it('leaves a deletion the proposal puts back even when the edit stops short of its punctuation', () => {
+    const current = 'continues for ten (10) years';
+    const termPlan = {
+      before: current,
+      spanS: 0,
+      spanE: current.length,
+      ops: [{ from: 14, to: 21, text: 'three (3' }],
+    };
+    const deletion = {
+      isInsertion: false,
+      text: 'three (3)',
+      prefix: 'continues for ',
+      paraStart: 0,
+      paraLength: current.length,
+    };
+    expect(isAgreedChange(deletion, termPlan)).toBe(false);
+    // a different number is not "putting back": that deletion is still agreed
+    const other = { ...termPlan, ops: [{ from: 14, to: 21, text: 'twelve (12' }] };
+    expect(isAgreedChange(deletion, other)).toBe(true);
+  });
 });
