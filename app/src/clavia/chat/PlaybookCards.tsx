@@ -72,12 +72,20 @@ export default function PlaybookCards({
   useEffect(() => {
     const el = root.current
     if (!el) return
+    el.dataset.lbCards = ''
     const scan = () => {
       frame = 0
       const found: HTMLElement[] = []
       el.querySelectorAll<HTMLElement>(CARD).forEach((card) => {
-        // a card draws its words a moment after its frame: unmarked until it says what it is
-        if (!('lbPlaybook' in card.dataset) && !isPlaybookCard(card)) return
+        // a card draws its words a moment after its frame: unmarked until it says what it is.
+        // Every card's own icon is hidden from its first paint (`[data-lb-cards]` in CSS), so the
+        // platform's blue glyph never flashes before the mark; a card that turns out NOT to be a
+        // playbook's gets its icon back once its subtitle says what it is.
+        if (!('lbPlaybook' in card.dataset) && !isPlaybookCard(card)) {
+          if (card.querySelector(SUBTITLE)?.textContent?.trim()) card.dataset.lbOther = ''
+          return
+        }
+        delete card.dataset.lbOther
         card.dataset.lbPlaybook = ''
         relabel(card, label)
         const icon = card.querySelector<HTMLElement>('[data-block-type="Icon"]')
@@ -115,6 +123,7 @@ export default function PlaybookCards({
     return () => {
       watch.disconnect()
       cancelAnimationFrame(frame)
+      delete el.dataset.lbCards
       el.removeEventListener('click', click, true)
     }
   }, [root, label])

@@ -5135,6 +5135,10 @@ body[data-bare] .br-pane { display: none; }
    platform's blue glyph (LB-233): PlaybookCards adds a slot of its own to the card's icon and
    draws PlaybookMark there; the copilot's own svg is hidden. */
 [data-lb-playbook] [data-block-type="Icon"] { position: relative; }
+/* hidden from the card's first paint, not only once it is known to be a playbook's: the card
+   draws its subtitle a frame after its icon, so waiting showed the blue glyph and then swapped it.
+   A card that is not a playbook's gets its icon back (`data-lb-other`, PlaybookCards). */
+[data-lb-cards] :is([data-type="interface-thumbnail"], [data-type="card-thumbnail"]):not([data-lb-other]) [data-block-type="Icon"] > svg,
 [data-lb-playbook] [data-block-type="Icon"] > svg { visibility: hidden; }
 .lb-pbmark-slot { position: absolute; inset: 0; display: grid; place-items: center; }
 .lb-pbmark-slot svg { width: 100%; height: 100%; display: block; }
