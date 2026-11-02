@@ -6293,3 +6293,52 @@ button.pbp-scope:hover { background: var(--tint); }
 }
 @keyframes pb-loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pb-loading-spin { animation-duration: 2.4s; } }
+
+/* Submit with AI keeps its own composer once the chat has started (LB-274) */
+.cv-copilot-chat[data-own-composer="true"] .copilot-center-align > .sticky.bottom-0 { display: none; }
+
+/* ---- Submit with AI: the request in the chat, and commenting on it (LB-277, LB-275) ----
+   proto:src/artifacts.css "commenting"; the request card's parts are what a comment points at */
+.lb-rq-chat { margin-top: 12px; }
+.lb-rq-chat .artifact { width: 100%; }
+/* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
+.cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid var(--line); }
+.cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
+.cv-copilot-chat .lb-rq-chat .artifact-open { border: 1px solid var(--line); }
+.lb-rq-ico { color: var(--text-soft); }
+.artifact-shell[data-commenting="true"] .rqb-title,
+.artifact-shell[data-commenting="true"] .rqb-sum,
+.artifact-shell[data-commenting="true"] .rqv-h,
+.artifact-shell[data-commenting="true"] .rqb-row,
+.artifact-shell[data-commenting="true"] .rqb-need {
+  transition: box-shadow var(--fast) var(--ease);
+}
+.artifact-shell[data-commenting="true"] .rqb-title:hover,
+.artifact-shell[data-commenting="true"] .rqb-sum:hover,
+.artifact-shell[data-commenting="true"] .rqv-h:hover,
+.artifact-shell[data-commenting="true"] .rqb-row:hover,
+.artifact-shell[data-commenting="true"] .rqb-need:hover {
+  box-shadow: 0 0 0 2px var(--gold);
+  border-radius: 4px;
+}
+.cmt-pop {
+  position: fixed; z-index: 460; width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(70,66,58,.08), 0 24px 48px -20px rgba(70,66,58,.45);
+  padding: 12px 13px 13px;
+}
+.cmt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.cmt-t { font-size: 13.4px; font-weight: 550; }
+.cmt-box {
+  width: 100%; box-sizing: border-box;
+  font: inherit; font-size: 13.4px; line-height: 1.55; color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 9px 11px; resize: vertical;
+  transition: border-color var(--fast) var(--ease);
+}
+.cmt-box:focus { outline: none; border-color: var(--text-faint); }
+.cmt-acts { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
+.cmt-acts .btn { font-size: 12.6px; }

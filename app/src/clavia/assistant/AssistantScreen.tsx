@@ -22,10 +22,11 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
-import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
+import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import RequestChatCard from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -120,7 +121,6 @@ function Opening({ onStart }: { onStart: () => void }) {
       <div className="thread-dock">
         <Composer
           mini
-          noModel
           ariaLabel="Write a message"
           placeholder="Write a message…"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
@@ -128,6 +128,35 @@ function Opening({ onStart }: { onStart: () => void }) {
         />
       </div>
     </>
+  )
+}
+
+/**
+ * The composer once the chat has started (LB-274): ours, not the copilot's, so the request chat
+ * keeps what the opening's composer has: the + menu (files and tools), dictation and the model
+ * picker, as every other chat's composer has them. It sends
+ * through the copilot as the opening does, and its send button is Stop while Clavia answers.
+ * The copilot's own composer is hidden (`data-own-composer`).
+ */
+function Dock() {
+  const { sendMessage, stopResponse } = useCopilotActions()
+  const { isGenerating } = useCopilotStatus()
+  return (
+    <div className="thread-dock">
+      <Composer
+        mini
+        ariaLabel="Write a message"
+        placeholder="Write a message…"
+        copilot={{ agentId: CLAVIA_AGENT_ID }}
+        generating={isGenerating}
+        onStop={stopResponse}
+        onSend={(text, extra) => {
+          if (isGenerating) return false
+          const files = extra?.attachments
+          sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
+        }}
+      />
+    </div>
   )
 }
 
@@ -151,6 +180,7 @@ function Head() {
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [commenting, setCommenting] = useState(false)
+  const filesView = draft?.view
   const title = chatCase?.title ?? draft?.view?.title ?? draft?.title ?? 'New request'
   const open = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
 
@@ -177,6 +207,29 @@ function Head() {
         ]),
   ]
   const moreItems: MenuEntry[] = [
+    // the request this chat is building is its file: listed beside the row, as the
+    // enterprise chat lists a chat's files; before there is one, the row says so
+    filesView && filesView.state !== 'empty'
+      ? {
+          label: 'View files in chat',
+          icon: 'files',
+          run: () => {},
+          sub: (closeAll) => (
+            <button
+              className="menu-item"
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeAll()
+                openRequest()
+              }}
+            >
+              <MI g="files" />
+              <span>{filesView.title || 'New request'}</span>
+            </button>
+          ),
+        }
+      : { label: 'View files in chat', icon: 'files', run: () => void toast('No files in this conversation yet.') },
     chatCase
       ? { label: chatCase.pinned ? 'Unpin chat' : 'Pin chat', icon: 'pin', run: chatCase.togglePin }
       : { label: 'Pin chat', icon: 'pin', disabled: true, why: UNSAVED, run: () => {} },
@@ -264,16 +317,26 @@ export default function AssistantScreen() {
 
   return (
     <div className="thread cv-assistant">
-      <CopilotProvider agentId={CLAVIA_AGENT_ID} {...CLAVIA_COPILOT} placeholder="Write a message…" className="cv-copilot flex h-full min-h-0 flex-col">
+      <CopilotProvider
+        agentId={CLAVIA_AGENT_ID}
+        {...CLAVIA_COPILOT}
+        // copy, like and dislike under each reply (LB-274)
+        showMessageActions
+        addOns={CLAVIA_REPLY_ACTIONS}
+        placeholder="Write a message…"
+        className="cv-copilot flex h-full min-h-0 flex-col"
+      >
         <Bridge />
         <Head />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
-        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
           <PlaybookCards root={chatBox} />
+          <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
+        {started && <Dock />}
       </CopilotProvider>
     </div>
   )
