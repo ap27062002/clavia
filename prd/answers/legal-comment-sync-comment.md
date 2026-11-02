@@ -12,9 +12,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 ## In short
 
-- **Who may:** Editor connector (`actor.editor-connector`).
+- **Who may:** Editor connector (`actor.editor-connector`), timer.editor-idle (`timer.editor-idle`).
 - **Started from:** Editor connector (outside).
-- **Where the code starts it:** `6add009cf14ba609d4f88640`.
+- **Where the code starts it:** `6add009cf14ba609d4f88640`, `timer.editor-idle`.
 - **Its own rules:** 7 (7 decided).
 - **Linked things it reaches:** 2 rows. **People part way through:** 2 rows.
 - **At a glance:** legal-comment.l.document → keep; legal-comment.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -106,7 +106,7 @@ History types it writes, and the triggers that listen to them:
 - **outside**: [legal-comment.sync-comment.x.commented-text-removed-in-the-editor](../part-4-requests/legal-comment/sync-comment.md). Given a synced thread quotes a sentence in the fee clause. When somebody deletes that sentence while editing in Word. Then the thread is kept, marked "text removed", and still shows the words it was on; it is not deleted and not silently reattached to different words; read back: reopening the comments panel afterward still shows the thread, marked "text removed" and quoting the sentence that is no longer in the document.
 - **same-time**: [legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia](../part-4-requests/legal-comment/sync-comment.md). Given a synced thread is open on both sides. When somebody marks the Word comment resolved. Then the Clavia thread moves to Resolved once the file has been idle for 10 minutes, and its Open/Replied/Resolved counts update; read back: reopening the comments panel afterward shows the thread under Resolved, with the same text and replies it had before.
 - **time**: [legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways](../part-4-requests/legal-comment/sync-comment.md) · A reply, a resolve or a delete on either side reaches the other, on each direction's own timing (decided).
-- **who-may**: n/a, this page's own `who_may` names only actor.editor-connector, but a 2026-11-01 audit found the real calls run under a person's own session (Document Add for the read, a comment reply or resolve for the push) — left as the developers' call, q.legal-document-editor-sync-who-may.
+- **who-may**: n/a, decided by the developers in dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act: `sync` runs for the editor timer (no signed-in person) or a signed-in lawyer or legal admin; `read` for the timer or whoever legal-document.add lets add a document to that request; `push` is unchanged and still runs under whoever replied.
 
 ## 8. Where the screen says something else
 
