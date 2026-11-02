@@ -5092,6 +5092,9 @@ body[data-bare] .br-pane { display: none; }
 [data-lb-playbook] [data-block-type="Icon"] > svg { visibility: hidden; }
 .lb-pbmark-slot { position: absolute; inset: 0; display: grid; place-items: center; }
 .lb-pbmark-slot svg { width: 100%; height: 100%; display: block; }
+/* PB-07: the copilot's "Playbook · v<n>" counts the agent copy's saves; PlaybookCards puts the
+   playbook's own version after it (.lb-pbsub) and the copilot's words go out of sight and reading */
+[data-lb-playbook] [data-lb-sub] { display: none; }
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */
