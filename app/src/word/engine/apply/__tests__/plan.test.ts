@@ -85,6 +85,15 @@ describe('diffOps', () => {
     expect(expectedAfter).toBe('continues for three (3) years.');
   });
 
+  it('takes a full-width closing bracket into the edit too', () => {
+    const before = 'continues for ten（10） years.';
+    const { ops, expectedAfter } = diffOps({ before, after: 'continues for three（3） years.', originalText: before });
+    expect(ops).toHaveLength(1);
+    expect(before.slice(ops[0].from, ops[0].to)).toBe('ten（10）');
+    expect(ops[0].text).toBe('three（3）');
+    expect(expectedAfter).toBe('continues for three（3） years.');
+  });
+
   it("takes a bracket's opening '(' into an edit that closes it, and leaves a kept pair alone", () => {
     const before = 'within (10) days';
     const closing = diffOps({ before, after: 'within (15 days)', originalText: before });

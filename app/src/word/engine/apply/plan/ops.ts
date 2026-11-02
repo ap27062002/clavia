@@ -72,8 +72,9 @@ function mergeClose(ops: Op[], before: string): Op[] {
   return merged;
 }
 
-const CLOSER: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
-const OPENER: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+// full-width pairs too: contracts drafted in CJK locales write "ten（10）"
+const CLOSER: Record<string, string> = { '(': ')', '[': ']', '{': '}', '（': '）', '［': '］', '｛': '｝' };
+const OPENER: Record<string, string> = Object.fromEntries(Object.entries(CLOSER).map(([open, close]) => [close, open]));
 
 // the brackets an edit's struck text opens and does not close, innermost last, and the closers
 // it has with no opener before them, in order
