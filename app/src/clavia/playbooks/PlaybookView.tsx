@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { MAX_FALLBACKS } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { WaysMenu } from '@/clavia/shared/Menus'
+import { Face } from '@/clavia/shared/Face'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -192,17 +193,17 @@ export default function PlaybookView({
   vi,
   change,
   newClause,
-  onCommentClause,
-  commentsOn,
+  pins,
+  onPin,
 }: {
   pb: Playbook
   vi: number | null
   change: (fn: (p: Playbook) => void) => void
   newClause: (section: string) => Clause
-  /** Comment on one clause (LB-267); absent where nobody may comment, such as an older version */
-  onCommentClause?: (clause: Clause) => void
-  /** Open comment threads by clause key, for the count on each clause's comment button */
-  commentsOn?: Map<string, number>
+  /** Open comment threads by clause key (LB-267): the prototype's pin, a face on the clause */
+  pins?: Map<string, { threadId: string; name: string }[]>
+  /** a pin was clicked: show its thread */
+  onPin?: (threadId: string) => void
 }) {
   const editable = vi == null
   const src = editable ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
@@ -912,6 +913,16 @@ export default function PlaybookView({
     const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
     return (
       <section key={c.id} className={cls} data-id={c.id}>
+        {/* the prototype's pin: who left a comment here, the newest on top (LB-267) */}
+        {!!pins?.get(c.id)?.length && (
+          <span className="cmt-pins">
+            {pins.get(c.id)!.slice(0, 3).map((p) => (
+              <button key={p.threadId} className="cmt-pin" type="button" title={`${p.name} commented here`} aria-label={`Comment from ${p.name}`} onClick={() => onPin?.(p.threadId)}>
+                <Face name={p.name} className="cmt-pin-face" />
+              </button>
+            ))}
+          </span>
+        )}
         <div className="pbv-cl-head">
           {/* picked up, the sheet folds to an outline and the clause is put in order as a line (LB-188) */}
           {editable && !q && (
@@ -928,20 +939,6 @@ export default function PlaybookView({
           {editable && (
             <button className="pbv-icon pbv-cl-del" type="button" aria-label="Delete clause" title="Delete Clause" onClick={() => deleteClause(c)}>
               {G.trash}
-            </button>
-          )}
-          {onCommentClause && (
-            <button
-              className={`pbv-icon pbv-cl-cmt${commentsOn?.get(c.id) ? ' has-n' : ''}`}
-              type="button"
-              aria-label={commentsOn?.get(c.id) ? `Comment on clause, ${commentsOn.get(c.id)} open` : 'Comment on clause'}
-              title="Comment"
-              onClick={() => onCommentClause(c)}
-            >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
-              </svg>
-              {!!commentsOn?.get(c.id) && <span className="pbv-cl-cmt-n">{commentsOn.get(c.id)}</span>}
             </button>
           )}
           <button

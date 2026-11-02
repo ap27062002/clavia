@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isOwner, personName, sharingOn, useArchivePlaybook, usePeople, useRefresh, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -21,8 +21,8 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import type { Playbook, PlaybookVersion } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
-import PlaybookComments, { type CommentClause } from '@/clavia/playbooks/PlaybookComments'
-import { usePlaybookComments } from '@/data/playbookComments'
+import { PlaybookCommentButton, PlaybookCommentLayer, PlaybookCommentsPanel, type CommentClause } from '@/clavia/playbooks/PlaybookComments'
+import { usePlaybookCommentActions, usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
 import { versionTimestamp } from '@/clavia/playbooks/playbookModel'
@@ -208,11 +208,16 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // Comments (LB-267, the ChargePoint way): on the version the reader is meant to be on — the
   // newest for the owner, the published one for anyone else — and read-only on any other.
   const onLatest = owner ? current === last : current === (pb.published ?? last)
+  // the panel is open, and while it is the sheet takes a click to comment (the prototype's
+  // armed comment button); a pin brings one thread into view
   const [commentsOpen, setCommentsOpen] = useState(false)
-  const [commentOn, setCommentOn] = useState<CommentClause | null>(null)
+  const [commenting, setCommenting] = useState(false)
+  const [focusThread, setFocusThread] = useState<string | null>(null)
+  const shellRef = useRef<HTMLDivElement>(null)
   const comments = usePlaybookComments(row?.id)
+  const commentActs = usePlaybookCommentActions(row?.id)
+  const people = usePeople()
   const commentThreads = comments.threads
-  const openCount = commentThreads.filter((t) => t.status !== 'resolved').length
   const shownClauses = latest ? pb.clauses : (versions[current]?.snap.clauses ?? pb.clauses)
   const commentClauses: CommentClause[] = useMemo(
     () =>
@@ -224,16 +229,33 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       })),
     [shownClauses, clauseRecordId],
   )
-  // open threads by clause key, for each clause's comment button
-  const commentsOn = useMemo(() => {
+  // open threads by clause key: the prototype's pin, the face of who left it
+  const pins = useMemo(() => {
     const byRecord = new Map(commentClauses.filter((c) => c.recordId).map((c) => [c.recordId!, c.key]))
-    const m = new Map<string, number>()
+    const m = new Map<string, { threadId: string; name: string }[]>()
     for (const t of commentThreads) {
       const key = t.status !== 'resolved' && t.clause_id ? byRecord.get(t.clause_id) : undefined
-      if (key) m.set(key, (m.get(key) ?? 0) + 1)
+      if (key) m.set(key, [...(m.get(key) ?? []), { threadId: t.id, name: personName(people, t.who_user_id, t.who_label) ?? 'Someone' }])
     }
     return m
-  }, [commentThreads, commentClauses])
+  }, [commentThreads, commentClauses, people])
+  const toggleComments = () => {
+    const on = !commentsOpen
+    setCommentsOpen(on)
+    setCommenting(on && onLatest)
+    if (!on) setFocusThread(null)
+  }
+  const addComment = async (text: string, clause: CommentClause | null) => {
+    try {
+      if (clause && !clause.recordId) throw new Error('This clause is not saved yet. Try again in a moment.')
+      await commentActs.add(text, clause?.recordId ? { id: clause.recordId } : undefined)
+      toast('Comment added.')
+      return true
+    } catch (e) {
+      toast(failureMessage(e, 'The comment was not saved.'))
+      return false
+    }
+  }
   const jumpTo = (key: string) =>
     document.querySelector(`.pbv-cl[data-id="${CSS.escape(key)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   // Send to Clavia: the owner's chat on this playbook, started with the thread as its brief
@@ -493,27 +515,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <span className="caret" aria-hidden="true" />
             </button>
           )}
-          {/* anyone who can see it comments (LB-267); the count is the open threads */}
-          {row && (
-            <button
-              className={`xp-btn xp-comments${commentsOpen ? ' is-on' : ''}`}
-              type="button"
-              aria-pressed={commentsOpen}
-              aria-label={openCount ? `Comments, ${openCount} open` : 'Comments'}
-              onClick={(e) => {
-                e.stopPropagation()
-                setCommentsOpen((v) => !v)
-              }}
-            >
-              <span className="xp-lock" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
-                </svg>
-              </span>
-              Comments
-              {openCount > 0 && <span className="xp-count">{openCount}</span>}
-            </button>
-          )}
+          {/* the prototype's comment button; anyone who can see it comments (LB-267) */}
+          {row && <PlaybookCommentButton on={commentsOpen} onToggle={toggleComments} />}
           {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
               while the app's settings turn sharing off, as its CanvasPublishButton is */}
           {mine && sharingOn() && (
@@ -555,41 +558,48 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         </div>
       )}
 
-      <div className="artifact-shell" data-readonly={String(!latest)} data-comments={commentsOpen ? 'on' : undefined}>
+      <div className="artifact-shell" ref={shellRef} data-readonly={String(!latest)}>
         <PlaybookView
           key={`${pb.id}:${current}`}
           pb={pb}
           vi={latest ? null : current}
           change={change}
           newClause={newClause}
-          onCommentClause={
-            row && onLatest
-              ? (c) => {
-                  setCommentOn({ key: c.id, recordId: clauseRecordId(c.id), title: c.topic, text: '' })
-                  setCommentsOpen(true)
-                }
-              : undefined
-          }
-          commentsOn={commentsOn}
+          pins={pins}
+          onPin={(id) => {
+            setCommentsOpen(true)
+            setFocusThread(id)
+          }}
         />
-        {commentsOpen && row && (
-          <PlaybookComments
-            playbookId={row.id}
-            comments={comments}
-            clauses={commentClauses}
-            canComment={onLatest}
-            isOwner={owner}
-            target={commentOn}
-            onTargetDone={() => setCommentOn(null)}
-            onJump={jumpTo}
-            onSendToClavia={sendToClavia}
-            onClose={() => {
-              setCommentsOpen(false)
-              setCommentOn(null)
-            }}
-          />
-        )}
       </div>
+      {row && (
+        <PlaybookCommentLayer
+          shell={shellRef}
+          on={commenting && onLatest}
+          clauses={commentClauses}
+          canSend={owner}
+          onAdd={addComment}
+          onSend={sendToClavia}
+          onDone={() => setCommenting(false)}
+        />
+      )}
+      {commentsOpen && row && (
+        <PlaybookCommentsPanel
+          playbookId={row.id}
+          comments={comments}
+          clauses={commentClauses}
+          canComment={onLatest}
+          isOwner={owner}
+          focus={focusThread}
+          onJump={jumpTo}
+          onSendToClavia={sendToClavia}
+          onClose={() => {
+            setCommentsOpen(false)
+            setCommenting(false)
+            setFocusThread(null)
+          }}
+        />
+      )}
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
       {publishing && mine && row && (
