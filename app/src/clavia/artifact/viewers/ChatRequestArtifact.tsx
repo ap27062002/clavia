@@ -12,7 +12,7 @@
 //
 // Submit calls Create Request with the view's own `submit.params` (through the gated wrapper,
 // LB-108), then reads the row again: Show Request has turned the button into "Open RQ-…".
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -20,6 +20,7 @@ import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/
 import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import { failureMessage, useCreateRequest, type IntakeCardView } from '@/data'
+import { RequestCommentButton, RequestCommentLayer } from '@/clavia/artifact/viewers/RequestComments'
 
 /** a small icon at its own size; the canvas's Ic is fixed at the header's */
 const Sm = ({ d, size }: { d: string; size: number }) => (
@@ -154,11 +155,15 @@ function Card({ view }: { view: IntakeCardView | undefined }) {
   )
 }
 
-/** The panel: the request's name, Submit, full screen and close, and the card. */
+/** The panel: the request's name, Submit, comment, full screen and close, and the card. */
 export default function ChatRequestArtifact() {
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded } = useArtifactStore.getState()
   const view = useChatDraft()?.view
+  const shell = useRef<HTMLDivElement>(null)
+  const [commenting, setCommenting] = useState(false)
+  // nothing to point at on the empty card
+  const canComment = Boolean(view && view.state !== 'empty')
   return (
     <div className="deck-view" data-kind="request" data-banner="false">
       <header className="deck-top">
@@ -169,6 +174,7 @@ export default function ChatRequestArtifact() {
         </div>
         <div className="deck-top-actions">
           <SubmitButton view={view} />
+          <RequestCommentButton on={commenting && canComment} disabled={!canComment} onToggle={() => setCommenting((on) => !on)} />
           <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={() => setExpanded(!expanded)}>
             <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
           </button>
@@ -177,9 +183,10 @@ export default function ChatRequestArtifact() {
           </button>
         </div>
       </header>
-      <div className="artifact-shell" data-readonly="false">
+      <div ref={shell} className="artifact-shell" data-readonly="false">
         <Card view={view} />
       </div>
+      <RequestCommentLayer shell={shell} on={commenting && canComment} onDone={() => setCommenting(false)} />
     </div>
   )
 }
