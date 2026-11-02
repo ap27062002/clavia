@@ -404,7 +404,28 @@ export interface ListRow {
 }
 
 /** A list that hangs from a button, ticked where you are (modules-work.js listFrom: `mx-tpk rqp-vers`). */
-export function ListFrom({ anchor, rows, label, onClose }: { anchor: HTMLElement; rows: ListRow[]; label: string; onClose: () => void }) {
+/** An action under a list, below a rule: Upload a New Version, Compare. */
+export interface ListAction {
+  key: string
+  lead: ReactNode
+  name: string
+  run: () => void
+}
+
+export function ListFrom({
+  anchor,
+  rows,
+  actions,
+  label,
+  onClose,
+}: {
+  anchor: HTMLElement
+  rows: ListRow[]
+  /** drawn after the rows, under a rule, as the prototype's version menu has them */
+  actions?: ListAction[]
+  label: string
+  onClose: () => void
+}) {
   const el = usePopover(anchor, onClose, false)
   return createPortal(
     <div
@@ -433,6 +454,25 @@ export function ListFrom({ anchor, rows, label, onClose }: { anchor: HTMLElement
             <span className="mx-rqf-pick-s">{r.sub ?? ''}</span>
           </span>
           <span className="mx-tpk-tick">{r.on ? TICK15 : null}</span>
+        </button>
+      ))}
+      {actions && actions.length > 0 && <div className="rqp-vers-rule" role="separator" />}
+      {actions?.map((a) => (
+        <button
+          key={a.key}
+          className="mx-tpk-row"
+          type="button"
+          onClick={() => {
+            onClose()
+            a.run()
+          }}
+        >
+          {a.lead}
+          <span className="mx-rqf-pick-t">
+            <span className="mx-rqf-pick-n">{a.name}</span>
+            <span className="mx-rqf-pick-s" />
+          </span>
+          <span className="mx-tpk-tick" />
         </button>
       ))}
     </div>,

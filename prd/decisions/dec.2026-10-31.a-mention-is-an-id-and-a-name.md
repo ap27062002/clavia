@@ -57,7 +57,7 @@ moving the record costs nothing and breaks nothing. `legal_comment.mentions` alr
 instead of two. And moving the code instead — making the automations write bare strings — would throw the
 id away and walk straight back into the first consequence, as well as breaking
 `Legal Intake | Change Comment`, which feeds the first mention's `userId` into the thread's assignee
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418`). The record moving is the cheap,
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_12.json:418`). The record moving is the cheap,
 safe direction; the code moving is the expensive, unsafe one.
 
 **3. "Any name copied onto a line stays there for ever with no route to remove it"** — true, and it is

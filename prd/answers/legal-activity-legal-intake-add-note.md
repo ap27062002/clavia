@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** "Message <the requester's first name>" on Request page (the first item of screen.request-page.more, the request menu, with the reference's speech-bubble glyph, and drawn only when the request names a requester who is not the signed-in person — writing to yourself is not a thing to offer. **Built by LB-177**: the item opens a composer and writes nothing; the composer's `Post it to the request` is the one write. **It records and does not send.** It puts one reply on the thread addressed to the requester and tagged with the channel the request came in on, and `Legal Intake | Add Note` holds no connector, no mail node and no Slack, so legal-activity.f.to and legal-activity.f.via are stored and read by nothing but this screen. The composer's own words say so — it names the channel and says no email and no message goes to it — and the toast says the line was recorded on the request for that person, who reads it there and in their own requester view; the reference's `Goes to Priya in Outlook` and `Sent to Priya in Outlook` are deliberately not copied. **A message holding a question mark also parks the request on the requester**: on a request already Waiting it writes the side, and on any other open status it moves the status to Waiting, which is the move that sets the side itself; a Done or Cancelled request is left alone and the composer says so before the press); "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Send Answer, and Sending… while it runs" on Requester view (under the answer box).
-- **Where the code starts it:** `screen.request-page.say-box`, `screen.request-page.say-send`, `screen.request-page.more-message`, `screen.requester-portal.send-answer`.
+- **Started from:** "Message <the requester's first name>" on Request page (the first item of screen.request-page.more, the request menu, with the reference's speech-bubble glyph, and drawn only when the request names a requester who is not the signed-in person — writing to yourself is not a thing to offer. **Built by LB-177**: the item opens a composer and writes nothing; the composer's `Post it to the request` is the one write. **It records and does not send.** It puts one reply on the thread addressed to the requester and tagged with the channel the request came in on, and `Legal Intake | Add Note` holds no connector, no mail node and no Slack, so legal-activity.f.to and legal-activity.f.via are stored and read by nothing but this screen. The composer's own words say so — it names the channel and says no email and no message goes to it — and the toast says the line was recorded on the request for that person, who reads it there and in their own requester view; the reference's `Goes to Priya in Outlook` and `Sent to Priya in Outlook` are deliberately not copied. **A message holding a question mark also parks the request on the requester**: on a request already Waiting it writes the side, and on any other open status it moves the status to Waiting, which is the move that sets the side itself; a Done or Cancelled request is left alone and the composer says so before the press); "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed); "Send Answer, and Sending… while it runs" on Requester view (under the answer box).
+- **Where the code starts it:** `screen.request-page.say-box`, `screen.request-page.say-send`, `screen.request-page.more-message`, `screen.requester-portal.send-answer`, `screen.request-page.version-upload-dialog`.
 - **Its own rules:** 14 (5 decided, 9 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.document → keep; legal-activity.l.request → keep; legal-activity.l.who → copy. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -27,9 +27,9 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Legal Intake | Add Note"`), at
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "Legal Intake | Add Note"`), at
 saved version 1, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "workflowVersion"`). Its graph:
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "workflowVersion"`). Its graph:
 read the request being acted on, read the team, work out who is calling and whether they may act on
 that request, refuse them without writing if not, build the line in code, ask whether anything came
 in to post, create the line, write the one field on the request, answer the caller. A single run
@@ -46,15 +46,16 @@ obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button
 obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row. They are not
 repeated here.
 
-**One thing the replacement lost and one it has since got back.** The run knows two kinds of line
-where the old one knew three, and that is still true. The gate is not: the re-point shipped without
-one, which this page recorded as a regression, and it has since been built — the run now reads the
-request, reads the team, resolves the acting member and refuses a caller who may not act on that
-request before it writes anything
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json "Refuse without writing anything"`).
-So `f.add-note-is-not-gated` is closed and the sentence that said nothing in the code does this is
-gone. What the gate tests and what the PM asked for are not the same thing yet, and the two rules
-that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
+**One thing the replacement lost, got back, and lost again.** The run knows two kinds of line
+where the old one knew three, and that is still true. The gate went the other way twice: the re-point
+shipped without one, LB-84 built a member-and-role gate in version 4, and version 5 took it out again
+under dec.2026-10-31.intake-people-are-platform-users, as its deployment note says
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "replacing the LB-84 gate deployed in v4; LB-84 waits for the roles work"`).
+The run reads no member row and checks no role: it refuses, before it writes anything, only a caller
+who is not signed in or a request it could not read
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "Refuse without writing anything"`).
+What the run tests and what the PM asked for are far apart again, and the two rules that say so are
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
 **The app reaches six of the automation's eight inputs.** The callable declares all eight
@@ -89,15 +90,15 @@ which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-rea
 - Status: today.
 - Example legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file: Given Ana has RQ-1052 open with Internal note picked and only spaces in the box. When a caller sends the post with no words and no file. Then no line is written and RQ-1052's last-active moment does not move; the answer says only that the note was empty; the same call carrying a named file and no words at all would have been written.
 
-#### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Legal may post on any request, and a requester only on their own
-**If** whoever posts has no member row in the workspace, or is a requester on a request somebody else submitted, or holds a role other than admin, lawyer or requester, **then the system shall** turn the post away and store no line; **otherwise** it **shall** go on and record the line as them.
+#### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Any signed-in user may post on any request; only a caller who is not signed in is turned away
+**If** nobody is signed in, or the request named cannot be read, **then the system shall** turn the post away and store no line; **otherwise** it **shall** write the line as the signed-in person, whoever they are and whatever part, if any, they have in the request. No member row is read and no role is checked (dec.2026-10-31.intake-people-are-platform-users, carried everywhere by dec.2026-11-02.no-member-records).
 - Status: today.
-- Example legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting: Given RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team; Mia is in sales, her member row says requester, and she holds RQ-1052's id from a forwarded message; Ben is signed in and has no member row in the workspace at all. When Mia, and then Ben, post an internal note on RQ-1052. Then Mia is refused, because she is a requester who did not submit RQ-1052, and no line is written; Ben is refused too, and told an administrator must add him to the team and set his platform user id; Roger is accepted, because the request stores him as its submitter, and Ana because she is a lawyer; neither refusal moves RQ-1052's last-active moment, because both happen before the line is built.
+- Example legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting: Given RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team; Mia is in sales, holds no Legal role, and holds RQ-1052's id from a forwarded message; a call arrives with no signed-in user behind it. When Mia, and then the call with nobody signed in, post an internal note on RQ-1052. Then Mia's note is written as hers, although she is on none of RQ-1052's lists; the call with nobody signed in is refused with "You are not signed in, so nothing was recorded." and no line is written; the refusal does not move RQ-1052's last-active moment, because it happens before the line is built; read back: RQ-1052's Activity tab shows Mia's note and nothing from the refused call.
 
 #### legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post · Only the people on a request may put a line on it
 **If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing.
 - Status: decided.
-- Example legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Dev's member row says requester, and he did not submit RQ-1052; Mia is in sales, is on none of those lists, and holds RQ-1052's id. When Dev, and then Mia, post an internal note on RQ-1052. Then Mia is refused and no line is written, which is what happens today as well; Dev should be accepted, because he is on the deal team; today Dev is refused with the same words as Mia, because the gate tests the submitter and the role and never the deal team.
+- Example legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Dev holds no Legal role, and he did not submit RQ-1052; Mia is in sales, is on none of those lists, and holds RQ-1052's id. When Dev, and then Mia, post an internal note on RQ-1052. Then Mia should be refused and no line written; today her note is written, because the run checks only that she is signed in; Dev is accepted, because he is on the deal team, which is what happens today as well.
 
 #### legal-activity.legal-intake-add-note.r.the-author-is-the-signed-in-person-or-clavia-on-their-behalf · The line is recorded as whoever is signed in, and the agent signs its own name over theirs
 **The system shall** record a line as the person the platform says is signed in, copying that person's name and email address onto it, and **shall**, when the call arrives from a chat, record the line as Clavia and keep the signed-in person underneath it — so a post can never be pinned on somebody who did not make it.

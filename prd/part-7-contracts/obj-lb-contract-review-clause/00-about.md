@@ -34,7 +34,7 @@ Only the fields the redline reads or writes. The store declares more; they belon
 | obj-lb-contract-review-clause.f.original | original | `original` | text | no | yes | n/a: words, not a link | our wording, before their edit | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Original" |
 | obj-lb-contract-review-clause.f.segments | tracked changes | `segments` | list | no | no | n/a: pieces of text, not links | their edit as tracked changes: a list of pieces, each `ins`, `del` or plain text | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Tracked changes" |
 | obj-lb-contract-review-clause.f.decision | decision | `decision` | choice: open, tracked, clean, comment, accepted, dismissed | no | no | n/a: a choice, not a link | what was done with the clause; `open` until someone acts on it | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Decision" |
-| obj-lb-contract-review-clause.f.decided-by | decided by | `decided_by` | id | no | yes | obj-lb-contract-review-clause.l.decided-by | the member row of the person who last decided | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Decided by" |
+| obj-lb-contract-review-clause.f.decided-by | decided by | `decided_by` | id | no | yes | obj-lb-contract-review-clause.l.decided-by | the platform user id of the person who last decided, since dec.2026-11-02.no-member-records; before that a member key, and the rows that held one were moved to a platform user id or cleared | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Decided by" · be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "{{ n_dhrbk.outputs.result.by_key }}" |
 | obj-lb-contract-review-clause.f.decided-at | decided | `decided_at` | date | no | no | n/a: a time, not a link | when the last decision was made, in epoch ms | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Decided" |
 | obj-lb-contract-review-clause.f.playbook-clause | playbook clause | `playbook_clause` | id | no | no | obj-lb-contract-review-clause.l.playbook-clause | the playbook clause it was graded against | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "Playbook clause" |
 
@@ -52,7 +52,7 @@ None: no part-way state is reached through this row.
 |---|---|---|---|---|---|---|---|---|---|---|
 | obj-lb-contract-review-clause.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is a not-written row on features.md | `contract` | one | foreign key | id only | n/a: nothing in the app deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "ENTITY_ID:OBJ_lb_contract" |
 | obj-lb-contract-review-clause.l.playbook-clause | n/a: a playbook clause, stored in `OBJ_lb_playbook_clause`, whose thing page belongs to part-2-playbooks and is not written | `playbook_clause` | one | foreign key | id only | n/a: the review grades against a pinned published version, and nothing in the redline reads this link | n/a: the redline never reads it | n/a: playbook clauses are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "ENTITY_ID:OBJ_lb_playbook_clause" |
-| obj-lb-contract-review-clause.l.decided-by | n/a: a member row, stored in `OBJ_lb_member`, whose thing page belongs to Settings and is not written | `decided_by` | one | foreign key | id only | n/a: members are Settings records, and nothing in Contracts deletes one | n/a: members have no archive | n/a: members are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "ENTITY_ID:OBJ_lb_member" |
+| obj-lb-contract-review-clause.l.decided-by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `decided_by` | one | foreign key | id only | n/a: members are Settings records, and nothing in Contracts deletes one | n/a: members have no archive | n/a: members are never merged | n/a: no action copies a review clause | be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json "ENTITY_ID:OBJ_lb_member" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -112,7 +112,7 @@ sources:
   - fe:clavia/review/ContractPane.tsx "With no version text, the review clauses themselves, by n"
 ```
 
-This is the first thing a build of per-clause redline meets. Accept, Reject and Edit per clause need the text split by clause, and no code does that today. The review start writes each clause's heading and no text (be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json "status: 'unscored', decision: 'open'"), so only seed rows hold `text` and `segments`. How the text is split is part of q.obj-lb-contract-review-clause-where-redline-work-is-saved.
+This is the first thing a build of per-clause redline meets. Accept, Reject and Edit per clause need the text split by clause, and no code does that today. The review start writes each clause's heading and no text (be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "status: 'unscored', decision: 'open'"), so only seed rows hold `text` and `segments`. How the text is split is part of q.obj-lb-contract-review-clause-where-redline-work-is-saved.
 
 #### obj-lb-contract-review-clause.r.a-decision-changes-no-text · A decision on a clause changes no text today
 **When** a person applies or grades a clause on the web Review screen, **the system shall** set only the clause's status or decision, stamp who decided and when, recount the contract's review counts and write one activity line, and **shall not** change the clause's text, its tracked changes or any document version.
@@ -129,8 +129,8 @@ questions: []
 examples: [obj-lb-contract-review-clause.x.applied-as-tracked-changes-nothing]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "Sets the status and/or decision on one or more review clauses of one contract"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "properties.decided_by"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "Sets the status and/or decision on one or more review clauses of one contract"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "properties.decided_by"
   - fe:clavia/screens/ReviewScreen.tsx "Applied as a tracked change"
 ```
 
@@ -154,25 +154,28 @@ sources:
   - pm:request-2026-11-01-web-review-redline.md "History of decisions."
 ```
 
-#### obj-lb-contract-review-clause.r.who-may-redline · Who may accept, reject and edit
-**The system shall** let only the people the PM names accept, reject, edit and restore a clause, and **shall** check it on the server for every call. Who they are is not decided.
+#### obj-lb-contract-review-clause.r.who-may-redline · Only someone with an app Legal role may start, decide or complete a review
+**If** the caller is not signed in, or holds none of the app's Legal roles, **then the system shall** refuse to start a review, decide a clause or complete a review, and write nothing; the Review screen **shall** draw those controls only for a Legal role holder and tell anyone else why. Who is calling comes from the platform session alone, never from a member row (dec.2026-11-02.no-member-records). Whether this is who the PM wants to accept, reject, edit and restore clauses is still asked.
 
 ```rule
 id: obj-lb-contract-review-clause.r.who-may-redline
-ears: ubiquitous
-uses: []
+ears: unwanted
+uses: [obj-lb-contract-review-clause.f.decided-by]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: today
+decision: dec.2026-11-02.no-member-records
 questions: [q.obj-lb-contract-review-clause-who-may-redline]
 examples: [obj-lb-contract-review-clause.x.no-member-no-decision]
 proofs: []
 sources:
-  - fe:clavia/screens/ReviewScreen.tsx "You have no member record in this workspace"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "Only a person with a Legal role in this app may "
+  - be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "{{ n_dhrbk.outputs.result.by_key }}"
+  - fe:clavia/screens/ReviewScreen.tsx "Only someone with a Legal role can start, decide or complete a review."
+  - fe:clavia/screens/ReviewScreen.tsx "const canDecide = Boolean(me) && legal"
 ```
 
-Today every review write needs a member row: the decide-clause automation refuses a call with no member key (be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "by_member_key is required."), and the screen says so. Intake dropped member rows for platform users under dec.2026-10-31.intake-people-are-platform-users, which lets any signed-in user act until roles exist, but that decision says contracts and reviews still use member rows.
+Until 2026-11-02 every review write needed a member row: the decide-clause automation refused a call with no member key, and the screen said so. Since dec.2026-11-02.no-member-records the three review automations take the caller from the signed-in platform user, read their app roles (a failed read counts as not legal), and refuse anyone who is not signed in or holds no Legal role; a decision is recorded against the caller's platform user id, and `by_member_key` is no longer required. The screen draws Start, the clause decisions and Complete for Legal role holders only.
 
 #### obj-lb-contract-review-clause.r.a-stale-redline-is-refused · Two people deciding one clause at once
 **If** a person accepts, rejects, edits or restores a clause that someone else changed after the screen loaded it, **the system shall** do what the PM decides. The recommended answer is to refuse the second write and reload that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere.
@@ -241,11 +244,12 @@ rules: [obj-lb-contract-review-clause.r.who-may-redline]
 case: who-may
 states: []
 given:
-  - Priya is signed in and no member row is marked as her
-when: Priya presses Accept on a suggestion in clause 4
+  - Priya is signed in and holds none of the app's Legal roles
+when: Priya opens the Review screen of a contract under review
 then:
-  - nothing is saved
-  - the screen tells her she has no member record in this workspace
+  - no Accept, Reject, Start or Complete control is offered to her, and nothing is saved
+  - the screen tells her only someone with a Legal role can start, decide or complete a review
+  - read back: a call she sends by hand to decide clause 4 is refused with "Only a person with a Legal role in this app may" and clause 4 is unchanged
 proof: none
 ```
 
@@ -266,8 +270,8 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: the review start makes these rows, and its page is a not-written row on features.md | be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json "status: 'unscored', decision: 'open'" |
-| update | n/a: grading and applying a clause is the decide-clause automation, a not-written row on features.md; the redline verbs are the domain rows below | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "Sets the status and/or decision on one or more review clauses" |
+| create | n/a: the review start makes these rows, and its page is a not-written row on features.md | be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "status: 'unscored', decision: 'open'" |
+| update | n/a: grading and applying a clause is the decide-clause automation, a not-written row on features.md; the redline verbs are the domain rows below | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "Sets the status and/or decision on one or more review clauses" |
 | delete | n/a: no action deletes a review clause | fe:clavia/screens/ReviewScreen.tsx "Every change goes through an automation" |
 | archive | n/a: review clauses have no archive | fe:clavia/screens/ReviewScreen.tsx "Every change goes through an automation" |
 | restore | obj-lb-contract-review-clause.restore-original | pm:request-2026-11-01-web-review-redline.md "Restore original." |
@@ -283,7 +287,7 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-contract-review-clause.history.redline-line | obj-lb-contract-review-clause.accept-suggestion, obj-lb-contract-review-clause.reject-suggestion, obj-lb-contract-review-clause.accept-all, obj-lb-contract-review-clause.reject-all, obj-lb-contract-review-clause.edit-clause, obj-lb-contract-review-clause.restore-original | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved): one history row per accept, reject, edit and restore, which the History list reads newest first. Today the decide-clause automation writes its one line to legal_activity, with the contract set and no clause key on it | obj-lb-contract-review-clause.f.heading | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json "activity row now written to legal_activity" |
+| obj-lb-contract-review-clause.history.redline-line | obj-lb-contract-review-clause.accept-suggestion, obj-lb-contract-review-clause.reject-suggestion, obj-lb-contract-review-clause.accept-all, obj-lb-contract-review-clause.reject-all, obj-lb-contract-review-clause.edit-clause, obj-lb-contract-review-clause.restore-original | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved): one history row per accept, reject, edit and restore, which the History list reads newest first. Today the decide-clause automation writes its one line to legal_activity, with the contract set and no clause key on it | obj-lb-contract-review-clause.f.heading | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | unknown (q.obj-lb-contract-review-clause-where-redline-work-is-saved) | be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json "legal_activity" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
@@ -313,9 +317,9 @@ answer: none
 ```question
 id: q.obj-lb-contract-review-clause-who-may-redline
 blocks: [obj-lb-contract-review-clause.r.who-may-redline]
-ask: Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Today every review write needs a member row. Intake moved to "any signed-in user may act until roles exist" (dec.2026-10-31.intake-people-are-platform-users), but that decision left contracts and reviews on member rows.
-options: [any signed-in user, as Intake does until roles exist (recommended); only the lawyer the contract or its request is assigned to; only lawyers and legal admins, which needs roles first]
-recommended: any signed-in user, as Intake does until roles exist
+ask: Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Since dec.2026-11-02.no-member-records no member row is read: the review automations and the screen let only a signed-in holder of an app Legal role start, decide or complete a review. Intake lets any signed-in user act (dec.2026-10-31.intake-people-are-platform-users). Is the Legal role who should redline?
+options: [only holders of an app Legal role, as the review automations and the screen do since dec.2026-11-02.no-member-records (recommended); any signed-in user, as Intake does; only the lawyer the contract or its request is assigned to]
+recommended: only holders of an app Legal role, as the review automations and the screen do since dec.2026-11-02.no-member-records
 default_if_no_answer: wait
 door: one-way
 who: the PM team

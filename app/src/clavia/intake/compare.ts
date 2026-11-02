@@ -6,8 +6,8 @@
 import type { DocBlock, DocVersion } from '@/clavia/data/intake'
 
 type Op = ['eq' | 'del' | 'ins', string]
-type NumberedOp = ['eq' | 'del' | 'ins', string, number | null]
-interface Row {
+export type NumberedOp = ['eq' | 'del' | 'ins', string, number | null]
+export interface Row {
   t: 'h1' | 'h2' | 'p'
   ops: NumberedOp[]
   changed?: boolean
@@ -23,19 +23,33 @@ export interface Comparison {
   asVersion?: boolean
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/* a version, as plain paragraphs: their marks accepted, our highlights dropped */
+/* a version, as plain paragraphs: their marks accepted, our highlights dropped. Read as text
+   (tags stripped, the few entities a block carries decoded) so it runs with no DOM, in tests too */
+/* the named entities a Word paragraph carries; numeric ones are decoded by code point, and an
+   unknown name is left as it was written */
+const NAMED: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', sect: '\u00a7', para: '\u00b6',
+  lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d', copy: '\u00a9', reg: '\u00ae', trade: '\u2122',
+}
+const decodeEntity = (whole: string, body: string) => {
+  if (body[0] !== '#') return NAMED[body.toLowerCase()] ?? whole
+  const n = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
+  return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole
+}
+const plainText = (html: string) =>
+  html
+    .replace(/<del\b[\s\S]*?<\/del>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
+    .replace(/\s+/g, ' ')
+    .trim()
+
 function plainBlocks(v: DocVersion) {
   if (!v.blocks?.length) return null
-  const box = document.createElement('div')
-  return v.blocks
-    .map((b) => {
-      box.innerHTML = b.v
-      box.querySelectorAll('del').forEach((n) => n.remove())
-      return { t: (b.t === 'h1' || b.t === 'h2' ? b.t : 'p') as Row['t'], text: (box.textContent ?? '').replace(/\s+/g, ' ').trim() }
-    })
-    .filter((b) => b.text)
+  return v.blocks.map((b) => ({ t: (b.t === 'h1' || b.t === 'h2' ? b.t : 'p') as Row['t'], text: plainText(b.v) })).filter((b) => b.text)
 }
 
 /* longest common subsequence over two lists, as pairs of matched indexes */
@@ -109,8 +123,9 @@ function wordDiff(x: string, y: string): Op[] {
   })
 }
 
-/* the comparison: one row per paragraph, matched across, with its changes */
-function compareRows(va: DocVersion, vb: DocVersion) {
+/** The comparison: one row per paragraph, matched across, with its changes. Null when either
+ *  version has no text to read (a version kept only as a file). */
+export function compareRows(va: DocVersion, vb: DocVersion) {
   const A = plainBlocks(va)
   const B = plainBlocks(vb)
   if (!A || !B) return null

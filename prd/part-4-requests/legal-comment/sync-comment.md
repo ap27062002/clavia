@@ -111,7 +111,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name · A Word author with no email match may still be matched by an exact, unambiguous full name
-**When** a Word comment's author has no email that matches exactly one Clavia member, **the system shall** also try their full name, and **shall** treat it as that member only when exactly one member shares that exact full name, so a name shared by two or more members, or matching nobody, still falls back to external.
+**When** a Word comment's author has no email that matches exactly one app user (a platform user of the app; since dec.2026-11-02.no-member-records no member record is read), **the system shall** also try their full name, and **shall** treat it as that user only when exactly one app user shares that exact full name, so a name shared by two or more app users, or matching nobody, still falls back to external.
 
 ```rule
 id: legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name
@@ -125,15 +125,17 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "a Word author is the Clavia member with that email, else the one member with that exact full name, else external"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
-**Built in the draft, not yet deployed.** `Legal Document | Word Comments` draft v19's `memberOf`
-matches by email first, then by the full name (trimmed, inner spaces collapsed, any case) when exactly
-one member has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_20.json "initials; a name two or more members share, or nobody has, or an empty name: external."`).
-The file's `@mention` matcher, which also takes a first name only one member has, is unchanged.
+**What the matcher compares against, since 2026-11-02.** `Legal Document | Word Comments` version 23's
+`memberOf` reads the app's platform users in one lookup, not member records
+(dec.2026-11-02.no-member-records), and matches by email first, then by the full name (trimmed, inner
+spaces collapsed, any case) when exactly one app user has it; never by a first name or initials
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
+A matched author is stored as that platform user's id, name and email. The file's `@mention` matcher,
+which also takes a first name only one app user has, reads the same users.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
 **When** the words a synced thread is anchored on are deleted inside the editor, **the system shall** keep the thread and mark it "text removed", still quoting what it was on, rather than drop the thread or leave it silently unanchored.
@@ -235,10 +237,10 @@ rules: [legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-uniqu
 case: outside
 states: []
 given:
-  - a Word comment's author shows as "Ana Flores" with no email, and exactly one Clavia member is named Ana Flores
+  - a Word comment's author shows as "Ana Flores" with no email, and exactly one app user is named Ana Flores
 when: the file syncs in
 then:
-  - the comment's author is stored as that member, by name, not as External
+  - the comment's author is stored as that app user, by name, not as External
   - read back: reopening the thread in Clavia shows it authored by Ana Flores, not by an External name
 proof: none
 ```
@@ -249,10 +251,10 @@ rules: [legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-uniqu
 case: outside
 states: []
 given:
-  - a Word comment's author shows as "Sam Patel" with no email, and two Clavia members are named Sam Patel
+  - a Word comment's author shows as "Sam Patel" with no email, and two app users are named Sam Patel
 when: the file syncs in
 then:
-  - the comment's author is stored as External, by name alone, since the name does not pick out one member
+  - the comment's author is stored as External, by name alone, since the name does not pick out one app user
   - read back: reopening the thread in Clavia shows it tagged External, naming nobody's account
 proof: none
 ```

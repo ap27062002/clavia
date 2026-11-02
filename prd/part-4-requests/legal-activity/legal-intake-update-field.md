@@ -274,7 +274,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "set('type', str(value)); act('set Type to ' + str(value), 'field'); break"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "List stages = PIPE[str(pr.pipe)] ?: PIPE.draft"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json "String pipe = type == 'Advice' ? 'advice'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "String pipe = type == 'Advice' ? 'advice'"
 ```
 
 The paper the request starts from can be changed here too, and it is the other half of what the ladder

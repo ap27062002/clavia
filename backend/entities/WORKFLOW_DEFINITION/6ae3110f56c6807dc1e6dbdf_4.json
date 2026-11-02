@@ -3,28 +3,29 @@
   "key": "WORKFLOW_DEFINITION:6ae3110f56c6807dc1e6dbdf",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae3110f56c6807dc1e6dbdf",
-  "version": 2,
-  "cachedAt": "2026-11-01T13:04:28.078Z",
-  "source": "LB-94 fix deployed",
+  "version": 4,
+  "cachedAt": "2026-11-02T09:36:42.304Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
-    "id": "6ae3110f56c6807dc1e6dbdf"
+    "id": "6ae3110f56c6807dc1e6dbdf",
+    "name": "Legal Intake | Route Request"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793265935704,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 4,
     "deploymentState": {
-      "deployedAt": 1793538260302,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6ae738d4662b51356ca3dc8a",
-      "deploymentNotes": "LB-94: when no rule days apply and the request already has a due date, keep the later of the requester's date and that due, and record the requester as the due source.",
+      "deployedAt": 1793612195887,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae859a39ec43c6ee22d8576",
+      "deploymentNotes": "OBJ_lb_member read removed. A rule's assign_to is now the owner's platform user id (blank = no owner); owner name from a platform users read; a team condition matches the request's team code or the submitter's platform team ids. Caller gate refuses anonymous, missing, 0 or -1 users (an email alone no longer counts).",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 2
+      "version": 4,
+      "workflowVersion": 4
     },
-    "description": "Runs the ordered routing rules over one legal_request and writes the first fit's owner, handling, rule name and due date onto it, with one assign entry on its activity thread. The matched rule's working days are a floor under a date the requester asked for. A request already triaged is refused unless the caller asks for it again on purpose. The caller gate is the signed-in platform user (RUN.userId and the session's name and email): no OBJ_lb_member record is read for it and no role is checked; roles come later (dec.2026-10-31). The team is still read for the matched rule's owner and the submitter's team.",
+    "description": "Runs the ordered routing rules over one legal_request and writes the first fit's owner, handling, rule name and due date onto it, with one assign entry on its activity thread. The matched rule's working days are a floor under a date the requester asked for. A request already triaged is refused unless the caller asks for it again on purpose. The caller gate is the signed-in platform user (RUN.userId and the session's name and email): no OBJ_lb_member record is read for it and no role is checked; roles come later (dec.2026-10-31). No OBJ_lb_member record is read at all: a rule's assign_to is the owner's platform user id (blank means no owner) and the owner's name comes from the platform users; a team condition matches the request's own team code or one of the submitter's platform team ids. Refuses an anonymous, missing, 0 or -1 user.",
     "edges": [
       {
         "fromNodeId": "n_smn6f",
@@ -58,13 +59,6 @@
       },
       {
         "fromNodeId": "n_mwx5o",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_9f4jv",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_9f4jv",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_03rgh",
@@ -141,6 +135,20 @@
         "fromNodeId": "n_ty843",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_5kubk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5kubk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_v93n6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_v93n6",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_r0g9g",
         "type": "next"
       },
@@ -167,11 +175,11 @@
       }
     ],
     "id": "6ae3110f56c6807dc1e6dbdf",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793538260303,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793612195888,
     "lcName": "legal intake | route request",
-    "modifiedTime": 1793538260303,
+    "modifiedTime": 1793612195888,
     "name": "Legal Intake | Route Request",
     "nodes": [
       {
@@ -414,43 +422,6 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "w2ku1-1",
-        "id": "n_9f4jv",
-        "index": 5,
-        "inputs": {
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "paginateBy": "OFFSET",
-            "limit": 500,
-            "offset": 0
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "includeTotalCount": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Read the team, to match the signed-in user against a member record",
-        "title": "Fetch records",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -460,7 +431,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_03rgh",
-        "index": 6,
+        "index": 5,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -500,6 +471,9 @@
                 "additionalProperties": true,
                 "type": "object"
               },
+              "is_anonymous": {
+                "type": "string"
+              },
               "user_email": {
                 "type": "string"
               },
@@ -513,12 +487,16 @@
             "required": [],
             "type": "object"
           },
-          "code": "// The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nboolean needRequest = text(value('need_request')) == 'true'\nMap req = asMap(value('request'))\nString reqId = text(req.id)\n\nboolean hasId = uid != '' && uid != '0' && uid != '-1'\nboolean signedIn = hasId || email != ''\nString who = name != '' ? name : (email != '' ? email : uid)\n\nboolean mayAct = false\nString message = ''\n\nif (!signedIn) {\n  message = 'You are not signed in, so nothing was recorded.'\n} else if (needRequest && reqId == '') {\n  message = 'That request could not be read, so nothing was done.'\n} else {\n  mayAct = true\n  message = 'Acting as ' + who + '.'\n}\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message.toString(),\n  member_key: '',\n  full_name: (signedIn ? who : '').toString(),\n  role: '',\n  resolved_by: (signedIn ? 'session' : '').toString()\n]",
+          "code": "// The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nboolean needRequest = text(value('need_request')) == 'true'\nMap req = asMap(value('request'))\nString reqId = text(req.id)\n\nboolean anon = text(value('is_anonymous')).toLowerCase() == 'true'\nboolean hasId = uid != '' && uid != '0' && uid != '-1' && uid != 'null'\n// Refuse only an anonymous, missing, 0 or -1 user: an email alone is not a signed-in user.\nboolean signedIn = !anon && hasId\nString who = name != '' ? name : (email != '' ? email : uid)\n\nboolean mayAct = false\nString message = ''\n\nif (!signedIn) {\n  message = 'You are not signed in, so nothing was recorded.'\n} else if (needRequest && reqId == '') {\n  message = 'That request could not be read, so nothing was done.'\n} else {\n  mayAct = true\n  message = 'Acting as ' + who + '.'\n}\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message.toString(),\n  member_key: '',\n  full_name: (signedIn ? who : '').toString(),\n  role: '',\n  resolved_by: (signedIn ? 'session' : '').toString()\n]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "is_anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
             "need_request": "true",
-            "request": "{{ n_mwx5o.outputs }}",
+            "request": {
+              "id": "{{ n_mwx5o.outputs.id }}",
+              "properties": "{{ n_mwx5o.outputs.properties }}"
+            },
             "user_email": "{{ __USER__.outputs.contactDetails.email }}",
             "user_id": "{{ __RUN__.outputs.userId }}",
             "user_name": "{{ __USER__.outputs.name }}"
@@ -545,7 +523,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_k9xnr",
-        "index": 7,
+        "index": 6,
         "inputs": {
           "filters": [
             {
@@ -579,7 +557,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_k9xnr@w2ku1-1@y",
         "id": "n_ohk9x",
-        "index": 8,
+        "index": 7,
         "inputs": {
           "result": {
             "ok": false,
@@ -626,7 +604,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_mnm4s",
-        "index": 9,
+        "index": 8,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -693,7 +671,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_2ch7l",
-        "index": 10,
+        "index": 9,
         "inputs": {
           "filters": [
             {
@@ -727,7 +705,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_2ch7l@w2ku1-1@y",
         "id": "n_e19iz",
-        "index": 11,
+        "index": 10,
         "inputs": {
           "result": {
             "ok": false,
@@ -774,7 +752,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_bk3m4",
-        "index": 12,
+        "index": 11,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -823,7 +801,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_ty843",
-        "index": 13,
+        "index": 12,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -869,6 +847,79 @@
       },
       {
         "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "w2ku1-1",
+        "id": "n_5kubk",
+        "index": 13,
+        "inputs": {
+          "projections": [
+            "id",
+            "name"
+          ],
+          "criteria": {
+            "op": "IN",
+            "field": "id",
+            "values": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ty843.outputs.objects }}",
+              "items": "{{ n_ty843.outputs.objects[0].properties.assign_to }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the platform users the rules assign to, to name the owner; a failed read leaves the name blank",
+        "title": "Fetch Users By Criteria",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "w2ku1-1",
+        "id": "n_v93n6",
+        "index": 14,
+        "inputs": {
+          "projections": [
+            "id",
+            "staticUserGroups",
+            "dynamicUserGroups"
+          ],
+          "criteria": {
+            "op": "IN",
+            "field": "id",
+            "values": [
+              "{{ n_mwx5o.outputs.properties.submitter.userId }}"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the submitter as a platform user, for their platform teams; a failed read means no team",
+        "title": "Fetch Users By Criteria",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -878,7 +929,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_r0g9g",
-        "index": 14,
+        "index": 15,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -972,10 +1023,22 @@
               "has_more": {
                 "type": "boolean"
               },
-              "members": {
+              "owners": {
                 "items": {
                   "additionalProperties": true,
                   "type": "object"
+                },
+                "type": "array"
+              },
+              "submitter_groups": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "submitter_dynamic_groups": {
+                "items": {
+                  "type": "string"
                 },
                 "type": "array"
               },
@@ -1010,7 +1073,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\n\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef lower = { v -> text(v).toLowerCase() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef longOf = { v -> if (v == null) return 0L; if (v instanceof Number) return ((Number) v).longValue(); String s = text(v); if (s == '') return 0L; try { return new BigDecimal(s).longValue() } catch (Exception e) { return 0L } }\ndef intOf = { v -> if (v == null) return 0; if (v instanceof Number) return ((Number) v).intValue(); String s = text(v); if (s == '') return 0; try { return new BigDecimal(s).intValue() } catch (Exception e) { return 0 } }\ndef code = { v -> lower(v).replaceAll(' ', '_') }\n\n// Working-day arithmetic, as the rest of the Legal Intake family counts it: n working days\n// after `from`, starting the next working day when `from` is after the cutoff or on a\n// non-working day; the result is at 17:00 in the settings timezone.\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(text(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { text(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { text(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = text(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nlong now = longOf(value('now'))\nif (now <= 0L) { now = System.currentTimeMillis() }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nString number = text(p.number)\n\nMap st = asMap(value('settings'))\nList members = asList(value('members'))\nList ruleRows = asList(value('rules'))\nboolean truncated = lower(value('has_more')) == 'true'\nint cap = intOf(value('cap'))\nif (cap <= 0) { cap = 200 }\n\n// The request's facts, in the vocabulary the routing rules are written in. The legal object\n// stores the type's LABEL ('Contract review') while a rule names the CODE ('contract_review'),\n// and the request copies the submitter's team as a label while a rule names its code.\ndef TYPE_CODE = ['nda':'nda','contract review':'contract_review','drafting':'drafting','advice':'advice','termination':'termination','privacy':'privacy','signature':'signature']\nString reqType = TYPE_CODE[lower(p.type)] ?: code(p.type)\nMap sub = asMap(p.submitter)\ndef subMember = null\nif (text(sub.userId) != '') { subMember = members.find { m -> text(m?.platform_user_id) != '' && text(m?.platform_user_id) == text(sub.userId) } }\nif (subMember == null && lower(sub.email) != '') { subMember = members.find { m -> lower(m?.email) == lower(sub.email) } }\nString reqTeam = (subMember != null && code(subMember.team) != '') ? code(subMember.team) : code(sub.team)\nString reqPaper = lower(p.paper)\nString reqSource = lower(p.source)\nString reqWhere = lower(p.where)\nString words = (text(p.title) + ' ' + text(p.detail)).toLowerCase().trim()\nMap deal = asMap(p.deal)\nObject dealValue = deal.containsKey('value') ? deal.value : null\n\ndef unknownFields = [] as LinkedHashSet\ndef badThresholds = [] as LinkedHashSet\n\ndef hasOne = { String v, List vals -> v != '' && vals.any { it.toLowerCase() == v } }\n\ndef condHolds = { Map rule, Object c ->\n  Map cond = asMap(c)\n  String f = lower(cond.field)\n  List vals = asList(cond.values).collect { text(it) }.findAll { it != '' }\n  if (f == 'type') { return hasOne(reqType, vals) }\n  if (f == 'team') { return hasOne(reqTeam, vals) }\n  if (f == 'paper') { return hasOne(reqPaper, vals) }\n  if (f == 'source') { return hasOne(reqSource, vals) }\n  if (f == 'where') { return hasOne(reqWhere, vals) }\n  if (f == 'mentions') { return words != '' && vals.any { words.contains(it.toLowerCase()) } }\n  if (f == 'value') {\n    if (vals.isEmpty()) { return false }\n    def th = null\n    try { th = new BigDecimal(vals[0]) } catch (Exception e) { th = null }\n    if (th == null) {\n      badThresholds << ('rule ' + intOf(rule.rule_order) + ', ' + text(rule.name) + ', threshold \"' + vals[0] + '\"')\n      return false\n    }\n    if (dealValue == null || text(dealValue) == '') { return false }\n    def dv = null\n    try { dv = new BigDecimal(text(dealValue)) } catch (Exception e) { return false }\n    return dv.compareTo(th) >= 0\n  }\n  unknownFields << (f == '' ? '(blank)' : f)\n  return false\n}\n\n// The first rule in order whose every condition fits decides. Every condition of the rule\n// under test is evaluated, so a field it cannot read and a threshold it cannot parse are\n// still collected for the message.\ndef sorted = ruleRows.findAll { it != null }.sort { a, b -> intOf(asMap(a).rule_order) <=> intOf(asMap(b).rule_order) }\nMap hit = null\nfor (r in sorted) {\n  Map rule = asMap(r)\n  List conds = asList(rule.conditions)\n  boolean all = true\n  for (c in conds) { if (!condHolds(rule, c)) { all = false } }\n  if (all) { hit = rule; break }\n}\n\nboolean matched = hit != null\nString ruleKey = matched ? text(hit.rule_key) : ''\nint ruleOrder = matched ? intOf(hit.rule_order) : 0\nString assignKey = matched ? text(hit.assign_to) : ''\ndef owner = assignKey == '' ? null : members.find { m -> text(m?.member_key) == assignKey }\nString assigneeId = owner == null ? '' : text(owner.platform_user_id)\nString assigneeName = ''\nif (assignKey != '') { assigneeName = (owner != null && text(owner.full_name) != '') ? text(owner.full_name) : assignKey }\n\ndef HANDLING_TO_LEGAL = ['clavia':'ai','first':'ai_then_lawyer','lawyer':'lawyer']\ndef HANDLING_LABEL = ['clavia':'Clavia, end to end','first':'Clavia first, then a lawyer','lawyer':'A lawyer']\nString ruleHandling = matched ? lower(hit.handling) : 'lawyer'\nif (ruleHandling == '') { ruleHandling = 'lawyer' }\nString handling = HANDLING_TO_LEGAL[ruleHandling] ?: 'lawyer'\n\n// Nothing fitting is a real outcome and not a failure, so the answer still carries a rule\n// name. A read cut short cannot change WHICH rule wins (the first fit in rule order wins and\n// an unread rule sorts after it); it only changes what a \"nothing fitted\" answer may claim.\nString NO_FIT = 'No routing rule fits'\nString NOT_ALL_READ = 'The routing rules could not all be read'\nString ruleName = matched ? text(hit.name) : (truncated ? NOT_ALL_READ : NO_FIT)\nif (matched && ruleName == '') { ruleName = ruleKey }\n\n// The matched rule's working days are a FLOOR under the date the person asking named: the\n// stored date is the later of the two, and the source records the requester either way.\nint ruleDays = (matched && intOf(hit.due_days) > 0) ? intOf(hit.due_days) : 0\nlong neededBy = longOf(p.neededBy)\nlong existingDue = longOf(p.due)\nString existingSource = lower(p.dueSource)\nint defaultDueIn = intOf(st.defaultDueIn)\n\nlong due = 0L\nString dueSource = ''\nString dueNote = ''\nint dueIn = 0\n\nif (matched && ruleDays > 0) {\n  long floorMs = dueAfter(now, ruleDays, st)\n  dueIn = ruleDays\n  String days = ruleDays + ' working day' + (ruleDays == 1 ? '' : 's')\n  if (neededBy > 0) {\n    due = Math.max(neededBy, floorMs)\n    dueSource = 'requester'\n    dueNote = neededBy >= floorMs\n      ? ('keeping the date the requester asked for, which is later than the rule\\'s ' + days)\n      : ('due in ' + days + ', because the rule\\'s days are a floor the requester\\'s earlier date cannot undercut')\n  } else {\n    due = floorMs\n    dueSource = 'rule'\n    dueNote = 'due in ' + days\n  }\n} else if (existingDue > 0) {\n  // No rule days to floor by: the due date the request already carries is the floor, and a\n  // later date the requester asked for still wins, with the requester as the source.\n  if (neededBy > 0) {\n    due = Math.max(neededBy, existingDue)\n    dueSource = 'requester'\n    dueNote = neededBy >= existingDue\n      ? 'keeping the date the requester asked for, which is later than the due date it already carried'\n      : 'keeping the due date it already carried, which the requester\\'s earlier date cannot undercut'\n  } else {\n    due = existingDue\n    dueSource = existingSource\n    dueNote = matched ? 'due date unchanged because the rule sets no working days' : 'due date unchanged'\n  }\n} else {\n  long floorMs = defaultDueIn > 0 ? dueAfter(now, defaultDueIn, st) : 0L\n  dueIn = defaultDueIn\n  if (neededBy > 0) {\n    due = Math.max(neededBy, floorMs)\n    dueSource = 'requester'\n    dueNote = 'it carried no due date, so the date the requester asked for was stored'\n  } else if (floorMs > 0) {\n    due = floorMs\n    dueSource = 'default'\n    dueNote = 'it carried no due date, so the settings\\' default of ' + defaultDueIn + ' working day' + (defaultDueIn == 1 ? '' : 's') + ' applies'\n  } else {\n    due = 0L\n    dueSource = existingSource\n    dueNote = 'due date unchanged'\n  }\n}\n\nString say\nif (matched) {\n  List bits = []\n  bits << ('Routed by the “' + ruleName + '” rule')\n  bits << (assigneeName != '' ? ('assigned to ' + assigneeName) : 'left unassigned')\n  bits << ((HANDLING_LABEL[ruleHandling] ?: ruleHandling).toLowerCase())\n  if (dueNote != '') { bits << dueNote }\n  say = bits.join(', ')\n} else if (truncated) {\n  say = 'More than ' + cap + ' routing rules exist, so not all of them were read, and none of the ones read fits this request. It waits unassigned for a lawyer to pick it up. The rules themselves may be fine.'\n} else {\n  say = 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.'\n}\nif (!matched && dueNote != '' && dueNote != 'due date unchanged') { say = say + ' Also, ' + dueNote + '.' }\n\nList warnings = []\nif (!unknownFields.isEmpty()) { warnings << ('Condition field(s) not understood and treated as no match: ' + unknownFields.toList().join(', ') + '.') }\nif (!badThresholds.isEmpty()) { warnings << ('Deal-value threshold(s) that cannot be read as a number, so the rule can never fit: ' + badThresholds.toList().join('; ') + '.') }\nif (truncated) { warnings << ('More than ' + cap + ' routing rules are switched on, so only the first ' + cap + ' in rule order were read.') }\nString sayFull = warnings.isEmpty() ? say : (say + ' ' + warnings.join(' '))\n\nString meId = text(value('user_id'))\nString meName = text(value('user_name'))\nString meEmail = text(value('user_email'))\nString actorName = text(value('actor_name'))\nMap me = [userId: meId, name: meName != '' ? meName : actorName, email: meEmail]\nboolean agentCall = text(value('agent_case')) != ''\nMap who = agentCall ? [name: 'Clavia', agent: true, onBehalfOf: me] : me\nMap activity = [\n  requestId: reqId,\n  who: who,\n  ev: 'assign',\n  what: matched ? 'routed this request' : 'could not route this request',\n  internal: true,\n  at: now,\n  rule: sayFull\n]\n\nreturn [\n  matched: matched,\n  fell: !matched,\n  truncated: truncated,\n  rule_key: ruleKey.toString(),\n  rule_name: ruleName.toString(),\n  rule_order: ruleOrder,\n  assignee: assigneeId.toString(),\n  assignee_name: assigneeName.toString(),\n  handling: handling.toString(),\n  due: due,\n  due_in: dueIn,\n  due_source: dueSource.toString(),\n  due_note: dueNote.toString(),\n  say: sayFull.toString(),\n  warnings: warnings,\n  activity: activity,\n  now: now,\n  request_id: reqId.toString(),\n  number: number.toString(),\n  type_code: reqType.toString(),\n  team_code: reqTeam.toString(),\n  rules_read: sorted.size()\n]",
+          "code": "import java.time.*\n\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef lower = { v -> text(v).toLowerCase() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef longOf = { v -> if (v == null) return 0L; if (v instanceof Number) return ((Number) v).longValue(); String s = text(v); if (s == '') return 0L; try { return new BigDecimal(s).longValue() } catch (Exception e) { return 0L } }\ndef intOf = { v -> if (v == null) return 0; if (v instanceof Number) return ((Number) v).intValue(); String s = text(v); if (s == '') return 0; try { return new BigDecimal(s).intValue() } catch (Exception e) { return 0 } }\ndef code = { v -> lower(v).replaceAll(' ', '_') }\n\n// Working-day arithmetic, as the rest of the Legal Intake family counts it: n working days\n// after `from`, starting the next working day when `from` is after the cutoff or on a\n// non-working day; the result is at 17:00 in the settings timezone.\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(text(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { text(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { text(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = text(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nlong now = longOf(value('now'))\nif (now <= 0L) { now = System.currentTimeMillis() }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nString number = text(p.number)\n\nMap st = asMap(value('settings'))\n// People are platform users: a rule's assign_to is the owner's platform user id, and the owner's name comes\n// from the platform users read. The submitter's platform team ids come from the platform users read too.\nList owners = asList(value('owners'))\nList subGroups = (asList(value('submitter_groups')) + asList(value('submitter_dynamic_groups'))).collect { text(it) }.findAll { it != '' }\nList ruleRows = asList(value('rules'))\nboolean truncated = lower(value('has_more')) == 'true'\nint cap = intOf(value('cap'))\nif (cap <= 0) { cap = 200 }\n\n// The request's facts, in the vocabulary the routing rules are written in. The legal object\n// stores the type's LABEL ('Contract review') while a rule names the CODE ('contract_review'),\n// and the request copies the submitter's team as a label while a rule names its code.\ndef TYPE_CODE = ['nda':'nda','contract review':'contract_review','drafting':'drafting','advice':'advice','termination':'termination','privacy':'privacy','signature':'signature']\nString reqType = TYPE_CODE[lower(p.type)] ?: code(p.type)\nMap sub = asMap(p.submitter)\nString reqTeam = code(sub.team)\nString reqPaper = lower(p.paper)\nString reqSource = lower(p.source)\nString reqWhere = lower(p.where)\nString words = (text(p.title) + ' ' + text(p.detail)).toLowerCase().trim()\nMap deal = asMap(p.deal)\nObject dealValue = deal.containsKey('value') ? deal.value : null\n\ndef unknownFields = [] as LinkedHashSet\ndef badThresholds = [] as LinkedHashSet\n\ndef hasOne = { String v, List vals -> v != '' && vals.any { it.toLowerCase() == v } }\n\ndef condHolds = { Map rule, Object c ->\n  Map cond = asMap(c)\n  String f = lower(cond.field)\n  List vals = asList(cond.values).collect { text(it) }.findAll { it != '' }\n  if (f == 'type') { return hasOne(reqType, vals) }\n  if (f == 'team') { return hasOne(reqTeam, vals) || vals.any { v -> subGroups.contains(v) } }\n  if (f == 'paper') { return hasOne(reqPaper, vals) }\n  if (f == 'source') { return hasOne(reqSource, vals) }\n  if (f == 'where') { return hasOne(reqWhere, vals) }\n  if (f == 'mentions') { return words != '' && vals.any { words.contains(it.toLowerCase()) } }\n  if (f == 'value') {\n    if (vals.isEmpty()) { return false }\n    def th = null\n    try { th = new BigDecimal(vals[0]) } catch (Exception e) { th = null }\n    if (th == null) {\n      badThresholds << ('rule ' + intOf(rule.rule_order) + ', ' + text(rule.name) + ', threshold \"' + vals[0] + '\"')\n      return false\n    }\n    if (dealValue == null || text(dealValue) == '') { return false }\n    def dv = null\n    try { dv = new BigDecimal(text(dealValue)) } catch (Exception e) { return false }\n    return dv.compareTo(th) >= 0\n  }\n  unknownFields << (f == '' ? '(blank)' : f)\n  return false\n}\n\n// The first rule in order whose every condition fits decides. Every condition of the rule\n// under test is evaluated, so a field it cannot read and a threshold it cannot parse are\n// still collected for the message.\ndef sorted = ruleRows.findAll { it != null }.sort { a, b -> intOf(asMap(a).rule_order) <=> intOf(asMap(b).rule_order) }\nMap hit = null\nfor (r in sorted) {\n  Map rule = asMap(r)\n  List conds = asList(rule.conditions)\n  boolean all = true\n  for (c in conds) { if (!condHolds(rule, c)) { all = false } }\n  if (all) { hit = rule; break }\n}\n\nboolean matched = hit != null\nString ruleKey = matched ? text(hit.rule_key) : ''\nint ruleOrder = matched ? intOf(hit.rule_order) : 0\nString assignKey = matched ? text(hit.assign_to) : ''\n// A blank assign_to means no owner. A user the read did not return keeps a blank name.\nString assigneeId = assignKey\ndef owner = assignKey == '' ? null : owners.find { u -> text(asMap(u).id) == assignKey }\nString assigneeName = owner == null ? '' : text(asMap(owner).name)\n\ndef HANDLING_TO_LEGAL = ['clavia':'ai','first':'ai_then_lawyer','lawyer':'lawyer']\ndef HANDLING_LABEL = ['clavia':'Clavia, end to end','first':'Clavia first, then a lawyer','lawyer':'A lawyer']\nString ruleHandling = matched ? lower(hit.handling) : 'lawyer'\nif (ruleHandling == '') { ruleHandling = 'lawyer' }\nString handling = HANDLING_TO_LEGAL[ruleHandling] ?: 'lawyer'\n\n// Nothing fitting is a real outcome and not a failure, so the answer still carries a rule\n// name. A read cut short cannot change WHICH rule wins (the first fit in rule order wins and\n// an unread rule sorts after it); it only changes what a \"nothing fitted\" answer may claim.\nString NO_FIT = 'No routing rule fits'\nString NOT_ALL_READ = 'The routing rules could not all be read'\nString ruleName = matched ? text(hit.name) : (truncated ? NOT_ALL_READ : NO_FIT)\nif (matched && ruleName == '') { ruleName = ruleKey }\n\n// The matched rule's working days are a FLOOR under the date the person asking named: the\n// stored date is the later of the two, and the source records the requester either way.\nint ruleDays = (matched && intOf(hit.due_days) > 0) ? intOf(hit.due_days) : 0\nlong neededBy = longOf(p.neededBy)\nlong existingDue = longOf(p.due)\nString existingSource = lower(p.dueSource)\nint defaultDueIn = intOf(st.defaultDueIn)\n\nlong due = 0L\nString dueSource = ''\nString dueNote = ''\nint dueIn = 0\n\nif (matched && ruleDays > 0) {\n  long floorMs = dueAfter(now, ruleDays, st)\n  dueIn = ruleDays\n  String days = ruleDays + ' working day' + (ruleDays == 1 ? '' : 's')\n  if (neededBy > 0) {\n    due = Math.max(neededBy, floorMs)\n    dueSource = 'requester'\n    dueNote = neededBy >= floorMs\n      ? ('keeping the date the requester asked for, which is later than the rule\\'s ' + days)\n      : ('due in ' + days + ', because the rule\\'s days are a floor the requester\\'s earlier date cannot undercut')\n  } else {\n    due = floorMs\n    dueSource = 'rule'\n    dueNote = 'due in ' + days\n  }\n} else if (existingDue > 0) {\n  // No rule days to floor by: the due date the request already carries is the floor, and a\n  // later date the requester asked for still wins, with the requester as the source.\n  if (neededBy > 0) {\n    due = Math.max(neededBy, existingDue)\n    dueSource = 'requester'\n    dueNote = neededBy >= existingDue\n      ? 'keeping the date the requester asked for, which is later than the due date it already carried'\n      : 'keeping the due date it already carried, which the requester\\'s earlier date cannot undercut'\n  } else {\n    due = existingDue\n    dueSource = existingSource\n    dueNote = matched ? 'due date unchanged because the rule sets no working days' : 'due date unchanged'\n  }\n} else {\n  long floorMs = defaultDueIn > 0 ? dueAfter(now, defaultDueIn, st) : 0L\n  dueIn = defaultDueIn\n  if (neededBy > 0) {\n    due = Math.max(neededBy, floorMs)\n    dueSource = 'requester'\n    dueNote = 'it carried no due date, so the date the requester asked for was stored'\n  } else if (floorMs > 0) {\n    due = floorMs\n    dueSource = 'default'\n    dueNote = 'it carried no due date, so the settings\\' default of ' + defaultDueIn + ' working day' + (defaultDueIn == 1 ? '' : 's') + ' applies'\n  } else {\n    due = 0L\n    dueSource = existingSource\n    dueNote = 'due date unchanged'\n  }\n}\n\nString say\nif (matched) {\n  List bits = []\n  bits << ('Routed by the “' + ruleName + '” rule')\n  bits << (assigneeId == '' ? 'left unassigned' : ('assigned to ' + (assigneeName != '' ? assigneeName : ('user ' + assigneeId))))\n  bits << ((HANDLING_LABEL[ruleHandling] ?: ruleHandling).toLowerCase())\n  if (dueNote != '') { bits << dueNote }\n  say = bits.join(', ')\n} else if (truncated) {\n  say = 'More than ' + cap + ' routing rules exist, so not all of them were read, and none of the ones read fits this request. It waits unassigned for a lawyer to pick it up. The rules themselves may be fine.'\n} else {\n  say = 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.'\n}\nif (!matched && dueNote != '' && dueNote != 'due date unchanged') { say = say + ' Also, ' + dueNote + '.' }\n\nList warnings = []\nif (!unknownFields.isEmpty()) { warnings << ('Condition field(s) not understood and treated as no match: ' + unknownFields.toList().join(', ') + '.') }\nif (!badThresholds.isEmpty()) { warnings << ('Deal-value threshold(s) that cannot be read as a number, so the rule can never fit: ' + badThresholds.toList().join('; ') + '.') }\nif (truncated) { warnings << ('More than ' + cap + ' routing rules are switched on, so only the first ' + cap + ' in rule order were read.') }\nString sayFull = warnings.isEmpty() ? say : (say + ' ' + warnings.join(' '))\n\nString meId = text(value('user_id'))\nString meName = text(value('user_name'))\nString meEmail = text(value('user_email'))\nString actorName = text(value('actor_name'))\nMap me = [userId: meId, name: meName != '' ? meName : actorName, email: meEmail]\nboolean agentCall = text(value('agent_case')) != ''\nMap who = agentCall ? [name: 'Clavia', agent: true, onBehalfOf: me] : me\nMap activity = [\n  requestId: reqId,\n  who: who,\n  ev: 'assign',\n  what: matched ? 'routed this request' : 'could not route this request',\n  internal: true,\n  at: now,\n  rule: sayFull\n]\n\nreturn [\n  matched: matched,\n  fell: !matched,\n  truncated: truncated,\n  rule_key: ruleKey.toString(),\n  rule_name: ruleName.toString(),\n  rule_order: ruleOrder,\n  assignee: assigneeId.toString(),\n  assignee_name: assigneeName.toString(),\n  handling: handling.toString(),\n  due: due,\n  due_in: dueIn,\n  due_source: dueSource.toString(),\n  due_note: dueNote.toString(),\n  say: sayFull.toString(),\n  warnings: warnings,\n  activity: activity,\n  now: now,\n  request_id: reqId.toString(),\n  number: number.toString(),\n  type_code: reqType.toString(),\n  team_code: reqTeam.toString(),\n  rules_read: sorted.size()\n]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1018,19 +1081,29 @@
             "agent_case": "{{ n_smn6f.outputs.caseId }}",
             "cap": 200,
             "has_more": "{{ n_ty843.outputs.hasMore }}",
-            "members": {
+            "owners": {
               "ua:type": "mappedArray",
-              "source": "{{ n_9f4jv.outputs.objects }}",
+              "source": "{{ n_5kubk.outputs.users }}",
               "items": {
-                "member_key": "{{ n_9f4jv.outputs.objects[0].properties.member_key }}",
-                "full_name": "{{ n_9f4jv.outputs.objects[0].properties.full_name }}",
-                "email": "{{ n_9f4jv.outputs.objects[0].properties.email }}",
-                "platform_user_id": "{{ n_9f4jv.outputs.objects[0].properties.platform_user_id }}",
-                "team": "{{ n_9f4jv.outputs.objects[0].properties.team }}"
+                "id": "{{ n_5kubk.outputs.users[0].id }}",
+                "name": "{{ n_5kubk.outputs.users[0].name }}"
               }
             },
+            "submitter_groups": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_v93n6.outputs.users[0].staticUserGroups }}",
+              "items": "{{ n_v93n6.outputs.users[0].staticUserGroups[0] }}"
+            },
+            "submitter_dynamic_groups": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_v93n6.outputs.users[0].dynamicUserGroups }}",
+              "items": "{{ n_v93n6.outputs.users[0].dynamicUserGroups[0] }}"
+            },
             "now": "{{ __RUN__.outputs.currentTime }}",
-            "request": "{{ n_mwx5o.outputs }}",
+            "request": {
+              "id": "{{ n_mwx5o.outputs.id }}",
+              "properties": "{{ n_mwx5o.outputs.properties }}"
+            },
             "rules": {
               "ua:type": "mappedArray",
               "source": "{{ n_ty843.outputs.objects }}",
@@ -1071,7 +1144,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_nria9",
-        "index": 15,
+        "index": 16,
         "inputs": {
           "recordId": "{{ n_mwx5o.outputs.id }}",
           "writeThroughSessionVariables": false,
@@ -1144,7 +1217,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_z3lh0",
-        "index": 16,
+        "index": 17,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_r0g9g.outputs.result.activity }}",
@@ -1176,7 +1249,7 @@
         "fallbackMode": "STOP",
         "groupId": "w2ku1-1",
         "id": "n_ixbl3",
-        "index": 17,
+        "index": 18,
         "inputs": {
           "result": {
             "ok": true,
@@ -1230,7 +1303,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 2,
+    "version": 4,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

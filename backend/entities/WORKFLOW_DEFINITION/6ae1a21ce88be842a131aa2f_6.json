@@ -3,27 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6ae1a21ce88be842a131aa2f",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a21ce88be842a131aa2f",
-  "version": 1,
-  "cachedAt": "2026-10-28T13:24:29.419Z",
-  "source": "solution-refresh",
+  "version": 6,
+  "cachedAt": "2026-11-02T09:36:47.679Z",
+  "source": "read",
   "ref": {
+    "kind": "automation",
     "id": "6ae1a21ce88be842a131aa2f",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "name": "LB | review.start"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793171996861,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 4,
     "deploymentState": {
-      "deployedAt": 1793193111651,
-      "deployedBy": 109625,
-      "deployedDefinitionId": "6ae1f497272f45409ec8c212",
-      "deploymentNotes": "LB-73: activity row now written to legal_activity (ev clavia, who from OBJ_lb_member, requestId from legal_request) instead of OBJ_lb_request_activity; seq allocation and duplicate retry removed. Inputs/outputs unchanged. [nebula task t_23c51c530462]",
+      "deployedAt": 1793612198853,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae859a617ec564d96fd051e",
+      "deploymentNotes": "Remove OBJ_lb_member: caller is RUN.userId; only signed-in holders of an app Legal role may start a review; activity who = caller's name/email.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 4,
+      "workflowVersion": 6
     },
     "description": "Starts a playbook review of a contract: checks the contract has a live playbook and a counterparty (theirs) document version, pins the published playbook version, and creates one unscored review clause per snapshot clause.",
     "edges": [
@@ -54,11 +54,48 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_pad9p",
+        "toNodeId": "n_dkrzx",
         "type": "next"
       },
       {
         "fromNodeId": "n_scps0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dkrzx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dkrzx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dw1bx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dw1bx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1cbwo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1cbwo",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x2my6",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_1cbwo",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pad9p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x2my6",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_pad9p",
@@ -110,20 +147,6 @@
       },
       {
         "fromNodeId": "n_380sg",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_yzx5g",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_yzx5g",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_dw1bx",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_dw1bx",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_rwgdw",
@@ -284,11 +307,11 @@
       }
     ],
     "id": "6ae1a21ce88be842a131aa2f",
-    "lastModifiedBy": 109625,
-    "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793193111652,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793612198855,
     "lcName": "lb | review.start",
-    "modifiedTime": 1793193111652,
+    "modifiedTime": 1793612198855,
     "name": "LB | review.start",
     "nodes": [
       {
@@ -520,6 +543,206 @@
       },
       {
         "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "11dvl-1",
+        "id": "n_dkrzx",
+        "index": 5,
+        "inputs": {
+          "applicationId": "app-7d0745e1e831",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's app roles (a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "11dvl-1",
+        "id": "n_dw1bx",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "found": {
+                "type": "string",
+                "title": "Found"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "by_key": {
+                "type": "string",
+                "title": "By user id"
+              },
+              "by_label": {
+                "type": "string",
+                "title": "By label"
+              },
+              "by_email": {
+                "type": "string",
+                "title": "By email"
+              },
+              "is_legal": {
+                "type": "string",
+                "title": "Is legal"
+              }
+            },
+            "required": [
+              "found",
+              "message",
+              "by_key",
+              "by_label",
+              "by_email",
+              "is_legal"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "title": "Action"
+              },
+              "user_id": {
+                "type": "string",
+                "title": "User id"
+              },
+              "anonymous": {
+                "type": "string",
+                "title": "Anonymous"
+              },
+              "user_name": {
+                "type": "string",
+                "title": "User name"
+              },
+              "user_email": {
+                "type": "string",
+                "title": "User email"
+              },
+              "roles": {
+                "type": "array",
+                "title": "Roles",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef LEGAL = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\ndef action = txt(val('action'))\ndef uid = txt(val('user_id'))\nif (uid.endsWith('.0') && uid[0..-3].isLong()) uid = uid[0..-3]\ndef anon = txt(val('anonymous')).equalsIgnoreCase('true')\ndef r = val('roles')\ndef roleText = (r instanceof Map) ? String.valueOf(r['userRoles']) : String.valueOf(r)\ndef isLegal = LEGAL.any { roleText.contains(it) }\ndef cn = val('user_name')\ndef name = ''\nif (cn instanceof Map) {\n  name = [txt(cn['firstName']), txt(cn['lastName'])].findAll { !it.isEmpty() }.join(' ')\n  if (name.isEmpty()) name = txt(cn['name'] ?: cn['fullName'] ?: cn['displayName'])\n} else {\n  name = txt(cn)\n}\ndef email = txt(val('user_email'))\ndef label = name.isEmpty() ? (email.isEmpty() ? uid : email) : name\ndef found = 'yes'\ndef message = 'Caller accepted.'\nif (anon || uid.isEmpty() || uid == '0' || uid == '-1') {\n  found = 'no'\n  message = 'Sign in to ' + action + '. A guest or a run with no signed-in user cannot ' + action + '.'\n} else if (!isLegal) {\n  found = 'no'\n  message = 'Only a person with a Legal role in this app may ' + action + '.'\n}\nresult = [found: found, message: message.toString(), by_key: uid.toString(), by_label: label.toString(),\n  by_email: email.toString(), is_legal: (isLegal ? 'yes' : 'no')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "action": "start a review",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "user_name": "{{ __USER__.outputs.name }}",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_dkrzx.outputs.userRoles }}",
+              "items": "{{ n_dkrzx.outputs.userRoles[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the caller is signed in and holds a Legal role",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "11dvl-1",
+        "id": "n_1cbwo",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_dw1bx.outputs.result.found }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Caller not signed in or not legal?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1cbwo@11dvl-1@y",
+        "id": "n_x2my6",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_dw1bx.outputs.result.message }}",
+            "contract_key": "{{ n_cfuu6.outputs.result.contract_key }}",
+            "playbook_key": "=\"\"",
+            "playbook_version": 0,
+            "clauses_created": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refused caller",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
           "appName": "storage_by_unifyapps",
           "resourceName": "storage_by_unifyapps_fetch_records",
           "type": "APPLICATION"
@@ -529,7 +752,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_pad9p",
-        "index": 5,
+        "index": 9,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -583,7 +806,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_cov7y",
-        "index": 6,
+        "index": 10,
         "inputs": {
           "output": {
             "type": "object",
@@ -666,7 +889,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_xbe2j",
-        "index": 7,
+        "index": 11,
         "inputs": {
           "filters": [
             {
@@ -700,7 +923,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_xbe2j@11dvl-1@y",
         "id": "n_7xg07",
-        "index": 8,
+        "index": 12,
         "inputs": {
           "result": {
             "success": false,
@@ -732,7 +955,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_1p2f6",
-        "index": 9,
+        "index": 13,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -787,7 +1010,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_380sg",
-        "index": 10,
+        "index": 14,
         "inputs": {
           "triggerInputCondition": {
             "operator": "OR",
@@ -837,133 +1060,6 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "11dvl-1",
-        "id": "n_yzx5g",
-        "index": 11,
-        "inputs": {
-          "triggerInputCondition": {
-            "operator": "AND",
-            "filters": [
-              {
-                "property": "properties_member_key",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_cfuu6.outputs.result.by_member_key }}"
-                }
-              }
-            ]
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "paginateBy": "OFFSET",
-            "limit": 1,
-            "offset": 0
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "fields": [
-            "properties.member_key",
-            "properties.full_name",
-            "properties.email"
-          ],
-          "includeTotalCount": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Read the member starting the review",
-        "title": "Fetch records",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "11dvl-1",
-        "id": "n_dw1bx",
-        "index": 12,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "properties": {
-              "found": {
-                "type": "string",
-                "title": "Found"
-              },
-              "by_key": {
-                "type": "string",
-                "title": "By key"
-              },
-              "by_label": {
-                "type": "string",
-                "title": "By label"
-              }
-            },
-            "required": [
-              "found",
-              "by_key",
-              "by_label"
-            ]
-          },
-          "input": {
-            "type": "object",
-            "properties": {
-              "members": {
-                "type": "array",
-                "title": "Members",
-                "items": {
-                  "type": "object"
-                }
-              },
-              "member_key": {
-                "type": "string",
-                "title": "Member key"
-              }
-            }
-          },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef rows = list('members')\ndef wanted = txt(val('member_key'))\ndef byKey = ''\ndef byLabel = 'Assistant'\ndef found = 'no'\nif (!rows.isEmpty()) {\n  def m = props(rows[0])\n  def k = txt(m['member_key'])\n  if (!k.isEmpty() && k == wanted) {\n    found = 'yes'\n    byKey = k\n    def name = txt(m['full_name'])\n    byLabel = name.isEmpty() ? k : name\n  }\n}\nif (wanted.isEmpty()) found = 'none'\nresult = [found: found, by_key: byKey.toString(), by_label: byLabel.toString()]\n",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_yzx5g.outputs.objects }}",
-              "items": "{{ n_yzx5g.outputs.objects[0] }}"
-            },
-            "member_key": "{{ n_cfuu6.outputs.result.by_member_key }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Label the member",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -973,7 +1069,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_rwgdw",
-        "index": 13,
+        "index": 15,
         "inputs": {
           "output": {
             "type": "object",
@@ -1039,18 +1135,10 @@
                 "items": {
                   "type": "object"
                 }
-              },
-              "member_found": {
-                "type": "string",
-                "title": "Member found"
-              },
-              "by_member_key": {
-                "type": "string",
-                "title": "By member key"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef key = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef pbs = list('playbooks')\ndef docs = list('documents')\ndef member = txt(val('member_found'))\ndef who = txt(val('by_member_key'))\ndef ok = 'yes'\ndef message = ''\ndef name = ''\ndef pv = 0L\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'Contract ' + key + ' names playbook ' + pk + ', which does not exist.'\n} else {\n  def p = props(pbs[0])\n  name = txt(p['name'])\n  if (name.isEmpty()) name = pk\n  def status = txt(p['status'])\n  pv = num(p['published_version']) ?: 0L\n  if (status != 'live') {\n    ok = 'no'\n    message = 'Playbook ' + pk + ' is ' + (status.isEmpty() ? 'without a status' : status) + ', not live, so a review cannot start against it.'\n  } else if (pv <= 0L) {\n    ok = 'no'\n    message = 'Playbook ' + pk + ' has no published version.'\n  } else if (member == 'no') {\n    ok = 'no'\n    message = 'No member found with key ' + who + '.'\n  }\n}\ndef keys = docs.collect { txt(props(it)['document_key']) }.findAll { !it.isEmpty() }\nkeys << '__lb_no_document__'\nresult = [ok: ok, message: message.toString(), playbook_name: name.toString(), published_version: pv,\n  doc_keys: keys.collect { it.toString() }, doc_count: keys.size() - 1]\n",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef key = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef pbs = list('playbooks')\ndef docs = list('documents')\ndef ok = 'yes'\ndef message = ''\ndef name = ''\ndef pv = 0L\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'Contract ' + key + ' names playbook ' + pk + ', which does not exist.'\n} else {\n  def p = props(pbs[0])\n  name = txt(p['name'])\n  if (name.isEmpty()) name = pk\n  def status = txt(p['status'])\n  pv = num(p['published_version']) ?: 0L\n  if (status != 'live') {\n    ok = 'no'\n    message = 'Playbook ' + pk + ' is ' + (status.isEmpty() ? 'without a status' : status) + ', not live, so a review cannot start against it.'\n  } else if (pv <= 0L) {\n    ok = 'no'\n    message = 'Playbook ' + pk + ' has no published version.'\n  }\n}\ndef keys = docs.collect { txt(props(it)['document_key']) }.findAll { !it.isEmpty() }\nkeys << '__lb_no_document__'\nresult = [ok: ok, message: message.toString(), playbook_name: name.toString(), published_version: pv,\n  doc_keys: keys.collect { it.toString() }, doc_count: keys.size() - 1]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1065,9 +1153,7 @@
               "ua:type": "mappedArray",
               "source": "{{ n_380sg.outputs.objects }}",
               "items": "{{ n_380sg.outputs.objects[0] }}"
-            },
-            "member_found": "{{ n_dw1bx.outputs.result.found }}",
-            "by_member_key": "{{ n_cfuu6.outputs.result.by_member_key }}"
+            }
           }
         },
         "options": {
@@ -1091,7 +1177,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_emwno",
-        "index": 14,
+        "index": 16,
         "inputs": {
           "filters": [
             {
@@ -1110,7 +1196,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Playbook not live, unpublished, or member unknown?",
+        "subTitle": "Playbook not live or unpublished?",
         "title": "Condition",
         "type": "IF_ELSE"
       },
@@ -1125,7 +1211,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_emwno@11dvl-1@y",
         "id": "n_icpcm",
-        "index": 15,
+        "index": 17,
         "inputs": {
           "result": {
             "success": false,
@@ -1157,7 +1243,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_i4onv",
-        "index": 16,
+        "index": 18,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1217,7 +1303,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_00y8j",
-        "index": 17,
+        "index": 19,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1278,7 +1364,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_rd06f",
-        "index": 18,
+        "index": 20,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1330,7 +1416,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_yfbth",
-        "index": 19,
+        "index": 21,
         "inputs": {
           "triggerInputCondition": {
             "operator": "OR",
@@ -1390,7 +1476,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_s23t6",
-        "index": 20,
+        "index": 22,
         "inputs": {
           "output": {
             "type": "object",
@@ -1499,7 +1585,7 @@
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\nimport groovy.json.JsonSlurper\ndef key = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef pname = txt(val('playbook_name'))\ndef pv = num(val('published_version')) ?: 0L\ndef replace = txt(val('replace')) == 'yes'\ndef docCount = num(val('doc_count')) ?: 0L\ndef theirs = list('theirs')\ndef vers = list('versions')\ndef existing = list('existing')\ndef pcl = list('playbook_clauses')\ndef now = System.currentTimeMillis()\n\ndef ok = 'yes'\ndef message = ''\ndef records = []\ndef replaced = 'no'\ndef deleted = 0\n\nif (theirs.isEmpty()) {\n  ok = 'no'\n  message = 'Contract ' + key + ' has no counterparty version to review: none of its ' + docCount +\n    ' document(s) has an OBJ_lb_document_version with side \"theirs\".'\n} else if (vers.isEmpty()) {\n  ok = 'no'\n  message = 'Playbook ' + pk + ' has no OBJ_lb_playbook_version row for its published version ' + pv + '.'\n} else {\n  def snapText = txt(props(vers[0])['snapshot'])\n  def snap = null\n  try { snap = new JsonSlurper().parseText(snapText) } catch (e) { snap = null }\n  def clauses = (snap instanceof Map && snap['clauses'] instanceof List) ? snap['clauses'] : []\n  if (clauses.isEmpty()) {\n    ok = 'no'\n    message = 'The snapshot of ' + pk + ' version ' + pv + ' holds no clauses.'\n  } else {\n    def own = existing.findAll { txt(props(it)['contract']) == key }\n    def others = existing.findAll { txt(props(it)['contract']) != key }\n    if (!own.isEmpty() && !replace) {\n      ok = 'no'\n      message = 'Contract ' + key + ' already has ' + own.size() +\n        ' review clauses. Call again with replace = true to delete and recreate them.'\n    } else {\n      def planned = (1..clauses.size()).collect { (key + '-rc-' + it).toString() }\n      def clash = others.collect { txt(props(it)['clause_key']) }.findAll { planned.contains(it) }\n      if (!clash.isEmpty()) {\n        ok = 'no'\n        message = 'Review clause key(s) ' + clash.join(', ') + ' already belong to another contract. Nothing was written.'\n      } else {\n        def pkeys = pcl.collect { txt(props(it)['clause_key']) } as Set\n        def n = 0\n        clauses.each { c ->\n          n++\n          def id = txt(c['id'])\n          def pc = pkeys.contains(id) ? id : (pk + '-' + id)\n          def fbs = ['fallback_1', 'fallback_2', 'fallback_3'].collect { txt(c[it]) }.findAll { !it.isEmpty() }\n          def fb = fbs.size() <= 1 ? (fbs ? fbs[0] : '') : (0..<fbs.size()).collect { i -> 'Fallback ' + (i + 1) + ': ' + fbs[i] }.join('\\n')\n          def heading = txt(c['title'])\n          if (heading.isEmpty()) heading = id\n          records << [clause_key: (key + '-rc-' + n).toString(), contract: key.toString(), n: n,\n            heading: heading.toString(), status: 'unscored', decision: 'open', playbook_clause: pc.toString(),\n            rule: [preferred: txt(c['starting_position']).toString(), walkaway: txt(c['not_acceptable']).toString(),\n                   fallback: fb.toString()]]\n        }\n        if (!own.isEmpty()) { replaced = 'yes'; deleted = own.size() }\n        message = 'Started the review of ' + key + ' against ' + pname + ' v' + pv + ': ' + records.size() +\n          ' clauses created' + (replaced == 'yes' ? (', replacing ' + deleted + ' earlier review clauses.') : '.')\n      }\n    }\n  }\n}\nresult = [ok: ok, message: message.toString(), records: records, clauses_created: records.size(),\n  replaced: replaced, deleted: deleted, now: now, zero: 0]\n",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\nimport groovy.json.JsonSlurper\ndef key = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef pname = txt(val('playbook_name'))\ndef pv = num(val('published_version')) ?: 0L\ndef replace = txt(val('replace')) == 'yes'\ndef docCount = num(val('doc_count')) ?: 0L\ndef theirs = list('theirs')\ndef vers = list('versions')\ndef existing = list('existing')\ndef pcl = list('playbook_clauses')\ndef now = System.currentTimeMillis()\n\ndef ok = 'yes'\ndef message = ''\ndef records = []\ndef replaced = 'no'\ndef deleted = 0\n\nif (theirs.isEmpty()) {\n  ok = 'no'\n  message = 'Contract ' + key + ' has no counterparty version to review: none of its ' + docCount +\n    ' document(s) has an OBJ_lb_document_version with side \"theirs\".'\n} else if (vers.isEmpty()) {\n  ok = 'no'\n  message = 'Playbook ' + pk + ' has no OBJ_lb_playbook_version row for its published version ' + pv + '.'\n} else {\n  def snapText = txt(props(vers[0])['snapshot'])\n  def snap = null\n  try { snap = new JsonSlurper().parseText(snapText) } catch (e) { snap = null }\n  def clauses = (snap instanceof Map && snap['clauses'] instanceof List) ? snap['clauses'] : []\n  if (clauses.isEmpty()) {\n    ok = 'no'\n    message = 'The snapshot of ' + pk + ' version ' + pv + ' holds no clauses.'\n  } else {\n    def own = existing.findAll { txt(props(it)['contract']) == key }\n    def others = existing.findAll { txt(props(it)['contract']) != key }\n    if (!own.isEmpty() && !replace) {\n      ok = 'no'\n      message = 'Contract ' + key + ' already has ' + own.size() +\n        ' review clauses. Call again with replace = true to delete and recreate them.'\n    } else {\n      def planned = (1..clauses.size()).collect { (key + '-rc-' + it).toString() }\n      def clash = others.collect { txt(props(it)['clause_key']) }.findAll { planned.contains(it) }\n      if (!clash.isEmpty()) {\n        ok = 'no'\n        message = 'Review clause key(s) ' + clash.join(', ') + ' already belong to another contract. Nothing was written.'\n      } else {\n        def pkeys = pcl.collect { txt(props(it)['clause_key']) } as Set\n        def n = 0\n        clauses.each { c ->\n          n++\n          def id = txt(c['id'])\n          def pc = pkeys.contains(id) ? id : (pk + '-' + id)\n          def fbs = ['fallback_1', 'fallback_2', 'fallback_3', 'fallback_4'].collect { txt(c[it]) }.findAll { !it.isEmpty() }\n          def fb = fbs.size() <= 1 ? (fbs ? fbs[0] : '') : (0..<fbs.size()).collect { i -> 'Fallback ' + (i + 1) + ': ' + fbs[i] }.join('\\n')\n          def heading = txt(c['title'])\n          if (heading.isEmpty()) heading = id\n          records << [clause_key: (key + '-rc-' + n).toString(), contract: key.toString(), n: n,\n            heading: heading.toString(), status: 'unscored', decision: 'open', playbook_clause: pc.toString(),\n            rule: [preferred: txt(c['starting_position']).toString(), walkaway: txt(c['not_acceptable']).toString(),\n                   fallback: fb.toString()]]\n        }\n        if (!own.isEmpty()) { replaced = 'yes'; deleted = own.size() }\n        message = 'Started the review of ' + key + ' against ' + pname + ' v' + pv + ': ' + records.size() +\n          ' clauses created' + (replaced == 'yes' ? (', replacing ' + deleted + ' earlier review clauses.') : '.')\n      }\n    }\n  }\n}\nresult = [ok: ok, message: message.toString(), records: records, clauses_created: records.size(),\n  replaced: replaced, deleted: deleted, now: now, zero: 0]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1552,7 +1638,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_s87dp",
-        "index": 21,
+        "index": 23,
         "inputs": {
           "filters": [
             {
@@ -1586,7 +1672,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_s87dp@11dvl-1@y",
         "id": "n_87gmv",
-        "index": 22,
+        "index": 24,
         "inputs": {
           "result": {
             "success": false,
@@ -1618,7 +1704,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_lavek",
-        "index": 23,
+        "index": 25,
         "inputs": {
           "filters": [
             {
@@ -1652,7 +1738,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lavek@11dvl-1@y",
         "id": "n_pzuy3",
-        "index": 24,
+        "index": 26,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1695,7 +1781,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_lavek@11dvl-1@y",
         "id": "n_dlu3p",
-        "index": 25,
+        "index": 27,
         "inputs": {
           "recordId": "{{ n_cfuu6.outputs.result.contract_key }}",
           "writeThroughSessionVariables": false,
@@ -1738,7 +1824,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_96q3g",
-        "index": 26,
+        "index": 28,
         "inputs": {
           "useRawPayload": false,
           "object_type": "OBJ_lb_contract_review_clause",
@@ -1780,7 +1866,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_56lbz",
-        "index": 27,
+        "index": 29,
         "inputs": {
           "recordId": "{{ n_cfuu6.outputs.result.contract_key }}",
           "writeThroughSessionVariables": false,
@@ -1853,7 +1939,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_zoumw",
-        "index": 28,
+        "index": 30,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1905,7 +1991,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_uvviu",
-        "index": 29,
+        "index": 31,
         "inputs": {
           "output": {
             "type": "object",
@@ -1949,16 +2035,13 @@
                   "type": "object"
                 }
               },
-              "members": {
-                "type": "array",
-                "title": "Members",
-                "items": {
-                  "type": "object"
-                }
-              },
-              "member_key": {
+              "who_name": {
                 "type": "string",
-                "title": "Member key"
+                "title": "Who name"
+              },
+              "who_email": {
+                "type": "string",
+                "title": "Who email"
               },
               "what": {
                 "type": "string",
@@ -1966,7 +2049,7 @@
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef reqs = list('requests')\ndef members = list('members')\ndef wanted = txt(val('member_key'))\ndef what = txt(val('what'))\ndef note = txt(val('note'))\nif (!note.isEmpty()) what = what + (what.isEmpty() ? '' : ' ') + 'Note: ' + note\ndef requestId = (!reqs.isEmpty() && reqs[0] instanceof Map) ? txt(reqs[0]['id']) : ''\ndef name = 'Clavia'\ndef email = ''\nif (!wanted.isEmpty() && !members.isEmpty()) {\n  def m = props(members[0])\n  if (txt(m['member_key']) == wanted) {\n    def n = txt(m['full_name'])\n    name = n.isEmpty() ? wanted : n\n    email = txt(m['email'])\n  }\n}\nresult = [request_id: requestId.toString(), who_name: name.toString(), who_email: email.toString(),\n  what: what.toString(), now: System.currentTimeMillis()]\n",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef reqs = list('requests')\ndef what = txt(val('what'))\ndef note = txt(val('note'))\nif (!note.isEmpty()) what = what + (what.isEmpty() ? '' : ' ') + 'Note: ' + note\ndef requestId = (!reqs.isEmpty() && reqs[0] instanceof Map) ? txt(reqs[0]['id']) : ''\ndef name = txt(val('who_name'))\ndef email = txt(val('who_email'))\nif (name.isEmpty()) name = email.isEmpty() ? 'Clavia' : email\nresult = [request_id: requestId.toString(), who_name: name.toString(), who_email: email.toString(),\n  what: what.toString(), now: System.currentTimeMillis()]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1975,12 +2058,8 @@
               "source": "{{ n_zoumw.outputs.objects }}",
               "items": "{{ n_zoumw.outputs.objects[0] }}"
             },
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_yzx5g.outputs.objects }}",
-              "items": "{{ n_yzx5g.outputs.objects[0] }}"
-            },
-            "member_key": "{{ n_cfuu6.outputs.result.by_member_key }}",
+            "who_name": "{{ n_dw1bx.outputs.result.by_label }}",
+            "who_email": "{{ n_dw1bx.outputs.result.by_email }}",
             "what": "{{ n_s23t6.outputs.result.message }}"
           }
         },
@@ -2005,7 +2084,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_be2m8",
-        "index": 30,
+        "index": 32,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
@@ -2047,7 +2126,7 @@
         "fallbackMode": "STOP",
         "groupId": "11dvl-1",
         "id": "n_jm922",
-        "index": 31,
+        "index": 33,
         "inputs": {
           "result": {
             "success": true,
@@ -2084,7 +2163,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 6,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

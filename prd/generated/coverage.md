@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 15. Actions: 50. Rules: 419 (decided 142, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 209.
+Things: 15. Actions: 50. Rules: 419 (decided 142, removed 83, today 179, unknown 15). Ripple rows: 64. Part-way rows: 18. Questions: 209.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 15. Actions: 50. Rules: 419 (decided 142, removed 83, today 178, unknown
 | part-1-chat | 110 | 1 | 14 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 250 | 1 | 158 |
-| part-7-contracts | 18 | 15 | 7 |
+| part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 8 | 0 | 2 |
 
@@ -84,7 +84,7 @@ Things: 15. Actions: 50. Rules: 419 (decided 142, removed 83, today 178, unknown
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 11 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/00-about.md | 8 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 21 | 0 | 6 |
-| part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 3 | 3 |
+| part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 2 | 3 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-all.md | 1 | 1 | 0 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md | 1 | 1 | 0 |
 | part-7-contracts/obj-lb-contract-review-clause/edit-clause.md | 3 | 3 | 1 |

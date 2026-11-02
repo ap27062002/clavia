@@ -3,28 +3,29 @@
   "key": "WORKFLOW_DEFINITION:6ae5dd923687116aedc93336",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5dd923687116aedc93336",
-  "version": 20,
-  "cachedAt": "2026-11-02T07:43:37.993Z",
-  "source": "PR 203 deploy",
+  "version": 23,
+  "cachedAt": "2026-11-02T09:38:22.555Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
-    "id": "6ae5dd923687116aedc93336"
+    "id": "6ae5dd923687116aedc93336",
+    "name": "Legal Document | Word Comments"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793449362637,
     "deleted": false,
-    "deployedVersion": 17,
+    "deployedVersion": 18,
     "deploymentState": {
-      "deployedAt": 1793605132777,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6ae83e0b9ec43c6ee2dd5b04",
-      "deploymentNotes": "PR #203 word-sync-timer-and-session-close: Word Comments v20 (timer/legal gate, sweep op, no comment read without downloaded file)",
+      "deployedAt": 1793612296854,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae85a08f13e536c52e5b930",
+      "deploymentNotes": "Remove OBJ_lb_member: legal = caller holds an app Legal role (Fetch users roles on RUN.userId, failed read = not legal); Word authors and @mentions matched to the app's platform users by one user lookup (email, exact full name, unique first name for mentions), else external. Inputs and outputs unchanged.",
       "status": "DEPLOYED",
-      "version": 17,
-      "workflowVersion": 20
+      "version": 18,
+      "workflowVersion": 23
     },
-    "description": "A version's Word comments and the request's comment threads. op read: the comments in the version's .docx become threads (matched by author, words and quoted text; deleted threads stay deleted; a thread's version never changes; a Word author is the Clavia member with that email, else the one member with that exact full name, else external; only the editor timer or a caller who may add a document to the request may read; live: a thread deleted or reopened in the live Word file is deleted or reopened here). op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see; the file's other comments stay; its asset is marked as a Download copy. op sweep (the editor timer or legal): deletes at most 200 marked Download copies older than 24 hours.",
+    "description": "A version's Word comments and the request's comment threads. op read: the comments in the version's .docx become threads (matched by author, words and quoted text; deleted threads stay deleted; a thread's version never changes; a Word author is the app's platform user with that email, else the one app user with that exact full name, else external; legal is a caller holding an app Legal role; only the editor timer or a caller who may add a document to the request may read; live: a thread deleted or reopened in the live Word file is deleted or reopened here). op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see; the file's other comments stay; its asset is marked as a Download copy. op sweep (the editor timer or legal): deletes at most 200 marked Download copies older than 24 hours.",
     "edges": [
       {
         "fromNodeId": "n_start",
@@ -37,11 +38,11 @@
         "fromNodeId": "n_settings",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mbrs",
+        "toNodeId": "n_yhc09",
         "type": "next"
       },
       {
-        "fromNodeId": "n_mbrs",
+        "fromNodeId": "n_yhc09",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_4t161",
@@ -304,6 +305,20 @@
       },
       {
         "fromNodeId": "n_parse",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jbqw0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jbqw0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g67ih",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g67ih",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_w4ypr",
@@ -598,11 +613,11 @@
       }
     ],
     "id": "6ae5dd923687116aedc93336",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793605132778,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793612296855,
     "lcName": "legal document | word comments",
-    "modifiedTime": 1793605132778,
+    "modifiedTime": 1793612296855,
     "name": "Legal Document | Word Comments",
     "nodes": [
       {
@@ -785,39 +800,28 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
-        "fallbackMode": "STOP",
+        "fallbackMode": "CONTINUE",
         "groupId": "_rr-1",
-        "id": "n_mbrs",
+        "id": "n_yhc09",
         "index": 3,
         "inputs": {
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 500,
-            "paginateBy": "OFFSET"
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "includeTotalCount": false,
-          "readThroughSessionVariables": false
+          "applicationId": "app-7d0745e1e831",
+          "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
           "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "CONTINUE"
         },
         "skip": false,
-        "subTitle": "Storage",
-        "title": "Members (who is legal)",
+        "subTitle": "Read the caller's roles in the Legal Brain app (a failed read counts as not legal)",
+        "title": "Fetch users roles",
         "type": "ACTION"
       },
       {
@@ -896,28 +900,21 @@
               "userEmail": {
                 "type": "string"
               },
-              "members": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
+              "roles": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// who is running (dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act). The identity comes only from\n// the platform (RUN.userId, USER email), never from an input. No signed-in person is the editor timer: a scheduled run\n// and the automations it calls run as the system user -1 (seen on orbit UAT: a record the email timer's child wrote\n// carries lastModifiedBy -1), or with no user id at all. A guest (isAnonymousUser) is never the timer. Legal is a\n// member whose role is admin or lawyer, found by platform user id, else by the session's email, the same test the\n// write path's \"What this person may see\" uses\nString uid = str(binding.hasVariable('userId') ? userId : null)\nboolean anon = str(binding.hasVariable('anonymous') ? anonymous : null) == 'true'\nString uem = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nboolean timer = !anon && (uid == '' || uid == '-1' || uid == 'null')\nMap mm = timer || anon ? [:] : ((uid ? mbrs.find { str(it.platform_user_id) == uid } : null) ?: (uem ? mbrs.find { str(it.email).toLowerCase() == uem } : null) ?: [:])\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\n// op sweep (dec.2026-11-02.download-copies-are-swept-after-a-day): the timer or a legal caller only. A file is a\n// Download copy only when its asset name carries write's own marker; the cut-off is 24 hours before now\nlong cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000\nif (!(timer || legal)) return [refuse: true, error: 'Only legal or the editor timer may sweep Download copies. Nothing was deleted.', cutoff: cutoff]\nreturn [refuse: false, error: '', cutoff: cutoff]\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// who is running (dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act). The identity comes only from\n// the platform (RUN.userId, USER email), never from an input. No signed-in person is the editor timer: a scheduled run\n// and the automations it calls run as the system user -1 (seen on orbit UAT: a record the email timer's child wrote\n// carries lastModifiedBy -1), or with no user id at all. A guest (isAnonymousUser) is never the timer. Legal is a\n// caller holding an app Legal role (Fetch users roles on RUN.userId; a failed read is not legal), the same test the\n// write path's \"What this person may see\" uses\nString uid = str(binding.hasVariable('userId') ? userId : null)\nboolean anon = str(binding.hasVariable('anonymous') ? anonymous : null) == 'true'\nString uem = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nboolean timer = !anon && (uid == '' || uid == '-1' || uid == 'null')\n// userRoles does not arrive as a Groovy List, so the role ids are matched in its text\nString rolesText = String.valueOf(asMap(binding.hasVariable('roles') ? roles : null).userRoles)\nboolean legal = !timer && !anon && uid != '0' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }\n// op sweep (dec.2026-11-02.download-copies-are-swept-after-a-day): the timer or a legal caller only. A file is a\n// Download copy only when its asset name carries write's own marker; the cut-off is 24 hours before now\nlong cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000\nif (!(timer || legal)) return [refuse: true, error: 'Only legal or the editor timer may sweep Download copies. Nothing was deleted.', cutoff: cutoff]\nreturn [refuse: false, error: '', cutoff: cutoff]\n",
           "captureStdOutput": false,
           "parameters": {
             "userId": "{{ __RUN__.outputs.userId }}",
             "anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
-            }
+            "roles": "{{ n_yhc09.outputs }}"
           }
         },
         "options": {
@@ -1630,12 +1627,9 @@
               "userEmail": {
                 "type": "string"
               },
-              "members": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
+              "roles": {
+                "type": "object",
+                "additionalProperties": true
               },
               "requestId": {
                 "type": "string"
@@ -1651,17 +1645,13 @@
             "required": []
           },
           "compile_static": false,
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// who is running (dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act). The identity comes only from\n// the platform (RUN.userId, USER email), never from an input. No signed-in person is the editor timer: a scheduled run\n// and the automations it calls run as the system user -1 (seen on orbit UAT: a record the email timer's child wrote\n// carries lastModifiedBy -1), or with no user id at all. A guest (isAnonymousUser) is never the timer. Legal is a\n// member whose role is admin or lawyer, found by platform user id, else by the session's email, the same test the\n// write path's \"What this person may see\" uses\nString uid = str(binding.hasVariable('userId') ? userId : null)\nboolean anon = str(binding.hasVariable('anonymous') ? anonymous : null) == 'true'\nString uem = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nboolean timer = !anon && (uid == '' || uid == '-1' || uid == 'null')\nMap mm = timer || anon ? [:] : ((uid ? mbrs.find { str(it.platform_user_id) == uid } : null) ?: (uem ? mbrs.find { str(it.email).toLowerCase() == uem } : null) ?: [:])\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\n// op read: the timer, or a caller who may add a document to this request under legal-document.add's who_may\n// (lawyer, legal admin, the request's requester): legal, or the person the request is from (submitter, by platform user\n// id or by email). Document Add calls read under the person uploading, who is one of these. Anyone else is refused before\n// anything is read or written, and is told the same thing whether or not the document exists\nString rid = str(binding.hasVariable('requestId') ? binding.getVariable('requestId') : null)\nMap rq = [:]\nList rqs = asList(binding.hasVariable('requests') ? binding.getVariable('requests') : null).collect { row(it) }\nrqs.each { Map r -> if (rid && r.id == rid) rq = r }\nMap sb = asMap(rq.submitter)\nboolean requester = !timer && !anon && rq && ((uid && str(sb.userId) == uid) || (uem && str(sb.email).toLowerCase() == uem))\nif (timer || legal || requester) return [refuse: false, error: '']\nreturn [refuse: true, error: 'Only legal or the person who asked for this request may bring Word comments onto its documents. Nothing was read or changed.']\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// who is running (dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act). The identity comes only from\n// the platform (RUN.userId, USER email), never from an input. No signed-in person is the editor timer: a scheduled run\n// and the automations it calls run as the system user -1 (seen on orbit UAT: a record the email timer's child wrote\n// carries lastModifiedBy -1), or with no user id at all. A guest (isAnonymousUser) is never the timer. Legal is a\n// caller holding an app Legal role (Fetch users roles on RUN.userId; a failed read is not legal), the same test the\n// write path's \"What this person may see\" uses\nString uid = str(binding.hasVariable('userId') ? userId : null)\nboolean anon = str(binding.hasVariable('anonymous') ? anonymous : null) == 'true'\nString uem = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nboolean timer = !anon && (uid == '' || uid == '-1' || uid == 'null')\n// userRoles does not arrive as a Groovy List, so the role ids are matched in its text\nString rolesText = String.valueOf(asMap(binding.hasVariable('roles') ? roles : null).userRoles)\nboolean legal = !timer && !anon && uid != '0' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }\n// op read: the timer, or a caller who may add a document to this request under legal-document.add's who_may\n// (lawyer, legal admin, the request's requester): legal, or the person the request is from (submitter, by platform user\n// id or by email). Document Add calls read under the person uploading, who is one of these. Anyone else is refused before\n// anything is read or written, and is told the same thing whether or not the document exists\nString rid = str(binding.hasVariable('requestId') ? binding.getVariable('requestId') : null)\nMap rq = [:]\nList rqs = asList(binding.hasVariable('requests') ? binding.getVariable('requests') : null).collect { row(it) }\nrqs.each { Map r -> if (rid && r.id == rid) rq = r }\nMap sb = asMap(rq.submitter)\nboolean requester = !timer && !anon && rq && ((uid && str(sb.userId) == uid) || (uem && str(sb.email).toLowerCase() == uem))\nif (timer || legal || requester) return [refuse: false, error: '']\nreturn [refuse: true, error: 'Only legal or the person who asked for this request may bring Word comments onto its documents. Nothing was read or changed.']\n",
           "captureStdOutput": false,
           "parameters": {
             "userId": "{{ __RUN__.outputs.userId }}",
             "anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
-            },
+            "roles": "{{ n_yhc09.outputs }}",
             "requestId": "{{ n_pick.outputs.result.requestId }}",
             "requests": {
               "ua:type": "mappedArray",
@@ -1974,7 +1964,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\n// a thread brought in from Word is also matched by the author name Word gave it (the first part of word.key), so a Word\n// author stored as a Clavia member under another name is still the same thread on the next read\ndef storedOf = { List rows -> List out = []\n    rows.each { Map c -> Map e = [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true]; out << e\n        String k = str(asMap(c.word).key), ww = k.contains('|') ? k.substring(0, k.indexOf('|')) : ''\n        if (ww && ww != e.who.replaceAll(/\\s+/, ' ').toLowerCase()) out << (e + [who: ww]) }\n    out }\n\n// every thread on the document, deleted ones too, for the matcher; and the open threads of the version before, whose\n// words the new file is checked for\nList have = asList(binding.hasVariable('existing') ? existing : null).collect { row(it) }\nint n = (num(binding.hasVariable('n') ? n : null) ?: 0) as int\nboolean carry = str(binding.hasVariable('carry') ? carry : null) != 'false'\nList quotes = !carry ? [] : have.findAll { it.removed != true && (((num(it.version) ?: 0) as int) == n - 1) && str(it.status) != 'resolved' && str(it.quote) }\n                  .collect { [id: it.id, quote: str(it.quote)] }\nreturn [quotes: quotes, stored: storedOf(have)]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\n// a thread brought in from Word is also matched by the author name Word gave it (the first part of word.key), so a Word\n// author stored as an app user under another name is still the same thread on the next read\ndef storedOf = { List rows -> List out = []\n    rows.each { Map c -> Map e = [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true]; out << e\n        String k = str(asMap(c.word).key), ww = k.contains('|') ? k.substring(0, k.indexOf('|')) : ''\n        if (ww && ww != e.who.replaceAll(/\\s+/, ' ').toLowerCase()) out << (e + [who: ww]) }\n    out }\n\n// every thread on the document, deleted ones too, for the matcher; and the open threads of the version before, whose\n// words the new file is checked for\nList have = asList(binding.hasVariable('existing') ? existing : null).collect { row(it) }\nint n = (num(binding.hasVariable('n') ? n : null) ?: 0) as int\nboolean carry = str(binding.hasVariable('carry') ? carry : null) != 'false'\nList quotes = !carry ? [] : have.findAll { it.removed != true && (((num(it.version) ?: 0) as int) == n - 1) && str(it.status) != 'resolved' && str(it.quote) }\n                  .collect { [id: it.id, quote: str(it.quote)] }\nreturn [quotes: quotes, stored: storedOf(have)]",
           "captureStdOutput": false,
           "parameters": {
             "existing": {
@@ -2097,8 +2087,129 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
-        "id": "n_w4ypr",
+        "id": "n_jbqw0",
         "index": 30,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "nameRe": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "threads": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef nk = { Object s -> str(s).replaceFirst(/^@/, '').replaceAll(/\\s+/, ' ').trim().toLowerCase() }\n// every author, reply author and @mention the file names: their emails (as given and in lower case) and their names\n// (the full name, and a mention's first name too), for one lookup of the app's platform users. People are the app's\n// platform users; a Word author no app user matches is external\nSet emails = [] as Set, names = [] as Set\ndef addEmail = { Object e -> String v = str(e); if (v) { emails << v; emails << v.toLowerCase() } }\ndef addName = { Object n -> String v = nk(n); if (v) names << v }\nasList(binding.hasVariable('threads') ? threads : null).collect { asMap(it) }.each { Map t ->\n    addEmail(t.email); addName(t.author)\n    asList(t.replies).collect { asMap(it) }.each { Map r -> addEmail(r.email); addName(r.author) }\n    asList(t.mentions).collect { asMap(it) }.each { Map m -> addEmail(m.email); String v = nk(m.name); if (v) { names << v; names << v.split(' ')[0] } }\n}\ndef esc = { String v -> v.replaceAll('[\\\\\\\\^$.|?*+()\\\\[\\\\]{}]') { x -> '\\\\' + x } }\nList ns = names.findAll { it }.collect { esc(it) }.take(200)\n// a value that matches nobody when the file names no one, so the lookup never returns every user\nreturn [emails: emails ? (emails as List).take(400) : ['__nobody__'], nameRe: ns ? '^(' + ns.join('|') + ')( |$)' : '^__nobody__$']",
+          "captureStdOutput": false,
+          "parameters": {
+            "threads": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_parse.outputs.result.threads }}",
+              "items": "{{ n_parse.outputs.result.threads[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The people the Word file names (emails and names, for one platform user lookup)",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_lookup_entities",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
+        "id": "n_g67ih",
+        "index": 31,
+        "inputs": {
+          "filter": {
+            "operator": "OR",
+            "filters": [
+              {
+                "property": "contactDetails.email",
+                "filter": {
+                  "operator": "IN",
+                  "value": "{{ n_jbqw0.outputs.result.emails }}"
+                }
+              },
+              {
+                "property": "lcName",
+                "filter": {
+                  "operator": "REGEX",
+                  "value": "{{ n_jbqw0.outputs.result.nameRe }}"
+                }
+              }
+            ]
+          },
+          "options": {
+            "applicationId": "app-7d0745e1e831"
+          },
+          "lookupType": "USER",
+          "page": {
+            "offset": 0,
+            "limit": 500
+          },
+          "type": "ByQuery",
+          "fields": [
+            "id",
+            "name",
+            "contactDetails"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The app's platform users with those emails or names (a failed read: every author is external)",
+        "title": "Lookup Request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
+        "id": "n_w4ypr",
+        "index": 32,
         "inputs": {
           "output": {
             "type": "object",
@@ -2195,7 +2306,7 @@
               "userName": {
                 "type": "string"
               },
-              "members": {
+              "people": {
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -2213,7 +2324,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\ndef storedOf = { List rows -> rows.collect { Map c -> [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true] } }\n\n// the file's threads as the request's. A thread the matcher found is merged (new replies, resolved in Word); a deleted\n// one is left deleted; any other is a new thread. A thread's version never changes: the versions whose file carries it\n// are listed in word.versions. A Word author is that Clavia member when the file's email for them belongs to exactly one\n// member (legal-comment.sync-comment.r.no-clavia-account-is-tagged-external), else when their full name (trimmed, inner spaces\n// collapsed, any case) is exactly one member's full name (legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name);\n// anyone else, a name shared by two or more members or matching nobody included, is external, by name and email. A Word @mention of a member (by email, full name or a first name only one member\n// has) is a mention, which is what lets a requester read it.\n// live (the document's own SharePoint file, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways): a\n// thread an earlier Word read saw (its word.key) whose key is in no thread of the file was deleted in Word, and one\n// resolved in Clavia before the last push that Word shows open was reopened in Word. An uploaded file never deletes or reopens anything.\nMap pick = asMap(binding.hasVariable('pick') ? pick : null)\nList raw = asList(binding.hasVariable('existing') ? existing : null).collect { asMap(it) }\nList have = raw.collect { row(it) }\nMap sysOf = raw.collectEntries { Map m -> [(str(m.id)): m] }\nList threads = asList(binding.hasVariable('threads') ? threads : null).collect { asMap(it) }\nList found = asList(binding.hasVariable('found') ? found : null).collect { str(it) }\nString failed = str(binding.hasVariable('readError') ? readError : null)\nMap me = [userId: str(binding.hasVariable('userId') ? userId : null), name: str(binding.hasVariable('userName') ? userName : null)]\nboolean live = str(binding.hasVariable('live') ? live : null) == 'true'\nMap docRow = row(binding.hasVariable('doc') ? doc : null)\nMap ef = asMap(docRow.editorFile)\nLong pushedAt = num(ef.pushedAt) != null ? (num(ef.pushedAt) as long) : null\nint n = (num(pick.n) ?: 1) as int\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }.findAll { str(it.platform_user_id) }\ndef firstOf = { Object s -> str(s).toLowerCase().split(/\\s+/)[0] }\ndef mentionsOf = { Map t -> List out = []\n    asList(t.mentions).collect { asMap(it) }.each { Map m ->\n        String em = str(m.email).toLowerCase(), nm = str(m.name).replaceFirst(/^@/, '').trim().toLowerCase()\n        Map hit = (em ? mbrs.find { str(it.email).toLowerCase() == em } : null) ?: (nm ? mbrs.find { str(it.full_name).toLowerCase() == nm } : null)\n        if (!hit && nm) { List fs = mbrs.findAll { firstOf(it.full_name) == firstOf(nm) }; if (fs.size() == 1) hit = fs[0] }\n        if (hit && !out.any { it.userId == str(hit.platform_user_id) }) out << [userId: str(hit.platform_user_id), name: str(hit.full_name)] }\n    out }\nlong now = nowMs()\ndef nk = { Object s -> str(s).replaceAll(/\\s+/, ' ').toLowerCase() }\ndef set = { String f, Object v -> [actionType: 'SET', fieldName: 'properties.' + f, setValue: v] }\ndef outsider = { Object name, Object email -> [name: str(name) ?: 'Word', external: true] + (str(email) ? [email: str(email)] : [:]) }\n// the member a Word author is: by the email the file gives for them, when exactly one member has it; else by their full\n// name, trimmed, inner spaces collapsed and in any case, when exactly one member of all members (a member with no\n// platform user yet included) has that full name and that member has a platform user. Never by a first name or\n// initials; a name two or more members share, or nobody has, or an empty name: external.\n// Stored as Legal Intake | Change Comment stores a person: platform user id, name, email\nList allMbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\ndef memberOf = { Object name, Object email ->\n    String em = str(email).toLowerCase()\n    List es = em ? mbrs.findAll { str(it.email).toLowerCase() == em } : []\n    if (es.size() == 1) return es[0]\n    String nm = nk(name)\n    List ns = nm ? allMbrs.findAll { nk(it.full_name) == nm } : []\n    ns.size() == 1 && str(ns[0].platform_user_id) ? ns[0] : null }\ndef authorOf = { Object name, Object email -> Map m = memberOf(name, email)\n    m ? [userId: str(m.platform_user_id), name: str(m.full_name) ?: str(name), email: str(m.email)] : outsider(name, email) }\ndef withVersion = { Map c -> Map w = [:] + asMap(c.word); List vv = asList(w.versions).collect { (num(it) ?: 0) as int }\n    if (!vv.contains(n)) { w.versions = (vv + [n]).sort(); return w }; null }\ndef onVersion = { Map c -> ((num(c.version) ?: 0) as int) == n || asList(asMap(c.word).versions).any { ((num(it) ?: 0) as int) == n } }\ndef timeOf = { Map c, String k -> Map s = asMap(sysOf[str(c.id)]); num(s[k]) != null ? (num(s[k]) as long) : null }\nMap byId = have.collectEntries { [(it.id): it] }\nList creates = [], updates = [], acts = []\nSet touched = [] as Set\nint imported = 0, repliesIn = 0, resolvedIn = 0, carried = 0, keptDeleted = 0, removedIn = 0, reopenedIn = 0\ndef act = { Map c, String what -> acts << [requestId: str(c.requestId) ?: str(pick.requestId), who: [name: 'Clavia'], ev: 'event', what: what,\n                                          ref: [docId: str(c.documentId) ?: str(pick.documentId), v: c.version], at: now] }\nfor (Map t : threads) {\n    Map c = str(t.match) ? byId[str(t.match)] : null\n    List wr = asList(t.replies).collect { asMap(it) }\n    if (c) {\n        touched << c.id\n        if (c.removed == true) { keptDeleted++; continue }\n        List reps = asList(c.replies).collect { [:] + asMap(it) }\n        // a reply is the same reply by its author's name, or the email Word gives for them, and its words\n        Set rk = [] as Set\n        reps.each { Map r0 -> Map ra = asMap(r0.author); rk << (nk(who(ra)) + '|' + nk(r0.text)); if (str(ra.email)) rk << (nk(ra.email) + '|' + nk(r0.text)) }\n        int added = 0\n        wr.each { Map r -> String kk = nk(r.author) + '|' + nk(r.text), ke = str(r.email) ? (nk(r.email) + '|' + nk(r.text)) : ''\n            if (!rk.contains(kk) && !(ke && rk.contains(ke))) {\n                reps << [id: 'w' + str(r.wordId) + '_' + now + '_' + added, author: authorOf(r.author, r.email), text: str(r.text),\n                         at: (num(r.date) ?: now) as long, edited: false, word: [id: str(r.wordId)]]; rk << kk; if (ke) rk << ke; added++ } }\n        List ups = []\n        String st = str(c.status) ?: 'open'\n        if (added) { ups << set('replies', reps); repliesIn += added }\n        if (t.resolved == true && st != 'resolved') { ups << set('status', 'resolved'); resolvedIn++ }\n        else if (added && t.resolved != true && st != 'replied') ups << set('status', 'replied')\n        else if (live && t.resolved != true && st == 'resolved' && pushedAt != null) {\n            // Word shows it open and Clavia resolved it no later than the last push, so Word's open is the newer change.\n            // Reopened the way Legal Intake | Change Comment's reopen does it\n            Long mod = timeOf(c, 'modifiedTime')\n            if (mod != null && mod <= pushedAt) { ups << set('status', 'open'); reopenedIn++; act(c, 'reopened a comment on v' + c.version + ' in Word') }\n        }\n        if (((num(c.version) ?: 0) as int) != n) { Map w = withVersion(c); if (w != null) { ups << set('word', w); carried++ } }\n        if (asMap(c.author).external == true && !asList(c.mentions)) { List ms = mentionsOf(t); if (ms) ups << set('mentions', ms) }\n        if (ups) updates << [id: c.id, updates: ups]\n    } else {\n        List reps = []\n        wr.eachWithIndex { Map r, int i -> reps << [id: 'w' + str(r.wordId) + '_' + now + '_' + i, author: authorOf(r.author, r.email), text: str(r.text),\n                                                     at: (num(r.date) ?: now) as long, edited: false, word: [id: str(r.wordId)]] }\n        creates << [requestId: str(pick.requestId), documentId: str(pick.documentId), version: n, quote: str(t.quote).take(400), blockId: '',\n                    clause: '', author: authorOf(t.author, t.email), text: str(t.text) ?: '(no text)', mentions: mentionsOf(t),\n                    status: t.resolved == true ? 'resolved' : (reps ? 'replied' : 'open'), replies: reps,\n                    at: (num(t.date) ?: now) as long, removed: false,\n                    word: [key: str(t.key), id: str(t.wordId), file: str(pick.name), version: n, versions: [n], at: now, importedBy: me] +\n                          (num(t.occurrence) != null ? [place: num(t.occurrence) as int] : [:])]\n        imported++\n    }\n}\n// open threads of the version before whose words are still in this file: this version's Word file carries them too\nfound.each { String id -> Map c = byId[id]\n    if (c && !touched.contains(id) && c.removed != true) { Map w = withVersion(c); if (w != null) { updates << [id: id, updates: [set('word', w)]]; carried++ } } }\n// live file only, and only when it was read: deleting needs positive evidence. A thread of this version that no thread in\n// the file matches is deleted only when an earlier Word read saw it (it has its own word.key) and that key is in no thread\n// of this file. A thread with no word.key (made in Clavia), or whose key the file still has, is never deleted here: a\n// miss of the matcher must not delete anything. Deleted the way Legal Intake | Change Comment's delete does it\nSet fileKeys = threads.collect { str(it.key) }.findAll { it } as Set\nif (live && !failed) {\n    have.each { Map c ->\n        if (touched.contains(c.id) || c.removed == true || !onVersion(c)) return\n        String wk = str(asMap(c.word).key)\n        if (!wk || fileKeys.contains(wk)) return\n        updates << [id: c.id, updates: [set('removed', true)]]; removedIn++\n        act(c, 'deleted a comment on v' + c.version + ' in Word')\n    }\n}\nreturn [creates: creates, updates: updates, hasNew: !creates.isEmpty(), hasUpdates: !updates.isEmpty(), imported: imported,\n        repliesIn: repliesIn, resolvedIn: resolvedIn, updated: updates.size(), carried: carried, keptDeleted: keptDeleted,\n        removed: removedIn, reopened: reopenedIn, acts: acts]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\ndef storedOf = { List rows -> rows.collect { Map c -> [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true] } }\n\n// the file's threads as the request's. A thread the matcher found is merged (new replies, resolved in Word); a deleted\n// one is left deleted; any other is a new thread. A thread's version never changes: the versions whose file carries it\n// are listed in word.versions. A Word author is that app user (a platform user of the app) when the file's email for them belongs to exactly one\n// app user (legal-comment.sync-comment.r.no-clavia-account-is-tagged-external), else when their full name (trimmed, inner spaces\n// collapsed, any case) is exactly one app user's full name (legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name);\n// anyone else, a name shared by two or more app users or matching nobody included, is external, by name and email. A Word @mention of an app user (by email, full name or a first name only one app user\n// has) is a mention, which is what lets a requester read it.\n// live (the document's own SharePoint file, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways): a\n// thread an earlier Word read saw (its word.key) whose key is in no thread of the file was deleted in Word, and one\n// resolved in Clavia before the last push that Word shows open was reopened in Word. An uploaded file never deletes or reopens anything.\nMap pick = asMap(binding.hasVariable('pick') ? pick : null)\nList raw = asList(binding.hasVariable('existing') ? existing : null).collect { asMap(it) }\nList have = raw.collect { row(it) }\nMap sysOf = raw.collectEntries { Map m -> [(str(m.id)): m] }\nList threads = asList(binding.hasVariable('threads') ? threads : null).collect { asMap(it) }\nList found = asList(binding.hasVariable('found') ? found : null).collect { str(it) }\nString failed = str(binding.hasVariable('readError') ? readError : null)\nMap me = [userId: str(binding.hasVariable('userId') ? userId : null), name: str(binding.hasVariable('userName') ? userName : null)]\nboolean live = str(binding.hasVariable('live') ? live : null) == 'true'\nMap docRow = row(binding.hasVariable('doc') ? doc : null)\nMap ef = asMap(docRow.editorFile)\nLong pushedAt = num(ef.pushedAt) != null ? (num(ef.pushedAt) as long) : null\nint n = (num(pick.n) ?: 1) as int\nList mbrs = asList(binding.hasVariable('people') ? people : null).collect { asMap(it) }.collect { Map u -> [platform_user_id: str(u.id), full_name: str(u.name), email: str(asMap(u.contactDetails).email) ?: str(u.email)] }.findAll { str(it.platform_user_id) }\ndef firstOf = { Object s -> str(s).toLowerCase().split(/\\s+/)[0] }\ndef mentionsOf = { Map t -> List out = []\n    asList(t.mentions).collect { asMap(it) }.each { Map m ->\n        String em = str(m.email).toLowerCase(), nm = str(m.name).replaceFirst(/^@/, '').trim().toLowerCase()\n        Map hit = (em ? mbrs.find { str(it.email).toLowerCase() == em } : null) ?: (nm ? mbrs.find { str(it.full_name).toLowerCase() == nm } : null)\n        if (!hit && nm) { List fs = mbrs.findAll { firstOf(it.full_name) == firstOf(nm) }; if (fs.size() == 1) hit = fs[0] }\n        if (hit && !out.any { it.userId == str(hit.platform_user_id) }) out << [userId: str(hit.platform_user_id), name: str(hit.full_name)] }\n    out }\nlong now = nowMs()\ndef nk = { Object s -> str(s).replaceAll(/\\s+/, ' ').toLowerCase() }\ndef set = { String f, Object v -> [actionType: 'SET', fieldName: 'properties.' + f, setValue: v] }\ndef outsider = { Object name, Object email -> [name: str(name) ?: 'Word', external: true] + (str(email) ? [email: str(email)] : [:]) }\n// the app user a Word author is: by the email the file gives for them, when exactly one app user has it; else by their full\n// name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name. Never by a first name or\n// initials; a name two or more app users share, or nobody has, or an empty name: external.\n// Stored as Legal Intake | Change Comment stores a person: platform user id, name, email\nList allMbrs = mbrs\ndef memberOf = { Object name, Object email ->\n    String em = str(email).toLowerCase()\n    List es = em ? mbrs.findAll { str(it.email).toLowerCase() == em } : []\n    if (es.size() == 1) return es[0]\n    String nm = nk(name)\n    List ns = nm ? allMbrs.findAll { nk(it.full_name) == nm } : []\n    ns.size() == 1 && str(ns[0].platform_user_id) ? ns[0] : null }\ndef authorOf = { Object name, Object email -> Map m = memberOf(name, email)\n    m ? [userId: str(m.platform_user_id), name: str(m.full_name) ?: str(name), email: str(m.email)] : outsider(name, email) }\ndef withVersion = { Map c -> Map w = [:] + asMap(c.word); List vv = asList(w.versions).collect { (num(it) ?: 0) as int }\n    if (!vv.contains(n)) { w.versions = (vv + [n]).sort(); return w }; null }\ndef onVersion = { Map c -> ((num(c.version) ?: 0) as int) == n || asList(asMap(c.word).versions).any { ((num(it) ?: 0) as int) == n } }\ndef timeOf = { Map c, String k -> Map s = asMap(sysOf[str(c.id)]); num(s[k]) != null ? (num(s[k]) as long) : null }\nMap byId = have.collectEntries { [(it.id): it] }\nList creates = [], updates = [], acts = []\nSet touched = [] as Set\nint imported = 0, repliesIn = 0, resolvedIn = 0, carried = 0, keptDeleted = 0, removedIn = 0, reopenedIn = 0\ndef act = { Map c, String what -> acts << [requestId: str(c.requestId) ?: str(pick.requestId), who: [name: 'Clavia'], ev: 'event', what: what,\n                                          ref: [docId: str(c.documentId) ?: str(pick.documentId), v: c.version], at: now] }\nfor (Map t : threads) {\n    Map c = str(t.match) ? byId[str(t.match)] : null\n    List wr = asList(t.replies).collect { asMap(it) }\n    if (c) {\n        touched << c.id\n        if (c.removed == true) { keptDeleted++; continue }\n        List reps = asList(c.replies).collect { [:] + asMap(it) }\n        // a reply is the same reply by its author's name, or the email Word gives for them, and its words\n        Set rk = [] as Set\n        reps.each { Map r0 -> Map ra = asMap(r0.author); rk << (nk(who(ra)) + '|' + nk(r0.text)); if (str(ra.email)) rk << (nk(ra.email) + '|' + nk(r0.text)) }\n        int added = 0\n        wr.each { Map r -> String kk = nk(r.author) + '|' + nk(r.text), ke = str(r.email) ? (nk(r.email) + '|' + nk(r.text)) : ''\n            if (!rk.contains(kk) && !(ke && rk.contains(ke))) {\n                reps << [id: 'w' + str(r.wordId) + '_' + now + '_' + added, author: authorOf(r.author, r.email), text: str(r.text),\n                         at: (num(r.date) ?: now) as long, edited: false, word: [id: str(r.wordId)]]; rk << kk; if (ke) rk << ke; added++ } }\n        List ups = []\n        String st = str(c.status) ?: 'open'\n        if (added) { ups << set('replies', reps); repliesIn += added }\n        if (t.resolved == true && st != 'resolved') { ups << set('status', 'resolved'); resolvedIn++ }\n        else if (added && t.resolved != true && st != 'replied') ups << set('status', 'replied')\n        else if (live && t.resolved != true && st == 'resolved' && pushedAt != null) {\n            // Word shows it open and Clavia resolved it no later than the last push, so Word's open is the newer change.\n            // Reopened the way Legal Intake | Change Comment's reopen does it\n            Long mod = timeOf(c, 'modifiedTime')\n            if (mod != null && mod <= pushedAt) { ups << set('status', 'open'); reopenedIn++; act(c, 'reopened a comment on v' + c.version + ' in Word') }\n        }\n        if (((num(c.version) ?: 0) as int) != n) { Map w = withVersion(c); if (w != null) { ups << set('word', w); carried++ } }\n        if (asMap(c.author).external == true && !asList(c.mentions)) { List ms = mentionsOf(t); if (ms) ups << set('mentions', ms) }\n        if (ups) updates << [id: c.id, updates: ups]\n    } else {\n        List reps = []\n        wr.eachWithIndex { Map r, int i -> reps << [id: 'w' + str(r.wordId) + '_' + now + '_' + i, author: authorOf(r.author, r.email), text: str(r.text),\n                                                     at: (num(r.date) ?: now) as long, edited: false, word: [id: str(r.wordId)]] }\n        creates << [requestId: str(pick.requestId), documentId: str(pick.documentId), version: n, quote: str(t.quote).take(400), blockId: '',\n                    clause: '', author: authorOf(t.author, t.email), text: str(t.text) ?: '(no text)', mentions: mentionsOf(t),\n                    status: t.resolved == true ? 'resolved' : (reps ? 'replied' : 'open'), replies: reps,\n                    at: (num(t.date) ?: now) as long, removed: false,\n                    word: [key: str(t.key), id: str(t.wordId), file: str(pick.name), version: n, versions: [n], at: now, importedBy: me] +\n                          (num(t.occurrence) != null ? [place: num(t.occurrence) as int] : [:])]\n        imported++\n    }\n}\n// open threads of the version before whose words are still in this file: this version's Word file carries them too\nfound.each { String id -> Map c = byId[id]\n    if (c && !touched.contains(id) && c.removed != true) { Map w = withVersion(c); if (w != null) { updates << [id: id, updates: [set('word', w)]]; carried++ } } }\n// live file only, and only when it was read: deleting needs positive evidence. A thread of this version that no thread in\n// the file matches is deleted only when an earlier Word read saw it (it has its own word.key) and that key is in no thread\n// of this file. A thread with no word.key (made in Clavia), or whose key the file still has, is never deleted here: a\n// miss of the matcher must not delete anything. Deleted the way Legal Intake | Change Comment's delete does it\nSet fileKeys = threads.collect { str(it.key) }.findAll { it } as Set\nif (live && !failed) {\n    have.each { Map c ->\n        if (touched.contains(c.id) || c.removed == true || !onVersion(c)) return\n        String wk = str(asMap(c.word).key)\n        if (!wk || fileKeys.contains(wk)) return\n        updates << [id: c.id, updates: [set('removed', true)]]; removedIn++\n        act(c, 'deleted a comment on v' + c.version + ' in Word')\n    }\n}\nreturn [creates: creates, updates: updates, hasNew: !creates.isEmpty(), hasUpdates: !updates.isEmpty(), imported: imported,\n        repliesIn: repliesIn, resolvedIn: resolvedIn, updated: updates.size(), carried: carried, keptDeleted: keptDeleted,\n        removed: removedIn, reopened: reopenedIn, acts: acts]",
           "captureStdOutput": false,
           "parameters": {
             "pick": "{{ n_pick.outputs.result }}",
@@ -2235,10 +2346,10 @@
             "readError": "{{ n_parse.outputs.result.error }}",
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}",
-            "members": {
+            "people": {
               "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
+              "source": "{{ n_g67ih.outputs.response.objects }}",
+              "items": "{{ n_g67ih.outputs.response.objects[0] }}"
             },
             "live": "{{ n_start.outputs.live }}",
             "doc": "{{ n_doc.outputs }}"
@@ -2265,7 +2376,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
         "id": "n_nlnbx",
-        "index": 31,
+        "index": 33,
         "inputs": {
           "filters": [
             {
@@ -2300,7 +2411,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nlnbx@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@y",
         "id": "n_rCreate",
-        "index": 32,
+        "index": 34,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_comment",
@@ -2333,7 +2444,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
         "id": "n_obsxm",
-        "index": 33,
+        "index": 35,
         "inputs": {
           "filters": [
             {
@@ -2368,7 +2479,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_obsxm@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@y",
         "id": "n_eachU",
-        "index": 34,
+        "index": 36,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_w4ypr.outputs.result.updates }}",
@@ -2396,7 +2507,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachU@n_obsxm@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@y@l",
         "id": "n_rSave",
-        "index": 35,
+        "index": 37,
         "inputs": {
           "recordId": "{{ n_eachU.outputs.item.id }}",
           "writeThroughSessionVariables": false,
@@ -2436,7 +2547,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
         "id": "n_o00dc",
-        "index": 36,
+        "index": 38,
         "inputs": {
           "output": {
             "type": "object",
@@ -2517,7 +2628,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
         "id": "n_y9yiv",
-        "index": 37,
+        "index": 39,
         "inputs": {
           "filters": [
             {
@@ -2552,7 +2663,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_y9yiv@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@y",
         "id": "n_rLog",
-        "index": 38,
+        "index": 40,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -2585,7 +2696,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y",
         "id": "n_nqa09",
-        "index": 39,
+        "index": 41,
         "inputs": {
           "filters": [
             {
@@ -2619,7 +2730,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nqa09@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@y",
         "id": "n_h0jph",
-        "index": 40,
+        "index": 42,
         "inputs": {
           "result": {
             "ok": true,
@@ -2653,7 +2764,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nqa09@n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@y@n",
         "id": "n_stopRE",
-        "index": 41,
+        "index": 43,
         "inputs": {
           "result": {
             "ok": false,
@@ -2683,7 +2794,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5tgzk@n_oiq9x@n_34tis@_rr-1@y@y@n",
         "id": "n_stopNotDocx",
-        "index": 42,
+        "index": 44,
         "inputs": {
           "result": {
             "ok": true,
@@ -2714,7 +2825,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oiq9x@n_34tis@_rr-1@y@n",
         "id": "n_req",
-        "index": 43,
+        "index": 45,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -2744,7 +2855,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oiq9x@n_34tis@_rr-1@y@n",
         "id": "n_be196",
-        "index": 44,
+        "index": 46,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -2792,7 +2903,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oiq9x@n_34tis@_rr-1@y@n",
         "id": "n_bb163",
-        "index": 45,
+        "index": 47,
         "inputs": {
           "output": {
             "type": "object",
@@ -2855,18 +2966,15 @@
               "userEmail": {
                 "type": "string"
               },
-              "members": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
+              "roles": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\n// a thread brought in from Word is also matched by the author name Word gave it (the first part of word.key), so a Word\n// author stored as a Clavia member under another name is still the same thread on the next read\ndef storedOf = { List rows -> List out = []\n    rows.each { Map c -> Map e = [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true]; out << e\n        String k = str(asMap(c.word).key), ww = k.contains('|') ? k.substring(0, k.indexOf('|')) : ''\n        if (ww && ww != e.who.replaceAll(/\\s+/, ' ').toLowerCase()) out << (e + [who: ww]) }\n    out }\n\n// the threads this person may see in the Word copy (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (a member whose\n// role is admin or lawyer) and whoever has the request see every thread; anyone else only the threads that mention them\n// or that they wrote\nMap pick = asMap(binding.hasVariable('pick') ? pick : null)\nMap rq = row(binding.hasVariable('request') ? request : null)\nList rows = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { row(it) }\nMap mm = (me ? mbrs.find { str(it.platform_user_id) == me } : null) ?: (meEmail ? mbrs.find { str(it.email).toLowerCase() == meEmail } : null) ?: [:]\nboolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']\nboolean withComments = str(binding.hasVariable('withComments') ? withComments : null) != 'false'\nint n = (num(pick.n) ?: 1) as int\ndef idOf = { Object o -> o instanceof Map ? str(((Map) o).userId) : str(o) }\nboolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)\nboolean limited = !(legal || handles)\ndef onVersion = { Map c -> ((num(c.version) ?: 0) as int) == n || asList(asMap(c.word).versions).any { ((num(it) ?: 0) as int) == n } }\ndef namesMe = { Map c -> me && (asList(c.mentions).any { idOf(it) == me } || idOf(c.author) == me || idOf(asMap(c.author).onBehalfOf) == me) }\ndef mayRead = { Map c -> !limited || namesMe(c) }\nList ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }\n    .sort { a, b -> ((num(a.at) ?: 0) <=> (num(b.at) ?: 0)) ?: (str(a.id) <=> str(b.id)) }\n    .collect { Map c -> Map w = asMap(c.word)\n        [id: c.id, quote: str(c.quote), author: [name: who(c.author)], at: (num(c.at) ?: 0) as long, text: str(c.text),\n         status: str(c.status) ?: 'open', occurrence: (((num(w.version) ?: 0) as int) == n && num(w.place) != null) ? (num(w.place) as int) : null,\n         replies: asList(c.replies).collect { Map r = asMap(it); [author: [name: who(r.author)], at: (num(r.at) ?: 0) as long, text: str(r.text)] }] }\nreturn [threads: ts, stored: storedOf(rows), count: ts.size(), limited: limited, go: pick.mode != 'none',\n        plain: !withComments && pick.mode == 'file' && str(pick.url) != '']",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\ndef who = { Object o -> Map a = asMap(o); a.agent == true ? 'Clavia' : (str(a.name) ?: str(a.email) ?: 'Someone') }\n// a thread brought in from Word is also matched by the author name Word gave it (the first part of word.key), so a Word\n// author stored as an app user under another name is still the same thread on the next read\ndef storedOf = { List rows -> List out = []\n    rows.each { Map c -> Map e = [id: c.id, who: who(c.author), text: str(c.text), quote: str(c.quote), removed: c.removed == true]; out << e\n        String k = str(asMap(c.word).key), ww = k.contains('|') ? k.substring(0, k.indexOf('|')) : ''\n        if (ww && ww != e.who.replaceAll(/\\s+/, ' ').toLowerCase()) out << (e + [who: ww]) }\n    out }\n\n// the threads this person may see in the Word copy (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (a caller holding\n// an app Legal role) and whoever has the request see every thread; anyone else only the threads that mention them\n// or that they wrote\nMap pick = asMap(binding.hasVariable('pick') ? pick : null)\nMap rq = row(binding.hasVariable('request') ? request : null)\nList rows = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\n// userRoles does not arrive as a Groovy List, so the role ids are matched in its text\nString rolesText = String.valueOf(asMap(binding.hasVariable('roles') ? roles : null).userRoles)\nboolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }\nboolean withComments = str(binding.hasVariable('withComments') ? withComments : null) != 'false'\nint n = (num(pick.n) ?: 1) as int\ndef idOf = { Object o -> o instanceof Map ? str(((Map) o).userId) : str(o) }\nboolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)\nboolean limited = !(legal || handles)\ndef onVersion = { Map c -> ((num(c.version) ?: 0) as int) == n || asList(asMap(c.word).versions).any { ((num(it) ?: 0) as int) == n } }\ndef namesMe = { Map c -> me && (asList(c.mentions).any { idOf(it) == me } || idOf(c.author) == me || idOf(asMap(c.author).onBehalfOf) == me) }\ndef mayRead = { Map c -> !limited || namesMe(c) }\nList ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }\n    .sort { a, b -> ((num(a.at) ?: 0) <=> (num(b.at) ?: 0)) ?: (str(a.id) <=> str(b.id)) }\n    .collect { Map c -> Map w = asMap(c.word)\n        [id: c.id, quote: str(c.quote), author: [name: who(c.author)], at: (num(c.at) ?: 0) as long, text: str(c.text),\n         status: str(c.status) ?: 'open', occurrence: (((num(w.version) ?: 0) as int) == n && num(w.place) != null) ? (num(w.place) as int) : null,\n         replies: asList(c.replies).collect { Map r = asMap(it); [author: [name: who(r.author)], at: (num(r.at) ?: 0) as long, text: str(r.text)] }] }\nreturn [threads: ts, stored: storedOf(rows), count: ts.size(), limited: limited, go: pick.mode != 'none',\n        plain: !withComments && pick.mode == 'file' && str(pick.url) != '']",
           "captureStdOutput": false,
           "parameters": {
             "pick": "{{ n_pick.outputs.result }}",
@@ -2878,11 +2986,7 @@
             },
             "userId": "{{ __RUN__.outputs.userId }}",
             "withComments": "{{ n_start.outputs.withComments }}",
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_mbrs.outputs.objects }}",
-              "items": "{{ n_mbrs.outputs.objects[0] }}"
-            },
+            "roles": "{{ n_yhc09.outputs }}",
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}"
           }
         },
@@ -2907,7 +3011,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oiq9x@n_34tis@_rr-1@y@n",
         "id": "n_8v561",
-        "index": 46,
+        "index": 48,
         "inputs": {
           "filters": [
             {
@@ -2941,7 +3045,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y",
         "id": "n_hd04n",
-        "index": 47,
+        "index": 49,
         "inputs": {
           "filters": [
             {
@@ -2976,7 +3080,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@y",
         "id": "n_stopPlain",
-        "index": 48,
+        "index": 50,
         "inputs": {
           "result": {
             "ok": true,
@@ -3006,7 +3110,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_g8pyk",
-        "index": 49,
+        "index": 51,
         "inputs": {
           "filters": [
             {
@@ -3041,7 +3145,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_g8pyk@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@y",
         "id": "n_rev",
-        "index": 50,
+        "index": 52,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -3076,7 +3180,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_src",
-        "index": 51,
+        "index": 53,
         "inputs": {
           "output": {
             "type": "object",
@@ -3135,7 +3239,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_yrpey",
-        "index": 52,
+        "index": 54,
         "inputs": {
           "filters": [
             {
@@ -3170,7 +3274,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_yrpey@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@y",
         "id": "n_exp",
-        "index": 53,
+        "index": 55,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.export }}",
           "runtimeConnections": {},
@@ -3205,7 +3309,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_bfile",
-        "index": 54,
+        "index": 56,
         "inputs": {
           "output": {
             "type": "object",
@@ -3273,7 +3377,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_s6ddq",
-        "index": 55,
+        "index": 57,
         "inputs": {
           "filters": [
             {
@@ -3307,7 +3411,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_s6ddq@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@y",
         "id": "n_9jmq7",
-        "index": 56,
+        "index": 58,
         "inputs": {
           "file": "{{ n_bfile.outputs.result.file }}",
           "encoding": "base64"
@@ -3334,7 +3438,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_write",
-        "index": 57,
+        "index": 59,
         "inputs": {
           "output": {
             "type": "object",
@@ -3432,7 +3536,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_link",
-        "index": 58,
+        "index": 60,
         "inputs": {
           "output": {
             "type": "object",
@@ -3495,7 +3599,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n",
         "id": "n_bo0a3",
-        "index": 59,
+        "index": 61,
         "inputs": {
           "filters": [
             {
@@ -3530,7 +3634,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_bo0a3@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@y",
         "id": "n_asset",
-        "index": 60,
+        "index": 62,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_link.outputs.result.asset }}",
@@ -3563,7 +3667,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_bo0a3@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@y",
         "id": "n_stopW",
-        "index": 61,
+        "index": 63,
         "inputs": {
           "result": {
             "ok": true,
@@ -3594,7 +3698,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_bo0a3@n_hd04n@n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@y@n@n",
         "id": "n_jfulo",
-        "index": 62,
+        "index": 64,
         "inputs": {
           "result": {
             "ok": false,
@@ -3623,7 +3727,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v561@n_oiq9x@n_34tis@_rr-1@y@n@n",
         "id": "n_stopNone",
-        "index": 63,
+        "index": 65,
         "inputs": {
           "result": {
             "ok": true,
@@ -3653,7 +3757,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_34tis@_rr-1@n",
         "id": "n_vtly2",
-        "index": 64,
+        "index": 66,
         "inputs": {
           "result": {
             "ok": false,
@@ -3685,7 +3789,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 20,
+    "version": 23,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

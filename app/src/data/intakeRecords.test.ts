@@ -573,6 +573,14 @@ describe('personName', () => {
     expect(personName(people, '999999')).toBeNull()
     expect(personName(people, undefined)).toBeNull()
   })
+
+  // dec 2026-11-02: member keys were migrated to user ids, and unknown keys cleared to "".
+  // A cleared value, or an old member key left behind, names nobody — never the raw key.
+  it('names nobody for a cleared value or a leftover member key', () => {
+    expect(personName(people, '')).toBeNull()
+    expect(personName(people, '  ')).toBeNull()
+    expect(personName(people, 'roger-bennett')).toBeNull()
+  })
 })
 
 describe('adaptRequest people', () => {

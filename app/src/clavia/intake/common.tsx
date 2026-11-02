@@ -11,12 +11,10 @@
 //     with `failureMessage`.
 //   * The UI keeps its four statuses (plus Cancelled). The legal object has more — the
 //     mapping both ways is `fromLegalStatus` / `toLegalStatus` in the data layer.
-import { useRef } from 'react'
 import { toast } from 'sonner'
 import {
   ENTITY,
   REQUEST_STATUS_LABEL,
-  SOURCE_LABEL,
   failureMessage,
   followerId,
   labelOf,
@@ -24,7 +22,6 @@ import {
   personName,
   toLegalStatus,
   useRefresh,
-  useMemberIndex,
   useRoutingRules,
   useUpdateRequestField,
   dueEdit,
@@ -736,16 +733,13 @@ function AssigneeMenu({
   hasOne: boolean
 }) {
   const { data: rules } = useRoutingRules()
-  // A routing rule still names a member row (dec.2026-10-31.intake-people-are-platform-users:
-  // the rules store member keys). The picker offers platform users, so the rule's member is
-  // read as that member's platform user; a member with no platform user suggests nobody.
-  const index = useMemberIndex()
+  // A routing rule's `assign_to` is a platform user id, the same id the picker offers; a
+  // cleared one, or one who is not a user of this app, suggests nobody.
   const picker = people.users.map((u) => ({ id: u.id, name: u.name }))
-  const asUsers = (rules ?? []).map((x) => ({ ...x, assign_to: (x.assign_to && index.byId.get(x.assign_to)?.platform_user_id?.trim()) || undefined }))
   const rows = assigneeRows(picker, {
     assigneeId: r.assignee_user_id,
     meId: followerId(people.me),
-    suggestion: ruleSuggestion({ assignee: r.assignee_user_id, rule_name: r.rule_name }, asUsers, picker),
+    suggestion: ruleSuggestion({ assignee: r.assignee_user_id, rule_name: r.rule_name }, rules ?? [], picker),
   })
   return (
     <PeopleMenu

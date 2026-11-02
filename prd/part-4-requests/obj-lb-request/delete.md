@@ -87,7 +87,7 @@ sources:
 ```
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
-**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, and **shall** show the Delete control to nobody but a legal admin, so no other hand can reach it: a delete is permanent, nothing it takes is recoverable, and this is the only hand in the product that can destroy a record. The shipped delete lets a lawyer through as well as an admin, so it does not yet meet this rule, and the actor resolver it would have to extend reports a role without ever treating an admin differently from a lawyer. The rule as the PM settled it is carried to legal-request.delete, which is where that narrowing has to land.
+**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, and **shall** show the Delete control to nobody but a legal admin, so no other hand can reach it: a delete is permanent, nothing it takes is recoverable, and this is the only hand in the product that can destroy a record. The shipped delete lets a lawyer through as well as an admin, so it does not yet meet this rule, and the actor resolver it would have to extend now reports only legal or requester, from the app's Legal role (dec.2026-11-02.no-member-records), with no admin among them. The rule as the PM settled it is carried to legal-request.delete, which is where that narrowing has to land.
 
 ```rule
 id: obj-lb-request.delete.r.only-an-admin-deletes
@@ -102,7 +102,7 @@ examples: [obj-lb-request.delete.x.a-lawyer-is-refused]
 proofs: []
 sources:
   - pm:answers.md "a legal admin only, and nobody else sees Delete at all"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json "if (role == 'admin' || role == 'lawyer')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "String role = legal ? 'legal' : 'requester'"
 ```
 
 #### obj-lb-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again

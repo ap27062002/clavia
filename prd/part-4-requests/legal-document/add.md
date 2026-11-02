@@ -6,7 +6,7 @@ verb: create
 title: Add a document to a request, or a new version to a document, and only a Word .docx
 feature: feat.intake-documents.scope.first-draft
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.request-page.upload-document, screen.request-page.upload-their-markup, screen.request-page.upload-our-revision, screen.request-form.submit]
+started_from: [screen.request-page.upload-document, screen.request-page.upload-their-markup, screen.request-page.upload-our-revision, screen.request-page.version-upload-dialog, screen.request-form.submit]
 started_by: []
 touches: [legal-document.l.request, legal-activity.l.request]
 writes_fields: [legal-document.f.request-id, legal-document.f.title, legal-document.f.source, legal-document.f.shared, legal-document.f.current-version, legal-document.f.locked, legal-document.f.removed, legal-document.f.versions, legal-document.f.artifact-id]
@@ -81,7 +81,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "title = doc.title ? str(doc.title) : fname.replaceAll"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Our revision"
-  - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose })"
+  - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
 #### legal-document.add.r.refuses-a-deleted-document-or-a-comparison · No version goes on a deleted document or on a comparison
