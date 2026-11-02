@@ -24,3 +24,7 @@ Legal admin + assignee These are all the fields. And the roles which can edit th
 Can there be a user which have both legal role as well as the admin role? Can this be meaning of the text?
 
 Team legal role admin This is the meaning of legal admin. Team should be legal and role should be admin. Now, are you clear about the complete all the three cases that I have provided you?
+
+2026-11-02, Harshal Kotti, in chat:
+
+> also add that permission thing in prd

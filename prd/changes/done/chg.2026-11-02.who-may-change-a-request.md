@@ -16,6 +16,9 @@ Harshal Kotti answered q.legal-activity-update-field-who-may-change-status-assig
 | legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins | added | part-4-requests/legal-activity/legal-intake-update-field.md | the rule, decided |
 | q.legal-activity-update-field-who-may-change-status-assignee-done | changed | part-4-requests/legal-activity/legal-intake-update-field.md | answered |
 | dec.2026-11-02.who-may-change-a-request | added | decisions/ | the one-way door |
+| screen.intake-list.due-button | added | screens/part-4-requests.md | the Due date cell, a control the index had missed; the assignee or a legal admin |
+| screen.intake-list.status-button, status-option, row-mark-completed, assignee-button, assignee-option; screen.request-page.status-button, more-mark-completed, status-option-cancelled, assignee-button, assignee-option | changed | screens/part-4-requests.md | who sees it: the assignee or a legal admin; the assignee controls a legal admin only |
+| actor.lawyer, actor.legal-admin | changed | part-0-front/actors.md | what each may do now; what a legal admin is |
 | legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change | changed | part-4-requests/legal-activity/legal-intake-update-field.md | any signed-in user now only for the fields other than status, stage, due and assignee; sources on v11 |
 
 ## 3. New and changed rows in full
@@ -24,8 +27,8 @@ Harshal Kotti answered q.legal-activity-update-field-who-may-change-status-assig
 id: chg.2026-11-02.who-may-change-a-request
 why: the question on who may change a request was answered
 decisions: [dec.2026-11-02.who-may-change-a-request]
-added: [legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins, dec.2026-11-02.who-may-change-a-request]
-changed: [q.legal-activity-update-field-who-may-change-status-assignee-done, legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change]
+added: [legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins, dec.2026-11-02.who-may-change-a-request, screen.intake-list.due-button]
+changed: [q.legal-activity-update-field-who-may-change-status-assignee-done, legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change, actor.lawyer, actor.legal-admin, screen.intake-list.status-button, screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-button, screen.intake-list.assignee-option, screen.request-page.status-button, screen.request-page.more-mark-completed, screen.request-page.status-option-cancelled, screen.request-page.assignee-button, screen.request-page.assignee-option]
 removed: []
 ```
 
