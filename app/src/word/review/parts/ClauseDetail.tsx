@@ -56,11 +56,8 @@ export default function ClauseDetail({
           unappliedCode={unappliedCode}
           {...actions}
         />
-      ) : actions.onViewPlaybookClause ? (
-        <button className="word-rv-link" onClick={actions.onViewPlaybookClause} style={{ alignSelf: 'flex-start' }} type="button">
-          View playbook clause
-        </button>
       ) : null}
+      {/* with no card, "View playbook clause" sits in the open row, right of the title (LB-248) */}
     </div>
   )
 }

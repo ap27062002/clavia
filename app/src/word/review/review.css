@@ -103,11 +103,7 @@ body:has(.cv-app.word-review) {
   }
 }
 
-/* The dim behind the review's sheets, deep enough that the gap above a bottom sheet reads as
-   the review set aside (LB-253). */
-body:has(.cv-app.word-review) [data-slot='sheet-overlay'] {
-  background-color: rgb(0 0 0 / 0.28);
-}
+/* The dim behind the review's sheets is with the sheets below (`.word-rv-sheet`, LB-253). */
 
 /* ========================================================================================
    ChargePoint parity: the Playbook tab drawn from www `ContractReview/styles/*.ts` and its
@@ -952,6 +948,25 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   height: 16px;
   stroke-width: 0.75;
 }
+/* Edit with AI's glyph (LB-251): the solid green Clavia quill at 14px, before the words, as the
+   ChargePoint add-in draws its brand mark here. Its barbs are thickened, as the 20px tab quill's
+   are, so the vane reads solid at this size; the stroke rule above is for lucide icons only. */
+.word-rv-ai-quill {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.word-rv-ai-button .word-rv-ai-quill svg,
+.word-rv-refine .word-rv-ai-quill svg {
+  width: 100%;
+  height: 100%;
+}
+.cq.word-rv-ai-quill .cq-qb {
+  stroke-width: 1.9;
+}
+.word-rv-ai-button:disabled .word-rv-ai-quill {
+  opacity: 0.5;
+}
 .word-rv-ai-button:hover:not(:disabled) {
   background: #f2f0ee;
   color: #201f1e;
@@ -1311,8 +1326,8 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
 
 /* the playbook sheets (PlaybookSheet, PlaybookClauseDrawer): the grab pt/pb-[10px] around a 4×36
    bg-quaternary handle; the head gap-md px-xl pb-lg; the run sheet 20px short of the pane on
-   16px corners with nothing dimmed behind it, the clause drawer as tall as it needs up to 80vh
-   on 12px corners over the backdrop (#0b0d0e40) */
+   16px corners, the clause drawer as tall as it needs up to 80vh on 12px corners, both over the
+   backdrop (#0b0d0e40) */
 .word-rv-sheet[data-slot='sheet-content'] {
   gap: 0;
   padding: 0;
@@ -1332,10 +1347,12 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   max-height: 80vh;
   border-radius: 12px 12px 0 0;
 }
-body:has(.word-rv-sheet[data-variant='playbooks']) [data-slot='sheet-overlay'] {
-  background-color: transparent;
-}
-body:has(.word-rv-sheet[data-variant='clause']) [data-slot='sheet-overlay'] {
+/* One scrim for both sheets (LB-253): the www Drawer's own backdrop, #0b0d0e40 with an 8px blur.
+   On the run sheet it is what shows in the 20px band above the sheet's rounded top, so the sheet
+   reads as lifted off the review rather than merged into it. #195 had set the run sheet's to
+   transparent, after www's showBackdrop={false}; the live ChargePoint pane QA compares against
+   draws the dim. */
+body:has(.word-rv-sheet) [data-slot='sheet-overlay'] {
   background-color: #0b0d0e40;
   backdrop-filter: blur(8px);
 }

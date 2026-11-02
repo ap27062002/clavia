@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import { toClauseSections } from '../logic/clauseSections'
+import { playbookLinkPlace } from '../logic/rowPlaybookLink'
 import type { ClausePosition, ReviewedClause } from '../types'
 import ClauseRow from './ClauseRow'
 import Placeholder from './Placeholder'
@@ -133,7 +134,9 @@ export default function ClauseList({
                   isOpen={isOpen}
                   isRunning={isRunning}
                   onOpen={onOpen}
-                  onViewPlaybookClause={clause.detail ? undefined : viewPlaybookClause?.(clause.id)}
+                  onViewPlaybookClause={
+                    playbookLinkPlace(clause, isOpen) === 'row' ? viewPlaybookClause?.(clause.id) : undefined
+                  }
                 />
                 {clause.detail ? (
                   <div aria-hidden={!isOpen} className="word-review-reveal" data-open={isOpen} inert={!isOpen}>
