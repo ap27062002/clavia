@@ -126,6 +126,7 @@ import {
   useIntakeUpload,
   usePeople,
   useRefresh,
+  useForgetFailed,
   useRefreshSummary,
   useRequestSummary,
   useRequest,
@@ -233,7 +234,13 @@ const dayLabel = (epoch: number) => {
     ? 'Today'
     : diff === -1
       ? 'Yesterday'
-      : new Date(epoch).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      : new Date(epoch).toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          // a day from another year says which (LB-133), or last November reads as this one
+          ...(new Date(epoch).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
+        })
 }
 
 /** An activity row, with every id already resolved to something a person can read. */
@@ -653,6 +660,7 @@ export default function RequestPage() {
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
+  const forgetFailed = useForgetFailed()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()
 
@@ -678,6 +686,7 @@ export default function RequestPage() {
     loading: activityLoading,
     error: activityError,
     hasMore: moreActivity,
+    refetch: refetchActivity,
   } = useRequestActivity(r?.id, activityPages)
   // Comments on this request's documents (LB-162). ONE read for the whole request, not one
   // per document or per version: the pane's "On other versions" group is by definition the
@@ -837,12 +846,24 @@ export default function RequestPage() {
   // AND THE MESSAGE COMPOSER, WORDS AND ALL. It is addressed to one named person: words
   // written to the requester of RQ-1041, left in the box while the reader moved to RQ-1052,
   // would post to a different person under a different request. The draft goes with it.
+  //
+  // AND THE ACTIVITY BOX, for the same reason (LB-133): its words, the people picked for it
+  // and its Reply / Internal note choice belong to the request they were written on. Enter on
+  // RQ-1052 must never post what was typed on RQ-1041. How far back the thread was opened
+  // belongs to that request too, so the next one starts at its newest page.
   useEffect(() => {
     setRenameDoc(null)
     setVerRenameMode(null)
     setRenameVer(null)
     setMsgOpen(false)
     setMsg('')
+    setNote('')
+    setPicked([])
+    setMentionAt(null)
+    setSayKind('reply')
+    setActivityPages(1)
+    setEarlierFailed(false)
+    anchorRef.current = null
   }, [r?.id])
 
 
@@ -1300,10 +1321,28 @@ export default function RequestPage() {
   // and once it lands the scroll box is moved by however far the reader's row moved.
   const leftRef = useRef<HTMLDivElement>(null)
   const anchorRef = useRef<ScrollAnchor | null>(null)
-  const [kept, setKept] = useState<{ id: string | undefined; events: Said[] }>({ id: undefined, events: [] })
-  if (activityRows && (kept.events !== events || kept.id !== r?.id)) setKept({ id: r?.id, events })
-  const morePending = activityLoading && activityPages > 1 && kept.id === r?.id && kept.events.length > 0
-  const shownEvents = morePending ? kept.events : events
+  const [kept, setKept] = useState<{ id: string | undefined; events: Said[]; pages: number }>({ id: undefined, events: [], pages: 1 })
+  if (activityRows && (kept.events !== events || kept.id !== r?.id || kept.pages !== activityPages)) {
+    setKept({ id: r?.id, events, pages: activityPages })
+  }
+  // a thread for THIS request is already on screen
+  const held = kept.id === r?.id && kept.events.length > 0
+  const morePending = activityLoading && activityPages > 1 && held
+  // A FAILED READ DOES NOT TAKE THE THREAD AWAY (LB-133). A bigger page is a new read, so when
+  // it fails there are no rows at all, and swapping the whole thread (and Overview's Recent
+  // Activity) for an error box loses what the reader already had. The last thread drawn for
+  // this request stays, and the failure is said beside the control that caused it.
+  const shownEvents = (activityLoading || activityError) && held ? kept.events : events
+  // "Show earlier activity" failed. The page count goes back to the last one that loaded, so
+  // every later read (a refresh after a post) asks for what worked rather than repeating the
+  // failure; the button then reads Try again and asks for the bigger page once more.
+  const [earlierFailed, setEarlierFailed] = useState(false)
+  useEffect(() => {
+    if (activityError && held && activityPages > kept.pages) {
+      setEarlierFailed(true)
+      setActivityPages(kept.pages)
+    }
+  }, [activityError, held, activityPages, kept.pages])
   useLayoutEffect(() => {
     if (!anchorRef.current || activityLoading) return
     restoreAnchor(leftRef.current, anchorRef.current)
@@ -1374,7 +1413,8 @@ export default function RequestPage() {
   const channel = channelByKey(r.source)
   // The requester's first name, said the one way the whole page says it — the composer's
   // switch, the Waiting pill and the thread all read it from here (`eventCtx.first`).
-  const first = (submitter ?? 'the requester').split(/\s+/)[0]!
+  // the first name, or the whole of "the requester" when nobody is named (LB-133: it read "Reply to the")
+  const first = submitter ? submitter.split(/\s+/)[0]! : 'the requester'
   // WHO MAY BE MESSAGED. Somebody has to be there to write to, and it must not be you: a
   // lawyer who submitted the request themselves has nobody to message, and the reference
   // gates on exactly that (proto:src/modules-work.js:2772 `r.submitter !== USER.name`).
@@ -1429,16 +1469,19 @@ export default function RequestPage() {
   }
 
   const say = () => sayGate.run(sayOnce)
+  // An internal note is legal's (screen.request-page.say-note: lawyers and legal admins). Anyone
+  // else on this page writes a reply, which is the one kind their own view can show them (LB-133).
+  const sayAs: 'reply' | 'note' = legal ? sayKind : 'reply'
 
   const sayOnce = async () => {
-    const body = note.trim()
-    if (!body) return
-    const text = body[0]!.toUpperCase() + body.slice(1)
-    // Read off the words that are actually SENT, not off `note`, because the first letter is
-    // raised above — so a name is only stored while it stands in the text being written (LB-96).
+    const text = note.trim()
+    if (!text) return
+    // The words go as they were typed (legal-activity.legal-intake-add-note: "holding the words
+    // as they were typed"; LB-133 took out the raised first letter). Mentions are read off the
+    // words SENT, so a name is only stored while it stands in the text being written (LB-96).
     const mentions = keptMentions(text, picked)
     try {
-      const result = await addNote({ id: r.id, kind: sayKind, text, mentions })
+      const result = await addNote({ id: r.id, kind: sayAs, text, mentions })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       setPicked([])
@@ -2234,40 +2277,43 @@ export default function RequestPage() {
           at sign is the reference's own button in the same row (proto src/modules-work.js:2709)
           and opens on a typed `@` as well. What a mention stores is settled by
           dec.2026-10-31.a-mention-is-an-id-and-a-name; nobody is told yet (LB-42). */}
-      <div className="rqx-say">
-        <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
-          <span className="mx-seg-thumb" aria-hidden="true" />
-          {(
-            [
-              ['reply', `Reply to ${eventCtx.first}`],
-              ['note', 'Internal note'],
-            ] as const
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              className="mx-seg-b"
-              type="button"
-              role="radio"
-              aria-checked={sayKind === k}
-              disabled={posting || sayGate.busy}
-              onClick={() => {
-                setSayKind(k)
-                boxRef.current?.focus()
-              }}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Only legal chooses: anyone else on this page writes a reply (see `sayAs`) */}
+      {legal && (
+        <div className="rqx-say">
+          <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayAs}>
+            <span className="mx-seg-thumb" aria-hidden="true" />
+            {(
+              [
+                ['reply', `Reply to ${eventCtx.first}`],
+                ['note', 'Internal note'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className="mx-seg-b"
+                type="button"
+                role="radio"
+                aria-checked={sayAs === k}
+                disabled={posting || sayGate.busy}
+                onClick={() => {
+                  setSayKind(k)
+                  boxRef.current?.focus()
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
             ref={boxRef}
             className="mx-reply-in"
             rows={1}
-            placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
-            aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
+            placeholder={sayAs === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
+            aria-label={sayAs === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
             readOnly={posting || sayGate.busy}
             aria-busy={posting || sayGate.busy}
@@ -2284,6 +2330,9 @@ export default function RequestPage() {
               }
             }}
             onKeyDown={(e) => {
+              // A key that ends a word being composed (Japanese, Chinese, Korean input) belongs
+              // to the input method: Enter there picks the word, it is not a send (LB-133)
+              if (e.nativeEvent.isComposing) return
               // While the list is open it owns Enter and Escape: Enter would otherwise post a
               // half-typed name, and Escape should shut the list before it clears anything.
               if (mentionAt && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && mentionCandidates.length))) {
@@ -2316,6 +2365,13 @@ export default function RequestPage() {
           </button>
         </div>
       </div>
+      {/* who will read it, in the book's words (legal-activity.legal-intake-add-note
+          t.the-requester-sees-this, t.never-shown-a-note) */}
+      <p className="rqx-say-who">
+        {sayAs === 'reply'
+          ? 'The requester sees this in their own view of the request.'
+          : 'Only people in legal see this. The requester is never shown a note.'}
+      </p>
       {/* The button is the ANCHOR and the caret is the PLACEMENT — see `mentionPoint` for why
           those are two different things. No `search` prop: what is typed in the note IS the
           search, and a second box inside the card would be a second place to type the same
@@ -2338,9 +2394,14 @@ export default function RequestPage() {
           onClose={() => setMentionAt(null)}
         />
       )}
-      {activityError ? (
-        <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
-      ) : activityLoading && !morePending ? (
+      {activityError && !held ? (
+        <EmptyState
+          size="box"
+          tone="error"
+          line="The activity on this request could not be loaded."
+          actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
+        />
+      ) : activityLoading && !held ? (
         <p className="rqp-empty">Loading the activity…</p>
       ) : shownEvents.length === 0 ? (
         <EmptyState size="box" icon="chat" title="No activity yet" line="Nothing has happened on this request yet. Replies, notes and changes will show here." />
@@ -2354,17 +2415,29 @@ export default function RequestPage() {
               layout effect beside `kept` puts that row back where it was once the bigger
               page is drawn (LB-107). The thread stays on screen meanwhile, so this button
               is what says it is loading. */}
-          {(moreActivity || morePending) && (
+          {!!activityError && !earlierFailed && activityPages <= kept.pages && (
+            <div className="rqx-fail">
+              <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />
+              <button className="pb-btn" type="button" disabled={activityLoading} onClick={() => refetchActivity()}>
+                Try again
+              </button>
+            </div>
+          )}
+          {earlierFailed && !activityLoading && <EmptyState size="inline" tone="error" line="Earlier activity could not be loaded." />}
+          {(moreActivity || morePending || earlierFailed) && (
             <button
               className="pb-btn"
               type="button"
               disabled={activityLoading}
               onClick={() => {
                 anchorRef.current = captureAnchor(leftRef.current)
+                // a page that failed is cached as a failure: forget it so Try again reads it
+                if (earlierFailed) forgetFailed(ENTITY.legalActivity)
+                setEarlierFailed(false)
                 setActivityPages((p) => p + 1)
               }}
             >
-              {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
+              {activityLoading ? 'Loading earlier activity…' : earlierFailed ? 'Try again' : 'Show earlier activity'}
             </button>
           )}
           <ActivityList events={shownEvents} ctx={eventCtx} />
@@ -2431,12 +2504,18 @@ export default function RequestPage() {
         )}
         {/* NOTHING YET (LB-185): with no documents and no activity both sections step out,
             and the tab would end at the summary with no word on why */}
-        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && events.length === 0 && (
+        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && shownEvents.length === 0 && (
           <EmptyState size="box" icon="inbox" title="Nothing here yet" line="Documents and activity on this request will show here as they come in." />
         )}
-        {activityError ? (
-          <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
-        ) : events.length > 0 ? (
+        {/* the thread already drawn stays when a later read fails, as on the Activity tab */}
+        {activityError && !held ? (
+          <EmptyState
+            size="box"
+            tone="error"
+            line="The activity on this request could not be loaded."
+            actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
+          />
+        ) : shownEvents.length > 0 ? (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">
               <h3 className="rqv-h">Recent Activity</h3>
@@ -2447,7 +2526,8 @@ export default function RequestPage() {
                 </span>
               </button>
             </div>
-            <ActivityList events={events} ctx={eventCtx} recent />
+            {!!activityError && <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />}
+            <ActivityList events={shownEvents} ctx={eventCtx} recent />
           </section>
         ) : null}
       </>

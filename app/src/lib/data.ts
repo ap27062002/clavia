@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQueryClient, type Query } from '@tanstack/react-query'
 import {
   getExecuteWorkflowNodeQueryKey,
+  getExecuteWorkflowNodeQueryOptions,
   useExecuteWorkflowNode,
   useExecuteWorkflowNodeMutation,
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
@@ -139,6 +140,67 @@ function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T
         ? undefined
         : pageHasMore(rows.length, config?.limit ?? 200, config?.offset ?? 0, total, out?.hasMore === true),
   }
+}
+
+/**
+ * MORE OF ONE GATED READ, at fixed offsets (LB-133).
+ *
+ * A gated read answers at most what its automation allows in one call (List Activity: 100
+ * rows), so a list that must reach its end cannot only grow one read's `limit`. This reads the
+ * same automation with the same parameters at each of `offsets`, `limit` rows each, as
+ * separate cache entries that `useRefresh(object)` re-reads with the rest. Rows come back in
+ * offset order; the caller removes any a later write pushed into two chunks.
+ */
+export function useCallableReadChunks<T>(
+  config: CallableReadBinding | null,
+  offsets: number[],
+  limit: number,
+): { rows: T[] | undefined; loading: boolean; error: unknown; refetch: () => void; lastFull: boolean } {
+  const binding = config?.binding ?? null
+  if (binding && config) {
+    const ids = READS_BY_OBJECT.get(config.object) ?? new Set<string>()
+    ids.add(binding.automationId)
+    READS_BY_OBJECT.set(config.object, ids)
+  }
+  const params = JSON.stringify(config?.parameters ?? {})
+  const results = useQueries({
+    queries: (binding ? offsets : []).map((offset) =>
+      getExecuteWorkflowNodeQueryOptions({
+        id: binding!.id,
+        context: binding!.context ?? {},
+        inputs: {
+          ...binding!.storedInputs,
+          parameters: { ...JSON.parse(params), offset, limit, __internals__: internals() },
+        },
+      }),
+    ),
+  })
+  const outs = results.map((q) => (q.data as { response?: GatedPage<T[]> } | null | undefined)?.response)
+  // what the memo below reads: each chunk's state, when its data and its error last changed
+  const key = results.map((q) => `${q.status}:${q.isLoading ? 1 : 0}:${q.dataUpdatedAt}:${q.errorUpdatedAt}`).join(',')
+  return useMemo(() => {
+    let refused: unknown
+    const rows: unknown[] = []
+    let lastFull = false
+    for (const [i, out] of outs.entries()) {
+      if (!out) return { rows: undefined, loading: results[i]!.isLoading, error: results[i]!.error, refetch: () => results.forEach((q) => void q.refetch()), lastFull: false }
+      if (out.success === false && !/not found/i.test(out.message ?? '')) {
+        refused = new Error(out.message || 'This could not be read.')
+        break
+      }
+      const page = extractPage<unknown>(out.rows ?? []).records
+      rows.push(...page)
+      lastFull = page.length >= limit
+    }
+    return {
+      rows: refused ? undefined : (rows as T[]),
+      loading: false,
+      error: refused,
+      refetch: () => results.forEach((q) => void q.refetch()),
+      lastFull,
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
 }
 
 /** What every gated read returns: a page, or one row, or a refusal. */
@@ -326,21 +388,43 @@ export interface WriteOptions {
  * the same endpoint, filed by React Query as unrelated cache entries — without this the
  * saved record stays off-screen until a reload, the most common defect in a backend app.
  */
+/** Whether a cached read is one of the named objects' lists or details. */
+function readsObjects(query: Query, objects: string[]): boolean {
+  const request = query.queryKey[1] as { inputs?: { object_type?: string; automationId?: string } } | undefined
+  const object = request?.inputs?.object_type
+  const automation = request?.inputs?.automationId
+  if (query.queryKey[0] !== ENDPOINT) return false
+  if (object !== undefined) return objects.includes(object)
+  // a gated read: refreshed with the objects it reads (READS_BY_OBJECT)
+  return automation !== undefined && objects.some((o) => READS_BY_OBJECT.get(o)?.has(automation))
+}
+
 export function useRefresh() {
   const queryClient = useQueryClient()
   const refresh = (...objects: string[]) =>
-    queryClient.invalidateQueries({
-      predicate: (query) => {
-        const request = query.queryKey[1] as { inputs?: { object_type?: string; automationId?: string } } | undefined
-        const object = request?.inputs?.object_type
-        const automation = request?.inputs?.automationId
-        if (query.queryKey[0] !== ENDPOINT) return false
-        if (object !== undefined) return objects.includes(object)
-        // a gated read: refreshed with the objects it reads (READS_BY_OBJECT)
-        return automation !== undefined && objects.some((o) => READS_BY_OBJECT.get(o)?.has(automation))
-      },
-    })
+    queryClient.invalidateQueries({ predicate: (query) => readsObjects(query, objects) })
   return useCallback(refresh, [queryClient])
+}
+
+/**
+ * Drop the FAILED reads of the named objects from the cache, so the next time a screen asks
+ * for one it is read afresh. A failed read stays cached as a failure (a refused gated read
+ * is even cached as a success, since it answered 200), and asking for that
+ * same page again hands the failure straight back without a request — so a "Try again" that
+ * goes back to a page that failed has to forget it first (LB-133).
+ */
+/** A read that failed: the request itself, or a gated read that answered with a refusal. */
+function failed(query: Query): boolean {
+  if (query.state.status === 'error') return true
+  const out = (query.state.data as { response?: { success?: boolean } } | null | undefined)?.response
+  return out?.success === false
+}
+
+export function useForgetFailed() {
+  const queryClient = useQueryClient()
+  const forget = (...objects: string[]) =>
+    queryClient.removeQueries({ predicate: (query) => failed(query) && readsObjects(query, objects) })
+  return useCallback(forget, [queryClient])
 }
 
 /**

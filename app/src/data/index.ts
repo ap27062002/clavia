@@ -123,6 +123,7 @@ export * from './contracts'
 export {
   useData,
   useRefresh,
+  useForgetFailed,
   useCreateRecord,
   useUpdateRecord,
   useDeleteRecord,
