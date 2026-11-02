@@ -13,6 +13,8 @@ import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
+// the opening wears Build with AI's box (.pb-create-ask)
+import '@/clavia/playbooks/playbook-create.css'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
@@ -116,6 +118,9 @@ export default function CopilotDock({ placeholder = 'Write a message…', hidden
     <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening' : ''}`} hidden={hidden || asked}>
       <Composer
         mini={!opening}
+        // the opening's box is Build with AI's: no model picker in it (the docked pill keeps one)
+        noModel={opening}
+        className={opening ? 'pb-create-ask' : undefined}
         ariaLabel="Write a message"
         placeholder={placeholder}
         copilot={{ agentId: CLAVIA_AGENT_ID }}

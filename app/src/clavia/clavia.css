@@ -5376,7 +5376,7 @@ body[data-bare] .br-pane { display: none; }
 .pb-create-back:hover { background: var(--tint); color: var(--text); }
 .pb-create-back-ar svg { width: 14px; height: 14px; display: block; }
 /* no model picker here to push it, so the send button takes the far end itself */
-.pb-create .askbar .send { margin-left: auto; }
+:is(.pb-create, .lb-copilot-dock.is-opening) .askbar .send { margin-left: auto; }
 
 /* the agent's numbered lists, set like .prose-ul with the number in place of the dash */
 .prose-ol { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
