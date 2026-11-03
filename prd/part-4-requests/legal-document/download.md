@@ -51,8 +51,8 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "publicAcl: false, accessScope: 'USER'"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
   - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
@@ -78,9 +78,9 @@ questions: []
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
 **The assignee half of this is settled since 2026-11-01, against what ships.** Under
@@ -106,7 +106,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -123,8 +123,8 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "nothing to make: a signed copy, or a version with no file and no text"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "nothing to make: a signed copy, or a version with no file and no text"
   - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
   - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
 ```
@@ -143,7 +143,7 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "return no + [error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "return no + [error: 'no such document']"
   - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 

@@ -5,9 +5,9 @@ name: "Legal Document | SharePoint"
 summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
 entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
-updatedAt: "2026-11-02T12:00:00.000Z"
+updatedAt: "2026-11-03T16:45:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 7, deployed (definitionVersion 7) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_14.json` (draft v14, not deployed; the deployed v7 is what callers get until it is).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 15, deployed as version 9 on orbit UAT (2026-11-03, LB-422). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_15.json` (draft v15, the deployed one).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -34,7 +34,13 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 
 ## op sync (not called by the app)
 
-Every 5 minutes, a file nobody has touched for `idleMinutes` (default 10) is read back: changed text becomes a new version "Edited in Word", new Word comments become threads, and Clavia's comment changes are written into the file when Word has not changed it since. Nothing is taken back while the document is out for signature or signed.
+Editor Sync calls it every minute. When a live session's file changed in SharePoint, its Word comments are read back at that sync (new comments become threads, replies and resolves carry over); its new text, if any, waits until nobody has touched the file for `idleMinutes` (default 10) and then becomes a new version "Edited in Word", which also closes the session. Clavia's comment changes are written into the file when Word has not changed it since the last read. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v15 (2026-11-03, deployed as v9): LB-422, Word comments within a minute or two
+
+- **Comments do not wait for the idle window**: `n_e37o5` answers a new action `comments` (was `wait`) for a live, unlocked session whose file changed but has not been idle for `idleMinutes`. `n_icw06` sends `pull` and `comments` down the same download, hash and read path. `n_b6u5l` makes a version only on `pull` (the file idle), so on `comments` a text change goes to the comment read instead. `n_wgj6n`, on `comments`, writes `syncedAt`, and `spModified` only when the text did not change: a text change stays unseen, so the idle sync still makes the version. `reclaimedAt` is not touched, so the session stays open. Locked documents, closed sessions, `pull`, push and gone are as in v14.
+- With Editor Sync now every minute (its v6), a comment made in Word reaches Clavia in about 1 to 2 minutes, where it took 10 to 15 (LB-422: a Word comment of 13:48:24 UTC was stored at 14:01:45). A comment-only change in Word also stops holding Clavia's own pushes back for 10 minutes.
+- Tested on orbit (2026-11-03, a throwaway request deleted after): a Word comment uploaded into the live file at 16:27:03 UTC was a Clavia thread at 16:28:32 (90 s), by the timer alone; no version, `reclaimedAt` unchanged. A text edit with a comment: the comment arrived in 100 s, no version, `spModified` kept, no thread doubled on the next round; after 10 idle minutes the text became "Edited in Word" as before.
 
 ## Draft v14 (2026-11-02, not deployed)
 

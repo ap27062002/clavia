@@ -273,6 +273,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The server checks every playbook write, only the Legal team creates, and an owner or a Legal Admin may hand a playbook over](decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md) | dec.2026-11-02.who-may-see-and-change-a-playbook | decision | agreed | 0 | 0 | 0 |
 | [On the Playbooks screens a person the users lookup gives no name reads Unknown user, whoever they are; a name still loading shows no words](decisions/dec.2026-11-03.a-person-with-no-name-reads-unknown-user.md) | dec.2026-11-03.a-person-with-no-name-reads-unknown-user | decision | agreed | 0 | 0 | 0 |
 | [The Playbooks list says what went wrong, and a row's Copy Link and Download follow the playbook's state and owner](decisions/dec.2026-11-03.playbooks-list-honest-and-row-menu.md) | dec.2026-11-03.playbooks-list-honest-and-row-menu | decision | agreed | 0 | 0 | 0 |
+| [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

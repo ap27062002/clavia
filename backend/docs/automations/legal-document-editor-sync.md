@@ -2,23 +2,23 @@
 nebula: 3
 slug: "legal-document-editor-sync"
 name: "Legal Document | Editor Sync"
-summary: "Scheduled automation, every 5 minutes: counts non-removed legal documents, reads at most 20 pages of 500 (a clock-rotated window when there are more), calls Legal Document | SharePoint op sync for at most 50 sessions a run (live first, then closed not yet quiet, then at most 10 quiet closed ones synced over 30 minutes ago), stamps a failed one's try time, then calls Legal Document | Word Comments op sweep once."
+summary: "Scheduled automation, every minute: counts non-removed legal documents, reads at most 20 pages of 500 (a clock-rotated window when there are more), calls Legal Document | SharePoint op sync for at most 50 sessions a run (live first, then closed not yet quiet, then at most 10 quiet closed ones synced over 30 minutes ago), stamps a failed one's try time, then calls Legal Document | Word Comments op sweep once."
 entities: [{"kind":"automation","name":"Legal Document | Editor Sync"}]
 planIds: []
-updatedAt: "2026-11-02T00:00:00.000Z"
+updatedAt: "2026-11-03T16:45:00.000Z"
 ---
-Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 5, **not deployed** (a reviewer runs first; the user approves the deploy). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with `solution locate --link` on 2026-11-02 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_5.json`.
+Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 6, deployed as version 2 on orbit UAT (2026-11-03, LB-422: every minute, was every 5). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with `solution locate --link` on 2026-11-02 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_6.json`.
 
 ## Book
 
 - Rule: `legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version` (prd/part-4-requests/legal-document/reclaim-as-version.md).
-- Decisions: `dec.2026-11-02.an-editor-session-closes-on-idle` (a 5-minute timer; sync closes an idle session),
+- Decisions: `dec.2026-11-02.an-editor-session-closes-on-idle` (sync closes an idle session; its timer now runs every minute under `dec.2026-11-03.word-comments-come-back-at-the-next-sync`),
   `dec.2026-11-02.download-copies-are-swept-after-a-day` (the sweep),
   `dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act` (the timer runs with no signed-in person).
 
 ## Trigger
 
-Schedule, `INTERVAL` every 5 minutes, `sequential: true` (a run waits up to 10 minutes for the one before it to finish, so two runs never sync the same document at once). The schedule only fires once the automation is deployed.
+Schedule, `INTERVAL` every minute (every 5 until v6, LB-422), `sequential: true` (a run waits up to 10 minutes for the one before it to finish, so two runs never sync the same document at once). The schedule only fires once the automation is deployed.
 
 ## What it does
 

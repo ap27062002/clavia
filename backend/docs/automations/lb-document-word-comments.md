@@ -5,9 +5,15 @@ name: "Legal Document | Word Comments"
 summary: "Callable automation that reads a version's Word comments into Clavia threads (op read) and makes a Word copy of a version for the person asking, with only the threads they may read (op write). The app's Download calls op write."
 entities: [{"kind":"automation","name":"Legal Document | Word Comments"}]
 planIds: []
-updatedAt: "2026-11-01T12:00:00.000Z"
+updatedAt: "2026-11-03T16:45:00.000Z"
 ---
-Automation id `6ae5dd923687116aedc93336`, saved version 17, deployed (definitionVersion 17) on orbit UAT. Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json`.
+Automation id `6ae5dd923687116aedc93336`, saved version 24, deployed as version 19 on orbit UAT (2026-11-03, LB-422). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json` (draft v24, the deployed one).
+
+## Draft v24 (2026-11-03, deployed as v19): LB-422, a Word comment's time and its author's email
+
+- **A comment's time is its UTC time**: Word writes `w:date` in the author's local time with no zone, which the reader took for UTC, so a comment made at 19:18 in India showed as the next day. `_parse_comments` (in `n_parse` and `n_write`) now takes the time from `word/commentsExtensible.xml` (`w16cex:dateUtc`), found by the comment's `w16cid:durableId` in `word/commentsIds.xml`; `w:date` stays the fallback for a file without them. Checked on the LB-422 file: 13:48:24 UTC, where the reader had stored 19:18:24.
+- **An author's email out of Word for the web's form**: `people.xml` gives `S::<email>::<object id>`; the reader stored that whole string as the email, so the author lookup could never match it. It now takes the email inside it.
+- Still open: a Word author who is an app user is still stored External, because the author lookup (`n_g67ih`, `lookup_entities` USER on app-7d0745e1e831, continue on error) finds nobody inside these runs, though it answers when run on its own: the app's users carry no `contactDetails.email`, and the name match never gets its user. Every Word comment since 2026-11-02 is External, app users' included.
 
 ## Draft v20 (2026-11-02, not deployed)
 
