@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook-clause.f.section, obj-lb-playbook-clause.f.secti
 writes_history: []
 edits_kinds: []
 reads: [obj-lb-playbook]
-ours: no-code-yet
 status: draft
 old_ids: []
 ---

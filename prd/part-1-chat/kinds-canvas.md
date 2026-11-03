@@ -27,13 +27,13 @@ playbook may be opened full screen and from a list, a request never is.
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.canvas.playbook | `Playbook` | Playbook | built | canvas.open-playbook | canvas.l.playbook | yes | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/types.ts "Playbook: 'Playbook'," · fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause" |
+| kind.canvas.playbook | `Playbook` | Playbook | built | canvas.open-playbook | canvas.l.playbook | yes | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/types.ts "Playbook: 'Playbook'," · fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through" |
 | kind.canvas.request | `RequestDraft` | Request | built | canvas.open-request | canvas.l.request-draft | no | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/types.ts "RequestDraft: 'RequestDraft'," · fe:clavia/artifact/ArtifactViewer.tsx "<RequestDraftArtifactLazy key={key} draftId={artifact.props.draftId} />" |
 
 **Why one of the two reaches outside the app and the other does not.** A playbook canvas is read
 live: the panel asks the server for the playbook, writes every clause edit back to the stored clause
 table, and its publish, clone and delete controls call real runs
-(`fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause"`). None of that
+(`fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through"`). None of that
 behaviour is part-1's — it is part-2-playbooks, on the Not written list on
 part-0-front/features.md — but that the kind reaches outside the browser at all is a fact about the
 kind. A request canvas reaches nothing: the draft it shows lives in the browser's own memory, and the

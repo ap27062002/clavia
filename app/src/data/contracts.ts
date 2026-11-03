@@ -531,8 +531,8 @@ export function mergeActivity(...lists: RequestActivityRow[][]): RequestActivity
  * DIRECT, NOT THROUGH AN AUTOMATION, and that is a gap rather than a preference: no
  * automation on this tenant creates a bare contract. `LB | contract.open_from_request` makes
  * one FROM a request, and the review automations write to one that already exists — but
- * "someone starts a contract from scratch" has no server-side path. This mirrors
- * `useCreatePlaybook`, which creates its row the same way for the same reason.
+ * "someone starts a contract from scratch" has no server-side path. (A playbook used to be
+ * made the same way; it now has `LB | playbook.create`, see `useCreatePlaybookDraft`.)
  *
  * The screen that calls it used to write to a local store instead, so a contract you made
  * never appeared in the list that reads this object.

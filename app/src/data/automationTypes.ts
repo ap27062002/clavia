@@ -575,6 +575,60 @@ export type RestorePlaybookVersionInput = {
   by_member_key?: string
 }
 
+/** [body] The seven changes `LB | playbook.edit` makes; any other is refused. */
+export type EditPlaybookOp =
+  | 'rename'
+  | 'set_description'
+  | 'add_clause'
+  | 'edit_clause'
+  | 'remove_clauses'
+  | 'rename_section'
+  | 'reorder'
+
+/**
+ * `LB | playbook.edit`. EVERY input is a string: `fields`, `clause_keys` and `order` are
+ * JSON written into a string, never an object or a list. Only the inputs of the op are
+ * sent. The owner only; anonymous, not found, not owner and archived are refused first,
+ * and nothing is written on any refusal.
+ */
+export type EditPlaybookInput = {
+  playbook_key: string
+  op: EditPlaybookOp
+  /** rename. Trimmed; blank is refused. */
+  name?: string
+  /** set_description. */
+  description?: string
+  /** add_clause (a new key, `<playbook_key>-…`), edit_clause (a key on this playbook). */
+  clause_key?: string
+  /** add_clause. Blank is refused. */
+  section?: string
+  /** add_clause: `"^"` first in its section, `""` last in it (or last of all for a new
+   *  section), else the key of the clause it goes after. */
+  after_key?: string
+  /** add_clause, edit_clause: a JSON object of clause words (title, covers, starting_position,
+   *  …, fallback_1 … fallback_4 and their _drafting). A fifth fallback is refused. */
+  fields?: string
+  /** remove_clauses: a JSON list of clause keys. Every key is checked before any delete. */
+  clause_keys?: string
+  /** rename_section. `to` blank, or another section's name, is refused. */
+  from?: string
+  to?: string
+  /** reorder: a JSON list of `{clause_key, section}`, every clause of the playbook once. */
+  order?: string
+}
+
+/** `LB | playbook.create`. Legal role or Admin only. A blank key gets one made by the
+ *  server; a key must match `playbook-[a-z0-9]{1,40}`, and one in use is refused. */
+export type CreatePlaybookInput = {
+  playbook_key?: string
+}
+
+/** `LB | playbook.save_chat_id`. The owner only; the first stored id stays. */
+export type SavePlaybookChatIdInput = {
+  playbook_key: string
+  chat_id: string
+}
+
 export type ImportPlaybooksFromEbInput = {
   /** Enterprise Brain `e_artifact_detail` record ids. At least one. Deduplicated, then
    *  capped at 25 per call — ids past the 25th come back as skipped, not as an error. */

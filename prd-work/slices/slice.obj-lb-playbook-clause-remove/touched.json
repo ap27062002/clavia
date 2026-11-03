@@ -1,0 +1,592 @@
+{
+ "slice": "slice.obj-lb-playbook-clause-remove",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-02T22:10:04Z",
+ "seeds": [
+  "obj-lb-playbook.r.every-write-checks-the-editor",
+  "obj-lb-playbook.c.may-edit",
+  "obj-lb-playbook-clause.remove",
+  "obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "link",
+   "page": "part-7-contracts/obj-lb-contract-review-clause/00-about.md",
+   "why": [
+    "points at obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.every-write-checks-the-editor",
+    "thing of obj-lb-playbook.c.may-edit"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.history.none",
+   "kind": "history",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "history row written by obj-lb-playbook-clause.remove",
+    "history rule of obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.keep.with-the-playbook",
+   "kind": "keep",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "keep rule of obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.l.playbook",
+   "kind": "link",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "row of obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "seed",
+    "seed action",
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.call-fails",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.changed-while-open",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.copy",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.empty-input",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.input-while-busy",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.outside",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.part-done",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.same-time",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.time",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove",
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.r.a-section-delete-asks-first",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.t.deleted-message",
+   "kind": "screen-text",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.t.section-question",
+   "kind": "screen-text",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove.t.trash-deletes-at-once",
+   "kind": "screen-text",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove~obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove",
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.remove~obj-lb-playbook-version.l.snapshot-clauses",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/remove.md",
+   "why": [
+    "row of obj-lb-playbook-clause.remove",
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.l.snapshot-clauses",
+   "kind": "link",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "points at obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish~obj-lb-playbook-version.l.snapshot-clauses",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-edit",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md",
+   "why": [
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive~obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-import-from-eb",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md",
+   "why": [
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-restore-version",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md",
+   "why": [
+    "changes a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-restore-version~obj-lb-contract-review-clause.l.playbook-clause",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-restore-version~obj-lb-playbook-version.l.snapshot-clauses",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md",
+   "why": [
+    "ripple on a link to obj-lb-playbook-clause"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.every-write-checks-the-editor",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.confirm-delete-clause.delete",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "control calls obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "screen.confirm-delete-section.delete",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "control calls obj-lb-playbook-clause.remove"
+   ]
+  },
+  {
+   "id": "screen.playbook-view.delete-clause",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "control calls obj-lb-playbook-clause.remove"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_comment_4.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_2.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_1.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_2.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "fe:clavia/data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookView.tsx",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/playbookModel.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/usePlaybookEditor.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbookComments.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/wordPlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:word/review/logic/reviewClauseRows.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:word/review/logic/reviewClauses.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}
