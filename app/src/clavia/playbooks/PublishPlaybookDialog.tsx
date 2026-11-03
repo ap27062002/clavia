@@ -47,6 +47,7 @@ import {
   workspaceOffered,
   useSignedInUser,
   useUpdatePlaybook,
+  personLabel,
   useUserNames,
   useUserSearch,
   type Audience,
@@ -653,7 +654,9 @@ function PublishedBanner({ words }: { words: string }) {
   )
 }
 
-const label = (u: { name?: string; email?: string; id: string }) => u.name || u.email || u.id
+// never the raw id: a person with no name reads Unknown user, and no words while the names load
+// (conv.deleted-link.r.a-person-with-no-name-reads-unknown-user)
+const label = (u: { name?: string; email?: string; id: string }) => u.name || u.email || ''
 
 /**
  * Restricted: the people field, then "Who has access". What is picked stays here until Done;
@@ -694,11 +697,11 @@ function RestrictedPanel({
   const { users, searching, fetchNextPage } = useUserSearch(settledQuery, open)
   // keystrokes ahead of the settled term: a search is coming
   const isSearching = open && (searching || query.trim() !== settledQuery.trim())
-  const { names, emails } = useUserNames([ownerId, ...committed, ...picked])
+  const { names, emails, lookup } = useUserNames([ownerId, ...committed, ...picked])
 
   const user = (id: string): PlatformUser => {
     const found = cache[id] ?? users.find((u) => u.id === id)
-    return { id, name: names.get(id) ?? found?.name ?? '', email: emails.get(id) ?? found?.email }
+    return { id, name: names.get(id) ?? found?.name ?? personLabel(lookup, id), email: emails.get(id) ?? found?.email }
   }
   const options = users.filter((u) => notOwner(u.id) && !committed.includes(u.id))
   const toggle = (u: PlatformUser) => {

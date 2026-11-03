@@ -30,6 +30,7 @@ import {
   ENTITY,
   failureMessage,
   newClauseKey,
+  personLabel,
   usePlaybookEdit,
   useUserNames,
   usePlaybook,
@@ -43,7 +44,7 @@ import {
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { applyEditOp, editOpInput, nextEditOp } from '@/clavia/playbooks/playbookEdits'
-import { blankClause, desiredClauseRows, toPlaybook } from '@/clavia/playbooks/playbookModel'
+import { blankClause, desiredClauseRows, toPlaybook, type PersonWords } from '@/clavia/playbooks/playbookModel'
 
 /** How long after the last keystroke the records are brought level. */
 const SAVE_AFTER_MS = 700
@@ -82,7 +83,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     usePlaybookClauses(playbookKey)
   const { versions: versionRows, loading: loadingVersions, error: errorVersions } =
     usePlaybookVersions(playbookKey)
-  const { names, loading: loadingNames } = useUserNames([
+  const { lookup, loading: loadingNames } = useUserNames([
     row?.ownerUserId,
     row?.lastModifiedBy,
     ...versionRows.map((v) => v.ownerUserId),
@@ -91,7 +92,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const { edit } = usePlaybookEdit()
   const refresh = useRefresh()
 
-  const userName = useCallback((id: string | undefined) => (id ? names.get(id) : undefined), [names])
+  const person = useCallback<PersonWords>((id, stored) => personLabel(lookup, id, stored), [lookup])
 
   /**
    * The records' own view of the playbook.
@@ -105,9 +106,9 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const server = useMemo(
     () =>
       row && !loadingClauses && !loadingVersions
-        ? toPlaybook(row, clauseRows, versionRows, userName)
+        ? toPlaybook(row, clauseRows, versionRows, person)
         : undefined,
-    [row, clauseRows, versionRows, userName, loadingClauses, loadingVersions],
+    [row, clauseRows, versionRows, person, loadingClauses, loadingVersions],
   )
 
   const [draft, setDraft] = useState<Playbook | undefined>(undefined)

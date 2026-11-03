@@ -38,7 +38,7 @@ import {
   usePlaybookClauseCounts,
   useSignedInUser,
   useUserNames,
-  userLabel,
+  personLabel,
   type PlaybookRow,
   type PlaybookStatus,
 } from '@/data'
@@ -116,7 +116,7 @@ export default function PlaybooksListScreen() {
     [every, hidden, me.loading, me.userId, sharing],
   )
   // the owner and the last editor are the platform's own stamps on the row, by user id
-  const { names } = useUserNames(playbooks.map((p) => p.ownerUserId))
+  const { lookup } = useUserNames(playbooks.map((p) => p.ownerUserId))
 
   const keys = useMemo(() => playbooks.map((p) => p.playbook_key), [playbooks])
   const { counts: clauseCounts, loading: countsLoading, error: countsError, complete: countsComplete } = usePlaybookClauseCounts(keys)
@@ -129,10 +129,10 @@ export default function PlaybooksListScreen() {
     () =>
       playbooks.map((p) => ({
         ...p,
-        ownerName: userLabel(names, p.ownerUserId),
+        ownerName: personLabel(lookup, p.ownerUserId),
         clauseCount: clauseCell(clauseCounts.get(p.playbook_key), countRead),
       })),
-    [playbooks, names, clauseCounts, countRead],
+    [playbooks, lookup, clauseCounts, countRead],
   )
 
   const columns = useMemo<ListColumn<Row>[]>(

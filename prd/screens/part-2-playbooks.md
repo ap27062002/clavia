@@ -26,9 +26,11 @@ no-code-yet` action page has a start. Rows of the Share dialog are today's contr
 PM decided to remove (pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish").
 
 **A gone linked thing.** Every person, playbook, version and clause these screens show follows
-conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person who is gone reads "Deleted user"
-(conv.deleted-link.r.a-gone-person-reads-deleted-user). Today a person the platform cannot name reads
-"Unknown user" everywhere on these screens. That is the gap, and it is not repeated under each screen.
+conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person the users lookup gives no name
+reads "Unknown user" (conv.deleted-link.r.a-person-with-no-name-reads-unknown-user): a person who is gone, a builder account and a failed names read alike,
+never a raw id. While the names load the person shows no name text
+(conv.deleted-link.r.a-name-still-loading-shows-no-name). This holds on every screen below and is not
+repeated under each one (LB-291).
 
 <!-- made by build.py: start. Do not edit by hand. -->
 **What happens when you press it.** Each control's action has one answer page.
@@ -192,7 +194,7 @@ kept), and 8 **not built**.
   table says so; a read cut at 200 playbooks says "Showing the first 200 playbooks."
   (obj-lb-playbook.r.the-list-says-what-went-wrong).
 - **Deleted linked item:** a playbook waiting out its Undo, or really deleted, is gone from the table
-  and the counts; an owner who is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+  and the counts; an owner the users lookup gives no name reads as conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
@@ -398,7 +400,7 @@ match where it goes.
 - **Error:** "Couldn’t load who has access"; a failed write says "Something went wrong"; a clipboard
   that cannot be reached says "Could not reach the clipboard."
 - **Deleted linked item:** a playbook deleted while the dialog is open stops its write ("gone");
-  a person who is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+  a person the users lookup gives no name reads as conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
@@ -419,8 +421,8 @@ match where it goes.
 - **Error:** a refused publish keeps the dialog open with the failure's words
   (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes).
 - **Deleted linked item:** a playbook deleted while the dialog is open is refused by the publish
-  (obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused); a person picked who
-  is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
+  (obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused); a person picked whom
+  the users lookup gives no name reads as conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|

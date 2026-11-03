@@ -261,7 +261,7 @@ goal: see every playbook, drafts too, and move a playbook to a new owner when it
 | 6 | obj-lb-playbook.change-owner | actor.legal-admin (Lena) | build | Lena hands Vendor MSA to Raj. The Owner column says Raj. One history row holds Lena, Ana and Raj as ids. Vendor MSA keeps no chat id | none |
 | 7 | chat-thread.playbook-thread | actor.lawyer (Raj) | the chat after a hand-over | Raj picks Edit with chat on Vendor MSA. A new chat starts; Ana's old chat does not open | none |
 | 8 | canvas.open-playbook | actor.lawyer (Ana) | seen: the old owner | Vendor MSA is Restricted to Nora, so Ana no longer sees it in her list, and its address shows the no-access page | none |
-| 9 | canvas.open-playbook | actor.legal-admin (Lena) | seen: a gone owner | Raj has been erased from the platform. Lena opens the list: Vendor MSA's Owner column says "Deleted user" and the rest of the row draws as usual. Vendor MSA opens | none |
+| 9 | canvas.open-playbook | actor.legal-admin (Lena) | seen: a gone owner | Raj has been erased from the platform. Lena opens the list: Vendor MSA's Owner column says "Unknown user" and the rest of the row draws as usual. Vendor MSA opens | none |
 | 10 | obj-lb-playbook.change-owner | actor.legal-admin (Lena) | change owner when the owner is gone | Lena hands Vendor MSA to Ana. The Owner column says Ana, and Ana sees it in her list again | none |
 
 ## journey.nora-views-and-is-turned-away · Nora reads a playbook shared with her

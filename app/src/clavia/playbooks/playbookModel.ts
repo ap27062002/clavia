@@ -34,7 +34,6 @@
 
 import {
   MAX_FALLBACKS,
-  UNKNOWN_USER,
   type PlaybookClauseRow,
   type PlaybookRow,
   type PlaybookVersionRow,
@@ -214,15 +213,22 @@ export function snapshotClauseKeys(id: string, playbookKey: string): string[] {
  */
 const IMPORTED_NAME = 'Imported from Enterprise Brain'
 
+/**
+ * The words for a person id, as `personLabel` (`@/data/users`) gives them for one users lookup:
+ * the name, a stored label, nothing while loading, or else "Unknown user".
+ */
+export type PersonWords = (id: string | undefined, stored?: string) => string
+
 /** A version row as the version menu and the read-only banner read it. */
 export function toVersion(
   row: PlaybookVersionRow,
   playbookName: string,
-  userName: (id: string | undefined) => string | undefined,
+  person: PersonWords,
 ): PlaybookVersion & { number: number } {
   // the version's author is the user whose run wrote the row; the stored label is only
-  // for rows written from outside the app, whose author this app cannot look up
-  const by = userName(row.ownerUserId) || row.by_label?.trim() || UNKNOWN_USER
+  // for rows written from outside the app, whose author this app cannot look up, and its
+  // "Unknown user" placeholder is not a name (conv.deleted-link.r.a-person-with-no-name-reads-unknown-user)
+  const by = person(row.ownerUserId, row.by_label)
   // read with no fallback name, so a snapshot's own title is told apart from today's name
   const own = parseSnapshot(row, '')
   const snap = own.name ? own : { ...own, name: playbookName }
@@ -292,10 +298,10 @@ export function toPlaybook(
   row: PlaybookRow,
   clauseRows: PlaybookClauseRow[],
   versionRows: PlaybookVersionRow[],
-  userName: (id: string | undefined) => string | undefined,
+  person: PersonWords,
 ): Playbook {
   const name = text(row.name)
-  const versions = versionRows.map((v) => toVersion(v, name, userName))
+  const versions = versionRows.map((v) => toVersion(v, name, person))
   const publishedAt =
     row.published_version == null
       ? -1
@@ -305,8 +311,8 @@ export function toPlaybook(
     name,
     description: text(row.description),
     status: row.status ?? 'draft',
-    owner: userName(row.ownerUserId) || UNKNOWN_USER,
-    updatedBy: userName(row.lastModifiedBy) || UNKNOWN_USER,
+    owner: person(row.ownerUserId),
+    updatedBy: person(row.lastModifiedBy),
     updated: row.updated_at ? new Date(row.updated_at).toISOString() : '',
     updatedAt: row.updated_at,
     version: row.version ?? versions.length ?? 1,

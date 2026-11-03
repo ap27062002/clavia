@@ -7,9 +7,15 @@
 // record is involved. What the row holds is a user id; this turns it into a name, the way
 // the enterprise chat's Playbooks page does, with the platform's USER lookup.
 //
-// NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a builder account
-// that wrote a row from outside the app (a seed, a test run) is not among them, and `-1` is
-// the platform itself. `userLabel` says "Unknown user" for those rather than printing a number.
+// NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a person who is gone,
+// a builder account that wrote a row from outside the app (a seed, a test run), and `-1` (the
+// platform itself) are simply absent from its answer, and the app cannot tell them apart.
+// `personLabel` says what a screen shows for each id (conv.deleted-link.r.a-person-with-no-name-
+// reads-unknown-user and conv.deleted-link.r.a-name-still-loading-shows-no-name,
+// dec.2026-11-03.a-person-with-no-name-reads-unknown-user):
+//   * the name, when the lookup gave one;
+//   * no words at all while the names load;
+//   * else "Unknown user", whoever it is — gone, a builder account, or a failed read. Never a number.
 //
 // The ids are read with a query (`id IN …`), not by key: a by-key read answers only for the
 // signed-in user and puts every other user of the app under `inaccessibleObjects`, so the
@@ -24,14 +30,40 @@ const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origi
 /** Ids the platform uses to mean "nobody" — never worth a lookup. */
 const NOT_A_USER = new Set(['', '0', '-1'])
 
+/** What a screen shows for a person the users lookup gives no name, whoever they are. */
 export const UNKNOWN_USER = 'Unknown user'
+
+/** One users lookup as a screen reads it: who it named, and whether it is still out. */
+export interface UserLookup {
+  names: ReadonlyMap<string, string>
+  loading: boolean
+}
+
+function idText(id: string | number | null | undefined): string {
+  return (id == null ? '' : String(id)).trim()
+}
+
+/**
+ * The words a screen shows for one person id: the name; else a label stored beside the id (a
+ * version's `by_label`), unless it is the "Unknown user" placeholder the automations write; else
+ * nothing while the names load; else "Unknown user". Never the raw id.
+ */
+export function personLabel(lookup: UserLookup, id: string | number | null | undefined, stored?: string | null): string {
+  const v = idText(id)
+  const name = lookup.names.get(v)
+  if (name) return name
+  const label = stored?.trim()
+  if (label && label !== UNKNOWN_USER) return label
+  if (lookup.loading && !NOT_A_USER.has(v)) return ''
+  return UNKNOWN_USER
+}
 
 /** The ids worth asking for: real, distinct and in a stable order (it is the query key). */
 export function userIdsToLookUp(ids: readonly (string | number | null | undefined)[]): string[] {
   const out = new Set<string>()
   for (const id of ids) {
     // a stamp like ownerUserId arrives as a number; read every id as text
-    const v = (id == null ? '' : String(id)).trim()
+    const v = idText(id)
     if (!NOT_A_USER.has(v)) out.add(v)
   }
   return [...out].sort()
@@ -61,12 +93,6 @@ export function userNamesOf(answer: unknown): Map<string, string> {
     if (name) names.set(id, name)
   }
   return names
-}
-
-/** The name for one id, or "Unknown user" when the platform would not say. */
-export function userLabel(names: ReadonlyMap<string, string>, id: string | number | null | undefined): string {
-  const v = (id == null ? '' : String(id)).trim()
-  return names.get(v) ?? UNKNOWN_USER
 }
 
 /**
@@ -105,8 +131,11 @@ async function lookUpPage(ids: string[]): Promise<unknown> {
   return response.json()
 }
 
-async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
-  const answers = await Promise.allSettled(lookupPages(ids).map(lookUpPage))
+async function lookUpUsers(
+  ids: string[],
+): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
+  const pages = lookupPages(ids)
+  const answers = await Promise.allSettled(pages.map(lookUpPage))
   const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
   // every page refused: say so; a page or two refused costs only their names
   if (!read.length) throw new Error('Could not read the names of these users.')
@@ -125,7 +154,10 @@ const PARTIAL_RETRY_MS = 15_000
 
 const NO_ONE = new Map<string, string>()
 
-/** Names (and emails) for these user ids, in one read. Empty maps while it loads or when it fails. */
+/**
+ * Names (and emails) for these user ids, in one read. Empty maps while it loads or when it fails.
+ * `lookup` is the same answer for `personLabel`, which shows no words while the names load.
+ */
 export function useUserNames(ids: readonly (string | undefined)[]) {
   const wanted = userIdsToLookUp(ids)
   const key = wanted.join(',')
@@ -138,7 +170,9 @@ export function useUserNames(ids: readonly (string | undefined)[]) {
   })
   const names = data?.names ?? NO_ONE
   const emails = data?.emails ?? NO_ONE
-  return { names, emails, loading: isLoading && wanted.length > 0, error }
+  const loading = isLoading && wanted.length > 0
+  const lookup = useMemo<UserLookup>(() => ({ names, loading }), [names, loading])
+  return { names, emails, loading, error, lookup }
 }
 
 /** A platform user as the people picker shows one. */
