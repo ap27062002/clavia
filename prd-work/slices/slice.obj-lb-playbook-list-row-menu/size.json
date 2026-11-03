@@ -1,0 +1,14 @@
+{
+  "slice": "slice.obj-lb-playbook-list-row-menu",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "chg.md hits door word(s): [('permissions', 'roles')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "seed:obj-lb-playbook-the-list-row"
+  ],
+  "gap_row_count": 1
+}

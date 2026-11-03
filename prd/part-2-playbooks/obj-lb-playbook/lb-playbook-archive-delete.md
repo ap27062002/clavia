@@ -6,7 +6,7 @@ verb: delete
 title: Delete a playbook, or archive it when it was published or a contract uses it
 feature: feat.playbooks-archive-and-delete.scope.archive-delete
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.playbooks-list-screen.delete, screen.confirm-delete-playbook.delete]
+started_from: [screen.confirm-delete-playbook.delete]
 started_by: []
 touches: [obj-lb-playbook-clause.l.playbook, obj-lb-playbook-version.l.playbook, legal-request.l.playbook, canvas.l.playbook, chat-thread.l.playbook, obj-lb-contract-review-clause.l.playbook-clause]
 writes_fields: [obj-lb-playbook.f.status, obj-lb-playbook.f.updated-at]
@@ -34,8 +34,8 @@ row and the playbook row. Otherwise it archives the playbook instead, and the sc
 
 The PM kept today's rule and today's Undo, and asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). The PM also moved Delete off
-the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), so the
-list's Delete is today's code and a gap that will go. The decided start is the title menu's Delete,
+the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), and the
+list's Delete left the code in LB-309. The one start is the title menu's Delete,
 which opens the same dialog (screen.confirm-delete-playbook.delete).
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
@@ -110,7 +110,6 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.cancel-keeps-it]
 proofs: []
 sources:
   - fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "Delete Playbook"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "confirmDelete.ask(row.name, () =>"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "run: () => confirmDelete.ask(pb.name, onDelete)"
 ```
 
@@ -195,7 +194,6 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-viewer-cannot-delete]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Only the owner can delete this playbook."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!mine) return"
 ```
 
@@ -481,7 +479,7 @@ obj-lb-playbook.lb-playbook-archive-archive says what that does to reviews.
 | obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | a closed contract also stops the delete, and so does a version ever published; the versions are deleted too, and the dialog does not say so | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | nothing is deleted yet: the delete is sent after 6 seconds, and may then become an archive, so the words say a thing not yet done | obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | “<name>” was archived, not deleted — <n> open contracts still use it. | a playbook published once and used by no contract is archived too, and the toast then says 0 open contracts | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
-| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | the list's row menu should hold Copy Link and Download only; Delete stays in the title menu | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | no |
+| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | gone from the list's row menu in LB-309, which holds Copy Link and Download only; Delete stays in the title menu | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
 
 ## 8. Open questions
 

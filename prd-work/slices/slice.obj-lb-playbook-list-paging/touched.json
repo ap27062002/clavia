@@ -1,0 +1,21 @@
+{
+ "slice": "slice.obj-lb-playbook-list-paging",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-02T22:08:59Z",
+ "seeds": [
+  "screen.playbooks-list-screen"
+ ],
+ "rows": [
+  {
+   "id": "screen.playbooks-list-screen",
+   "kind": "screen",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
