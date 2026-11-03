@@ -130,6 +130,9 @@ export interface LegalRequestRow {
   assignee?: string
   assigneeName?: string
   handling?: string
+  /** that Clavia has the work and how far: `clavia` end to end, `clavia_first_pass` a first
+   *  pass before a lawyer (legal-request.f.delegated-to). Giving it to a person clears `clavia`. */
+  delegatedTo?: string
   ruleName?: string
   waitingOn?: string
   followers?: string[]
@@ -411,6 +414,9 @@ export interface RequestRow {
   waiting_on?: string
   /** our CODE: clavia | first | lawyer */
   handling?: string
+  /** `legal_request.delegatedTo` as stored: clavia | clavia_first_pass, absent when nobody
+   *  handed it to Clavia or a person took it on (legal-request.f.delegated-to) */
+  delegated_to?: string
   rule_name?: string
   triaged?: boolean
   /** settings LABELS, verbatim — render as given, never re-case or map them */
@@ -1372,6 +1378,7 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
     governing_law: row.governingLaw,
     waiting_on: row.waitingOn,
     handling: fromLegalHandling(row.handling),
+    delegated_to: row.delegatedTo,
     rule_name: row.ruleName,
     triaged: row.triaged,
     missing_details: row.missing,
