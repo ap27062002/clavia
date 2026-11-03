@@ -28,9 +28,9 @@ button also writes who can view the playbook and its link name before the publis
 are obj-lb-playbook.set-audience and obj-lb-playbook.set-link-name, and a change of who can view it
 alone writes no version.
 
-What runs today is the live automation, read on the tenant on 2026-11-02 (`live:playbook.publish.v3.ts`).
-Four PM decisions are not built yet: publish refuses a clause with no Starting Position, refuses an
-archived playbook, writes one history row, and there is no Unpublish. Each is a rule below, and each
+What runs today is the live automation, read on the tenant on 2026-11-02 (`live:playbook.publish.v3.ts`). Since 2026-11-03 the tenant runs version 8, which adds refusals for no clauses, a missing Starting Position and a taken live name, quoted from its export (`be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json`). The rest is unchanged from version 3.
+Three PM decisions are not built yet: publish refuses an archived playbook, writes one history row, and there is no Unpublish.
+Each is a rule below, and each
 gap is a findings row.
 
 (from [part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md))
@@ -165,7 +165,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 8. Where the screen says something else
 
-- screen.publish-playbook-dialog.publish-changes-publish shows: Finish these 2 clauses: <keys>.. What really happens: never shown today: the automation refuses no clause, so a clause with no Starting Position is published (rule [obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md)).
 - screen.playbook-artifact.publish shows: Publish (on an archived playbook). What really happens: today it puts the archived playbook live again; the PM decided it is refused (rule [obj-lb-playbook.r.publish-from-archived](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 - screen.publish-playbook-dialog.publish-changes-publish shows: Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.. What really happens: the version is live, but today the server shows every playbook to anyone who asks round the screens (rule [obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 

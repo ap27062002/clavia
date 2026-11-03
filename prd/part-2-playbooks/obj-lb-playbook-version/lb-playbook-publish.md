@@ -31,9 +31,9 @@ button also writes who can view the playbook and its link name before the publis
 are obj-lb-playbook.set-audience and obj-lb-playbook.set-link-name, and a change of who can view it
 alone writes no version.
 
-What runs today is the live automation, read on the tenant on 2026-11-02 (`live:playbook.publish.v3.ts`).
-Four PM decisions are not built yet: publish refuses a clause with no Starting Position, refuses an
-archived playbook, writes one history row, and there is no Unpublish. Each is a rule below, and each
+What runs today is the live automation, read on the tenant on 2026-11-02 (`live:playbook.publish.v3.ts`). Since 2026-11-03 the tenant runs version 8, which adds refusals for no clauses, a missing Starting Position and a taken live name, quoted from its export (`be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json`). The rest is unchanged from version 3.
+Three PM decisions are not built yet: publish refuses an archived playbook, writes one history row, and there is no Unpublish.
+Each is a rule below, and each
 gap is a findings row.
 
 ## 2. Rules
@@ -209,10 +209,10 @@ sources:
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "Finish {problem.length === 1 ? 'this clause' : `these ${problem.length} clauses`}: {problem.join(', ')}."
 ```
 
-**Today nothing is checked**: the automation publishes every clause as it reads, and a playbook with
-no clauses too (live:playbook.publish.v3.ts "// Publish checks no clause wording and allows a playbook with no clauses, as the enterprise").
-The dialog already has a line for the refused clauses, which never shows. This is
-f.playbook-publish-writes-no-history-and-allows-empty. A playbook with no clauses at all, words of
+Since publish version 8 (deployed 2026-11-03) each clause whose Starting Position is empty is refused
+and listed (be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "if (txt(c['starting_position']).isEmpty())"). Until then nothing was checked.
+The dialog's line for the refused clauses now shows. The history half of
+f.playbook-publish-writes-no-history-and-allows-empty is still open. A playbook with no clauses at all, words of
 only spaces, and how the refused clauses are named are the next two rules.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused · A playbook with no clauses is not published
@@ -231,10 +231,10 @@ examples: [obj-lb-playbook-version.lb-playbook-publish.x.nda-has-no-clauses]
 proofs: []
 sources:
   - pm:answers.md "refuse: publish refuses a playbook with no clauses at all and says to add at least one clause first, because a review cannot use an empty playbook"
-  - live:playbook.publish.v3.ts "// Publish checks no clause wording and allows a playbook with no clauses, as the enterprise"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "Add at least one clause before you publish. This playbook has no clauses, so nothing was written."
 ```
 
-Today it publishes an empty snapshot, a gap.
+Since publish version 8 it is refused; until then it published an empty snapshot.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title · Spaces count as no Starting Position, and the refusal names each clause by its title
 **If** a publish is refused for clauses with no Starting Position, **then the system shall** count words of only spaces as none, and list each refused clause by its title, or "Untitled clause" when it has none, never by its key.
@@ -252,10 +252,10 @@ examples: [obj-lb-playbook-version.lb-playbook-publish.x.audit-has-no-starting-p
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks opened on 2026-11-02"
-  - live:playbook.publish.v3.ts "def txt = { v -> v == null ? '' : v.toString().trim() }"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "ct.isEmpty() ? 'Untitled clause' : ct"
 ```
 
-Today the dialog's line names clauses by key (fe:clavia/playbooks/PublishPlaybookDialog.tsx "setProblem(problems.length > 0 ? problems.map((p) => p.clause_key) : null)").
+The dialog's line now names clauses by title, or Untitled clause (fe:clavia/playbooks/playbookModel.ts "return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')"). Since publish version 8 (deployed 2026-11-03) the automation fills `problems`, and the line shows.
 
 An archived playbook is refused, and has to be restored to a draft first. That rule is written once,
 on the playbook's page: obj-lb-playbook.r.publish-from-archived. Today it is published
@@ -632,7 +632,7 @@ into the draft only, and Publish Changes is offered again.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-playbook-version.lb-playbook-publish.t.button | screen.publish-playbook-dialog.publish-changes-publish | Publish, then Publish Changes once it has been published | the clauses are saved, then a new version is written and the playbook goes live at it | obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live | yes |
-| obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen.publish-playbook-dialog.publish-changes-publish | Finish these 2 clauses: <keys>. | never shown today: the automation refuses no clause, so a clause with no Starting Position is published | obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused | no |
+| obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen.publish-playbook-dialog.publish-changes-publish | Finish these 2 clauses: <titles>. | since publish version 8, a clause with no Starting Position is refused, nothing is published, and the line names each refused clause by title, or Untitled clause | obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused | yes |
 | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen.playbook-artifact.publish | Publish (on an archived playbook) | today it puts the archived playbook live again; the PM decided it is refused | obj-lb-playbook.r.publish-from-archived | no |
 | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen.publish-playbook-dialog.publish-changes-publish | Published. Anyone signed in to your workspace can view this artifact. Everything else stays private. | the version is live, but today the server shows every playbook to anyone who asks round the screens | obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything | no |
 | obj-lb-playbook-version.lb-playbook-publish.t.nothing-new | screen.publish-playbook-dialog.publish-changes-publish | Nothing new to publish. Change the artifact or who can view it first. | the button is held back until the playbook or who can view it changes | obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back | yes |

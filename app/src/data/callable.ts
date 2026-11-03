@@ -98,7 +98,10 @@ export function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback:
  * because then there is no outcome to read.
  */
 export function failureResult<T extends AutomationOutcome>(failure: unknown): T | undefined {
-  return (failure as { result?: T } | null)?.result
+  const f = failure as { result?: T; envelope?: { response?: T } | null } | null
+  // `unwrap` puts the outcome on `.result`; the SDK's own guard (AutomationFailedError) throws
+  // first for a reported success:false and carries it on `.envelope.response` instead.
+  return f?.result ?? f?.envelope?.response ?? undefined
 }
 
 /** The sentence the platform puts on every failed run of an automation, whatever the reason. */

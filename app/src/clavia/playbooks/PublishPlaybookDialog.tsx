@@ -60,7 +60,7 @@ import type { Playbook } from '@/clavia/data/playbooks'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
-import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
+import { hasUnpublishedChanges, refusedClauseNames } from '@/clavia/playbooks/playbookModel'
 
 const TITLE = 'Publish Playbook'
 const WHO_CAN_VIEW = 'Who can view this?'
@@ -290,7 +290,7 @@ export default function PublishPlaybookDialog({
       toast.error(failureMessage(failure, 'Something went wrong. Please try again'))
       // a refusal carries the clauses it refused, not just a sentence: they stay listed here
       const problems = failureResult<PublishResult>(failure)?.problems ?? []
-      setProblem(problems.length > 0 ? problems.map((p) => p.clause_key) : null)
+      setProblem(problems.length > 0 ? refusedClauseNames(problems) : null)
       onPublished()
     } finally {
       setBusy(false)

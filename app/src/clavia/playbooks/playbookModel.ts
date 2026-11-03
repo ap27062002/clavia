@@ -453,3 +453,9 @@ export function sectionNameToKeep(
 export function clauseDeleteQuestion(topic: string): { title: string; lead: string } {
   return { title: 'Delete Clause', lead: `This will delete “${topic || 'Untitled clause'}”.` }
 }
+
+/** The clauses a refused publish names, by title, or "Untitled clause" when one has none, never
+ *  by key (obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title). */
+export function refusedClauseNames(problems: readonly { clause_title?: string }[]): string[] {
+  return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')
+}
