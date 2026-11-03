@@ -12,6 +12,7 @@ import {
   playbookPageUrl,
   toPayload,
   usePlaybook,
+  usePlaybookEdit,
   useRefresh,
   useSignedInUser,
   useUpdatePlaybook,
@@ -38,16 +39,15 @@ export function RenamePlaybookDialog({ row, onClose }: { row: PlaybookRow; onClo
   const was = row.name || ''
   const [name, setName] = useState(was)
   const [busy, setBusy] = useState(false)
-  const { reread } = usePlaybook(row.playbook_key)
-  const updatePlaybook = useUpdatePlaybook()
+  const { edit } = usePlaybookEdit()
   const refresh = useRefresh()
   const typed = name.trim()
   const can = !!typed && typed !== was && !busy
 
-  // An update REPLACES the properties map, so it starts from the row as stored now
+  // through `LB | playbook.edit`, which writes the name alone and refuses anyone but the
+  // owner, an archived playbook and a blank name, with its own words (shown below)
   const write = async (to: string) => {
-    const now = (await reread()) ?? row
-    await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })
+    await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })
     await refresh(ENTITY.playbook)
     flash(row.playbook_key)
   }

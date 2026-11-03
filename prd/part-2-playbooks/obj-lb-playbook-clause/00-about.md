@@ -120,8 +120,8 @@ obj-lb-playbook.c.may-edit on the playbook's page.
 
 ## 9. Always-true rules
 
-#### obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself · Today the browser writes clause rows itself, with no check on the server
-**The system shall**, today, let the browser create, change and delete clause rows itself, with no automation in between and no check on the server; it writes only the fields edited since its last save, on top of the row as stored, so when two people change one field at once the last write wins.
+#### obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself · Today the screens write clause rows through the edit automation, and the store's own writes stay open
+**The system shall**, today, write clause rows from the screens only through `LB | playbook.edit`, which refuses anyone but the playbook's owner and an archived playbook and writes nothing then; the store's own create, change and delete of a clause row stay open on the server, so a caller who goes round the screens can still write one; the sheet sends only the words edited since its last save, so when two people change one field at once the last write wins.
 
 ```rule
 id: obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself
@@ -135,15 +135,15 @@ questions: []
 examples: [obj-lb-playbook-clause.x.a-direct-call-changes-a-clause, obj-lb-playbook-clause.x.the-agent-and-the-sheet-change-one-clause]
 proofs: []
 sources:
-  - fe:data/playbooks.ts "export const useCreateClause = () =>"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const saved = await updateClause(have.id, row)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "Only what was edited HERE since the last save is written, field by field, on top of"
+  - fe:data/playbookActions.ts "export function usePlaybookEdit() {"
+  - fe:data/playbookActions.ts "Only the owner may edit: an anonymous caller, an unknown key, anyone else, and an archived"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "Only what was edited HERE since the last save is sent: the rows can move under the"
+  - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
 ```
 
-These are the checks the browser makes today. Under obj-lb-playbook.r.every-write-checks-the-editor
-they move into the automations, and the browser stops writing these rows itself.
+These are the checks the browser makes before it sends an edit. `LB | playbook.edit` makes them too
+(obj-lb-playbook.r.every-write-checks-the-editor).
 - At most four fallbacks (obj-lb-playbook-clause.r.at-most-four-fallbacks).
 - A section rename to a blank name, or to a name another section has, is refused
   (fe:clavia/playbooks/PlaybookView.tsx "if (!quiet) toast('A section with that name already exists.')").
@@ -451,7 +451,7 @@ examples: [obj-lb-playbook-clause.x.a-rename-stops-half-way]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks opened on 2026-11-02"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "for (const want of desired) {"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "savedRef.current = applyEditOp(saved, op, next)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "// the draft stays dirty, so the next edit tries again"
 ```
 
@@ -549,9 +549,9 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | obj-lb-playbook-clause.add | fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)" |
-| update | obj-lb-playbook-clause.edit | fe:clavia/playbooks/usePlaybookEditor.ts "const saved = await updateClause(have.id, row)" |
-| delete | obj-lb-playbook-clause.remove | fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)" |
+| create | obj-lb-playbook-clause.add | fe:clavia/playbooks/playbookEdits.ts "return { op: 'add_clause', clauseKey: c.id, section, afterKey, fields: clauseWords(c) }" |
+| update | obj-lb-playbook-clause.edit | fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }" |
+| delete | obj-lb-playbook-clause.remove | fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }" |
 | archive | n/a: a clause has no archived state; it is in its playbook or deleted | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "One clause of a playbook, in sheet order" |
 | restore | n/a: a deleted clause is not restored on its own. The sheet's Undo writes it again through obj-lb-playbook-clause.add, and restoring a whole version is obj-lb-playbook.lb-playbook-restore-version | fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo'" |
 | move | n/a: a clause cannot move to another playbook; nothing writes a new `playbook` value on an existing row. Moving it inside its playbook is obj-lb-playbook-clause.reorder | fe:clavia/playbooks/playbookModel.ts "playbook: playbookKey," |

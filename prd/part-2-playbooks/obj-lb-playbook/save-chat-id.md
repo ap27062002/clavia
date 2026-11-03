@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.chat-id]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---

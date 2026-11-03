@@ -15,18 +15,16 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Add Fallback; gone at four" on Playbook sheet (under a clause's cards); "the clause's title; Untitled clause when empty" on Playbook sheet (each clause's heading); "Fallback 1 to Fallback 4: What we can concede to." on Playbook sheet (each fallback card); "Delete Fallback 1 and on (the tooltip), a bin" on Playbook sheet (each fallback card's corner); "Not acceptable: What we will not accept." on Playbook sheet (each clause's last card, after the fallbacks); "Starting Position: Our ideal position, in plain words." on Playbook sheet (each clause's first card).
 - **Where the code starts it:** `screen.playbook-view.clause-title`, `screen.playbook-view.starting-position`, `screen.playbook-view.not-acceptable`, `screen.playbook-view.fallback`, `screen.playbook-view.add-fallback`, `screen.playbook-view.fallback-remove`.
-- **Its own rules:** 5 (4 decided, 1 unknown).
+- **Its own rules:** 5 (3 decided, 1 today, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
 An editor types into a clause on the playbook sheet: its title, its Starting Position, what is Not
 acceptable, and up to four fallbacks. They can also add an empty fallback card or delete one. The
-words are saved a moment after typing stops. Marked `ours:
-no-code-yet`: the words are to be saved by an editor-checked automation
-(obj-lb-playbook.r.every-write-checks-the-editor), and today the browser saves them with no check
-(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Which fields an edit writes stays
-as written here.
+words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_clause`), which
+refuses anyone but the owner and an archived playbook
+(obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.
@@ -37,7 +35,7 @@ updated time. That is what turns the Publish dialog's button into Publish Change
 
 #### obj-lb-playbook-clause.edit.r.only-the-edited-fields-are-written · An edit writes only the fields typed into, on top of the stored row
 **When** an editor changes a clause's title, Starting Position, Not acceptable or a fallback, **the system shall** write only the fields changed on this screen since the last save, on top of the clause row as it is stored, so a change another writer made to the clause's other fields stays.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: today; open: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook-clause.edit.x.ana-softens-liability: Given Ana owns the draft "Vendor MSA"; its clause "Liability" starts from "capped at fees paid"; the agent has just changed its Not acceptable line from the chat to "no cap at all". When Ana changes the Starting Position to "capped at twice the fees paid" and stops typing. Then the clause starts from "capped at twice the fees paid"; its Not acceptable line still reads "no cap at all"; read back: Ana reopens "Vendor MSA" from the Playbooks list and sees both lines as above.
 
 #### obj-lb-playbook-clause.edit.r.words-are-kept-as-typed · The words are stored as typed, with no length limit and nothing cut
@@ -85,7 +83,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **empty-input**: [obj-lb-playbook-clause.edit.r.words-are-kept-as-typed](../part-2-playbooks/obj-lb-playbook-clause/edit.md) · The words are stored as typed, with no length limit and nothing cut (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
 - **input-while-busy**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - **outside**: n/a, nothing leaves the app; the agent reads the new words only on the next turn of the chat.
-- **same-time**: [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the browser writes clause rows itself, with no check on the server (today).
+- **same-time**: [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
 - **time**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
@@ -98,7 +96,7 @@ None: no row on its page says the screen and the system disagree.
 - [obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A change another writer makes shows on the open sheet once nothing here is unsaved (today).
 - [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; open: q.obj-lb-playbook-save-after-a-real-delete).
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
-- [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the browser writes clause rows itself, with no check on the server (today).
+- [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
 - [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 10. Open questions on the way

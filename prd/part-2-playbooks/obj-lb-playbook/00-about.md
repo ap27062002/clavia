@@ -55,14 +55,14 @@ three fields are required by the store.
 | obj-lb-playbook.f.owner-user-id | owner | `ownerUserId` | id | yes | no | obj-lb-playbook.l.owner | the platform user who owns the playbook. The platform stamps whoever was signed in when the row was made. A copy belongs to whoever made the copy | fe:data/playbooks.ts "The platform user who created the row — the playbook's owner. Stamped by the platform." |
 | obj-lb-playbook.f.last-modified-by | last edited by | `lastModifiedBy` | id | no | no | obj-lb-playbook.l.last-editor | the platform user who saved the row last. The platform stamps it. An automation's write stamps the user it ran as | fe:data/playbooks.ts "The platform user who saved the row last. Stamped by the platform." |
 | obj-lb-playbook.f.old-member-owner | old owner | `owner` | id | no | yes | obj-lb-playbook.l.old-member-owner | a member key from before the owner became the platform user. Nothing reads it and nothing writes it now. Old rows still hold values. It is to be dropped (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Not used. The owner is the platform ownerUserId" · fe:data/playbooks.ts "NOT READ." |
-| obj-lb-playbook.f.chat-id | chat | `chat_id` (not stored yet) | id | no | no | obj-lb-playbook.l.chat | the id of the chat the playbook is worked on in. **Not stored today**: each browser keeps it in its own local storage, so another device opens another chat. The PM decided the playbook keeps it (obj-lb-playbook.save-chat-id) | fe:clavia/playbooks/PlaybookAgentThread.tsx "const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`" · pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
+| obj-lb-playbook.f.chat-id | chat | `chat_id` | id | no | no | obj-lb-playbook.l.chat | the id of the chat the playbook is worked on in, stored by obj-lb-playbook.save-chat-id (the owner's first chat; the first id stored stays). Edit with chat reads it from the row first, then from the browser's own local storage, which still remembers the last chat | fe:data/playbooks.ts "chat_id?: string" · fe:clavia/playbooks/PlaybookAgentThread.tsx "the playbook's own chat id, read from its row (null once read with none)" · fe:clavia/playbooks/PlaybookAgentThread.tsx "const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`" · pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
 | obj-lb-playbook.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
 | obj-lb-playbook.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it. The list does not show it; it shows `updated_at` | fe:data/playbooks.ts "modifiedTime?: number" |
 
 **Every update replaces the whole row.** A write that leaves a field out blanks it. Rename and the
 Publish and Share dialogs read the row again just before they write
 (fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."),
-but the sheet's save and the import's tag write do not (obj-lb-playbook.r.the-browser-writes-the-row-itself).
+and the import's tag write lays only its own field on a fresh read (obj-lb-playbook.r.the-browser-writes-the-row-itself). The name, the description and a new playbook go through automations instead, which write field by field (obj-lb-playbook.r.every-write-checks-the-editor).
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
@@ -169,8 +169,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
-#### obj-lb-playbook.r.the-browser-writes-the-row-itself · Today the browser writes the playbook row itself, with no check on the server
-**The system shall**, today, let the browser create a playbook row and change its name, description, audience, people and link name by writing the row itself, with no automation in between and no check on the server; each write replaces the whole row, so every write first reads the row again: Rename and the Publish and Share dialogs lay their change on that fresh row, and the sheet's save and the import's tag write lay on it only the fields edited (obj-lb-playbook.r.a-write-changes-only-what-was-edited); and when two people write at once the last write wins.
+#### obj-lb-playbook.r.the-browser-writes-the-row-itself · Today the browser still writes who can view a playbook, its link name and its agent link itself
+**The system shall**, today, let the browser change a playbook's audience, people and link name (the Publish and Share dialogs) and its link to the agent's own playbook (the chat's import) by writing the row itself, with no automation in between and no check on the server, as no automation has an op for them yet; a new playbook, its name and its description go through automations that check the person (obj-lb-playbook.r.every-write-checks-the-editor); each direct write replaces the whole row, so it first reads the row again and lays its change on that fresh row (obj-lb-playbook.r.a-write-changes-only-what-was-edited); the store's own update stays open, so a caller who goes round the screens can still write the row; and when two people write at once the last write wins.
 
 ```rule
 id: obj-lb-playbook.r.the-browser-writes-the-row-itself
@@ -189,8 +189,8 @@ sources:
   - fe:data/playbooks.ts "export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)"
   - fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."
   - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
-  - fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })"
-  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({"
+  - fe:clavia/playbooks/playbookRowDialogs.tsx "audience: next.audience,"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {"
 ```
 
@@ -212,7 +212,7 @@ sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:data/playbooks.ts "const stored = await reread()"
   - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
 ```
 
@@ -233,8 +233,7 @@ proof: none
 These are the checks the browser makes today, before it writes. They are not lost: under
 obj-lb-playbook.r.every-write-checks-the-editor they move into the automations.
 - Rename is held back while the name is blank or unchanged (fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy").
-- The sheet writes only the fields edited since its last save, on top of the row read again just
-  before the write, so an agent's edit to another field is kept (fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),").
+- The sheet sends only what was edited since its last save, as `LB | playbook.edit` ops that write field by field, so an agent's edit to another field is kept (fe:clavia/playbooks/playbookEdits.ts "sends the differences as the automation's ops, ONE AT A TIME").
 - The link name is checked for playbooks only, before and again after it is written.
 
 ```example
@@ -962,7 +961,7 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({" |
+| create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })" |
 | create | obj-lb-playbook.lb-playbook-import-from-eb | live:playbook.import_from_eb.v3.ts "LB \| playbook.import_from_eb" |
 | update | obj-lb-playbook.lb-playbook-on-clause-change | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "LB \| playbook.on_clause_change" |
 | delete | obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "delete" |
@@ -972,8 +971,8 @@ proof: none
 | move | n/a: a playbook has no field naming a folder, a team or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "A negotiation playbook: the positions Clavia checks a contract against." |
 | copy | obj-lb-playbook.lb-playbook-duplicate | live:playbook.duplicate.v2.ts "LB \| playbook.duplicate" |
 | merge | n/a: playbooks are never merged; no automation folds two into one | be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "A negotiation playbook: the positions Clavia checks a contract against." |
-| rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })" |
-| edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })" |
+| rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })" |
+| edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }" |
 | choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, {" |
 | set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {" |
 | hand to a new owner | obj-lb-playbook.change-owner | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |

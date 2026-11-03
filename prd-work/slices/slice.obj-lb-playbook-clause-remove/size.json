@@ -1,0 +1,15 @@
+{
+  "slice": "slice.obj-lb-playbook-clause-remove",
+  "decision": "full",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "chg.md hits door word(s): [('permissions', 'who may')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "missing-action:obj-lb-playbook-clause.remove",
+    "rule-differs:obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first"
+  ],
+  "gap_row_count": 2
+}

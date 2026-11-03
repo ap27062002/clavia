@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-03: chg.2026-11-03.playbook-writes-through-server — the Playbooks screens write a playbook's name, description, clauses and sections through `LB | playbook.edit`, make a blank draft through `LB | playbook.create`, and keep the playbook's chat id through `LB | playbook.save_chat_id`; who can view it and its link name are still written by the browser (LB-295..LB-302, LB-310, LB-311).
 - 2026-11-03: chg.2026-11-03.lb-319-one-upload-a-new-version — a document's ⋯ menu has one Upload a New Version, which opens the Upload v<n> dialog; Upload Their Markup and Upload Our Revision are gone from the code, their rows kept as the record (LB-319).
 - 2026-11-02: chg.2026-11-02.playbook-chat-follows-part-2 — part 1 now says a playbook's chat is picked by the chat id the playbook keeps (none for a new playbook, a copy, a hand-over or a deleted chat), as part 2 decided; the two written opening turns are marked as never drawn, and deleting the chat clears the id
 - 2026-11-02: chg.2026-11-02.no-member-records — no automation or screen reads member records; people are the app's platform users, legal is the app Legal role, and stored member keys were migrated to user ids (unmatched sample people cleared).
