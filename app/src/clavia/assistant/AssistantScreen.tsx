@@ -22,6 +22,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
+import { useFoldedRail } from '@/clavia/railStore'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
@@ -266,6 +267,8 @@ export default function AssistantScreen() {
   const [started, setStarted] = useState(false)
   const chatBox = useRef<HTMLDivElement>(null)
   const begin = useCallback(() => setStarted(true), [])
+  // the chat shares the width with the request, so the rail folds while it is open (LB-351)
+  useFoldedRail()
 
   // the request is beside the chat from the moment it opens, as the prototype's is
   useEffect(() => {
