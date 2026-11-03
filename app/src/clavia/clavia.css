@@ -6477,15 +6477,6 @@ body > .cc-panel {
 /* ---- Submit with AI: the request in the chat (LB-277); no commenting on the draft (LB-315) ---- */
 .lb-rq-chat { margin-top: 12px; }
 .lb-rq-chat .artifact { width: 100%; }
-/* the suggestions come after the reply's copy / like / dislike row, as the enterprise chat has
-   them: RequestChatCard's slot is the reply column's last child, and order keeps it last when the
-   copilot adds the row after it (the row only mounts once the reply is done) */
-.lb-rq-sugg-slot { order: 1; }
-.lb-rq-sugg-slot .sugg { margin-top: 12px; }
-/* LB-283: inside the copilot the SDK's reset (.ua-variables :where(…) { border-width: 0 }) loads after
-   this sheet and wins over .sugg-it alone, so the suggestions under a reply lost the dividers the
-   opening's have. Two classes win it back. */
-.lb-rq-chat .sugg-it { border-top: 1px solid #F2F0EE; }
 /* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
 .cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid #F2F0EE; }
 .cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
