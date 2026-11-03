@@ -1,0 +1,29 @@
+{
+ "slice": "slice.obj-lb-playbook-list-row-menu",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-02T22:09:00Z",
+ "seeds": [
+  "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
