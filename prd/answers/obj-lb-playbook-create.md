@@ -50,13 +50,13 @@ is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team
 #### obj-lb-playbook.create.r.only-the-legal-team-creates · Only someone on the Legal team may create a playbook
 **If** the person who asks to create a playbook holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse and write nothing; a Non-Legal person may only view the playbooks shared with them.
 - Status: decided; open: q.obj-lb-playbook-who-may-create.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
 - Example obj-lb-playbook.create.x.a-requester-is-refused: Given Raj works in Sales and holds no Legal role. When Raj calls the create automation directly. Then the call is refused, and no playbook is made.
 
 #### obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook · A Non-Legal person is not offered New Playbook
 **While** the signed-in person holds no Legal role, **the system shall** not show New Playbook, nor its Build with AI and Build manually ways, on the Playbooks list; a direct call is still refused (obj-lb-playbook.create.r.only-the-legal-team-creates).
 - Status: decided; open: q.obj-lb-playbook-new-playbook-hidden-for-non-legal.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
 - Example obj-lb-playbook.create.x.nora-sees-no-new-playbook: Given Nora works in Sales and holds no Legal role. When Nora opens the Playbooks list. Then there is no New Playbook button, and the empty list offers none.
 
 #### obj-lb-playbook.create.r.a-second-press-does-nothing · A second press while a create runs makes nothing more

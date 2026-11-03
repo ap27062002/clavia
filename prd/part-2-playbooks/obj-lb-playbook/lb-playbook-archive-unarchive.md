@@ -127,7 +127,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
-  - fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), 'clone']"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []),"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so · After a restore the playbook is read again and the screen says where it went

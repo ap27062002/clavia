@@ -9,13 +9,18 @@
 //   (obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu,
 //   .r.which-version-is-restored, .r.an-archived-playbook-is-not-restored). An editor is the
 //   owner today (`canEdit` is `isOwner`), as the restore automation's own gate is.
-// - Clone, for everyone, as before.
+// - Clone, where `mayClonePlaybook` (@/data/playbookAccess) offers it: a Legal role only
+//   (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy), and to someone who is not the
+//   owner only once the playbook has a published version
+//   (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run).
 // - Archive, for the owner, on a playbook that is not archived
 //   (obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu);
 //   on an archived one the same place offers Restore instead.
 // - Delete, for the owner, below a rule (screen.playbook-artifact.delete).
 
 import type { ArchiveResult, RestoreResult } from '@/data/playbookActions'
+import { mayClonePlaybook, type Viewer } from '@/data/playbookAccess'
+import type { PlaybookRow } from '@/data/playbooks'
 
 export type TitleMenuItem = 'rename' | 'versions' | 'restore-version' | 'clone' | 'archive' | 'restore' | 'delete'
 
@@ -32,16 +37,21 @@ export interface TitleMenuState {
   viewingOld: boolean
   /** the playbook is archived */
   archived: boolean
+  /** the playbook's row, for who owns it and whether a version was published */
+  row: Pick<PlaybookRow, 'ownerUserId' | 'published_version'>
+  /** the signed-in person, as the role tests read them */
+  me: Viewer
 }
 
 export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   const restoreVersion = s.editor && s.viewingOld && !s.archived
-  if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), 'clone']
+  const clone = mayClonePlaybook(s.row, s.me)
+  if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), ...(clone ? (['clone'] as const) : [])]
   return [
     ...(s.editable ? (['rename'] as const) : []),
     ...(s.hasVersions ? (['versions'] as const) : []),
     ...(restoreVersion ? (['restore-version'] as const) : []),
-    'clone',
+    ...(clone ? (['clone'] as const) : []),
     s.archived ? 'restore' : 'archive',
     'delete',
   ]
