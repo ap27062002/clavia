@@ -237,10 +237,13 @@ export default function ListPage<T>({ title, newLabel, onNew, module = false, ch
     <div className={`pb${module ? ' mx' : ''} is-list`}>
       <header className="lib-head pb-head">
         <h1 className="view-title">{title}</h1>
-        <button className="btn btn--primary pb-new" type="button" onClick={onNew}>
-          <NavIcon name="plus" className="ico ico-14" />
-          {newLabel}
-        </button>
+        {/* no onNew, no New button: a page may offer it only to some people (Playbooks' New Playbook) */}
+        {onNew && (
+          <button className="btn btn--primary pb-new" type="button" onClick={onNew}>
+            <NavIcon name="plus" className="ico ico-14" />
+            {newLabel}
+          </button>
+        )}
       </header>
       <ListTable label={title} {...table} />
       {children}

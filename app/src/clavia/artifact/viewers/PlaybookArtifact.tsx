@@ -474,7 +474,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // The enterprise chat's title menu (ArtifactTitleMenuRows), with the book's own items: the
   // owner gets Rename (not on an older version), Versions (once there is one), Restore version
   // (on an older version), Clone, Archive or Restore, then Delete below a rule; anyone else
-  // Clone (`titleMenuItems` holds the rules).
+  // Clone; Clone only for a Legal role and only where it can run (`titleMenuItems` holds the rules).
   const entries: Record<TitleMenuItem, MenuEntry[]> = {
     rename: [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) }],
     versions: [versionsItem],
@@ -506,6 +506,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     hasVersions: versions.length > 0,
     viewingOld,
     archived,
+    // Clone only where it can run (`mayClonePlaybook`): never on another's never-published draft
+    row: row ?? {},
+    me,
   }).flatMap((item) => entries[item])
   // beside the chat, and for anyone but the owner, once there are two versions to switch
   // between; never on the link page, which is one version
@@ -542,7 +545,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         </div>
         <div className="deck-top-l">
           <div className="deck-title">
-            {full && !renaming ? (
+            {full && !renaming && titleMenu.length > 0 ? (
               <button
                 className="deck-title-btn"
                 type="button"

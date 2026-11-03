@@ -9,8 +9,24 @@ import {
   unarchiveWords,
   type TitleMenuState,
 } from './playbookTitleMenu'
+import { LEGAL_TEAM_ID, TEAM_ADMIN_ROLE_ID } from '@/data/members'
+import type { Viewer } from '@/data/playbookAccess'
 
-const owner: TitleMenuState = { mine: true, editor: true, editable: true, hasVersions: true, viewingOld: false, archived: false }
+const ME = '116306'
+const OTHER = '116363'
+// the Viewer shape `useSignedInUser` gives and the role tests read (@/data/playbookAccess).
+// "Legal" is the server create gate's test: the Legal app role, or a workspace Admin role.
+const LEGAL_ROLE = '6ae6e7c2bb03e47586493e1f'
+const WORKSPACE_ADMIN = '66f6619ee1b7374cd11869e1'
+const LEGAL: Viewer = { userId: ME, teamIds: [], roleIds: [LEGAL_ROLE] }
+const ADMIN: Viewer = { userId: ME, teamIds: [], roleIds: [WORKSPACE_ADMIN] }
+// on the Legal team, even its Teams-by-Roles Admin, but holding no Legal role: the server refuses
+const TEAM_ONLY: Viewer = { userId: ME, teamIds: [LEGAL_TEAM_ID], roleIds: [TEAM_ADMIN_ROLE_ID] }
+const NON_LEGAL: Viewer = { userId: ME, teamIds: ['some-other-team'], roleIds: [] }
+const theirPublished = { ownerUserId: OTHER, published_version: 1 }
+const theirDraft = { ownerUserId: OTHER }
+
+const owner: TitleMenuState = { mine: true, editor: true, editable: true, hasVersions: true, viewingOld: false, archived: false, row: { ownerUserId: ME, published_version: 2 }, me: LEGAL }
 
 describe('titleMenuItems', () => {
   // obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu
@@ -35,7 +51,7 @@ describe('titleMenuItems', () => {
 
   // obj-lb-playbook.lb-playbook-archive-archive.r.only-the-owner-archives
   it('anyone but the owner gets Clone alone: no Archive, Restore, Restore version or Delete', () => {
-    const reader: TitleMenuState = { mine: false, editor: false, editable: false, hasVersions: true, viewingOld: false, archived: false }
+    const reader: TitleMenuState = { mine: false, editor: false, editable: false, hasVersions: true, viewingOld: false, archived: false, row: theirPublished, me: LEGAL }
     expect(titleMenuItems(reader)).toEqual(['clone'])
     expect(titleMenuItems({ ...reader, viewingOld: true })).toEqual(['clone'])
     expect(titleMenuItems({ ...reader, archived: true })).toEqual(['clone'])
@@ -43,6 +59,35 @@ describe('titleMenuItems', () => {
 
   it('no Versions item before there is a version', () => {
     expect(titleMenuItems({ ...owner, hasVersions: false })).toEqual(['rename', 'clone', 'archive', 'delete'])
+  })
+})
+
+describe("Clone in the playbook's title menu (obj-lb-playbook.lb-playbook-duplicate)", () => {
+  const legalViewer: TitleMenuState = { ...owner, mine: false, editor: false, editable: false, row: theirPublished }
+  it('is never offered to a Non-Legal person (r.only-legal-may-copy)', () => {
+    expect(titleMenuItems({ ...legalViewer, me: NON_LEGAL })).toEqual([])
+    expect(titleMenuItems({ ...owner, me: NON_LEGAL })).not.toContain('clone')
+  })
+  it('is not offered for Legal team membership alone, with no Legal role (the server refuses it)', () => {
+    expect(titleMenuItems({ ...legalViewer, me: TEAM_ONLY })).toEqual([])
+    expect(titleMenuItems({ ...owner, me: TEAM_ONLY })).not.toContain('clone')
+  })
+  it('is offered to someone holding the Legal role reading a published playbook', () => {
+    expect(titleMenuItems(legalViewer)).toEqual(['clone'])
+  })
+  it('is not offered to someone else on a playbook never published (r.clone-is-offered-only-where-it-can-run)', () => {
+    expect(titleMenuItems({ ...legalViewer, row: theirDraft })).toEqual([])
+    expect(titleMenuItems({ ...owner, row: { ownerUserId: ME } })).toContain('clone')
+  })
+  it('gives a workspace Admin no more: Clone on a published playbook, none on another\'s never-published draft', () => {
+    expect(titleMenuItems({ ...legalViewer, me: ADMIN, row: theirDraft })).toEqual([])
+    expect(titleMenuItems({ ...legalViewer, me: ADMIN })).toEqual(['clone'])
+  })
+  it('is not offered while the row is still loading', () => {
+    expect(titleMenuItems({ ...legalViewer, row: {} })).toEqual([])
+  })
+  it('keeps Restore version for an editor who may not clone', () => {
+    expect(titleMenuItems({ ...legalViewer, editor: true, viewingOld: true, me: NON_LEGAL })).toEqual(['restore-version'])
   })
 })
 

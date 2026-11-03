@@ -12,6 +12,9 @@
 // Clone and Delete are on the playbook's own page. A row opens the playbook: your own on its
 // page, someone else's where a row of it opens, read-only.
 //
+// New Playbook is drawn only for someone holding a Legal role, the server's own test
+// (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
+//
 // The list says what it could not show (obj-lb-playbook.r.the-list-says-what-went-wrong): a
 // refused read's reason in the error line, a dash for a clause count that failed or was cut,
 // and a line under the table when the playbook read or the count read was cut.
@@ -27,6 +30,7 @@ import {
   PLAYBOOKS_LIMIT,
   canSee,
   isOwner,
+  mayCreatePlaybook,
   playbookPath,
   rowOpensAt,
   sharingOn,
@@ -88,6 +92,8 @@ export default function PlaybooksListScreen() {
   const me = useSignedInUser()
   // one Download at a time: the row whose file is being made
   const [downloading, setDownloading] = useState<Row | null>(null)
+  // only someone holding a Legal role is offered New Playbook (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook)
+  const mayCreate = !me.loading && mayCreatePlaybook(me)
   // after the list is drawn, so the warm-up never slows the list itself
   const [warm, setWarm] = useState(false)
   useEffect(() => {
@@ -266,10 +272,14 @@ export default function PlaybooksListScreen() {
     <ListPage
       title="Playbooks"
       newLabel="New Playbook"
-      onNew={(e) => {
-        const el = e.currentTarget
-        setNewAt((a) => (a ? null : el))
-      }}
+      onNew={
+        mayCreate
+          ? (e) => {
+              const el = e.currentTarget
+              setNewAt((a) => (a ? null : el))
+            }
+          : undefined
+      }
       items={rows}
       getId={(p) => p.playbook_key}
       // drawn 25 at a time as you scroll; the read stays whole so search, sort and the tab
@@ -296,7 +306,7 @@ export default function PlaybooksListScreen() {
       noMatchLine="No playbook matches that search."
       // the header's own New Playbook, so the menu opens where it always does
       emptyAction={
-        status === 'archived' || status === 'live'
+        !mayCreate || status === 'archived' || status === 'live'
           ? undefined
           : { label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }
       }
@@ -314,7 +324,7 @@ export default function PlaybooksListScreen() {
       // Copy Link and Download, on every row (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)
       rowMenu={() => playbookRowMenu<Row>({ copyLink, download: setDownloading })}
     >
-      <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />
+      {mayCreate && <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />}
       {downloading && (
         <PlaybookDownload
           key={downloading.playbook_key}

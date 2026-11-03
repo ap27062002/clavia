@@ -13,6 +13,7 @@
 // permissions decision left to a person (see the decision page on playbook sharing).
 
 import { appBase } from '@/lib/appBase'
+import { isLegalUser } from './members'
 import type { PlaybookRow } from './playbooks'
 
 export type Audience = 'workspace' | 'restricted'
@@ -41,6 +42,10 @@ export function audienceOf(row: Access): Audience | undefined {
  * May this person see the playbook? The owner always; anybody else only once it is
  * published, and then only if the audience takes them in. A draft and an archived
  * playbook are the owner's alone.
+ *
+ * Whether an Admin on the Legal team sees more is an open PM question
+ * (q.playbook-sharing-who-else-sees reopened obj-lb-playbook.r.who-may-see-a-playbook), so no
+ * Admin case is drawn here until it is answered.
  */
 export function canSee(row: Access, me: string | undefined): boolean {
   if (!clean(me)) return false
@@ -49,6 +54,31 @@ export function canSee(row: Access, me: string | undefined): boolean {
   if (audience === 'workspace') return true
   if (audience === 'restricted') return (row.shared_with ?? []).map(clean).includes(clean(me))
   return false
+}
+
+/** The signed-in person as the role tests read them (`useSignedInUser` gives all three). */
+export type Viewer = { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] }
+
+/**
+ * May this person create a playbook (obj-lb-playbook.c.may-create: "the person holds a Legal
+ * role: Admin, Senior or Junior. A Non-Legal person may not")? The same test the server's create
+ * gate applies (obj-lb-playbook.create.r.only-the-legal-team-creates): the caller holds the
+ * Legal app role or one of the two workspace Admin roles (`isLegalUser`, `LEGAL_ROLE_IDS`).
+ * Team membership is not read: the server does not read it, so a screen that did would hide
+ * New Playbook from people the server lets create, or show it to people it refuses. Decides
+ * whether New Playbook is drawn (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
+ */
+export const mayCreatePlaybook = (me: Viewer): boolean => isLegalUser(me.roleIds)
+
+/**
+ * Is Clone offered on this playbook? A clone is a kind of create, so only someone the create
+ * test lets in (`mayCreatePlaybook`; obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy),
+ * and only where the copy can run: the owner, or anyone else on a playbook with a published version
+ * (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run).
+ */
+export function mayClonePlaybook(row: Pick<PlaybookRow, 'ownerUserId' | 'published_version'>, me: Viewer): boolean {
+  if (!mayCreatePlaybook(me)) return false
+  return isOwner(row, me.userId) || row.published_version != null
 }
 
 /**
