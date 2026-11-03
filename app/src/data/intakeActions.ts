@@ -87,6 +87,14 @@ import { readsFrom } from '@/lib/data'
 const responseOf = <T>(envelope: unknown): T =>
   ((envelope as { response?: T } | null)?.response ?? {}) as T
 
+/**
+ * Whether a write's answer is NOT a plain success (LB-342). Legal Intake | Add Note and Legal
+ * Document | Add both answer `ok: true` on every success path and `ok: false` with an `error` on
+ * every refusal, so an answer with no `ok` at all — `{}` from `responseOf` for an envelope it
+ * could not read — is not taken as success (rule-differs:screen.request-page.not-ok-answer).
+ */
+export const notOk = (result: { ok?: unknown }): boolean => result.ok !== true
+
 /** Drops the keys left undefined, so a template is never replaced by an empty value. */
 function only(values: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined))
@@ -450,7 +458,7 @@ export function useAddRequestNote() {
         },
       })
       const result = responseOf<AddNoteResult>(envelope)
-      if (result.ok === false) throw new Error(result.error || 'This could not be posted.')
+      if (notOk(result)) throw new Error(result.error || 'This could not be posted.')
       return result
     },
     [mutateAsync],
@@ -539,7 +547,7 @@ export function useAddLegalDocument() {
         },
       })
       const result = responseOf<AddDocumentResult>(envelope)
-      if (result.ok === false || (result.error && !result.documentId)) {
+      if (notOk(result) || (result.error && !result.documentId)) {
         throw new Error(result.error || 'This document could not be added.')
       }
       return result
