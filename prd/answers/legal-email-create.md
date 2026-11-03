@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Open in Outlook" on Request page (target, no code yet: the footer of the modal's Review step).
 - **Where the code starts it:** `screen.request-page.email-review-open-in-outlook`.
-- **Its own rules:** 7 (7 decided).
+- **Its own rules:** 8 (7 decided, 1 removed).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-email.l.attachment-document → keep; legal-email.l.created-by → keep; legal-email.l.document → keep; legal-email.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -48,9 +48,14 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 - Example legal-email.create.x.to-is-typed-on-review: Given Roger opens Email with Outlook on the Mutual NDA for RQ-1050. When Roger ticks Mutual NDA v3, presses Review, types omar@acme.com in To, then presses Open in Outlook. Then the compose step shows Subject, Attach, What changed and Message, and no From or To; Review is enabled with nobody addressed; the Review step shows From as the connected mailbox and an empty To; Open in Outlook is off until an address is typed; the draft opens in Outlook to omar@acme.com with v3 attached; the toast reads "Opened in Outlook as a draft to omar@acme.com"; read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3".
 - Example legal-email.create.x.a-typed-to-that-is-not-an-address: Given Roger is on the Review step for RQ-1050. When Roger types "omar@acme.com, Layla" in To. Then an inline error reads "Layla is not an email address."; Open in Outlook stays off until it is fixed.
 
-#### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
-**When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
+#### legal-email.create.r.any-version-may-be-attached · Any document and any of its versions may be attached
+**The system shall** accept the tick of any document row in the attach list, **shall** offer every version of the document on its version pill, and **shall** attach the version picked, whether or not any version carries an approval.
 - Status: decided.
+- Example legal-email.create.x.an-unapproved-comparison-is-attached: Given the comparison between the Mutual NDA's v2 and v3 has no approval of its own. When Roger ticks the comparison row in the attach list. Then the row ticks, with a version shown on its pill; no toast appears and nothing about approval is said; read back: reopening the attach list shows the comparison row still ticked at that version.
+
+#### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
+**When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise. (This was the 1 Nov spec's eligibility line; the PM removed it on 2026-11-04 — legal-email.create.r.any-version-may-be-attached is what holds now.)
+- Status: removed.
 - Example legal-email.create.x.an-ineligible-document-is-refused: Given the comparison between the Mutual NDA's v2 and v3 has no approval of its own. When Roger ticks the comparison row in the attach list. Then the row stays unticked; a toast reads "the v2 vs v3 comparison has no approved version yet"; read back: reopening the attach list still shows the comparison row unticked.
 
 #### legal-email.create.r.a-stale-edited-message-blocks-review · Review is blocked while the edited message names a document or version that is not attached
@@ -78,11 +83,11 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 ### Links this action changes
 
 - **legal-email.l.attachment-document** (legal-email → legal-document): **keep**. Each attached document's row and chosen version are read, never written, by this action.
-  - Rule [legal-email.create.r.only-an-approved-version-may-be-attached](../part-4-requests/legal-email/create.md) · A document with no approved version cannot be ticked (its words are above).
+  - Rule [legal-email.create.r.any-version-may-be-attached](../part-4-requests/legal-email/create.md) · Any document and any of its versions may be attached (its words are above).
 - **legal-email.l.created-by** (legal-email → n/a: the platform's own `USER` table, which is not an object of this app and has no page in this book): **keep**. The platform user record is read for the mailbox address only, never written.
   - Rule [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md) · A successful handoff writes one row and one activity line, never a sent line (its words are above).
 - **legal-email.l.document** (legal-email → legal-document): **keep**. The document row is neither read for anything but its versions nor written.
-  - Rule [legal-email.create.r.only-an-approved-version-may-be-attached](../part-4-requests/legal-email/create.md) · A document with no approved version cannot be ticked (its words are above).
+  - Rule [legal-email.create.r.any-version-may-be-attached](../part-4-requests/legal-email/create.md) · Any document and any of its versions may be attached (its words are above).
 - **legal-email.l.request** (legal-email → legal-request): **keep**. The request's own row is never written by this action; only its thread gains an activity line.
   - Rule [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md) · A successful handoff writes one row and one activity line, never a sent line (its words are above).
 

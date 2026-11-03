@@ -151,8 +151,50 @@ then:
 proof: none
 ```
 
+#### legal-email.create.r.any-version-may-be-attached · Any document and any of its versions may be attached
+**The system shall** accept the tick of any document row in the attach list, **shall** offer every version of the document on its version pill, and **shall** attach the version picked, whether or not any version carries an approval.
+
+```rule
+id: legal-email.create.r.any-version-may-be-attached
+ears: ubiquitous
+uses: [legal-email.f.attachments]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-email.create.x.an-unapproved-comparison-is-attached]
+proofs: []
+sources:
+  - pm:request-2026-11-04-attach-any-version.md "remove this rule now"
+```
+
+**Replaces the approved-version gate.** On 2026-11-04 the PM removed
+legal-email.create.r.only-an-approved-version-may-be-attached (below) with the rule's origin, the
+app's enforcement of it and the consequence — that unapproved drafts and comparisons may now be
+attached — in front of her
+(pm:request-2026-11-04-attach-any-version.md "remove this rule now"). The version pill stays; only
+the eligibility gate goes. She did not say what the default version on a fresh tick becomes now
+that "latest approved" can be empty: the plain reading is the latest version, and the developers
+settle it.
+
+```example
+id: legal-email.create.x.an-unapproved-comparison-is-attached
+rules: [legal-email.create.r.any-version-may-be-attached]
+case: outside
+states: []
+given:
+  - the comparison between the Mutual NDA's v2 and v3 has no approval of its own
+when: Roger ticks the comparison row in the attach list
+then:
+  - the row ticks, with a version shown on its pill
+  - no toast appears and nothing about approval is said
+  - read back: reopening the attach list shows the comparison row still ticked at that version
+proof: none
+```
+
 #### legal-email.create.r.only-an-approved-version-may-be-attached · A document with no approved version cannot be ticked
-**When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise.
+**When** a person ticks a document row in the attach list, **the system shall** accept the tick only if that document has an approved version to attach, and **shall** refuse the tick with a toast naming the document otherwise. (This was the 1 Nov spec's eligibility line; the PM removed it on 2026-11-04 — legal-email.create.r.any-version-may-be-attached is what holds now.)
 
 ```rule
 id: legal-email.create.r.only-an-approved-version-may-be-attached
@@ -160,8 +202,8 @@ ears: event
 uses: [legal-email.f.attachments]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-11-01.email-with-outlook-is-the-spec
+status: removed
+decision: none
 questions: []
 examples: [legal-email.create.x.an-ineligible-document-is-refused]
 proofs: []
@@ -348,8 +390,8 @@ their own EARS blocks because none of them changes what this book's rules say is
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-email.create~legal-email.l.request | legal-email.l.request | keep | the request's own row is never written by this action; only its thread gains an activity line | legal-email.create.r.writes-the-draft-created-line | decided | see legal-email.create.r.writes-the-draft-created-line |
-| legal-email.create~legal-email.l.document | legal-email.l.document | keep | the document row is neither read for anything but its versions nor written | legal-email.create.r.only-an-approved-version-may-be-attached | decided | see legal-email.create.r.only-an-approved-version-may-be-attached |
-| legal-email.create~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | each attached document's row and chosen version are read, never written, by this action | legal-email.create.r.only-an-approved-version-may-be-attached | decided | see legal-email.create.r.only-an-approved-version-may-be-attached |
+| legal-email.create~legal-email.l.document | legal-email.l.document | keep | the document row is neither read for anything but its versions nor written | legal-email.create.r.any-version-may-be-attached | decided | see legal-email.create.r.any-version-may-be-attached |
+| legal-email.create~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | each attached document's row and chosen version are read, never written, by this action | legal-email.create.r.any-version-may-be-attached | decided | see legal-email.create.r.any-version-may-be-attached |
 | legal-email.create~legal-email.l.created-by | legal-email.l.created-by | keep | the platform user record is read for the mailbox address only, never written | legal-email.create.r.writes-the-draft-created-line | decided | see legal-email.create.r.writes-the-draft-created-line |
 
 ## 5. People part way through
@@ -373,7 +415,7 @@ None: this action reaches no part-way state.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the approved versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
+| legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the chosen versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
 
 ## 8. Open questions
 

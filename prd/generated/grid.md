@@ -79,9 +79,9 @@ Required pairs: 154. Full grid (every action x every link of its thing, in or ou
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
 | legal-document.save-version | legal-activity.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-document.save-version | legal-document.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
-| legal-email.create | legal-email.l.attachment-document | touches | keep legal-email.create.r.only-an-approved-version-may-be-attached |
+| legal-email.create | legal-email.l.attachment-document | touches | keep legal-email.create.r.any-version-may-be-attached |
 | legal-email.create | legal-email.l.created-by | touches | keep legal-email.create.r.writes-the-draft-created-line |
-| legal-email.create | legal-email.l.document | touches | keep legal-email.create.r.only-an-approved-version-may-be-attached |
+| legal-email.create | legal-email.l.document | touches | keep legal-email.create.r.any-version-may-be-attached |
 | legal-email.create | legal-email.l.request | touches | keep legal-email.create.r.writes-the-draft-created-line |
 | legal-email.log-reply | legal-email.l.request | touches | keep legal-email.log-reply.r.matches-by-conversation-id |
 | legal-email.mark-sent | legal-email.l.request | touches | keep legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed |
