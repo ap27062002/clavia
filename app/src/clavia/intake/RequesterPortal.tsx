@@ -28,8 +28,6 @@ import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
 import {
   ENTITY,
-  isManualSource,
-  sourceLabel,
   failureMessage,
   followerId,
   isLegalUser,
@@ -226,7 +224,6 @@ export default function RequesterPortal() {
   }
 
   const submitter = r.submitter_name ?? null
-  const assignee = r.assignee_name ?? null
   // who has it: the assignee, or Clavia when a rule handed it over (LB-343)
   const holder = whoHasIt(r)
   // the entries meant for the requester, as the automations marked them
@@ -238,8 +235,6 @@ export default function RequesterPortal() {
     )
   const lastFromLegal = [...said].reverse().find((a) => !isRequester(a))
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
-  // a request made in the app came in on no outside channel (MANUAL_SOURCES)
-  const via = isManualSource(r.source) ? 'email' : `${sourceLabel(r.source).toLowerCase()} it came in on`
 
   const send = () => gate.run(sendOnce)
 
@@ -285,7 +280,9 @@ export default function RequesterPortal() {
       sentAnswer(await addNote({ id: r.id, kind: 'reply', text: body }))
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setAnswer('')
-      toast.success(`Sent to ${assignee ? assignee.split(' ')[0] : 'legal'}`)
+      // Add Note only writes the line on the request; nobody is told, so the toast names no one
+      // (legal-activity.legal-intake-add-note.r.nothing-leaves-the-app)
+      toast.success('Your answer is saved on the request.')
     } catch (failure) {
       toast.error(failureMessage(failure, 'Your answer could not be sent.'))
     }
@@ -359,7 +356,6 @@ export default function RequesterPortal() {
             )}
             <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} readOnly={isPending} onChange={(e) => setAnswer(e.target.value)} />
             <div className="rqo-ask-foot">
-              <span className="rqo-or">Or reply to the {via}; it lands here too.</span>
               <button className="pb-btn pb-btn--primary" type="button" disabled={!answer.trim() || isPending} onClick={() => void send()}>
                 {isPending ? 'Sending…' : 'Send Answer'}
               </button>

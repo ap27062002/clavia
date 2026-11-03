@@ -598,7 +598,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outwa
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "Sends nothing outward."
-  - fe:clavia/intake/RequesterPortal.tsx "Or reply to the"
+  - fe:clavia/intake/RequesterPortal.tsx "kind: 'reply', text: body })"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread · A reply is sent back to where the person asked; a comment and a note never are
@@ -1097,7 +1097,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.t.channel-icon | screen.request-page.tab-activity | each entry carries the channel it came in on, drawn as "via <channel>" | the automation takes a channel and stores it, but neither composer passes one, so the line never appears on a row posted from a screen | obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.replied-to-name | screen.request-page.tab-activity | replied to <first name> | the automation takes that name and stores it, and neither composer passes one, so every reply posted from a screen reads "replied to the requester" | obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.send-answer | screen.requester-portal.send-answer | Send Answer / Sending… | it writes a reply on the request; nothing is sent to legal or to any channel | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
-| obj-lb-request-activity.lb-intake-post-activity.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing in this run reads a channel, so a reply sent in the original thread lands nowhere | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.or-reply-to-the-channel | screen.requester-portal.answer-box | nothing about the channel since LB-320, which took out Or reply to the <channel>; it lands here too (fe:clavia/intake/requesterAnswerText.test.ts "expect(source).not.toContain('lands here too')") | true: nothing in this run reads a channel, and the box no longer promises that a reply sent in the original thread lands here | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.enter-does-not-send | screen.requester-portal.answer-box | Your answer | the box takes Enter as a new line, unlike the request composer's box, where Enter sends | obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button | yes |
 
 ## 8. Open questions
