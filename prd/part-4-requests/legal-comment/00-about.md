@@ -108,7 +108,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | legal-document.delete (Delete a document) | legal-comment.l.document | cascade | Deleting a document or a request destroys its comments for good | legal-comment.r.a-delete-takes-the-comments-with-it | [open](../../answers/legal-document-delete.md) |
 | legal-request.delete (Delete a request for good) | legal-comment.l.request | cascade | Deleting a document or a request destroys its comments for good | legal-comment.r.a-delete-takes-the-comments-with-it | [open](../../answers/legal-request-delete.md) |
-| legal-document.delete (Delete a document) | legal-comment.l.document | cascade | every comment thread on the document is destroyed too — the decided rule, which no code performs: `Legal Document \| Change` writes only `legal_document` and `legal_activity`, and touches no `legal_comment` row at all | legal-comment.r.a-delete-takes-the-comments-with-it | [open](../../answers/legal-document-delete.md) |
+| legal-document.delete (Delete a document) | legal-comment.l.document | cascade | every comment thread on the document is deleted in the same run, before the document row | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | [open](../../answers/legal-document-delete.md) |
 | legal-request.delete (Delete a request for good) | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
 
 **Its own actions that other things start:**

@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-03: chg.2026-11-03.a-document-delete-is-permanent — a document's delete is permanent and a Legal role's
+  only; a request's delete is a legal admin's only on the server (LB-329).
 - 2026-11-03: chg.2026-11-03.doc-row-pill-shows-the-version-on-screen — a document row's version pill
   says the version on screen for the open document, as the reference does (PR #281, LB-194).
 - 2026-11-03: chg.2026-11-03.lb-291-a-person-with-no-name-reads-unknown-user — Unknown user for everyone with no name on Playbooks, builder accounts and deleted people alike; blank while names load; no raw ids; the Share dialog keeps nameless people (LB-291, Sujal Aggarwal).
