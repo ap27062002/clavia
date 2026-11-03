@@ -1,0 +1,17 @@
+{
+  "slice": "slice.obj-lb-playbook-lb-playbook-restore-version",
+  "decision": "full",
+  "reasons": [
+    "4 confirmed gap rows (max for short path is 3)",
+    "severity is normal",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore",
+    "missing-action:obj-lb-playbook.lb-playbook-restore-version",
+    "seed:obj-lb-playbook-restore-v2-keeps",
+    "seed:obj-lb-playbook-restore-v2-writes"
+  ],
+  "gap_row_count": 4
+}

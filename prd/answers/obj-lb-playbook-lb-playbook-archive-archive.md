@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Archive" on Playbook header and title menu (**not built**: the title menu, for the owner).
+- **Started from:** "Archive, and Archiving… while it runs" on Playbook header and title menu (the title menu, for the owner, on a playbook that is not archived).
 - **Where the code starts it:** `screen.playbook-artifact.archive`.
-- **Its own rules:** 6 (6 decided).
+- **Its own rules:** 6 (5 decided, 1 today).
 - **Linked things it reaches:** 11 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → keep; obj-lb-playbook-version.l.playbook → keep; canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-playbook-clause.l.playbook → keep; obj-lb-playbook-version.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -25,11 +25,12 @@ The owner chooses Archive in the playbook's title menu. The playbook's status be
 nothing else on it changes. Reviews stop using it, and it can be restored to a draft
 (obj-lb-playbook.lb-playbook-archive-unarchive).
 
-**Nothing starts this today.** `LB | playbook.archive` has the job `archive`, and no screen calls it
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archive the playbook"). Today a
-playbook becomes archived only when a delete may not be real
-(obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead). The
-PM asked for the plain Archive item. Its control, `screen.playbook-artifact.archive`, is not built.
+**The title menu starts it (LB-303).** The owner's title menu offers Archive on a playbook that is
+not archived (fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"), which
+calls the job `archive` of `LB | playbook.archive`
+(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "await archive({ playbookKey: pb.id, action: 'archive' })").
+A playbook also becomes archived when a delete may not be real
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md))
 
@@ -57,7 +58,7 @@ PM asked for the plain Archive item. Its control, `screen.playbook-artifact.arch
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu · Archive is an item in the playbook's title menu
 **When** the owner opens the title menu of a playbook that is not archived, **the system shall** offer Archive, and on its press archive the playbook and say so.
-- Status: decided; open: q.obj-lb-playbook-archive-control.
+- Status: today; open: q.obj-lb-playbook-archive-control.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa: Given Ana owns "Vendor MSA", published as v3 to the workspace, with 12 clauses and link name vendor-msa-a1b2c3. When Ana opens its title menu and chooses Archive. Then its status is archived; its 12 clauses, its 3 versions, its published version 3, its link name and its audience are unchanged; read back: the Playbooks list, read again, shows "Vendor MSA" as Archived, and the Archived status filter lists it.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook · Archiving an archived playbook is refused
@@ -126,7 +127,7 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.playbook-artifact.archive shows: Archive (not built). What really happens: the control does not exist yet; today a playbook is archived only by a delete that may not be real (rule [obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
