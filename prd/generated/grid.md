@@ -17,7 +17,7 @@ Required pairs: 154. Full grid (every action x every link of its thing, in or ou
 | legal-document.delete | legal-comment.l.document | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-document.delete | legal-email.l.attachment-document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
-| legal-document.delete | legal-request.l.main-document | end-of-life, link in | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
+| legal-document.delete | legal-request.l.main-document | end-of-life, link in | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-request.delete | legal-activity.l.request | end-of-life, link in | cascade legal-activity.r.a-request-delete-takes-the-whole-thread |
 | legal-request.delete | legal-comment.l.request | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
@@ -67,10 +67,10 @@ Required pairs: 154. Full grid (every action x every link of its thing, in or ou
 | legal-comment.sync-comment | legal-comment.l.request | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
-| legal-document.delete | legal-comment.l.document | touches | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
+| legal-document.delete | legal-comment.l.document | touches | cascade legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete | legal-email.l.attachment-document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
-| legal-document.delete | legal-request.l.main-document | touches | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
+| legal-document.delete | legal-request.l.main-document | touches | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.download | legal-document.l.request | touches | keep legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
 | legal-document.edit-in-place | legal-activity.l.request | touches | keep legal-document.edit-in-place.r.each-save-records-its-editor |
 | legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |

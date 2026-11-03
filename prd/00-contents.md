@@ -142,7 +142,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
-| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 5 | 0 | 2 |
+| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 11 | 3 | 8 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
@@ -273,6 +273,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [All four Playbooks features are written at full depth](decisions/dec.2026-11-02.playbooks-depth.md) | dec.2026-11-02.playbooks-depth | decision | agreed | 0 | 0 | 0 |
 | [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |
 | [The server checks every playbook write, only the Legal team creates, and an owner or a Legal Admin may hand a playbook over](decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md) | dec.2026-11-02.who-may-see-and-change-a-playbook | decision | agreed | 0 | 0 | 0 |
+| [A document's delete is permanent and a Legal role's only, and warns first when the document is out for signature or signed](decisions/dec.2026-11-03.a-document-delete-is-permanent-and-legal-only.md) | dec.2026-11-03.a-document-delete-is-permanent-and-legal-only | decision | agreed | 0 | 0 | 0 |
 | [The newest version of a request's document is typed into in place and saves as you type; Save as Version freezes it](decisions/dec.2026-11-03.a-document-is-typed-into-in-place.md) | dec.2026-11-03.a-document-is-typed-into-in-place | decision | agreed | 0 | 0 | 0 |
 | [On the Playbooks screens a person the users lookup gives no name reads Unknown user, whoever they are; a name still loading shows no words](decisions/dec.2026-11-03.a-person-with-no-name-reads-unknown-user.md) | dec.2026-11-03.a-person-with-no-name-reads-unknown-user | decision | agreed | 0 | 0 | 0 |
 | [After an edit is saved as a version, the person is asked whether to ask for a waiting approval again](decisions/dec.2026-11-03.an-edit-asks-before-restarting-an-approval.md) | dec.2026-11-03.an-edit-asks-before-restarting-an-approval | decision | agreed | 0 | 0 | 0 |

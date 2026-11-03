@@ -3,27 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6ae43df83687116aedfd403d",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae43df83687116aedfd403d",
-  "version": 1,
-  "cachedAt": "2026-10-31T09:44:05.528Z",
-  "source": "solution-refresh",
+  "version": 2,
+  "cachedAt": "2026-11-03T17:51:03.000Z",
+  "source": "lb-329",
   "ref": {
+    "kind": "automation",
     "id": "6ae43df83687116aedfd403d",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "name": "Legal Intake | Delete Request"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793342968080,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793431059876,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae596136c50a7193c396558",
-      "deploymentNotes": "Delete gate is now any signed-in platform user: no OBJ_lb_member read and no lawyer/admin role check (roles later, dec.2026-10-31).",
+      "deployedAt": 1793727055378,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aea1a4f03a4380110bddf88",
+      "deploymentNotes": "Only a legal admin may delete a request (Legal team + Teams by Roles Admin)",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 3,
+      "workflowVersion": 2
     },
     "description": "Hard-deletes a request for good with its thread, its documents (and the versions held on each) and its comments, in one run. Refuses when a contract has been opened from the request, naming that contract, and refuses a caller who is not signed in. Any signed-in platform user may delete: no OBJ_lb_member record is read and no role is checked; roles come later (dec.2026-10-31). dec.2026-10-28.delete-is-a-hard-delete.",
     "edges": [
@@ -38,7 +38,7 @@
         "fromNodeId": "n_1qe4f",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bhn1d",
+        "toNodeId": "n_roles",
         "type": "next"
       },
       {
@@ -258,14 +258,21 @@
         "skip": false,
         "toNodeId": "n_uobrl",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_roles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bhn1d",
+        "type": "next"
       }
     ],
     "id": "6ae43df83687116aedfd403d",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793431059902,
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793727055378,
     "lcName": "legal intake | delete request",
-    "modifiedTime": 1793431059902,
+    "modifiedTime": 1793727055378,
     "name": "Legal Intake | Delete Request",
     "nodes": [
       {
@@ -368,6 +375,32 @@
       },
       {
         "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_roles",
+        "index": 3,
+        "inputs": {
+          "applicationId": "app-7d0745e1e831",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "The caller's roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -377,7 +410,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_bhn1d",
-        "index": 3,
+        "index": 4,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -425,19 +458,41 @@
               },
               "user_name": {
                 "type": "string"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "// Who may delete a request: any signed-in platform user (dec.2026-10-31). No member record is read and no role is checked; roles come later.\n// The caller sends an id, never an identity: RUN.userId and the session name and email are the only sources here.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nMap req = asMap(value('request'))\nMap pr = asMap(req.properties)\nString reqId = text(req.id)\n\nList errors = []\n\n// The request must still be there to be deleted\nif (reqId == '') {\n  return [verdict: 'deny', errors: ['That request could not be read, so nothing was deleted. It may already have been deleted.'], role: '', actor: '', requestId: '', number: '', contractId: '']\n}\n\nboolean hasId = uid != '' && uid != '0' && uid != '-1'\nboolean signedIn = hasId || email != ''\nString who = name != '' ? name : (email != '' ? email : uid)\nString verdict = 'deny'\n\nif (!signedIn) {\n  errors << 'You are not signed in, so nothing was recorded.'\n  who = ''\n} else {\n  verdict = 'allow'\n}\n\nreturn [\n  verdict: verdict,\n  errors: errors,\n  role: '',\n  actor: who.toString(),\n  requestId: reqId.toString(),\n  number: text(pr.number).toString(),\n  contractId: text(pr.contractId).toString()\n]",
+          "code": "// Who may delete a request: a legal admin only (PM, q.obj-lb-request-delete-who-may). A legal admin is on the Legal team AND\n// holds the Teams by Roles Admin role, both (dec.2026-11-02.who-may-change-a-request); a failed roles read counts as not one.\n// The caller sends an id, never an identity: RUN.userId and the session name and email are the only sources here.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it == null ? '' : it.toString() } : [] }\nString LEGAL_TEAM = '6ae6e719bb03e47586493e1c'\nString TEAM_ADMIN = '6ae6e7c19bb47a32e2e9219a'\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nMap req = asMap(value('request'))\nMap pr = asMap(req.properties)\nString reqId = text(req.id)\n\nList errors = []\n\n// The request must still be there to be deleted\nif (reqId == '') {\n  return [verdict: 'deny', errors: ['That request could not be read, so nothing was deleted. It may already have been deleted.'], role: '', actor: '', requestId: '', number: '', contractId: '']\n}\n\nboolean hasId = uid != '' && uid != '0' && uid != '-1'\nboolean signedIn = hasId || email != ''\nString who = name != '' ? name : (email != '' ? email : uid)\nString verdict = 'deny'\n\nif (!signedIn) {\n  errors << 'You are not signed in, so nothing was recorded.'\n  who = ''\n} else if (!(asList(value('teams')).contains(LEGAL_TEAM) && asList(value('roles')).contains(TEAM_ADMIN))) {\n  errors << 'Only a legal admin can delete a request, so nothing was deleted.'\n} else {\n  verdict = 'allow'\n}\n\nreturn [\n  verdict: verdict,\n  errors: errors,\n  role: '',\n  actor: who.toString(),\n  requestId: reqId.toString(),\n  number: text(pr.number).toString(),\n  contractId: text(pr.contractId).toString()\n]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "request": "{{ n_1qe4f.outputs }}",
             "user_email": "{{ __USER__.outputs.contactDetails.email }}",
             "user_id": "{{ __RUN__.outputs.userId }}",
-            "user_name": "{{ __USER__.outputs.name }}"
+            "user_name": "{{ __USER__.outputs.name }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_roles.outputs.userRoles }}",
+              "items": "{{ n_roles.outputs.userRoles[0] }}"
+            },
+            "teams": {
+              "ua:type": "mappedArray",
+              "source": "{{ __USER__.outputs.userGroups }}",
+              "items": "{{ __USER__.outputs.userGroups[0] }}"
+            }
           }
         },
         "options": {
@@ -461,7 +516,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_yhll3",
-        "index": 4,
+        "index": 5,
         "inputs": {
           "filters": [
             {
@@ -495,7 +550,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_yhll3@ai3pw-1@y",
         "id": "n_66ll9",
-        "index": 5,
+        "index": 6,
         "inputs": {
           "result": {
             "ok": false,
@@ -535,7 +590,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_4crn0",
-        "index": 6,
+        "index": 7,
         "inputs": {
           "object_type": "OBJ_lb_contract",
           "includeRoleMappings": false,
@@ -565,7 +620,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_dqc1e",
-        "index": 7,
+        "index": 8,
         "inputs": {
           "triggerInputCondition": {
             "operator": "OR",
@@ -621,7 +676,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_dsvrf",
-        "index": 8,
+        "index": 9,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -701,7 +756,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_auep7",
-        "index": 9,
+        "index": 10,
         "inputs": {
           "filters": [
             {
@@ -735,7 +790,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_auep7@ai3pw-1@y",
         "id": "n_eyv93",
-        "index": 10,
+        "index": 11,
         "inputs": {
           "result": {
             "ok": false,
@@ -775,7 +830,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_mv7t6",
-        "index": 11,
+        "index": 12,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -824,7 +879,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_6bpol",
-        "index": 12,
+        "index": 13,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -861,7 +916,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_krx4z",
-        "index": 13,
+        "index": 14,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -898,7 +953,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_d9abm",
-        "index": 14,
+        "index": 15,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -971,7 +1026,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_3g32z",
-        "index": 15,
+        "index": 16,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1014,7 +1069,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_a15pp",
-        "index": 16,
+        "index": 17,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1057,7 +1112,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_qb97v",
-        "index": 17,
+        "index": 18,
         "inputs": {
           "filters": [
             {
@@ -1091,7 +1146,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_qb97v@ai3pw-1@y",
         "id": "n_0h6ir",
-        "index": 18,
+        "index": 19,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1147,7 +1202,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_cig4d",
-        "index": 19,
+        "index": 20,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1190,7 +1245,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_g16u1",
-        "index": 20,
+        "index": 21,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1227,7 +1282,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_o1468",
-        "index": 21,
+        "index": 22,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1264,7 +1319,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_thrgs",
-        "index": 22,
+        "index": 23,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1301,7 +1356,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_hdqea",
-        "index": 23,
+        "index": 24,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1388,7 +1443,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_vzlri",
-        "index": 24,
+        "index": 25,
         "inputs": {
           "filters": [
             {
@@ -1422,7 +1477,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_vzlri@ai3pw-1@y",
         "id": "n_dqjf3",
-        "index": 25,
+        "index": 26,
         "inputs": {
           "result": {
             "ok": false,
@@ -1462,7 +1517,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_ygh09",
-        "index": 26,
+        "index": 27,
         "inputs": {
           "writeThroughSessionVariables": false,
           "object_type": "legal_request",
@@ -1489,7 +1544,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "ai3pw-1",
         "id": "n_332di",
-        "index": 27,
+        "index": 28,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -1519,7 +1574,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_u3ql8",
-        "index": 28,
+        "index": 29,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1588,7 +1643,7 @@
         "fallbackMode": "STOP",
         "groupId": "ai3pw-1",
         "id": "n_uobrl",
-        "index": 29,
+        "index": 30,
         "inputs": {
           "result": {
             "ok": "{{ n_u3ql8.outputs.result.ok }}",
@@ -1633,7 +1688,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
