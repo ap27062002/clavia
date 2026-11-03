@@ -26,8 +26,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-320"
  },
  {
   "slice": "slice.legal-activity-legal-intake-change-deal-team",
@@ -56,8 +58,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-321"
  },
  {
   "slice": "slice.legal-activity-legal-intake-docusign-send",
@@ -86,8 +90,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-322"
  },
  {
   "slice": "slice.legal-activity-legal-intake-mask-at-completion",
@@ -116,8 +122,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-323"
  },
  {
   "slice": "slice.legal-activity-legal-intake-update-field",
@@ -146,8 +154,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-324"
  },
  {
   "slice": "slice.legal-activity-mentions",
@@ -176,8 +186,10 @@
    }
   ],
   "priority": "high",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-325"
  },
  {
   "slice": "slice.legal-activity-messages-column",
@@ -206,8 +218,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-326"
  },
  {
   "slice": "slice.legal-activity-status-row-reaches-requester",
@@ -236,8 +250,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-327"
  },
  {
   "slice": "slice.legal-activity-thread-paging",
@@ -266,8 +282,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-328"
  },
  {
   "slice": "slice.legal-document-delete",
@@ -296,8 +314,10 @@
    }
   ],
   "priority": "high",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-329"
  },
  {
   "slice": "slice.legal-document-download",
@@ -326,8 +346,10 @@
    }
   ],
   "priority": "high",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-330"
  },
  {
   "slice": "slice.legal-document-reclaim-as-version",
@@ -356,8 +378,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-331"
  },
  {
   "slice": "slice.legal-document-reconnect-editor",
@@ -386,8 +410,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-332"
  },
  {
   "slice": "slice.legal-email-log-reply",
@@ -416,8 +442,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-333"
  },
  {
   "slice": "slice.legal-email-mark-sent",
@@ -446,8 +474,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-334"
  },
  {
   "slice": "slice.legal-intake-settings-legal-intake-create-request",
@@ -476,8 +506,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-9-settings in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-335"
  },
  {
   "slice": "slice.legal-request-delete",
@@ -506,8 +538,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-336"
  },
  {
   "slice": "slice.legal-request-followers",
@@ -536,8 +570,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-337"
  },
  {
   "slice": "slice.legal-request-legal-intake-update-draft",
@@ -566,8 +602,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-338"
  },
  {
   "slice": "slice.legal-request-read-gate",
@@ -596,8 +634,10 @@
    }
   ],
   "priority": "high",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-339"
  },
  {
   "slice": "slice.legal-request-signing",
@@ -626,8 +666,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-340"
  },
  {
   "slice": "slice.playbook-comments-pane-not-ok-answer",
@@ -658,7 +700,8 @@
   "priority": "medium",
   "assignees": [
    "sujal.aggarwal@unifyapps.com"
-  ]
+  ],
+  "issue": "LB-341"
  },
  {
   "slice": "slice.request-page-not-ok-answer",
@@ -687,8 +730,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-342"
  },
  {
   "slice": "slice.requester-portal-status-words",
@@ -717,8 +762,10 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-343"
  },
  {
   "slice": "slice.requester-portal-try-again",
@@ -747,7 +794,9 @@
    }
   ],
   "priority": "medium",
-  "assignees": [],
-  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+  "assignees": [
+   "vinay.khatri@unifyapps.com"
+  ],
+  "issue": "LB-344"
  }
 ]
