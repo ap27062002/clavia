@@ -118,6 +118,7 @@ An agent looks at each image and writes the by-eye shape:
 Node types: button, link, menu-item, tab, toggle, checkbox, input, select, text.
 Every row from it is marked `read_by: eye`, and `gaps.read_by_eye` lists its screens.
 The reviewer checks every eye-read control against its image. All of them, not 1 in 10.
+A by-eye file written from a request in words (write-prd Way 2, item 4b) has no `image`: the reviewer checks every control against the request's own lines instead.
 
 **A frame shows what a screen offers, not what happens.**
 A button labelled "Delete project" says a person can ask for a delete. It does not say what the delete does.

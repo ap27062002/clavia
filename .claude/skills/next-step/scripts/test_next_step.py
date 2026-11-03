@@ -108,6 +108,18 @@ def test_waiting():
     p = ns.pick(bad, [{"run": "r1", "step": "tracker", "count": 1}])
     check("planted: a failed tracker read ('not checked' counts) does not crash the walk", p["step"] == "done")
     check("done says the ticket counts were not checked", "not checked: sign-in failed" in p["waiting"][0])
+    edge = ns.pick(health(pm__features_ready_for_edge=["feat.labels"], sync__by_status={"dev-todo": 2}))
+    check("a feature whose main part is done asks the person to open its edge, before building on",
+          edge["step"] == "edge" and edge["count"] == 1 and edge["person"] is True)
+    check("no feature ready for edge: no edge step",
+          ns.pick(health(sync__by_status={"dev-todo": 2}))["step"] == "build")
+    h = health(pm__ready_to_answer=3, pm__ready_by_group={"product": 3}, sync__by_status={"dev-todo": 2})
+    check("an engineer with no engineering question goes on to build while the PM's questions wait",
+          ns.pick(h, groups=["engineering"])["step"] == "build")
+    check("the PM, in the product group, gets the questions step",
+          ns.pick(h, groups=["product"])["step"] == "questions")
+    check("with no groups, every group's questions count, as before",
+          ns.pick(h)["step"] == "questions")
     p = ns.pick(health(pm__ready_to_answer=3), skip=["questions"])
     check("done lists the questions the person said not now to",
           any("not now" in w and w.startswith("3 ") for w in p["waiting"]))

@@ -228,6 +228,7 @@ The agents write the book and every question. **The PM team is the reference:** 
 ### Step 0. Save the inputs where a source can point
 
 1. Save the request word for word as `<work>/pm/request-<date>.md`, with `who:` and `date:` in its front matter. Its lines are now `pm:` sources.
+   The PM writes it from `request-template.md`: each screen and pop-up in words, each control and what it does. A request with no screens goes back to the PM once, with that file, before any page is written.
 2. Write `decisions/dec.<date>.pm-is-the-reference.md`: the PM team confirms the book; its block has `reference: [pm]`.
 3. Add the alias rows to the README table: `pm` for `<work>/pm`, `fig` for `<work>` when there are frames, and `proto` for the prototype folder when there is one.
 4. **Frames (start b).** Run `python3 <plugin>/skills/write-prd/readers/frames/read.py <frames-dir> --out <work> [--config <file>]`.
@@ -235,6 +236,8 @@ The agents write the book and every question. **The PM team is the reference:** 
    - When the connection is down, export the frames as PNG. An agent looks at each image and writes the by-eye shape (`readers/README.md`). The reviewer checks every eye-read control against its image.
    - Read the gaps it prints. Each guessed thing and each control with `calls: unknown` becomes a question for the PM.
    - From here on, the waves run with `--inventory <work>/inventory.json`, as in Way 1. Every action page starts from a frame control (INV1).
+
+4b. **Screens in words (start a, no frames).** Write the request's screens as the by-eye shape (`readers/README.md`): one frame per screen and per pop-up, named as the request names it, one node per control with its words, and `goes_to` when the request says it opens another screen. There is no image, so leave `image` out. Then run the reader as in item 4, and use its inventory the same way. Each control the request names now needs an action page (INV1), so a missing add, delete or reorder shows up as a gap, not as a surprise in the build.
 
 5. **A clickable prototype (start b2).** Read it like a set of frames, by hand. There is no reader script for it.
    - The menu gives the parts. Each screen gives its controls and screen text, quoted as `proto:<path> "<words>"`.

@@ -440,7 +440,7 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
             "project": project_id,
             "title": f"{common.slice_title(s['slice'])} [{book_id}]",
             "description": slice_description(module, s, gaps_by_id, book=book),
-            "priority": common.SEVERITY_PRIORITY[s["severity"]],
+            "priority": common.ticket_priority(s.get("level", "main"), s["severity"]),
             "customFields": _fields(ATLAS_BOOK_ID_FIELD=book_id,
                                     ATLAS_SEVERITY_FIELD=common.ATLAS_SEVERITY_OPTION[s["severity"]],
                                     ATLAS_AREA_FIELD=common.area_option_for(slice_rows)),
@@ -733,6 +733,11 @@ def cmd_plan(args):
     existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
     all_gap_rows = common.gaps_rows(args.work)
     gaps_by_id = {r["id"]: r for r in all_gap_rows}
+    if args.book:
+        # an edge ticket of a feature still at depth small is not filed yet (write-prd levels.py)
+        depths = common.levels.feature_depths(args.book)
+        result = dict(result, slices=[s for s in result["slices"] if s.get("level") != "edge" or all(
+            common.levels.edge_open(gaps_by_id[g], depths) for g in s["gaps"] if g in gaps_by_id)])
     try:
         # The "fix-group:" key prefix stays: tickets already filed carry it, and a retry must match.
         plan = plan_calls(result["module"] or args.module, result, existing, args.project_id,

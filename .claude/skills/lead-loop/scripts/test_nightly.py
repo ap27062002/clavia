@@ -148,13 +148,56 @@ def test_code_findings_twice():
     before = (open(p).read(), open(q).read())
     got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
     check("a second run adds no bullets", (open(p).read(), open(q).read()) == before)
-    check("a second run says already written", sorted(r["why"] for r in got["not_written"]).count("already written") == 2)
+    check("a second run says already written", sorted(r["why"] for r in got["not_written"]).count("already written") == 3)
+
+
+def test_not_in_book():
+    """Planted: the fixture code emails a task's owner on delete, and the fixture book never says so."""
+    code = open(os.path.join(FIX, "repo", "app", "pages", "tasks.tsx")).read()
+    book = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(FIX, "repo", "prd")) for f in fs)
+    check("planted: the fixture code sends an email on delete", "sendEmail(task.ownerEmail" in code)
+    check("planted: no page of the fixture book names an email", "email" not in book.lower())
+    cf = load("code_findings")
+    with open(os.path.join(FIX, "judged.json")) as fh:
+        judged = json.load(fh)
+    found = next(f for f in judged if f.get("kind") == "not-in-book")
+    alias_map = {"fe": os.path.join(FIX, "repo", "app")}
+    work = nightly_work()
+    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    night = os.path.join(work, "nightly", "2026-10-27", "not-in-book.json")
+    listed = json.load(open(night))
+    check(f"the not-in-book finding is listed for N3 ({listed})",
+          [x["book_id"] for x in listed] == ["task.task-delete"] and listed[0]["finding_id"].startswith("F-2026-10-27-"))
+    check("its source is cut to a plain quote that is still in the code",
+          listed[0]["source"] == 'fe:pages/tasks.tsx "sendEmail(task.ownerEmail"')
+    part_text = open(os.path.join(work, "findings", "part-2-tasks.md")).read()
+    check("it is also a book-error bullet with its missed_by step",
+          f"**book-error** {listed[0]['finding_id']} · Deleting a task emails its owner" in part_text and "pass 5" in part_text)
+    check("only the not-in-book finding is listed, not the other book error", len(got["not_in_book"]) == 1)
+    again = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    check("a re-run lists it again, under the same id, as not new",
+          json.load(open(night)) == listed and [f["new"] for f in again["not_in_book"]] == [False])
+    w2 = nightly_work()
+    bad = cf.route([dict(found, id="g1", route="gap"), {k: v for k, v in dict(found, id="m1").items() if k != "missed_by"},
+                    dict(found, id="q1", source='fe:pages/tasks.tsx "notifyEveryone("')], w2, "part-2-tasks", "2026-10-27", alias_map)
+    why = {r["id"]: r["why"] for r in bad["refused"]}
+    check(f"planted: a not-in-book finding routed as a gap is refused ({why.get('g1')})", "route book-error" in why.get("g1", ""))
+    check("planted: a not-in-book finding with no missed_by is refused", why.get("m1") == "missing missed_by")
+    check("planted: a not-in-book quote that is not in the code is refused", "q1" in why)
+    many = [dict(found, id=f"e{i}", code_does=f"Sends email number {i}.") for i in range(25)]
+    others = [dict(judged[2], id=f"c{i}", code_does=f"Copy number {i}.") for i in range(15)]
+    w3 = nightly_work()
+    got3 = cf.route(many + others, w3, "part-2-tasks", "2026-10-27", alias_map)
+    waiting = [n for n in got3["not_written"] if "not-in-book cap" in n["why"]]
+    check(f"over its cap: 20 not-in-book written, 5 wait ({len(got3['not_in_book'])}, {len(waiting)})",
+          len(got3["not_in_book"]) == 20 and len(waiting) == 5)
+    check("not-in-book findings never push out the other findings", len(got3["code_quality"]) == 15)
 
 
 def test_cards_name_their_files_and_rules():
     finder = open(os.path.join(SKILL, "agents", "code-finder.md")).read()
     judge = open(os.path.join(SKILL, "agents", "code-judge.md")).read()
-    for job in ("edge-cases", "mirrors", "repeated-code"):
+    for job in ("edge-cases", "mirrors", "not-in-book", "repeated-code"):
         check(f"the finder card has the {job} job", f"### Job: {job}" in finder)
     check("the finder writes found-<job>.json", "found-<job>.json" in finder)
     check("the judge writes judged.json in code_findings.py's shape", "judged.json" in judge and '"route"' in judge)
@@ -163,6 +206,8 @@ def test_cards_name_their_files_and_rules():
     check("the judge lists the keys a kept finding needs", all(k in judge for k in ("code_does", "source", "target_says", "book_id", "slice")))
     check("the finder lists the five severity words", all(w in finder for w in ("law", "privacy", "one-way-door", "part-way", "normal")))
     check("the judge uses the checker's slice shape", "slice.<thing>-<slug>" in judge)
+    check("the not-in-book job writes what the code does, not what it should do", "the code\nmay be wrong" in finder)
+    check("the judge drops a not-in-book finding the book already says", "the book has <id>" in judge)
     check("no app name in the cards", not re.search(r"marketwise|marketo|unifyapps", finder + judge, re.I))
 
 
@@ -644,6 +689,8 @@ def test_one_night():
         check(f"one night: counts are 1 gap row (not doubled by the re-run) and 1 closed ({counts})",
               counts.get("gap_rows") == 1 and counts.get("findings_closed") == 1)
         check("one night: the body shows the counts", out[2].startswith("**1** new gap rows") and "**1** findings closed" in out[2])
+        check(f"one night: 1 not-in-book finding, not doubled by the re-run ({counts.get('not_in_book')})", counts.get("not_in_book") == 1)
+        check("one night: the body shows the not-in-book count", any(l.startswith("Not in the book: **1**") for l in out))
         sun = os.path.join(work, "nightly", "2026-11-01", "report.json")
         rs = run_cli(repo, s("pick_part.py"), "--book", "prd", "--date", "2026-11-01", "--report", sun)
         rp = run_cli(repo, s("pr_body.py"), "--report", sun).stdout.splitlines()
@@ -659,6 +706,11 @@ def test_skill_md_names_every_nightly_script():
               "pr_body.py", "code-finder.md", "code-judge.md", "reviewer.md"):
         check(f"SKILL.md names {s}", s in text)
     check("SKILL.md says the night never writes to Atlas", "never writes to Atlas" in text)
+    n2 = next(l for l in text.splitlines() if l.startswith("| N2 |"))
+    n3 = next(l for l in text.splitlines() if l.startswith("| N3 |"))
+    check("N2 starts 4 finders, one with the not-in-book job", "4 agents" in n2 and "`not-in-book`" in n2)
+    check("N3 writes not-in-book.json into the book as today rows or questions, with a level, never decided",
+          "not-in-book.json" in n3 and "`today`" in n3 and "never `decided`" in n3 and "q.<slug>" in n3 and "K79" in n3)
     steps = re.findall(r"^\| (N\d) \|", text, re.M)
     check(f"the N steps have no gap ({steps})", steps == [f"N{i}" for i in range(len(steps))])
     check("N1 writes to a scratch folder with --as-built", "--out <work>/nightly/<date>/gaps" in text and "--as-built" in text)

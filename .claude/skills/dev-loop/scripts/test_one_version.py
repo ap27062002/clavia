@@ -53,6 +53,8 @@ def bad_file_case(name, text, want_in_output):
 
 bad_file_case("planted: export file with git conflict markers",
               '{\n<<<<<<< HEAD\n  "a": 1\n=======\n  "a": 2\n>>>>>>> main\n}\n', "conflict marker on line 2")
+bad_file_case("planted: export file with the longer markers of a rename conflict",
+              '{\n<<<<<<<< HEAD:a/abc_8.json\n  "a": 1\n========\n  "a": 2\n>>>>>>>> main:b/abc_8.json\n}\n', "conflict marker on line 2")
 bad_file_case("planted: export file that is not valid JSON", '{"a": ', "not valid JSON")
 with tempfile.TemporaryDirectory() as _root:
     make(_root, ["WORKFLOW_DEFINITION/abc_8.json"])

@@ -43,10 +43,8 @@ def decision_for_slice(book, slice_id):
 
 
 def cmd_run(args):
-    gap_rows = [
-        r for r in common.fix_group_common.gaps_rows(args.work, statuses=("confirmed", "fixed"))
-        if r["slice"] == args.slice
-    ]
+    gap_rows = common.fix_group_common.levels.slice_rows(
+        common.fix_group_common.gaps_rows(args.work, statuses=("confirmed", "fixed")), args.slice)
     if not gap_rows:
         sys.exit(f"no confirmed or fixed gap rows for {args.slice} in {args.work}/gaps/gaps.json")
 

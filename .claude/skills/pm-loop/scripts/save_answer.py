@@ -14,7 +14,9 @@ Refuses, and writes nothing, when:
 - neither the book nor a slice's questions.md has an open question with that id;
 - the question is in the batch the background run has now (its answer is being carried in);
 - `--pick` names no option, or both or neither of `--pick` and `--own-words` are given;
-- `--who` is empty or the word `agent`: a person answers, never an agent.
+- `--who` is empty or the word `agent`: a person answers, never an agent;
+- product-book.json names `people`, and `--who` is in none of the question's groups (`groups.py`).
+With `--show-next`, the next card is one of the groups `--who` is in, when people are named.
 """
 import argparse
 import os
@@ -22,6 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
+import groups  # noqa: E402
 import next_questions  # noqa: E402
 import question_card  # noqa: E402
 import pm_questions  # noqa: E402
@@ -60,6 +63,9 @@ def save(book, pm, qid, who, date, pick=None, own_words=None, B=None):
         raise Refused(f"{qid} is not an open question in the book or a slice's questions.md")
     if not who.strip() or who.strip().lower() == "agent":
         raise Refused("--who must name the person who answered")
+    reason = groups.may_answer(groups.load(book), q, who)
+    if reason:
+        raise Refused(reason)
     running = (next_questions.read_state(pm)["running"] or {}).get("ids", [])
     if qid in running:
         raise Refused(f"{qid} is being carried in now; answer it again after that run")
@@ -110,7 +116,7 @@ def main(argv=None):
     print(f"saved: {a.id} = {text}")
     if a.show_next:
         skip = [s.strip() for s in a.skip.split(",") if s.strip()]
-        nxt = next_questions.pick(a.book, a.pm, skip)
+        nxt = next_questions.pick(a.book, a.pm, skip, only=groups.groups_of_person(groups.load(a.book), a.who) or None)
         print(f"waiting to carry in: {len(nxt['waiting'])}; held: {len(nxt['held'])}; ready: {nxt['ready_count']}")
         if nxt["ready"]:
             first = nxt["ready"][0]

@@ -6,6 +6,7 @@ status: draft
 ---
 <!-- TEMPLATE for part-0-front/features.md.
      depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action), or unknown (q.<id>).
+     The book is written whole at every depth. Depth says which questions are asked: small asks only main ones, medium and full ask edge ones too (CONTRACT.md K79).
      The "Not written" table is the one home for things and actions the code has and the book leaves out.
      The build copies it into generated/coverage.md. Each reason starts with "not-written: ". -->
 

@@ -2,7 +2,7 @@
 slice: slice.project-archive-reminders
 bug: bug.reminder-after-archive
 finder: similar-finder-c
-angle: by step kind
+angle: by code
 kind_of_miss: a job acts on items it picked before a change
 ---
 

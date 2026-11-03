@@ -137,6 +137,7 @@ ask: Should a member be able to bring an archived project back?
 options: [no, archive is final (today); yes, with a Restore button]
 default_if_no_answer: no, archive is final (today)
 door: two-way
+level: main
 who: product owner
 status: open
 answer: none
@@ -149,6 +150,7 @@ ask: The create log row keeps the owner's name, which is personal. Should it?
 options: [keep the name (today); keep only the owner's id (recommended)]
 default_if_no_answer: keep the name (today)
 door: one-way
+level: main
 who: privacy owner
 status: open
 answer: none

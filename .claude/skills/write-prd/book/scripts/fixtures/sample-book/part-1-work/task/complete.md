@@ -95,6 +95,7 @@ ask: If the reminder job is sending a task's reminder at the moment its person m
 options: [yes, one email may still go (recommended); no, the job reads the done flag again just before it sends]
 default_if_no_answer: yes, one email may still go
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none

@@ -151,6 +151,11 @@ code, out = run_parse_step({EXPORT: '{"a": 1,}\n'})
 check("PLANTED FAULT caught: an export file that is not valid JSON", code == 1 and "not valid JSON" in out)
 code, out = run_parse_step({"app/page.ts": "<<<<<<< HEAD\nx\n>>>>>>> b\n"})
 check("PLANTED FAULT caught: conflict markers in a code file", code == 1 and "page.ts" in out)
+code, out = run_parse_step({"app/page.ts": "<<<<<<<< HEAD:app/page.ts\nx\n========\ny\n>>>>>>>> b:app/old.ts\n"})
+check("PLANTED FAULT caught: the longer markers of a rename conflict in a code file",
+      code == 1 and "page.ts" in out and "conflict marker" in out)
+code, out = run_parse_step({"notes.md": "<<<<<<x\n=====\n"})
+check("a line with fewer than 7 marker characters is not a conflict marker", code == 0)
 
 
 # The sample app Taskboard, with a real copy of the skills. Its check.py stands in for the real one: on

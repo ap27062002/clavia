@@ -106,6 +106,7 @@ ask: What record does the source id of a label made from a filter name?
 options: [a saved filter; an import row; nothing, it is a leftover]
 default_if_no_answer: nothing, it is a leftover
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none
@@ -118,6 +119,7 @@ ask: When a project is archived, what happens to the labels made from its filter
 options: [they stay as they are; they are deleted with the project's work]
 default_if_no_answer: they stay as they are
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none

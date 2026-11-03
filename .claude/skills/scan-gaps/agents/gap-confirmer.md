@@ -45,6 +45,7 @@ Take the rows in your list in order. For each one:
    - A row with a blank feature (a rule on a thing, a seeded row, a screen control with no action, an action the target book lacks) gets one from you: the `in` row whose work the gap breaks. When the slice already has other rows, use theirs.
    - Rows of one slice that need 2 features belong in 2 slices. Give the odd row its own slice, `slice.<thing>-<slug>`, and its own feature.
    - No `in` row fits: write it in your notes as book work, and pick the nearest `in` row. Never an `out` row. `check.py` G12 blocks a confirmed row with no feature, a dead or `out` one, and a slice with 2.
+   - Keep the `level` `find.py` gave. When you move a row to another rule, copy that rule's `level:` (blank when it names none). `check.py` G13 blocks a value that is not `main`, `edge` or blank.
 8. **Add what you find.** A new gap of your part gets a new row with id `<kind>:<book id>`, `found_by: <your name>`, and a `feature` (step 7). A gap of another part goes in your notes, for that part's agent.
 
 Two cases agents judged differently, so say them here:

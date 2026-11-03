@@ -193,7 +193,7 @@ BUGS = os.path.join(SLICE, "bugs.md")
 BOOK_BUG = "bug.label-delete-leaves-tag"
 FINDERS = [("a", "by thing", [("label.l.scope-task", "a label scope may name a task id inside a list")]),
            ("b", "by link kind", [("task.l.labels", "label ids sit inside the tags list, not in a column")]),
-           ("c", "by step kind", [("task.l.labels", "delete clears a column, not a list item"),
+           ("c", "by code", [("task.l.labels", "delete clears a column, not a list item"),
                                   ("task.l.project", "a project id that may sit in a saved view")])]
 KIND = "a link kept inside a list with no rule for delete"
 SIMILAR_ROWS = [

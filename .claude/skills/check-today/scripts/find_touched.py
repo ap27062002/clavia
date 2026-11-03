@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 
 from common import (VERSIONED, action_of, code_aliases, highest_version, load_json, parse, read, save_json,
                     shape, thing_of)
+import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 TEXT_EXT = (".json", ".ts", ".tsx", ".js", ".jsx", ".py", ".groovy", ".sql", ".java", ".kt", ".go", ".rb", ".cs")
 MAX_BYTES = 8_000_000
@@ -30,8 +31,8 @@ SKIP_DIRS = "node_modules,dist,build,docs,records,plans,specs,notes,fixtures,__t
 
 def seeds_from_gaps(path, slice_id):
     data = load_json(path)
-    return [r["book_id"] for r in data.get("rows", [])
-            if r.get("status") == "confirmed" and r.get("slice") == slice_id and r.get("book_id")]
+    confirmed = [r for r in data.get("rows", []) if r.get("status") == "confirmed" and r.get("book_id")]
+    return [r["book_id"] for r in levels.slice_rows(confirmed, slice_id)]
 
 
 class Finder:

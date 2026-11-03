@@ -73,7 +73,9 @@ The PM answers one card at a time. A script saves each answer in about a second.
 run carries saved answers into the book while the PM keeps going. In three sentences:
 1. `next_questions.py` picks the next question from the book's open questions and the open one-way
    doors in each `<work>/slices/<slice-id>/questions.md` (make-decisions), and `question_card.py`
-   shows it as a card with lettered options.
+   shows it as a card with lettered options. The order: `main` questions before `edge` ones, one-way
+   doors first, and features take turns. An `edge` question of a feature still at depth small waits
+   in `later` (write-prd CONTRACT.md K79).
 2. `save_answer.py` saves the answer and prints the next card: a book answer as a row in
    `<work>/pm/answers.md` (write-prd Way 2 step 4's own file), a slice answer in its block in
    `questions.md` (`status: answered`, `answer: <words> (person: <name>, <date>)`). No agent runs
@@ -87,9 +89,10 @@ per slice in the batch: one decision maker for the slice's questions, then `chec
 answer it sends back is set to `status: open` again in `questions.md`. `<work>` is the folder that
 holds `pm/`; slice questions are read with make-decisions' own `read_questions`.
 
-1. **Start.** Ask the PM once: carry in `as I go` (every 5 answers) or `after the session`
-   (once, when they say done). Then
-   `python3 <plugin>/skills/pm-loop/scripts/next_questions.py --book <book> --pm <work>/pm --limit 1` and
+1. **Start.** Ask the person once: carry in `as I go` (every 5 answers) or `after the session`
+   (once, when they say done). Find their groups in `product-book.json` `people` (`groups.py`); a
+   person in no group, or an app with no `people`, sees every group's questions. Then
+   `python3 <plugin>/skills/pm-loop/scripts/next_questions.py --book <book> --pm <work>/pm --limit 1 --group <their groups>` and
    `python3 <plugin>/skills/pm-loop/scripts/question_card.py --book <book> --pm <work>/pm --id <first id>`.
    Show the card as it is. You may rewrite only the `Question` line in plainer words; never the
    options, the default or what it decides. Questions that come `returned` are asked first, with
@@ -237,6 +240,7 @@ real ticket is fixed by hand).
 | `scripts/pm_question.py` | reads every PM question a ticket's text carries, each with the book id it is about, or returns `[]` |
 | `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id; with `--book`, lists tickets owed nothing and open questions on no ticket |
 | `scripts/answer.py` | `record` -- the carry-in run puts one session answer onto the ticket that asked it |
+| `scripts/groups.py` | `session` -- the groups an app has, which group answers a question, and who may answer it |
 | `scripts/next_questions.py` | `session` -- the questions the PM can answer now (book and slice `questions.md`): returned, ready, held, waiting |
 | `scripts/question_card.py` | `session` -- one question as a card with lettered options |
 | `scripts/save_answer.py` | `session` -- saves one answer as an `answers.md` row and prints the next card |

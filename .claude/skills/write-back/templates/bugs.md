@@ -5,7 +5,7 @@ slice: slice.<thing>-<slug>
 <!-- TEMPLATE for <work>/slices/<slice-id>/bugs.md. Not written by write-back: every line skill
      adds one row here the moment it finds a bug during the slice (a wrong build, a missed case, a check
      that should have caught it). write-back reads it.
-     The shape has one home: BUGS_HEADER in <plugin>/skills/check-today/scripts/bugs.py. Its checks B2 to B7 and M1 to M5
+     The shape has one home: BUGS_HEADER in <plugin>/skills/check-today/scripts/bugs.py. Its checks B2 to B8 and M1 to M6
      run at S1 (--stage start) and again in write-back (WB11, --stage closed).
 
      id: bug.<slug>, plain words, used once.
@@ -20,19 +20,22 @@ slice: slice.<thing>-<slug>
        book = the book is wrong or says nothing.
      why missed:
        code bug (B4): "book is right: <book id>". That row is the rule the proof must prove.
+       code bug a person reported, source "request" (B8): "book is right: <book id>; missed by <skill> [card or check]: <why, 4+ words>".
+                      The line step that let it through.
        book bug (B5): "write-prd <card | Way n step m | check id>: <why, 4+ words>".
                       The write-prd step, card or check that should have caught it.
      book change (B6): book bug only. The change note (chg.<date>.<slug>) that fixed the book first,
                        through write-prd. It must exist in <book>/changes/. Code bug: n/a.
-     stop repeat (B7): book bug only. What stops the miss coming back: a todo.<n> in
-                       <work>/notes/skills-todo.md, or a proof.<id> in <book>/proofs.md. Code bug: n/a.
+     stop repeat (B7, B8): a book bug, or a code bug a person reported. What stops the miss coming back: a todo.<n> in
+                       <work>/notes/skills-todo.md, or a proof.<id> in <book>/proofs.md. Other code bugs: n/a.
 
-     A book bug also starts a hunt for similar misses (M1 to M5):
+     A book bug, and a code bug a person reported, start a hunt for similar bugs (M1 to M6):
        at least 3 fresh finders, each from its own angle, write similar/<bug id>/finder-<x>.md;
+       one finder's angle is "by code": it walks the code, not the book (M6);
        python3 <plugin>/skills/check-today/scripts/bugs.py merge <slice-dir> --bug <bug id> joins them into
        similar/<bug id>/similar-misses.md; a fresh judge confirms or rejects each place, with evidence.
-       Each confirmed place becomes a book change (or a q.<id>), a gap row (or "gap: none: <why>"),
-       and a proof or todo. The slice is not done until no row is open (M4).
+       Each confirmed place becomes a gap row (or "gap: none: <why>") and a proof or todo, plus,
+       for a book bug, a book change (or a q.<id>). The slice is not done until no row is open (M4).
 
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 

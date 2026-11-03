@@ -10,7 +10,8 @@
    find.py must find all 3, and nothing else.
 3. Confirms the 3 the way an agent would (done/<part>.json). check.py must pass.
 4. Breaks one row at a time: no source quote (G2), a book id nobody has (G1), no slice id (G5),
-   a home feature that is blank, not a live `in` scope row, or not the one its slice names (G12).
+   a home feature that is blank, not a live `in` scope row, or not the one its slice names (G12),
+   a level that is not main, edge or blank (G13). A gap on a rule gets that rule's level.
    check.py must fail each time.
 5. Seeds from fixtures/findings-sample.md. Each finding must become a candidate row.
 
@@ -148,6 +149,7 @@ def main():
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
         edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: dec.2026-01-20.reference-is-the-floor")
+        edit(page, "cases: []\nstates: []\nstatus: decided", "cases: []\nstates: []\nlevel: edge\nstatus: decided")
         code, out = run(*find)
         found = ids(gaps)
         expect(PLANTED <= found, f"all 3 planted gaps found (missing: {sorted(PLANTED - found)})", out)
@@ -163,6 +165,10 @@ def main():
                          "missing-action:invoice.void": "feat.billing.scope.invoices",
                          "stale-code:customer.merge": ""},
                f"each gap gets its action's home feature; a gap whose action the book lacks gets none (got {homes})")
+        levels = {i: r.get("level") for i, r in rows.items() if i not in SCREEN_ROWS}
+        expect(levels == {"rule-differs:invoice.create.r.due-in-30": "edge", "missing-action:invoice.void": "",
+                          "stale-code:customer.merge": ""},
+               f"a gap on a rule gets the rule's level; a gap not on a rule gets none (got {levels})")
         expect(all(r["part"] == "part-1-billing" for r in rows.values()), "every planted gap is put in its part")
         expect(os.path.isfile(os.path.join(gaps, "todo", "part-1-billing.json")), "todo file written for the part")
         code, out = run("check.py", gaps)
@@ -286,6 +292,18 @@ def main():
                 json.dump([dict(r, **change) if r["id"] == merge else r for r in done], fh, indent=1)
             code, out = run("check.py", done_path)
             expect(code == 1 and check_line(out, "G12") == 1, f"G12 fires on {what}", out)
+        # 4e. a row's level is main, edge or blank; an old row with no level key passes
+        due = "rule-differs:invoice.create.r.due-in-30"
+        for what, level, want in (("a level that is not main or edge", "later", 1), ("main", "main", 0),
+                                  ("blank", "", 0)):
+            with open(done_path, "w") as fh:
+                json.dump([dict(r, level=level) if r["id"] == due else r for r in done], fh, indent=1)
+            code, out = run("check.py", done_path)
+            expect(code == want and check_line(out, "G13") == want, f"G13 on {what}: {want}", out)
+        with open(done_path, "w") as fh:
+            json.dump([{k: v for k, v in r.items() if k != "level"} for r in done], fh, indent=1)
+        code, out = run("check.py", done_path)
+        expect(code == 0 and check_line(out, "G13") == 0, "an old row with no level key passes G13", out)
         old_rows = [{k: v for k, v in r.items() if k != "feature"} for r in done]
         with open(done_path, "w") as fh:
             json.dump(old_rows, fh, indent=1)

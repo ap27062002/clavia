@@ -72,7 +72,7 @@ Do not start without these.
 - Whether a JSON field holds ids, after reading it.
 
 ## 8. Must ask
-Do not ask the person directly. Write a question block on the page, with options and a default. The front-pages writer and the person see them in `generated/questions.md`.
+Do not ask the person directly. Write a question block on the page, with options, a default and a level (`main` or `edge`, CONTRACT.md K79). Give a rule `level: edge` by the same test when it is edge; a rule with no level is main. The front-pages writer and the person see them in `generated/questions.md`.
 - Conflicts between two sources.
 - A personal field copied into history.
 - An end-of-life answer the code does not show (status `unknown`).

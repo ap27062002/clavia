@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick the app's next step from health.json, and log each step that ran.
 
-    python3 next_step.py pick --health <work>/doctor/<date>/health.json --log <work>/next-step/log.jsonl --run <run id> [--skip questions]
+    python3 next_step.py pick --health <work>/doctor/<date>/health.json --log <work>/next-step/log.jsonl --run <run id> [--skip questions] [--groups engineering]
     python3 next_step.py log --log <work>/next-step/log.jsonl --run <run id> --step build --count 4 [--person]
 
 `pick` walks STEPS from the top and prints the first step whose number is not 0, as JSON. A step
@@ -34,10 +34,14 @@ def tracker_count(h):
     return 1 if (h.get("run") or {}).get("tracker_problem") else 0
 
 
-def questions_count(h):
-    """Questions the session cards can show now. When pm-loop could not read them, the book's own
-    count of open questions stands in."""
+def questions_count(h, groups=None):
+    """Questions the session cards can show now. With the groups of the person running, only the
+    ones those groups answer, so an engineer with no engineering question goes on to build. When
+    pm-loop could not read them, the book's own count of open questions stands in."""
     pm = h.get("pm") or {}
+    by_group = pm.get("ready_by_group")
+    if groups and isinstance(by_group, dict):
+        return sum(num(by_group.get(g)) or 0 for g in groups)
     ready = num(pm.get("ready_to_answer"))
     return ready if ready is not None else num(pm.get("questions_open")) or 0
 
@@ -66,6 +70,10 @@ STEPS = [
     {"step": "questions", "count": questions_count, "person": True, "needs_book": False,
      "skill": "pm-loop", "stage": "session",
      "why": "questions only a person can answer"},
+    {"step": "edge", "count": lambda h: len((h.get("pm") or {}).get("features_ready_for_edge") or []),
+     "person": True, "needs_book": False,
+     "skill": "write-prd", "stage": "for each feature in pm.features_ready_for_edge, ask once; on yes, open_edge.py",
+     "why": "features whose main part is built and has no open main question: open their edge questions and tickets?"},
     {"step": "book", "count": book_count, "person": False, "needs_book": False,
      "skill": "write-prd", "stage": "the start that fits the repo (its 'Pick your start' table)",
      "why": "the book is missing or its check has blocking lines"},
@@ -126,10 +134,11 @@ def waiting(h, skipped=()):
     return out
 
 
-def pick(h, lines=(), skip=()):
+def pick(h, lines=(), skip=(), groups=None):
+    """`groups`: the groups of the person running (pm-loop `groups.py`); the questions step counts theirs only."""
     stuck, skipped, book_left = [], [], False
     for s in STEPS:
-        count = s["count"](h)
+        count = questions_count(h, groups) if s["step"] == "questions" else s["count"](h)
         if s["step"] == "book":
             book_left = count > 0
         if count <= 0:
@@ -168,6 +177,7 @@ def main(argv=None):
     p.add_argument("--log", required=True)
     p.add_argument("--run", required=True)
     p.add_argument("--skip", default="", help="step names, split by commas, that the person said 'not now' to")
+    p.add_argument("--groups", default="", help="the groups of the person running, split by commas")
     lg = sub.add_parser("log")
     lg.add_argument("--log", required=True)
     lg.add_argument("--run", required=True)
@@ -182,7 +192,8 @@ def main(argv=None):
         unknown = [s for s in skip if s not in STEP_NAMES]
         if unknown:
             sys.exit(f"pick: no step named {', '.join(unknown)}; steps are {', '.join(STEP_NAMES)}")
-        print(json.dumps(pick(health, read_log(a.log, a.run), skip), indent=1))
+        groups = [g.strip() for g in a.groups.split(",") if g.strip()] or None
+        print(json.dumps(pick(health, read_log(a.log, a.run), skip, groups), indent=1))
     else:
         print(json.dumps(add_line(a.log, a.run, a.step, a.count, a.person)))
 

@@ -140,7 +140,7 @@ The person answers each open one-way door, then says yes or no to section 10. Th
 | P10 | yes | `summary.md`: title at most 12 words; paragraph at most 6 sentences and 120 words; every number and id in it is in a slice file or the book |
 | P11 | yes | `review.md` is exactly what `build_review.py` makes from today's files (no hand edit, not stale) |
 | P12 | yes | `release.md` has its 4 front matter keys (status `draft` or `ready`) and its 5 sections |
-| P13 | yes | the bug gate: every blocking item of `bugs.run(slice, book, work, "closed")` (check-today B1 to B7, M1 to M5). Each bug has a class; a code bug names the book row that is right; a book bug names why write-prd missed it, its change note and what stops a repeat; every similar miss is closed. A similar miss still open blocks, and the page says "not ready" |
+| P13 | yes | the bug gate: every blocking item of `bugs.run(slice, book, work, "closed")` (check-today B1 to B8, M1 to M6). Each bug has a class; a code bug names the book row that is right; a book bug names why write-prd missed it, its change note and what stops a repeat; a code bug a person reported names the step that let it through and what stops a repeat; every similar miss is closed. A similar miss still open blocks, and the page says "not ready" |
 | P14 | yes | every skill S1 to S9 left a row in `went-wrong.md`, and each todo id is in `<work>/notes/skills-todo.md` (check-today W5, `skills_todo.ran`) |
 | R01 | report | proofs that failed |
 | R02 | report | hard parts left out of this slice |

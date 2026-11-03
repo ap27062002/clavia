@@ -19,7 +19,8 @@ Do not start without these.
    - **Feature:** its rows must already be in the book. write-prd's way for a feature wrote them first (pages, rules, links, ripple, questions answered or decided). Write that change note's id as `book_change:`. `chg.md` may change rows but never adds one (F2). A row the feature needs that the book lacks stops the slice: send it back to write-prd.
    - **Bug:** write one row per bug of the ask in `bugs.md` (template in `<plugin>/skills/write-back/templates/bugs.md`). Give each a class, using the book of today and the code you read in step 3:
      - `code`: the book is right, the code is wrong. Write `book is right: <book id>`. The normal line follows.
-     - `book`: the book is wrong or says nothing. Stop and fix the book first, through write-prd (a change note). Write which write-prd card, way step or check should have caught it, and why (`write-prd thing-page-writer: <why>`). Add a skill-todo line (`skills_todo.py add --skill ...`; use skill `write-prd` and also write it in the write-prd notes file) or a book proof, so the miss cannot come back. Then start the similar-misses hunt (SKILL.md Step 1b).
+       If a person reported it (source `request`), it got past every step. Add `; missed by <skill> [card or check]: <why>`: the line step that should have caught it. Add a skill-todo line or a book proof as `stop repeat`. Then start the similar-bugs hunt (SKILL.md Step 2b).
+     - `book`: the book is wrong or says nothing. Stop and fix the book first, through write-prd (a change note). Write which write-prd card, way step or check should have caught it, and why (`write-prd thing-page-writer: <why>`). Add a skill-todo line (`skills_todo.py add --skill ...`; use skill `write-prd` and also write it in the write-prd notes file) or a book proof, so the miss cannot come back. Then start the similar-bugs hunt (SKILL.md Step 2b).
    - Never class a bug `code` to skip the book work. If the book is silent, it is a book bug.
 1. **Pick the seeds.** From a request: find the actions it changes. Use the glossary, `screens/` and `answers/`. Add the things those actions write. From gap rows: each row's `book_id` is a seed. Write the seeds at the end of section 1.
 2. **Run `find_touched.py`** with those seeds. It lists book rows, code files and JSON id paths. It is a floor. Add rows it missed, with `added by reader: <why>`.
@@ -71,9 +72,9 @@ Do not start without these.
 - **Wrote:** the claim cites the runner, not the save. A part-way row per step kind with an outside effect goes in `chg.md` as `changed`.
 
 ### Taskboard: classing two bugs
-- **Read:** two bugs. 1: "a webhook used by an automation can be deleted". 2: "a label used in a saved filter can be deleted, and the filter then matches nobody".
+- **Read:** two bugs a person reported. 1: "a webhook used by an automation can be deleted". 2: "a label used in a saved filter can be deleted, and the filter then matches nobody".
 - **Checked 1:** the target book rule `webhook.delete.r.in-use` says refuse while an automation calls it. Automation save v39 never writes the used-by edge the delete reads.
-- **Chose 1:** `code`, `book is right: webhook.delete.r.in-use`. The book was right; the build missed it.
+- **Chose 1:** `code`. A person reported it, so it got past every step. `book is right: webhook.delete.r.in-use; missed by write-proofs: no proof deletes a webhook an automation still calls`. A skill-todo line asks write-proofs for a proof per in-use rule. The hunt looks for other deletes whose used-by edge no save writes, in the book and in the code.
 - **Checked 2:** the label page has no link row for a filter that names a label inside its JSON rule tree. The delete rule lists tasks and projects only.
 - **Chose 2:** `book`. Why missed: `write-prd thing-page-writer: it lists links from foreign keys only, never ids kept inside JSON filters`. The book is fixed first with a change note. A skill-todo line asks the write-prd code reader to list rule-tree ids as JSON id paths.
 - **Then:** the similar-misses hunt for bug 2 looks at every other id kept in JSON: automation step `webhookId`, report filters, saved filter values, form ids.

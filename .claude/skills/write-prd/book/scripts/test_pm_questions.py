@@ -62,8 +62,8 @@ def main():
     try:
         # plant: a one-way door with a recommended key, and an answered question
         about = os.path.join(book, "part-1-work", "project", "00-about.md")
-        edit(about, "door: one-way\nwho: privacy owner",
-             "door: one-way\nrecommended: keep only the owner's id\nwho: privacy owner")
+        edit(about, "door: one-way\nlevel: main\nwho: privacy owner",
+             "door: one-way\nlevel: main\nrecommended: keep only the owner's id\nwho: privacy owner")
         edit(about, "default_if_no_answer: no, archive is final (today)\ndoor: two-way",
              "default_if_no_answer: wait\ndoor: one-way")
         front = os.path.join(book, "part-0-front", "goals-duties-cost.md")

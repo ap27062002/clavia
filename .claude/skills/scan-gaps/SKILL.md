@@ -85,6 +85,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
  "severity": "money",
  "slice": "slice.invoice-void",
  "feature": "feat.billing.scope.invoices",
+ "level": "",
  "status": "confirmed",
  "reason": "",
  "found_by": "gap-confirmer-part-1",
@@ -97,6 +98,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 - `source` is what the code does, as `alias:path "3 to 8 words from one line of the file"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch.
 - `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
 - `feature` is the row's one home feature: a row marked `in`, in the "2. In and out" table of a feature page (`feat.<page>.scope.<row>`). People get tickets feature by feature, so every row of one slice names the same one. `find.py` copies it from the `feature:` front matter of the slice's trigger action in `slices.md`, else of the row's own action (write-prd K78). A row with no action (a rule on a thing, a seeded row) gets a blank one, and the confirmer picks it. A row with no `feature` key at all was confirmed before rows had one: G12 skips it and R3 lists it, so an old gap list does not block. `join.py` keeps the key missing only when both the done row and its candidate lack it.
+- `level` is `main`, `edge` or blank. `find.py` copies it from the `level:` of the rule the row's `book_id` names (write-prd K79). It is blank when the row is not on a rule, or its rule names none. Blank, or no key on an old row, lets write-prd's `levels.gap_level` decide from the row: law or privacy is main, a ripple, part-way or case row is edge, the rest is main. Law or privacy is main even when the rule says edge. dev-loop then makes one ticket per slice per level. G13 blocks any other value.
 - `reason` is needed when `status` is `dropped`, and on a confirmed `one-way-door` row as `cannot undo: <what is sent or lost for good>` (G10).
 - `hint` is where a seeded row came from, and where its evidence may be.
 - `keep_near` (optional) is a list, one line per guard, early return or why-comment the confirmer saw in its 20-line read around the quoted line, as `alias:path "quote"`. A fix of the gap must keep each one, or say why not. dev-loop's `pick.py` copies it into the group's gaps, the build brief lists it, and the review checks the diff does not remove it.
@@ -251,6 +253,7 @@ A scoped run in a scratch folder (`find.py --out <scratch>`) is joined alone, bu
 | G10 | yes | every confirmed `one-way-door` row has `reason: cannot undo: <what>` |
 | G11 | yes | every checked `<screen>.not-ok-answer` row answers `refused:`, `failed:`, `no status:`, `new scope:` and `dialog input:` in its `reason` or `code_does` (`n/a: <why>` is an answer) |
 | G12 | yes | every confirmed row with a `feature` key names a row marked `in` on a live feature page, and every row of one slice names the same one |
+| G13 | yes | every row's `level` is `main`, `edge` or blank |
 | R1 | report | source quotes not found again in their file |
 | R2 | report | suggested slices the target book's `slices.md` does not have yet. A book with no `slices.md` (a new target book) reports 0: the suggested ids are the slice ids until write-back adds the file (`skills/LINE.md`) |
 | R3 | report | confirmed rows with no `feature` key, from a gap list made before rows had one. Confirm them again to give each one |
