@@ -14,6 +14,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
+import { useRailStore } from '@/clavia/railStore'
 
 interface NavItem {
   to: string
@@ -64,7 +65,9 @@ function ConversationRow({ c, here, menuOpen, onMenu }: { c: RailConversation; h
 const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
 
 export default function Shell() {
-  const [collapsed, setCollapsed] = useState(false)
+  // a screen can ask for the rail folded while it is open (railStore, LB-351)
+  const collapsed = useRailStore((s) => s.collapsed)
+  const toggleRail = useRailStore((s) => s.toggle)
   // History opens expanded on every load and is not remembered, as the enterprise chat's
   // sections are (CollapsibleSection: "UI-only and not saved: every section opens expanded")
   const [historyOpen, setHistoryOpen] = useState(true)
@@ -127,7 +130,7 @@ export default function Shell() {
             className="icon-btn"
             type="button"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={toggleRail}
           >
             <NavIcon name="collapse" className="ico ico-20" />
           </button>
