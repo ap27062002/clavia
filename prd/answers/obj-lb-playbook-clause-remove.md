@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Delete" on Delete Clause question (**not built**: the question's foot, on the right); "Delete, under This will delete “<section>” and the <n> clauses in it." on Delete Section (the question's foot, on the right); "Delete Clause (the tooltip), a bin" on Playbook sheet (each clause's heading).
+- **Started from:** "Delete" on Delete Clause (the question's foot, on the right); "Delete, under This will delete “<section>” and the <n> clauses in it." on Delete Section (the question's foot, on the right); "Delete Clause (the tooltip), a bin" on Playbook sheet (each clause's heading).
 - **Where the code starts it:** `screen.confirm-delete-clause.delete`, `screen.confirm-delete-section.delete`, `screen.playbook-view.delete-clause`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (5 decided, 1 unknown).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-version.l.snapshot-clauses → keep; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-version.l.snapshot-clauses → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -23,10 +23,10 @@ Each line names where its words come from. The action's own page is [part-2-play
 
 An editor deletes one clause, or a whole section with every clause in it, from the playbook sheet.
 The rows are deleted for real, and a message offers Undo. Marked `ours:
-no-code-yet`, for two gaps. First, the delete is to run in an automation that checks the editor
+no-code-yet`, for one gap: the delete is to run in an automation that checks the editor
 (obj-lb-playbook.r.every-write-checks-the-editor); today the browser deletes the row unchecked
-(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Second, a clause delete is to ask
-first, as a section delete does; today the bin on a clause deletes at once.
+(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). A clause delete asks first, as a
+section delete does.
 For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
 playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
 so this page keeps `ours: no-code-yet`.
@@ -44,6 +44,11 @@ updated time. Undo is obj-lb-playbook-clause.add.r.undo-writes-the-deleted-claus
 **When** an editor presses Delete Clause, **the system shall** ask first, naming the clause, and delete nothing until the person presses Delete in that question; Cancel, Escape or a click outside the question leaves the clause as it is.
 - Status: decided; open: q.obj-lb-playbook-clause-delete-confirms.
 - Example obj-lb-playbook-clause.remove.x.ana-is-asked-before-liability-goes: Given Ana owns the draft "Vendor MSA"; its section "Risk" holds "Liability" (1.1) and "Indemnity" (1.2). When Ana presses Delete Clause on "Liability", then Delete in the question. Then before she presses Delete, "Liability" is still on the sheet; after it, "Liability" is gone, "Indemnity" is 1.1, and a message says Deleted “Liability” with Undo; read back: Ana reopens "Vendor MSA" from the Playbooks list; "Liability" is not there and the Clauses column says 1 less.
+
+#### obj-lb-playbook-clause.remove.r.the-clause-question-words · The words of the clause delete question
+**The system shall** word the clause delete question as q.obj-lb-playbook-clause-delete-question-words decides. Today it is built with words copied from the section's question, which is the pattern to follow: the title Delete Clause and the line This will delete “<clause>”., with Untitled clause for a clause with no title. When the clause is its section's last, the section goes with it, and today's words do not say so.
+- Status: unknown; open: q.obj-lb-playbook-clause-delete-question-words.
+- Example obj-lb-playbook-clause.remove.x.the-last-clause-takes-its-section: Given "Vendor MSA" has the sections "Risk" (2 clauses) and "Notices", whose only clause is "Addresses". When Ana presses Delete Clause on "Addresses". Then the question is worded as q.obj-lb-playbook-clause-delete-question-words decides; today it says This will delete “Addresses”. and nothing of "Notices"; after Delete, "Addresses" and the section "Notices" are both gone from the sheet; read back: Ana reopens "Vendor MSA"; only the section "Risk" is there.
 
 #### obj-lb-playbook-clause.remove.r.a-section-delete-asks-first · Deleting a section asks first and says how many clauses go
 **When** an editor presses Delete Section, **the system shall** ask first, saying the section's name and how many clauses go with it, and delete nothing until the person presses Delete; Cancel, Escape or a click outside the question leaves the section as it is.
@@ -113,7 +118,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.playbook-view.delete-clause shows: Delete Clause (the tooltip). What really happens: today the clause is deleted at once with no question; the PM decided it asks first (rule [obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first](../part-2-playbooks/obj-lb-playbook-clause/remove.md)).
+- screen.confirm-delete-clause.delete shows: Delete Clause; This will delete “<clause>”.. What really happens: the clause is deleted, and when it is its section's last, the section goes too, which the words do not say; the words were copied from the section's question and are not decided (rule [obj-lb-playbook-clause.remove.r.the-clause-question-words](../part-2-playbooks/obj-lb-playbook-clause/remove.md)).
 
 ## 9. Rules on other pages that decide part of this
 
@@ -130,6 +135,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [q.obj-lb-playbook-server-refuses-non-editor-writes](../part-2-playbooks/obj-lb-playbook/00-about.md) (one-way door, answered): Should the server refuse a change to a playbook's clauses, name, audience or link from someone who may not edit it, or is it enough that the screens hide the controls? If no answer: wait.
 - [q.obj-lb-playbook-version-when-made](../part-2-playbooks/obj-lb-playbook-version/00-about.md) (one-way door, answered): When is a playbook version saved? If no answer: wait.
 - [q.obj-lb-playbook-clause-delete-confirms](../part-2-playbooks/obj-lb-playbook-clause/remove.md) (two-way door, answered): Deleting a section asks first; deleting a clause does not. Should a clause delete ask first too? If no answer: both confirm: deleting a clause asks first, as deleting a section already does.
+- [q.obj-lb-playbook-clause-delete-question-words](../part-2-playbooks/obj-lb-playbook-clause/remove.md) (two-way door, open): Deleting a clause now asks first. Its words were copied from the section's question - the title "Delete Clause" and the line This will delete “<clause>”. - and no one decided them. When the clause is the last one in its section, the section goes with it and the words do not say so. Which words should the question use? If no answer: the title Delete Clause and the line This will delete “<clause>”.; when it is the section's last clause, the line says so: This will delete “<clause>” and the section “<section>”, which has no other clause. (recommended).
 - [q.obj-lb-playbook-clause-many-row-write-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) (two-way door, answered): Moving clauses, renaming a section or deleting a section writes several clause rows, one by one. When one of those writes fails, should the rows already written be put back, so others never see a half-done change? If no answer: as today: keep what was written, keep the whole change on screen with the save banner, and write the rest on the next edit (recommended).
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 

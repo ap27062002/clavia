@@ -57,7 +57,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "const next = to.trim()"
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => p.clauses.forEach((c) => c.section === from && (c.section = next)))"
-  - fe:clavia/playbooks/PlaybookView.tsx "rename(name, e.target.value, true)"
+  - fe:clavia/playbooks/PlaybookView.tsx "if (keep !== name) rename(name, keep, true)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const SAVE_AFTER_MS = 700"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (c.section == from) updates << [recordId: c.id, clause_key: c.key, updateFields: [set('section', to)]]"
 ```
@@ -83,15 +83,19 @@ sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks opened on 2026-11-02"
   - fe:clavia/playbooks/PlaybookView.tsx "if (!next || next === from) return !!next"
   - fe:clavia/playbooks/PlaybookView.tsx "if (!quiet) toast('A section with that name already exists.')"
-  - fe:clavia/playbooks/PlaybookView.tsx "if (focused.current && text.trim() && text.trim() !== name) rename(name, text)"
+  - fe:clavia/playbooks/PlaybookView.tsx "if (keep.taken) rename(name, text)"
+  - fe:clavia/playbooks/playbookModel.ts "if (next !== current && sections.includes(next)) return { name: was, taken: true }"
   - fe:clavia/playbooks/PlaybookView.tsx "setText(name)"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A section with that name already exists. Nothing was written."
 ```
 
-The code's own note says a refused name is "put back on leaving"
-(fe:clavia/playbooks/PlaybookView.tsx "that cannot stand (empty, or another section's) is left unsaved while typing and put back"),
-but each keystroke that could stand was already written, so **today** what comes back is the last one
-of those, not the old name. That is the gap, f.playbook-section-rename-keeps-a-part-name.
+The moment the typed name is blank or taken, the clauses go back to the old name, so the save
+that follows typing writes that and never a part of the refused name
+(fe:clavia/playbooks/playbookModel.ts "if (!next) return { name: was, taken: false }"). Before, each
+keystroke that could stand was kept and the last of those stayed (f.playbook-section-rename-keeps-a-part-name).
+A part-name the person paused on for 700 ms is still saved as typing stops
+(obj-lb-playbook-clause.rename-section.r.typing-renames-every-clause-in-it), and the old name is
+written back when the typed name turns out blank or taken.
 
 #### obj-lb-playbook-clause.rename-section.r.escape-puts-the-name-back · Escape puts back the name the section had when the field was entered
 **When** an editor presses Escape in a section's name, **the system shall** put back the name the section had when the field was entered, on every clause of it, and leave the field.
@@ -143,7 +147,7 @@ when: Ana types "Payment" over "Risk", key by key, and clicks away
 then:
   - a message says A section with that name already exists.
   - no clause is named "Payment" twice over; there are still two sections
-  - the first section is "Risk" again (today it is left as "Paymen", the gap)
+  - the first section is "Risk" again, not "Paymen"
 proof: none
 ```
 
@@ -157,7 +161,7 @@ given:
 when: Ana deletes the name "Risk" key by key and clicks away
 then:
   - no clause is saved with a blank section name
-  - the section is "Risk" again (today it is left as "R", the gap)
+  - the section is "Risk" again, not "R"
 proof: none
 ```
 
@@ -207,7 +211,7 @@ No section of an archived playbook is renamed (obj-lb-playbook-clause.r.an-archi
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook-clause.rename-section.t.taken | screen.playbook-view.section-name | A section with that name already exists. | the taken name is not saved; today the section keeps the last name typed that could stand, while the rule puts its old name back | obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved | no |
+| obj-lb-playbook-clause.rename-section.t.taken | screen.playbook-view.section-name | A section with that name already exists. | the taken name is not saved, and the section goes back to its old name | obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved | yes |
 
 ## 8. Open questions
 

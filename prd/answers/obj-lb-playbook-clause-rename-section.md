@@ -45,8 +45,8 @@ last updated time.
 #### obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved · A blank name, or one another section has, is not saved
 **If** the typed name is blank, or is the name of another section of the playbook, **then the system shall** not write it; on leaving the field a taken name says "A section with that name already exists.", and the section goes back to the name it had when the field was entered, as Escape does.
 - Status: decided; open: q.obj-lb-playbook-clause-section-name-left-after-a-refusal.
-- Example obj-lb-playbook-clause.rename-section.x.payment-is-taken: Given "Vendor MSA" has the sections "Risk" and "Payment". When Ana types "Payment" over "Risk", key by key, and clicks away. Then a message says A section with that name already exists.; no clause is named "Payment" twice over; there are still two sections; the first section is "Risk" again (today it is left as "Paymen", the gap).
-- Example obj-lb-playbook-clause.rename-section.x.risk-is-emptied: Given "Vendor MSA" has the section "Risk". When Ana deletes the name "Risk" key by key and clicks away. Then no clause is saved with a blank section name; the section is "Risk" again (today it is left as "R", the gap).
+- Example obj-lb-playbook-clause.rename-section.x.payment-is-taken: Given "Vendor MSA" has the sections "Risk" and "Payment". When Ana types "Payment" over "Risk", key by key, and clicks away. Then a message says A section with that name already exists.; no clause is named "Payment" twice over; there are still two sections; the first section is "Risk" again, not "Paymen".
+- Example obj-lb-playbook-clause.rename-section.x.risk-is-emptied: Given "Vendor MSA" has the section "Risk". When Ana deletes the name "Risk" key by key and clicks away. Then no clause is saved with a blank section name; the section is "Risk" again, not "R".
 
 #### obj-lb-playbook-clause.rename-section.r.escape-puts-the-name-back · Escape puts back the name the section had when the field was entered
 **When** an editor presses Escape in a section's name, **the system shall** put back the name the section had when the field was entered, on every clause of it, and leave the field.
@@ -86,7 +86,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.playbook-view.section-name shows: A section with that name already exists.. What really happens: the taken name is not saved; today the section keeps the last name typed that could stand, while the rule puts its old name back (rule [obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved](../part-2-playbooks/obj-lb-playbook-clause/rename-section.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 

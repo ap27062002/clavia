@@ -169,7 +169,7 @@ conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person who is gone re
 | screen.url-field | Playbook URL | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" |
 | screen.confirm-delete-playbook | Delete Playbook | a question over the list or the playbook, before a playbook is deleted | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "title=" |
 | screen.confirm-delete-section | Delete Section | a question over the sheet, before a section is deleted | fe:clavia/playbooks/PlaybookView.tsx "title=" |
-| screen.confirm-delete-clause | Delete Clause question | **not built**: a question over the sheet before a clause is deleted | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
+| screen.confirm-delete-clause | Delete Clause | a question over the sheet before a clause is deleted: This will delete “<clause>”. | fe:clavia/playbooks/playbookModel.ts "return { title: 'Delete Clause', lead:" |
 | screen.playbooks-screen | Playbooks routes | the part's own routes; it draws nothing of its own | fe:clavia/screens/PlaybooksScreen.tsx "export default function PlaybooksScreen() {" |
 
 ## Controls
@@ -289,7 +289,7 @@ dec.2026-11-02.playbook-new-controls-place carries it (decided by Saumya Pandey,
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.playbook-view.title | the title, typed into; Untitled playbook when empty | the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.name = v))}" |
+| screen.playbook-view.title | the title, typed into; Untitled playbook when empty | the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "<SheetTitle name={pb.name} rename={(to) => change((p) => void (p.name = to))} />" |
 | screen.playbook-view.description | When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder) | under the title, on the newest version; read only while the playbook is archived (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only) | obj-lb-playbook.edit-description | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.description = v))}" |
 | screen.playbook-view.clause-title | the clause's title; Untitled clause when empty | each clause's heading | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => onClause(c.id, (x) => void (x.topic = v))}" |
 | screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | each clause's first card | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "'Our ideal position, in plain words.')" |
@@ -298,8 +298,8 @@ dec.2026-11-02.playbook-new-controls-place carries it (decided by Saumya Pandey,
 | screen.playbook-view.fallback-remove | Delete Fallback 1 and on (the tooltip), a bin | each fallback card's corner | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "() => onClause(c.id, (x) => void x.fallbacks.splice(p.index, 1))," |
 | screen.playbook-view.add-fallback | Add Fallback; gone at four | under a clause's cards | obj-lb-playbook-clause.edit | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "Add Fallback" |
 | screen.playbook-view.add-clause-after | Add Clause | under a clause's cards | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => addClauseAfter(c)}>" |
-| screen.playbook-view.delete-clause | Delete Clause (the tooltip), a bin | each clause's heading | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => deleteClause(c)}>" |
-| screen.playbook-view.section-name | the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list | each section's heading on the sheet, and in the clause list by the pencil or a double click | obj-lb-playbook-clause.rename-section | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "<SectionName name={g.name} rename={renameSection}" |
+| screen.playbook-view.delete-clause | Delete Clause (the tooltip), a bin | each clause's heading | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setConfirmCl(c)}>" |
+| screen.playbook-view.section-name | the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list | each section's heading on the sheet, and in the clause list by the pencil or a double click | obj-lb-playbook-clause.rename-section | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "<SectionName name={g.name} sections={sectionNames} rename={renameSection}" |
 | screen.playbook-view.section-add-clause | Add Clause (the tooltip), a + | each section's heading | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => addClause(g.name)}>" |
 | screen.playbook-view.delete-section | Delete Section (the tooltip), a bin | each section's heading | no action: opens screen.confirm-delete-section | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setConfirmSec(g.name)}>" |
 | screen.playbook-view.add-section | Add New Section | the small menu under the + (Add Clause or Section) in the sheet's bar | obj-lb-playbook-clause.add | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "{ key: 'section', name: 'Add New Section', icon: ADD_SECTION_IC }," |
@@ -321,7 +321,7 @@ name (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) and the desc
 (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only), as pm:answers.md:234
 asks: "while a playbook is archived its title and description cannot be changed either". Today an
 archived playbook's sheet and name can be typed in: a gap.
-Today Delete Clause deletes at once; the PM decided it opens screen.confirm-delete-clause first
+Delete Clause opens screen.confirm-delete-clause first, as the PM decided
 (obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first).
 
 ### Playbook chat
@@ -448,8 +448,8 @@ publishes. When only who can view it changed, it skips the publish and writes no
 | screen.confirm-delete-playbook.cancel | Cancel | the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | fe:clavia/shared/ClaviaConfirm.tsx "Cancel" |
 | screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | the question's foot, on the right | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onConfirm={() => deleteSection(confirmSec)}" |
 | screen.confirm-delete-section.cancel | Cancel | the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClose={() => setConfirmSec(null)}" |
-| screen.confirm-delete-clause.delete | Delete | **not built**: the question's foot, on the right | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
-| screen.confirm-delete-clause.cancel | Cancel | **not built**: the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does" |
+| screen.confirm-delete-clause.delete | Delete | the question's foot, on the right | obj-lb-playbook-clause.remove | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onConfirm={() => deleteClause(confirmCl)}" |
+| screen.confirm-delete-clause.cancel | Cancel | the question's foot, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookView.tsx "onClose={() => setConfirmCl(null)}" |
 
 The playbook question's words do not match its rule: the rule counts any contract, open or closed
 (obj-lb-playbook.c.delete-is-real). That row is the delete page's.
@@ -518,9 +518,9 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.confirm-delete-section.k.figures | figures | obj-lb-playbook-clause.remove.r.a-section-delete-asks-first |
 | screen.confirm-delete-section.k.before-first-answer | before-first-answer | n/a: the question reads nothing; it counts the clauses already on the sheet |
 | screen.confirm-delete-section.k.loads-in-pieces | loads-in-pieces | n/a: the question reads nothing |
-| screen.confirm-delete-clause.k.figures | figures | n/a: not built; the question is to name one clause and no number |
-| screen.confirm-delete-clause.k.before-first-answer | before-first-answer | n/a: not built; it is to read nothing |
-| screen.confirm-delete-clause.k.loads-in-pieces | loads-in-pieces | n/a: not built; it is to read nothing |
+| screen.confirm-delete-clause.k.figures | figures | n/a: the question names one clause and no number |
+| screen.confirm-delete-clause.k.before-first-answer | before-first-answer | n/a: it reads nothing |
+| screen.confirm-delete-clause.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |
 | screen.playbooks-screen.k.figures | figures | n/a: the routes draw nothing of their own |
 | screen.playbooks-screen.k.before-first-answer | before-first-answer | n/a: the routes draw nothing of their own |
 | screen.playbooks-screen.k.loads-in-pieces | loads-in-pieces | n/a: the routes read nothing |
