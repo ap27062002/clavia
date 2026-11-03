@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Clavia (`actor.clavia`).
 - **Started from:** Clavia (agent).
 - **Where the code starts it:** `actor.clavia`.
-- **Its own rules:** 13 (2 decided, 11 today).
+- **Its own rules:** 14 (2 decided, 12 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.contact-crm → keep; legal-request.l.deal-crm → keep; legal-request.l.draft-case → keep; legal-request.l.submitter → copy; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -66,6 +66,11 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 **When** a call is accepted, **the system shall** read the list of details the draft's type needs, from the workspace's own settings or from the list written into the run when the workspace has named none, **shall** store which of them the draft still lacks, and **shall** mark the draft ready when none of the lacking details is one of the three that block a submission — so a draft may be short of details and ready at the same time; **and when** no type has been given yet, **the system shall** record the type itself as the one thing missing.
 - Status: today.
 - Example legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call: Given the workspace has named no details for Contract review, so the list written into the run is used; Priya's draft is a Contract review of Northwind's paper, with no file noted and no deal value. When the turn is accepted. Then the draft is recorded as still lacking their document and the deal value; it is not marked ready, because their document is one of the three that block a submission; had the paper been ours rather than theirs, and the document the only thing lacking, it would have been marked ready while still short of it; before any type was given, the one thing recorded as missing was the type itself.
+
+#### legal-request.legal-intake-update-draft.r.whose-paper-is-on-the-checklist-of-an-nda-a-draft-and-a-privacy-request · An NDA, a Drafting request and a Privacy request have Whose paper on their checklist
+**While** an NDA, a Drafting request or a Privacy request has no `paper`, **the system shall** list "Whose paper" in its `missing`, so intake asks whose paper the work starts from; **when** the answer is theirs, "Their document" blocks the draft until a file is noted, so intake asks for it. The label is read from the workspace settings when they name the type, and from the list written into the run otherwise; both carry it since 2026-11-04 (LB-427).
+- Status: today; open: q.legal-request-which-types-ask-whose-paper.
+- Example legal-request.legal-intake-update-draft.x.whose-paper-is-asked-for-an-msa: Given a person asks "create a msa for Globex Corporation", and the draft is a Drafting request with no paper. When update_draft answers. Then its missing list starts with "Whose paper", and intake asks "Whose paper will this MSA start from?" with Ours and Globex Corporation's; answering Globex Corporation's stores `paper` theirs, and intake asks them to attach Globex Corporation's MSA.
 
 #### legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list · A check that could check nothing leaves the stored list alone
 **If** the request's type has no list of details, or the settings cannot be read, **then the system shall** leave the stored missing list as it found it and say that nothing was checked. Today a type with no list stores an empty missing list, which reads as nothing outstanding.
@@ -147,6 +152,7 @@ None.
 ## 10. Open questions on the way
 
 - [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, answered): `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, once resolved the acting member and refused a stranger, and since dec.2026-10-31.intake-people-are-platform-users read no member row either; this one never did, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? If no answer: wait.
+- [q.legal-request-which-types-ask-whose-paper](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, answered): No request type had whose paper on its checklist, so intake never asked it and the request went to legal as our paper by default (LB-427). Which types should ask whose paper the work starts from? If no answer: wait.
 - [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, answered): `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? If no answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

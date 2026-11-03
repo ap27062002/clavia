@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: chg.2026-11-04.intake-asks-whose-paper — intake asks whose paper for an NDA, a Drafting request and a Privacy
+  request, and asks for their document when it is theirs (LB-427).
 - 2026-11-04: chg.2026-11-04.download-gives-a-non-legal-assignee-only-their-threads — a Word download gives a
   non-Legal assignee or delegate only the threads that name them (LB-330).
 - 2026-11-03: chg.2026-11-03.a-document-delete-is-permanent — a document's delete is permanent and a Legal role's
