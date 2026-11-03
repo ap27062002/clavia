@@ -1,0 +1,753 @@
+[
+ {
+  "slice": "slice.legal-activity-legal-intake-add-note",
+  "title": "Only people on a request can post on it, and the reply message is true",
+  "gaps": 3,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-legal-intake-change-deal-team",
+  "title": "Adding to the deal team keeps the role, and works for every lawyer",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side; legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-legal-intake-docusign-send",
+  "title": "Decide what to do with the DocuSign run nothing starts",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-legal-intake-mask-at-completion",
+  "title": "Decide what to do with the old run that wipes words from done requests",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-legal-intake-update-field",
+  "title": "Mark as Completed uses the right word, and every change shows",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line; legal-activity.legal-intake-update-field"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-mentions",
+  "title": "People named in a note are stored as people, and as personal data",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Privacy"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   }
+  ],
+  "priority": "high",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-messages-column",
+  "title": "A person named on a request sees that line, and can reply to it",
+  "gaps": 3,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-status-row-reaches-requester",
+  "title": "The person who asked sees when their request changes status",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-activity-thread-paging",
+  "title": "The contract page shows the whole request thread, not only 50 lines",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-activity.r.the-thread-must-page-to-its-end"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-document-delete",
+  "title": "Deleting a document asks first, then removes it and its versions",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-document.delete.r.the-decided-rule-is-permanent-not-this"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Privacy"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "high",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-document-download",
+  "title": "A Word download holds only comments the person may read",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-document.download.r.the-copy-holds-only-threads-the-person-may-read"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Privacy"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "high",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-document-reclaim-as-version",
+  "title": "A Word edit brought back records who last edited it",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-document.reclaim-as-version; legal-document"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-document-reconnect-editor",
+  "title": "A document that stopped syncing with Word says so, with Reconnect",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-document.reconnect-editor"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Feature"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-email-log-reply",
+  "title": "Late email replies are logged, and only Word files offer a version",
+  "gaps": 3,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-email.log-reply.r.matches-by-conversation-id; legal-email.log-reply.r.a-docx-reply-offers-a-new-version; legal-email.log-reply"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-email-mark-sent",
+  "title": "Every email sent from Outlook gets its Emailed line",
+  "gaps": 3,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed; legal-email.mark-sent"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-intake-settings-legal-intake-create-request",
+  "title": "New requests use the saved routing rules and the true name",
+  "gaps": 3,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits; legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported; legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger"
+   },
+   {
+    "field": "Area",
+    "value": "Settings"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-9-settings in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-request-delete",
+  "title": "Settle how a request is deleted, and who may do it",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request.delete"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-request-followers",
+  "title": "A request keeps one list of the people who follow it",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-request-legal-intake-update-draft",
+  "title": "Submit with AI saves only real fields, and its agent is saved",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request.legal-intake-update-draft"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-request-read-gate",
+  "title": "The server checks who is reading before it returns any request data",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request.r.a-read-asks-who-is-reading"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Privacy"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "high",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.legal-request-signing",
+  "title": "Send papers to be signed from a request, with DocuSign first",
+  "gaps": 2,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request.r.the-app-carries-the-prototypes-signing-surface; legal-request"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Feature"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.playbook-comments-pane-not-ok-answer",
+  "title": "Comments on a Playbook show an error on a failed read, not old threads",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-comment"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com"
+  ]
+ },
+ {
+  "slice": "slice.request-page-not-ok-answer",
+  "title": "The request page shows errors, not an empty documents tab",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-document.add; legal-request"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.requester-portal-status-words",
+  "title": "The requester view says who is working on a request, Clavia too",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ },
+ {
+  "slice": "slice.requester-portal-try-again",
+  "title": "The requester view shows errors, not an empty list",
+  "gaps": 1,
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "legal-request"
+   },
+   {
+    "field": "Area",
+    "value": "Requests"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI"
+   }
+  ],
+  "priority": "medium",
+  "assignees": [],
+  "assignee_note": "no row for part-4-requests in atlas.assignee_by_part: the user names the owner"
+ }
+]

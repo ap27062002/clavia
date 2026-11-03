@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Comments on a Playbook show an error on a failed read, not old threads",
+        "description": "**Why it matters**\nLegal reads and answers comments on a Playbook in a side panel. When a read fails, the old threads stay on screen as if current, and their buttons still work.\n\n**What changes**\n- When a read of the comments fails, the panel says so and stops showing old threads as current.\n- An answer with no status is not taken as success.\n\n**Done when**\n- Show threads in the panel, then make the next read fail. The panel shows an error, not the old threads with live buttons.\n\n**Where it stands**\nNot started. The book has no page for Playbook comments yet, so the book needs one first.\n\n**For the developer**\n- Legal Playbook | Comments has no book page and no feature row.\n- Gaps in prd-work/gaps/gaps.json: rule-differs:screen.playbook-comments-pane.comment.not-ok-answer.\n\n**Book:** `legal-comment`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.playbook-comments-pane-not-ok-answer"
+      }
+    ]
+  }
+}

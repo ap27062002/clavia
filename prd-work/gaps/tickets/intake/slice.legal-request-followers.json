@@ -1,0 +1,21 @@
+{
+  "kind": "build",
+  "title": "A request keeps one list of the people who follow it",
+  "why": "The PM decided that the people who follow a request are its deal team. A second list, Followers, can still be written, so two lists can disagree about who follows.",
+  "change": [
+    "Update Field no longer writes the Followers list.",
+    "The app no longer lists Followers as a field it can set."
+  ],
+  "done_when": [
+    "Try to set Followers with a direct call. It is refused."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "Update Field still has a followers case that replaces the whole list.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-request-legal-request-keeps-the."
+  ],
+  "book": [
+    "legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both"
+  ],
+  "key": "slice.legal-request-followers"
+}

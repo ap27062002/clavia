@@ -1,6 +1,6 @@
 {
  "stack": "unifyapps",
- "made_at": "2026-11-02T19:23:29Z",
+ "made_at": "2026-11-02T21:23:21Z",
  "sources": [
   {
    "root": "../backend",
@@ -1438,7 +1438,7 @@
    "source": "fe:clavia/review/AskTab.tsx \"onClick={() => {\""
   },
   {
-   "id": "screen.bot-turn.copy-2",
+   "id": "screen.bot-turn.copy",
    "label": "Copy",
    "screen": "bot-turn",
    "event": "onClick",
@@ -2008,7 +2008,7 @@
    "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"disabled={!copyName} onClick={() => void copy()}>\""
   },
   {
-   "id": "screen.user-turn.copy-2",
+   "id": "screen.user-turn.copy",
    "label": "Copy",
    "screen": "user-turn",
    "event": "onClick",
@@ -2046,11 +2046,11 @@
   {
    "screen": "ask-about-request",
    "kind": "tooltip",
-   "text": "Ask about <request_key>\u2026",
+   "text": "Ask about <request_key>…",
    "built_from": [
     "request_key"
    ],
-   "source": "fe:clavia/assistant/AskAboutRequest.tsx \"placeholder={`Ask about ${r.request_key}\u2026`}\""
+   "source": "fe:clavia/assistant/AskAboutRequest.tsx \"placeholder={`Ask about ${r.request_key}…`}\""
   },
   {
    "screen": "ask-clause-cards",
@@ -2078,7 +2078,7 @@
   {
    "screen": "ask-tab",
    "kind": "tooltip",
-   "text": "Ask me to \"flag the issues\" or \"redraft\"\u2026",
+   "text": "Ask me to \"flag the issues\" or \"redraft\"…",
    "built_from": [],
    "source": "fe:clavia/review/AskTab.tsx \"placeholder='Ask me to\""
   },
@@ -2092,9 +2092,9 @@
   {
    "screen": "assistant-screen",
    "kind": "tooltip",
-   "text": "Write a message\u2026",
+   "text": "Write a message…",
    "built_from": [],
-   "source": "fe:clavia/assistant/AssistantScreen.tsx \"Write a message\u2026\""
+   "source": "fe:clavia/assistant/AssistantScreen.tsx \"Write a message…\""
   },
   {
    "screen": "bot-turn",
@@ -2255,9 +2255,9 @@
   {
    "screen": "comment-composer",
    "kind": "tooltip",
-   "text": "Comment for the other side\u2026",
+   "text": "Comment for the other side…",
    "built_from": [],
-   "source": "fe:word/review/parts/CommentComposer.tsx \"Comment for the other side\u2026\""
+   "source": "fe:word/review/parts/CommentComposer.tsx \"Comment for the other side…\""
   },
   {
    "screen": "comments-button",
@@ -2352,11 +2352,11 @@
   {
    "screen": "composer",
    "kind": "tooltip",
-   "text": "Search <kind>\u2026",
+   "text": "Search <kind>…",
    "built_from": [
     "kind"
    ],
-   "source": "fe:clavia/chat/Composer.tsx \"placeholder={`Search ${kind}\u2026`}\""
+   "source": "fe:clavia/chat/Composer.tsx \"placeholder={`Search ${kind}…`}\""
   },
   {
    "screen": "composer",
@@ -2393,9 +2393,9 @@
   {
    "screen": "connector-detail-page",
    "kind": "tooltip",
-   "text": "How it\u2019s connected",
+   "text": "How it’s connected",
    "built_from": [],
-   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"How it\u2019s connected\""
+   "source": "fe:clavia/settings/ConnectorDetailPage.tsx \"How it’s connected\""
   },
   {
    "screen": "connector-detail-page",
@@ -2584,9 +2584,9 @@
   {
    "screen": "home-screen",
    "kind": "tooltip",
-   "text": "Ask anything, or hand over a piece of work\u2026",
+   "text": "Ask anything, or hand over a piece of work…",
    "built_from": [],
-   "source": "fe:clavia/home/HomeScreen.tsx \"Ask anything, or hand over a piece of work\u2026\""
+   "source": "fe:clavia/home/HomeScreen.tsx \"Ask anything, or hand over a piece of work…\""
   },
   {
    "screen": "import-agent-playbook",
@@ -2679,11 +2679,11 @@
   {
    "screen": "list-table",
    "kind": "tooltip",
-   "text": "Nothing matches \u201c<query>\u201d",
+   "text": "Nothing matches “<query>”",
    "built_from": [
     "query"
    ],
-   "source": "fe:clavia/shared/ListPage.tsx \"title={`Nothing matches \u201c${query}\u201d`} line=\""
+   "source": "fe:clavia/shared/ListPage.tsx \"title={`Nothing matches “${query}”`} line=\""
   },
   {
    "screen": "mark",
@@ -2753,9 +2753,9 @@
   {
    "screen": "opening",
    "kind": "tooltip",
-   "text": "Write a message\u2026",
+   "text": "Write a message…",
    "built_from": [],
-   "source": "fe:clavia/assistant/AssistantScreen.tsx \"Write a message\u2026\""
+   "source": "fe:clavia/assistant/AssistantScreen.tsx \"Write a message…\""
   },
   {
    "screen": "opening",
@@ -3063,20 +3063,20 @@
   {
    "screen": "playbook-view",
    "kind": "toast",
-   "text": "Deleted \u201c<clause>\u201d",
+   "text": "Deleted “<clause>”",
    "built_from": [
     "clause"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted \u201c${c.topic || 'Untitled clause'}\u201d`, { action: { lab\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { lab\""
   },
   {
    "screen": "playbook-view",
    "kind": "toast",
-   "text": "Deleted \u201c<name>\u201d and its ${n === 1 ? 'clause' :",
+   "text": "Deleted “<name>” and its ${n === 1 ? 'clause' :",
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted \u201c${name}\u201d and its ${n === 1 ? 'clause' : `${n} clau\""
+   "source": "fe:clavia/playbooks/PlaybookView.tsx \"toast(`Deleted “${name}” and its ${n === 1 ? 'clause' : `${n} clau\""
   },
   {
    "screen": "playbooks-list-screen",
@@ -3118,11 +3118,11 @@
   {
    "screen": "projects-list-screen",
    "kind": "toast",
-   "text": "Deleted \u201c<project>\u201d",
+   "text": "Deleted “<project>”",
    "built_from": [
     "project"
    ],
-   "source": "fe:clavia/projects/ProjectsListScreen.tsx \"toast(`Deleted \u201c${p.name || 'Untitled project'}\u201d`, { actio\""
+   "source": "fe:clavia/projects/ProjectsListScreen.tsx \"toast(`Deleted “${p.name || 'Untitled project'}”`, { actio\""
   },
   {
    "screen": "publish-from-list",
@@ -3152,11 +3152,11 @@
   {
    "screen": "rename-playbook-dialog",
    "kind": "toast",
-   "text": "Renamed to \u201c<typed>\u201d",
+   "text": "Renamed to “<typed>”",
    "built_from": [
     "typed"
    ],
-   "source": "fe:clavia/playbooks/playbookRowDialogs.tsx \"toast(`Renamed to \u201c${typed}\u201d`, {\""
+   "source": "fe:clavia/playbooks/playbookRowDialogs.tsx \"toast(`Renamed to “${typed}”`, {\""
   },
   {
    "screen": "reply-column",
@@ -3186,9 +3186,9 @@
   {
    "screen": "request-comment-layer",
    "kind": "tooltip",
-   "text": "Describe the issue or suggestion\u2026",
+   "text": "Describe the issue or suggestion…",
    "built_from": [],
-   "source": "fe:clavia/artifact/viewers/RequestComments.tsx \"Describe the issue or suggestion\u2026\""
+   "source": "fe:clavia/artifact/viewers/RequestComments.tsx \"Describe the issue or suggestion…\""
   },
   {
    "screen": "request-comment-layer",
@@ -3256,9 +3256,9 @@
   {
    "screen": "request-form",
    "kind": "tooltip",
-   "text": "e.g. Fleetwise Mobility \u2014 Enterprise MNDA",
+   "text": "e.g. Fleetwise Mobility — Enterprise MNDA",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx \"e.g. Fleetwise Mobility \u2014 Enterprise MNDA\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"e.g. Fleetwise Mobility — Enterprise MNDA\""
   },
   {
    "screen": "request-form",
@@ -3340,9 +3340,9 @@
   {
    "screen": "request-page",
    "kind": "tooltip",
-   "text": "Ltd, Inc, GmbH\u2026",
+   "text": "Ltd, Inc, GmbH…",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx \"Ltd, Inc, GmbH\u2026\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"Ltd, Inc, GmbH…\""
   },
   {
    "screen": "request-page",
@@ -3480,9 +3480,9 @@
   {
    "screen": "request-page",
    "kind": "toast",
-   "text": "Making the Word file\u2026",
+   "text": "Making the Word file…",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestPage.tsx \"const toastId = toast.loading('Making the Word file\u2026')\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"const toastId = toast.loading('Making the Word file…')\""
   },
   {
    "screen": "request-page",
@@ -3506,11 +3506,11 @@
   {
    "screen": "request-page",
    "kind": "toast",
-   "text": "\u201c<name>\u201d is downloading",
+   "text": "“<name>” is downloading",
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx \"if (name) toast.success(`\u201c${name}\u201d is downloading`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"if (name) toast.success(`“${name}” is downloading`)\""
   },
   {
    "screen": "request-page",
@@ -3575,11 +3575,11 @@
   {
    "screen": "request-page",
    "kind": "toast",
-   "text": "\u201c<name>\u201d is downloading",
+   "text": "“<name>” is downloading",
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx \"st.success(`\u201c${name}\u201d is downloading`, { id: toastId })\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"st.success(`“${name}” is downloading`, { id: toastId })\""
   },
   {
    "screen": "request-page",
@@ -3669,12 +3669,12 @@
   {
    "screen": "request-page",
    "kind": "toast",
-   "text": "v<n> is now \u201c<name>\u201d",
+   "text": "v<n> is now “<name>”",
    "built_from": [
     "n",
     "name"
    ],
-   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`v${n} is now \u201c${name}\u201d`)\""
+   "source": "fe:clavia/intake/RequestPage.tsx \"toast.success(`v${n} is now “${name}”`)\""
   },
   {
    "screen": "requester-portal",
@@ -3884,20 +3884,20 @@
   {
    "screen": "template-page",
    "kind": "toast",
-   "text": "\u201c<template>\u201d is downloading for Word",
+   "text": "“<template>” is downloading for Word",
    "built_from": [
     "template"
    ],
-   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}\u201d is downloading for Word`)\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}” is downloading for Word`)\""
   },
   {
    "screen": "template-page",
    "kind": "toast",
-   "text": "\u201c<template>\u201d is published",
+   "text": "“<template>” is published",
    "built_from": [
     "template"
    ],
-   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}\u201d is published`)\""
+   "source": "fe:clavia/templates/TemplatePage.tsx \"'Untitled template'}” is published`)\""
   },
   {
    "screen": "template-page",
@@ -3967,9 +3967,9 @@
   {
    "screen": "template-picker",
    "kind": "tooltip",
-   "text": "Find a template\u2026",
+   "text": "Find a template…",
    "built_from": [],
-   "source": "fe:clavia/intake/RequestForm.tsx \"Find a template\u2026\""
+   "source": "fe:clavia/intake/RequestForm.tsx \"Find a template…\""
   },
   {
    "screen": "templates-list-screen",
@@ -4009,9 +4009,9 @@
   {
    "screen": "thread-view",
    "kind": "tooltip",
-   "text": "Write a message\u2026",
+   "text": "Write a message…",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx \"Write a message\u2026\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"Write a message…\""
   },
   {
    "screen": "thread-view",
@@ -4023,9 +4023,9 @@
   {
    "screen": "thread-view",
    "kind": "toast",
-   "text": "Clavia is still answering \u2014 send that once it lands.",
+   "text": "Clavia is still answering — send that once it lands.",
    "built_from": [],
-   "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Clavia is still answering \u2014 send that once it land\""
+   "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Clavia is still answering — send that once it land\""
   },
   {
    "screen": "title",
@@ -4088,11 +4088,11 @@
   {
    "screen": "vault-list-screen",
    "kind": "toast",
-   "text": "Deleted \u201c<vault>\u201d",
+   "text": "Deleted “<vault>”",
    "built_from": [
     "vault"
    ],
-   "source": "fe:clavia/vault/VaultListScreen.tsx \"toast(`Deleted \u201c${v.name || 'Untitled vault'}\u201d`, { action:\""
+   "source": "fe:clavia/vault/VaultListScreen.tsx \"toast(`Deleted “${v.name || 'Untitled vault'}”`, { action:\""
   },
   {
    "screen": "vault-page",
@@ -4113,11 +4113,11 @@
   {
    "screen": "vault-page",
    "kind": "toast",
-   "text": "Removed \u201c<name>\u201d",
+   "text": "Removed “<name>”",
    "built_from": [
     "name"
    ],
-   "source": "fe:clavia/vault/VaultPage.tsx \"toast(`Removed \u201c${f.name}\u201d`, { action: { label: 'Undo', onClick: (\""
+   "source": "fe:clavia/vault/VaultPage.tsx \"toast(`Removed “${f.name}”`, { action: { label: 'Undo', onClick: (\""
   }
  ],
  "automations": [
@@ -6051,7 +6051,7 @@
   ],
   "controls_with_unmatched_job": [],
   "browser_only_controls": [
-   "screen.bot-turn.copy-2",
+   "screen.bot-turn.copy",
    "screen.bot-turn.more",
    "screen.media-viewer.download",
    "screen.request-page.download",
@@ -6061,8 +6061,7 @@
    "screen.share-playbook-dialog.copy-link",
    "screen.template-page.open-in-word",
    "screen.url-field.copied-copy-link",
-   "screen.user-turn.copy-2"
-  ],
-  "control_ids_kept_apart": []
+   "screen.user-turn.copy"
+  ]
  }
 }

@@ -47,3 +47,9 @@ slice: gaps
 | dev-loop | sync_atlas.py ticket (plain words) | todo.39 |
 | dev-loop | sync_atlas.py ticket | todo.40 |
 | write-prd | K43 | todo.41 |
+| scan-gaps | step 1 (find.py --only with --seed) | todo.43 |
+| scan-gaps | step 1 (find.py, missing-screen-control) | todo.44 |
+| scan-gaps | step 1 (find.py, stale-code) | todo.45 |
+| scan-gaps | step 1 (find.py, sibling-differs) | todo.46 |
+| scan-gaps | step 4 (pick_sample.py) | todo.47 |
+| write-prd | readers/unifyapps (Way 3 step 1) | todo.48 |

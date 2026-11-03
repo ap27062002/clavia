@@ -1,0 +1,20 @@
+{
+  "kind": "build",
+  "title": "The requester view says who is working on a request, Clavia too",
+  "why": "The person who asked checks their request to see who has it. When Clavia handles it, the page says it waits to be picked up by Legal. They think nobody is working on it.",
+  "change": [
+    "The requester view names who has the request, Clavia included."
+  ],
+  "done_when": [
+    "Submit a request that a rule hands to Clavia. The requester view says Clavia has it."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "The requester page reads only the assignee. It never reads handling or delegatedTo.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-request-status-stayed-new-unassigned."
+  ],
+  "book": [
+    "legal-request"
+  ],
+  "key": "slice.requester-portal-status-words"
+}

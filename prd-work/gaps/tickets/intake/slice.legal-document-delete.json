@@ -1,0 +1,23 @@
+{
+  "kind": "build",
+  "title": "Deleting a document asks first, then removes it and its versions",
+  "why": "Legal deletes a document to remove a paper from a request. Today it is only hidden, and every version stays stored. The PM decided a delete removes it for good, after a question.",
+  "change": [
+    "Delete asks the person to confirm first.",
+    "Once confirmed, the document and every version on it are removed for good.",
+    "Comment threads on the document go too."
+  ],
+  "done_when": [
+    "Delete a document. A question shows first.",
+    "Confirm. Read the store back. The row, its versions and its comment threads are gone."
+  ],
+  "now": "Not started. The PM confirmed on 2026-10-31 that a document delete is permanent, so a developer can start.",
+  "details": [
+    "Legal Document | Change op delete only sets removed to true, and the toast offers Undo.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:legal-document.delete."
+  ],
+  "book": [
+    "legal-document.delete.r.the-decided-rule-is-permanent-not-this"
+  ],
+  "key": "slice.legal-document-delete"
+}

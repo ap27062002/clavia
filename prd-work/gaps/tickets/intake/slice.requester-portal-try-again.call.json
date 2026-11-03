@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The requester view shows errors, not an empty list",
+        "description": "**Why it matters**\nThe person who asked opens their request to see shared papers. When the read fails, the page says nothing is shared. They think Legal sent nothing.\n\n**What changes**\n- When the documents read is refused or fails, it shows the reason.\n- Send Answer does not take an answer with no status as success.\n\n**Done when**\n- Make the documents read fail. The view shows an error.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- RequesterPortal.tsx takes only the data of the documents read, never its error.\n- Gaps in prd-work/gaps/gaps.json: rule-differs:screen.requester-portal.not-ok-answer.\n\n**Book:** `legal-request`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.requester-portal-try-again"
+      }
+    ]
+  }
+}

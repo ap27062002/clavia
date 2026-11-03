@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Mark as Completed uses the right word, and every change shows",
+        "description": "**Why it matters**\nLegal reads the thread to know what happened to a request. Two field changes leave no line there. Mark as Completed says Signed even on an advice ask, and shows a raw error with no way forward.\n\n**What changes**\n- A change to the main document or to the obligations writes its own line in the thread.\n- Mark as Completed names the status in words that fit the kind of request.\n- When papers are not signed yet, the screen says so in plain words and offers a way forward.\n\n**Done when**\n- Change the main document. A line for it shows in the thread.\n- Change the obligations. A line for it shows in the thread.\n- Mark an advice request as completed. No screen says Signed.\n- Mark a request whose papers are not yet signed as completed. The screen explains what to do.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Update Field v11 writes no activity line for mainDocumentId and obligations.\n- Status label: REQUEST_STATUS_LABEL.done in the frontend reads Signed.\n- Gaps in prd-work/gaps/gaps.json: rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed, seed:legal-activity-eighteen-of-the-twenty.\n\n**Book:** `legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line`, `legal-activity.legal-intake-update-field`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-legal-intake-update-field"
+      }
+    ]
+  }
+}

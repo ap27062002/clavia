@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Adding to the deal team keeps the role, and works for every lawyer",
+        "description": "**Why it matters**\nLegal adds people to a deal team so everyone knows who plays which part. Today every person is added with no title, on the business side. Some lawyers cannot add anyone at all.\n\n**What changes**\n- The Add Person picker sends the title and the side the person plays on this deal.\n- A lawyer without the platform right to view users can still add a person.\n\n**Done when**\n- Add a person to the deal team as a lawyer. The entry shows their title and the right side.\n- As a lawyer without view rights on users, add a person. It works.\n\n**Where it stands**\nNot started. The rule is decided. Test the second gap again with a lawyer who has the Legal role: the only proof is one test run.\n\n**For the developer**\n- Change Deal Team v0 reads the added user with the platform Fetch User step, which needs VIEW on users.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-activity-a-deal-team-entry-dec-2026-10, seed:legal-activity-add-a-stakeholder-fails.\n\n**Book:** `legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side`, `legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-legal-intake-change-deal-team"
+      }
+    ]
+  }
+}

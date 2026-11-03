@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A person named on a request sees that line, and can reply to it",
+        "description": "**Why it matters**\nPeople outside Legal are named so they see a question meant for them. Today a tag shows them nothing, unless the line is a reply. They also have no way to answer.\n\n**What changes**\n- The requester view shows a person every line they are named in, internal notes too.\n- The server sends a named line to that person, and no other internal line.\n- A named person can reply to the line from the requester view.\n\n**Done when**\n- Tag a person outside Legal in an internal note. In their view, the note shows.\n- As that person, read the thread with a direct call. No other internal note comes back.\n- As that person, reply to the note. The reply shows in the thread.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- The requester view reads with portal-only on, so internal lines never arrive.\n- Messages keep only rows where internal is false. Nothing reads mentions.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-activity-an-internal-note-is, seed:legal-activity-no-reply-path-exists-legal-activity-legal, seed:legal-activity-the-requester-view-s-dec-2026-11.\n\n**Book:** `legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-messages-column"
+      }
+    ]
+  }
+}

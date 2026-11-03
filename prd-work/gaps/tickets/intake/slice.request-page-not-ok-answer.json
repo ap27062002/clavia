@@ -1,0 +1,24 @@
+{
+  "kind": "build",
+  "title": "The request page shows errors, not an empty documents tab",
+  "why": "Legal opens a request to work on its papers. When the documents read fails, the tab says there are no documents. A failed upload also loses the words the person typed.",
+  "change": [
+    "When the documents read is refused or fails, the tab shows the reason, not No documents yet.",
+    "An answer with no status is not taken as success.",
+    "A failed upload keeps the version name and comment the person typed."
+  ],
+  "done_when": [
+    "Make the documents read fail. The tab shows an error.",
+    "Make an upload of a new version fail. The dialog stays open with the typed words."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "RequestPage.tsx never reads the documents read error.",
+    "Gaps in prd-work/gaps/gaps.json: rule-differs:screen.request-page.not-ok-answer."
+  ],
+  "book": [
+    "legal-document.add",
+    "legal-request"
+  ],
+  "key": "slice.request-page-not-ok-answer"
+}

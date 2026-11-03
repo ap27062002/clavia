@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "A Word edit brought back records who last edited it",
+        "description": "**Why it matters**\nWhen a file edited in Word comes back as a new version, nothing records who edited it last. The book also says this step is not built, though it runs every 5 minutes.\n\n**What changes**\n- Each new version sets who last edited the document, and when.\n- The book page for bringing a Word edit back says it is built, and how.\n\n**Done when**\n- Edit a document in Word and wait for it to come back. The document shows who edited it last.\n- The book check passes with the page marked as built.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Editor Sync runs every 5 minutes and calls SharePoint sync. A file idle 10 minutes comes back as Edited in Word.\n- No run and no screen writes lastEdited.\n- Gaps in prd-work/gaps/gaps.json: missing-action:legal-document.reclaim-as-version, seed:legal-document-legal-document-lastedited-is.\n\n**Book:** `legal-document.reclaim-as-version`, `legal-document`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-document-reclaim-as-version"
+      }
+    ]
+  }
+}
