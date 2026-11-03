@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -31,6 +31,7 @@ import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePl
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
+import { archiveWords, NOT_CHANGED, oneAtATime, restoredVersionWords, titleMenuItems, unarchiveWords, type TitleMenuItem } from '@/clavia/playbooks/playbookTitleMenu'
 
 const PLACEHOLDER = 'Untitled playbook'
 
@@ -38,11 +39,8 @@ const PLACEHOLDER = 'Untitled playbook'
 export const RENAME_FAILED = "Couldn't rename this artifact. Try again."
 export const OPEN_VERSION_FAILED = "Couldn't open this version"
 
-/** An archived playbook's way back. Not "Restore to drafts": a published one comes back published. */
+/** An archived playbook's way back; it always comes back as a draft (`unarchiveWords`). */
 export const RESTORE = 'Restore'
-/** What Restore did, read from the version it had published: the archive automation's unarchive. */
-export const restoredWords = (publishedVersion: number | null | undefined) =>
-  publishedVersion != null ? 'Restored. It is published again.' : 'Restored to drafts.'
 
 /**
  * The name, renamed where it is written. Nothing is saved while it is typed: Enter or
@@ -197,6 +195,13 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const mine = owner && !!row && isOwner(row, me.userId)
   const { clone, cloning } = useClonePlaybook()
   const { archive } = useArchivePlaybook()
+  const { restore: restoreVersion } = useRestorePlaybookVersion()
+  // Archive, Restore or Restore version while its call is out (`oneAtATime`)
+  const busy = useRef(false)
+  const [running, setRunning] = useState<'archive' | 'restore' | 'restore-version' | null>(null)
+  // The archive call has answered but the re-read that shows the playbook as archived has not
+  // landed yet: Archive must not run again in that gap. Cleared once it reads archived.
+  const [archiveLanding, setArchiveLanding] = useState(false)
   const refresh = useRefresh()
   const playbookThread = useChatStore((s) => s.playbookThread)
   const navigate = useNavigate()
@@ -214,6 +219,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const latest = owner && current === last
   // an archived playbook reads only, and Restore is the way back to work on it (PB-10)
   const archived = row?.status === 'archived'
+  useEffect(() => {
+    if (archived) setArchiveLanding(false)
+  }, [archived])
   const editable = latest && !archived
   // the owner reading an older version is told so, with the way back (PB-16)
   const viewingOld = owner && current !== last
@@ -379,54 +387,126 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
 
-  // The archive automation's unarchive puts a playbook back to `live` when it has a published
-  // version and to `draft` when it never had one (lb-playbook-archive), so it is "Restore",
-  // and the toast says where it went (PB-09)
-  const restore = async () => {
-    try {
-      await archive({ playbookKey: pb.id, action: 'unarchive' })
+  // Restore on an archived playbook: the archive automation's unarchive always brings it back as
+  // a draft (obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft),
+  // and the screen says so only when the answer says it unarchived (`unarchiveWords`); the
+  // playbook and the list are read again either way (.r.the-screen-reads-it-again-and-says-so).
+  const restore = () =>
+    oneAtATime(busy, setRunning, 'restore', async () => {
+      if (!mine || !archived) return
+      try {
+        const result = await archive({ playbookKey: pb.id, action: 'unarchive' })
+        toast(unarchiveWords(result).words)
+      } catch (failure) {
+        toast(failureMessage(failure, NOT_CHANGED))
+      }
       refresh(ENTITY.playbook)
       reload()
-      toast(restoredWords(row?.published_version))
-    } catch (failure) {
-      toast(failureMessage(failure, 'This playbook could not be changed.'))
-    }
-  }
+    })
+
+  // Archive, on purpose, from the title menu (obj-lb-playbook.lb-playbook-archive-archive): the
+  // owner's, on a playbook not archived. What is typed and not saved yet is written first, so
+  // nothing lands in the playbook after it is read-only. Only the status changes; the sheet then
+  // reads as archived, with Restore as the way back. One press runs once, and the item reads
+  // "Archiving…" (as Clone reads "Cloning…").
+  const onArchive = () =>
+    oneAtATime(busy, setRunning, 'archive', async () => {
+      if (!mine || archived || archiveLanding) return
+      if (await saveNow()) {
+        clearSaveError()
+        return void toast("Couldn't save your last changes, so the playbook was not archived. Try again.")
+      }
+      try {
+        const result = await archive({ playbookKey: pb.id, action: 'archive' })
+        const said = archiveWords(result, pb.name)
+        if (said.ok) setArchiveLanding(true)
+        toast(said.words)
+      } catch (failure) {
+        toast(failureMessage(failure, NOT_CHANGED))
+      }
+      refresh(ENTITY.playbook)
+      reload()
+    })
+
+  // Restore version (obj-lb-playbook.lb-playbook-restore-version): the older version on screen
+  // is written back into the draft. Typing not saved yet is saved first (.r.two-restores-at-once);
+  // nothing is published, so the version number stays and Publish offers the change. Then the
+  // sheet goes back to the newest, which now holds that version's clauses. A refusal (an archived
+  // playbook: "Restore it to a draft first.") shows the automation's own words.
+  const onRestoreVersion = () =>
+    oneAtATime(busy, setRunning, 'restore-version', async () => {
+      const n = versions[current]?.number
+      if (!owner || archived || !viewingOld || n == null) return
+      if (await saveNow()) {
+        clearSaveError()
+        return void toast("Couldn't save your last changes, so the version was not restored. Try again.")
+      }
+      // the clause titles as they read before the restore, to name any the automation kept
+      const titles = new Map(pb.clauses.map((c) => [c.id, c.topic]))
+      try {
+        const result = await restoreVersion({ playbookKey: pb.id, number: n })
+        setVersion(null)
+        toast(restoredVersionWords(n, result, (key) => titles.get(key)))
+      } catch (failure) {
+        toast(failureMessage(failure, 'This version could not be restored.'))
+      }
+      refresh(ENTITY.playbook, ENTITY.playbookClause)
+      reload()
+    })
 
   const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }
-  // The enterprise chat's title menu (ArtifactTitleMenuRows): the owner gets Rename (not on an
-  // older version), Versions (once there is one), Clone, then Delete below a rule; anyone
-  // else Clone alone.
-  const titleMenu: MenuEntry[] = !mine
-    ? [cloneItem]
-    : [
-        ...(editable ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
-        ...(versions.length > 0
-          ? [
-              {
-                label: 'Versions',
-                icon: 'files',
-                run: () => {},
-                sub: (closeAll) => (
-                  <VersionRows
-                    versions={versions}
-                    current={current}
-                    role="menuitem"
-                    onPick={(i) => {
-                      closeAll()
-                      pick(i)
-                    }}
-                  />
-                ),
-              } as MenuEntry,
-            ]
-          : []),
-        cloneItem,
-        // an archived playbook's way back, now the list's row menu is Copy Link and Download
-        ...(archived ? [{ label: RESTORE, icon: 'retry', run: () => void restore() } as MenuEntry] : []),
-        { rule: true },
-        { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
-      ]
+  const versionsItem: MenuEntry = {
+    label: 'Versions',
+    icon: 'files',
+    run: () => {},
+    sub: (closeAll) => (
+      <VersionRows
+        versions={versions}
+        current={current}
+        role="menuitem"
+        onPick={(i) => {
+          closeAll()
+          pick(i)
+        }}
+      />
+    ),
+  }
+  // The enterprise chat's title menu (ArtifactTitleMenuRows), with the book's own items: the
+  // owner gets Rename (not on an older version), Versions (once there is one), Restore version
+  // (on an older version), Clone, Archive or Restore, then Delete below a rule; anyone else
+  // Clone (`titleMenuItems` holds the rules).
+  const entries: Record<TitleMenuItem, MenuEntry[]> = {
+    rename: [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) }],
+    versions: [versionsItem],
+    'restore-version': [
+      {
+        label: running === 'restore-version' ? 'Restoring…' : 'Restore version',
+        icon: 'retry',
+        disabled: running != null,
+        run: () => void onRestoreVersion(),
+      },
+    ],
+    clone: [cloneItem],
+    archive: [
+      {
+        label: running === 'archive' || archiveLanding ? 'Archiving…' : 'Archive',
+        icon: 'archive',
+        disabled: running != null || archiveLanding,
+        run: () => void onArchive(),
+      },
+    ],
+    // an archived playbook's way back, now the list's row menu is Copy Link and Download
+    restore: [{ label: running === 'restore' ? 'Restoring…' : RESTORE, icon: 'retry', disabled: running != null, run: () => void restore() }],
+    delete: [{ rule: true }, { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) }],
+  }
+  const titleMenu: MenuEntry[] = titleMenuItems({
+    mine,
+    editor: owner,
+    editable,
+    hasVersions: versions.length > 0,
+    viewingOld,
+    archived,
+  }).flatMap((item) => entries[item])
   // beside the chat, and for anyone but the owner, once there are two versions to switch
   // between; never on the link page, which is one version
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
@@ -594,8 +674,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               </span>
               {mine && (
                 <span className="ver-banner-a">
-                  <button className="btn" type="button" onClick={() => void restore()}>
-                    {RESTORE}
+                  <button className="btn" type="button" disabled={running != null} onClick={() => void restore()}>
+                    {running === 'restore' ? 'Restoring…' : RESTORE}
                   </button>
                 </span>
               )}
