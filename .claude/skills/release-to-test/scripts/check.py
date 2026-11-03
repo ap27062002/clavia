@@ -380,7 +380,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
     for txt in proof_steps:
         named = [p for p in re.findall(r"proof\.[a-z0-9-]+", txt)]
         if not named or not all(p in S["proofs"] for p in named):
-            bad.append(f"[proof] step names no proof of proofs.md: {txt[:60]}")
+            bad.append(f"[proof] step names no agreed proof row of the slice in <book>/proofs.md: {txt[:60]}")
     add("L08", True, "undo: one step per released item and move, one for data written while live, then a proof", bad)
 
     # ---- L09 undo tested before ready

@@ -26,6 +26,18 @@ Book -> Atlas (`plan`):
   call, while a field or option name in product-book.json is not live there
   (`common.settings_not_live`): those names were copied once from a board people keep changing.
 
+Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`):
+    python3 sync_atlas.py titles --work <work> --book <book> --feature feat.emails
+    python3 sync_atlas.py plan-feature --work <work> --book <book> --feature feat.emails \
+        --project-id <id> --existing existing.json --live-fields live-fields.json
+    python3 sync_atlas.py fill --call call.json --results reply1.json [reply2.json ...]
+  The feature ticket, and one work ticket per slice under it, titled `Feature | Scope | Screen ›
+  Control | What`: the Feature option, the scope row (left out when it repeats the feature), the
+  control the book's started_from names (left out when none), and a plain sentence from
+  <work>/gaps/titles.json (agent `agents/ticket-titler.md` writes them; `titles --check` checks it). A new parent's key is
+  only known once its call answers, so a child carries `{{key:<idempotencyKey>}}` and `fill`
+  swaps it for the real key before the child's call is sent.
+
 Atlas -> book (`decision`):
     python3 sync_atlas.py decision --book <book> --slice <slice-id> --question q.<id> \
         --pm "<pm name>" --answer-file answer.md [--date 2026-10-19]
@@ -39,10 +51,10 @@ update at all. `decision` refuses to overwrite a decision file that already exis
 --force is given.
 
 Every sub-issue `plan` prints -- create or update -- is a team-ready ticket on its own, never a
-thin stub someone has to rewrite by hand before a Dev/Designer/PM can start from it (the cost
+thin stub someone has to rewrite by hand before a Dev or PM can start from it (the cost
 of an older loader: about 110 content tickets rewritten by hand
 because an older loader made sub-issues with no project, an id-first title and a gap-list-only
-body, every one of them in Dev Todo even when the fix changes a screen). `check_slice_shape`
+body). `check_slice_shape`
 below is the one place that rule is enforced, so a future change to this file cannot bring that
 shape back without a planted test noticing.
 
@@ -53,7 +65,14 @@ the tracker.
   ticket.json holds: kind (build or question), title, why (who it is for and what goes wrong
   for them), change (build) or question and options (question), done_when, and optionally
   now (where it stands), details (for the developer), book (book ids), parent, priority,
-  issue (to update instead of create) and key (its idempotency key). The top of the body is
+  issue (to update instead of create) and key (its idempotency key). The tracker fields:
+  type (a key of atlas.options.category, needed on a create), dev_category (a key of
+  atlas.options.dev_category, needed on a build create; a question is Product), severity
+  (default normal), status (a key of atlas.statuses; default awaiting-pm for a question,
+  dev-todo for a build), part (a book part, for Area), book_id (the Book id field) and
+  feature (a feature id, for the assignees in atlas.assignees_by_feature). Watchers come from
+  atlas.watchers and links from app.repo_file_url. An update sets only the fields it names.
+  Each field a create leaves unset is printed on stderr as a "left out" line. The top of the body is
   plain words only; `check_ticket` refuses book ids, code and raw ids there, and caps the
   words. Team and project always come from product-book.json.
 
@@ -65,8 +84,8 @@ removed, or a parent left open after all its children closed. It prints the upda
 calls that move tickets into the project, and nothing else.
 
 `plan --update` also moves an existing ticket's status, but only while its own status is still
-one `plan` sets on its own (Dev Todo, Design Todo or Awaiting Customer). A ticket a person moved
-on is never moved back.
+one `plan` sets on its own (Dev Todo or Awaiting Customer), and only when that status means
+another step. A ticket a person moved on is never moved back.
 """
 import argparse
 import json
@@ -101,33 +120,32 @@ def read_json(p):
         return json.load(fh)
 
 
-def check_slice_shape(*, book_id, title, body, has_project, status, needs_pm, is_screen_change):
+def check_slice_shape(*, book_id, title, body, has_project, status, needs_pm, title_has_id=True):
     """Refuses (raises `ShapeError`) a slice sub-issue call that would repeat an old miss that
     had to be fixed by hand: no project, an id-first title, a body
-    with nothing but a gap list, or a screen-changing slice left in Dev Todo. Called on every
+    with nothing but a gap list, or a slice with a PM question not left for the PM. Called on every
     create and update `plan_calls` builds for a slice -- there is no second
     code path that can print a slice call this check did not see."""
     errors = []
     if not has_project:
         errors.append("no projectId set on this sub-issue (Atlas sub-issues do not take the "
                        "parent's project on their own)")
-    if title.lstrip().startswith("["):
+    if title_has_id and title.lstrip().startswith("["):
         errors.append(f"title {title!r} puts the book id first; plain words must come first, "
                        f"the id last: \"... [{book_id}]\"")
-    if f"[{book_id}]" not in title:
+    if title_has_id and f"[{book_id}]" not in title:
         errors.append(f"title {title!r} does not carry its book id as [{book_id}]")
+    if not title_has_id:
+        errors += [f"title {title!r} {p}" for p in title_problems(title)]
     missing = [h for h in REQUIRED_BODY_SECTIONS if h not in body]
     if missing:
         errors.append(f"body is missing {missing} -- a gap list alone is not a ticket a "
-                       "Dev/Designer/PM can start from")
+                       "Dev or PM can start from")
     # `status=None` means this call does not set or claim a status at all (an existing ticket
-    # a person already moved past Dev Todo/Design Todo/Awaiting Customer, left untouched on
-    # purpose) -- the status rules below only apply to a call that is actually setting one.
-    if status is not None:
-        if needs_pm and status != "awaiting-pm":
-            errors.append(f"needs a PM answer but status is {status!r}, not awaiting-pm")
-        if not needs_pm and is_screen_change and status == "dev-todo":
-            errors.append("changes a screen but was sent to Dev Todo instead of Design Todo")
+    # a person already moved past Dev Todo/Awaiting Customer, left untouched on
+    # purpose) -- the status rule below only applies to a call that is actually setting one.
+    if status is not None and needs_pm and status != "awaiting-pm":
+        errors.append(f"needs a PM answer but status is {status!r}, not awaiting-pm")
     if errors:
         raise ShapeError(f"{book_id}: " + "; ".join(errors))
 
@@ -270,7 +288,51 @@ def pm_question_for(s, gaps_by_id, book=None):
     return questions
 
 
-def slice_description(module, s, gaps_by_id, book=None):
+_EXAMPLES = {}
+
+
+def book_examples(book, rule_id):
+    """The book's worked examples for one rule, each {given, when, then}, read once per book."""
+    if book not in _EXAMPLES:
+        found = {}
+        for root, _dirs, files in os.walk(book):
+            for name in files:
+                if name.endswith(".md"):
+                    with open(os.path.join(root, name), encoding="utf-8", errors="replace") as fh:
+                        for block in re.findall(r"^```example\n(.*?)^```", fh.read(), re.M | re.S):
+                            rules = re.search(r"^rules:\s*\[(.*?)\]", block, re.M)
+                            when = re.search(r"^when:\s*(.+)$", block, re.M)
+                            ex = {"given": _yaml_list(block, "given"), "when": when.group(1).strip() if when else "",
+                                  "then": _yaml_list(block, "then")}
+                            for rid in (rules.group(1).split(",") if rules else []):
+                                found.setdefault(rid.strip(), []).append(ex)
+        _EXAMPLES[book] = found
+    return _EXAMPLES[book].get(rule_id, [])
+
+
+def _yaml_list(block, key):
+    m = re.search(rf"^{key}:\s*\n((?:\s+-\s.*\n?)+)", block, re.M)
+    return [line.strip()[2:].strip() for line in m.group(1).splitlines() if line.strip()] if m else []
+
+
+def how_to_check(rows, book, most=3):
+    """Checks a person can run, from the book's examples for the slice's rules; [] when it has none."""
+    out, seen = [], set()
+    for r in rows:
+        for ex in book_examples(book, r["book_id"]):
+            key = (ex["when"], tuple(ex["then"]))
+            if key in seen or not ex["when"]:
+                continue
+            seen.add(key)
+            given = "; ".join(ex["given"])
+            out.append(f"{len(seen)}. " + (f"Given {given}. " if given else "") + f"When {ex['when']}:")
+            out += [f"   - {t}" for t in ex["then"]]
+            if len(seen) == most:
+                return out
+    return out
+
+
+def slice_description(module, s, gaps_by_id, book=None, plain=False):
     """The team-ready ticket body, built only from
     `gaps_by_id` -- never a guess. A fact the gap rows do not carry (how to click through the
     check in the app, which screen it is on) says "unknown" plainly, rather than inventing a
@@ -278,11 +340,12 @@ def slice_description(module, s, gaps_by_id, book=None):
     rows = [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id]
     needs_pm = s["needs_pm"]
     is_screen_change = common.touches_screen(rows)
-    who = common.who_starts_for(needs_pm, is_screen_change)
+    who = "PM" if needs_pm else "Dev"
 
+    tag = (lambda r: "") if plain else (lambda r: f"`{r['book_id']}`: ")
     lines = ["**What is wrong today**"]
     for r in rows:
-        lines.append(f"- `{r['book_id']}`: {r['code_does']}")
+        lines.append(f"- {tag(r)}{r['code_does']}")
     lines.append("")
 
     lines.append("**What it should do**")
@@ -290,7 +353,7 @@ def slice_description(module, s, gaps_by_id, book=None):
         says = r["target_says"]
         if says.startswith("[decided]"):
             says = says[len("[decided]"):].strip()
-        lines.append(f"- `{r['book_id']}`: {says}")
+        lines.append(f"- {tag(r)}{says}")
     lines.append("")
 
     for pmq in pm_question_for(s, gaps_by_id, book=book):
@@ -301,16 +364,21 @@ def slice_description(module, s, gaps_by_id, book=None):
         lines.append("")
 
     lines.append("**How to check it**")
-    lines.append(
-        f"unknown -- sync_atlas.py builds this body from `{common.work_folder_name()}/gaps/gaps.json` only, which "
-        "holds no click-through steps; add them from the book's own examples/answers pages "
-        "before a Dev/Designer picks this up, or leave this line as the open question it is."
-    )
+    checks = how_to_check(rows, book) if plain and book else []
+    if checks:
+        lines += checks
+    elif plain:
+        lines.append("The book has no worked example for these rules yet. Write one in the book first.")
+    else:
+        lines.append(
+            f"unknown -- sync_atlas.py builds this body from `{common.work_folder_name()}/gaps/gaps.json` only, which "
+            "holds no click-through steps; add them from the book's own examples/answers pages "
+            "before a Dev picks this up, or leave this line as the open question it is."
+        )
     if is_screen_change:
         lines.append(
-            f"Before the build, dev-loop's test writer turns these into rows in "
-            f"`{common.work_folder_name()}/slices/{s['slice']}/screen-rows.md`: a start address, an input and the "
-            "exact text the screen must show, with one row per branch of a message built from per-item outcomes."
+            f"The tests for this change are the agreed rows of `{common.book_folder_name()}/proofs.md` that prove "
+            "the rules below. Each row names the screen to open and the text it must show."
         )
     lines.append("")
 
@@ -329,6 +397,8 @@ def slice_description(module, s, gaps_by_id, book=None):
     lines.append("**Book**")
     paths = sorted({common.book_path_for_row(r) for r in rows})
     lines.append(f"`{s['slice']}` · " + ", ".join(f"`{p}`" for p in paths))
+    if plain:
+        lines.append("Rules: " + ", ".join(f"`{r['book_id']}`" for r in rows))
 
     return "\n".join(lines)
 
@@ -372,6 +442,13 @@ def _project_of(row):
     return p.get("id") if isinstance(p, dict) else p
 
 
+def status_moves(row, status_key):
+    """True when `plan --update` may move this ticket to `status_key`: plan set its status
+    itself, and it reads as another key now."""
+    have = common.ticket_status_key(row)
+    return have in common.AUTO_SET_STATUSES and have != status_key
+
+
 def changed_fields(row, want):
     """The part of `want` (one ticket as plan would write it) that differs from `row`, the
     ticket as the list tool read it. A field the row does not hold counts as changed."""
@@ -390,6 +467,28 @@ def changed_fields(row, want):
     return out
 
 
+def people_fields(assignees, watchers, row=None):
+    """Assignees and watchers for one item. A create (no `row`) gets both. An update fills
+    assignees only while the ticket read has none, and adds watchers it is missing, because
+    the tracker replaces the whole list: a person's own pick is never overwritten, and a row
+    read without the list is left alone."""
+    out = {}
+    if row is None:
+        if assignees:
+            out["assignees"] = list(assignees)
+        if watchers:
+            out["watchers"] = list(watchers)
+        return out
+    if assignees and "assignees" in row and not row["assignees"]:
+        out["assignees"] = list(assignees)
+    have = row.get("watchers")
+    if watchers and isinstance(have, list):
+        missing = [w for w in watchers if w not in have]
+        if missing:
+            out["watchers"] = list(have) + missing
+    return out
+
+
 def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
                update=False, book=None):
     """{"creates": [...], "updates": [...]}: the create_issues and update_issues items that
@@ -398,8 +497,9 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
     `existing_rows` are the project's tickets as the list tool returns them (with
     description, customFields and project). A ticket is matched by its Book id field. An
     update names only the fields that differ, and a ticket with none is left out. Status is
-    sent only with `update=True`, and only while the ticket's own status is one plan sets
-    itself (AUTO_SET_STATUSES): a ticket a person moved on is never moved back.
+    sent only with `update=True`, only while the ticket's own status is one plan sets
+    itself (AUTO_SET_STATUSES), and only when it reads as another key: a ticket a person moved
+    on is never moved back, and a ticket in an old status (OLD_STATUS_KEYS) is never moved.
 
     Every slice ticket is checked by `check_slice_shape` first; one that breaks the
     team-ready shape raises `ShapeError` instead of being planned.
@@ -408,8 +508,10 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
     slices = result["slices"]
     creates, updates = [], []
 
-    def keep(want, row):
-        diff = changed_fields(row, want)
+    watchers = common.atlas_setting("ATLAS_WATCHERS")
+
+    def keep(want, row, assignees=()):
+        diff = dict(changed_fields(row, want), **people_fields(assignees, watchers, row))
         if diff:
             updates.append(dict(issue=row["key"], **diff))
 
@@ -427,15 +529,15 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
         keep(parent, parent_row)
         parent_ref = parent_row["key"]
     else:
-        creates.append(dict(parent, team=common.ATLAS_TEAM_ID,
+        creates.append(dict(parent, team=common.ATLAS_TEAM_ID, **people_fields((), watchers),
                             idempotencyKey=f"{idempotency_prefix}:{parent_book_id}"))
         parent_ref = NEW_PARENT
 
     for s in slices:
         book_id = common.book_id_of("slice", s["slice"])
         slice_rows = [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id]
-        is_screen_change = common.touches_screen(slice_rows)
-        status_key = common.status_for_slice(s["needs_pm"], is_screen_change)
+        assignees = common.assignees_for(slice_rows)
+        status_key = common.status_for_slice(s["needs_pm"])
         want = {
             "project": project_id,
             "title": f"{common.slice_title(s['slice'])} [{book_id}]",
@@ -447,23 +549,278 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
         }
         row = by_book_id.get(book_id)
         if row:
-            move_status = update and common.ticket_status_key(row) in common.AUTO_SET_STATUSES
+            move_status = update and status_moves(row, status_key)
             if move_status:
                 want["status"] = common.ATLAS_STATUS[status_key]
             check_slice_shape(book_id=book_id, title=want["title"], body=want["description"], has_project=True,
-                              status=status_key if move_status else None,
-                              needs_pm=s["needs_pm"], is_screen_change=is_screen_change)
-            keep(want, row)
+                              status=status_key if move_status else None, needs_pm=s["needs_pm"])
+            keep(want, row, assignees)
         else:
             check_slice_shape(book_id=book_id, title=want["title"], body=want["description"], has_project=True,
-                              status=status_key, needs_pm=s["needs_pm"], is_screen_change=is_screen_change)
+                              status=status_key, needs_pm=s["needs_pm"])
             want["status"] = common.ATLAS_STATUS[status_key]
             want["customFields"] += _fields(
                 ATLAS_DEV_CATEGORY_FIELD=dev_category_for(s),
-                ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION["Bug"])
+                ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION[common.category_for(slice_rows)])
+            links = common.book_links(sorted({common.book_path_for_row(r) for r in slice_rows}), book)
+            if links:
+                want["links"] = links
             creates.append(dict(want, team=common.ATLAS_TEAM_ID, parent=parent_ref,
+                                **people_fields(assignees, watchers),
                                 idempotencyKey=f"{idempotency_prefix}:{book_id}"))
     return {"creates": creates, "updates": updates}
+
+
+# ---- by feature: the feature ticket, then one work ticket per slice under it ----------------
+#
+# A person plans work by feature ("Emails"), never by stored table. So a feature's work tickets
+# sit right under one feature ticket, and the title says the rest, all read from the book:
+# `Emails | Snippets | Snippet row menu › Rename | <what>`. The last part is a plain sentence in
+# <work>/gaps/titles.json (written by an agent, checked here), never an id.
+
+def new_key(idempotency_key):
+    """The placeholder a child carries for a parent made in the same run. `fill` swaps it
+    for the parent's real key once the call that made the parent has answered."""
+    return "{{key:" + idempotency_key + "}}"
+
+
+PLACEHOLDER = re.compile(r"\{\{key:([^}]+)\}\}")
+
+
+def title_problems(title):
+    """Why a slice title is not one plain sentence a lead understands in 10 seconds."""
+    out = []
+    if not title or len(title) > TITLE_MAX_CHARS:
+        out.append(f"must be 1 to {TITLE_MAX_CHARS} characters, is {len(title or '')}")
+    if "[" in (title or ""):
+        out.append("has square brackets; the Book id field holds the id")
+    return out + plain_problems("title", title)
+
+
+def titles_todo(slices, gaps_by_id, titles):
+    """The slices with no good title yet, each with what its gap rows say, for the writer."""
+    todo = []
+    for s in slices:
+        have = titles.get(s["slice"])
+        if have and not title_problems(have):
+            continue
+        rows = [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id]
+        todo.append({"slice": s["slice"], "now": have, "problems": title_problems(have) if have else [],
+                     "rows": [{"book_says": r.get("target_says", ""), "code_does": r.get("code_does", "")}
+                              for r in rows]})
+    return todo
+
+
+def tree_parent_description(slices, titles):
+    """A feature or scope ticket's body: its work tickets by their titles, PM waits first."""
+    waiting = [s for s in slices if s["needs_pm"]]
+    ready = [s for s in slices if not s["needs_pm"]]
+    gap_count = sum(len(s["gaps"]) for s in slices)
+    lines = [f"**{len(slices)} tickets, {gap_count} gaps.** {len(ready)} ready to build, "
+             f"{len(waiting)} wait for a PM answer first.", ""]
+    for head, group in (("**Waiting for the PM**", waiting), ("**Ready to build**", ready)):
+        if group:
+            lines.append(head)
+            lines += [f"- {titles[s['slice']]}" for s in group]
+            lines.append("")
+    lines.append(f"Built from `{common.work_folder_name()}/gaps/gaps.json` by `sync_atlas.py plan-feature`.")
+    return "\n".join(lines)
+
+
+_STARTS = {}
+
+
+def _book_starts(book):
+    """(labels, action id -> its started_from), read once per book. labels holds each control's
+    label from screens/index.md and each screen's own name from the Screens tables in screens/."""
+    if book not in _STARTS:
+        labels, starts = {}, {}
+        screens_dir = os.path.join(book, "screens")
+        for name in sorted(os.listdir(screens_dir)) if os.path.isdir(screens_dir) else []:
+            if name.endswith(".md"):
+                for line in open(os.path.join(screens_dir, name), encoding="utf-8"):
+                    m = re.match(r"^\| (screen\.[a-z0-9-]+(?:\.[a-z0-9-]+)?) \| ([^|]+) \|", line)
+                    if m and m.group(1) not in labels:
+                        labels[m.group(1)] = m.group(2).strip()
+        for root, _dirs, files in os.walk(book):
+            for name in files:
+                if name.endswith(".md"):
+                    with open(os.path.join(root, name), encoding="utf-8", errors="replace") as fh:
+                        head = fh.read(4000)
+                    i = re.search(r"^id:\s*(\S+)", head, re.M)
+                    sf = re.search(r"^started_from:\s*\[(.*?)\]", head, re.M)
+                    if i and sf:
+                        starts[i.group(1)] = [x.strip() for x in sf.group(1).split(",") if x.strip()]
+        _STARTS[book] = (labels, starts)
+    return _STARTS[book]
+
+
+API_CALL = re.compile(r"^(GET|POST|PUT|PATCH|DELETE)\b")
+MAX_LABEL_WORDS = 6
+
+
+def screen_name(control_id, labels):
+    """`screen.campaigns-smart-sc-id.abort-campaign` -> `Smart campaign page › Abort Campaign`: the
+    screen's own name from the book's Screens table (its id in words when it has none), and the
+    control's label cut to its first choice and the last step of a menu path, with no note in
+    brackets. An API call or a label over 6 words gives the screen alone."""
+    parts = control_id.split(".")
+    short = lambda text: re.split(r",\s|\s/\s", re.sub(r"\s*\(.*?\)", "", text))[0].strip()
+    label = short(labels.get(control_id) or (parts[2].replace("-", " ").capitalize() if len(parts) > 2 else ""))
+    label = label.split(" > ")[-1].strip()  # a menu path keeps its last step
+    if API_CALL.match(label) or len(label.split()) > MAX_LABEL_WORDS:
+        label = ""  # an API path or a sentence is no control name; the screen alone says where
+    screen_id = ".".join(parts[:2])
+    screen = short(labels.get(screen_id) or parts[1].replace("-", " ").capitalize())
+    return f"{screen} › {label}" if label else screen
+
+
+MAX_START_CONTROLS = 3
+
+
+def where_for(rows, book):
+    """The screen control most of a slice's rows start from, by the book's started_from. A row
+    that is itself a screen control counts 3 times. None when no row reaches a screen."""
+    if not book:
+        return None
+    labels, starts = _book_starts(book)
+    votes = {}
+    for r in rows:
+        b = r.get("book_id", "")
+        if b.startswith("screen."):
+            controls, weight = [b], 3
+        else:
+            controls = [c for c in starts.get(".".join(b.split("~")[0].split(".")[:2]), []) if c.startswith("screen.")]
+            action = ".".join(b.split("~")[0].split(".")[:2])
+            thing = set(action.split(".")[0].split("-"))
+            rule = b.split(".r.", 1)[1] if ".r." in b else ""
+            words = {w for w in re.split(r"[.~-]", rule) if len(w) > 3 and w not in thing}
+            named = [c for c in controls if any(w in c.split(".")[-1] for w in words)]
+            if not named:  # then the action's own verb: campaign-delete -> the Delete controls
+                verb = {w for w in action.split(".")[-1].split("-") if len(w) > 3 and w not in thing}
+                named = [c for c in controls if any(w in c.split(".")[-1] for w in verb)]
+            # the control the rule's own words name; else every control, but only when there are
+            # few, since an action started from many places names none of them on its own
+            controls, weight = (named, 2) if named else ((controls, 1) if len(controls) <= MAX_START_CONTROLS else ([], 0))
+        for c in controls:
+            name = screen_name(c, labels)
+            votes[name] = votes.get(name, 0) + weight
+    return max(votes, key=votes.get) if votes else None  # a tie goes to the control the book lists first
+
+
+def ticket_title(label, scope, where, what):
+    """`Emails | Snippets | Snippet row menu › Rename | <what>`. The scope is left out when it
+    repeats the feature, and the screen when no row reaches one."""
+    scope_name = common.scope_title(scope) if scope else None
+    if scope_name and label and scope_name.lower() == label.lower():
+        scope_name = None
+    return " | ".join(x for x in (label, scope_name, where, what) if x)
+
+
+def feature_label(feature):
+    return common.ATLAS_FEATURE_OPTION.get(feature) or common.module_title(feature.split(".", 1)[-1])
+
+
+def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
+                       titles, update=False, book=None):
+    """{"creates": [...], "updates": [...]} for one feature page: the feature ticket, and one work
+    ticket per slice under it, titled `Feature | Scope | Screen › Control | What` (`ticket_title`).
+    A ticket is matched by its Book id field (the feature id, or `slice.<id>`), so a rerun updates.
+    Refuses (ShapeError) while any slice has no good title in `titles`, and names them."""
+    missing = titles_todo(result["slices"], gaps_by_id, titles)
+    if missing:
+        raise ShapeError(f"{len(missing)} slice(s) of {feature} have no good title in titles.json: "
+                         + ", ".join(m["slice"] for m in missing[:10])
+                         + ". Run `sync_atlas.py titles --todo` and write them first")
+    by_book_id = {common.ticket_book_id(r): r for r in existing_rows if common.ticket_book_id(r)}
+    watchers = common.atlas_setting("ATLAS_WATCHERS")
+    label = common.ATLAS_FEATURE_OPTION.get(feature)
+    creates, updates = [], []
+
+    def file(want, book_id, parent, assignees):
+        row = by_book_id.get(book_id)
+        if row:
+            diff = dict(changed_fields(row, want), **people_fields(assignees, watchers, row))
+            if diff:
+                updates.append(dict(issue=row["key"], **diff))
+            return row["key"]
+        key = f"{idempotency_prefix}:{book_id}"
+        item = dict(want, team=common.ATLAS_TEAM_ID, idempotencyKey=key, **people_fields(assignees, watchers))
+        if parent:
+            item["parent"] = parent
+        creates.append(item)
+        return new_key(key)
+
+    rows_of = {s["slice"]: [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id] for s in result["slices"]}
+    all_rows = [r for rs in rows_of.values() for r in rs]
+    owners = common.assignees_for([{"feature": feature}])
+    feature_ref = file({
+        "project": project_id,
+        "title": feature_label(feature),
+        "description": tree_parent_description(result["slices"], titles),
+        "customFields": _fields(ATLAS_BOOK_ID_FIELD=feature, ATLAS_FEATURE_FIELD=label,
+                                ATLAS_AREA_FIELD=common.area_option_for(all_rows)),
+    }, feature, None, owners)
+
+    for s in sorted(result["slices"], key=lambda s: (common.feature_of(rows_of[s["slice"]]) or "", s["slice"])):
+        book_id = common.book_id_of("slice", s["slice"])
+        rows = rows_of[s["slice"]]
+        status_key = common.status_for_slice(s["needs_pm"])
+        want = {
+            "project": project_id,
+            "title": ticket_title(label or feature_label(feature), common.feature_of(rows),
+                                  where_for(rows, book), titles[s["slice"]]),
+            "description": slice_description(feature, s, gaps_by_id, book=book, plain=True),
+            "priority": common.ticket_priority(s.get("level", "main"), s["severity"]),
+            "customFields": _fields(ATLAS_BOOK_ID_FIELD=book_id, ATLAS_FEATURE_FIELD=label,
+                                    ATLAS_SEVERITY_FIELD=common.ATLAS_SEVERITY_OPTION[s["severity"]],
+                                    ATLAS_AREA_FIELD=common.area_option_for(rows)),
+        }
+        row = by_book_id.get(book_id)
+        move_status = row is None or (update and status_moves(row, status_key))
+        check_slice_shape(book_id=book_id, title=titles[s["slice"]], body=want["description"], has_project=True,
+                          status=status_key if move_status else None, needs_pm=s["needs_pm"], title_has_id=False)
+        if move_status:
+            want["status"] = common.ATLAS_STATUS[status_key]
+        if row is None:
+            want["customFields"] += _fields(
+                ATLAS_DEV_CATEGORY_FIELD=dev_category_for(s),
+                ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION[common.category_for(rows)])
+            links = common.book_links(sorted({common.book_path_for_row(r) for r in rows}), book)
+            if links:
+                want["links"] = links
+        file(want, book_id, feature_ref, common.assignees_for(rows))
+    return {"creates": creates, "updates": updates}
+
+
+def tree_batches(plan):
+    """The tree plan as tool calls, parents before children: each create_issues call holds
+    only items whose parent already exists or was made by an earlier call. Then the updates."""
+    made, waiting, calls = set(), list(plan["creates"]), []
+    while waiting:
+        ready = [c for c in waiting if not PLACEHOLDER.fullmatch(c.get("parent") or "")
+                 or PLACEHOLDER.fullmatch(c["parent"]).group(1) in made]
+        if not ready:
+            raise ShapeError("a planned ticket names a parent this plan never makes")
+        for i in range(0, len(ready), CREATES_PER_CALL):
+            calls.append({"tool": "create_issues", "args": {"issues": ready[i:i + CREATES_PER_CALL]}})
+        made |= {c["idempotencyKey"] for c in ready}
+        waiting = [c for c in waiting if c not in ready]
+    for i in range(0, len(plan["updates"]), UPDATES_PER_CALL):
+        calls.append({"tool": "update_issues", "args": {"updates": plan["updates"][i:i + UPDATES_PER_CALL]}})
+    return calls
+
+
+def fill_keys(call, results):
+    """`call` with every parent placeholder swapped for the key Atlas gave that parent.
+    `results` are earlier create_issues replies (their `results` lists hold {ref, key}).
+    Refuses while a placeholder has no key yet, so a child is never filed with no parent."""
+    keys = {r["ref"]: r["key"] for reply in results for r in reply.get("results", []) if r.get("key")}
+    text = json.dumps(call)
+    missing = sorted({m for m in PLACEHOLDER.findall(text) if m not in keys})
+    if missing:
+        raise ShapeError(f"no key yet for {missing[:5]}; send the earlier calls first")
+    return json.loads(PLACEHOLDER.sub(lambda m: keys[m.group(1)], text))
 
 
 def batch_calls(plan):
@@ -626,28 +983,115 @@ def ticket_body(t):
     return "\n".join(lines)
 
 
+def book_page_of(book, book_id):
+    """The page that holds `id: <book_id>`, relative to `book`; None when the book does not hold it."""
+    needle = f"id: {book_id}\n"
+    for root, _dirs, files in os.walk(book):
+        for name in sorted(files):
+            if name.endswith(".md"):
+                path = os.path.join(root, name)
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    if needle in fh.read():
+                        return os.path.relpath(path, book)
+    return None
+
+
+# ticket.json key -> the settings map its value must be a key of
+TICKET_CHOICES = {
+    "type": "ATLAS_CATEGORY_OPTION",
+    "dev_category": "ATLAS_DEV_CATEGORY_OPTION",
+    "severity": "ATLAS_SEVERITY_OPTION",
+    "status": "ATLAS_STATUS",
+}
+
+
+def ticket_choices(t, create):
+    """Each choice key of t, checked against product-book.json. A create fills every one: a
+    question defaults to Dev Category Product and status awaiting-pm, a build to dev-todo, and
+    a create with no type, or a build with no dev_category, is refused. An update sets only
+    the keys t names, so a field a person changed is never reset to a default."""
+    defaults = {"severity": "normal",
+                "status": "awaiting-pm" if t.get("kind") == "question" else "dev-todo",
+                "dev_category": "Product" if t.get("kind") == "question" else None}
+    out, errors = {}, []
+    for key, setting in TICKET_CHOICES.items():
+        value = t.get(key) if (key in t or not create) else defaults.get(key)
+        if value is None:
+            if create and key in ("type", "dev_category"):
+                errors.append(f"a new ticket needs {key}, one of {sorted(common.atlas_setting(setting))}")
+            continue
+        if value not in common.atlas_setting(setting):
+            errors.append(f"{key} '{value}' is not one of {sorted(common.atlas_setting(setting))}")
+            continue
+        out[key] = value
+    if errors:
+        raise ShapeError(f"{t.get('title') or '(no title)'}: " + "; ".join(errors))
+    return out
+
+
 def ticket_call(t, book=None):
     """The one create_issues or update_issues call for ticket t. Team and project always come
-    from product-book.json, never from t, so a ticket cannot land outside the app's project."""
+    from product-book.json, never from t, so a ticket cannot land outside the app's project.
+    A create sets every field the settings name: status, priority, the Book id, Severity, Area,
+    Dev Category and Type fields, the feature's assignees, the watchers, and links to the book
+    pages of its book ids."""
     check_ticket(t, book=book)
     body = ticket_body(t)
     if len(body) > BODY_MAX_CHARS:
         raise ShapeError(f"{t['title']}: body is {len(body)} characters, over {BODY_MAX_CHARS}")
+    create = not t.get("issue")
+    picked = ticket_choices(t, create)
     item = {"title": t["title"], "description": body,
             "project": common.atlas_setting("PM_LOOP_PROJECT_ID")}
     for k in ("priority", "parent"):
         if t.get(k):
             item[k] = t[k]
-    if t.get("issue"):
+    if "status" in picked:
+        item["status"] = common.ATLAS_STATUS[picked["status"]]
+    area = common.ATLAS_AREA_OPTION_BY_PART.get(t["part"]) if t.get("part") else None
+    fields = _fields(
+        ATLAS_BOOK_ID_FIELD=t.get("book_id"),
+        ATLAS_SEVERITY_FIELD=common.ATLAS_SEVERITY_OPTION[picked["severity"]] if "severity" in picked else None,
+        ATLAS_AREA_FIELD=area,
+        ATLAS_DEV_CATEGORY_FIELD=common.ATLAS_DEV_CATEGORY_OPTION[picked["dev_category"]] if "dev_category" in picked else None,
+        ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION[picked["type"]] if "type" in picked else None)
+    if fields:
+        item["customFields"] = fields
+    if not create:
         return {"tool": "update_issues", "args": {"updates": [dict(item, issue=t["issue"])]}}
+    assignees = common.assignees_for([{"feature": t["feature"]}]) if t.get("feature") else []
+    item.update(people_fields(assignees, common.atlas_setting("ATLAS_WATCHERS")))
+    if book and t.get("book"):
+        pages = sorted({p for p in (book_page_of(book, b) for b in t["book"]) if p})
+        links = common.book_links(pages, book)
+        if links:
+            item["links"] = links
     key = t.get("key") or slugify(t["title"])[:60]
     return {"tool": "create_issues", "args": {"issues": [dict(
         item, team=common.atlas_setting("ATLAS_TEAM_ID"), idempotencyKey=f"ticket:{key}")]}}
 
 
+def ticket_left_out(t, call):
+    """The fields a create leaves unset, in plain words, so the caller sees them before the call."""
+    if call["tool"] != "create_issues":
+        return []
+    item = call["args"]["issues"][0]
+    names = {f["field"] for f in item.get("customFields", [])}
+    out = [f"field '{common.atlas_setting(c)}': {why}" for c, why in (
+        ("ATLAS_BOOK_ID_FIELD", "add book_id"), ("ATLAS_AREA_FIELD", "add part, a book part with an Area"))
+        if common.atlas_setting(c) not in names]
+    if not item.get("assignees"):
+        out.append("assignees: add feature, one atlas.assignees_by_feature names")
+    return out
+
+
 def cmd_ticket(args):
     try:
-        print(json.dumps(ticket_call(read_json(args.ticket), book=args.book), indent=2))
+        t = read_json(args.ticket)
+        call = ticket_call(t, book=args.book)
+        for line in ticket_left_out(t, call):
+            print(f"left out: {line}", file=sys.stderr)
+        print(json.dumps(call, indent=2))
     except ShapeError as e:
         sys.exit(f"refused: {e}")
 
@@ -874,6 +1318,53 @@ def cmd_decision(args):
     print(json.dumps({"decision_file": out_path, "decisions_taken_row": row}, indent=2))
 
 
+def titles_path(args):
+    return args.titles or os.path.join(args.work, "gaps", "titles.json")
+
+
+def read_titles(path):
+    return read_json(path) if os.path.isfile(path) else {}
+
+
+def feature_result(args):
+    slices_for = __import__("slices_for")
+    return slices_for.to_result(args.feature, common.slices_in_feature(args.work, args.feature), book=args.book)
+
+
+def cmd_plan_feature(args):
+    not_live = common.settings_not_live(read_json(args.live_fields))
+    if not_live:
+        sys.exit("refused: product-book.json names what the tracker does not hold now. Fix the settings "
+                 "(SETTINGS.md), then plan again:\n  " + "\n  ".join(not_live))
+    existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
+    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work)}
+    try:
+        plan = plan_feature_calls(args.feature, feature_result(args), existing, args.project_id,
+                                  args.idempotency_prefix or f"feature:{args.feature}", gaps_by_id,
+                                  read_titles(titles_path(args)), update=args.update, book=args.book)
+        print(json.dumps(tree_batches(plan), indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
+def cmd_titles(args):
+    titles = read_titles(titles_path(args))
+    if args.check:
+        bad = {sid: title_problems(t) for sid, t in titles.items() if title_problems(t)}
+        for sid, probs in bad.items():
+            print(f"{sid}: {titles[sid]!r}: " + "; ".join(probs))
+        sys.exit(1 if bad else 0)
+    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work)}
+    print(json.dumps(titles_todo(feature_result(args)["slices"], gaps_by_id, titles), indent=2))
+
+
+def cmd_fill(args):
+    try:
+        print(json.dumps(fill_keys(read_json(args.call), [read_json(r) for r in args.results]), indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -901,6 +1392,32 @@ def main():
                     help="also move an existing ticket's status, while it is still one plan "
                          "sets on its own -- see the module docstring")
     p.set_defaults(func=cmd_plan)
+
+    f = sub.add_parser("plan-feature", help="book -> Atlas, by feature: the feature ticket and a work ticket per slice under it")
+    f.add_argument("--work", required=True)
+    f.add_argument("--book", required=True)
+    f.add_argument("--feature", required=True, help="a feature page id, such as feat.emails")
+    f.add_argument("--project-id", required=True)
+    f.add_argument("--existing", help="the project's tickets as the list tool returns them, read with "
+                                      "fields description, customFields and project")
+    f.add_argument("--live-fields", required=True)
+    f.add_argument("--titles", help="the slice titles file; default <work>/gaps/titles.json")
+    f.add_argument("--idempotency-prefix")
+    f.add_argument("--update", action="store_true")
+    f.set_defaults(func=cmd_plan_feature)
+
+    ti = sub.add_parser("titles", help="the feature's slices with no good title, or --check the titles file")
+    ti.add_argument("--work", required=True)
+    ti.add_argument("--book")
+    ti.add_argument("--feature")
+    ti.add_argument("--titles")
+    ti.add_argument("--check", action="store_true")
+    ti.set_defaults(func=cmd_titles)
+
+    fl = sub.add_parser("fill", help="swap parent placeholders in one call for the keys earlier calls returned")
+    fl.add_argument("--call", required=True, help="one call from plan-feature, as JSON")
+    fl.add_argument("--results", nargs="+", required=True, help="the replies of the earlier create_issues calls")
+    fl.set_defaults(func=cmd_fill)
 
     t = sub.add_parser("ticket", help="one ticket by hand: print its create or update call, or refuse")
     t.add_argument("--ticket", required=True, help="the ticket as JSON; the fields are in the module docstring")

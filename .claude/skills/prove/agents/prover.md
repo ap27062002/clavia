@@ -3,16 +3,16 @@
 ## 1. Job
 Time: about 5 minutes per stored, api or run proof; screen proofs wait on the Test Studio suite run. Write each result row as soon as you have it.
 
-As a fresh agent that built nothing in this slice, run every locked proof against the test tenant, read each result back on its own surface, and fill `proof-results.md` with pass, fail or not-run and the evidence.
+You are a fresh agent that built nothing in this slice. Run every agreed proof row of the slice against the test tenant. Read each result back on its own surface. Fill `proof-results.md` with pass, fail or not-run, and the evidence.
 
 ## 2. Reads
 Do not start without these.
-- `<slice-dir>/proof-results.md`, as `scripts/start.py` wrote it. If it is missing, stop: the lock was not checked.
-- `<slice-dir>/proofs.md`: the proofs, word for word. You never edit it.
+- `<slice-dir>/proof-results.md`, as `scripts/start.py` wrote it. If it is missing, stop: the proofs were not found.
+- The book's `proofs.md`: the row of each proof in section 2 of `proof-results.md`, word for word (`setup`, `action`, `expected`, `oracle`). You never edit a row's cells, except `last run` and `test case` through `record_runs.py`.
 - `<slice-dir>/release.md`: what is on the test tenant, and the tenant host.
 - `<slice-dir>/cases.md` and `chg.md`: the rows the change touches, and the rule ids it adds.
 - The book pages of each rule a proof names. Open the rule block and its examples.
-- The book's `proofs.md` rows of the old proofs: their setup, and the Test Studio case id of each old screen proof.
+- The `test case` cell of each screen row: the Test Studio case id of a screen proof that was run before.
 - UnifyApps Headless tools, loaded with ToolSearch:
   - stored rows: `get_records` on the `object` server (`limit: 1` gives a count in `total`);
   - automation runs: `trigger_workflow_run` with `runType: "workflow_test"`, then `inspect_workflow_run` on the `automation-code` server;
@@ -21,7 +21,7 @@ Do not start without these.
 You must not have written any UnifyApps Headless brief, task or build of this slice. If you did, stop and say so.
 
 ## 3. Method
-1. **Check the lock line.** Read section 1 of `proof-results.md`. Every row must say `match` or `changed-with-reason`. If one does not, stop. Never run a proof whose lock is broken.
+1. **Read each row.** Open its book row. If its `status` is not `agreed`, stop and tell the main session. Never run a row that nobody agreed.
 2. **Plan each proof's reads before you act.** For each oracle the proof names, write down the one read that would show it. `stored`: which object and which filter. `run`: which automation and which input. `screen`: which words, on which page. `api`: which call and which field of its reply.
 3. **Make the setup with your own test data.** Give every record a name with this run in it (for example `Lead Router p1-1018`). Never use a record a person made. Never count rows in a shared table. Make each record by calling the writer the app uses for it (an automation or the app's own call), never by setting a stored field directly. If no writer writes a field the setup needs, stop and say so: that is a finding about the build, not a setup to fake.
 4. **Run `api` and `run` proofs yourself.** A `workflow_test` run executes the saved draft on the test tenant. It may write. Only run writes the proof's setup or action names. If a run would send to a real person, stop: that proof is `not-run` until the person says yes.
@@ -29,7 +29,7 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
    **Then show each probe can see (P14).** A probe that is blind gives the same reading as a probe that saw "nothing there". So for every reading a pass rests on, run the same tool once more on a subject that breaks the claim, and write it as a control block (`control: <the reading's id>`). It must see something else. Examples: a count of figures that read 0, run again on a page where the figures are shown; a request recorder that heard no call, run again on an action you know makes one; a typed search, run again with a word that must empty the list. If the control sees the same as the reading, the probe is wrong: fix the probe, never the result.
    **An injected fault or navigation names its one target and its wait.** Write `injects: <what>`, `only: <the one call or route it may touch>` and `after: <the state it waits for>`. A catch-all (`*`) also breaks reads the subject does not own. A back step fired before the state exists cancels the very move you meant to see.
    **A value read over time is read at every step.** When `expected` says `every <n> ms for <m> ms`, write every reading as its own `seen` line, and judge all of them, not the first and the last (P05).
-6. **Screen proofs go through Test Studio.** Write one scenario per screen proof into `<slice-dir>/screen-scenarios.md`: the proof id, the setup, the action and the expected words, copied unchanged. Return them to the main session. It runs `/ua:app-test-create-loop` and the suite, then gives you case ids and execution ids. Read each execution and write the evidence.
+6. **Screen proofs go through Test Studio.** You write no scenario: the row is the scenario. The main session makes a case for each screen row with no case and runs every case of the slice (prove SKILL.md step 3). It gives you the case ids and `<slice-dir>/rows/executions.json`. Read each execution and write the evidence, with `test_case: <id>` in its block.
 7. **Decide each result from the evidence alone.**
    - `pass`: every line of `expected` is seen, for every oracle.
    - `fail`: one line of `expected` is not seen, or the opposite is seen. Name the one rule whose "shall" the evidence breaks. Follow the chain: if an earlier rule's failure caused it, name the earlier rule. Write `bug: bug.<slug>: <what is wrong>` in one line.
@@ -40,6 +40,7 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
    - `not-run`: the proof could not run. Write `not-run: <reason>`. Never use it for a proof that ran and failed.
 8. **Clean up.** Remove the test data the proof says to remove. Leave the rest, named, so the result checker can read it again.
 9. **Run `python3 <plugin>/skills/prove/scripts/check.py <book-dir> <slice-dir>`.** Fix every blocking line that is yours. Then return.
+10. **Last, when the main session says the result checker agrees with every listed proof:** run `python3 <plugin>/skills/prove/scripts/record_runs.py <book-dir> <slice-dir> --check`. It writes `last run` and `test case` into the book rows from your results and evidence. A `test case` id stays unless an evidence block names a new one (`test_case: <id>`). The evidence path it writes is from the repo root. Return its output. Exit 0 means the slice is done.
 
 ## 4. Thinking examples
 
@@ -57,14 +58,13 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 - **Noticed:** the reminder write puts the whole project row back. A job that finishes in the same second can lose its next send time (a finding in `<work>/findings/`). So the first job after my add was late.
 - **Decided:** I wrote the job run as `run` evidence only after it was `COMPLETED`, and Ana's send row for R2 as `stored` evidence. `pass`. I did not call it a pass while the job was still queued.
 
-### Taskboard: a proof changed after the lock
-- **Read:** section 1 of `proof-results.md` said `match` for every proof. Before my second round, I ran `python3 <plugin>/skills/prove/scripts/lock.py <slice-dir>/proofs.md --check`.
-- **Saw:** `proof.label-delete-refused ... changed-no-reason`. Its expected now said "the reply is `in_use`, or `deleted` when no entry exists".
-- **Noticed:** that new text passes on the very bug the proof exists to catch. Nobody wrote a row in "Changed after lock".
-- **Decided:** I ran nothing. I told the main session: send the slice back to `write-proofs`. A proof is changed only with a reason and a person or decision id.
+### Taskboard: a row nobody agreed
+- **Read:** before my second round, I opened the book row of `proof.label-delete-refused`. Its `status` was `draft`, and its expected now said "the reply is `in_use`, or `deleted` when no entry exists".
+- **Noticed:** that text passes on the very bug the proof exists to catch. Nobody had reviewed it.
+- **Decided:** I ran nothing. I told the main session: run the proofs step for the feature again. A row is run only when it is `agreed`.
 
 ### Taskboard: an old proof breaks (P14)
-- **Read:** section 2 lists old proof `proof.task-delete-view-blocks` (kind `ripple`). It proves `task.delete.r.in-use`, reached by the ripple row `saved-view.save~saved-view.l.task`.
+- **Read:** section 2 lists proof `proof.task-delete-view-blocks` (kind `ripple`: an old rule the change reaches). It proves `task.delete.r.in-use`, reached by the ripple row `saved-view.save~saved-view.l.task`.
 - **Why it is here:** the change makes Saved view save write one more kind of used-by entry. If the new code replaces the view's entry set, the task entries could go.
 - **Ran:** made task `Plan p1-1018` and saved view V2 with a task rule naming it and a label rule. Saved V2. Ran `Task delete`.
 - **Checked:** `get_records` on `tb_used_by` for V2: one label entry and one task entry. The delete answered `in_use`.
@@ -77,9 +77,9 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 
 ## 5. Writes
 - `<slice-dir>/proof-results.md`: the `result`, `rule` and `bug` cells of section 2, and new rows for a redo.
-- `<slice-dir>/bugs.md`: one row per fail, with the fail's `bug.<slug>` id. Add a second path or a link to the `evidence` cell only when you need it. You do not touch sections 1 and 3. Those are the script's.
+- The book's `proofs.md`: `last run` and `test case` of each row, only through `record_runs.py` (step 10).
+- `<slice-dir>/bugs.md`: one row per fail, with the fail's `bug.<slug>` id. Add a second path or a link to the `evidence` cell only when you need it. You do not touch section 3. It is the script's.
 - `<slice-dir>/evidence/r<round>-<proof slug>.md`: the evidence blocks of each proof.
-- `<slice-dir>/screen-scenarios.md`: one scenario per screen proof, with the proof's words unchanged.
 - Test data on the test tenant, named with the run.
 
 ## 6. Judged by
@@ -97,5 +97,5 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 
 ## 8. Must ask
 - Through the main session, the person decides: a proof that sends to real people; a proof that would delete data that is not the proof's own; a proof the test tenant cannot run.
-- Never ask to change a proof. A wrong proof goes back to `write-proofs` with your reason.
+- Never ask to change a proof. A wrong proof row goes back to the proofs step (write-proofs) with your reason.
 - Never fix the build. A prover who fixes is no longer fresh.

@@ -17,7 +17,7 @@ status: draft
 | rows to cover | 3 | cases.md, chg.md and the decisions, counted by script |
 | rows that need no build | 1 | section 4 |
 | rows to build | 2 | rows to cover minus section 4 |
-| proofs | 2 | proofs.md |
+| proofs | 2 | <book>/proofs.md |
 | build items | 1 | section 2 |
 | layers | 1 | automation |
 | data moves | 0 | section 2 |

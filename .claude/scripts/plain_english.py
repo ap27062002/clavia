@@ -93,7 +93,8 @@ def rare_words(text, common, allowed=frozenset()):
             if i > 0 and w[0].isupper():
                 continue
             low = w.lower()
-            if low in allowed or low in found or is_common(w, common):
+            # an app word counts in every form a common word does: "archived", "snippet's"
+            if low in found or is_common(w, common) or (allowed and is_common(w, allowed)):
                 continue
             found.append(low)
     return found

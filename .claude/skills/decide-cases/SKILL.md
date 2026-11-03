@@ -198,7 +198,7 @@ Also give the next step (make-decisions) and the person:
 These follow `skills/LINE.md`, "Shapes every slice file must have". review-pack (S10) reads them. Do not rename the headers.
 - Every file this skill writes has front matter `slice: <slice-id>`: `cases.md`, `hard-parts.md`, `finders/*.md`, `limits.md`, `review-cases.md`.
 - `cases.md`: the row header `id | row kind | other end | book says | answer | reason | question | door | source`, and the questions as book `question` blocks in section 8. make-decisions (S3) takes the one-way rows and their questions.
-- `hard-parts.md`: the header `id | hard part | why it is hard for this change | found by | evidence | becomes | status`. A risk left for later is a kept hard part with `becomes: out of slice: <slice id>`. A test to write is `becomes: proof: <what>`, for write-proofs (S4).
+- `hard-parts.md`: the header `id | hard part | why it is hard for this change | found by | evidence | becomes | status`. A risk left for later is a kept hard part with `becomes: out of slice: <slice id>`. A test to write is `becomes: proof: <what>`; the proofs step's writer turns it into a row of `<book>/proofs.md`.
 
 ## Who decides
 
@@ -227,4 +227,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill decide-cases`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

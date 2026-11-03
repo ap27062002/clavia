@@ -1,13 +1,14 @@
 ---
-id: proof-review.<slice slug>.round-<n>
+id: proof-review.<feature page>.round-<n>
 kind: proof-review
-slice: slice.<thing>-<slug>
+slice: feat.<page>
 reviewed_by: <fresh proof reviewer agent name>
 round: <n>
 status: done
 ---
-<!-- TEMPLATE for <work>/slices/<slice-id>/proof-review.md (round 2 and later: proof-review-round-<n>.md).
-     The fresh proof reviewer writes it. It never edits proofs.md.
+<!-- TEMPLATE for <work>/proofs/<feature>-review.md (round 2 and later: <feature>-review-round-<n>.md).
+     The fresh proof reviewer writes it. It never edits <book>/proofs.md. feature_proofs.py agree reads it:
+     status done, slice: the feature id, a reviewed_by, and no blocking finding.
      Section 1: the counts. Section 2: one row per proof, all of them.
      wrong build: one bad build you tried to imagine that would still pass this proof. "none found" only after you tried.
      verdict: pass, or fix. A proof with any blocking finding is fix.
@@ -15,14 +16,14 @@ status: done
        seeded-wrong, not-runnable, wrong-answer, missing-proof.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
-# Proof review: slice.<thing>-<slug>, round <n>
+# Proof review: feat.<page>, round <n>
 
 ## 1. Counts
 | measure | count |
 |---|---|
 | proofs read | 0 |
 | proofs with a wrong build tried | 0 |
-| cases.md rows checked against their proof | 0 |
+| rules and journey steps checked against their row | 0 |
 | findings, blocking | 0 |
 | findings, not blocking | 0 |
 

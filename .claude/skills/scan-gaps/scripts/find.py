@@ -12,6 +12,8 @@ Writes, in <out> (default <target-book>-work/gaps/):
   gaps.json, gaps.md made by join.py from the candidates and any done/<part>.json
 
 A candidate is only a lead. A confirm agent reads the code and confirms or drops it.
+With no code (a new app), every action is not built: find.py confirms its own rows in
+done/no-code.json, since there is no code for an agent to read.
 Python 3 standard library only. Reads files; starts nothing.
 """
 import argparse
@@ -308,12 +310,18 @@ class Finder:
     # ------------------------------------------------------------ the joins
 
     def missing_actions(self):
+        """One row per action the code does not have. Its main rules fold into that row. Each edge
+        rule gets a row of its own, so its ticket waits until the feature opens edge (levels.py)."""
         for aid in self.missing:
             fm = self.T["pages"][self.target_actions[aid]["rel"]]
             start = ", ".join(self.target_actions[aid]["started_from"]) or "nothing named"
             note = " The book marks it no-code-yet." if "no-code-yet" in fm.get("ours", "") else ""
             self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
                      f"the inventory has no action {aid}.{note}")
+            for rid, d in sorted(self.T["rules"].items()):
+                if action_of(rid) == aid and self.level_of(rid) == "edge" and d.get("status") not in ("unknown", "conflict"):
+                    self.new("missing-action", rid, f"[{d.get('status')}] {self.rule_says(d)}",
+                             f"the inventory has no action {aid}, so this edge rule is not built either")
 
     def code_starts(self, aid):
         """What starts this action in the code: the inventory action's own starts, and the
@@ -490,6 +498,13 @@ class Finder:
                 continue                    # the whole action is gone; stale_actions covers it
             self.new("rule-differs", rid, "the target book has no such rule",
                      f"as-built [today] {self.rule_says(a)}", source=self.first_source(a))
+
+    def book_source(self, r):
+        """The book's own source for a row: its rule's, else its home feature row's."""
+        rule = self.T["rules"].get(r.get("book_id")) or {}
+        scope = self.T["scope_rows"].get(r.get("feature")) or {}
+        m = SRC.search(f"{rule.get('sources', '')}\n{scope.get('source', '')}")
+        return m.group(0) if m else ""
 
     @staticmethod
     def first_source(d):
@@ -883,8 +898,12 @@ class Finder:
                              source=f'{alias}:{path} "{quote}"',
                              rid=f"reader-misses-shape:{miss}@{alias}:{path}")
 
-    def run(self):
+    def run(self, no_code=False):
+        """With no code, every action is missing, so its whole page is the work. The other joins
+        compare against code or the as-built book; S2 (decide-cases) reads each slice's cases."""
         self.missing_actions()
+        if no_code:
+            return sorted(self.rows.values(), key=lambda r: (r["part"], r["kind"], r["id"]))
         self.not_built_pages()
         self.missing_controls()
         self.stale_actions()
@@ -973,6 +992,53 @@ def old_versions(inv, alias_map):
     return out
 
 
+NO_CODE_FILE = "no-code.json"
+
+
+def read_inventory(path):
+    """The inventory, or {} for a new app. A missing inventory means no code only when there is no
+    backend folder for the code reader to read; otherwise the reader has not run yet."""
+    if os.path.isfile(path):
+        return load_json(path)
+    backend = settings.load().folder("backend")
+    if backend and backend.is_dir():
+        sys.exit(f"No inventory at {path}, and folders.backend ({backend}) exists. Run the code reader first; "
+                 "with no code yet it writes an inventory that holds nothing.")
+    return {}
+
+
+def reads_no_code(inv):
+    """True for a new app: the inventory holds no action, automation or screen control read from
+    code. A frames reader's inventory is drawn, not code."""
+    from_code = any(s.get("kind") != "frames" for s in inv.get("sources") or [])
+    return not from_code or not any(inv.get(k) for k in ("actions", "automations", "screen_controls"))
+
+
+def write_no_code(out, rows, finder, scoped=False):
+    """With no code, every not-built row is true and there is nothing for a confirm agent to read.
+    Writes the rows confirmed to done/no-code.json and returns their ids. With no code to quote,
+    `source` is the book's own source for the row. A row another done file holds, or one a later
+    step closed, is kept as it is, so a second run changes nothing. A scoped run (--only) keeps the
+    rows outside its scope; a full run drops a confirmed row the book no longer asks for."""
+    done_dir = os.path.join(out, "done")
+    path = os.path.join(done_dir, NO_CODE_FILE)
+    old = load_json(path) if os.path.isfile(path) else []
+    others = set()
+    for f in sorted(os.listdir(done_dir)) if os.path.isdir(done_dir) else []:
+        if f.endswith(".json") and f != NO_CODE_FILE:
+            got = load_json(os.path.join(done_dir, f))
+            others |= {r.get("id") for r in (got.get("rows", []) if isinstance(got, dict) else got)}
+    now = {r["id"] for r in rows}
+    kept = [r for r in old if r["id"] not in others
+            and (r.get("status") != "confirmed" or (scoped and r["id"] not in now))]
+    skip = others | {r["id"] for r in kept}
+    new = [dict(r, status="confirmed", found_by="find.py: no code", source=finder.book_source(r),
+                code_does="no code yet, so none of this is built") for r in rows if r["id"] not in skip]
+    out_rows = sorted(kept + new, key=lambda r: r["id"])
+    save_json(path, out_rows)
+    return {r["id"] for r in out_rows}
+
+
 def in_scope(r, prefixes):
     """A row is in scope when its book id, id or slice starts with a prefix.
     A seeded row has no book id yet: it is kept when its text names a prefix."""
@@ -1000,15 +1066,13 @@ def main():
     if as_built and not os.path.isdir(as_built):
         sys.exit(f"no as-built book at {as_built}")
     out = os.path.abspath(args.out) if args.out else os.path.join(work_dir(book), "gaps")
-    if not os.path.isfile(args.inventory):
-        sys.exit(f"No inventory at {args.inventory}. If the app has no code yet, there is nothing to compare: "
-                 "every row of the target book is a gap. Otherwise run the code reader first.")
-    inv = load_json(args.inventory)
+    inv = read_inventory(args.inventory)
+    no_code = reads_no_code(inv)
     inv_dir = os.path.dirname(os.path.abspath(args.inventory))
     alias_map = aliases(inv, [book, as_built], inv_dir)
 
-    finder = Finder(book, inv, as_built, alias_map, settings.load().get("platform.hazards") or [])
-    rows = finder.run()
+    finder = Finder(book, {} if no_code else inv, as_built, alias_map, settings.load().get("platform.hazards") or [])
+    rows = finder.run(no_code)
     known_ids = {r["book_id"] for r in rows if r.get("book_id")} | finder.pointer_ids()
     seeded = seed.rows(args.seed, known_ids) if args.seed else []
     rows += seeded
@@ -1019,7 +1083,7 @@ def main():
         dropped_seeded = sum(1 for r in seeded if id(r) not in kept_ids)
         rows = keep
     head = {"made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory),
+            "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory) if inv else None,
             "seed": os.path.abspath(args.seed) if args.seed else None}
     save_json(os.path.join(out, "candidates.json"), dict(head, rows=rows))
 
@@ -1028,9 +1092,11 @@ def main():
     for f in os.listdir(todo):
         if f.endswith(".json"):
             os.remove(os.path.join(todo, f))
+    done = write_no_code(out, [r for r in rows if r["id"] in finder.rows], finder, bool(args.only)) if no_code else set()
     by_part = {}
     for r in rows:
-        by_part.setdefault(r["part"], []).append(r)
+        if r["id"] not in done:
+            by_part.setdefault(r["part"], []).append(r)
     for part, rs in by_part.items():
         save_json(os.path.join(todo, f"{part}.json"), rs)
 
@@ -1040,6 +1106,9 @@ def main():
         print(f"  kind {k}: {n}")
     for p, rs in sorted(by_part.items()):
         print(f"  part {p}: {len(rs)}  -> todo/{p}.json")
+    if no_code:
+        print(f"no code yet: every action is not built. {len(done)} rows confirmed in done/{NO_CODE_FILE}, "
+              "no confirm agent needed")
     print(f"wrote {out}/candidates.json, gaps.json, gaps.md")
     if args.only and args.seed:
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped

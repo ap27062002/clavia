@@ -1465,6 +1465,42 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K76", "every rule of a write (not a refusal: an If rule, a who-may or a locked rule) has an example with a 'then' line 'read back: <the next place "
                "that shows the result, after the person leaves the page or reopens the record>'", k76)
 
+    # A rule that acts only on a change, or only once, must say what remembers the earlier value and for how
+    # long. Without it, memory kept in one short-lived screen part passes the rule, and "only when it
+    # changes" becomes "every time the page reloads".
+    ONLY_ON_CHANGE = re.compile(r"\bonly (?:once|the first time|on (?:a |the )?change|(?:when|if)\b[^.;]*?\bchange[sd]?\b)"
+                                r"|\bfirst time only\b", re.I)
+    LIFETIME = re.compile(r"\buntil\b|\bforever\b|\bnever forgotten\b", re.I)
+
+    def k78():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            if d.get("status") == "removed" or not ONLY_ON_CHANGE.search(rule_sentence(d)):
+                continue
+            if not LIFETIME.search(str(d.get("remembers", ""))):
+                bad.append(f"{rid} acts only on a change or only once, and its rule block has no 'remembers: <what "
+                           f"holds the earlier value>, until <when it is forgotten>'")
+        return bad
+    add("K80", "a rule worded 'only when X changes', 'only once' or 'only the first time' names what remembers the "
+               "earlier value and how long it lasts ('remembers: ..., until ...')", k78)
+
+    # A target is a number a test can fail. "Every object is a draft" is a rule, not a target: no proof row can
+    # measure it against a number, so it never gets one.
+    NUMBER_AND_UNIT = re.compile(r"(?<![\w.-])\d[\d,.]*\s*%?\s*[A-Za-z]")
+
+    def k81():
+        bad = []
+        for tid, r in sorted(B["targets"].items()):
+            cell = r.get("number and unit", "").strip()
+            if re.match(r"unknown\b", cell) and re.search(r"(?<![\w.])q\.[a-z]", cell + r.get("source", "")):
+                continue
+            if not NUMBER_AND_UNIT.search(re.sub(r"(?<![\w.])[a-z][\w-]*\.[\w.-]+", " ", cell)):
+                bad.append(f"{tid}: 'number and unit' is '{cell[:60]}', with no number followed by its unit "
+                           f"('within 5 minutes', 'at most 100 rows'); write it as a rule, or give it a number")
+        return bad
+    add("K81", "every target has a number and a unit in its 'number and unit' cell ('within 5 minutes', "
+               "'at most 25 rows per read'), or says unknown and names the question that asks it", k81)
+
     add("K72", "every screen says what it works out for itself (figures, before-first-answer, "
                "loads-in-pieces; direct-link, filter-cleared, partly-loaded and piece-fails when it loads in pieces)", k72)
 

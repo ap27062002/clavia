@@ -24,7 +24,7 @@ Each job names the number that shows the need. You change nothing else.
   "Ask the PM to answer the one-way door on task delete history", skill `pm-loop`.
 - **Read:** `sync.missing_ticket` = 1, `slice.task-archive`, severity privacy. **Wrote:** job 2,
   skill `lead-loop`, owner "no owner".
-- **Read:** `unknown.parts_never_reviewed` = 1 and it was 1 last run too. **Wrote:** job 6, below
+- **Read:** `unknown.features_never_reviewed` = 1 and it was 1 last run too. **Wrote:** job 6, below
   the gaps, because nothing is getting worse.
 
 ## 5. Writes

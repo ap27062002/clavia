@@ -18,7 +18,7 @@ You must not be one of the finders.
    - It changes an answer in `cases.md`: name the row id. Tell the case decider.
    - It needs a row the grid does not have (a same-time case, a timer, an outside system): add an `other` row to section 7, id `<action>.k.<case>`, with answer `todo`. The decider fills it.
    - It needs a person: write a question block in section 8 and name it.
-   - It needs only a test: `proof: <what the proof must show>`. write-proofs (S4) reads it.
+   - It needs only a test: `proof: <what the proof must show>`. plan-tasks reads it, and the proofs step's writer turns it into a row of `<book>/proofs.md`.
    - It belongs to another slice: `out of slice: <slice id>`.
    - It needs more than one of these: write each, split by `; `. Example: `out of slice: slice.label-delete-task-check; proof: project delete blocks with 501 tasks`. H05 checks every target.
 5. **Answer every prompt** in section 3: the hp ids it led to, or "does not apply: <reason about this change>".

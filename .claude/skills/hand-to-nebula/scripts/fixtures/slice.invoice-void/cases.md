@@ -13,4 +13,4 @@ slice: slice.invoice-void
 ## 7. Other rows
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
-| invoice.void.k.void-twice | other | invoice | n/a | block | a second void of the same invoice changes nothing | none | two-way | see invoice.void.r.paid-refused |
+| invoice.void.k.void-twice | other | invoice | n/a | block | a second void of the same invoice changes nothing | none | two-way | see invoice.void.r.paid-refused, invoice.void.r.reminders-stop |

@@ -23,7 +23,6 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
 | `book/scripts/pm_questions.py` | read and count the open questions and the PM's saved answers | book builder |
 | `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
-| `book/scripts/score_journeys.py` | score `journeys.md` against known bugs, next to a walk baseline | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
 | `readers/frames/read.py` | read Figma frames (or frames read by eye from images) into `inventory.json` | reader builder |
 | `agents/*.md` | one card per agent role | this skill |
@@ -55,7 +54,7 @@ Give an agent its card path. Do not give it a title or a persona. The card is th
 ## Files you make
 
 - The book: `<book>/`, default `folders.book` in `product-book.json`. Ask the person if the repo has no clear place.
-  It includes `journeys.md` at its root: the long user stories a tester runs (Way 1 step 5b).
+  It includes `journeys.md` at its root: long user stories that write-proofs reads to write proof rows (Way 1 step 5b). Nobody runs a journey as a test; the rows in `proofs.md` are the tests.
 - A work folder beside it: `<work>/`. It is not part of the book. It holds:
   - `inventory.json` (from the reader) and `inventory-start.json` (a copy made before writing starts)
   - `plan.md` (from the planner)
@@ -155,11 +154,8 @@ Do this after the action pages and `actors.md` exist. It is "5b" so the other st
    (the card's "Splitting a big book"). Then one gap filler writes short stories for what `check` still flags.
 3. Run `python3 <plugin>/skills/write-prd/book/scripts/journeys.py check <book>`. Send each J line above 0 back to the journey writer.
    A `reads` that looks wrong goes to the owner of that action page.
-4. When the team has known bugs (a QA sheet, a bug tracker), write each as the book actions that must happen for it
-   to show, in order, in a `bugs.json`, and run `python3 <plugin>/skills/write-prd/book/scripts/score_journeys.py <book> <bugs.json>`.
-   Read "in order" against its walk column (walks along the book's own feeds, same lengths, no judgement):
-   a number near the walk means the journeys do not aim at those bugs. Pass rows are left out; one failure in
-   several rows counts once.
+4. The journeys are the proof writer's input: write-proofs turns each step into a row of `proofs.md` (its feature mode).
+   No journey is run as a test on its own.
 
 ### Step 6. Build and check
 
@@ -385,6 +381,7 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A case answered in one form only: same-time n/a on an action that sends, one half-way rule on an action of 2 writes | 7 in one part, 1 one-way door | K26 refuses same-time n/a when outside is answered; asks `call-fails` beside `part-done` |
 | No action page says what happens on empty input, or when a linked item is already gone | 133 pages in one part, 2 cases each | K77 asks `empty-input` and `deleted-link` of every live action |
 | An action names no feature, or 2 or 3, so its tickets have no one place to go | 81 of 536 actions with none, 24 with 2 or 3 | K78 asks each live action for one `feature:` scope row |
+| A rule says "only when X changes" and never says what remembers the old X, or for how long; it acts again on every reload | 1, found after merge | K80 asks `remembers: ..., until ...` |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |
 | A decision with an empty `changes` list | 246 of 618 | R16 lists; `--done` D2 blocks |
@@ -477,7 +474,7 @@ Other skills quote these names in bug rows ("why the book missed it": `write-prd
 - Card names: the file names in `agents/` without `.md` (`planner`, `thing-page-writer`, `action-page-writer`, `front-pages-writer`, `journey-writer`, `reviewer`, `integrator`).
 - Steps: `Way <n> step <m>`.
 - Check ids: `K..`, `F..`, `INV..`, `D..`, `J..`, `R..`. A retired id is never given to a new check.
-- The `proofs.md` header: `id | proves | setup | action | oracle | status | last run | source`.
+- The `proofs.md` header: `id | proves | setup | action | expected | oracle | status | last run | test case | source` (`PROOFS_COLS` in `book/scripts/parse.py`).
 - Planted fault names in `book/scripts/test_checks.py` are plain strings: the check id for `FAULTS`, the quoted text for `EXTRA_FAULTS`, `REPORT_FAULTS` and `PASSES`. A fixed skill-todo line names one of them (`fixed: <fault name>`).
 
 ## Last step. What went wrong in this run
@@ -494,4 +491,4 @@ If nothing went wrong: `python3 ../check-today/scripts/skills_todo.py none --wor
 - `<slice-id>` is the slice the book change serves. For a whole-book run with no slice, pass `gaps`.
 - **If `../check-today/scripts/skills_todo.py` does not exist** (an older checkout), do not stop. Add the row by hand to `<work>/notes/skills-todo.md`, under `## From line runs`, in the shape `| id | slice | skill | step | what | smallest fix | status |`, with status `open`.
 - A skill problem is: a check that fired wrongly or missed a fault, a reader that missed or invented a row, a card that says two things, a step done by hand.
-- The next slice cannot start (check-today W1) until each open line is fixed, with a planted fault in this skill's tests, or marked `not fixing: <why>`.
+- The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

@@ -335,6 +335,14 @@ DROP_FALSE_START = (T + "complete.md", "started_from: [screen.task-board.mark-do
 NO_INVENTORY = ("NO-INVENTORY", None, None)      # run the checks with no --inventory
 CHANGE_NOTE = "changes/open/chg.2026-01-20.task-edit.md"
 REMIND_NO_CODE =(T + "remind.md", "status: draft\nold_ids", "status: draft\nours: no-code-yet\nold_ids")
+# #112: a rule that acts only when something changes, and never says what remembers the old value or for how long
+NOTE_ONCE = (T + "complete.md", "so its person gets no email about finished work.",
+             "so its person gets no email about finished work, and shall show the 'reminder cancelled' note only "
+             "when the task changes.")
+CANCEL_BLOCK = "examples: [task.complete.x.reminder-cancelled]\nproofs: []\n"
+def note_remembers(text):
+    return (T + "complete.md", CANCEL_BLOCK, CANCEL_BLOCK + "remembers: " + text + "\n")
+GOALS = "part-0-front/goals-duties-cost.md"
 DONE = ("DONE", None, None)                     # run the checks with --done; the count must rise above the clean book's
 
 # who confirms a fact: the PM answer file and the request file sit outside the book, in fixtures/sample-src/pm
@@ -433,6 +441,10 @@ FAULTS.update({
     # #53: a create's example ends where the write happened, and never reads it back
     "K76": [(T + "create.md", "  - read back: the task board, opened again, lists T1 with its due date\n", "")],
     "K72": [(SC, "| screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |\n", "")],
+    # #112: 'show the note only when the task changes', and nothing names what remembers the old task
+    "K80": [NOTE_ONCE],
+    # a target with no number: no proof row can fail it
+    "K81": [(GOALS, "| within 5 minutes |", "| soon after it is due |")],
     # one label, two states
     "K70": [(T + "00-about.md", "| task.s.done | Done |", "| task.s.done | Open |")],
 })
@@ -635,6 +647,8 @@ EXTRA_FAULTS = [
      [(SC,) + PIECES, BOARD_PAGES_Q, (SC, PIECES[1] + "\n", PIECES[1] + "\n" + DIRECT_LINK + FILTER_CLEARED)]),
     ("K72", "a screen case names something that is not a rule, example, question or n/a: reason",
      [(SC, "| n/a: the board shows cards only, no count |", "| the open count |")]),
+    ("K80", "a rule says what remembers the earlier value, and never how long it lasts",
+     [NOTE_ONCE, note_remembers("the board panel's last shown task")]),
     ("K73", "a field's required cell names a value its mode field does not list",
      mode_values("none (none), due, sent")[:1] + [(T + "00-about.md", "| `due_at` | date | no |", "| `due_at` | date | when task.f.reminder-state = late |")]),
     ("K73", "a mode field lists no values in its type cell",
@@ -715,6 +729,12 @@ PASSES = [
      [(REQUEST_FILE, "Archiving a project must stop its reminders.\n",
        "Archiving a project must stop its reminders.\n\n| # | what | said |\n|---|---|---|\n"
        "| 1 | archive | Archiving a project must stop its reminders. |\n")], []),
+    ("K81: a target's number may have a decimal point and a unit with no space",
+     [(GOALS, "| within 5 minutes |", "| within 4.5min |")], []),
+    ("K81: a target whose number is not known yet says unknown and names the question that asks it",
+     [(GOALS, "| within 5 minutes |", "| unknown (q.project-restore) |")], []),
+    ("K80: an only-on-change rule names what remembers the old value and how long it lasts",
+     [NOTE_ONCE, note_remembers("task.f.reminder-state, stored on the task, until the task is deleted")], []),
     ("K69 fixed: the lock example refuses Mark done on a task already done, not on the open task Mark done leaves",
      lock_on_complete("task.s.done"), []),
     ("K69: a refusal that is not a lock rule (case outside) in the from-state is not two answers",
@@ -1229,17 +1249,19 @@ def test_open_edge():
             errs.append(f"open_edge: the book no longer passes: {fired}")
     finally:
         shutil.rmtree(tmp)
-    rows = [{"feature": "feat.labels.scope.tag", "book_id": "label.tag.r.one", "status": "fixed"},
-            {"feature": "feat.labels.scope.tag", "book_id": "label.tag~task.l.label", "status": "confirmed"}]
-    cases = [("main fixed, only an edge row open", rows, {}, ["feat.labels"]),
-             ("a main question still open", rows, {"feat.labels": 1}, []),
-             ("a main row still confirmed", rows + [dict(rows[0], status="confirmed")], {}, []),
-             ("nothing built yet", rows[1:], {}, [])]
-    for name, r, open_main, want in cases:
-        got = levels.features_ready_for_edge({"feat.labels": "small", "feat.tasks": "full"}, r, open_main)
+    depths = {"feat.labels": "small", "feat.tasks": "full"}
+    cases = [("main decided, nothing built yet: edge opens before any code", {}, ["feat.labels"]),
+             ("a main question still open", {"feat.labels": 1}, []),
+             ("only an edge question open", {"feat.tasks": 2}, ["feat.labels"]),
+             ("planted: a feature already at full is never asked", {"feat.labels": 1, "feat.tasks": 0}, [])]
+    for name, open_main, want in cases:
+        got = levels.features_ready_for_edge(depths, open_main)
         print(f"edge  {'ok' if got == want else 'FAILED'}   {name}")
         if got != want:
             errs.append(f"features_ready_for_edge: {name}: {got}")
+    got = levels.features_main_decided(depths, {"feat.labels": 1})
+    if got != ["feat.tasks"]:
+        errs.append(f"features_main_decided: a feature with an open main question is not decided: {got}")
     print(f"open_edge {'ok' if not errs else 'FAILED'}   small to full in both places, the book still passes")
     return errs
 

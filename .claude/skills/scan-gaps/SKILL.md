@@ -17,7 +17,7 @@ In three sentences:
 
 Folder names in `<angle brackets>` come from `product-book.json` (see `SETTINGS.md`): `<book>/` is `folders.book`, `<work>/` is `folders.work`, `<as-built>/` is `folders.as_built`. `<plugin>` is the plugin folder, two folders above this skill's base directory. Run every command from the app repo root.
 
-**No code yet?** A new app may have no code and no inventory. Then there is nothing to compare, and every row of the target book is a gap. Do not run `find.py`. Tell the person: "no code yet, so every book row is a gap; nothing to compare". The build then starts from the book.
+**No code yet?** Run `find.py` all the same. A new app has no inventory and no backend folder (the code reader stops with "no backend folder"), or an inventory with nothing read from code (frames are drawn, not code). Then every action of the book is not built. `find.py` writes one `missing-action` row per action and one per edge rule of that action, and confirms them itself in `done/no-code.json`: there is no code for a confirm agent to read. Each row quotes the book's own source, since there is no code to quote. A second run changes nothing, and a row close-done closed stays closed. No inventory while the backend folder exists means the reader has not run yet: `find.py` stops and says so.
 
 ## What it reuses
 
@@ -95,7 +95,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 
 - `id` is `<kind>:<book id>`. A seeded row starts as `seed:<first words>` and keeps that id.
 - `book_id` is a row id from the target book (action, rule, ripple row, part-way row, control, history row, keep row), or an id the inventory has when the target book has no page for it.
-- `source` is what the code does, as `alias:path "3 to 8 words from one line of the file"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch.
+- `source` is what the code does, as `alias:path "3 to 8 words from one line of the file"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch. With no code at all, it is the book's own source for the row: its rule's, else its home feature row's.
 - `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
 - `feature` is the row's one home feature: a row marked `in`, in the "2. In and out" table of a feature page (`feat.<page>.scope.<row>`). People get tickets feature by feature, so every row of one slice names the same one. `find.py` copies it from the `feature:` front matter of the slice's trigger action in `slices.md`, else of the row's own action (write-prd K78). A row with no action (a rule on a thing, a seeded row) gets a blank one, and the confirmer picks it. A row with no `feature` key at all was confirmed before rows had one: G12 skips it and R3 lists it, so an old gap list does not block. `join.py` keeps the key missing only when both the done row and its candidate lack it.
 - `level` is `main`, `edge` or blank. `find.py` copies it from the `level:` of the rule the row's `book_id` names (write-prd K79). It is blank when the row is not on a rule, or its rule names none. Blank, or no key on an old row, lets write-prd's `levels.gap_level` decide from the row: law or privacy is main, a ripple, part-way or case row is edge, the rest is main. Law or privacy is main even when the rule says edge. dev-loop then makes one ticket per slice per level. G13 blocks any other value.
@@ -172,7 +172,7 @@ It prints the count by kind and by part. What it joins:
 
 | Join | Candidate kind |
 |---|---|
-| target action with no inventory action | `missing-action` (its rules, ripple rows and button are folded into this one row) |
+| target action with no inventory action | `missing-action` (its main rules, ripple rows and button are folded into this one row; each edge rule gets a `missing-action` row of its own, so its ticket waits until the feature opens edge) |
 | target action marked `ours: no-code-yet` whose inventory entry under that exact id has no start (something else sharing the name is not this action's own code) | `missing-action` |
 | target action marked `ours: no-code-yet` that the code starts (the inventory action's `started_from`, or a control whose `actions` name it), or that has a `today` rule: the mark is wrong. Its rules are compared like any other page's | `marked-not-built` |
 | target screen control with no inventory control, whose own `source` quote is also not found again in its file | `missing-screen-control` (a quote still found means a shifted inventory id, not a missing control) |
@@ -322,4 +322,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice gaps --skill scan-gaps`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

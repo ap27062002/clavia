@@ -46,6 +46,8 @@ _spec = importlib.util.spec_from_file_location("prove_common", PROVE_COMMON)
 prove_reader = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(prove_reader)
 readings = prove_reader.readings          # slice dir -> {ev id: evidence block}: the line's one record of a reading
+slice_proofs = prove_reader.slice_proofs  # (B, book, slice dir) -> the agreed book rows of the slice, drafts, rules with no row
+split_list = prove_reader.split_list
 
 # A figure that drops or shrinks work (a "none:" scale, a limit left out, a row with no build) names the reading
 # it came from. The reading says what it counted. A cost is set by what an operation reads, not what it answers
@@ -155,38 +157,34 @@ def save_json(path, data):
 
 # ---------------------------------------------------------------- inputs from the steps before
 
-PROOF_HEADER = ["id", "rule", "kind"]   # LINE.md, S4 proofs.md: id | rule | kind | oracle | setup | action | expected
+def unquoted(v):
+    """A quoted book cell back to its text. hand-to-nebula and release-to-test import it."""
+    v = (v or "").strip()
+    return v[1:-1] if len(v) >= 2 and v[0] == v[-1] == '"' else v
 
 
-def read_proofs(path):
-    """proofs.md of the slice (write-proofs): {proof id: [the row id it locks]}.
-    Its table starts 'id | rule | kind'. rule is a book id, or an id chg.md adds."""
-    out = {}
-    if not os.path.exists(path):
-        return out
-    for tb in md.tables(read(path)):
-        if tb["header"][:3] != PROOF_HEADER:
-            continue
-        for r in tb["rows"]:
-            pid = r["id"].replace("`", "").strip()
-            rule = r["rule"].replace("`", "").strip()
-            out[pid] = [rule] if shape(rule) in ROW_SHAPES else []
-    return out
+def proof_rows(S):
+    """({proof id: [the ids its proves names]}, {proof id: {"oracle", "setup", "action"}}) from slice_proofs.
+    The tests dict holds the cells that pick the test agent, with the quotes off."""
+    proofs = {pid: split_list(r.get("proves")) for pid, r in S["proofs"].items()}
+    tests = {pid: {k: unquoted(r.get(k)).replace("`", "") for k in ("oracle", "setup", "action")}
+             for pid, r in S["proofs"].items()}
+    return proofs, tests
 
 
-def read_proof_tests(path):
-    """proofs.md of the slice: {proof id: {"oracle", "setup", "action"}}, the cells that pick the test agent.
-    A cell the table does not have is ''. write-proofs may join oracle parts: 'api, stored, screen'."""
-    out = {}
-    if not os.path.exists(path):
-        return out
-    for tb in md.tables(read(path)):
-        if tb["header"][:3] != PROOF_HEADER:
-            continue
-        for r in tb["rows"]:
-            out[r["id"].replace("`", "").strip()] = {
-                k: (r.get(k) or "").replace("`", "").strip() for k in ("oracle", "setup", "action")}
-    return out
+def proof_stops(B, S, feature="the feature"):
+    """(stops, waiting) from slice_proofs: the lines that stop a step, and the rules that wait on an open question.
+    A row still draft stops it; so does a rule with no agreed row. A rule with status unknown has no row until
+    its question is answered, so it waits and blocks nothing."""
+    stops = [f"{pid}: {S['stale'].get(pid, 'still draft')}; run the proofs step for {feature}" for pid in S["draft"]]
+    waiting = []
+    for rule in S["no_proof"]:
+        d = B["rules"].get(rule) or {}
+        if (d.get("status") or "").strip() == "unknown":
+            waiting.append(f"{rule}: waiting on {', '.join(md.as_list(d.get('questions'))) or 'an open question'}")
+        else:
+            stops.append(f"{rule}: no agreed row; run the proofs step for {feature}")
+    return stops, waiting
 
 
 def oracle_parts(cell):
@@ -229,8 +227,9 @@ def slice_decisions(B, cases, chg, named=()):
     return out
 
 
-def rows_to_cover(B, slice_dir):
-    """{row id: where it came from}. The rows the tasks must cover, and the proofs, counted by script."""
+def rows_to_cover(B, book, slice_dir):
+    """{row id: where it came from}. The rows the tasks must cover, and the slice's proofs (the agreed rows of
+    <book>/proofs.md, through prove's slice_proofs), counted by script."""
     cases = read_cases(os.path.join(slice_dir, "cases.md"))
     chg = read_change(os.path.join(slice_dir, "chg.md"))
     rows = {}
@@ -250,11 +249,11 @@ def rows_to_cover(B, slice_dir):
         for rid in md.as_list(d.get("changes")):
             if shape(rid) in ROW_SHAPES and (own or rid in rows):
                 rows.setdefault(rid, did)
-    proofs = read_proofs(os.path.join(slice_dir, "proofs.md"))
-    tests = read_proof_tests(os.path.join(slice_dir, "proofs.md"))
+    S = slice_proofs(B, book, slice_dir)
+    proofs, tests = proof_rows(S)
     missing = [d for d in named if d not in B["decisions"]]
-    return {"rows": rows, "proofs": proofs, "tests": tests, "cases": cases, "chg": chg, "decisions": decs,
-            "missing_decisions": missing}
+    return {"rows": rows, "proofs": proofs, "tests": tests, "slice_proofs": S,
+            "cases": cases, "chg": chg, "decisions": decs, "missing_decisions": missing}
 
 
 def read_limits(slice_dir):

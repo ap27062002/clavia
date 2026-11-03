@@ -36,7 +36,10 @@ SCREEN_ID_SHAPES = {"control", "screen-text"}
 # statuses sync_atlas.py set automatically and may therefore move again automatically; any
 # other status (In Dev, Dev Review, Done, Dev Blocked) means a person already picked up the
 # ticket, and an automatic sync must never move it back.
-AUTO_SET_STATUSES = {"dev-todo", "design-todo", "awaiting-pm"}
+AUTO_SET_STATUSES = {"dev-todo", "awaiting-pm"}
+# A status key the line no longer has, and the key it now counts as. Boards made before the
+# designer step was removed still hold tickets in Design Todo; they are build work, read in place.
+OLD_STATUS_KEYS = {"design-todo": "dev-todo"}
 
 _PLUGIN_SCRIPTS = os.path.join(os.path.dirname(SKILLS), "scripts")
 if os.path.isdir(_PLUGIN_SCRIPTS) and _PLUGIN_SCRIPTS not in sys.path:
@@ -47,6 +50,7 @@ _FIND_TEAM = "run fetch_teams"
 _FIND_STATUS = "run fetch_statuses with the team id"
 _FIND_FIELD = "run fetch_custom_fields with the team id"
 _FIND_PROJECT = "run fetch_projects"
+_FIND_OWNER = "ask the team who owns each feature, then run fetch_users with each email"
 
 # constant name -> (settings key, how to find the value, what it holds)
 _ATLAS_KEYS = {
@@ -59,10 +63,14 @@ _ATLAS_KEYS = {
     "ATLAS_AREA_FIELD": ("atlas.fields.area", _FIND_FIELD, "value"),
     "ATLAS_DEV_CATEGORY_FIELD": ("atlas.fields.dev_category", _FIND_FIELD, "value"),
     "ATLAS_CATEGORY_FIELD": ("atlas.fields.category", _FIND_FIELD, "value"),
+    "ATLAS_FEATURE_FIELD": ("atlas.fields.feature", _FIND_FIELD, "optional value"),
     "ATLAS_SEVERITY_OPTION": ("atlas.options.severity", _FIND_FIELD, "map"),
     "ATLAS_DEV_CATEGORY_OPTION": ("atlas.options.dev_category", _FIND_FIELD, "map"),
     "ATLAS_CATEGORY_OPTION": ("atlas.options.category", _FIND_FIELD, "map"),
     "ATLAS_AREA_OPTION_BY_PART": ("atlas.options.area_by_part", _FIND_FIELD, "optional map"),
+    "ATLAS_FEATURE_OPTION": ("atlas.options.feature", _FIND_FIELD, "optional map"),
+    "ATLAS_ASSIGNEES_BY_FEATURE": ("atlas.assignees_by_feature", _FIND_OWNER, "optional map"),
+    "ATLAS_WATCHERS": ("atlas.watchers", _FIND_OWNER, "optional list"),
 }
 
 
@@ -72,6 +80,7 @@ _OPTIONS_OF_FIELD = {
     "ATLAS_DEV_CATEGORY_OPTION": "ATLAS_DEV_CATEGORY_FIELD",
     "ATLAS_CATEGORY_OPTION": "ATLAS_CATEGORY_FIELD",
     "ATLAS_AREA_OPTION_BY_PART": "ATLAS_AREA_FIELD",
+    "ATLAS_FEATURE_OPTION": "ATLAS_FEATURE_FIELD",
 }
 
 
@@ -100,11 +109,13 @@ def settings_not_live(replies):
         if not const.endswith("_FIELD"):
             continue
         name = atlas_setting(const)
+        if name is None:  # an optional field this app does not use
+            continue
         if name not in live:
             bad.append(f"field '{name}' ({key}) is not a live field of the team")
     for opts, fconst in _OPTIONS_OF_FIELD.items():
         name = atlas_setting(fconst)
-        if name not in live:
+        if name is None or name not in live:
             continue
         for k, label in atlas_setting(opts).items():
             if label not in live[name]:
@@ -158,6 +169,10 @@ def atlas_setting(constant):
     """The value of one ATLAS_* constant, read from product-book.json each time."""
     key, how, kind = _ATLAS_KEYS[constant]
     s = _settings.load()
+    if kind == "optional list":
+        return list(s.get(key) or [])
+    if kind == "optional value":
+        return s.get(key)
     value = (s.get(key) or {}) if kind == "optional map" else s.get(key)
     if kind != "optional map" and value in (None, "", {}, []):
         raise AtlasKeyMissing(missing_message(key, how))
@@ -174,9 +189,9 @@ def __getattr__(name):  # module-level, read when first used (PEP 562)
 
 def ticket_status_key(row):
     """One list-tool row's status as this line's plain key ("done", "dev-todo", ...). The row
-    holds the status name, and atlas.statuses maps each key to a name. Another name is
-    "unknown:<name>"."""
-    by_name = {name.lower(): key for key, name in atlas_setting("ATLAS_STATUS").items()}
+    holds the status name, and atlas.statuses maps each key to a name. An old key reads as the
+    key in OLD_STATUS_KEYS. Another name is "unknown:<name>"."""
+    by_name = {name.lower(): OLD_STATUS_KEYS.get(key, key) for key, name in atlas_setting("ATLAS_STATUS").items()}
     name = row.get("status") or ""
     return by_name.get(name.lower(), f"unknown:{name}")
 
@@ -193,6 +208,11 @@ def ticket_book_id(row):
 def work_folder_name():
     """The work folder's name from product-book.json (`folders.work`), for messages."""
     return _settings.load().get("folders.work") or "prd-work"
+
+
+def book_folder_name():
+    """The book's folder name from product-book.json (`folders.book`), for messages."""
+    return _settings.load().get("folders.book") or "prd"
 
 
 def area_option_for(gap_rows):
@@ -217,6 +237,8 @@ def book_id_of(kind, ident):
     """
     if kind == "module":
         return f"module.{ident}"
+    if kind in ("feature", "scope"):  # a feature page or scope row id is already a book id
+        return ident
     if kind == "slice":
         return ident if ident.startswith("slice.") else f"slice.{ident}"
     if kind == "question":
@@ -242,6 +264,33 @@ def gaps_rows(work, statuses=("confirmed",)):
     p = os.path.join(work, "gaps", "gaps.json")
     data = read_json(p)
     return [r for r in data["rows"] if r.get("status") in statuses]
+
+
+def feature_of(gap_rows):
+    """The scope row most of a slice's gap rows name (`feat.emails.scope.snippets`), or None.
+    A tie goes to the first in sorted order, so two runs agree."""
+    counts = {}
+    for r in gap_rows:
+        if r.get("feature"):
+            counts[r["feature"]] = counts.get(r["feature"], 0) + 1
+    return max(sorted(counts), key=counts.get) if counts else None
+
+
+def slices_in_feature(work, feature, statuses=("confirmed",)):
+    """{slice_id: [gap_row, ...]} for the slices whose own scope row (`feature_of`) is on this
+    feature page. A slice keeps all its rows, and sits under one feature only, so two feature
+    runs never file the same slice twice."""
+    rows = gaps_rows(work, statuses)
+    by_slice = {}
+    for r in rows:
+        by_slice.setdefault(r["slice"], []).append(r)
+    mine = {sid for sid, rs in by_slice.items() if feature_page(feature_of(rs)) == feature}
+    return levels.ticket_slices([r for r in rows if r["slice"] in mine])
+
+
+def scope_title(scope_id):
+    """`feat.emails.scope.delete-archive` -> `Delete archive`: the scope row's own short name."""
+    return scope_id.split(".scope.")[-1].replace("-", " ").strip().capitalize()
 
 
 def module_of(book_id):
@@ -315,22 +364,49 @@ def touches_screen(gap_rows):
     return False
 
 
-def status_for_slice(needs_pm, is_screen_change):
-    """The one status rule every ticket loader must agree on: a PM question always wins over
-    a screen change (a door the PM has not opened yet is not ready for a designer either)."""
-    if needs_pm:
-        return "awaiting-pm"
-    if is_screen_change:
-        return "design-todo"
-    return "dev-todo"
+def status_for_slice(needs_pm):
+    """The one status rule every ticket loader must agree on: a slice waits on the PM while it
+    has an open PM question, and is build work otherwise."""
+    return "awaiting-pm" if needs_pm else "dev-todo"
 
 
-def who_starts_for(needs_pm, is_screen_change):
-    if needs_pm:
-        return "PM"
-    if is_screen_change:
-        return "Designer"
-    return "Dev"
+# gap kinds that say the thing is not built at all, so its ticket is a Feature, not a Bug
+NOT_BUILT_KINDS = {"missing-action", "missing-screen-control", "missing-automation-file"}
+
+
+def category_for(gap_rows):
+    """The ticket Type key ("Feature" or "Bug") for a slice: Feature only when every gap row
+    says something is not built yet. One row about code that exists and is wrong makes it a Bug."""
+    kinds = {r.get("kind") for r in gap_rows}
+    return "Feature" if kinds and kinds <= NOT_BUILT_KINDS else "Bug"
+
+
+def feature_page(feature_id):
+    """`feat.emails` for `feat.emails.scope.snippets`: the feature page a scope row sits on."""
+    return (feature_id or "").split(".scope.")[0] or None
+
+
+def assignees_for(gap_rows):
+    """The people `atlas.assignees_by_feature` names for the slice's feature: the feature most
+    of its gap rows name, looked up by its scope row first, then by its feature page. [] when
+    the rows name no feature or the feature has no owner set, so a person hands it out."""
+    owners = atlas_setting("ATLAS_ASSIGNEES_BY_FEATURE")
+    feature = feature_of(gap_rows)
+    if not feature:
+        return []
+    return list(owners.get(feature) or owners.get(feature_page(feature)) or [])
+
+
+def book_links(paths, book=None):
+    """[{url, title}] for book pages, from `app.repo_file_url` (the web address a repo file path
+    opens under). Only pages that exist in `book` are linked, so a ticket never links a page
+    nobody checked; [] without the setting or the book."""
+    base = (_settings.load().get("app.repo_file_url") or "").rstrip("/")
+    if not base or not book:
+        return []
+    folder = os.path.basename(os.path.normpath(book))
+    return [{"url": f"{base}/{folder}/{p}", "title": f"Book: {p}"}
+            for p in paths if p != "unknown" and os.path.isfile(os.path.join(book, p))]
 
 
 def book_path_for_row(r):

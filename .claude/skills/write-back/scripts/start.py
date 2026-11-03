@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Step 1 of write-back: open the change note and list the work.
 
-    python3 scripts/start.py <book> <slice-dir> [--gaps <gaps-dir>] [--as-built <as-built-book>]
-                             [--test-run <results.json>]
+    python3 scripts/start.py <book> <slice-dir> [--gaps <gaps-dir>] [--as-built <as-built-book>] [--root <repo root>]
 
-Reads the slice's chg.md, proof-results.md and bugs.md, and the book.
-With --test-run and no proof-results.md (dev-loop's short path), it first writes proof-results.md
-from run_tests.py's results.json: one row per proof of proof.md, from the test rows of its rules.
+Reads the slice's chg.md and bugs.md, the slice's rows in <book>/proofs.md (prove's slice_proofs) with their
+`last run`, the fail rows of proof-results.md, and the book. Evidence paths in `last run` start at --root
+(default: the current folder).
+It stops, and writes nothing, while a row of the slice is still draft, a rule of the slice has no agreed row, or
+an agreed row has no run with evidence (run prove/scripts/record_runs.py first).
 Writes:
   <book>/changes/open/<chg id>.md     the slice's chg.md, plus one "changed" row per rule a passed proof names
   <slice-dir>/write-back.md           the work list: rules to move to today, bugs, gaps to close, folders
@@ -19,9 +20,9 @@ import os
 import re
 import sys
 
-from common import (CHG_FILE, FINISH_WRITES, RESULTS_FILE, START_FILE, TODO, WB_FILE, cell, change_block, find_change,
-                    fully_proven, gap_rows, load_json, made_up_run, parse, passed, book_proofs, proof_map, proof_results,
-                    read, row_info, save_json, slice_bugs, slice_proofs, work_dir, write, md)
+from common import (CHG_FILE, FINISH_WRITES, START_FILE, TODO, WB_FILE, book_rows, cell, change_block, feature_of_block,
+                    feature_of_row, find_change, fully_proven, gap_rows, made_up_run, md, parse, passed,
+                    proof_results, proof_rows, read, row_info, save_json, slice_bugs, slice_proofs, work_dir, write)
 
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
                              "check-today", "scripts"))
@@ -52,24 +53,20 @@ def full_note(chg_text, chg_id, B):
             f"|---|---|---|---|\n" + "\n".join(rows) + f"\n\n## 3. New and changed rows in full\n\n{raw}\n")
 
 
-def results_from_test_run(slice_dir, results_path):
-    """proof-results.md text from run_tests.py's results.json. Each test row names its rule.
-    A proof passes when every test row of its rules passed, and fails when one failed. It is not-run
-    when it has no test row, or a row stopped with an error before it checked anything."""
-    rows = load_json(results_path).get("results", [])
-    name = os.path.basename(slice_dir)
-    out = [f"---\nid: proof-results.{name.replace('slice.', '', 1)}\nkind: proof-results\nslice: {name}\n"
-           f"made_from: {results_path}\n---\n", f"# Proof results: {name}\n", "## 2. Results",
-           "| proof | result | evidence | bug |", "|---|---|---|---|"]
-    for pid, rules in sorted(slice_proofs(slice_dir).items()):
-        mine = [r for r in rows if r.get("rule") in rules]
-        statuses = {r.get("status") for r in mine}
-        result = "fail" if "fail" in statuses else "pass" if statuses == {"pass"} else "not-run"
-        evidence = ", ".join(f"{r['id']} {r.get('status')}" for r in mine) or f"no test row for {', '.join(rules)}"
-        why = next((r.get("why") for r in mine if r.get("status") == "fail"), "")
-        bug = f"bug: bug.{pid.split('.', 1)[1]}: {why}" if result == "fail" else "none"
-        out.append(f"| {pid} | {result} | {cell('results.json: ' + evidence)} | {cell(bug)} |")
-    return "\n".join(out) + "\n"
+def slice_stops(B, book, S, results):
+    """Why write-back cannot start: the lines of the slice that the proofs step or prove has not finished.
+    A rule whose status is unknown gets no row until its question is answered; that is a wait, not a stop."""
+    rows, out = book_rows(os.path.join(book, "proofs.md")), []
+    for pid in S["draft"]:
+        out.append(f"{pid} is still draft. Run the proofs step for {feature_of_row(B, rows[pid]) or 'its feature'} first")
+    for rule in S["no_proof"]:
+        if (B["rules"].get(rule) or {}).get("status") != "unknown":
+            out.append(f"{rule} has no agreed proof row. Run the proofs step for "
+                       f"{feature_of_block(B, rule) or 'its feature'} first")
+    for pid, result in sorted(results.items()):
+        if result in ("not run", "no evidence"):
+            out.append(f"{pid}: its last run is {result}. Run prove/scripts/record_runs.py first")
+    return out
 
 
 def rules_to_flip(proofs, results):
@@ -133,13 +130,9 @@ def main(argv=None):
     ap.add_argument("slice_dir")
     ap.add_argument("--gaps", help="scan-gaps folder (default <book>-work/gaps if it exists)")
     ap.add_argument("--as-built", help="as-built book (default <book>-as-built if it exists)")
-    ap.add_argument("--test-run", help="run_tests.py's results.json: makes proof-results.md when the slice has none")
+    ap.add_argument("--root", default=".", help="the repo root; evidence paths in `last run` start here")
     a = ap.parse_args(argv)
     book, sdir = os.path.abspath(a.book), os.path.abspath(a.slice_dir)
-    results_md = os.path.join(sdir, RESULTS_FILE)
-    if a.test_run and not os.path.isfile(results_md):
-        write(results_md, results_from_test_run(sdir, a.test_run))
-        print(f"wrote {results_md} from {a.test_run}")
     chg_path = os.path.join(sdir, CHG_FILE)
     if not os.path.isfile(chg_path):
         print(f"no {CHG_FILE} in {sdir}. check-today (S1) writes it.", file=sys.stderr)
@@ -155,13 +148,20 @@ def main(argv=None):
     as_built = as_built if os.path.isdir(as_built) else None
 
     B = parse(book)
-    proofs = proof_map(B, book, sdir)
-    results = proof_results(sdir)
+    S = slice_proofs(B, book, sdir)
+    results = proof_results(S, a.root)
+    stops = slice_stops(B, book, S, results)
+    if stops:
+        for s in stops:
+            print(f"problem: {s}")
+        return 1
+    for rule in S["no_proof"]:
+        print(f"waiting on {', '.join(md.as_list(B['rules'][rule].get('questions'))) or 'its question'}: {rule} has no row yet")
+    proofs = proof_rows(S)
     ok = passed(results)
-    unknown = [p for p in results if p not in proofs]
     made_up = made_up_run(sdir)
     flips = rules_to_flip(proofs, results)
-    bugs = slice_bugs(sdir)
+    bugs = slice_bugs(sdir, results)
     fixed_ids = {rid: pid for rid, pid in flips}
     gap_list = [] if made_up else [(g, fixed_ids[g.get("book_id")]) for g in gap_rows(gaps)
                                    if g.get("status") in ("confirmed", "candidate") and g.get("book_id") in fixed_ids]
@@ -187,7 +187,6 @@ def main(argv=None):
     save_json(os.path.join(sdir, START_FILE), {
         "made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "proofs": sorted(proofs), "rules": {k: d.get("status") for k, d in sorted(B["rules"].items())},
-        "book_proofs": sorted(book_proofs(B, book)),
         # a rule the PM confirmed keeps its pm: quote when it becomes today (check.py WB02)
         "pm_sources": {k: [x.strip() for x in (d.get("sources") or "").splitlines() if x.strip().startswith("pm:")]
                        for k, d in sorted(B["rules"].items())
@@ -198,12 +197,10 @@ def main(argv=None):
               "section 1 says 'not moved: made up run'")
     print(f"proofs passed {len(ok)}, rules to move to today {0 if made_up else len(flips)}, bugs {len(bugs)}, "
           f"gap rows to close {len(gap_list)}, as-built folders {len(folders) if as_built else 0}")
-    for p in unknown:
-        print(f"problem: proof-results.md names {p}, which neither the slice's proofs.md nor the book has")
     not_passed = sorted(p for p in results if p not in ok)
     for p in not_passed:
-        print(f"note: {p} did not pass its last round; its rules stay as they are")
-    return 1 if unknown else 0
+        print(f"note: {p} did not pass its last run; its rules stay as they are")
+    return 0
 
 
 if __name__ == "__main__":

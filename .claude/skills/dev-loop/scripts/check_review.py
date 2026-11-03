@@ -20,6 +20,12 @@ only. This checks four things and names each one it finds:
      the reviewer still reads the thread for those.
   4. No changed script (`--changed`) has a default path in the home folder (`~/...`,
      `/Users/...`, `/home/...`): it runs only on its author's machine.
+  5. Each changed file that keys on another package's internal names (class names, data
+     attributes, markers in its built files) says so on one line:
+     `other-package-names: <package> <name> [<name> ...]`. A test file in the repo must name the
+     package and every one of those names, and read the installed package (`node_modules`,
+     `require.resolve`, `importlib`, ...). Without it, a package update removes a name and the
+     workaround stops working with no error, which looks like a bug in the app.
 And: two committed notes (or two lines in one note) never give one row two results. One
 `evidence.md` per ticket is the one current standing.
 
@@ -34,6 +40,42 @@ import sys
 RESULT_LINE = re.compile(r"\b(PASS|FAIL|ERROR)\s{2,}([\w.\-]+)")
 HOME_PATH = re.compile(r"""["']((?:~/|/Users/|/home/|[A-Za-z]:\\\\Users\\\\)[^"']*)["']""")
 SCRIPT_ENDINGS = (".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".rb")
+OTHER_NAMES = re.compile(r"other-package-names:(.*)")
+COMMENT_ENDS = {"*/", "-->", "#}", "%>"}
+READS_INSTALLED = ("node_modules", "require.resolve", "import.meta.resolve", "createRequire",
+                   "importlib", "site-packages", "pkg_resources")
+SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".venv", "venv", "__pycache__"}
+TEST_NAME = re.compile(r"(^test_|[._-](test|spec)\.|_test\.)")
+
+
+def other_package_names(path):
+    """[(line number, package, [names])] for each `other-package-names:` line in a file."""
+    out = []
+    for n, line in enumerate(open(path, encoding="utf-8", errors="ignore"), 1):
+        m = OTHER_NAMES.search(line)
+        words = [w for w in m.group(1).split() if w not in COMMENT_ENDS] if m else []
+        if len(words) >= 2:
+            out.append((n, words[0], words[1:]))
+    return out
+
+
+def test_files(root):
+    for top, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for f in files:
+            if TEST_NAME.search(f):
+                yield os.path.join(top, f)
+
+
+def has_names_test(root, package, names, skip):
+    """True when one test file names the package and every name and reads the installed package."""
+    for path in test_files(root):
+        if os.path.abspath(path) == os.path.abspath(skip):
+            continue
+        text = open(path, encoding="utf-8", errors="ignore").read()
+        if package in text and all(n in text for n in names) and any(r in text for r in READS_INSTALLED):
+            return True
+    return False
 
 
 def result_lines(text):
@@ -42,7 +84,7 @@ def result_lines(text):
 
 
 def screen_results(text):
-    """[(row id, status), ...] from the screen table's rows (`check_ui_evidence.py`'s shape)."""
+    """[(row id, status), ...] from the screen table's rows (the table `check_ui_evidence.py` reads; `row` is a proof id)."""
     out = []
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -51,7 +93,7 @@ def screen_results(text):
     return out
 
 
-def check(slice_dirs, results=None, thread=None, changed=()):
+def check(slice_dirs, results=None, thread=None, changed=(), root="."):
     problems, committed = [], {}
     for d in slice_dirs:
         path = os.path.join(d, "evidence.md")
@@ -89,6 +131,14 @@ def check(slice_dirs, results=None, thread=None, changed=()):
             if m:
                 problems.append(f"{path}:{n}: default path {m.group(1)} is outside the repo; "
                                 "use a repo-relative path or a setting")
+
+    for path in changed:
+        if not os.path.isfile(path):
+            continue
+        for n, package, names in other_package_names(path):
+            if not has_names_test(root, package, names, path):
+                problems.append(f"{path}:{n}: keys on {package}'s own names ({', '.join(names)}) but no test "
+                                f"reads the installed {package} and checks each name is still there")
     return problems
 
 
@@ -98,12 +148,13 @@ def main(argv=None):
     ap.add_argument("--results")
     ap.add_argument("--thread")
     ap.add_argument("--changed", action="append", default=[])
+    ap.add_argument("--root", default=".", help="repo root searched for tests (default: here)")
     a = ap.parse_args(argv)
     for path in [os.path.join(d, "evidence.md") for d in a.slice_dir] + [p for p in (a.results, a.thread) if p]:
         if not os.path.isfile(path):
             print(f"check_review: no file {path}", file=sys.stderr)
             return 2
-    problems = check(a.slice_dir, a.results, a.thread, a.changed)
+    problems = check(a.slice_dir, a.results, a.thread, a.changed, a.root)
     for p in problems:
         print(f"FAIL  {p}")
     print(f"check_review: {len(problems)} problem(s)")

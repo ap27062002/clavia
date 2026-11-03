@@ -52,7 +52,7 @@ New things, and why:
 | `tasks.md` | plan-tasks (S5) | `id`, `task`, `side`, `entity`, `rows`, and `layer` when it is there |
 | `build/<brief id>.json` | hand-to-nebula (S6) | each task's status and read-back |
 | `nebula-brief.md` | hand-to-nebula (S6) | each brief's `read-limit` care |
-| `proofs.md` | write-proofs (S4) | proof ids, for the `[proof]` undo step |
+| `<book>/proofs.md` | write-proofs (`/next-step`'s `proofs` step) | the slice's agreed proof ids (found by prove's `slice_proofs`), for the `[proof]` undo step |
 | `chg.md`, `questions.md` | check-today (S1), make-decisions (S3) | rule ids the change adds; the decisions on stored shape |
 | the book | write-prd | every id a move or a watch row names |
 | `.nebula/solution-chart.md` of the UnifyApps Headless solution folder | UnifyApps Headless | the tenant host |
@@ -178,7 +178,7 @@ python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir> [--book <bo
 | L05 | yes | every move has whole-number counts: `moved + left + gone = before`, `after = left`, and no more moved than the dry run said. A list-only move (`dry run` is `list only: <saved file>`) has moved 0 and its list saved in the slice folder |
 | L06 | yes | runs in time order, each with an ok report; a count and a dry run before the first move (none for a list-only move, whose list run counts `left`); a count after; each count seen in its read-back |
 | L07 | yes | on a shared tenant, each move's yes is an answered one-way question, answered by a person, that gives the dry run count; a list-only move may say `not needed: <why>` |
-| L08 | yes | an undo step per released item and move, a `[live]` step, and a `[proof]` step naming a proof in `proofs.md` |
+| L08 | yes | an undo step per released item and move, a `[live]` step, and a `[proof]` step naming an agreed proof row of the slice in `<book>/proofs.md` |
 | L09 | yes | `status: ready` needs `undo_tested: yes`; `undo_tested: yes` needs an ok undo run per step, after an ok release or move of its item, and a count after each move's undo |
 | L10 | yes | `status: ready`: after the undo test, each item was released and each move run again, and that last run is ok |
 | L11 | yes | every move and every read limit of the briefs has a watch row with a source |
@@ -260,4 +260,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill release-to-test`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

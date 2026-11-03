@@ -34,7 +34,7 @@ agent: ua:automation-agent
 side: backend
 wave: 1
 tasks: [task.1]
-proofs: [proof.invoice-void-paid-refused, proof.invoice-void-reminder-stops]
+proofs: [proof.invoice-void-paid-refused, proof.invoice-void-reminder-stops, proof.invoice-void-history-keeps-number]
 waits_on: []
 ```
 
@@ -76,10 +76,11 @@ A customer can have three reminders waiting for one invoice. Cancelling only the
 
 ### Proofs it must pass
 
-| proof | locked result |
+| proof | expected |
 |---|---|
-| proof.invoice-void-paid-refused | voiding paid invoice I1 answers already_paid and I1 stays paid |
-| proof.invoice-void-reminder-stops | after voiding I2, Ana's waiting reminder is cancelled and no reminder is sent on Friday |
+| proof.invoice-void-paid-refused | screen: voiding paid invoice I1 answers already_paid and I1 stays paid; fail if: I1 is no longer paid |
+| proof.invoice-void-reminder-stops | stored: after voiding I2, Ana's waiting reminder is cancelled and no reminder is sent on Friday; fail if: a reminder for I2 is sent |
+| proof.invoice-void-history-keeps-number | stored: the voided event of I4 holds the invoice id and the invoice number; fail if: the voided event holds the id alone |
 
 ### Read-back evidence to return
 
@@ -134,9 +135,9 @@ The dialog text is the only change. The backend already does what the new words 
 
 ### Proofs it must pass
 
-| proof | locked result |
+| proof | expected |
 |---|---|
-| proof.invoice-void-confirm-text | the void dialog says the reminders stop |
+| proof.invoice-void-confirm-text | screen: the void dialog says the reminders stop; fail if: the dialog does not mention the reminders |
 
 ### Read-back evidence to return
 
@@ -191,9 +192,9 @@ The test makes its own invoices I1 and I2 and removes them by the ids it made.
 
 ### Proofs it must pass
 
-| proof | locked result |
+| proof | expected |
 |---|---|
-| proof.invoice-void-paid-refused | voiding paid invoice I1 answers already_paid and I1 stays paid |
+| proof.invoice-void-paid-refused | screen: voiding paid invoice I1 answers already_paid and I1 stays paid; fail if: I1 is no longer paid |
 
 ### Read-back evidence to return
 

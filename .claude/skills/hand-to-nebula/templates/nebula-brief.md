@@ -103,9 +103,9 @@ waits_on: []
 
 ### Proofs it must pass
 
-| proof | locked result |
+| proof | expected |
 |---|---|
-| proof.invoice-void-paid-refused | voiding paid invoice I1 answers already_paid and I1 stays paid |
+| proof.invoice-void-paid-refused | screen: voiding paid invoice I1 answers already_paid and I1 stays paid; fail if: I1 is no longer paid |
 
 ### Read-back evidence to return
 

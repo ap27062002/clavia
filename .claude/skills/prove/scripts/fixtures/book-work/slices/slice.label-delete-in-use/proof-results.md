@@ -7,18 +7,10 @@ tenant: test.example.com
 run_by: prover-1
 built_by: [brief.backend-1, brief.frontend-1]
 round: 1
-lock_checked_at: 2026-10-18T06:10:45Z
 status: draft
 ---
 
 # Proof results: slice.label-delete-in-use
-
-## 1. Lock check
-
-| proof | hash in lock | hash now | lock result |
-|---|---|---|---|
-| proof.label-delete-refused | e40d0b5bbec51ef9 | e40d0b5bbec51ef9 | match |
-| proof.label-delete-names-tasks | 94896f2c9b7bc831 | 94896f2c9b7bc831 | match |
 
 ## 2. Results
 
@@ -27,12 +19,11 @@ status: draft
 | proof.label-delete-refused | 1 | pass | evidence/r1-label-delete-refused.md | new | label.delete.r.in-use | none |
 | proof.label-delete-names-tasks | 1 | fail | evidence/r1-label-delete-names-tasks.md | new | label.delete.r.names-tasks | bug: bug.label-delete-lists-no-tasks: the dialog says Can't delete "L1" but lists no tasks |
 | proof.task-labels-kept | 1 | pass | evidence/r1-task-labels-kept.md | ripple | task.r.labels-kept | none |
+| proof.task-open-keeps | 1 | pass | evidence/r1-task-open-keeps.md | ripple | task.r.open-keeps | none |
 
 ## 3. Rules reached with no proof
 
-| rule | reached by |
-|---|---|
-| task.r.open-keeps | label.delete~task.s.open |
+None: every rule reached has a proof.
 
 ## 4. Result checker
 

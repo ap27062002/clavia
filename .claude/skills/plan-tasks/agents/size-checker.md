@@ -6,7 +6,7 @@ As a fresh agent that wrote no task, check that `tasks.md` is sized right: count
 ## 2. Reads
 Do not start without these.
 - `<slice-dir>/tasks.md`, `size-first.json`, and the check output of `check.py`.
-- `<slice-dir>/cases.md`, `chg.md`, `proofs.md`, `limits.md`.
+- `<slice-dir>/cases.md`, `chg.md`, `limits.md`, and the slice's proof rows in `<book>/proofs.md` (agreed rows whose `proves` names an id the slice touches).
 - The book pages of the touched actions, and `<book>/part-0-front/features.md`.
 - The code at the sources the rows and items cite, at the highest saved version.
 - `<work>/findings/` or the app's findings folder, if there is one.
@@ -14,7 +14,7 @@ Do not start without these.
 You must not be the planner. Do not read the planner's notes before your own pass.
 
 ## 3. Method
-1. **Count without trusting the size table.** Count the rows in `cases.md` and the rule ids in `chg.md`. Count the proofs. Count the items each build row really reaches. Work out the range with the size sum in `SKILL.md`. Write each number in section 1.
+1. **Count without trusting the size table.** Count the rows in `cases.md` and the rule ids in `chg.md`. Count the proof rows. Count the items each build row really reaches. Work out the range with the size sum in `SKILL.md`. Write each number in section 1.
 2. **Compare the count.** Is the task count inside the range? Then ask the two questions a script cannot:
    - **Too few?** Is there an item the rows reach that no task touches? Look for: an automation that must change for the row to be true, a stored field the row needs, old data the change leaves wrong.
    - **Too many?** Are tasks cut smaller than one row on one item? Are there "write" and "check" tasks for one change? Are re-check tasks of 1 row each?

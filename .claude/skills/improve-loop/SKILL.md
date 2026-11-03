@@ -1,6 +1,6 @@
 ---
 name: improve-loop
-description: Use at the end of every loop run (pm-loop, design-loop, dev-loop, lead-loop's own "learn" stage, or by hand) to turn real misses into GitHub issues that fix the ROOT CAUSE, not the symptom. Gathers open skills-todo.md lines and "what went wrong" pilot sections, groups them by one shared cause, checks each cause is written in general words with real evidence, skips a cause that already has a GitHub issue (comments instead), and files one issue per cause labelled self-improve. A line with no evidence is refused, never turned into an issue.
+description: Use at the end of every loop run (pm-loop, dev-loop, lead-loop's own "learn" stage, or by hand) to turn real misses into GitHub issues that fix the ROOT CAUSE, not the symptom. Gathers open skills-todo.md lines, saved prompts that hold a skill's steps, and "what went wrong" pilot sections, groups them by one shared cause, checks each cause is written in general words with real evidence, skips a cause that already has a GitHub issue (comments instead), and files one issue per cause labelled self-improve. A line with no evidence is refused, never turned into an issue.
 ---
 
 # improve-loop
@@ -10,7 +10,7 @@ description: Use at the end of every loop run (pm-loop, design-loop, dev-loop, l
 Folders in this file (`<book>/`, `<work>/`) come from `product-book.json`, as `<plugin>/SETTINGS.md`
 says. Run commands from the app repo root. `<plugin>` is this plugin's folder.
 
-The step every loop (pm-loop, design-loop, dev-loop, lead-loop) ends on, and the one
+The step every loop (pm-loop, dev-loop, lead-loop) ends on, and the one
 lead-loop's own "learn" stage already runs nightly over everything (`lead-loop/SKILL.md`
 stage 6). It is not a new learning mechanism — `check-today/scripts/skills_todo.py` already
 writes "what went wrong" once per run (`skills/LINE.md` rule 8). improve-loop is the next
@@ -44,11 +44,29 @@ line nobody returns to.
 | a slice's own evidence | `<work>/slices/<slice-id>/evidence.md` (CLAUDE.md: the one slice file that survives — real proof a step failed or was blocked) |
 | human corrections | `<work>/findings/`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
 | merged pull requests (with `--mode merged-prs`) | `gh pr list --state merged --json number,title,body,url,author,files,additions,deletions`, one night's window. Each PR that says the book missed its work is one row; see "From merged PRs, nightly" below |
+| saved prompts (scheduled tasks) | the files, folders or globs in `improve.prompts` in `product-book.json` (a scheduled task is a folder holding `SKILL.md`). Read only, never changed |
 | existing GitHub issues | `gh issue list --search "improve-loop" --state all --json number,title,body,state` — never guessed, always searched fresh before filing |
 
 ## Method
 
 ### 1. Gather
+
+**Saved prompts first.** A saved prompt should be setup plus one command. One that lists a
+skill's steps hides them where no skill test reads them, so it is a miss:
+
+```
+python3 <plugin>/skills/improve-loop/scripts/prompts.py --work <work>
+```
+
+It flags a prompt that names a skill and one of that skill's step ids (such as `lead-loop` and
+`N2`), changes a skill's steps or rules ("change these steps", "skip the rule"), or is over
+150 words. Each flagged prompt becomes one line through `skills_todo.py add --skill
+prompt:<name>`, so `collect.py` gathers it below; a second run adds no second line. The script
+only counts. You read the flagged text and judge what it should become. The smallest fix is
+nearly always the same: move the step into the skill (a flag or a stage), and shrink the prompt
+to setup plus one command. A path in `improve.prompts` that matches nothing exits 1.
+
+Then gather every open line:
 
 ```
 python3 <plugin>/skills/improve-loop/scripts/collect.py --work <work> --pilots <work>/pilots [--slice <slice dir>] > evidence.json
@@ -84,15 +102,11 @@ Every row becomes `{id, source, where, what, fix_hint}`. A row with an empty `wh
 same "scripts count, agents judge" split every line skill uses: the script decides what counts
 as a real row, a person or agent still has to decide which rows share a cause.
 
-**Two branches can both append a row with the same hand-numbered id, or a row can land under
-the wrong heading.** `collect.py`'s output also carries `duplicate_ids` (an id used by more
-than one row — the second one shadows the first wherever anything downstream keys by id) and
-`orphan_rows` (a row-shaped line sitting outside any table this script recognizes, because it
-has no header/divider line above it). Neither is fixed here — the add script itself,
-`check-today/scripts/skills_todo.py`, is what should pick the next free id and refuse a
-duplicate before writing — but neither is silently dropped either. A non-empty
-`duplicate_ids` or `orphan_rows` is itself a finding: add it to this run's own evidence before
-filing, so the collision gets fixed at its source instead of recurring every run.
+**An id used twice, or a row outside its table.** `collect.py` lists them in `duplicate_ids`
+and `orphan_rows` and fixes neither. `check-today/scripts/skills_todo.py add` makes each new id
+from the line's own words, so two branches that add different lines no longer pick the same id.
+An old duplicate or a row written by hand can still be there. A non-empty list is itself a
+finding: add it to this run's own evidence before filing.
 
 **The table match is by column shape, not by which heading it sits under** — a run writing its
 table to a second, differently-worded heading is read the same as one under "## From line
@@ -210,7 +224,7 @@ line (`LINE.md` rule 9 still owns closing it with `fixed: <fault>` once the fix 
 
 ### 6. Wire-in (done once, not per run)
 
-Each of `pm-loop`, `design-loop`, `dev-loop` ends its last stage with a call to
+Each of `pm-loop` and `dev-loop` ends its last stage with a call to
 `/improve-loop --from <this run's own files>` — the slice's `went-wrong.md`/`evidence.md`,
 or the pilot report just written. `lead-loop`'s stage 6 ("learn") already runs this over
 `notes/skills-todo.md` as a whole, nightly.
@@ -228,7 +242,7 @@ this plugin's own repo (`triage.py` sets it as a skill cause's `repo`).
 | # | Step | What runs |
 |---|---|---|
 | M0 | list | `gh pr list --state merged --limit 200 --search "merged:<yesterday>T00:00:00Z..<today>T00:00:00Z" --json number,title,body,url,author,files,additions,deletions > prs.json`. The window is one UTC day, so each PR is read on one night only |
-| M1 | gather | `collect.py --work <work> --pilots <work>/pilots --prs prs.json > evidence.json`. A missed PR is row `pr.<n>`. A found PR, a bot's PR and a PR that changes only `.claude/` make no row. `prs.no_answer` and `prs.missed_no_fix` list the PRs that break the PR rule |
+| M1 | gather | `prompts.py --work <work>` (the saved prompts, as in stage 1), then `collect.py --work <work> --pilots <work>/pilots --prs prs.json > evidence.json`. A missed PR is row `pr.<n>`. A found PR, a bot's PR and a PR that changes only `.claude/` make no row. `prs.no_answer` and `prs.missed_no_fix` list the PRs that break the PR rule |
 | M2 | which step missed it | 1 agent per 10 `pr.*` rows reads each PR's title, body and diff (`gh pr diff <n> --name-only`, then the parts it needs). For each row it names the skill and step that should have caught the miss, or says "not a skill miss" and why. It writes that into the row's `fix_hint` |
 | M3 | group | Stage 2 above. First `gh issue list --repo <skills repo> --label self-improve --state all --json number,title,body` so the agent reuses a slug when the cause is the same as an old issue's. Then `triage.py` |
 | M4 | only sure causes | 1 fresh agent re-reads each cause against its PRs. It keeps a cause only when it is sure the cause is true, and the fix would catch the same kind of miss again in any app. Each dropped cause goes in the report with its reason, never an issue |
@@ -289,7 +303,9 @@ rendering a placeholder. For merged PRs: a missed PR becomes one row and a found
 not; a PR with no answer, and a missed PR that names no system fix, are reported and never
 guessed; a bot's PR and a skills-copy PR are skipped; the answer is read the same way in each
 of its written shapes; the issue body lists its evidence ids; and a second run of the same night
-adds no comment.
+adds no comment. `scripts/test_prompts.py` plants a Taskboard prompt that lists lead-loop's steps
+(one line, sourced `prompt:<name>`, and no second line on a second run), a short prompt that
+must not be flagged, each flag rule alone, and a path that matches nothing.
 
 ## Decides alone
 
@@ -317,6 +333,8 @@ code changes; improve-loop only ever files the issue that says so, it never make
 | `scripts/body.py` | stage 4: builds the fixed-shape issue body from a checked cause |
 | `scripts/write_back.py` | stage 5: appends the issue link to the matching skills-todo.md row, idempotently, never deleting it |
 | `scripts/pr_answer.py` | reads a PR's "found or missed" answer and its system fix. Used by `collect.py --prs` and by the "found or missed" PR check in `templates/pr-check.yml` |
+| `scripts/prompts.py` | stage 1: flags a saved prompt that holds a skill's steps, and adds one skills-todo line for it |
+| `scripts/test_prompts.py`, `fixtures/prompts/` | its planted tests: a Taskboard prompt that lists steps, and a short one that must not be flagged |
 | `scripts/test_improve_loop.py` | the four planted-fault tests plus the real passing shapes; it sets `PRODUCT_BOOK_SETTINGS` to `fixtures/taskboard.product-book.json` |
 | `fixtures/merged-prs.json` | 7 sample Taskboard PRs: missed, found, no answer, missed with no fix, a skills copy, a bot, a skills-todo link |
 | `fixtures/skills-todo.md`, `fixtures/pilots/widget-loop.md` | a tiny, app-agnostic sample (a "widget" loop, not a real app) with two rows sharing one cause, one row with no evidence, and one already-fixed row |

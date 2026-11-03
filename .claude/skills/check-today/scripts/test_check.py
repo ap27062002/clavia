@@ -282,6 +282,52 @@ def main():
         if not ok:
             bad.append(f"{name}: C6 did not fire\n{out}")
 
+        # 3f. #110: "the API cannot take X" read off a type with no field for X is a guess, not a fact.
+        # A team built weeks of workaround on such a claim; the call took X all along. T14 wants one
+        # saved real call and its answer, or the claim marked 'unproven:' and named by an open point.
+        code_row = "| app:flows/remind_4.json | 4 | 4 | yes | added by reader: the reminder job reads status |\n"
+        limit_row = ("| t.07 | {claim} | none | {src} | not-in-book |\n")
+        type_src = 'app:web/apiTypes.ts "export interface CreateTaskRequest {"'
+        dis_row = "version 4 sends to open tasks only | version-stale |\n"
+        dis_t07 = dis_row + "| d.02 | t.07 | none | nothing | the create call and labels | missing-in-book |\n"
+        open_row = "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
+        call_file = "request: POST /tasks {\"title\": \"Buy milk\", \"label\": \"home\"}\n" \
+                    "answer: 400 {\"error\": \"unknown field label\"}\n"
+        cases = [
+            # (name, claim, sources, extra open row, saved call text, must T14 fire)
+            ("a 'the API cannot take X' claim cites only a type file",
+             "The create task API cannot take a label.", type_src, "", None, True),
+            ("an unproven limit that no open point names",
+             "unproven: the create task API cannot take a label.", type_src, "", None, True),
+            ("a limit claim cites a saved call whose answer does not hold the quote",
+             "The create task API cannot take a label.", type_src + ' · call:calls/create-label.md "label is not allowed"',
+             "", call_file, True),
+            ("a limit claim cites a saved real call and its refusal answer",
+             "The create task API cannot take a label.", type_src + ' · call:calls/create-label.md "unknown field label"',
+             "", call_file, False),
+            ("an unproven limit that an open point names",
+             "unproven: the create task API cannot take a label.", type_src,
+             "| o.03 | Make one real create call with a label before any workaround | no | t.07 |\n", None, False),
+        ]
+        for n, (name, claim, src, extra_open, call_text, must_fire) in enumerate(cases):
+            d = os.path.join(tmp, f"slice-T14-{n}")
+            shutil.copytree(os.path.join(FIX, "slice"), d)
+            t = os.path.join(d, "today.md")
+            sub(t, code_row, code_row + "| app:web/apiTypes.ts | n/a | n/a | yes | added by reader: the create request type |\n")
+            sub(t, "\n## 5. Hidden links", limit_row.format(claim=claim, src=src) + "\n## 5. Hidden links")
+            sub(t, dis_row, dis_t07)
+            sub(t, open_row, open_row + extra_open)
+            if call_text:
+                os.makedirs(os.path.join(d, "calls"))
+                with open(os.path.join(d, "calls", "create-label.md"), "w") as fh:
+                    fh.write(call_text)
+            code, fired, out = run_check(d)
+            # the new claim also needs a chg.md row (C6) and a fresh re-check (K2); only T14 is asked here
+            ok = ("T14" in fired and code == 1) if must_fire else "T14" not in fired
+            print(f"{'ok' if ok else 'WRONG'}  T14  {name}  (fired: {', '.join(sorted(fired))})")
+            if not ok:
+                bad.append(f"{name}: T14 {'did not fire' if must_fire else 'should pass'}\n{out}")
+
         # 4. every planted fault is caught
         for n, (name, (fname, old_t, new_t, cid)) in enumerate(FAULTS.items()):
             d = os.path.join(tmp, "slice-" + cid + "-" + str(n))  # a counter, never a hash: two names may hash alike

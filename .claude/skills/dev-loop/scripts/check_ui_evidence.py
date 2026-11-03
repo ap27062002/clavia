@@ -2,34 +2,32 @@
 """dev-loop's check over a screen test: was every screen row run from its own address, and was the
 text the screen showed written down.
 
-A browser check with no rows of its own reads the easiest run there is. A result message built
-from per-item outcomes ("3 added, 1 refused: Seat number") is really several messages, and a run
-where every item works shows only one of them (a real incident: both other messages shipped wrong
-and QA found them a day after merge). A check with no start address finds its way by clicking
-and spends its effort on the app's own header and overlays before it reads anything.
+A browser check with no start address finds its way by clicking and spends its effort on the app's
+own header and overlays before it reads anything.
 
-    python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --slice-dir <dir> [--rows-only]
+    python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir> [--before-build]
 
-Reads `<slice-dir>/screen-rows.md`, written by the test writer before the build:
+The slice's rows are the agreed rows of <book>/proofs.md that prove an id the slice touches
+(prove's slice_proofs). A screen row is one whose `expected` cell has a `screen:` part. The book holds
+no URL: the test author turns each `screen.` id in the row's action into an address.
 
-    | id | rule | address | input | expected | message | branch |
-
-`address` is the start URL (or a path on the app). `expected` is the exact text the screen must
-show. `message` and `branch` are for a message built from per-item outcomes: every row that names
-the same `message` is one branch of it, and the message needs a row for each of `all ok`,
-`some failed` and `all failed`. Leave both empty for any other row.
-
-Then reads `<slice-dir>/evidence.md`, written by the test stage, for a table with these columns:
+Reads `<slice-dir>/evidence.md`, written by the test stage, for a table with these columns:
 
     | row | address | expected | seen | result | attachment |
 
-`row` is a screen row's id, `address` the page the run started from, `seen` the text the page
-showed, copied from the page, `result` pass or fail.
+`row` is a proof id, `address` the page the run started from (a URL or a /path), `seen` the text the
+page showed, copied from the page, `result` pass or fail. Every screen row needs a run with an address
+and a `seen` text, and a pass's `seen` must hold the text of each `screen:` part.
 
---rows-only checks screen-rows.md alone (run it before the build). Exit 1 names every fault.
-Exit 0 otherwise.
+A message built from per-item outcomes is three rows on one rule (write-proofs), so each is a screen
+row here. The states every screen must answer are write-proofs' P25 on the proofs page.
+
+--before-build checks only that the slice's rows are agreed (run it before the build, for any ticket,
+screen or not). A row still draft, or a rule with no agreed row, means the ticket waits for the proofs
+step. Exit 1 names every fault. Exit 0 otherwise.
 """
 import argparse
+import importlib.util
 import os
 import sys
 
@@ -38,13 +36,19 @@ SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import md  # noqa: E402  (write-prd)
 
-BRANCHES = ("all ok", "some failed", "all failed")
 EMPTY = ("", "-", "none")
 
 
-def table_with(text, *columns):
-    """Rows of every table whose header has all of `columns`."""
-    return [row for tb in md.tables(text) if all(c in tb["header"] for c in columns) for row in tb["rows"]]
+def load(name, relative):
+    """Another skill's common.py under its own name; each skill calls its file common.py."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(SKILLS, relative))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+prove = load("prove_common", "prove/scripts/common.py")
+proofs = load("write_proofs_common", "write-proofs/scripts/common.py")
 
 
 def cell(row, name):
@@ -56,58 +60,51 @@ def is_address(value):
     return value.startswith(("http://", "https://", "/"))
 
 
-def row_faults(rows):
-    faults = []
-    if not rows:
-        return ["screen-rows.md has no row with id, address, input and expected"]
-    branches = {}
-    for row in rows:
-        rid = cell(row, "id") or f"line {row['_line']}"
-        if not is_address(cell(row, "address")):
-            faults.append(f"{rid}: no start address (a URL or a /path); a check with none finds its way by clicking")
-        for name in ("input", "expected"):
-            if not cell(row, name):
-                faults.append(f"{rid}: no {name}")
-        message, branch = cell(row, "message"), cell(row, "branch").lower()
-        if message and branch not in BRANCHES:
-            faults.append(f"{rid}: message {message!r} needs a branch, one of {', '.join(BRANCHES)}")
-        elif message:
-            branches.setdefault(message, set()).add(branch)
-    for message, seen in branches.items():
-        for branch in BRANCHES:
-            if branch not in seen:
-                faults.append(f"message {message!r}: no row for the {branch!r} run; one run shows one message only")
+def squeeze(text):
+    return " ".join(text.split())
+
+
+def screen_texts(row):
+    """The text of each `screen:` part of a book row's expected cell."""
+    parts = proofs.parts(proofs.unquoted(row.get("expected")))
+    return [squeeze(p.split(":", 1)[1]) for p in parts if p.startswith("screen:")]
+
+
+def row_faults(found):
+    faults = [f"{pid}: not agreed yet; the ticket waits for the proofs step" for pid in found["draft"]]
+    faults += [f"{rule}: no agreed row proves it; the ticket waits for the proofs step" for rule in found["no_proof"]]
     return faults
 
 
 def evidence_faults(rows, evidence_text):
-    runs = {cell(r, "row"): r for r in table_with(evidence_text, "row", "seen")}
+    runs = {cell(r, "row"): r for tb in md.tables(evidence_text) if "row" in tb["header"] and "seen" in tb["header"]
+            for r in tb["rows"]}
     faults = []
-    for row in rows:
-        rid = cell(row, "id")
-        run = runs.get(rid)
+    for pid, row in rows.items():
+        run = runs.get(pid)
         if run is None:
-            faults.append(f"{rid}: no run in evidence.md")
+            faults.append(f"{pid}: no run in evidence.md")
             continue
         if not is_address(cell(run, "address")):
-            faults.append(f"{rid}: evidence.md records no address the run started from")
-        seen = cell(run, "seen")
+            faults.append(f"{pid}: evidence.md records no address the run started from (a URL or a /path)")
+        seen = squeeze(cell(run, "seen"))
         if not seen:
-            faults.append(f"{rid}: evidence.md records no text the screen showed")
-        elif cell(run, "result").lower() == "pass" and " ".join(cell(row, "expected").split()) not in " ".join(seen.split()):
-            faults.append(f"{rid}: recorded pass, but the text seen does not hold the expected text")
+            faults.append(f"{pid}: evidence.md records no text the screen showed")
+        elif cell(run, "result").lower() == "pass":
+            for text in screen_texts(row):
+                if text not in seen:
+                    faults.append(f"{pid}: recorded pass, but the text seen does not hold the screen: part '{text[:60]}'")
     return faults
 
 
-def check(slice_dir, rows_only=False):
-    rows_path = os.path.join(slice_dir, "screen-rows.md")
-    if not os.path.isfile(rows_path):
-        return ["no screen-rows.md: the test writer writes the screen rows before the build"]
-    with open(rows_path, encoding="utf-8") as fh:
-        rows = table_with(fh.read(), "id", "address", "input", "expected")
-    faults = row_faults(rows)
-    if rows_only or not rows:
+def check(book, slice_dir, before_build=False):
+    found = prove.slice_proofs(prove.parse(os.path.abspath(book)), book, slice_dir)
+    rows = {pid: r for pid, r in found["proofs"].items() if screen_texts(r)}
+    faults = row_faults(found)
+    if before_build:
         return faults
+    if not rows:
+        return faults + ["the slice has no agreed row with a screen: part; the ticket waits for the proofs step"]
     evidence_path = os.path.join(slice_dir, "evidence.md")
     if not os.path.isfile(evidence_path):
         return faults + ["no evidence.md: the test stage writes it"]
@@ -117,14 +114,16 @@ def check(slice_dir, rows_only=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--book", required=True)
     ap.add_argument("--slice-dir", required=True)
-    ap.add_argument("--rows-only", action="store_true")
+    ap.add_argument("--before-build", action="store_true")
     args = ap.parse_args(argv)
-    faults = check(args.slice_dir, args.rows_only)
+    faults = check(args.book, args.slice_dir, args.before_build)
     for fault in faults:
         print(f"FAIL  {fault}")
     if not faults:
-        print("ok: every screen row has an address and exact text" + ("" if args.rows_only else ", and a run that recorded what the screen showed"))
+        print("ok: every row of the slice is agreed" + ("" if args.before_build else
+              ", and every screen row has a run that recorded its address and what the screen showed"))
     return 1 if faults else 0
 
 

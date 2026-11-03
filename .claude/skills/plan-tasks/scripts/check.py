@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tasks.md of one slice against its rows, proofs, read limits and size.
+"""Checks tasks.md of one slice against its rows, its proofs (the agreed rows of <book>/proofs.md), read limits and size.
 
     python3 <plugin>/skills/plan-tasks/scripts/check.py <book-dir> <slice-dir> [--final] [--full] [--inventory <path>]
 
@@ -21,9 +21,9 @@ from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_T
                     MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
                     LAYERS, Q_ID, SRC, TASK_ID, TASKS_HEADINGS, blank, cell_list, ids_of_kind, inventory_path,
                     load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
-                    rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
+                    proof_stops, rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
                     ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings)
-# P04 checks the test agent rule from the proofs.md cells itself. It never calls test_agents,
+# P04 checks the test agent rule from the book row's cells itself. It never calls test_agents,
 # the code that picks the agent (LINE.md, lesson 9: a check never calls the code it checks).
 
 SCALE_WORDS = re.compile(r"(?i)\b(paging|page|pages|tree|count query|cursor|keyset|\d+)\b")
@@ -65,7 +65,7 @@ def part_of(B, rid):
 
 def run(book, slice_dir, final=False, inventory=None):
     B = parse(book)
-    R = rows_to_cover(B, slice_dir)
+    R = rows_to_cover(B, book, slice_dir)
     rows, proofs = R["rows"], R["proofs"]
     path = os.path.join(slice_dir, "tasks.md")
     T = read_tasks(path)
@@ -138,7 +138,7 @@ def run(book, slice_dir, final=False, inventory=None):
     add("P02", True, "every row to cover has a task", bad)
 
     # P03 every task names rows that exist.
-    #     A ripple proof locks an old rule that is not a row to cover; a task that names the proof may name its rule.
+    #     A proof row may prove an old rule that is not a row to cover; a task that names the proof may name that rule.
     bad = []
     for t in tasks:
         if not named[t["id"]] and not named_proofs[t["id"]]:
@@ -149,7 +149,7 @@ def run(book, slice_dir, final=False, inventory=None):
                 bad.append(f"{t['id']}: row {rid} is not a row of this slice")
         for pid in named_proofs[t["id"]]:
             if pid not in proofs:
-                bad.append(f"{t['id']}: proof {pid} is not in proofs.md")
+                bad.append(f"{t['id']}: proof {pid} is not an agreed row of <book>/proofs.md for this slice")
     add("P03", True, "every task names at least one row or proof of this slice, and nothing else", bad)
 
     # P04 layer, side, entity kind and agent
@@ -170,7 +170,7 @@ def run(book, slice_dir, final=False, inventory=None):
                            f"{BACKEND_TEST_AGENT}")
         elif t["agent"] != AGENT_OF_KIND[k]:
             bad.append(f"{t['id']}: agent '{t['agent']}' does not build {k}; use {AGENT_OF_KIND[k]}")
-    # a proof's test tasks, read from the oracle, setup and action cells of proofs.md
+    # a proof's test tasks, read from the oracle, setup and action cells of its book row
     for pid, cells in R["tests"].items():
         agents = [t["agent"] for t in tests if pid in named_proofs[t["id"]]]
         if not agents:
@@ -209,10 +209,10 @@ def run(book, slice_dir, final=False, inventory=None):
         if t["layer"] == "test" and len(ps) > 1:
             bad.append(f"{t['id']}: names {len(ps)} proofs; one test task proves one proof")
         for pid in ps:
-            locks = proofs.get(pid, [])
-            if locks and not set(locks) & set(named[t["id"]]):
-                bad.append(f"{t['id']}: proof {pid} locks {locks[0]}, which the task does not name in rows")
-    add("P05", True, "every task names a proof that locks one of its rows; every proof has one test task, "
+            proves = proofs.get(pid, [])
+            if proves and not set(proves) & set(named[t["id"]]):
+                bad.append(f"{t['id']}: proof {pid} proves {', '.join(proves)}, and the task names none of them in rows")
+    add("P05", True, "every task names a proof that proves one of its rows; every proof has one test task, "
         "or two when it needs both test agents",
         bad)
 
@@ -459,11 +459,12 @@ def run(book, slice_dir, final=False, inventory=None):
             bad.append(f"{rid} ({where}): not in the book and not added by chg.md")
     for did in R["missing_decisions"]:
         bad.append(f"{did}: chg.md names it, but <book>/decisions/ has no such file")
-    for pid, rs in proofs.items():
-        if not rs:
-            bad.append(f"{pid}: its rule cell holds no row id")
-    add("P16", True, "every row from chg.md, the decisions and proofs.md is in the book or added by the change",
-        bad)
+    add("P16", True, "every row from chg.md and the decisions is in the book or added by the change", bad)
+
+    # P20 every rule to cover has an agreed proof row in the book (the one test store). A rule that waits on an
+    # open question has no row yet: R04 reports it, and it blocks nothing.
+    bad, waiting = proof_stops(B, R["slice_proofs"], size_value(T, "feature") or "its feature")
+    add("P20", True, "every rule to cover has an agreed proof row in <book>/proofs.md", bad)
 
     # P15 fresh size check
     bad = []
@@ -501,12 +502,13 @@ def run(book, slice_dir, final=False, inventory=None):
 
     # reports
     proved = {r for rs in proofs.values() for r in rs}
-    add("R01", False, "rows to build that no proof locks",
+    add("R01", False, "rows to build that no proof proves",
         [r for r in rows if r not in nobuild and r not in proved and shape(r) == "rule"])
     add("R02", False, "depth only proposed; the person has not chosen it",
         [size["feature"]] if size.get("depth how") == "proposed" else [])
     add("R03", False, "tasks that wait on a person's answer",
         [f"{t['id']} waits on {x}" for t in tasks for x in cell_list(t["waits on"])])
+    add("R04", False, "rules with no proof row yet, waiting on an open question", waiting)
     return checks, len(tasks), size
 
 

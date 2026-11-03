@@ -55,7 +55,7 @@ written_by: <agent name>
 <!-- Numbered steps only, in the order to run them. Each starts with a tag:
      [rel.<n>] one per row of section 1; [move.<n>] one per row of section 2;
      [live] what the new version wrote while it was live, how many rows, and what to do with each kind;
-     [proof] the proof id to run after the undo (from proofs.md).
+     [proof] the proof id to run after the undo (an agreed row of the slice in <book>/proofs.md).
      An automation cannot be "deployed again" at an old version: deploy_workflow deploys the latest
      saved version. Write: open version N, save its code as a new version, deploy it.
      A move is undone by the ids it saved, never by a filter that also catches rows written while live.

@@ -13,14 +13,12 @@ status: open
 ## 1. Rules now in code
 | rule | proof | was | now | source | page |
 |---|---|---|---|---|---|
-| task.create.r.reminder-set | proof.reminder-set-on-create | today | today | app:server/tasks.py "reminder_state" | part-1-work/task/create.md |
 | task.remind.r.send-once | proof.remind-once | decided | today | app:server/automations/send-reminders_3.json "marks the reminder sent in the same write" | part-1-work/task/remind.md |
 
 ## 2. Bugs
 | bug | what | becomes | new id | where | test |
 |---|---|---|---|---|---|
 | bug.remind-retry-twice | a failed send was retried a minute later and a second reminder went out | proof | proof.remind-retry-once | proofs.md | n/a: a proof is its own test |
-| no-proof:task.create.r.reminder-set | the change reaches task.create.r.reminder-set and no proof proves it | proof | proof.reminder-set-on-create | proofs.md | n/a: a proof is its own test |
 | fail:proof.remind-once | proof.remind-once failed in a round before it passed | check | S9X1 | skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |
 
 ## 3. Gaps closed

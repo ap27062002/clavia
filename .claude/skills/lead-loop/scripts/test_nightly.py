@@ -41,18 +41,37 @@ def test_no_skill_names_the_old_findings_file():
     check(f"no skill names <work>/findings.md any more (left: {left[:3]})", left == [])
 
 
-import datetime
-
-
-def test_pick_part():
-    pp = load("pick_part")
+def test_pick_feature():
+    pf = load("pick_feature")
     book = os.path.join(FIX, "repo", "prd")
-    check("Monday reviews part 1", pp.pick(book, datetime.date(2026, 10, 26), None) == "part-1-projects")
-    check("Tuesday reviews part 2", pp.pick(book, datetime.date(2026, 10, 27), None) == "part-2-tasks")
-    check("Friday has no part 5 in a 4-part book: cleanup only", pp.pick(book, datetime.date(2026, 10, 30), None) == "cleanup-only")
-    check("Sunday is cleanup only", pp.pick(book, datetime.date(2026, 11, 1), None) == "cleanup-only")
-    check("part-0 is never reviewed", "part-0" not in pp.pick(book, datetime.date(2026, 10, 26), None))
-    check("nightly.parts replaces the folder list", pp.pick(book, datetime.date(2026, 10, 26), ["part-3-people"]) == "part-3-people")
+    found = pf.features(book)
+    ids = [f[0] for f in found]
+    check(f"the features are the live feature pages, in book order ({ids})",
+          ids == ["feat.projects", "feat.tasks", "feat.people", "feat.labels"])
+    check("each feature knows its part folder", dict((f[0], f[1]) for f in found)["feat.tasks"] == "part-2-tasks")
+    check("a feature never reviewed comes first, in book order", pf.pick(ids, {}) == "feat.projects")
+    last = {"feat.projects": "2026-10-20", "feat.tasks": "2026-10-18", "feat.people": "2026-10-19", "feat.labels": "2026-10-21"}
+    check("then the one reviewed longest ago", pf.pick(ids, last) == "feat.tasks")
+    check("planted: a feature never reviewed beats an old one", pf.pick(ids, dict(last, **{"feat.labels": ""})) == "feat.labels"
+          and pf.pick(ids, {k: v for k, v in last.items() if k != "feat.people"}) == "feat.people")
+    check("a tie goes to book order", pf.pick(ids, dict.fromkeys(ids, "2026-10-20")) == "feat.projects")
+    B = pf.parse.parse(book)
+    check("a feature's actions are the ones whose home feature it is", pf.feature_actions(B, "feat.tasks") == ["task.task-delete"])
+    check("the pages are the feature page, its action pages and the screens that call them",
+          pf.feature_pages(B, "feat.tasks", "part-2-tasks/feature-tasks.md")
+          == ["part-2-tasks/feature-tasks.md", "part-2-tasks/task/task-delete.md", "screens/tasks.md"])
+    check("planted: another feature never gets the screen page",
+          "screens/tasks.md" not in pf.feature_pages(B, "feat.labels", "part-4-labels/feature-labels.md"))
+    homes = pf.thing_homes(B)
+    check(f"planted: a thing with no feature action goes to the first live feature its page lists ({homes})",
+          homes.get("person") == "feat.labels" and pf.home_feature(B, "person.f.name", homes) == "feat.labels")
+    check("planted: a thing whose page lists none goes to the first feature of its part",
+          homes.get("project") == "feat.projects" and "part-1-projects/project/00-about.md"
+          in pf.feature_pages(B, "feat.projects", "part-1-projects/feature-projects.md"))
+    check("planted: a row on a removed action goes to its thing's feature",
+          pf.home_feature(B, "task.task-archive.r.x", homes) == "feat.tasks" and "task.task-archive" not in pf.feature_actions(B, "feat.tasks"))
+    check("an action's rows go to its own home feature; a screen id has none",
+          pf.home_feature(B, "task.task-delete.r.confirm", homes) == "feat.tasks" and pf.home_feature(B, "screen.tasks.delete", homes) is None)
 
 
 def nightly_work():
@@ -79,9 +98,15 @@ def test_code_findings():
     check("a book error becomes a bullet with an F- id", re.search(r"- \*\*book-error\*\* F-2026-10-27-1 · ", part_text) is not None)
     cq = open(os.path.join(work, "findings", "code-quality.md")).read()
     check("a code-quality finding goes to code-quality.md", "copy the same Delete button" in cq)
-    many = [dict(judged[2], id=f"q{i}", code_does=f"Copy number {i}.") for i in range(20)]
-    got2 = cf.route(many, nightly_work(), "part-2-tasks", "2026-10-27", alias_map, cap=15)
-    check("over the cap: 15 written, 5 listed as not written", len(got2["code_quality"]) == 15 and len(got2["not_written"]) == 5)
+    many = [dict(judged[2], id=f"q{i}", code_does=f"Copy number {i}.") for i in range(40)]
+    got2 = cf.route(many, nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
+    check(f"planted: 40 kept findings, all 40 written, none lost to a cap ({len(got2['code_quality'])})",
+          len(got2["code_quality"]) == 40 and got2["not_written"] == [])
+    check("the gap row carries fix_size, touches and user_impact",
+          got["gap_rows"][0]["fix_size"] == "small" and got["gap_rows"][0]["touches"] == ["app/pages/tasks.tsx"]
+          and got["gap_rows"][0]["user_impact"].startswith("Every delete"))
+    check("a bullet carries a fix line under it",
+          "  - fix: medium · touches: app/pages/tasks.tsx, the label component · impact: None today" in cq)
 
 
 def test_code_findings_bad_input():
@@ -102,6 +127,16 @@ def test_code_findings_bad_input():
     check("a bad slice is refused", why.get("s1", "").startswith("bad slice"))
     check("an unknown route is refused", why.get("r1", "").startswith("unknown route"))
     check("good findings are still written", len(got["book_errors"]) == 1)
+    no_size = {k: v for k, v in dict(judged[1], id="f1").items() if k != "fix_size"}
+    got = cf.route([no_size, dict(judged[1], id="f2", fix_size="huge"), dict(judged[1], id="f3", touches="app/pages/tasks.tsx"),
+                    {k: v for k, v in dict(judged[1], id="f4").items() if k != "user_impact"}], nightly_work(),
+                   "part-2-tasks", "2026-10-27", alias_map)
+    why = {r["id"]: r["why"] for r in got["refused"]}
+    check(f"planted: a finding with no fix_size is refused ({why.get('f1')})", why.get("f1") == "missing fix_size")
+    check(f"planted: a fix_size that is not small, medium or large is refused ({why.get('f2')})", "huge" in why.get("f2", ""))
+    check(f"planted: touches that is not a list is refused ({why.get('f3')})", "touches" in why.get("f3", ""))
+    check(f"planted: a finding with no user_impact is refused ({why.get('f4')})", why.get("f4") == "missing user_impact")
+    check("a refused finding keeps its line, so the PR can list it", all(r.get("source") for r in got["refused"]))
     judged[1]["code_does"] = "line one\nline two"
     w2 = nightly_work()
     cf.route([judged[1]], w2, "part-2-tasks", "2026-10-27", alias_map)
@@ -188,17 +223,21 @@ def test_not_in_book():
     others = [dict(judged[2], id=f"c{i}", code_does=f"Copy number {i}.") for i in range(15)]
     w3 = nightly_work()
     got3 = cf.route(many + others, w3, "part-2-tasks", "2026-10-27", alias_map)
-    waiting = [n for n in got3["not_written"] if "not-in-book cap" in n["why"]]
-    check(f"over its cap: 20 not-in-book written, 5 wait ({len(got3['not_in_book'])}, {len(waiting)})",
-          len(got3["not_in_book"]) == 20 and len(waiting) == 5)
-    check("not-in-book findings never push out the other findings", len(got3["code_quality"]) == 15)
+    check(f"planted: 25 not-in-book findings, all 25 go to N3 ({len(got3['not_in_book'])})",
+          len(got3["not_in_book"]) == 25 and got3["not_written"] == [])
+    check("and the other 15 are all written too", len(got3["code_quality"]) == 15)
 
 
 def test_cards_name_their_files_and_rules():
     finder = open(os.path.join(SKILL, "agents", "code-finder.md")).read()
     judge = open(os.path.join(SKILL, "agents", "code-judge.md")).read()
-    for job in ("edge-cases", "mirrors", "not-in-book", "repeated-code"):
+    for job in ("edge-cases", "mirrors", "not-in-book", "repeated-code", "flow"):
         check(f"the finder card has the {job} job", f"### Job: {job}" in finder)
+    check("the finder reads the feature's pages from report.json", "`pages`" in finder and "report.json" in finder)
+    check("planted: the finder card has no cap on findings", "At most" not in finder and "no cap" in finder)
+    for k in ("fix_size", "touches", "user_impact"):
+        check(f"the finder and the judge both name {k}", k in finder and k in judge)
+    check("the judge never drops a finding for a big fix", "Never drop a finding because the fix is big" in judge)
     check("the finder writes found-<job>.json", "found-<job>.json" in finder)
     check("the judge writes judged.json in code_findings.py's shape", "judged.json" in judge and '"route"' in judge)
     check("the judge must not be a finder", "found nothing" in judge)
@@ -374,12 +413,25 @@ def test_slice_scratch():
 
 def test_pr_body():
     pb = load("pr_body")
-    rep = {"date": "2026-10-27", "part": "part-2-tasks",
+    rep = {"date": "2026-10-27", "feature": "feat.tasks", "part": "part-2-tasks", "pages": ["a.md", "b.md"],
            "counts": {"gap_rows": 3, "book_questions": 2, "findings_closed": 5, "cleanup_commits": 4},
-           "failures": [], "not_written": [{"id": "n9", "why": "over the cap of 15"}],
+           "failures": [], "not_written": [{"id": "n9", "why": "refused: missing user_impact", "code_does": "Sends a mail.",
+                                            "source": 'fe:a.tsx "mail("'}],
+           "findings": [{"id": "F-1", "route": "book-error", "fix_size": "small", "touches": ["a.tsx"], "user_impact": "Small one."},
+                        {"id": "F-2", "route": "code-quality", "fix_size": "large", "touches": ["a.tsx", "feat.people"],
+                         "user_impact": "Big one."},
+                        {"id": "nightly:2026-10-27:n1", "route": "gap", "fix_size": "medium", "touches": ["b.tsx"],
+                         "user_impact": "Middle one."}],
            "draft": False, "agent_runs": 8, "minutes": 41}
     title, body, draft = pb.body(rep)
-    check("the title names the part and date", title == "Nightly review: part-2-tasks, 2026-10-27")
+    check("the title names the feature and date, in the shape pick_feature reads back",
+          title == "Nightly review: feat.tasks, 2026-10-27" and load("pick_feature").REVIEWED.match(title).groups()
+          == ("feat.tasks", "2026-10-27"))
+    check("the body names the feature, its part and its page count", "`feat.tasks` (part-2-tasks), 2 book pages" in body)
+    big, mid, small = body.index("Big one."), body.index("Middle one."), body.index("Small one.")
+    check("findings are listed biggest fix first, each with what goes wrong for a person", big < mid < small
+          and "- F-2 (code-quality): Big one. Touches: a.tsx, feat.people." in body)
+    check("a refused finding is listed with its line", 'n9: refused: missing user_impact · Sends a mail. (fe:a.tsx "mail(")' in body)
     first = body.splitlines()[0]
     check("the counts come first", first.startswith("**3** new gap rows") and "**5** findings closed" in first)
     check("a clean night is ready, not draft", draft is False)
@@ -388,12 +440,12 @@ def test_pr_body():
     rep["failures"] = [{"step": "3", "what": "check.py: 2 blocking"}]
     _t, body2, draft2 = pb.body(rep)
     check("planted: a failure makes a draft and goes to the top", draft2 and body2.startswith("**Failed steps**"))
-    t3, b3, d3 = pb.body({"part": "part-1-projects"})
-    check("planted: a report with only a part still gives a body and is a draft", bool(b3) and d3 is True and "unknown" in t3)
-    full = {"date": "2026-10-27", "part": "part-2-tasks", "counts": {"gap_rows": 1}}
+    t3, b3, d3 = pb.body({"feature": "feat.projects"})
+    check("planted: a report with only a feature still gives a body and is a draft", bool(b3) and d3 is True and "unknown" in t3)
+    full = {"date": "2026-10-27", "feature": "feat.tasks", "counts": {"gap_rows": 1}}
     check("a full clean report is ready", pb.body(full)[2] is False)
     check("planted: no date is a draft", pb.body({k: v for k, v in full.items() if k != "date"})[2] is True)
-    check("planted: no part is a draft", pb.body({k: v for k, v in full.items() if k != "part"})[2] is True)
+    check("planted: no feature is a draft", pb.body({k: v for k, v in full.items() if k != "feature"})[2] is True)
     check("planted: no counts is a draft", pb.body({k: v for k, v in full.items() if k != "counts"})[2] is True)
     check("draft: true alone makes a draft", pb.body(dict(full, draft=True))[2] is True)
     bad = os.path.join(tempfile.mkdtemp(), "bad.json")
@@ -408,7 +460,7 @@ def test_pr_body_review_floor():
     """#93: N3's book review read 31 of 310 today rows (10%, half its floor) and the PR was ready.
     A missed floor, or no review at all, is now a failed step and makes the PR a draft."""
     td = tempfile.mkdtemp(prefix="nightly-floor-")
-    rep = _write_report(td, {"date": "2026-10-31", "part": "part-2-tasks", "counts": {"gap_rows": 1}})
+    rep = _write_report(td, {"date": "2026-10-31", "feature": "feat.tasks", "counts": {"gap_rows": 1}})
 
     def night(review=None, name="review.md"):
         for n in ("review.md", "review-facts.md"):
@@ -430,53 +482,125 @@ def test_pr_body_review_floor():
     check("planted: a review with no sampled line is a draft", "no line 'today rows sampled" in night("10 rows read"))
     check("a split pass 4 is read from review-facts.md",
           night("today rows sampled: 70 of 310", "review-facts.md").splitlines()[1:2] == ["ready"])
-    sun = _write_report(td, {"date": "2026-11-01", "part": "cleanup-only", "counts": {}})
-    r = run_cli(td, os.path.join(HERE, "pr_body.py"), "--report", sun).stdout
-    check("a cleanup-only night has no review and stays ready", r.splitlines()[1:2] == ["ready"])
     shutil.rmtree(td)
 
 
-def test_pick_part_report():
-    td = tempfile.mkdtemp(prefix="nightly-report-")
-    rep = os.path.join(td, "nightly", "2026-10-27", "report.json")
-    script = os.path.join(HERE, "pick_part.py")
-    book = os.path.join(FIX, "repo", "prd")
-    r = subprocess.run([sys.executable, script, "--book", book, "--date", "2026-10-27", "--report", rep], capture_output=True, text=True)
-    got = json.load(open(rep))
-    check("--report creates report.json with date, part and empty lists",
-          r.stdout.strip() == "part-2-tasks" and got == {"date": "2026-10-27", "part": "part-2-tasks", "counts": {}, "failures": [], "not_written": []})
-    got["counts"]["gap_rows"] = 4
-    json.dump(got, open(rep, "w"))
-    subprocess.run([sys.executable, script, "--book", book, "--date", "2026-10-27", "--report", rep], capture_output=True, text=True)
-    check("planted: a second N0 never overwrites counts", json.load(open(rep))["counts"] == {"gap_rows": 4})
-    sun = os.path.join(td, "sun.json")
-    r = subprocess.run([sys.executable, script, "--book", book, "--date", "2026-11-01", "--report", sun], capture_output=True, text=True)
-    check("a Sunday report says cleanup-only", r.stdout.strip() == "cleanup-only" and json.load(open(sun))["part"] == "cleanup-only")
-    r = subprocess.run([sys.executable, script, "--book", book, "--date", "2026-10-27", "--part", "part-4-labels", "--report", os.path.join(td, "p.json")], capture_output=True, text=True)
-    check("--part skips the pick", r.stdout.strip() == "part-4-labels")
-    bad = os.path.join(td, "bad.json")
-    open(bad, "w").write("[1]")
-    r = subprocess.run([sys.executable, script, "--book", book, "--date", "2026-10-27", "--report", bad], capture_output=True, text=True)
-    check("planted: a report that is not an object is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
-    r = subprocess.run([sys.executable, script, "--book", book, "--date", "27-10-2026"], capture_output=True, text=True)
-    check("planted: a bad date is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
+GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 
 
-def test_pick_part_scratch_ignored():
-    """#77: the night's scratch folder is never committed, so git must ignore it before N0 starts."""
-    td = tempfile.mkdtemp(prefix="nightly-ignore-")
-    g = lambda *a: subprocess.run(["git", *a], cwd=td, capture_output=True, text=True, check=True)
-    g("init", "-q")
-    rep = os.path.join(td, "prd-work", "nightly", "2026-10-27", "report.json")
-    script = os.path.join(HERE, "pick_part.py")
-    args = [sys.executable, script, "--book", os.path.join(FIX, "repo", "prd"), "--date", "2026-10-27", "--report", rep]
-    r = subprocess.run(args, capture_output=True, text=True)
-    check(f"planted: with no ignore line, pick_part.py refuses and names the line to add ({r.stdout.strip()})",
-          r.returncode == 1 and "prd-work/nightly/" in r.stdout and not os.path.exists(rep))
+def book_repo(book=None):
+    """A git repo holding a copy of a book under prd/, the ignore line, and one commit on main."""
+    td = tempfile.mkdtemp(prefix="nightly-book-")
+    shutil.copytree(book or os.path.join(FIX, "repo", "prd"), os.path.join(td, "prd"))
     with open(os.path.join(td, ".gitignore"), "w") as fh:
         fh.write("prd-work/nightly/\n")
-    r = subprocess.run(args, capture_output=True, text=True)
-    check("with the ignore line, pick_part.py starts the night", r.returncode == 0 and os.path.exists(rep))
+    g = lambda *a: subprocess.run(["git", *a], cwd=td, capture_output=True, text=True, env=GIT_ENV)
+    g("init", "-q", "-b", "main")
+    g("add", "-A")
+    g("commit", "-qm", "start")
+    return td, g
+
+
+def night(repo, g, date, *extra):
+    """N0 for one night: a fresh branch nightly/<date> from main, then pick_feature.py."""
+    g("checkout", "-q", "-B", f"nightly/{date}", "main")
+    rep = os.path.join(repo, "prd-work", "nightly", date, "report.json")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", date,
+                        "--report", rep, *extra], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
+    return r, rep
+
+
+def test_pick_feature_report():
+    repo, g = book_repo()
+    r, rep = night(repo, g, "2026-10-27")
+    got = json.load(open(rep)) if os.path.exists(rep) else {}
+    check(f"N0 prints the feature and writes it, its part and its pages ({r.stdout.strip()} {r.stderr.strip()[-200:]})",
+          r.stdout.strip() == "feat.projects" and got.get("feature") == "feat.projects" and got.get("part") == "part-1-projects"
+          and got.get("pages") == ["part-1-projects/feature-projects.md", "part-1-projects/project/00-about.md"]
+          and all(got.get(k) == v for k, v in (("counts", {}), ("failures", []), ("not_written", []))))
+    check("N0 makes the night's review commit", g("log", "-1", "--format=%s").stdout.strip() == "Nightly review: feat.projects, 2026-10-27")
+    got["counts"]["gap_rows"] = 4
+    json.dump(got, open(rep, "w"))
+    r2 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-27",
+                         "--report", rep], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
+    check("planted: a second N0 the same night keeps tonight's feature, its counts, and makes no second commit",
+          r2.stdout.strip() == "feat.projects" and json.load(open(rep))["counts"] == {"gap_rows": 4}
+          and g("rev-list", "--count", "HEAD").stdout.strip() == "2")
+    r3, rep3 = night(repo, g, "2026-10-28", "--feature", "feat.labels")
+    check("--feature skips the pick", r3.stdout.strip() == "feat.labels" and json.load(open(rep3))["feature"] == "feat.labels")
+    r4, _ = night(repo, g, "2026-10-29", "--feature", "feat.nope")
+    check(f"planted: a --feature with no page is a plain refusal ({r4.stdout.strip()[:90]})",
+          r4.returncode == 1 and "feat.nope" in r4.stdout and "Traceback" not in r4.stderr)
+    g("checkout", "-q", "main")
+    r5 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-30",
+                         "--report", os.path.join(repo, "prd-work", "nightly", "2026-10-30", "report.json")],
+                        cwd=repo, capture_output=True, text=True, env=GIT_ENV)
+    check(f"planted: on a person's branch N0 refuses and names the fresh worktree ({r5.stdout.strip()[:80]})",
+          r5.returncode == 1 and "nightly/2026-10-30" in r5.stdout and "worktree" in r5.stdout
+          and g("rev-list", "--count", "main").stdout.strip() == "1")
+    g("update-ref", "refs/remotes/origin/nightly/2026-10-31", "main")
+    r6, _ = night(repo, g, "2026-10-31")
+    check("planted: origin/nightly/<date> exists, so tonight already ran", r6.returncode == 1 and "already ran" in r6.stdout)
+    bad = os.path.join(repo, "prd-work", "nightly", "2026-11-02", "report.json")
+    os.makedirs(os.path.dirname(bad))
+    open(bad, "w").write("[1]")
+    r7, _ = night(repo, g, "2026-11-02")
+    check("planted: a report that is not an object is a plain refusal", r7.returncode == 1 and "Traceback" not in r7.stderr and "refused" in r7.stdout)
+    r8 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "27-10-2026",
+                         "--report", "x.json"], cwd=repo, capture_output=True, text=True)
+    check("planted: a bad date is a plain refusal", r8.returncode == 1 and "Traceback" not in r8.stderr)
+
+
+def test_pick_feature_scratch_ignored():
+    """#77: the night's scratch folder is never committed, so git must ignore it before N0 starts."""
+    repo, g = book_repo()
+    os.remove(os.path.join(repo, ".gitignore"))
+    g("commit", "-qam", "no ignore line")
+    r, rep = night(repo, g, "2026-10-27")
+    check(f"planted: with no ignore line, pick_feature.py refuses and names the line to add ({r.stdout.strip()})",
+          r.returncode == 1 and "prd-work/nightly/" in r.stdout and not os.path.exists(rep))
+    with open(os.path.join(repo, ".gitignore"), "w") as fh:
+        fh.write("prd-work/nightly/\n")
+    r, rep = night(repo, g, "2026-10-27")
+    check("with the ignore line, pick_feature.py starts the night", r.returncode == 0 and os.path.exists(rep))
+
+
+def test_rotation_reviews_every_feature():
+    """Over N nights, each of N features is reviewed once, whether the night's PR is merged or not."""
+    for merged in (True, False):
+        repo, g = book_repo()
+        picked = []
+        for day in range(1, 5):
+            date = f"2026-11-{day:02d}"
+            r, _ = night(repo, g, date)
+            picked.append(r.stdout.strip())
+            if merged:
+                g("checkout", "-q", "main")
+                g("merge", "-q", "--squash", f"nightly/{date}")
+                g("commit", "-q", "--allow-empty", "-m", f"Nightly review: {picked[-1]}, {date} (#{day})")
+            else:
+                g("update-ref", f"refs/remotes/origin/nightly/{date}", f"nightly/{date}")
+        how = "merged" if merged else "never merged, only pushed"
+        check(f"4 nights review all 4 features once, PRs {how} ({picked})",
+              sorted(picked) == ["feat.labels", "feat.people", "feat.projects", "feat.tasks"])
+        r, _ = night(repo, g, "2026-11-05")
+        check(f"night 5 goes back to the feature reviewed longest ago, PRs {how}", r.stdout.strip() == picked[0])
+    repo, g = book_repo()
+    night(repo, g, "2026-11-01")
+    g("update-ref", "refs/remotes/origin/nightly/2026-11-01", "nightly/2026-11-01")
+    g("checkout", "-q", "main")
+    with open(os.path.join(repo, "prd", "part-4-labels", "feature-colours.md"), "w") as fh:
+        fh.write("---\nid: feat.colours\nkind: feature\ntitle: Colours\nstatus: draft\n---\n\n# Colours\n")
+    with open(os.path.join(repo, "prd", "part-1-projects", "feature-old.md"), "w") as fh:
+        fh.write("---\nid: feat.old\nkind: feature\ntitle: Old\nstatus: removed\n---\n\n# Old\n")
+    g("add", "-A")
+    g("commit", "-qm", "two more feature pages")
+    picked = []
+    for d in range(2, 7):
+        picked.append(night(repo, g, f"2026-11-{d:02d}")[0].stdout.strip())
+        g("update-ref", f"refs/remotes/origin/nightly/2026-11-{d:02d}", f"nightly/2026-11-{d:02d}")
+    check(f"planted: a feature added later gets its turn, and a removed one never does ({picked})",
+          "feat.colours" in picked and "feat.old" not in picked and len(set(picked)) == 5)
 
 
 def test_new_candidates_find_under_zsh():
@@ -485,34 +609,52 @@ def test_new_candidates_find_under_zsh():
         check("zsh is not installed, so the zsh case is not run", True)
         return
     td = tempfile.mkdtemp(prefix="nightly-zsh-")
-    book = os.path.join(td, "prd")
-    for d in ("part-2-tasks/task", "part-2-tasks/task-label"):
-        os.makedirs(os.path.join(book, d))
-    script = os.path.join(HERE, "new_candidates.py")
+    book = os.path.join(FIX, "repo", "prd")
+    rep = _write_report(td, {"date": "2026-10-27", "feature": "feat.tasks"})
     line = next(l for l in open(os.path.join(SKILL, "SKILL.md")) if l.startswith("| N1 |"))
     cmd = re.search(r"`(python3 <plugin>/skills/lead-loop/scripts/new_candidates\.py find [^`]*)`", line)
     check("SKILL.md's N1 runs find.py through new_candidates.py find", cmd is not None)
     if not cmd:
         return
-    text = (cmd.group(1).replace("<plugin>", PLUGIN).replace("<book>", book).replace("<part>", "part-2-tasks")
+    text = (cmd.group(1).replace("<plugin>", PLUGIN).replace("<book>", book)
+            .replace("<work>/nightly/<date>/report.json", rep)
             .replace("<inventory.json>", os.path.join(td, "inventory.json")).replace("<as-built book>", os.path.join(td, "as-built"))
             .replace("<work>", os.path.join(td, "prd-work")).replace("<date>", "2026-10-27"))
     r = subprocess.run(["zsh", "-f", "-c", text], capture_output=True, text=True)
     check(f"planted: under zsh, find.py accepts every --only flag ({r.stderr.strip()[-160:]})",
-          "unrecognized arguments" not in r.stderr and "--only task --only task-label" not in r.stderr)
+          "unrecognized arguments" not in r.stderr and r.returncode != 2 and "as-built" in r.stderr + r.stdout)
 
 
 def test_new_candidates():
     nc = load("new_candidates")
+    pf = load("pick_feature")
+    B = pf.parse.parse(os.path.join(FIX, "repo", "prd"))
+    check("find.py's --only list is the feature, its actions and their things",
+          nc.only_ids(B, "feat.tasks", pf) == ["feat.tasks", "task.task-delete", "task"])
     td = tempfile.mkdtemp(prefix="nightly-nc-")
-    book = os.path.join(td, "prd")
-    for d in ("part-2-tasks/task", "part-2-tasks/task-label", "part-3-people/person"):
-        os.makedirs(os.path.join(book, d))
-    open(os.path.join(book, "part-2-tasks", "feature-tasks.md"), "w").close()
-    check("the --only list is the thing folders of the part, not its files", nc.things(book, "part-2-tasks") == ["task", "task-label"])
+    cands = os.path.join(td, "candidates.json")
+    json.dump({"made_at": "x", "rows": [
+        {"id": "rule-differs:task.task-delete.r.confirm", "book_id": "task.task-delete.r.confirm", "part": "part-2-tasks"},
+        {"id": "field:task.f.title", "book_id": "task.f.title", "part": "part-2-tasks"},
+        {"id": "rule-differs:task-label.x.r.c", "book_id": "task-label.x.r.c", "part": "part-2-tasks"},
+        {"id": "field:person.f.name", "book_id": "person.f.name", "part": "part-3-people"},
+        {"id": "seed:for-the-owner.md:4", "book_id": "", "part": "unplaced"}]}, open(cands, "w"))
+    kept = nc.keep_feature(cands, B, "feat.tasks", pf)
+    ids = [r["id"] for r in json.load(open(cands))["rows"]]
+    check(f"the feature keeps its own rows, a thing row and the seeded row ({ids})", kept == 3 and
+          ids == ["rule-differs:task.task-delete.r.confirm", "field:task.f.title", "seed:for-the-owner.md:4"])
+    check("planted: a row of another thing that only starts with the same word is dropped", "task-label" not in str(ids))
+    check("planted: a row of a thing that falls to another feature is dropped", "person" not in str(ids))
+    check("find.py's --only list holds a thing that falls to the feature", "person" in nc.only_ids(B, "feat.labels", pf))
     script = os.path.join(HERE, "new_candidates.py")
-    r = subprocess.run([sys.executable, script, "find", "--book", book, "--part", "part-4-labels", "--", "--inventory", "x"], capture_output=True, text=True)
-    check("planted: a part with no things is refused, so find.py never scans the whole book", r.returncode == 1 and "refused" in r.stdout)
+    no_feature = _write_report(td, {"date": "2026-10-27"})
+    r = subprocess.run([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", no_feature,
+                        "--", "--inventory", "x", "--out", td], capture_output=True, text=True)
+    check("planted: a report with no feature is refused, so find.py never scans the whole book", r.returncode == 1 and "N0" in r.stdout)
+    rep = _write_report(td, {"date": "2026-10-27", "feature": "feat.tasks"})
+    r = subprocess.run([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", rep,
+                        "--", "--inventory", "x"], capture_output=True, text=True)
+    check("planted: find with no --out is refused", r.returncode == 1 and "--out" in r.stdout)
     work = os.path.join(td, "prd-work")
     os.makedirs(os.path.join(work, "gaps"))
     scratch = os.path.join(work, "nightly", "2026-10-27", "gaps")
@@ -522,22 +664,21 @@ def test_new_candidates():
     json.dump({"rows": [{"id": "rule-differs:task.delete.r.a", "part": "part-2-tasks"},
                         {"id": "rule-differs:task.edit.r.b", "part": "part-2-tasks"},
                         {"id": "seed:for-the-owner.md:4", "part": "unplaced"},
-                        {"id": "rule-differs:person.x.r.c", "part": "part-3-people"}]}, open(os.path.join(scratch, "candidates.json"), "w"))
+                        {"id": "rule-differs:task.move.r.c", "part": "part-3-people"}]}, open(os.path.join(scratch, "candidates.json"), "w"))
     rep = os.path.join(work, "nightly", "2026-10-27", "report.json")
-    json.dump({"date": "2026-10-27", "part": "part-2-tasks", "counts": {"gap_rows": 1}}, open(rep, "w"))
+    json.dump({"date": "2026-10-27", "feature": "feat.tasks", "counts": {"gap_rows": 1}}, open(rep, "w"))
     before = open(gaps).read()
-    args = [sys.executable, script, "count", "--scratch", scratch, "--gaps", gaps, "--part", "part-2-tasks", "--report", rep]
+    args = [sys.executable, script, "count", "--scratch", scratch, "--gaps", gaps, "--report", rep]
     r = subprocess.run(args, capture_output=True, text=True)
     got = json.load(open(rep))["counts"]
-    check("new candidates: not in gaps.json, in the part or unplaced", r.returncode == 0 and got == {"gap_rows": 1, "new_candidates": 2})
-    check("planted: a candidate already in gaps.json is not counted", "task.delete" not in str(nc.new_ids(scratch, gaps, "part-2-tasks")))
-    check("planted: a candidate of another part is not counted", "person.x" not in str(nc.new_ids(scratch, gaps, "part-2-tasks")))
+    check(f"new candidates: every row find kept that gaps.json lacks, in any part ({got})",
+          r.returncode == 0 and got == {"gap_rows": 1, "new_candidates": 3})
+    check("planted: a candidate already in gaps.json is not counted", "task.delete" not in str(nc.new_ids(scratch, gaps)))
     subprocess.run(args, capture_output=True, text=True)
-    check("a re-run gives the same count", json.load(open(rep))["counts"]["new_candidates"] == 2)
+    check("a re-run gives the same count", json.load(open(rep))["counts"]["new_candidates"] == 3)
     check("count never writes <work>/gaps/", open(gaps).read() == before and os.listdir(os.path.join(work, "gaps")) == ["gaps.json"])
-    r = subprocess.run([sys.executable, script, "count", "--scratch", os.path.join(td, "nope"), "--gaps", gaps, "--part", "p", "--report", rep], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, script, "count", "--scratch", os.path.join(td, "nope"), "--gaps", gaps, "--report", rep], capture_output=True, text=True)
     check("planted: a missing scratch folder is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
-
 
 
 def test_new_candidates_confirm():
@@ -559,13 +700,15 @@ def test_new_candidates_confirm():
     json.dump({"rows": cands}, open(os.path.join(scratch, "candidates.json"), "w"))
     json.dump([cands[0]], open(os.path.join(scratch, "todo", "part-2-tasks.json"), "w"))
     json.dump([cands[5]], open(os.path.join(scratch, "todo", "part-3-people.json"), "w"))
-    r = subprocess.run([sys.executable, script, "todo", "--scratch", scratch, "--gaps", gaps, "--part", "part-2-tasks"],
+    json.dump([cands[0]], open(os.path.join(scratch, "todo", "part-9-old.json"), "w"))
+    r = subprocess.run([sys.executable, script, "todo", "--scratch", scratch, "--gaps", gaps],
                        capture_output=True, text=True)
     todo_ids = {f: [x["id"] for x in json.load(open(os.path.join(scratch, "todo", f)))] for f in os.listdir(os.path.join(scratch, "todo"))}
-    check("todo holds only the new candidates of the part, and the unplaced ones", r.returncode == 0 and sorted(todo_ids) == ["part-2-tasks.json", "unplaced.json"]
+    check(f"todo holds the new candidates, one file per part, the feature's rows in other parts too ({sorted(todo_ids)})",
+          r.returncode == 0 and sorted(todo_ids) == ["part-2-tasks.json", "part-3-people.json", "unplaced.json"]
           and len(todo_ids["part-2-tasks.json"]) == 3)
     check("planted: a candidate gaps.json already has is not sent to a confirm agent", "rule-differs:task.delete.r.a" not in str(todo_ids))
-    check("planted: another part's todo file left by find.py is removed", "part-3-people.json" not in todo_ids)
+    check("planted: an old todo file left by find.py is removed", "part-9-old.json" not in todo_ids)
     # what the confirm agents and scan-gaps' join.py leave in the scratch folder
     joined = [dict(cands[0], status="confirmed"),
               dict(cands[1], status="confirmed", code_does="x", source='fe:a.tsx "y"', slice="slice.task-edit"),
@@ -574,32 +717,33 @@ def test_new_candidates_confirm():
               {"id": "access:task.edit", "part": "part-2-tasks", "status": "confirmed"}]
     json.dump({"rows": joined}, open(os.path.join(scratch, "gaps.json"), "w"))
     rep = os.path.join(work, "nightly", "2026-10-27", "report.json")
-    json.dump({"date": "2026-10-27", "part": "part-2-tasks", "counts": {"new_candidates": 4}}, open(rep, "w"))
-    args = [sys.executable, script, "keep", "--scratch", scratch, "--gaps", gaps, "--part", "part-2-tasks",
-            "--work", work, "--date", "2026-10-27", "--report", rep]
+    json.dump({"date": "2026-10-27", "feature": "feat.tasks", "counts": {"new_candidates": 4}}, open(rep, "w"))
+    args = [sys.executable, script, "keep", "--scratch", scratch, "--gaps", gaps, "--work", work, "--report", rep]
     r = subprocess.run(args, capture_output=True, text=True)
-    out = os.path.join(work, "gaps", "done", "part-2-tasks-nightly-2026-10-27-confirmed.json")
+    out = os.path.join(work, "gaps", "done", "feat.tasks-nightly-2026-10-27-confirmed.json")
     kept = {x["id"]: x for x in json.load(open(out))["rows"]}
     counts = json.load(open(rep))["counts"]
-    check("keep copies the checked new rows, whole", r.returncode == 0 and sorted(kept) == sorted([cands[1]["id"], cands[2]["id"], cands[4]["id"], "access:task.edit"])
+    check(f"keep copies the checked new rows, whole ({r.stdout.strip()})", r.returncode == 0
+          and sorted(kept) == sorted([cands[1]["id"], cands[2]["id"], cands[4]["id"], cands[5]["id"], "access:task.edit"])
           and kept[cands[1]["id"]]["source"] == 'fe:a.tsx "y"')
     check("planted: a row still `candidate` is never copied", cands[3]["id"] not in kept)
     check("planted: a seeded row the agent placed in another part is still copied", cands[4]["id"] in kept)
     check("planted: a row an agent added is copied", "access:task.edit" in kept)
     check("planted: a row gaps.json already has is not copied again", cands[0]["id"] not in kept)
-    check("planted: another part's row is not copied", cands[5]["id"] not in kept)
-    check("keep sets the counts", counts == {"new_candidates": 4, "confirmed_gaps": 3, "dropped_candidates": 1, "candidates_left": 1})
+    check("a row of the feature in another part is copied too", cands[5]["id"] in kept)
+    check(f"keep sets the counts ({counts})", counts == {"new_candidates": 4, "confirmed_gaps": 4, "dropped_candidates": 1, "candidates_left": 1})
     # join.py ran: gaps.json now holds the kept rows; a re-run must write the same file
     json.dump({"rows": [dict(cands[0], status="confirmed")] + list(kept.values())}, open(gaps, "w"))
     before = open(out).read()
     r = subprocess.run(args, capture_output=True, text=True)
     check("planted: a re-run after join.py keeps the same rows, not an empty file", r.returncode == 0 and open(out).read() == before
-          and json.load(open(rep))["counts"]["confirmed_gaps"] == 3)
+          and json.load(open(rep))["counts"]["confirmed_gaps"] == 4)
     os.remove(os.path.join(scratch, "gaps.json"))
     r = subprocess.run(args, capture_output=True, text=True)
     check("planted: no scratch gaps.json (join.py not run) is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "join.py" in r.stdout)
-    r = subprocess.run(args[:-4] + ["--date", "27-10-2026", "--report", rep], capture_output=True, text=True)
-    check("planted: a bad date is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
+    json.dump({"date": "27-10-2026", "feature": "feat.tasks"}, open(rep, "w"))
+    r = subprocess.run(args, capture_output=True, text=True)
+    check("planted: a bad date in the report is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
 
 
 def test_pr_body_confirmed():
@@ -620,16 +764,16 @@ def test_code_findings_no_id():
     alias_map = {"fe": os.path.join(FIX, "repo", "app")}
     no_id = {k: v for k, v in judged[1].items() if k != "id"}
     got = cf.route([no_id, judged[2]], nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
-    check("planted: a kept finding with no id is refused, not a crash", got["refused"] == [{"id": "?", "why": "missing id"}])
+    check("planted: a kept finding with no id is refused, not a crash",
+          [(r["id"], r["why"]) for r in got["refused"]] == [("?", "missing id")])
     check("the rest are still written", len(got["code_quality"]) == 1)
 
 
-def test_pr_body_cleanup_and_candidates():
+def test_pr_body_candidates():
     pb = load("pr_body")
-    t, b, d = pb.body({"date": "2026-11-01", "part": "cleanup-only", "counts": {}, "failures": [], "not_written": []})
-    check("a cleanup-only night has a valid title", t == "Nightly review: cleanup only, 2026-11-01")
-    check("a clean cleanup-only night is ready", d is False)
-    _t, b2, _d = pb.body({"date": "2026-10-27", "part": "part-2-tasks", "counts": {"new_candidates": 7}})
+    _t, b, d = pb.body({"date": "2026-11-01", "feature": "feat.tasks", "counts": {}, "failures": [], "not_written": []})
+    check("a night with nothing found is still ready", d is False)
+    _t, b2, _d = pb.body({"date": "2026-10-27", "feature": "feat.tasks", "counts": {"new_candidates": 7}})
     check("new candidates are shown with what to do next", "**7** new gap candidates — run scan-gaps to confirm." in b2)
     check("no new candidates, no line", "gap candidates" not in b)
 
@@ -653,9 +797,10 @@ def test_one_night():
         os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
         with open(os.path.join(repo, rel), "w") as fh:
             fh.write(text)
-    g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
-    g("init", "-q"); g("add", "-A"); g("commit", "-qm", "start")
+    g = lambda *a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True, env=GIT_ENV).stdout.strip()
+    g("init", "-q", "-b", "main"); g("add", "-A"); g("commit", "-qm", "start")
     g("commit", "-q", "--allow-empty", "-m", "Fix the assistant reply (F-2026-10-18-2)")
+    g("checkout", "-q", "-b", "nightly/2026-10-27")
     sha = g("rev-parse", "HEAD")
     env_before = os.environ["PRODUCT_BOOK_SETTINGS"]
     os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(repo, "product-book.json")
@@ -663,10 +808,11 @@ def test_one_night():
         date = "2026-10-27"
         rep = os.path.join(work, "nightly", date, "report.json")
         s = lambda name: os.path.join(HERE, name)
-        r0 = run_cli(repo, s("pick_part.py"), "--book", "prd", "--date", date, "--report", rep)
-        part = r0.stdout.strip()
-        check("one night: N0 picks the part and makes the report", part == "part-2-tasks" and os.path.exists(rep))
-        cf = [s("code_findings.py"), "--work", work, "--part", part, "--date", date, "--judged", os.path.join(FIX, "judged.json"), "--report", rep]
+        r0 = subprocess.run([sys.executable, s("pick_feature.py"), "--book", "prd", "--date", date, "--report", rep, "--feature",
+                             "feat.tasks"], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
+        check(f"one night: N0 picks the feature and makes the report ({r0.stdout.strip()} {r0.stderr[-200:]})",
+              r0.stdout.strip() == "feat.tasks" and os.path.exists(rep))
+        cf = [s("code_findings.py"), "--work", work, "--judged", os.path.join(FIX, "judged.json"), "--report", rep]
         r2 = run_cli(repo, *cf)
         r2b = run_cli(repo, *cf)
         check("one night: N2 runs twice with no crash", r2.returncode == 0 and r2b.returncode == 0)
@@ -680,35 +826,40 @@ def test_one_night():
               r53.returncode == 0 and not os.path.exists(os.path.join(work, "slices", "slice.a", "today.md"))
               and os.path.exists(os.path.join(work, "slices", "slice.a", "evidence.md")))
         with open(os.path.join(os.path.dirname(rep), "review.md"), "w") as fh:
-            fh.write("# Book review, part-2-tasks\n\ntoday rows sampled: 30 of 120\n")
+            fh.write("# Book review, feat.tasks\n\ntoday rows sampled: 30 of 120\n")
         r7 = run_cli(repo, s("pr_body.py"), "--report", rep)
         out = r7.stdout.splitlines()
         counts = json.load(open(rep))["counts"]
-        check(f"one night: N7 title names part and date ({out[:1]})", out[:1] == ["Nightly review: part-2-tasks, 2026-10-27"])
+        check(f"one night: N7 title names feature and date ({out[:1]})", out[:1] == ["Nightly review: feat.tasks, 2026-10-27"])
         check(f"one night: a clean night is ready ({out[1:2]})", out[1:2] == ["ready"])
         check(f"one night: counts are 1 gap row (not doubled by the re-run) and 1 closed ({counts})",
               counts.get("gap_rows") == 1 and counts.get("findings_closed") == 1)
         check("one night: the body shows the counts", out[2].startswith("**1** new gap rows") and "**1** findings closed" in out[2])
         check(f"one night: 1 not-in-book finding, not doubled by the re-run ({counts.get('not_in_book')})", counts.get("not_in_book") == 1)
         check("one night: the body shows the not-in-book count", any(l.startswith("Not in the book: **1**") for l in out))
-        sun = os.path.join(work, "nightly", "2026-11-01", "report.json")
-        rs = run_cli(repo, s("pick_part.py"), "--book", "prd", "--date", "2026-11-01", "--report", sun)
-        rp = run_cli(repo, s("pr_body.py"), "--report", sun).stdout.splitlines()
-        check("one night: a Sunday is cleanup only and still opens a ready PR",
-              rs.stdout.strip() == "cleanup-only" and rp[:2] == ["Nightly review: cleanup only, 2026-11-01", "ready"])
+        got = json.load(open(rep))
+        check(f"one night: each finding is written once, with its fix size, even after the re-run ({len(got['findings'])})",
+              len(got["findings"]) == 4 and {f["fix_size"] for f in got["findings"]} == {"small", "medium", "large"})
+        check("one night: the refused finding is in the PR with its line", any("n5: refused" in l and "deleteTask" not in l
+                                                                              and "words that are not there" in l for l in out))
+        check("one night: the large fix is listed first", out.index("Large (1):") < out.index("Medium (1):") < out.index("Small (2):"))
     finally:
         os.environ["PRODUCT_BOOK_SETTINGS"] = env_before
 
 
 def test_skill_md_names_every_nightly_script():
     text = open(os.path.join(SKILL, "SKILL.md")).read()
-    for s in ("pick_part.py", "new_candidates.py", "code_findings.py", "close_findings.py", "root_notes.py", "slice_scratch.py",
+    for s in ("pick_feature.py", "new_candidates.py", "code_findings.py", "close_findings.py", "root_notes.py", "slice_scratch.py",
               "pr_body.py", "code-finder.md", "code-judge.md", "reviewer.md"):
         check(f"SKILL.md names {s}", s in text)
     check("SKILL.md says the night never writes to Atlas", "never writes to Atlas" in text)
     n2 = next(l for l in text.splitlines() if l.startswith("| N2 |"))
     n3 = next(l for l in text.splitlines() if l.startswith("| N3 |"))
-    check("N2 starts 4 finders, one with the not-in-book job", "4 agents" in n2 and "`not-in-book`" in n2)
+    check("N2 starts 5 finders, with the not-in-book and flow jobs", "5 agents" in n2 and "`not-in-book`" in n2 and "`flow`" in n2)
+    check("N2 has no cap", "no cap" in n2 and "At most" not in n2)
+    check("the night never runs in a person's checkout", "never in a\nperson's checkout" in text)
+    check("every night reviews a feature: no cleanup-only night, no part rotation",
+          "cleanup-only" not in text and "--part" not in text and "--feature <feature id>" in text)
     check("N3 writes not-in-book.json into the book as today rows or questions, with a level, never decided",
           "not-in-book.json" in n3 and "`today`" in n3 and "never `decided`" in n3 and "q.<slug>" in n3 and "K79" in n3)
     steps = re.findall(r"^\| (N\d) \|", text, re.M)
@@ -721,8 +872,9 @@ def test_skill_md_names_every_nightly_script():
     settings_text = open(os.path.join(PLUGIN, "SETTINGS.md")).read()
     check("SETTINGS.md uses N-names, not step numbers", "step 6" not in settings_text.lower())
     settings = open(os.path.join(PLUGIN, "SETTINGS.md")).read()
-    for k in ("nightly.parts", "nightly.mirror_pairs", "nightly.root_files_allowed"):
+    for k in ("nightly.mirror_pairs", "nightly.root_files_allowed"):
         check(f"SETTINGS.md has {k}", k in settings)
+    check("planted: SETTINGS.md no longer has nightly.parts", "nightly.parts" not in settings)
 
 
 def test_kept_is_not_a_failure():
@@ -737,7 +889,8 @@ def test_kept_is_not_a_failure():
     rep = os.path.join(repo, "prd-work", "nightly", "2026-10-28", "report.json")
     os.makedirs(os.path.dirname(rep))
     with open(rep, "w") as fh:
-        json.dump({"date": "2026-10-28", "part": "part-1-projects", "counts": {}, "failures": [], "not_written": []}, fh)
+        json.dump({"date": "2026-10-28", "feature": "feat.projects", "part": "part-1-projects", "counts": {}, "failures": [],
+                   "not_written": []}, fh)
     r52 = run_cli(repo, os.path.join(HERE, "root_notes.py"), "move", "OLD_PLAN.md", "--to", "notes", "--report", rep)
     check(f"planted: a note cited only from a do-not-edit file is kept, exit 0 ({r52.stdout.strip()})",
           r52.returncode == 0 and r52.stdout.startswith("kept OLD_PLAN.md") and os.path.exists(os.path.join(repo, "OLD_PLAN.md")))
@@ -841,7 +994,7 @@ def test_merge_main():
 
 def test_after_merge():
     pb = load("pr_body")
-    rep = {"date": "2026-10-28", "part": "part-1-projects", "counts": {}}
+    rep = {"date": "2026-10-28", "feature": "feat.projects", "counts": {}}
     _t, body, draft = pb.body(rep, ["node tools/sync.mjs --push", "make deploy"])
     check("the PR lists the after-merge commands", "**After merge, run**" in body
           and "- `node tools/sync.mjs --push`" in body and "- `make deploy`" in body)
@@ -887,19 +1040,30 @@ def test_pr_body_says_found():
     spec.loader.exec_module(pa)
     pb = load("pr_body")
     reports = [
-        {"date": "2026-10-28", "part": "part-1-projects", "counts": {"gap_rows": 2}},
-        {"date": "2026-11-01", "part": "cleanup-only", "counts": {}},
-        {"date": "2026-10-28", "part": "part-2-tasks", "counts": {"notes_kept": 1},
+        {"date": "2026-10-28", "feature": "feat.projects", "counts": {"gap_rows": 2}},
+        {"date": "2026-11-01", "feature": "feat.people", "counts": {}},
+        {"date": "2026-10-28", "feature": "feat.tasks", "counts": {"notes_kept": 1},
          "failures": [{"step": "N7", "what": "main was not merged: notes/n.md"}],
          "kept": [{"step": "N5.2", "file": "OLD.md", "why": "pointed at from files the night may not edit", "cited_by": ["backend/x.json"]}],
-         "not_written": [{"id": "n1", "why": "over the cap"}]},
+         "not_written": [{"id": "n1", "why": "refused: missing source"}]},
         {},
     ]
     for rep in reports:
         _t, body, _d = pb.body(rep, ["make sync"])
         got = pa.read_answer(body)
-        check(f"planted: pr_answer reads the nightly body as found ({rep.get('part')}: {got['answer']})", got["answer"] == "found")
+        check(f"planted: pr_answer reads the nightly body as found ({rep.get('feature')}: {got['answer']})", got["answer"] == "found")
         check("the found line is the last line", body.splitlines()[-1].startswith("**Found or missed:** found."))
+
+
+def test_pr_body_rows():
+    """Planted: the night's row counts show in the PR, and a failed row does not make it a draft."""
+    pb = load("pr_body")
+    rep = {"date": "2026-11-03", "feature": "feat.tasks", "counts": {"rows_pass": 3, "rows_fail": 1,
+                                                                     "rows_not_run": 2, "rows_waiting": 4}}
+    title, text, draft = pb.body(rep)
+    check("pr_body: the rows line names pass, fail, not run and waiting",
+          "**3** pass · **1** fail · **2** not run · **4** waiting" in text and "proof-runs/2026-11-03.md" in text)
+    check("pr_body: a failed row is not a failed step", not draft)
 
 
 if __name__ == "__main__":

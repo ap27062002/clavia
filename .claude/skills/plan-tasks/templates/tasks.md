@@ -20,8 +20,8 @@ status: draft
        id: task:<plain-words>. task: what must be true when it is done, in one sentence.
        side: backend (object, automation, data move), frontend (page), test (test). Never both.
        entity: <kind>: <name>. A build or data move task uses an entity from section 2. A test uses test: <scenario>.
-       rows, proofs, needs: ids split by ", ", or "none". Every task names at least one proof, and that proof
-       locks one of its rows. needs: task ids only.
+       rows, proofs, needs: ids split by ", ", or "none". Every task names at least one proof: a row of
+       <book>/proofs.md whose proves cell names one of the task's rows. needs: task ids only.
        layer: object, automation, page, data move, test.
        agent, by entity kind: object and record ua:fde-agent; automation ua:automation-agent;
        code-app ua:code-app-agent (the code under <frontend>/src); app and page ua:app-agent;
@@ -50,7 +50,7 @@ status: draft
 | rows to cover | <start.py> | cases.md, chg.md, decisions |
 | rows that need no build | <weigh.py> | section 4 |
 | rows to build | <weigh.py> | rows to cover minus section 4 |
-| proofs | <start.py> | proofs.md |
+| proofs | <start.py> | <book>/proofs.md |
 | build items | <weigh.py> | section 2 |
 | layers | <weigh.py> | section 2 |
 | data moves | <weigh.py> | section 2 |

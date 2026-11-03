@@ -21,11 +21,11 @@ import re
 import subprocess
 import sys
 
-from common import (AGREE, ANSWERS, CHANGE_TYPES, CHECK_HEADER, CLAIM_ID, DIS_ID, DISAGREE_KINDS, HIDDEN_ID,
-                    HIDDEN_KINDS, LOCAL_REF, OPEN_ID, ROLES, TODAY_HEADINGS, TODAY_TABLES, VERSIONED, as_ids,
+from common import (AGREE, ANSWERS, CALL_ALIAS, CHANGE_TYPES, CHECK_HEADER, CLAIM_ID, DIS_ID, DISAGREE_KINDS, HIDDEN_ID,
+                    HIDDEN_KINDS, LIMIT_CLAIM, LOCAL_REF, OPEN_ID, ROLES, TODAY_HEADINGS, TODAY_TABLES, VERSIONED, as_ids,
                     bad_rows, blank, code_aliases, defined_in, highest_version, known_ids, load_json, md, parse,
                     help_text_problem, quote_problem, read, section_text, sections, settled_ids, shape, source_parts,
-                    split_sources, tables_by_header, thing_of, version_problem)
+                    split_sources, tables_by_header, thing_of, UNPROVEN, version_problem)
 import bugs
 import skills_todo
 from parse import HEADINGS as PAGE_HEADINGS
@@ -163,7 +163,8 @@ def run(d, book, as_built, inventory, gaps, final):
     add("T3", True, "every claim has a t.<nn> id, a book id that exists (or none), and agree yes, no or not-in-book", t3)
 
     hidden = rows(today, "hidden")
-    sourced = [(c["id"], s) for c in claims for s in split_sources(c.get("source"))] + \
+    sourced = [(c["id"], s) for c in claims for s in split_sources(c.get("source"))
+               if (source_parts(s) or ("",))[0] != CALL_ALIAS] + \
               [(h["id"], s) for h in hidden for s in split_sources(h.get("source"))]
     no_src = [c["id"] for c in claims if not split_sources(c.get("source"))] + \
              [h["id"] for h in hidden if not split_sources(h.get("source"))]
@@ -174,6 +175,38 @@ def run(d, book, as_built, inventory, gaps, final):
         [f"{i}: {why}" for i, s in sourced for why in [help_text_problem(s, alias_map)] if why])
     add("T5", True, "every cited versioned file is the highest saved version on disk",
         [f"{i}: {why}" for i, s in sourced for why in [version_problem(s, alias_map)] if why])
+
+    # T14: "the platform cannot do X" read off a type, a schema or a doc is a guess. A type with no
+    # field for X says nothing about what the call does with X. Such a claim cites one saved real
+    # call (call:<file in the slice folder> "quote from the answer"), or starts "unproven:"
+    # and an open point names it, so nobody builds a workaround on it as if it were a fact.
+    open_claims = {x for r in rows(today, "open") for x in as_ids(r.get("claims"))}
+    t14 = []
+    for c in claims:
+        text = c.get("claim", "")
+        if not LIMIT_CLAIM.search(text):
+            continue
+        calls = [p for p in map(source_parts, split_sources(c.get("source"))) if p and p[0] == CALL_ALIAS]
+        if text.strip().lower().startswith(UNPROVEN):
+            if c["id"] not in open_claims:
+                t14.append(f"{c['id']}: unproven limit, but no open point names it")
+            continue
+        if not calls:
+            t14.append(f"{c['id']}: says the platform cannot do something, but cites no real call: "
+                       "add call:<file> \"<answer words>\", or start the claim with 'unproven:'")
+        for _a, path, quote in calls:
+            full = os.path.join(d, path)
+            if not os.path.isfile(full):
+                t14.append(f"{c['id']}: no saved call {path} in the slice folder")
+                continue
+            body = read(full)
+            m = re.search(r"^answer:", body, re.M | re.I)
+            if not re.search(r"^request:", body, re.M | re.I) or not m:
+                t14.append(f"{c['id']}: {path} needs a 'request:' line and an 'answer:' line")
+            elif quote not in body[m.start():]:
+                t14.append(f"{c['id']}: quote is not in the answer part of {path}")
+    add("T14", True, "a claim that the platform cannot do something cites one real call and its answer, "
+        "not only a type or a doc; else it says 'unproven:' and an open point names it", t14)
 
     trows = rows(today, "touched")
     t6 = []

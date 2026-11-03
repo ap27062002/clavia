@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""dev-loop pick, short path: write each slice's chg.md and proof.md from batch.json, by script.
+"""dev-loop pick, short path: write each slice's chg.md from batch.json, by script.
 
     python3 <plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json [--work <work>] [--date YYYY-MM-DD]
 
-write-back (S9) needs both files. In a batch, no agent wrote them, so write-back found nothing
-to read and an agent edited the book by hand. This script writes them from what pick.py already
+write-back (S9) needs the change note. In a batch, no agent wrote it, so write-back found nothing
+to read and an agent edited the book by hand. This script writes it from what pick.py already
 put in batch.json, for every slice of the batch (each gap row names its slice in gaps.json):
 
   <work>/slices/<slice-id>/chg.md     a change block that names every book id the slice's gap rows
                                       fix as `changed` (the book text is kept; the code follows it)
-  <work>/slices/<slice-id>/proof.md   one row per rule, in templates/proof.md's columns. The test
-                                      is run_tests.py --rule <rule>; `expected` is the gap row's
-                                      target_says and `fail if` is its code_does
 
-It never overwrites a file. It writes no proof.md when the slice has proofs.md (the full line
-wrote it) or when its size.json says "full".
+It writes no proof file. The slice's tests are the rows of <book>/proofs.md that prove its rules.
+It never overwrites a file.
 Exit 0 when done, 2 when batch.json or gaps.json cannot be read.
 """
 import argparse
@@ -26,15 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
-sys.path.insert(0, os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import settings  # noqa: E402
-from ids import shape  # noqa: E402  (write-prd)
-
-PROVEN_SHAPES = ("rule", "ripple", "partway")   # write-back's common.PROVEN_SHAPES
-
-
-def cell(v):
-    return str(v or "").replace("|", "\\|").replace("\n", " ").strip()
 
 
 def slices_of(batch, gap_slices):
@@ -71,29 +60,6 @@ def chg_text(sid, s, date):
             f"decisions: []\nadded: []\nchanged: [{', '.join(ids)}]\nremoved: []\n```\n")
 
 
-def proof_text(sid, s):
-    lines = [f"---\nslice: {sid}\nkind: proof-short-path\nwritten_by: write_short_slice.py\n---\n",
-             "# Proof (short path)\n",
-             f"Written from batch.json. One row per rule the gap rows {', '.join(g['id'] for g in s['gaps'])} fix.\n",
-             "| id | rule | oracle | setup | action | expected | fail if |", "|---|---|---|---|---|---|---|"]
-    for rid in book_ids(s["gaps"]):
-        if shape(rid) not in PROVEN_SHAPES:
-            continue
-        gap = next(g for g in s["gaps"] if g.get("book_id") == rid)
-        lines.append(f"| proof.{rid.replace('.', '-')} | {rid} | run | the setup steps of {rid}'s test rows "
-                     f"(tests/automations/) | run_tests.py --rule {rid} | {cell(gap.get('target_says'))} "
-                     f"| the code still does: {cell(gap.get('code_does'))} |")
-    return "\n".join(lines) + "\n"
-
-
-def size_says_full(slice_dir):
-    p = os.path.join(slice_dir, "size.json")
-    if not os.path.isfile(p):
-        return False
-    with open(p, encoding="utf-8") as fh:
-        return json.load(fh).get("decision") == "full"
-
-
 def write_new(path, text):
     if os.path.exists(path):
         return False
@@ -120,13 +86,8 @@ def main(argv=None):
         return 2
     for sid, s in slices_of(batch, gap_slices).items():
         sdir = os.path.join(work, "slices", sid)
-        did = []
-        if write_new(os.path.join(sdir, "chg.md"), chg_text(sid, s, a.date)):
-            did.append("chg.md")
-        full = os.path.exists(os.path.join(sdir, "proofs.md")) or size_says_full(sdir)
-        if not full and write_new(os.path.join(sdir, "proof.md"), proof_text(sid, s)):
-            did.append("proof.md")
-        print(f"{sid}: wrote {', '.join(did)}" if did else f"{sid}: nothing to write (files there, or full line)")
+        wrote = write_new(os.path.join(sdir, "chg.md"), chg_text(sid, s, a.date))
+        print(f"{sid}: wrote chg.md" if wrote else f"{sid}: nothing to write (chg.md is there)")
     return 0
 
 

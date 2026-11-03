@@ -1,7 +1,8 @@
 """Reads one slice folder for release-to-test (line step S7).
 
-It reads tasks.md, nebula-brief.md, proofs.md, questions.md, chg.md, release.md, release-brief.md
+It reads tasks.md, nebula-brief.md, questions.md, chg.md, release.md, release-brief.md
 and the saved UnifyApps Headless reports in build/ and release/.
+The slice's proofs are the agreed rows of <book>/proofs.md, found by prove's slice_proofs.
 It uses write-prd's markdown reader and book parser, so ids mean the same thing everywhere.
 """
 import glob
@@ -15,8 +16,17 @@ SKILL = os.path.dirname(HERE)
 BOOK_SCRIPTS = os.path.normpath(os.path.join(SKILL, "..", "write-prd", "book", "scripts"))
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import importlib.util  # noqa: E402
 import md  # noqa: E402  (write-prd)
 from parse import ids_in, parse, sections  # noqa: E402,F401  (write-prd)
+
+# Both skills call a file common.py, so prove's is loaded by its path under another name.
+PROVE_COMMON = os.path.join(SKILL, "..", "prove", "scripts", "common.py")
+if not os.path.exists(PROVE_COMMON):
+    sys.exit(f"prove not found at {PROVE_COMMON}. release-to-test needs it beside this skill.")
+_spec = importlib.util.spec_from_file_location("prove_common", PROVE_COMMON)
+prove = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prove)
 
 # release.md: the shape LINE.md fixes, plus 3 keys and section 5 of this skill
 SECTIONS = ["1. What was released", "2. Old data moved", "3. How to undo", "4. Watch after release",
@@ -115,9 +125,10 @@ class Book:
     def __init__(self, book_dir, chg_text=""):
         self.ok = bool(book_dir and os.path.isdir(book_dir))
         self.defs = set()
+        self.B = None
         if self.ok:
-            B = parse(book_dir)
-            self.defs = set(B["defs"]) | set(B["old_ids"])
+            self.B = parse(book_dir)
+            self.defs = set(self.B["defs"]) | set(self.B["old_ids"])
         self.change = set()
         for m in re.finditer(r"^#### (\S+) · ", chg_text, re.M):
             self.change.add(m.group(1))
@@ -164,7 +175,7 @@ def load_slice(slice_dir, book_dir=None):
         p = os.path.join(slice_dir, name)
         return read(p) if os.path.isfile(p) else ""
 
-    for name in ("tasks.md", "nebula-brief.md", "proofs.md", "questions.md", "chg.md", "release.md",
+    for name in ("tasks.md", "nebula-brief.md", "questions.md", "chg.md", "release.md",
                  "release-brief.md"):
         S[name] = text(name)
     S["book"] = Book(S["book_dir"], S["chg.md"])
@@ -176,11 +187,8 @@ def load_slice(slice_dir, book_dir=None):
             S["tasks"] += [r for r in tb["rows"] if r.get("id")]
     S["has_layer"] = any("layer" in r for r in S["tasks"])
 
-    # proofs.md (S4): ## 1. Proofs, a table with id | rule | kind
-    S["proofs"] = set()
-    for tb in md.tables(S["proofs.md"]):
-        if tb["header"][:3] == ["id", "rule", "kind"]:
-            S["proofs"] |= {r["id"] for r in tb["rows"] if r.get("id")}
+    # the slice's proofs: the agreed rows of <book>/proofs.md that prove an id the slice touches
+    S["proofs"] = set(prove.slice_proofs(S["book"].B, S["book_dir"], slice_dir)["proofs"]) if S["book"].B else set()
 
     # questions.md (S3, and the move questions this skill adds): book question blocks
     S["questions"] = {d.get("id", ""): d for d, _ in md.fenced(S["questions.md"], "question")}

@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Taskboard",
-    "slug": "taskboard"
+    "slug": "taskboard",
+    "repo_file_url": "https://example.test/taskboard/blob/main"
   },
   "folders": {
     "book": "prd",
@@ -38,7 +39,8 @@
       "severity": "Severity",
       "area": "Area",
       "dev_category": "Dev Category",
-      "category": "Category"
+      "category": "Category",
+      "feature": "Feature"
     },
     "options": {
       "severity": {
@@ -63,7 +65,19 @@
         "part-2-tasks": "Tasks",
         "part-3-people": "People",
         "part-4-labels": "Labels"
+      },
+      "feature": {
+        "feat.widgets": "Widgets"
       }
-    }
+    },
+    "assignees_by_feature": {
+      "feat.widgets": [
+        "dev.one@example.test",
+        "dev.two@example.test"
+      ]
+    },
+    "watchers": [
+      "pm.one@example.test"
+    ]
   }
 }

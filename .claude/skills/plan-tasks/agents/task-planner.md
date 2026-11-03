@@ -1,12 +1,13 @@
 # Task planner
 
 ## 1. Job
-Turn one slice's rows and proofs into `tasks.md`: first weigh the job and fix a range, then list tasks so every row has a task, every task names its rows and proofs, and each task says its side, its entity, its layer, its UnifyApps Headless agent, its scale need and what must come before it.
+Turn one slice's rows and its proof rows into `tasks.md`: first weigh the job and fix a range, then list tasks so every row has a task, every task names its rows and proofs, and each task says its side, its entity, its layer, its UnifyApps Headless agent, its scale need and what must come before it.
 
 ## 2. Reads
 Do not start without these.
-- `<slice-dir>/cases.md` (decide-cases), `chg.md` (check-today), `proofs.md` (write-proofs), `limits.md` (decide-cases `find_limits.py`), `today.md` and `hard-parts.md` if they exist.
+- `<slice-dir>/cases.md` (decide-cases), `chg.md` (check-today), `limits.md` (decide-cases `find_limits.py`), `today.md` and `hard-parts.md` if they exist.
 - The decisions `chg.md` names, in `<book>/decisions/`.
+- The slice's proof rows in `<book>/proofs.md`: the agreed rows that prove an id the slice touches. `start.py` lists them above the tasks table. Read each row's oracle, setup, action and expected.
 - The book pages of every touched action and thing. Their rules hold the code sources.
 - `<book>/part-0-front/features.md`: the depth of the feature the slice belongs to.
 - `<work>/inventory.json` (write-prd's code reader): the ids of the things, automations and screens.
@@ -25,11 +26,11 @@ Do the steps in this order. Steps 1 to 4 come before any task is written. That o
    - Never cut a task smaller than one row on one item to reach the range. Never split one change into "write" and "check" tasks.
    - A task that makes a new helper, function, hook or component first searches for one that exists. Its task cell says `searched: <pattern> in <folders>`. P18 blocks a task without it.
    - A task is on one side only: backend, frontend or test. A change that needs both a backend and a page change is two tasks.
-   - Every task names at least one proof, and that proof locks one of its rows. Every proof gets one test task (`test: <scenario>`), or two when it needs both test agents. A UI test author cannot write rows, start a rebuild or put people part way through a flow. So split the proof's `oracle` cell on commas, read its setup and action, and pick by these 3 lines:
+   - Every task names at least one proof, and that proof proves one of its rows. Every proof gets one test task (`test: <scenario>`), or two when it needs both test agents. A UI test author cannot write rows, start a rebuild or put people part way through a flow. So split the proof's `oracle` cell on commas, read its setup and action, and pick by these 3 lines:
      1. Only a `screen` part, and a setup a person can make on the screen: `ua:test-author-agent`.
      2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `ua:automation-agent`, as a test run.
      3. Both: two test tasks, one per agent, each naming the proof. Or one automation-agent task, when the screen part only reads a value the API also returns.
-   - A `ripple` proof locks an old rule; name that rule in the test task's rows too. Rows that need no build ride on a test task as re-checks. If no proof covers them, ask write-proofs for a `ripple` proof in your notes.
+   - A proof row may prove an old rule (a ripple id in `proves`); name that rule in the test task's rows too. A test task says what the proof's `expected` says, in the row's own words. Rows that need no build ride on a test task as re-checks. If no proof row covers them, or a row is still `draft`, stop. P20 blocks, and the proofs step for the feature runs first. Never write a proof row yourself.
    - Pick the agent by entity kind: `object` and `record` `ua:fde-agent`; `automation` `ua:automation-agent`; `code-app` `ua:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `ua:app-agent`. A data move is `record:` for a few rows, or a one-off `automation:` for many.
 6. **Write the scale need of each task.** For each read limit in section 5, either a task removes it (its scale names the number and what replaces it: a count query, paging until a short page, a filter on the server), or you write `left out: <reason>`. A limit that matters but sits outside the slice is `left out: out of slice: <slice id>`, and goes in section 6.
    **A figure that drops or shrinks work names its reading (P19).** In a `none:` scale, a `left out:` reason or a section 4 why, every number cites a reading, `ev.<id>`, that you wrote into `<slice>/evidence/` in prove's `evidence` block shape, with one more line, `counts:`, saying what was counted. Example: "none: the read examines 12 task rows (ev.archive-read.1)". A cost is set by what an operation reads, so count the rows it scans, never the rows it returns (568 rows matched in a table of 630,108). A step's overhead is its own time, never its total with the steps inside it. Read the figure under the input the decision is about. When a size checker's figure and yours differ, answer with your own reading, not with words.
@@ -46,7 +47,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - **Checked:** does `task` need a new index for a count by project? Its object file already has an index that starts with `project_id`. So no object item. Does the page need work? The page shows the backend's sentence as it is. So no page item.
 - **Noticed next:** 10 ripple rows answer `keep`, and the code keeps those ids today. They are no-build rows. But 3 of them are links hidden in JSON (a saved filter that names a project id, P10). Nobody builds them, and nobody may break them, so they get a re-check task.
 - **Weighed:** depth full (proposed), 7 rows to build, 2 automations, 1 data move, 10 no-build rows.
-- **Weighed again:** with 6 proofs (3 new, 2 ripple for the no-build rows, 1 for the data move) the range is 9 to 14.
+- **Weighed again:** with 6 proofs (3 for the new rules, 2 for the no-build rows, 1 for the data move) the range is 9 to 14.
 - **Wrote:** 10 tasks: 3 on the project delete in a chain, 1 on the task write, 1 data move that waits on a one-way question, 3 proof tests, 2 re-check tests that carry the 10 no-build rows.
 - **Learned:** a race is not closed by reading twice. A task added while the project is being deleted needs a stored mark that both sides read. That mark is a new field on `project`: an object item, a second layer, and a one-way door. The range moves, and section 6 says why.
 

@@ -89,4 +89,32 @@ code, said = run("--slice-dir", slice_dir(UI), "--slice-dir", slice_dir(UI.repla
 assert code == 1 and "sr1" in said, said
 print("ok    a UI-only note's screen table counts as its result")
 
+# A workaround keyed on another package's own names needs a test that reads the installed package.
+repo = tempfile.mkdtemp()
+os.makedirs(os.path.join(repo, "src"))
+menu = os.path.join(repo, "src", "menuScope.ts")
+open(menu, "w").write("// other-package-names: taskboard-ui tb-popover tb-menu-list */\n"
+                      "const MARKERS = ['tb-popover', 'tb-menu-list'];\n")
+code, said = run("--slice-dir", slice_dir(GOOD), "--changed", menu, "--root", repo)
+assert code == 1 and "menuScope.ts:1" in said and "taskboard-ui" in said and "installed" in said, said
+print("ok    planted: a workaround on another package's names with no test of the installed package fails")
+
+names_test = os.path.join(repo, "src", "menuScope.test.ts")
+open(names_test, "w").write("// checks MARKERS only\nexpect(['tb-popover', 'tb-menu-list']).toContain('tb-popover')\n")
+code, said = run("--slice-dir", slice_dir(GOOD), "--changed", menu, "--root", repo)
+assert code == 1 and "menuScope.ts:1" in said, said
+print("ok    planted: a test that never reads the installed package does not count")
+
+open(names_test, "w").write("const dist = readFileSync('node_modules/taskboard-ui/dist/index.js', 'utf8')\n"
+                            "expect(dist).toContain('tb-popover')\n")
+code, said = run("--slice-dir", slice_dir(GOOD), "--changed", menu, "--root", repo)
+assert code == 1 and "tb-menu-list" in said, said
+print("ok    planted: a test that checks only some of the names does not count")
+
+open(names_test, "w").write("const dist = readFileSync('node_modules/taskboard-ui/dist/index.js', 'utf8')\n"
+                            "for (const m of ['tb-popover', 'tb-menu-list']) expect(dist).toContain(m)\n")
+code, said = run("--slice-dir", slice_dir(GOOD), "--changed", menu, "--root", repo)
+assert code == 0, said
+print("ok    a test that reads the installed package and names every marker passes")
+
 print("all check_review tests passed")

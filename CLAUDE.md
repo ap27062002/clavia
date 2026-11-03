@@ -175,37 +175,60 @@ The skills' home is `unify-apps/product-book`, not this repo. They are shared wi
 - Anything app-specific goes in `product-book.json`, never in a skill.
 
 <!-- product-book:start. Written by copy_to_app.py; do not edit by hand. -->
-## Working with the product book (from product-book 0.22.1)
+## Working with the product book (from product-book 0.39.1)
 
 This part is written by the product-book skills and updated with each new version. Do not edit
 it here. Change `templates/claude-md.md` in `unify-apps/product-book`. Write this app's own
 rules above or below it.
 
-- **Start with `/next-step`.** It is the one command. It reads where the app stands and runs the
-  next step. The other product-book skills are steps inside it.
+### The goal
+
+A person runs one command and sees the work open to their group. They pick one, and the loops
+finish it. Nobody writes the steps of a loop in a prompt.
+
+### The one command
+
+- **`/next-step`** lists each step with work open to your group, with its count. Pick one. With
+  only one step, it runs without asking. It lists again until nothing is left.
+- **`/next-step <words>`** starts a new app, a new feature or a bug fix from your words. It picks
+  the step itself, with no list.
+- **`/next-step <ticket key>`** runs the step for that ticket's status.
+
+The other product-book skills are steps inside it. Nobody calls them by name.
+
+### Who does what
+
+Groups and their people are in `product-book.json`, under `people`. With no `people`, everyone
+sees every step.
+
+- **product** answers its questions on cards. Its `done` step is the accept review of built work.
+- **engineering** answers its questions. Its `build` step builds the Dev Todo tickets, and
+  `check` checks the In QA tickets. People review and merge the pull requests.
+- **Anyone** may open edge for a feature once its main questions are answered.
+- **No person** is needed for the `book`, `proofs` and `gaps` steps. Agents write the book, write
+  its tests, and turn it into tickets.
+- **Every night**, a timer runs `/lead-loop --mode nightly` in a fresh worktree on branch
+  `nightly/<date>`. It reviews the feature reviewed longest ago, runs every agreed test, and
+  opens one pull request. After a person merges it, the `gaps` step sends its work to the tracker.
+
+### Rules
+
 - **The book decides.** Every design, plan, piece of code and test starts from the book pages
   it touches. If the book does not say it, do not invent it. Ask, or write a question in the book.
-- **Settings come from `product-book.json`.** The issue tracker's team, project, statuses and
-  fields are there. Never guess an id, and never copy one from an old ticket.
+- **Tests live in the book**, in `proofs.md`, one row per expected result. A ticket is done when
+  its rows pass after its release, with evidence.
+- **Settings come from `product-book.json`.** Never guess an id, and never copy one from an old
+  ticket.
+- **A saved prompt is setup plus one command.** A loop's steps belong in its skill. improve-loop
+  flags a saved prompt that holds them.
+- **Never write a ticket or a comment straight into the issue tracker.** Write it as JSON, run
+  `python3 .claude/skills/dev-loop/scripts/sync_atlas.py ticket` (or `comment`), and make exactly
+  the call it prints. When it refuses a ticket, fix the ticket.
 - **Never edit `.claude/skills/` or `.claude/scripts/`.** They are a copy. `git push` refuses a
   copy edited by hand.
 
-### Tickets
+### Not built yet
 
-A ticket is read first by someone who has not read the book, such as a lead or a new developer.
-They must understand it in 10 seconds.
-
-- **Never write a ticket or a comment straight into the issue tracker.** Not with its MCP
-  tools, and not by hand. Write the ticket as JSON, then run
-  `python3 .claude/skills/dev-loop/scripts/sync_atlas.py ticket --ticket <file> --book <book>`
-  and make exactly the call it prints. A comment goes through `sync_atlas.py comment`.
-- **The script puts the ticket in this app's team and project.** It refuses a ticket that is
-  hard to read: book ids, code or raw ids in the top part, no "done when", or too many words.
-  Fix the ticket. Do not work around the script.
-- **The shape.** A title in plain words. Why it matters: who it is for and what goes wrong for
-  them. What changes. Done when: checks a person can do in the app. Where it stands. Notes for
-  the developer. Book ids last.
-- **Keep tickets true.** When work moves, update the ticket's "where it stands" line through
-  `ticket`, rather than adding a long comment. Before a loop ends, run `sync_atlas.py audit`
-  and fix what it lists.
+- The "is ready" check of a ticket is not a `/next-step` step. 5 of its 9 points still need a
+  person to read the book pages.
 <!-- product-book:end -->

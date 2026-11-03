@@ -325,7 +325,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
     status_drift = []
 
     for sid in sorted(all_slice_ids):
-        gap_rows = gaps_by_slice.get(sid, [])
+        gap_rows = common.slice_rows(gaps_all_rows, sid)
         g_status = gaps_status_of(gap_rows)
         issues = atlas_by_slice.get(sid, [])
         book_status = book_slices.get(sid, "unchecked")

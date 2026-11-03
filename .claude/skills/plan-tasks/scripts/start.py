@@ -3,7 +3,7 @@
 
     python3 <plugin>/skills/plan-tasks/scripts/start.py <book-dir> <slice-dir> --planner <agent name>
 
-Reads <slice-dir>/cases.md, chg.md, proofs.md and limits.md, and the book.
+Reads <slice-dir>/cases.md, chg.md and limits.md, and the book (its proofs.md is where the slice's proofs are).
 Writes <slice-dir>/tasks.md from templates/tasks.md, with the counts filled in, the rows to cover
 listed in a note above the tasks table, and one row per read limit in section 5.
 It never overwrites a tasks.md that exists.
@@ -27,7 +27,7 @@ def main(argv=None):
     if os.path.exists(out_path):
         sys.exit(f"{out_path} exists. Edit it, or delete it to start again.")
     B = parse(a.book)
-    R = rows_to_cover(B, a.slice_dir)
+    R = rows_to_cover(B, a.book, a.slice_dir)
     sid = os.path.basename(os.path.abspath(a.slice_dir).rstrip(os.sep))
     t = read(os.path.join(SKILL, "templates", "tasks.md"))
     # front matter
@@ -48,11 +48,11 @@ def main(argv=None):
     rows_src = ", ".join(f"{k} {len(v)}" for k, v in src_of.items()) or "none"
     t = t.replace("| rows to cover | <start.py> | cases.md, chg.md, decisions |",
                   f"| rows to cover | {len(R['rows'])} | start.py: {rows_src} |")
-    t = t.replace("| proofs | <start.py> | proofs.md |", f"| proofs | {len(R['proofs'])} | start.py: proofs.md |")
+    t = t.replace("| proofs | <start.py> | <book>/proofs.md |", f"| proofs | {len(R['proofs'])} | start.py: <book>/proofs.md |")
     note = ["<!-- ROWS TO COVER (start.py). Each one goes in a task's rows, or in section 4.",
             *[f"     {rid}  ({where})" for rid, where in R["rows"].items()],
             "     PROOFS. Each one goes in exactly one test task.",
-            *[f"     {pid}  rows: {', '.join(rows) or 'none named'}" for pid, rows in R["proofs"].items()],
+            *[f"     {pid}  proves: {', '.join(ids)}" for pid, ids in R["proofs"].items()],
             "-->"]
     t = t.replace("## 3. Tasks\n", "## 3. Tasks\n" + "\n".join(note) + "\n")
     limits = read_limits(a.slice_dir)

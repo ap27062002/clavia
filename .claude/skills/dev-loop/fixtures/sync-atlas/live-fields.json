@@ -159,6 +159,22 @@
         ]
       },
       {
+        "id": "fake-field-feature",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "feature",
+        "name": "Feature",
+        "type": "dropdown",
+        "archived": false,
+        "options": [
+          {
+            "label": "Widgets",
+            "archived": false
+          }
+        ]
+      },
+      {
         "id": "e_category",
         "scope": "team",
         "teamId": "fake-team-1",

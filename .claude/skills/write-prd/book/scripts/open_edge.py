@@ -3,7 +3,7 @@
 
     python3 open_edge.py <book> --feature feat.<page>
 
-/next-step asks this once a feature at depth small has no main gap left and no open main question
+/next-step asks this once a feature at depth small has no open main question, built or not
 (levels.py, features_ready_for_edge). Anyone running it may say yes. The script writes the depth in
 both places that hold it, the feature page's front matter and its row in part-0-front/features.md,
 and nothing else. It refuses a feature that is not at depth small.

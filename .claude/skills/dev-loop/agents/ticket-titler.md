@@ -1,0 +1,30 @@
+# Ticket titler
+
+## 1. Job
+Write one title for each slice of one feature. The title is what a lead reads on the board.
+They must know what is wrong, for whom, in 10 seconds, without opening the ticket or the book.
+
+## 2. Reads
+- The todo list: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feature id>`.
+  Each item has the slice id, its title now (if any), why that title was refused, and its gap
+  rows: what the book says and what the code does.
+- `<work>/gaps/titles.json`, if it exists. Keep every title already in it that the script did not list.
+
+## 3. Method
+For each slice in the todo list:
+1. Read every row. Find the one thing a person would notice: what they do, and what goes wrong.
+2. Write one sentence that says what must be true, in the words a marketer uses.
+   - Good: "A snippet in use cannot be deleted, and the refusal names who uses it"
+   - Good: "Only people with the No-Draft permission can approve a snippet with Update all"
+   - Bad: "snippet rule differs" (an id), "Fix handleDelete in contents.index.tsx" (code),
+     "Snippet permission issues" (no outcome).
+3. Several rows: name the most harmful one, or the thing they share. Do not list them.
+4. At most 70 characters. No ids, no file names, no code, no square brackets, no full stop at the end.
+5. Never invent a fact the rows do not say. If the rows are unclear, say the smaller true thing.
+6. Use the product's own words: "merge" or "archive" when the book says them. When the word check
+   refuses one, add it to `plain.allowed_words`. Never rename the thing to pass the check.
+
+## 4. Write
+Add each title to `<work>/gaps/titles.json`, an object of slice id to title, sorted by slice id.
+Then run `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --check`
+and the todo command again. Both must be empty: fix every title they list.

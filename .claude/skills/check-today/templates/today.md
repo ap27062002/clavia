@@ -44,7 +44,9 @@ Seeds given to find_touched.py: <ids>.
 
 ## 4. What the code does now
 <!-- One behaviour per claim. agree: yes (the book row says the same) | no (it says something else) |
-     not-in-book (no row says it; book id may be none). Every no or not-in-book needs a row in section 6. -->
+     not-in-book (no row says it; book id may be none). Every no or not-in-book needs a row in section 6.
+     "The platform / API cannot do X" also cites one saved real call: call:calls/<name>.md "answer words".
+     With no call, start the claim "unproven:" and name it in an open point (T14). -->
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
 | <EXAMPLE> t.01 | The reminder job sends only to open tasks whose time has passed. | task.complete.r.cancel-reminder | app:flows/remind_4.json "where status is open and reminder_at has passed" | no |

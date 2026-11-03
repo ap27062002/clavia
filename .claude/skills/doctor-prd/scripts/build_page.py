@@ -210,10 +210,10 @@ def build_page(h, jobs, app_name):
                     ("Code things with no page", "unknown.things_no_page"),
                     ("Code actions with no page", "unknown.actions_no_page"),
                     ("Gap candidates not judged", "gaps.candidate"),
-                    ("Parts never reviewed at night", "unknown.parts_never_reviewed"),
+                    ("Features never reviewed at night", "unknown.features_never_reviewed"),
                     ("Ids marked not written", "unknown.not_written")])
-    unk += table(["part", "last nightly review"],
-                 [[E(x["part"]), E(x["last_review"]) if x["last_review"] else '<span class="never">never</span>']
+    unk += table(["feature", "last nightly review"],
+                 [[E(x["feature"]), E(x["last_review"]) if x["last_review"] else '<span class="never">never</span>']
                   for x in u["nightly"]])
     if u["no_page_first"]:
         unk += f'<p class="kv"><b>No page yet</b> · {E(", ".join(u["no_page_first"]))}</p>'

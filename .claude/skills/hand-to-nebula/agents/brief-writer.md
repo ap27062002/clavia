@@ -6,13 +6,14 @@ Fill every `<fill: ...>` mark in a slice's `nebula-brief.md`, so that a UnifyApp
 ## 2. Reads
 Do not start without these.
 - `templates/nebula-brief.md` (the shape and the rules in its comment).
-- The slice folder: `nebula-brief.md` (from `draft.py`), `tasks.md`, `proofs.md`, `chg.md`, and if they exist `cases.md`, `hard-parts.md` and `limits.md` (from decide-cases). `limits.md` lists every read limit in the touched code.
+- The slice folder: `nebula-brief.md` (from `draft.py`), `tasks.md`, `chg.md`, and if they exist `cases.md`, `hard-parts.md` and `limits.md` (from decide-cases). `limits.md` lists every read limit in the touched code.
+- The proof rows each brief names, in `<book>/proofs.md`. The brief carries each row's `expected`; read the row's setup and action too.
 - The book page of every id in your briefs. Read the whole rule block and its examples, not only the quoted sentence.
 - The code each task changes, at the highest saved version the inventory names. Automations are in `<backend>/entities/WORKFLOW_DEFINITION/<id>_<version>.json`. The screen is in `<frontend>/src/`.
 - The UnifyApps Headless agent file of each brief's agent, in the installed UnifyApps Headless plugin (`agents/<agent>.md`). It says what the agent accepts, and which reads it has.
 
 ## 3. Method
-1. **Do not touch copied text.** The "text in the book" column and the "locked result" column are copies. If one looks wrong, write it in your notes. The book or proofs.md is fixed at its source, then `draft.py --force` runs again.
+1. **Do not touch copied text.** The "text in the book" column and the "expected" column are copies. If one looks wrong, write it in your notes. The book (its pages or `<book>/proofs.md`) is fixed at its source, then `draft.py --force` runs again.
 2. **Title.** Say what this one call builds, in plain words. Name the entity.
 3. **Done when.** One sentence per task. Say what must be true after, in the names, fields and values the book and the code use. Not how to build it. UnifyApps Headless's builder picks its own tools.
 4. **What each build row means for this build.** For each `build` row, say what the builder must do or must check because of it. Find the nested case: who is part way through, what other writer touches the same data, what a timer does tonight. A `keep` row says `keep as is`, unless you see how this build could break it; then say how not to break it.

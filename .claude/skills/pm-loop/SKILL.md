@@ -1,6 +1,6 @@
 ---
 name: pm-loop
-description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session (the one place a person answers a question), checking a ticket is ready for a dev or designer to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
+description: "Use when /next-step needs the PM: answering the open book and slice questions as cards in one session (the one place a person answers a question), checking a ticket is ready for a dev to start, adding a new feature book-first, or accepting work that reached Done. The PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
 ---
 
 # pm-loop
@@ -19,8 +19,8 @@ In three sentences:
    tickets that asked them.
 2. Intake (`/pm-loop`) lists the PM's Awaiting Customer tickets, so a ticket whose questions are
    all answered moves on and a question no ticket carries is still asked.
-3. `is-ready`, `add-feature` and `review-done` are the PM's own gates before a dev or
-   designer starts, before a feature becomes a ticket, and before Done work is accepted: a
+3. `is-ready`, `add-feature` and `review-done` are the PM's own gates before a dev
+   starts, before a feature becomes a ticket, and before Done work is accepted: a
    script count decides each one, never a feeling.
 
 There is no other way to answer. The PM never types rows into `answers.md` by hand, and there is
@@ -29,7 +29,7 @@ Never opens `skills/write-prd/eval/`.
 
 ## Job
 
-Turn open PM questions into book decisions, check tickets are ready before a dev or designer
+Turn open PM questions into book decisions, check tickets are ready before a dev
 starts, add new features book-first, and accept finished work as done -- all from Atlas and the
 book, never from the repo.
 
@@ -41,8 +41,8 @@ book, never from the repo.
 | each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan`, see "Known gap this skill fixes" below) |
 | the book's decisions | `<book>/decisions/dec.<date>.<slug>.md` -- whether a one-way door is already decided, and by whom |
 | the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through dev-loop's `atlas_common.py`, never copied) |
-| a slice's own work | `<work>/slices/<slice-id>/proofs.md`, `proof-results.md`, `review.md` |
-| the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, design-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule dev-loop's `sync_atlas.py` follows |
+| a slice's own work | `<work>/slices/<slice-id>/review.md`, and its `chg.md` and `cases.md` (they name the ids the slice touches). Its proofs are rows of `<book>/proofs.md`, found by prove's `slice_proofs` |
+| the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule dev-loop's `sync_atlas.py` follows |
 
 ## Method
 
@@ -122,7 +122,7 @@ sends back a one-way door whose decision page is not decided by a person.
 2. `python3 <plugin>/skills/pm-loop/scripts/is_ready.py --work <work> --book <book> --slice <slice-id> [--check-blocking
    <n>]` -- the 9 points from the book rules ("Nothing is built until the book is ready"). Three have
    a direct file test (point 3: every ripple row fixed; point 7: a one-way door decided by a
-   named person, never `agent`; point 8: `proofs.md` exists). The rest live in the action page's
+   named person, never `agent`; point 8: every rule the slice touches has an agreed row in the book's `proofs.md`). The rest live in the action page's
    prose or in a real `check.py` run; the script names them as "needs a person to check", never
    guesses yes.
 
@@ -137,10 +137,12 @@ sends back a one-way door whose decision page is not decided by a person.
 ### `review-done`
 1. `list_issues` on the project (with `teamId`), `status IN [<atlas.statuses.done>]`, with
    `fields: [customFields]`, sorted by updated, into `tickets.json`.
-2. `python3 <plugin>/skills/pm-loop/scripts/review_done.py --tickets tickets.json --work <work>` reads each slice's
-   `proof-results.md` (the highest round per proof is the one that counts) and `review.md`.
-   `acceptable`: every proof's last round is `pass`. `needs_fix`: a `fail` somewhere. A ticket
-   with no `review.md` at all goes to `no_evidence`, never shown as acceptable.
+2. `python3 <plugin>/skills/pm-loop/scripts/review_done.py --tickets tickets.json --work <work> --book <book>` reads
+   each slice's rows in the book's `proofs.md` (prove's `slice_proofs`) and decides with prove's `done` rule: the same one
+   `record_runs.py` and review-pack use. `acceptable`: every row's `last run` is a `pass` with evidence that exists (a file
+   from the repo root, or a link), and `review.md` is there. `needs_fix`: a row's last run is a `fail`; the rows are named.
+   `no_evidence`: no `review.md`, no agreed row, a row still draft, a rule with no row, a row not run, or a pass whose
+   evidence file is gone. It never shows such a ticket as acceptable.
 3. Comment and move Atlas for each, by which bucket it landed in.
 
 ### `improve` (the loop's last stage, every run)
@@ -203,8 +205,7 @@ and adds its own planted fault for a decision page missing a required key.
 ## Decides alone
 
 Which bucket a ticket's own text sorts into (`has_question` / `no_question` / `no_book_id`);
-which of the 9 ready points a file can answer today; whether a ticket's "Screen" line names a
-real control (Design Todo) or none (Dev Todo); which proof round is the one that counts.
+which of the 9 ready points a file can answer today; which proof round is the one that counts.
 
 ## Must ask
 
@@ -249,6 +250,6 @@ real ticket is fixed by hand).
 | `scripts/test_answer_session.py` | 40 questions, old flow against the new one, with planted faults |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |
 | `scripts/add_feature.py` | `add-feature` -- the book-first gate before a ticket is filed |
-| `scripts/review_done.py` | `review-done` -- reads `proof-results.md`'s own column |
+| `scripts/review_done.py` | `review-done` -- the slice's rows in the book's `proofs.md`, through prove's `done` rule |
 | `scripts/test_pm_loop.py` | fixture tests for every script above, with planted faults |
 | `fixtures/` | a small "widget" sample, a Taskboard `product-book.json` with fake Atlas ids, (reused from `dev-loop/fixtures/sync-atlas/`, one gap row added) plus pm-loop's own ticket, decision and proof-result fixtures -- never a real app |

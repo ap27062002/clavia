@@ -1,6 +1,7 @@
 ---
 id: task.create
 kind: action
+feature: feat.tasks.scope.create
 ---
 
 # Create a task

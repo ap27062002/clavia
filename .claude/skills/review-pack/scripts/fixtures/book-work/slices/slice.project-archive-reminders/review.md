@@ -3,16 +3,16 @@ id: review.project-archive-reminders
 kind: review
 slice: slice.project-archive-reminders
 change: chg.2026-01-20.archive-stops-reminders
-inputs: 1c131ce9f96c
+inputs: 15c9c635e5a7
 status: draft
 ---
 <!-- made by build_review.py. Do not edit by hand. Change the slice files or summary.md, then build again. -->
 
 # Review: An archived project sends no more reminders
 
-Slice `slice.project-archive-reminders` · change `chg.2026-01-20.archive-stops-reminders` · built from 11 files and 2 decisions.
+Slice `slice.project-archive-reminders` · change `chg.2026-01-20.archive-stops-reminders` · built from 10 files and 2 decisions.
 
-Ready to go live: **no** (1 open one-way door, 1 proof failed, release status: draft)
+Ready to go live: **no** (not ready, waiting on: q.project-archive-delete-old-reminders; 1 proof failed, release status: draft)
 
 ## 1. Open one-way doors
 
@@ -80,11 +80,11 @@ Book rows: 1 added, 1 changed, 0 removed ([chg.md](chg.md)). Tasks: 2 ([tasks.md
 
 ## 5. Proofs
 
-4 proofs: 3 pass, 1 fail, 0 not run, 0 with no result ([proofs.md](proofs.md), [proof-results.md](proof-results.md)). Only each proof's last round counts.
+4 proofs: 3 pass, 1 fail, 0 not run ([proofs.md](../../../book/proofs.md), the book's one test store). Each count is the row's last run.
 
 | proof | rule | expected | result | evidence |
 |---|---|---|---|---|
-| proof.archive-stops-reminder | project.archive.r.check-before-send | a task due now in an archived project gets no email in 10 minutes | pass | [evidence/r2-proof.archive-stops-reminder.md](evidence/r2-proof.archive-stops-reminder.md) |
+| proof.archive-stops-reminder | project.archive.r.check-before-send, project.archive.r.stop-reminders | stored: T-9 has 0 reminder rows sent; api: the mail log shows 0 emails to the member in 10 minutes; fail if: an email reaches the member | pass | `book-work/slices/slice.project-archive-reminders/evidence/r2-proof.archive-stops-reminder.md` |
 
 ## 6. Old things re-proved
 
@@ -92,9 +92,9 @@ Book rows: 1 added, 1 changed, 0 removed ([chg.md](chg.md)). Tasks: 2 ([tasks.md
 
 | proof | rule | expected | result | evidence |
 |---|---|---|---|---|
-| proof.remind-once-still | task.remind.r.send-once | a task in a live project still gets exactly 1 email | fail | [evidence/r1-proof.remind-once-still.md](evidence/r1-proof.remind-once-still.md) |
-| proof.archive-keeps-tasks | project.archive.r.keep-tasks | the 3 tasks of the archived project are still listed | pass | [evidence/r1-proof.archive-keeps-tasks.md](evidence/r1-proof.archive-keeps-tasks.md) |
-| proof.remind-skips-done-task | task.remind.r.skip-done | old proof in the book | pass | [evidence/r1-proof.remind-skips-done-task.md](evidence/r1-proof.remind-skips-done-task.md) |
+| proof.remind-once-still | task.remind.r.send-once | api: the mail log shows exactly 1 email for T-4; fail if: a second email reaches the member | fail | `book-work/slices/slice.project-archive-reminders/evidence/r1-proof.remind-once-still.md` |
+| proof.archive-keeps-tasks | project.archive.r.keep-tasks | screen: screen.project-admin lists the 3 tasks of P-2; fail if: a task is missing | pass | `book-work/slices/slice.project-archive-reminders/evidence/r1-proof.archive-keeps-tasks.md` |
+| proof.remind-skips-done-task | task.remind.r.skip-done | api: the mail log shows 0 emails for T-5; fail if: an email reaches the member | pass | `book-work/slices/slice.project-archive-reminders/evidence/r1-proof.remind-skips-done-task.md` |
 
 ## 7. Risks left and what is watched
 
@@ -132,3 +132,22 @@ Undo was tried on test: **yes**.
 3. Release the 1 item in section 8 to live.
 4. Leave the 1 hard part in section 7 to later slices.
 5. If it goes wrong, undo with the 2 steps in section 9.
+
+## 11. Skill versions
+
+No slice file has a skill_version stamp.
+
+| file | skill version |
+|---|---|
+| bugs.md | not stamped |
+| cases.md | not stamped |
+| chg.md | not stamped |
+| hard-parts.md | not stamped |
+| nebula-brief.md | not stamped |
+| proof-results.md | not stamped |
+| questions.md | not stamped |
+| release.md | not stamped |
+| summary.md | not stamped |
+| tasks.md | not stamped |
+| today.md | not stamped |
+| went-wrong.md | not stamped |

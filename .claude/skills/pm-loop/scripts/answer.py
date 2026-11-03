@@ -16,11 +16,11 @@ It never talks to Atlas. Like `sync_atlas.py`, this is a pure function from a ti
 the exact next calls an agent must make: `record` writes the PM's answer to a
 small file and prints the comment text, the `sync_atlas.py decision` command to run, and the
 status the ticket moves to (SKILL.md "Writes": "an Atlas comment with the choice; calls
-`sync_atlas.py decision`... Atlas status moves to Dev Todo or Design Todo").
+`sync_atlas.py decision`... Atlas status moves to Dev Todo").
 
 `record` also prints `update_issues_item`: one item for the tracker's `update_issues` tool, by
 name. It moves the status and, because moving a ticket out of Awaiting Customer hands it to a
-dev or designer, clears the PM as assignee and moves the Dev Category off "Product" -- two
+dev, clears the PM as assignee and moves the Dev Category off "Product" -- two
 facts `sync_atlas.py plan` set for the PM's own queue that are now stale (#756).
 
 `record` also prints `atlas_write_order`: make the `update_issues` call before the
@@ -123,96 +123,6 @@ def refuse_if_two_decisions(book, text, question, identifier):
     )
 
 
-# A "Screen" line may name a control and still say in the same breath that nothing visible
-# changes ("the fix is in what the submit handler trusts and stores, not a new control").
-# Naming a screen is not the same fact as having something to design, and treating them as one
-# sends a pure implementation ticket to a designer who has nothing to draw (design-loop's own
-# rule: "a ticket with nothing visible to design skips straight to Dev Todo with a comment
-# saying why"). Written in general words so it holds for any app's ticket.
-# Deciding this from words alone has two failure directions, and both happened on real tickets.
-# A closed list of exact phrases misses how people write it: "no new element" and
-# "behaviour only" were not in the first list, so both reached a
-# designer with nothing to draw. But a plain negation match
-# over-reaches the other way: one ticket's line says BOTH "new control, since it does not exist
-# today" AND "adds no new control there", because one control on it is new and another only
-# changes behaviour. No lexical rule settles that one, so the script refuses it instead of
-# guessing -- the same discipline is_ready.py uses for a point no file can answer.
-VISIBLE_NOUN = r"(?:control|element|screen|ui|field|button|component|layout)s?"
-# A book id like `screen.contents-index.edit-draft` carries the word "screen" without claiming
-# anything about this ticket. Strip id-like tokens before matching, or every Screen line that
-# cites its own control id reads as "something visible is new".
-ID_TOKEN_RE = re.compile(r"\b[a-z][a-z-]*(?:\.[a-z0-9-]+)+\b", re.I)
-
-# A negation, or a word that says the thing is unchanged, close in front of a word for a visible
-# thing: "no new element", "not a ui change", "same Delete control" ("same" is not a
-# negation, so a negation-only match read it as a new control and routed it to a designer).
-NEGATED_VISIBLE_RE = re.compile(
-    r"\b(?:not|no|never|without|same|unchanged|existing)\b[^.;]{0,24}?\b" + VISIBLE_NOUN + r"\b",
-    re.I,
-)
-# the same word with no negation in front of it: "adds a new element", "new control"
-ANY_VISIBLE_RE = re.compile(r"\b" + VISIBLE_NOUN + r"\b", re.I)
-
-# Phrases that settle it for THIS ticket whatever else the line says: they state outright that
-# nothing visible changes here, or that the visible part belongs to another ticket.
-DECISIVE_NOTHING_TO_DESIGN = (
-    "behaviour only",
-    "behavior only",
-    "backend-only",
-    "backend only",
-    "no screen",
-    "nothing to design",
-    "nothing visible",
-    "refusal condition changes",
-    "tracked in slice.",
-    "tracked in another",
-)
-
-SCREEN_NONE = ("none", "n/a", "none needed", "no screen", "-")
-
-
-def screen_from_text(text):
-    """Returns (goes_to_design, matched_phrase).
-
-    goes_to_design is True only when the ticket's own "Screen" line names something real AND
-    does not itself say that nothing visible changes (SKILL.md "Where it hands off": a slice
-    with a screen to change goes to Design Todo; one with nothing to design goes to Dev Todo).
-    A real ticket writes "Screen" as its own bold line, with the control named on the next line
-    (a hardBreak in the source Tiptap) -- "Screen: <control>" on one line is also accepted.
-
-    matched_phrase is the words from NOTHING_TO_DESIGN that decided it, set only when the line
-    names a control AND says nothing visible changes -- the two facts disagree, and the words
-    win. `cmd_record` names this phrase in the Atlas comment it writes, so a PM reading the
-    ticket sees why a named control still went to Dev Todo (#753 "name the matched phrase")."""
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if not stripped.lower().startswith("screen"):
-            continue
-        rest = stripped[len("screen"):].lstrip(": ").strip()
-        if not rest and i + 1 < len(lines):
-            rest = lines[i + 1].strip()
-        if not rest or rest.lower() in SCREEN_NONE:
-            return False, None
-        low = ID_TOKEN_RE.sub(" ", rest.lower())
-        for phrase in DECISIVE_NOTHING_TO_DESIGN:
-            if phrase in low:
-                return False, phrase
-
-        negated = NEGATED_VISIBLE_RE.findall(low)
-        negated_spans = [mm.span() for mm in NEGATED_VISIBLE_RE.finditer(low)]
-        positive = [mm.group(0) for mm in ANY_VISIBLE_RE.finditer(low)
-                     if not any(a <= mm.start() < b for a, b in negated_spans)]
-        if negated_spans and positive:
-            return None, (f"the Screen line says both that something visible is new "
-                           f"({positive[0]!r}) and that nothing visible changes "
-                           f"({NEGATED_VISIBLE_RE.search(low).group(0).strip()!r})")
-        if negated_spans:
-            return False, NEGATED_VISIBLE_RE.search(low).group(0).strip()
-        return True, None
-    return False, None
-
-
 RULE_ID_RE = re.compile(r"\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.r\.[a-z0-9-]+)\b")
 
 
@@ -283,7 +193,7 @@ def answer_path_for(out_dir, identifier, questions, n):
     return os.path.join(out_dir, f"{identifier}-{questions[n]['about'] or n + 1}-answer.md")
 
 
-def release_or_wait(status, out_dir, identifier, questions):
+def release_or_wait(out_dir, identifier, questions):
     """The ticket leaves Awaiting Customer only once every question has its own answer file in
     out_dir. Until then only the comment is posted, and the questions still open are named."""
     still_open = [q["about"] or str(n + 1) for n, q in enumerate(questions)
@@ -299,19 +209,19 @@ def release_or_wait(status, out_dir, identifier, questions):
         }
     # `sync_atlas.py plan` put this ticket in the "Product" Dev Category and assigned it to
     # the PM so it would sit in their own Awaiting Customer queue. Answering it moves the
-    # ticket out of the PM's hands into the dev/design queue, so both of those facts are now
-    # stale: a PM left as assignee makes the ticket look already picked up when no dev or
-    # designer has touched it, and "Product" is no longer the right Dev Category once a PM
+    # ticket out of the PM's hands into the dev queue, so both of those facts are now
+    # stale: a PM left as assignee makes the ticket look already picked up when no dev
+    # has touched it, and "Product" is no longer the right Dev Category once a PM
     # is no longer the one who must act on it (#756, the two things a PM kept forgetting to
     # undo by hand when they moved a ticket to Dev Todo). `side` is not known at this point
     # (it is filled once `tasks.md` exists, same as `sync_atlas.py`'s own `dev_category_for`),
     # so this picks the same "unknown side" fallback that function already uses.
     return {
-        "move_to_status": status,
+        "move_to_status": "dev-todo",
         "still_open": [],
         "update_issues_item": {
             "issue": identifier,
-            "status": common.ATLAS_STATUS[status],
+            "status": common.ATLAS_STATUS["dev-todo"],
             "assignees": [],
             "customFields": [{"field": common.ATLAS_DEV_CATEGORY_FIELD,
                               "value": common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]}],
@@ -355,28 +265,6 @@ def cmd_record(args):
         pick_letter, pick_text = pick["letter"], pick["text"]
 
     rule_ids = sorted(set(RULE_ID_RE.findall(text)))
-    goes_to_design, matched_phrase = screen_from_text(text)
-    if goes_to_design is None:
-        # The ticket's own Screen line says both things at once. No lexical rule settles it, so
-        # the person says which, exactly as is_ready.py refuses to guess a point no file can
-        # answer. Never defaulted either way: one default sends a designer to a ticket with
-        # nothing to draw, the other sends a dev a screen nobody drew.
-        if not args.status:
-            sys.exit(
-                f"refused: {matched_phrase}.\n"
-                f"No rule over the words settles this one. Read the ticket's Screen line and "
-                f"pass --status design-todo (something visible is new here) or --status "
-                f"dev-todo (the visible part belongs to another ticket)."
-            )
-        status = args.status
-        matched_phrase = f"{matched_phrase}; a person chose {status}"
-    else:
-        status = args.status or ("design-todo" if goes_to_design else "dev-todo")
-    # When the Screen line names a control but its own words say nothing visible changes, the
-    # words win over the named control (#753) -- say so in the comment, so a PM reading Atlas
-    # sees why a ticket with a named control still went to Dev Todo.
-    phrase_note = (f' (Screen names a control, but its own words say "{matched_phrase}" -- '
-                    f"routed to {status}.)" if matched_phrase else "")
     answer_path = answer_path_for(args.out_dir, identifier, questions, n)
 
     # A PM pick is not always a new decision. When the ticket's own option A is marked
@@ -396,10 +284,10 @@ def cmd_record(args):
             "confirms_existing_decision": args.confirms,
             "answer_file": answer_path,
             "rule_ids_named_by_the_ticket": rule_ids,
-            **release_or_wait(status, args.out_dir, identifier, questions),
+            **release_or_wait(args.out_dir, identifier, questions),
             "comment_text": (f"PM decision ({args.pm}, {args.date}){about_note}: picked {pick_letter}. "
                               f"{pick_text} This confirms the book's existing decision "
-                              f"`{args.confirms}`; no new decision page is written.{phrase_note}"),
+                              f"`{args.confirms}`; no new decision page is written."),
             "decisions_taken_row": (f"| {args.confirms} | one-way | confirmed by the PM: "
                                      f"{pick_text[:100]} | {args.pm} "
                                      f"({issue.get('identifier')}) | "
@@ -448,9 +336,9 @@ def cmd_record(args):
     )
     comment = (
         f"PM decision ({args.pm}, {args.date}){about_note}: off-menu answer, in the decider's "
-        f"own words (none of this ticket's lettered options): {pick_text}{phrase_note}"
+        f"own words (none of this ticket's lettered options): {pick_text}"
         if pick_letter is None else
-        f"PM decision ({args.pm}, {args.date}){about_note}: picked {pick_letter}. {pick_text}{phrase_note}"
+        f"PM decision ({args.pm}, {args.date}){about_note}: picked {pick_letter}. {pick_text}"
     )
 
     print(json.dumps({
@@ -461,7 +349,7 @@ def cmd_record(args):
         "sync_atlas_decision_command": sync_cmd,
         "rule_ids_named_by_the_ticket": rule_ids,
         "changes_passed": [c.strip() for c in changes_arg.split(",") if c.strip()],
-        **release_or_wait(status, args.out_dir, identifier, questions),
+        **release_or_wait(args.out_dir, identifier, questions),
         "comment_text": comment,
     }, indent=2))
 
@@ -490,10 +378,6 @@ def main():
     r.add_argument("--slice", required=True)
     r.add_argument("--question", help="q.<id>; defaults to q.<slice without 'slice.'>. Must be "
                                       "a question the book itself carries, or record refuses")
-    r.add_argument("--status", choices=["dev-todo", "design-todo"], default="",
-                   help="the stage to move to. Only needed when the ticket's own Screen line "
-                        "says both that something visible is new and that nothing visible "
-                        "changes; record refuses rather than guess one")
     r.add_argument("--confirms", default="",
                    help="dec.<date>.<slug> this pick only confirms. Writes the PM's words and "
                         "the Atlas comment, and no second decision page")

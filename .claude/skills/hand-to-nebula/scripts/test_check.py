@@ -35,8 +35,8 @@ FAULTS = [
     ("task with no brief", "H01", "tasks: [task.2]", "tasks: []", 1),
     ("brief names no proof", "H02", "proofs: [proof.invoice-void-paid-refused]\nwaits_on: [brief.2]",
      "proofs: []\nwaits_on: [brief.2]", 1),
-    ("proof quoted wrong", "H03", "| proof.invoice-void-confirm-text | the void dialog says the reminders stop |",
-     "| proof.invoice-void-confirm-text | the void dialog is shown |", 1),
+    ("proof quoted wrong", "H03", "| proof.invoice-void-confirm-text | screen: the void dialog says the reminders stop;",
+     "| proof.invoice-void-confirm-text | screen: the void dialog is shown;", 1),
     ("rule id not in the book", "H05", "| invoice.void.r.paid-refused | build |",
      "| invoice.void.r.paid-blocked | build |", 1),
     ("rule quoted wrong", "H05", "refuse with `already_paid` and change nothing. | check",
@@ -68,12 +68,17 @@ FAULTS = [
 # faults planted in a file other than nebula-brief.md: (name, check, file, old, new)
 FILE_FAULTS = [
     ("a stored proof's test goes to the UI test author", "H16", "proofs.md",
-     "| invoice.void.r.paid-refused | new | screen |", "| invoice.void.r.paid-refused | new | stored |"),
+     "| screen | agreed |", "| stored | agreed |"),
     # a joined oracle cell was read as one unknown word, so the UI test author got it
     ("a joined oracle 'stored, screen' goes only to the UI test author", "H16", "proofs.md",
-     "| invoice.void.r.paid-refused | new | screen |", "| invoice.void.r.paid-refused | new | stored, screen |"),
+     "| screen | agreed |", "| stored, screen | agreed |"),
     ("a stored proof's read-back is deliver_steps (a save, not a read)", "H11", "proofs.md",
-     "| invoice.void.r.paid-refused | new | screen |", "| invoice.void.r.paid-refused | new | stored |"),
+     "| screen | agreed |", "| stored | agreed |"),
+    # the one test store: a brief quotes the book row, so the book row is what the brief is checked against
+    ("a brief quotes a proof that is not an agreed row of the book", "H03", "proofs.md",
+     "| screen | agreed |", "| screen | draft |"),
+    ("a book row's expected changed after the brief quoted it", "H03", "proofs.md",
+     "I1 stays paid; fail if: I1 is no longer paid", "I1 stays paid; fail if: I1 is refunded"),
     ("a cases.md row is gone, so its id is unknown", "H05", "cases.md",
      "| invoice.void.k.void-twice | other |", "| invoice.void.k.other-thing | other |"),
 ]
@@ -91,7 +96,24 @@ def counts(out):
 def copy_slice(tmp):
     dst = os.path.join(tmp, SLICE)
     shutil.copytree(os.path.join(FIX, SLICE), dst)
+    shutil.copytree(BOOK, os.path.join(tmp, "book"))
     return dst
+
+
+def replace_in(path, old, new):
+    t = open(path).read()
+    assert old in t, old
+    open(path, "w").write(t.replace(old, new, 1))
+
+
+def drop_line(path, start):
+    lines = open(path).read().splitlines(keepends=True)
+    open(path, "w").write("".join(ln for ln in lines if not ln.startswith(start)))
+
+
+def book_of(s):
+    """The book copied beside slice copy s."""
+    return os.path.join(os.path.dirname(s), "book")
 
 
 def main():
@@ -109,7 +131,7 @@ def main():
                 fails.append(f"{name}: fixture text not found: {old!r}")
                 continue
             open(p, "w").write(t.replace(old, new, n or -1))
-            code, out = run(CHECK + [s, "--book", BOOK])
+            code, out = run(CHECK + [s, "--book", book_of(s)])
             c = counts(out)
             if code != 1 or c.get(cid, 0) == 0:
                 fails.append(f"{name}: {cid} did not fire (exit {code}, {cid}={c.get(cid)})")
@@ -119,13 +141,13 @@ def main():
     for name, cid, fname, old, new in FILE_FAULTS:
         with tempfile.TemporaryDirectory() as tmp:
             s = copy_slice(tmp)
-            p = os.path.join(s, fname)
+            p = os.path.join(book_of(s) if fname == "proofs.md" else s, fname)
             t = open(p).read()
             if old not in t:
                 fails.append(f"{name}: fixture text not found: {old!r}")
                 continue
             open(p, "w").write(t.replace(old, new, 1))
-            code, out = run(CHECK + [s, "--book", BOOK])
+            code, out = run(CHECK + [s, "--book", book_of(s)])
             c = counts(out)
             if code != 1 or c.get(cid, 0) == 0:
                 fails.append(f"{name}: {cid} did not fire (exit {code}, {cid}={c.get(cid)})")
@@ -135,17 +157,16 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         s = copy_slice(tmp)
         os.remove(os.path.join(s, "nebula-brief.md"))
-        p = os.path.join(s, "proofs.md")
-        t = open(p).read().replace("| invoice.void.r.paid-refused | new | screen |",
-                                   "| invoice.void.r.paid-refused | new | stored |")
+        p = os.path.join(book_of(s), "proofs.md")
+        t = open(p).read().replace("| screen | agreed |", "| stored | agreed |", 1)
         open(p, "w").write(t)
         # the test run needs the automation task of the same agent: it must still wait one wave (H09)
         p = os.path.join(s, "tasks.md")
         t = open(p).read().replace("| proof.invoice-void-paid-refused | task.2 | 1 |", "| proof.invoice-void-paid-refused | task.1 | 1 |")
         open(p, "w").write(t)
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         t = open(os.path.join(s, "nebula-brief.md")).read() if code == 0 else ""
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if code != 0 or "agent: ua:automation-agent\nside: test\nwave: 2" not in t or "| task.3 | test-run |" not in t \
                 or c.get("H09") or c.get("H16") or c.get("H07"):
             fails.append("draft.py did not send a stored proof's test to the automation agent as a test run:\n" + out)
@@ -157,9 +178,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         s = copy_slice(tmp)
         os.remove(os.path.join(s, "nebula-brief.md"))
-        p = os.path.join(s, "proofs.md")
-        t = open(p).read().replace("| invoice.void.r.paid-refused | new | screen |",
-                                   "| invoice.void.r.paid-refused | new | screen, api |")
+        p = os.path.join(book_of(s), "proofs.md")
+        t = open(p).read().replace("| screen | agreed |", "| screen, api | agreed |", 1)
         open(p, "w").write(t)
         p = os.path.join(s, "tasks.md")
         extra = {"task.1": "ua:automation-agent | q.void-old-invoices", "task.2": "ua:code-app-agent | none",
@@ -179,9 +199,9 @@ def main():
                           "proof.invoice-void-paid-refused | task.1 | 1 | ua:automation-agent | none |")
             lines.append(ln)
         open(p, "w").write("\n".join(lines) + "\n")
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         t = open(os.path.join(s, "nebula-brief.md")).read() if code == 0 else ""
-        code2, out2 = run(CHECK + [s, "--book", BOOK])
+        code2, out2 = run(CHECK + [s, "--book", book_of(s)])
         c = counts(out2)
         others = {k: v for k, v in c.items() if v and k not in ("H10", "H12") and k.startswith("H")}
         if code != 0 or "q.void-old-invoices" not in t or "questions: [q.void-old-invoices]" not in t \
@@ -192,14 +212,14 @@ def main():
         # H17: the brief drops the answer its task waits on
         bp = os.path.join(s, "nebula-brief.md")
         open(bp, "w").write(t.replace("questions: [q.void-old-invoices]\n", ""))
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if not c.get("H17"):
             fails.append("H17 did not fire on a brief that drops the answer its task waits on")
         else:
             print("ok   H17 caught a brief that drops the answer its task waits on")
         # H16: the brief sends task.4 (the api read-back) to the UI test author, against tasks.md
         open(bp, "w").write(t.replace("agent: ua:automation-agent\nside: test", "agent: ua:test-author-agent\nside: test"))
-        code, out = run(CHECK + [s, "--book", BOOK])
+        code, out = run(CHECK + [s, "--book", book_of(s)])
         c = counts(out)
         if code != 1 or not c.get("H16"):
             fails.append(f"H16 did not fire on an api proof's test sent to the UI test author (H16={c.get('H16')})")
@@ -209,11 +229,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         s = copy_slice(tmp)
         os.remove(os.path.join(s, "nebula-brief.md"))
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         if code != 0:
             fails.append("draft.py failed:\n" + out)
         else:
-            code, out = run(CHECK + [s, "--book", BOOK])
+            code, out = run(CHECK + [s, "--book", book_of(s)])
             c = counts(out)
             others = {k: v for k, v in c.items() if v and k not in ("H10", "H12") and k.startswith("H")}
             if code != 1 or not c.get("H12") or others:
@@ -228,7 +248,7 @@ def main():
         t = open(p).read().replace("| task.2 | The void dialog says the reminders stop | frontend | code-app: Billing |",
                                    "| task.2 | The void dialog says the reminders stop | frontend | automation: Invoice void |")
         open(p, "w").write(t)
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         if code == 0 or "plan-tasks" not in out:
             fails.append("draft.py did not refuse a frontend task on a backend entity")
         else:
@@ -276,10 +296,10 @@ def main():
         old_rows = ("invoice.void.r.paid-refused, invoice.void~reminder.s.waiting, invoice.void.r.history-keeps-number, "
                     "invoice.void.k.void-twice, invoice.void~invoice.history.voided")
         open(p, "w").write(text.replace(old_rows, "invoice.void~reminder.s.waiting", 1))
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         t = open(os.path.join(s, "nebula-brief.md")).read() if code == 0 else ""
         b1 = t.split("## brief.1", 1)[-1].split("\n## ", 1)[0]
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         others = {k: v for k, v in c.items() if v and k not in ("H10", "H12") and k.startswith("H")}
         if code != 0 or "invoice.void~payment.l.invoice" in b1 or "invoice.void~reminder.s.waiting | build" not in b1 \
                 or others:
@@ -298,7 +318,7 @@ def main():
                 "| rv1.06 | brief.2 | unclear | e | no | open |"]
         open(os.path.join(s, "brief-review.md"), "w").write(
             "| id | brief | kind | evidence | blocking | status |\n|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
-        code, out = run(CHECK + [s, "--book", BOOK])
+        code, out = run(CHECK + [s, "--book", book_of(s)])
         r04 = next((ln for ln in out.splitlines() if ln.startswith("R04")), "")
         if counts(out).get("R04") != 2 or "rv1.01" not in r04 or "rv1.05" not in r04:
             fails.append(f"R04 should list only rv1.01 (open) and rv1.05 (fixed by writer, no words): {r04}")
@@ -312,7 +332,7 @@ def main():
         p = os.path.join(s, "tasks.md")
         text = open(p).read().replace("| backend | automation: Invoice void |", "| move | automation: Invoice void |")
         open(p, "w").write(text)
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         t = open(os.path.join(s, "nebula-brief.md")).read() if code == 0 else ""
         if code != 0 or "side: move" not in t or "Never run it" not in t:
             fails.append("draft.py did not put a move task in a move brief that says never run it:\n" + out)
@@ -323,7 +343,7 @@ def main():
         json.dump({"tasks": [{"id": "task.1", "status": "ok", "readBack": ["saved one-off; moved 371 rows"]},
                              {"id": "task.2", "status": "ok", "readBack": ["head.sha abc"]}]},
                   open(os.path.join(res, "brief.1.json"), "w"))
-        code, out = run(CHECK + [s, "--book", BOOK, "--results", res])
+        code, out = run(CHECK + [s, "--book", book_of(s), "--results", res])
         if code != 1 or "move task" not in out:
             fails.append("H15 did not catch a move task whose report says it ran:\n" + out)
         else:
@@ -341,20 +361,20 @@ def main():
         t = open(os.path.join(FIX, SLICE, "nebula-brief.md")).read()
         good = t.replace("**Build order**", hazard_table + "**Build order**", 1).replace(care_head, care_head + hazard_row)
         open(bp, "w").write(good)
-        code, out = run(CHECK + [s, "--book", BOOK])
+        code, out = run(CHECK + [s, "--book", book_of(s)])
         if code != 0 or counts(out).get("H18") != 0:
             fails.append("a hazard carried by all three briefs with its search must pass:\n" + out)
         else:
             print("ok   H18 passes a hazard every brief carries with its exact search")
         parts = good.split("## brief.2", 1)
         open(bp, "w").write(parts[0] + "## brief.2" + parts[1].replace(hazard_row, ""))
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if c.get("H18") != 2:
             fails.append(f"H18 should list brief.2 and brief.3, which dropped the hazard, got {c.get('H18')}")
         else:
             print("ok   H18 caught two of three briefs without the known hazard")
         open(bp, "w").write(good.replace(f"search: {hazard_search}", "search: limit", 1))
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if c.get("H18") != 1:
             fails.append(f"H18 should catch a brief whose search is not the list's search, got {c.get('H18')}")
         else:
@@ -366,7 +386,7 @@ def main():
                               "hazards": {"hazard.1": "server/billing.py:26, now pages"}},
                              {"id": "task.2", "status": "ok", "readBack": ["head.sha abc"]}]},
                   open(os.path.join(res, "brief.1.json"), "w"))
-        code, out = run(CHECK + [s, "--book", BOOK, "--results", res])
+        code, out = run(CHECK + [s, "--book", book_of(s), "--results", res])
         if code != 1 or counts(out).get("H15") != 1 or "task.2" not in out:
             fails.append("H15 should refuse task.2, whose report does not answer hazard.1:\n" + out)
         else:
@@ -386,38 +406,65 @@ def main():
         open(os.path.join(work, "tool-limits.md"), "w").write(limits)
         bp = os.path.join(s, "nebula-brief.md")
         t = open(bp).read()
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if c.get("H19") != 1:
             fails.append(f"H19 should catch brief.1 (automation agent) without the inspect_workflow_run limit, got {c.get('H19')}")
         else:
             print("ok   H19 caught a brief that uses a tool with a recorded limit and does not carry it")
         good = t.replace(care_head, care_head + limit_row, 1)
         open(bp, "w").write(good)
-        code, out = run(CHECK + [s, "--book", BOOK])
+        code, out = run(CHECK + [s, "--book", book_of(s)])
         if code != 0 or counts(out).get("H19") != 0:
             fails.append("brief.1 carries the limit; the other briefs use no limited tool. It must pass:\n" + out)
         else:
             print("ok   H19 passes when only the brief whose agent uses the tool carries its limit")
         open(bp, "w").write(good.replace("Do instead: read the rows", "Do instead: read the steps", 1))
-        if counts(run(CHECK + [s, "--book", BOOK])[1]).get("H19") != 1:
+        if counts(run(CHECK + [s, "--book", book_of(s)])[1]).get("H19") != 1:
             fails.append("H19 should catch a limit row whose 'Do instead' is not the list's words")
         else:
             print("ok   H19 caught a limit row with other words")
         os.remove(bp)
-        code, out = run(DRAFT + [s, "--book", BOOK])
+        code, out = run(DRAFT + [s, "--book", book_of(s)])
         t = open(bp).read() if code == 0 else ""
         b1 = t.split("## brief.1", 1)[-1].split("## brief.2", 1)[0]
-        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        c = counts(run(CHECK + [s, "--book", book_of(s)])[1])
         if code != 0 or limit_row not in b1 or t.count("limit.run-steps-empty") != 1 or "limit.eval-score-blank" in t \
                 or c.get("H19") != 0:
             fails.append(f"draft.py should paste the limit into brief.1 only (H19={c.get('H19')}):\n{out}")
         else:
             print("ok   draft.py pastes a tool's recorded limit into the brief whose agent uses that tool")
 
+    # 10. the slice's proofs are the agreed rows of the book: draft.py stops on a draft row or a rule with no row,
+    #     and a slice proofs.md left over from the old line is never read
+    for name, plant in [
+            ("a proof row of the slice is still draft", lambda s: replace_in(os.path.join(book_of(s), "proofs.md"),
+                                                                           "| stored | agreed |", "| stored | draft |")),
+            ("a rule of the slice has no row in the book", lambda s: drop_line(os.path.join(book_of(s), "proofs.md"),
+                                                                              "| proof.invoice-void-paid-refused "))]:
+        with tempfile.TemporaryDirectory() as tmp:
+            s = copy_slice(tmp)
+            os.remove(os.path.join(s, "nebula-brief.md"))
+            plant(s)
+            code, out = run(DRAFT + [s, "--book", book_of(s)])
+            if code == 0 or "run the proofs step" not in out:
+                fails.append(f"draft.py should stop when {name}:\n{out}")
+            else:
+                print(f"ok   draft.py stops when {name}")
+    with tempfile.TemporaryDirectory() as tmp:
+        s = copy_slice(tmp)
+        with open(os.path.join(s, "proofs.md"), "w") as fh:
+            fh.write("| id | rule | kind | oracle | expected |\n|---|---|---|---|---|\n"
+                     "| proof.invoice-void-paid-refused | invoice.void.r.paid-refused | new | screen | an old locked result |\n")
+        code, out = run(CHECK + [s, "--book", book_of(s)])
+        if code != 0:
+            fails.append("a leftover slice proofs.md must change nothing:\n" + out)
+        else:
+            print("ok   a leftover slice proofs.md is never read")
+
     if fails:
         print("\nFAILED:\n- " + "\n- ".join(fails))
         sys.exit(1)
-    print(f"\nPASS: good fixture passes; {len(FAULTS) + len(FILE_FAULTS) + 2} planted faults caught; "
+    print(f"\nPASS: good fixture passes; {len(FAULTS) + len(FILE_FAULTS) + 4} planted faults caught; "
           f"draft and results checks pass")
 
 

@@ -110,12 +110,21 @@ def ready_to_answer(root, folders):
     return p["ready_count"], p.get("by_group", {}), p.get("open_main_by_feature", {}), None
 
 
-def features_ready_for_edge(root, folders, open_main_by_feature):
-    """Features at depth small whose main part is done (write-prd levels.py), for /next-step's edge card."""
+def decided_features(root, folders, open_main_by_feature):
+    """(features ready for edge, features whose proof rows must be written), from write-prd's levels.py and
+    write-proofs' feature_proofs.py. Both start from the features whose main questions are all answered:
+    one at depth small may open its edge; one with a rule that has no proof row gets its rows written."""
+    book = os.path.join(root, folders["book"])
     levels = common.load("doctor_prd_levels", os.path.join(common.SKILLS, "write-prd", "book", "scripts", "levels.py"))
-    rows = gap_rows(os.path.join(root, folders["work"])) or []
-    return levels.features_ready_for_edge(levels.feature_depths(os.path.join(root, folders["book"])), rows,
-                                          open_main_by_feature)
+    depths = levels.feature_depths(book)
+    decided = levels.features_main_decided(depths, open_main_by_feature)
+    ready = levels.features_ready_for_edge(depths, open_main_by_feature)
+    if not decided:
+        return ready, []
+    fp = common.load("doctor_prd_feature_proofs", os.path.join(common.SKILLS, "write-proofs", "scripts", "feature_proofs.py"))
+    B = fp.parse(book)
+    rows = fp.read_book_rows(os.path.join(book, "proofs.md"))
+    return ready, fp.features_to_write(B, rows, [f for f in decided if f in levels.feature_pages(B)])
 
 
 def make_health(root, folders, today, tracker_path, check_output, skill_version):
@@ -135,9 +144,9 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
         "days_since_gap_scan": common.days_since(work["gaps"]["made_at"], today),
     }
     ready, ready_by_group, open_main, ready_problem = ready_to_answer(root, folders)
+    for_edge, to_write = ([], []) if ready_problem else decided_features(root, folders, open_main)
     pm = {"questions_open": b["questions_open"], "ready_to_answer": ready, "ready_by_group": ready_by_group,
-          "ready_problem": ready_problem,
-          "features_ready_for_edge": [] if ready_problem else features_ready_for_edge(root, folders, open_main),
+          "ready_problem": ready_problem, "features_ready_for_edge": for_edge,
           "one_way_open": b["one_way_open"],
           "two_way_open": b["two_way_open"], "answers_7_days": work["pm_answers_7_days"],
           "awaiting_pm": sync["awaiting_pm"], "awaiting_pm_oldest_days": sync["awaiting_pm_oldest_days"]}
@@ -148,7 +157,8 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
                 "tracker_read_at": fetched_at, "tracker_problem": why,
                 "tickets_read": sync["tickets_read"], "skill_version": skill_version},
         "tiles": tiles, "book": b, "features": book["features"], "gaps": work["gaps"],
-        "findings": work["findings"], "proofs": work["proofs"], "unknown": unknown, "pm": pm,
+        "findings": work["findings"], "proofs": dict(work["proofs"], features_to_write=to_write),
+        "unknown": unknown, "pm": pm,
         "sync": sync, "stale_files": work["stale_files"], "skill_todo_open": work["skill_todo_open"],
         "progress": work["progress"],
         "sources": SOURCES, "last": last_run(work_dir, today),

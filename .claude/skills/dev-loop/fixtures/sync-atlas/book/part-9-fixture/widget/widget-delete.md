@@ -21,3 +21,17 @@ questions: []
 sources:
   - mk:pages/fixture/widget-in-use.md "a widget held by a run cannot be removed"
 ```
+
+```example
+id: widget.delete.x.in-use-refused
+rules: [widget.delete.r.in-use-locks]
+case: link
+states: []
+given:
+  - list L is named by board B
+when: an owner deletes list L
+then:
+  - the delete is refused and names board B
+  - list L is still there
+proof: none
+```

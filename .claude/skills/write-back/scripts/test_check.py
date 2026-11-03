@@ -8,6 +8,9 @@
 2. Runs start.py, then lays fixtures/agent-work/ on top and makes the rule edit the rule-updater
    agent would make, then runs recheck.py and finish.py. check.py must then pass.
 3. Plants one fault per check in a fresh copy of that good state. check.py must catch each one.
+4. Runs start.py on the state before the agents, with a row that is draft, not run, a fail, or a pass with no
+   evidence file, and with a rule that has no row: start.py must stop, or leave the rule as it is.
+The slice's proofs are its rows in the book's proofs.md; the results are their `last run` cells.
 The templates must also have the shape check.py wants.
 Exit code 1 when anything is wrong.
 """
@@ -24,7 +27,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # Taskboard, not a real app
 sys.path.insert(0, HERE)
 from common import (BOOK_SCRIPTS, BUGS_HEADER, FINISH_WRITES, GAP_SCRIPTS, START_FILE, fully_proven,  # noqa: E402
-                    gap_rows, load_json, load_module, md, read, save_json, write)
+                    gap_rows, load_json, load_module, md, prove, read, save_json, write)
 import apply_rules  # noqa: E402
 import merge_parts  # noqa: E402
 from recheck import listed  # noqa: E402
@@ -36,7 +39,6 @@ SKILL = os.path.dirname(HERE)
 SLICE = "sample-book-work/slices/slice.add-and-remind"
 CHG = "chg.2026-01-21.remind-once"
 REMIND = "sample-book/part-1-work/task/remind.md"
-CREATE = "sample-book/part-1-work/task/create.md"
 BEFORE_RULE = '''status: decided
 decision: dec.2026-01-15.reminder-once
 questions: []
@@ -81,30 +83,45 @@ def py(script, *args):
 
 
 def counts(tmp, draft=False):
-    res = check.run(os.path.join(tmp, "sample-book"), os.path.join(tmp, SLICE), draft=draft)
+    res = check.run(os.path.join(tmp, "sample-book"), os.path.join(tmp, SLICE), draft=draft, root=tmp)
     return {k: len(r["items"]) for k, r in res.items() if r["blocking"]}, res
 
 
-def make_good(tmp):
+PAGE = "sample-book/proofs.md"
+EVIDENCE = os.path.join(SLICE, "evidence/remind-once-2.txt")
+
+
+def make_before(tmp):
+    """The state before write-back: the book, the code, and the slice files of S1 to S8."""
     shutil.copytree(os.path.join(BOOK_SCRIPTS, "fixtures", "sample-book"), os.path.join(tmp, "sample-book"))
     shutil.copytree(os.path.join(BOOK_SCRIPTS, "fixtures", "sample-src"), os.path.join(tmp, "sample-src"))
     overlay(os.path.join(FIX, "before"), tmp, tmp)
     book, sdir, gaps = (os.path.join(tmp, x) for x in ("sample-book", SLICE, "sample-book-work/gaps"))
     subprocess.run([sys.executable, os.path.join(GAP_SCRIPTS, "join.py"), gaps], capture_output=True)
     subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "build.py"), book], capture_output=True)
+    return book, sdir, gaps
+
+
+def set_row(tmp, pid, **cells):
+    """Change cells of a row of the book's proofs page, by column name (prove's set_cells)."""
+    prove.set_cells(os.path.join(tmp, PAGE), {pid: {k.replace("_", " "): v for k, v in cells.items()}})
+
+
+def make_good(tmp):
+    book, sdir, gaps = make_before(tmp)
 
     # step 1: start.py
-    code, out = py("start.py", book, sdir)
+    code, out = py("start.py", book, sdir, "--root", tmp)
     say(code == 0, f"start.py runs ({out.strip().splitlines()[-1] if out.strip() else 'no output'})")
     note = os.path.join(book, "changes", "open", CHG + ".md")
     say(os.path.isfile(note), "start.py wrote the change note in changes/open/")
     say("changed: [task.remind, task.remind.r.send-once]" in read(note), "the note's change block names the rule")
     wb = read(os.path.join(sdir, "write-back.md"))
     say("| task.remind.r.send-once | proof.remind-once | decided | todo |" in wb, "start.py lists the rule to move")
-    say("proof.remind-once failed in round 1, then passed in its last round (2)" in wb,
-        "start.py words a failed proof by its last result")
-    say("| bug.remind-retry-twice |" in wb and "| fail:proof.remind-once |" in wb and
-        "| no-proof:task.create.r.reminder-set |" in wb, "start.py lists the bug, the failed proof and the rule with no proof")
+    say("proof.remind-once failed in an earlier round, then passed at its last run" in wb,
+        "start.py words a failed proof by its last run")
+    say("| bug.remind-retry-twice |" in wb and "| fail:proof.remind-once |" in wb,
+        "start.py lists the bug and the proof that failed in a round")
     say("## 2. Rows" in read(note) and "| task.remind | changed |" in read(note),
         "start.py made a full change note around chg.md's change block")
     say("| rule-differs:task.remind.r.send-once |" in wb and "missing-action:task.edit" not in wb,
@@ -120,22 +137,15 @@ def make_good(tmp):
     # step 2: what the agents write
     overlay(os.path.join(FIX, "agent-work"), tmp, tmp)
     replace(os.path.join(tmp, REMIND), BEFORE_RULE, AFTER_RULE)
-    replace(os.path.join(tmp, CREATE), "examples: [task.create.x.with-due-date]\nproofs: []",
-            "examples: [task.create.x.with-due-date]\nproofs: [proof.reminder-set-on-create]")
-    replace(note, "added: []", "added: [proof.remind-once, proof.remind-retry-once, proof.reminder-set-on-create]")
+    replace(note, "added: []", "added: [proof.remind-retry-once]")
     replace(note, "now runs in code: status today, code source, proof proof.remind-once |\n",
             "now runs in code: status today, code source, proof proof.remind-once |\n"
-            "| task.create.r.reminder-set | changed | part-1-work/task/create.md | names its new proof |\n"
-            "| proof.remind-once | added | proofs.md | the slice's proof, kept in the book |\n"
-            "| proof.remind-retry-once | added | proofs.md | from bug.remind-retry-twice |\n"
-            "| proof.reminder-set-on-create | added | proofs.md | for a rule reached with no proof |\n")
-    replace(note, "changed: [task.remind, task.remind.r.send-once]",
-            "changed: [task.remind, task.remind.r.send-once, task.create.r.reminder-set]")
+            "| proof.remind-retry-once | added | proofs.md | a new draft row, from bug.remind-retry-twice |\n")
 
     # steps 3 to 5
     code, out = py("recheck.py", book, sdir)
     say(code == 0 and "0 new" in out, f"recheck.py finds the recheck row already answered ({out.strip()})")
-    code, out = py("finish.py", book, sdir, "--date", "2026-01-21")
+    code, out = py("finish.py", book, sdir, "--date", "2026-01-21", "--root", tmp)
     say(code == 0, "finish.py moves the note and the slice check passes")
     if code:
         print(out)
@@ -146,6 +156,8 @@ def make_good(tmp):
     say(CHG in read(os.path.join(book, "CHANGES.md")), "CHANGES.md has the line")
     say("| proof.remind-once | fixed: proof.remind-once (chg.2026-01-21.remind-once) |" in read(os.path.join(sdir, "write-back.md")),
         "finish.py wrote the reason cell it owns")
+    say("Proofs passed: proof.remind-once." in read(os.path.join(book, "CHANGES.md")),
+        "the CHANGES.md line lists the proofs whose last run passed")
 
 
 def plant_as_built(tmp):
@@ -179,6 +191,7 @@ def old_proof_reused(tmp):
 
 WB = os.path.join(SLICE, "write-back.md")
 RESULTS = os.path.join(SLICE, "proof-results.md")
+RUN_PASS = "pass 2026-01-21 " + EVIDENCE
 
 
 def release_md(tmp, keys):
@@ -187,7 +200,7 @@ def release_md(tmp, keys):
 
 def old_proof_column(tmp):
     """The book's proofs page still uses the old column name 'proves (row ids)' (LINE.md says 'proves')."""
-    p = os.path.join(tmp, "sample-book/proofs.md")
+    p = os.path.join(tmp, PAGE)
     write(p, read(p).replace("| id | proves | setup |", "| id | proves (row ids) | setup |"))
 BUGS = os.path.join(SLICE, "bugs.md")
 BOOK_BUG = "bug.label-delete-leaves-tag"
@@ -271,7 +284,7 @@ def pm_confirmed(t, keep=False):
 
 def exit_code(tmp):
     with contextlib.redirect_stdout(io.StringIO()):
-        return check.main([os.path.join(tmp, "sample-book"), os.path.join(tmp, SLICE)])
+        return check.main([os.path.join(tmp, "sample-book"), os.path.join(tmp, SLICE), "--root", tmp])
 
 
 CHG_MD = os.path.join(SLICE, "chg.md")
@@ -322,14 +335,20 @@ FAULTS = {
     "WB08": ("the book's own check fails (a rule with no example)",
              lambda t: replace(os.path.join(t, REMIND), "examples: [task.remind.x.sent-once]\nproofs: [proof.remind-once", "examples: []\nproofs: [proof.remind-once")),
     "WB09": ("the as-built book was copied by hand and cites the old version", plant_as_built),
-    "WB04b": ("a bug's new proof ran and failed its last round",
-              lambda t: replace(os.path.join(t, RESULTS), "| proof.remind-retry-once | pass |", "| proof.remind-retry-once | fail |")),
+    "WB04b": ("the bug converter agreed its own new proof row",
+              lambda t: set_row(t, "proof.remind-retry-once", status="agreed"), "draft"),
+    "WB04d": ("a bug's new proof claims a run it never had",
+              lambda t: set_row(t, "proof.remind-retry-once", last_run=RUN_PASS), "has a last run"),
     "WB02b": ("release.md says the released automations were not put into backend/",
               lambda t: release_md(t, "backend_refreshed: no\n")),
-    "WB10b": ("the book's proofs page uses the old column 'proves (row ids)'", old_proof_column),
-    "WB10": ("a passed proof was never added to the book's proofs.md",
-             lambda t: replace(os.path.join(t, "sample-book/proofs.md"), "| proof.remind-once | task.remind.r.send-once | task T1",
-                               "| proof.remind-other | task.remind.r.send-once | task T1")),
+    "WB03c": ("the book's proofs page uses the old column 'proves (row ids)', so the bug's new proof is no row",
+              old_proof_column, "is not a row"),
+    "WB01c": ("a proof's last run is a fail, and the rule is today anyway",
+              lambda t: set_row(t, "proof.remind-once", last_run="fail 2026-01-21 " + EVIDENCE), "did not all pass"),
+    "WB01d": ("a proof's last run is a pass whose evidence file is not there",
+              lambda t: os.remove(os.path.join(t, EVIDENCE)), "no evidence"),
+    "WB06c": ("a gap is closed for a proof whose last run is a fail",
+              lambda t: set_row(t, "proof.remind-once", last_run="fail 2026-01-21 " + EVIDENCE), "did not pass"),
     "WB04c": ("a book bug becomes an old rule its own book change did not add",
               lambda t: book_bug_becomes_rule(t, in_note=False), BOOK_BUG),
     "WB11": ("a bug with no class",
@@ -358,60 +377,53 @@ FAULTS = {
 }
 
 
-SHORT_SLICE = "slice.short-remind"
-SHORT_RULE = "task.remind.r.send-once"
-SHORT_PROOF = "proof.task-remind-r-send-once"
-SHORT_GAP = "rule-differs:task.remind.r.send-once"
+def start_run(tmp, plant):
+    """Plant one change in the state before write-back, run start.py. (exit code, output, write-back.md or '')."""
+    book, sdir, _ = make_before(tmp)
+    plant(tmp)
+    code, out = py("start.py", book, sdir, "--root", tmp)
+    wb = os.path.join(sdir, "write-back.md")
+    return code, out, read(wb) if os.path.isfile(wb) else ""
 
 
-def short_path(status):
-    """dev-loop's short path end to end (#787): pick's write_short_slice.py writes chg.md and proof.md from
-    batch.json, run_tests.py's results.json is the proof list, and start.py --test-run lists the work."""
-    tmp = tempfile.mkdtemp(prefix="write-back-short-")
-    try:
-        shutil.copytree(os.path.join(BOOK_SCRIPTS, "fixtures", "sample-book"), os.path.join(tmp, "sample-book"))
-        work, book = os.path.join(tmp, "sample-book-work"), os.path.join(tmp, "sample-book")
-        sdir = os.path.join(work, "slices", SHORT_SLICE)
-        save_json(os.path.join(work, "gaps", "gaps.json"), {"rows": [
-            {"id": SHORT_GAP, "kind": "rule-differs", "book_id": SHORT_RULE, "slice": SHORT_SLICE, "status": "confirmed",
-             "severity": "normal", "target_says": "one reminder per task", "code_does": "a retry sends a second reminder"}]})
-        save_json(os.path.join(tmp, "batch.json"), {"groups": [{"work": "automation", "gaps": [
-            {"id": SHORT_GAP, "book_id": SHORT_RULE, "ticket": "TB-1", "target_says": "one reminder per task",
-             "code_does": "a retry sends a second reminder"}]}]})
-        save_json(os.path.join(tmp, "results.json"), {"mode": "draft", "results": [
-            {"id": "remind-once-row", "rule": SHORT_RULE, "ticket": "TB-1", "status": status,
-             "why": "" if status == "pass" else "sent: expected 1, got 2"},
-            {"id": "other-rule-row", "rule": "task.create.r.reminder-set", "ticket": "TB-9", "status": "pass", "why": ""}]})
-        r = subprocess.run([sys.executable, os.path.join(SKILL, "..", "dev-loop", "scripts", "write_short_slice.py"),
-                            "--batch", os.path.join(tmp, "batch.json"), "--work", work, "--date", "2026-01-21"],
-                           capture_output=True, text=True)
-        wrote = r.returncode == 0 and all(os.path.isfile(os.path.join(sdir, f)) for f in ("chg.md", "proof.md"))
-        code, out = py("start.py", book, sdir, "--test-run", os.path.join(tmp, "results.json"))
-        files = {f: read(os.path.join(sdir, f)) if os.path.isfile(os.path.join(sdir, f)) else ""
-                 for f in ("proof-results.md", "write-back.md")}
-        note = os.path.join(book, "changes", "open", f"chg.2026-01-21.{SHORT_SLICE[len('slice.'):]}.md")
-        return wrote, code, out + r.stderr, files, read(note) if os.path.isfile(note) else ""
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
-def short_path_tests():
-    wrote, code, out, f, note = short_path("pass")
-    say(wrote, "write_short_slice.py writes chg.md and proof.md for a short-path slice in a batch")
-    say(code == 0 and f"| {SHORT_PROOF} | pass |" in f["proof-results.md"],
-        f"start.py --test-run turns results.json into proof-results.md ({out.strip().splitlines()[-1] if out.strip() else ''})")
-    say(f"| {SHORT_RULE} | {SHORT_PROOF} | decided | todo |" in f["write-back.md"] and f"| {SHORT_GAP} |" in f["write-back.md"]
-        and SHORT_RULE in note, "a short-path slice lists its rule to move, its gap to close, and opens its change note")
-    say("other-rule-row" not in f["proof-results.md"], "a test row of another rule is not this slice's proof")
-    _, code, _, f, _ = short_path("fail")
-    say(f"| {SHORT_PROOF} | fail |" in f["proof-results.md"] and f"bug: bug.{SHORT_PROOF[6:]}: sent: expected 1, got 2"
-        in f["proof-results.md"] and f"| fail:{SHORT_PROOF} |" in f["write-back.md"]
-        and f"| {SHORT_RULE} | {SHORT_PROOF} |" not in f["write-back.md"],
-        "a failed test row becomes a failed proof with its bug, and its rule does not move")
+def start_tests():
+    flip = "| task.remind.r.send-once | proof.remind-once |"
+    cases = [
+        ("a row of the slice that is still draft stops start.py and names the proofs step",
+         lambda t: set_row(t, "proof.remind-once", status="draft"),
+         lambda c, o, w: c == 1 and "proof.remind-once is still draft. Run the proofs step for feat." in o and not w),
+        ("a rule of the slice with no agreed row stops start.py",
+         lambda t: write(os.path.join(t, PAGE), "\n".join(ln for ln in read(os.path.join(t, PAGE)).splitlines()
+                                                      if not ln.startswith("| proof.remind-once"))),
+         lambda c, o, w: c == 1 and "task.remind.r.send-once has no agreed proof row. Run the proofs step for feat." in o and not w),
+        ("a row with no run stops start.py and names record_runs.py",
+         lambda t: set_row(t, "proof.remind-once", last_run="not run"),
+         lambda c, o, w: c == 1 and "record_runs.py" in o and not w),
+        ("a pass with no evidence file stops start.py",
+         lambda t: os.remove(os.path.join(t, EVIDENCE)),
+         lambda c, o, w: c == 1 and "no evidence" in o and not w),
+        ("a last run that is a fail: the rule stays as it is and the proof is a bug to convert",
+         lambda t: set_row(t, "proof.remind-once", last_run="fail 2026-01-21 " + EVIDENCE),
+         lambda c, o, w: c == 0 and flip not in w and "| fail:proof.remind-once |" in w and "failed at its last run" in w),
+        ("a rule whose question is open gets no row and start.py only says it waits",
+         lambda t: [replace(os.path.join(t, REMIND), "status: decided\ndecision: dec.2026-01-15", "status: unknown\ndecision: dec.2026-01-15"),
+                    replace(os.path.join(t, REMIND), "questions: []\nexamples: [task.remind.x.sent-once]", "questions: [q.remind-retry]\nexamples: [task.remind.x.sent-once]"),
+                    write(os.path.join(t, PAGE), "\n".join(ln for ln in read(os.path.join(t, PAGE)).splitlines() if not ln.startswith("| proof.remind-once")))],
+         lambda c, o, w: c == 0 and "waiting on q.remind-retry: task.remind.r.send-once" in o and flip not in w),
+        ("a good state starts and lists the rule to move",
+         lambda t: None, lambda c, o, w: c == 0 and flip in w),
+    ]
+    for name, plant, test in cases:
+        tmp = tempfile.mkdtemp(prefix="write-back-start-")
+        try:
+            code, out, wb = start_run(tmp, plant)
+            say(test(code, out, wb), f"start.py: {name} (exit {code}: {out.strip().splitlines()[-1] if out.strip() else ''})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 def main():
-    short_path_tests()
+    start_tests()
     # templates have the shape check.py wants
     for name in ("write-back.md",):
         bad = check.wb_shape(read(os.path.join(SKILL, "templates", name)), draft=True)
@@ -422,10 +434,12 @@ def main():
     # e2e2.4: start.py with no --gaps and no <book>-work/gaps crashed in gap_rows
     say(gap_rows(None) == [], "gap_rows(None) gives no rows, no TypeError")
     # e2e2.11: a rule with one passed proof and one failed proof is not proven, so its gap stays open
-    say(fully_proven({"proof.a": ["x.y.r.z"], "proof.b": ["x.y.r.z"]}, {"proof.a": ["pass"], "proof.b": ["fail"]}) == {},
+    say(fully_proven({"proof.a": ["x.y.r.z"], "proof.b": ["x.y.r.z"]}, {"proof.a": "pass", "proof.b": "fail"}) == {},
         "a rule is proven only when every proof of it that ran passed")
-    say(fully_proven({"proof.a": ["x.y.r.z"], "proof.b": ["x.y.r.z"]}, {"proof.a": ["pass"]}) == {"x.y.r.z": ["proof.a"]},
-        "a proof with no result does not stop the rule")
+    say(fully_proven({"proof.a": ["x.y.r.z"], "proof.b": ["x.y.r.z"]}, {"proof.a": "pass", "proof.b": "no evidence"}) == {},
+        "a pass with no evidence is not a pass, and it stops the rule")
+    say(fully_proven({"proof.a": ["x.y.r.z"], "proof.b": ["x.y.r.z"]}, {"proof.a": "pass", "proof.b": "not run"})
+        == {"x.y.r.z": ["proof.a"]}, "a proof that has not run does not stop the rule")
     # e2e2.17: a touched first column re-reads every id in its re-read cell, one row each
     with tempfile.TemporaryDirectory() as tb:
         write(os.path.join(tb, "generated", "recheck.md"),
@@ -501,10 +515,7 @@ def main():
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
 
-        def no_result(t):
-            p = os.path.join(t, RESULTS)
-            write(p, "".join(ln for ln in read(p).splitlines(keepends=True) if "| proof.remind-retry-once |" not in ln))
-        variant("a proof added after prove, with no result yet, does not block WB04 and is listed in R4", no_result,
+        variant("a new draft proof that has not run does not block WB04 and is listed in R4", lambda t: None,
                 lambda n, res: n.get("WB04") == 0 and res["R4"]["items"] == ["proof.remind-retry-once"])
         variant("a made-up run that leaves the rule as it was passes WB01, and WB02 only reports",
                 made_up_right, lambda n, res: n.get("WB01") == 0 and "WB02" not in n)

@@ -1,7 +1,7 @@
 """Shared by draft.py and check.py.
 
-It reads the four inputs of hand-to-nebula: the book (through write-prd's reader),
-tasks.md, proofs.md and the slice's change note. It also holds the UnifyApps Headless facts:
+It reads the four inputs of hand-to-nebula: the book (through write-prd's reader), the slice's proofs
+(agreed rows of <book>/proofs.md), tasks.md and the slice's change note. It also holds the UnifyApps Headless facts:
 which agent builds which kind, which side each agent is on, and which reads each
 agent may use for its read-back.
 """
@@ -31,7 +31,6 @@ _spec = importlib.util.spec_from_file_location("plan_tasks_common", PLAN_COMMON)
 plan_tasks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(plan_tasks)
 test_agents = plan_tasks.test_agents            # (oracle, setup, action) -> the test agent or agents
-read_proof_tests = plan_tasks.read_proof_tests  # proofs.md -> {proof id: {oracle, setup, action}}
 SCREEN_TEST_AGENT = plan_tasks.SCREEN_TEST_AGENT
 BACKEND_TEST_AGENT = plan_tasks.BACKEND_TEST_AGENT
 BACKEND_PARTS = plan_tasks.BACKEND_PARTS
@@ -136,7 +135,7 @@ TABLE_OF = {
     "What to build": ["task", "nebula kind", "entity", "done when"],
     "How to think about it": ["id", "role", "text in the book", "what it means for this build"],
     "What to take care of": ["care", "for this build", "source"],
-    "Proofs it must pass": ["proof", "locked result"],
+    "Proofs it must pass": ["proof", "expected"],
     "Read-back evidence to return": ["task", "read with", "the read-back must show"],
 }
 ORDER_HEADER = ["wave", "brief", "agent", "side", "tasks", "waits on"]
@@ -302,7 +301,7 @@ def row_text(r):
     return " · ".join(v for k, v in r.items() if k not in skip and v)
 
 
-# ---------------------------------------------------------------- tasks.md and proofs.md
+# ---------------------------------------------------------------- tasks.md
 def read_tasks(path):
     """Rows of the tasks table: the table whose header has id, side, rows and proofs."""
     t = read(path)
@@ -328,22 +327,13 @@ def entity_kind(entity):
     return m.group(1) if m else ""
 
 
-def read_proofs(path):
-    """proof id -> locked result. Reads ```proof blocks and tables whose first column holds proof ids."""
-    t = read(path)
-    out = {}
-    for d, _ in md.fenced(t, "proof"):
-        if d.get("id"):
-            out[d["id"]] = next((d[k] for k in ("expected", "then", "result", "locked") if d.get(k)), "")
-    for tb in md.tables(t):
-        h = tb["header"]
-        if h[:1] != ["id"]:
-            continue
-        col = next((c for c in h[1:] if any(w in c for w in ("expect", "result", "locked"))), h[1] if len(h) > 1 else "")
-        for r in tb["rows"]:
-            if r["id"].startswith("proof."):
-                out[r["id"]] = r.get(col, "")
-    return out
+def read_proofs(book_dir, slice_dir):
+    """The slice's proofs, from the agreed rows of <book>/proofs.md (plan-tasks' slice_proofs, which is prove's).
+    ({proof id: expected, quotes off}, {proof id: {oracle, setup, action}}, the lines that stop the step)."""
+    B = parse(book_dir)
+    S = plan_tasks.slice_proofs(B, book_dir, slice_dir)
+    return ({pid: plan_tasks.unquoted(r.get("expected")) for pid, r in S["proofs"].items()},
+            plan_tasks.proof_rows(S)[1], plan_tasks.proof_stops(B, S)[0])
 
 
 # ---------------------------------------------------------------- tool-limits.md

@@ -9,7 +9,7 @@ status: agreed
      Only a two-way door is decided by the agent. A one-way door is written here only after the person
      answered it in questions.md (decided_by: "person: <name>, <date>"), or when a standing answer settles it
      exactly (decided_by: "person: standing answer <n>", standing: [<n>]).
-     slice: and answers: are required. write-proofs (S4) finds the slice's decisions by them and writes a proof
+     slice: and answers: are required. The proofs step's writer finds the slice's decisions by them and writes a row
        for each. answers: names the q. id(s) from cases.md or questions.md that this page settles.
      reference: a quote from the reference product docs, <alias>:<path> "<exact words>",
        or "silent: <what you looked for>" plus read: one line per page you opened.
