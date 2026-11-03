@@ -1,0 +1,193 @@
+{
+ "mode": "draft",
+ "results": [
+  {
+   "id": "lb306-archived-playbook-import-skipped",
+   "rule": "obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import",
+   "ticket": "LB-306",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae1a3d90b29da15b98ab40e",
+     "input": {
+      "artifact_ids": [
+       "e_6ae8268033185c43abd68070"
+      ],
+      "key_prefix": "qa-1103-080324-lb306-archived-playbook-import-skipped-"
+     },
+     "answer": {
+      "success": true,
+      "message": "Imported 1 playbook(s) (1 new, 0 updated) with 3 clause(s). 0 skipped. 1 new playbook(s) share their Enterprise Brain name with an existing playbook: qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook (also eb-mutual-nda-negotiation-playbook-2).",
+      "imported": [
+       {
+        "artifact_id": "e_6ae8268033185c43abd68070",
+        "playbook_key": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook",
+        "name": "Mutual NDA Negotiation Playbook",
+        "clauses": 3,
+        "updated": false
+       }
+      ],
+      "skipped": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae1a3d90b29da15b98ab40e",
+     "input": {
+      "artifact_ids": [
+       "e_6ae8268033185c43abd68070"
+      ],
+      "key_prefix": "qa-1103-080324-lb306-archived-playbook-import-skipped-"
+     },
+     "answer": {
+      "success": false,
+      "message": "Imported no playbooks. 1 artifact(s) skipped.",
+      "imported": [],
+      "skipped": [
+       {
+        "artifact_id": "e_6ae8268033185c43abd68070",
+        "reason": "Playbook qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook is archived, so this import was not applied. Restore it to a draft first. Nothing was written for it."
+       }
+      ]
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080324-lb306-archived-playbook-import-skipped-mutual-nda-negotiation-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "lb306-still-works-later-import-updates-the-same-playbook",
+   "rule": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook",
+   "ticket": "LB-306",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae1a3d90b29da15b98ab40e",
+     "input": {
+      "artifact_ids": [
+       "e_6ae8efa9b9ca754e4978dc4a"
+      ],
+      "key_prefix": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-"
+     },
+     "answer": {
+      "success": true,
+      "message": "Imported 1 playbook(s) (1 new, 0 updated) with 11 clause(s). 0 skipped.",
+      "imported": [
+       {
+        "artifact_id": "e_6ae8efa9b9ca754e4978dc4a",
+        "playbook_key": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook",
+        "name": "MSA IP Ownership & License Playbook",
+        "clauses": 11,
+        "updated": false
+       }
+      ],
+      "skipped": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae1a3d90b29da15b98ab40e",
+     "input": {
+      "artifact_ids": [
+       "e_6ae8efa9b9ca754e4978dc4a"
+      ],
+      "key_prefix": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-"
+     },
+     "answer": {
+      "success": true,
+      "message": "Imported 1 playbook(s) (0 new, 1 updated) with 11 clause(s). 0 skipped.",
+      "imported": [
+       {
+        "artifact_id": "e_6ae8efa9b9ca754e4978dc4a",
+        "playbook_key": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook",
+        "name": "MSA IP Ownership & License Playbook",
+        "clauses": 11,
+        "updated": true
+       }
+      ],
+      "skipped": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080324-lb306-still-works-later-import-updates-the-same-playbook-msa-ip-ownership-license-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  }
+ ],
+ "leaked": []
+}

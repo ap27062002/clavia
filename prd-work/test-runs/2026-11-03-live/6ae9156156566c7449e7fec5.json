@@ -1,0 +1,566 @@
+{
+ "mode": "draft",
+ "results": [
+  {
+   "id": "given-key-makes-a-blank-draft-with-one-empty-clause-under-general",
+   "rule": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "ticket": "LB-300",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": "playbook-qagiven"
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-qagiven.",
+      "playbook_key": "playbook-qagiven",
+      "id": "playbook-qagiven"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-qagiven"
+     },
+     "answer": {
+      "updated_at": 1793678630308,
+      "name": "",
+      "description": "",
+      "playbook_key": "playbook-qagiven",
+      "version": 1,
+      "status": "draft",
+      "id": "playbook-qagiven"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "playbook-qagiven"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "playbook-qagiven-hx9sbb",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "General",
+      "fallback_2_drafting": "",
+      "title": "",
+      "section_order": 1,
+      "clause_order": 1,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "playbook-qagiven",
+      "covers": "",
+      "id": "playbook-qagiven-hx9sbb"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qagiven",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qagiven was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-qagiven",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qagiven",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qagiven was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-qagiven",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-qagiven"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "blank-key-generates-a-key-matching-the-playbook-dash-pattern",
+   "rule": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "ticket": "LB-300",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": ""
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-f8a7ot.",
+      "playbook_key": "playbook-f8a7ot",
+      "id": "playbook-f8a7ot"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-f8a7ot"
+     },
+     "answer": {
+      "updated_at": 1793678630341,
+      "name": "",
+      "description": "",
+      "playbook_key": "playbook-f8a7ot",
+      "version": 1,
+      "status": "draft",
+      "id": "playbook-f8a7ot"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-f8a7ot",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-f8a7ot was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-f8a7ot",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-f8a7ot",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-f8a7ot was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-f8a7ot",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-f8a7ot"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "a-bad-shaped-key-is-refused-nothing-written",
+   "rule": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "ticket": "LB-300",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": "not-the-right-shape-at-all"
+     },
+     "answer": {
+      "success": false,
+      "message": "playbook_key must be playbook- followed by 1 to 40 lowercase letters or digits. Nothing was written.",
+      "playbook_key": "",
+      "id": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "not-the-right-shape-at-all"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "a-key-already-in-use-is-refused-already-exists",
+   "rule": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "ticket": "LB-300",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": "playbook-qadupe"
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-qadupe.",
+      "playbook_key": "playbook-qadupe",
+      "id": "playbook-qadupe"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "playbook-qadupe",
+      "op": "rename",
+      "name": "QA 1103-080349 dupe-key original name"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 0 updated, 0 removed.",
+      "playbook_key": "playbook-qadupe",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": "playbook-qadupe"
+     },
+     "answer": {
+      "success": false,
+      "message": "A playbook with this key already exists. Nothing was written.",
+      "playbook_key": "",
+      "id": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-qadupe"
+     },
+     "answer": {
+      "updated_at": 1793678631236,
+      "name": "QA 1103-080349 dupe-key original name",
+      "description": "",
+      "playbook_key": "playbook-qadupe",
+      "version": 1,
+      "status": "draft",
+      "id": "playbook-qadupe"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "playbook-qadupe"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "playbook-qadupe-ngki51",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "General",
+      "fallback_2_drafting": "",
+      "title": "",
+      "section_order": 1,
+      "clause_order": 1,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "playbook-qadupe",
+      "covers": "",
+      "id": "playbook-qadupe-ngki51"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qadupe",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qadupe was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-qadupe",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qadupe",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qadupe was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-qadupe",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-qadupe"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "still-works-two-creates-with-blank-keys-each-get-their-own-draft",
+   "rule": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "ticket": "LB-300",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": ""
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-kvfd7e.",
+      "playbook_key": "playbook-kvfd7e",
+      "id": "playbook-kvfd7e"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": ""
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-rbadtc.",
+      "playbook_key": "playbook-rbadtc",
+      "id": "playbook-rbadtc"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-kvfd7e"
+     },
+     "answer": {
+      "updated_at": 1793678632178,
+      "name": "",
+      "description": "",
+      "playbook_key": "playbook-kvfd7e",
+      "version": 1,
+      "status": "draft",
+      "id": "playbook-kvfd7e"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-rbadtc"
+     },
+     "answer": {
+      "updated_at": 1793678633187,
+      "name": "",
+      "description": "",
+      "playbook_key": "playbook-rbadtc",
+      "version": 1,
+      "status": "draft",
+      "id": "playbook-rbadtc"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-kvfd7e",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-kvfd7e was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-kvfd7e",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-kvfd7e",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-kvfd7e was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-kvfd7e",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-rbadtc",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-rbadtc was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-rbadtc",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-rbadtc",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-rbadtc was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-rbadtc",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-kvfd7e"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-rbadtc"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  }
+ ],
+ "leaked": []
+}

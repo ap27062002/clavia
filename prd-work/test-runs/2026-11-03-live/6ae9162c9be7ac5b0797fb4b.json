@@ -1,0 +1,2946 @@
+{
+ "mode": "draft",
+ "results": [
+  {
+   "id": "rename-writes-the-name-and-nothing-else",
+   "rule": "obj-lb-playbook.rename.r.rename-writes-the-name",
+   "ticket": "slice.obj-lb-playbook-rename",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 rename-writes-the-name-and-nothing-else playbook",
+      "new_playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-rename-writes-the-name-and-nothing-else with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "name": "QA 1103-080219 rename-writes-the-name-and-nothing-else playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "answer": {
+      "updated_at": 1793678540912,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-writes-the-name-and-nothing-else playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "answer": {
+      "updated_at": 1793678540912,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-writes-the-name-and-nothing-else playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "op": "rename",
+      "name": "  QA 1103-080219 rename-happy renamed  "
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "answer": {
+      "updated_at": 1793678542979,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-happy renamed",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-rename-writes-the-name-and-nothing-else was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-writes-the-name-and-nothing-else"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "set-description-writes-the-description-only",
+   "rule": "obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops",
+   "ticket": "slice.obj-lb-playbook-edit-description",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 set-description-writes-the-description-only playbook",
+      "new_playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-set-description-writes-the-description-only with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "name": "QA 1103-080219 set-description-writes-the-description-only playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "answer": {
+      "updated_at": 1793678541101,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 set-description-writes-the-description-only playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "answer": {
+      "updated_at": 1793678541101,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 set-description-writes-the-description-only playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "op": "set_description",
+      "description": "QA 1103-080219 set-description Use for SaaS vendors over 50k a year"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "answer": {
+      "updated_at": 1793678543189,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 set-description-writes-the-description-only playbook",
+      "description": "QA 1103-080219 set-description Use for SaaS vendors over 50k a year",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-set-description-writes-the-description-only was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-set-description-writes-the-description-only",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-set-description-writes-the-description-only"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+   "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+   "ticket": "slice.obj-lb-playbook-clause-add",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows playbook",
+      "new_playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "name": "QA 1103-080219 add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows"
+     },
+     "answer": {
+      "updated_at": 1793678541011,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-a",
+      "section": "QA Positions 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Pos A\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-a",
+        "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-a"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-c",
+      "section": "QA Positions 1103-080219",
+      "after_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-a",
+      "fields": "{\"title\":\"Pos C\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-c",
+        "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-c"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b",
+      "section": "QA Positions 1103-080219",
+      "after_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-a",
+      "fields": "{\"title\":\"Pos B\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 1 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b",
+        "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b"
+       }
+      ],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-c",
+        "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-c"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Positions 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Pos B",
+      "section_order": 6,
+      "clause_order": 12,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "covers": "",
+      "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows-pos-b"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-after-a-named-clause-lands-just-after-it-and-renumbers-only-what-follows"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+   "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+   "ticket": "slice.obj-lb-playbook-clause-add",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section playbook",
+      "new_playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "name": "QA 1103-080219 add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section"
+     },
+     "answer": {
+      "updated_at": 1793678540912,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a",
+      "section": "QA Top 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"A\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b",
+      "section": "QA Top 1103-080219",
+      "after_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a",
+      "fields": "{\"title\":\"B\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-c",
+      "section": "QA Top 1103-080219",
+      "after_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b",
+      "fields": "{\"title\":\"C\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-c",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-c"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z",
+      "section": "QA Top 1103-080219",
+      "after_key": "^",
+      "fields": "{\"title\":\"Z\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 3 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z"
+       }
+      ],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-a"
+       },
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-b"
+       },
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-c",
+        "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-c"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Top 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Z",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "covers": "",
+      "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section-top-z"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-with-after-key-caret-lands-first-and-renumbers-the-whole-section"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+   "rule": "obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked",
+   "ticket": "slice.obj-lb-playbook-clause-add",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 add-clause-with-blank-after-key-lands-last-and-renumbers-nothing playbook",
+      "new_playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "name": "QA 1103-080219 add-clause-with-blank-after-key-lands-last-and-renumbers-nothing playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing"
+     },
+     "answer": {
+      "updated_at": 1793678547768,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 add-clause-with-blank-after-key-lands-last-and-renumbers-nothing playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-a",
+      "section": "QA Last 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"A\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-a",
+        "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-a"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y",
+      "section": "QA Last 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Y\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y",
+        "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Last 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Y",
+      "section_order": 6,
+      "clause_order": 12,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "covers": "",
+      "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing-last-y"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-add-clause-with-blank-after-key-lands-last-and-renumbers-nothing"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "edit-clause-writes-only-the-sent-fields",
+   "rule": "obj-lb-playbook-clause.edit.r.only-the-edited-fields-are-written",
+   "ticket": "slice.obj-lb-playbook-clause-edit",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 edit-clause-writes-only-the-sent-fields playbook",
+      "new_playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "name": "QA 1103-080219 edit-clause-writes-only-the-sent-fields playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields"
+     },
+     "answer": {
+      "updated_at": 1793678547706,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 edit-clause-writes-only-the-sent-fields playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1",
+      "section": "QA Edit 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Orig Title\",\"starting_position\":\"Orig SP\",\"not_acceptable\":\"Orig NA\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1",
+        "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "op": "edit_clause",
+      "clause_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1",
+      "fields": "{\"title\":\"New Title\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 1 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "created": [],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1",
+        "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Edit 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "New Title",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "Orig NA",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "Orig SP",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "covers": "",
+      "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields-ec-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-edit-clause-writes-only-the-sent-fields"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "remove-clauses-happy-renumbers-only-the-ones-after-it",
+   "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+   "ticket": "slice.obj-lb-playbook-clause-remove",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 remove-clauses-happy-renumbers-only-the-ones-after-it playbook",
+      "new_playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "name": "QA 1103-080219 remove-clauses-happy-renumbers-only-the-ones-after-it playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it"
+     },
+     "answer": {
+      "updated_at": 1793678548999,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 remove-clauses-happy-renumbers-only-the-ones-after-it playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1",
+      "section": "QA Remove 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"R1\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1",
+        "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2",
+      "section": "QA Remove 1103-080219",
+      "after_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1",
+      "fields": "{\"title\":\"R2\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2",
+        "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3",
+      "section": "QA Remove 1103-080219",
+      "after_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2",
+      "fields": "{\"title\":\"R3\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3",
+        "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "op": "remove_clauses",
+      "clause_keys": "[\"qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2\"]"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 1 updated, 1 removed.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "created": [],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3",
+        "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3"
+       }
+      ],
+      "deleted": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2",
+        "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2"
+       }
+      ]
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r2"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Remove 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "R1",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "covers": "",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Remove 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "R3",
+      "section_order": 6,
+      "clause_order": 12,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "covers": "",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it-rm-r3"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-happy-renumbers-only-the-ones-after-it"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+   "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+   "ticket": "slice.obj-lb-playbook-clause-remove",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 remove-clauses-with-one-not-on-this-playbook-deletes-nothing playbook",
+      "new_playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "name": "QA 1103-080219 remove-clauses-with-one-not-on-this-playbook-deletes-nothing playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing"
+     },
+     "answer": {
+      "updated_at": 1793678550952,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 remove-clauses-with-one-not-on-this-playbook-deletes-nothing playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1",
+      "section": "QA AllOrNothing 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Keep\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1",
+        "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "op": "remove_clauses",
+      "clause_keys": "[\"qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1\", \"qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-not-a-real-clause\"]"
+     },
+     "answer": {
+      "success": false,
+      "message": "Clause qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-not-a-real-clause is not on this playbook. Nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA AllOrNothing 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Keep",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "covers": "",
+      "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing-aon-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-with-one-not-on-this-playbook-deletes-nothing"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "remove-clauses-empty-list-is-a-no-op-success",
+   "rule": "obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows",
+   "ticket": "slice.obj-lb-playbook-clause-remove",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 remove-clauses-empty-list-is-a-no-op-success playbook",
+      "new_playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "name": "QA 1103-080219 remove-clauses-empty-list-is-a-no-op-success playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success"
+     },
+     "answer": {
+      "updated_at": 1793678556199,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 remove-clauses-empty-list-is-a-no-op-success playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "op": "remove_clauses",
+      "clause_keys": "[]"
+     },
+     "answer": {
+      "success": true,
+      "message": "Nothing to change; nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-remove-clauses-empty-list-is-a-no-op-success"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "rename-section-renames-every-clause-of-it-and-trims-the-name",
+   "rule": "obj-lb-playbook-clause.rename-section.r.typing-renames-every-clause-in-it",
+   "ticket": "slice.obj-lb-playbook-clause-rename-section",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 rename-section-renames-every-clause-of-it-and-trims-the-name playbook",
+      "new_playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "name": "QA 1103-080219 rename-section-renames-every-clause-of-it-and-trims-the-name playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name"
+     },
+     "answer": {
+      "updated_at": 1793678556442,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-section-renames-every-clause-of-it-and-trims-the-name playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1",
+      "section": "QA Risk 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"One\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1",
+        "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2",
+      "section": "QA Risk 1103-080219",
+      "after_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1",
+      "fields": "{\"title\":\"Two\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2",
+        "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "op": "rename_section",
+      "from": "QA Risk 1103-080219",
+      "to": "  QA Liability and risk 1103-080219  "
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 2 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "created": [],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1",
+        "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1"
+       },
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2",
+        "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Liability and risk 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "One",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "covers": "",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Liability and risk 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Two",
+      "section_order": 6,
+      "clause_order": 12,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "covers": "",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name-rs-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-renames-every-clause-of-it-and-trims-the-name"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "rename-section-to-a-taken-name-is-refused",
+   "rule": "obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved",
+   "ticket": "slice.obj-lb-playbook-clause-rename-section",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 rename-section-to-a-taken-name-is-refused playbook",
+      "new_playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "name": "QA 1103-080219 rename-section-to-a-taken-name-is-refused playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused"
+     },
+     "answer": {
+      "updated_at": 1793678559240,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-section-to-a-taken-name-is-refused playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk",
+      "section": "QA Taken Risk 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"R\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk",
+        "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-payment",
+      "section": "QA Taken Payment 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"P\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-payment",
+        "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-payment"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "op": "rename_section",
+      "from": "QA Taken Risk 1103-080219",
+      "to": "QA Taken Payment 1103-080219"
+     },
+     "answer": {
+      "success": false,
+      "message": "A section with that name already exists. Nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Taken Risk 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "R",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "covers": "",
+      "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused-tk-risk"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-to-a-taken-name-is-refused"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "rename-section-to-blank-is-refused",
+   "rule": "obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved",
+   "ticket": "slice.obj-lb-playbook-clause-rename-section",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 rename-section-to-blank-is-refused playbook",
+      "new_playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-rename-section-to-blank-is-refused with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "name": "QA 1103-080219 rename-section-to-blank-is-refused playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused"
+     },
+     "answer": {
+      "updated_at": 1793678562320,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 rename-section-to-blank-is-refused playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1",
+      "section": "QA Blank Section 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"One\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1",
+        "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "op": "rename_section",
+      "from": "QA Blank Section 1103-080219",
+      "to": "   "
+     },
+     "answer": {
+      "success": false,
+      "message": "A section needs a name. Nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Blank Section 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "One",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "covers": "",
+      "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused-bl-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-rename-section-to-blank-is-refused was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-rename-section-to-blank-is-refused",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-rename-section-to-blank-is-refused"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "reorder-moves-every-clause-exactly-once",
+   "rule": "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down",
+   "ticket": "slice.obj-lb-playbook-clause-reorder",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae9156156566c7449e7fec5",
+     "input": {
+      "playbook_key": "playbook-qareorder"
+     },
+     "answer": {
+      "success": true,
+      "message": "Created draft playbook playbook-qareorder.",
+      "playbook_key": "playbook-qareorder",
+      "id": "playbook-qareorder"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "playbook-qareorder"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "playbook-qareorder-gc7vvc",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "General",
+      "fallback_2_drafting": "",
+      "title": "",
+      "section_order": 1,
+      "clause_order": 1,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "playbook-qareorder",
+      "covers": "",
+      "id": "playbook-qareorder-gc7vvc"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "playbook-qareorder",
+      "op": "add_clause",
+      "clause_key": "playbook-qareorder-ro-b",
+      "section": "QA Reorder Payment 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"B\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "playbook-qareorder",
+      "created": [
+       {
+        "clause_key": "playbook-qareorder-ro-b",
+        "id": "playbook-qareorder-ro-b"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "playbook-qareorder",
+      "op": "reorder",
+      "order": "[{\"clause_key\":\"playbook-qareorder-ro-b\",\"section\":\"QA Reorder Payment 1103-080219\"},{\"clause_key\":\"playbook-qareorder-gc7vvc\",\"section\":\"QA Reorder Payment 1103-080219\"}]"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 2 updated, 0 removed.",
+      "playbook_key": "playbook-qareorder",
+      "created": [],
+      "updated": [
+       {
+        "clause_key": "playbook-qareorder-ro-b",
+        "id": "playbook-qareorder-ro-b"
+       },
+       {
+        "clause_key": "playbook-qareorder-gc7vvc",
+        "id": "playbook-qareorder-gc7vvc"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "playbook-qareorder-gc7vvc"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "playbook-qareorder-gc7vvc",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Reorder Payment 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "",
+      "section_order": 1,
+      "clause_order": 2,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "playbook-qareorder",
+      "covers": "",
+      "id": "playbook-qareorder-gc7vvc"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "playbook-qareorder-ro-b"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "playbook-qareorder-ro-b",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA Reorder Payment 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "B",
+      "section_order": 1,
+      "clause_order": 1,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "playbook-qareorder",
+      "covers": "",
+      "id": "playbook-qareorder-ro-b"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qareorder",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qareorder was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "playbook-qareorder",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "playbook-qareorder",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook playbook-qareorder was deleted, with its clause rows and its version rows.",
+      "playbook_key": "playbook-qareorder",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "playbook-qareorder"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "archived-playbook-refuses-every-op-and-writes-nothing",
+   "rule": "obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only",
+   "ticket": "slice.obj-lb-playbook-clause-edit",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080219 archived-playbook-refuses-every-op-and-writes-nothing playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "name": "QA 1103-080219 archived-playbook-refuses-every-op-and-writes-nothing playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678569870,
+      "applies_to": [],
+      "name": "QA 1103-080219 archived-playbook-refuses-every-op-and-writes-nothing playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "version": 1,
+      "status": "archived",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "op": "rename",
+      "name": "QA 1103-080219 archived-rename should not land"
+     },
+     "answer": {
+      "success": false,
+      "message": "This playbook is archived. Restore it to drafts first to change it. Nothing was written.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "op": "add_clause",
+      "clause_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook-arch-no",
+      "section": "QA Archived 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Should not exist\"}"
+     },
+     "answer": {
+      "success": false,
+      "message": "This playbook is archived. Restore it to drafts first to change it. Nothing was written.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678569870,
+      "applies_to": [],
+      "name": "QA 1103-080219 archived-playbook-refuses-every-op-and-writes-nothing playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "version": 1,
+      "status": "archived",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook-arch-no"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080219-archived-playbook-refuses-every-op-and-writes-nothing-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "a-fifth-fallback-key-is-refused-nothing-written",
+   "rule": "obj-lb-playbook-clause.r.at-most-four-fallbacks",
+   "ticket": "slice.obj-lb-playbook-clause-add",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 a-fifth-fallback-key-is-refused-nothing-written playbook",
+      "new_playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "name": "QA 1103-080219 a-fifth-fallback-key-is-refused-nothing-written playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written"
+     },
+     "answer": {
+      "updated_at": 1793678568616,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 a-fifth-fallback-key-is-refused-nothing-written playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written-fb5",
+      "section": "QA Fifth 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Has a fifth\",\"fallback_5\":\"should be refused\"}"
+     },
+     "answer": {
+      "success": false,
+      "message": "A clause holds at most four fallbacks (fallback_1 to fallback_4); fallback_5 cannot be saved. Nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written-fb5"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-fifth-fallback-key-is-refused-nothing-written"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "an-unknown-op-is-refused-nothing-written",
+   "rule": "obj-lb-playbook.r.a-write-changes-only-what-was-edited",
+   "ticket": "slice.obj-lb-playbook-rename",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 an-unknown-op-is-refused-nothing-written playbook",
+      "new_playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "name": "QA 1103-080219 an-unknown-op-is-refused-nothing-written playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "answer": {
+      "updated_at": 1793678570098,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 an-unknown-op-is-refused-nothing-written playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "answer": {
+      "updated_at": 1793678570098,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 an-unknown-op-is-refused-nothing-written playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "op": "not_a_real_op"
+     },
+     "answer": {
+      "success": false,
+      "message": "Unknown op: not_a_real_op. Use rename, set_description, add_clause, edit_clause, remove_clauses, rename_section or reorder.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "answer": {
+      "updated_at": 1793678570098,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 an-unknown-op-is-refused-nothing-written playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-an-unknown-op-is-refused-nothing-written"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "a-blank-name-rename-keeps-the-old-name",
+   "rule": "obj-lb-playbook.rename.r.a-blank-name",
+   "ticket": "slice.obj-lb-playbook-rename",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 a-blank-name-rename-keeps-the-old-name playbook",
+      "new_playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "name": "QA 1103-080219 a-blank-name-rename-keeps-the-old-name playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "answer": {
+      "updated_at": 1793678573229,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 a-blank-name-rename-keeps-the-old-name playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "answer": {
+      "updated_at": 1793678573229,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 a-blank-name-rename-keeps-the-old-name playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "op": "rename",
+      "name": "   "
+     },
+     "answer": {
+      "success": false,
+      "message": "A playbook needs a name; the old name was kept. Nothing was written.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "created": [],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "answer": {
+      "updated_at": 1793678573229,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 a-blank-name-rename-keeps-the-old-name playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-a-blank-name-rename-keeps-the-old-name"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+   "rule": "obj-lb-playbook-clause.edit.r.words-are-kept-as-typed",
+   "ticket": "slice.obj-lb-playbook-clause-edit",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "saas",
+      "name": "QA 1103-080219 still-works-edit-clause-on-a-fresh-blank-clause-from-add playbook",
+      "new_playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "from_version": 6
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated saas version 6 into qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add with 10 clauses, as a draft at version 1.",
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "name": "QA 1103-080219 still-works-edit-clause-on-a-fresh-blank-clause-from-add playbook",
+      "clauses_copied": 10
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add"
+     },
+     "answer": {
+      "updated_at": 1793678575188,
+      "applies_to": [
+       "contract_review"
+      ],
+      "name": "QA 1103-080219 still-works-edit-clause-on-a-fresh-blank-clause-from-add playbook",
+      "description": "A software-as-a-service subscription agreement or master subscription agreement under which we provide our hosted software to a customer, covering fees, term, warranties, service levels and liability.",
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "op": "add_clause",
+      "clause_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1",
+      "section": "QA StillWorks 1103-080219",
+      "after_key": "",
+      "fields": "{\"title\":\"Audit\"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 1 clause added, 0 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "created": [
+       {
+        "clause_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1",
+        "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1"
+       }
+      ],
+      "updated": [],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae9162c9be7ac5b0797fb4b",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "op": "edit_clause",
+      "clause_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1",
+      "fields": "{\"starting_position\":\"   \"}"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved: 0 clause added, 1 updated, 0 removed.",
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "created": [],
+      "updated": [
+       {
+        "clause_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1",
+        "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1"
+       }
+      ],
+      "deleted": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1"
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "QA StillWorks 1103-080219",
+      "fallback_2_drafting": "",
+      "title": "Audit",
+      "section_order": 6,
+      "clause_order": 11,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "   ",
+      "fallback_4_drafting": "",
+      "playbook": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "covers": "",
+      "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add-sw-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-edit-1103-080219-still-works-edit-clause-on-a-fresh-blank-clause-from-add"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  }
+ ],
+ "leaked": []
+}
