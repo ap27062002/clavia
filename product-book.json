@@ -73,7 +73,8 @@
       }
     },
     "assignee_by_part": {
-      "part-2-playbooks": "sujal.aggarwal@unifyapps.com"
+      "part-2-playbooks": "sujal.aggarwal@unifyapps.com",
+      "part-4-requests": "vinay.khatri@unifyapps.com"
     },
     "priority_by_severity": {
       "Law": "high",
