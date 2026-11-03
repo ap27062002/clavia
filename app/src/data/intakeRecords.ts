@@ -245,6 +245,10 @@ export interface LegalDocumentVersion {
   signedCopy?: unknown
   /** set when the version is approved: only an approved version may be emailed */
   approval?: { state?: string }
+  /** the approval as `Legal Document | Approval` writes it: under `ap`, with who approves at each level */
+  ap?: { state?: string; days?: number; levels?: { rule?: string; who?: ({ who?: string } | string)[] }[] }
+  /** the live doc's revision this version froze (Save Version, Document Add) */
+  revision?: number
   at?: number
 }
 
@@ -266,6 +270,8 @@ export interface LegalDocumentRow {
   signing?: { state?: 'out' | 'signed' | 'declined' | 'voided' | string; envelopeId?: string }
   /** the document's working copy in SharePoint, set by Legal Document | SharePoint */
   editorFile?: LegalEditorFile
+  /** the editable doc the platform keeps for it (`/api/doc/<artifactId>`); empty when none was made */
+  artifactId?: string
   versions?: LegalDocumentVersion[]
 }
 
@@ -586,6 +592,8 @@ export interface RequestDocumentRow {
   /** `signing.state` as stored: out | signed | declined | voided, absent when never sent */
   signing_state?: string
   editorFile?: LegalEditorFile
+  /** the editable doc behind it, what editing in place reads and writes (LB-76) */
+  artifact_id?: string
   /** the versions as the legal row keeps them — read through `documentVersionsOf` */
   versions?: LegalDocumentVersion[]
 }
@@ -614,6 +622,10 @@ export interface DocumentVersionRow {
   redline?: unknown[]
   /** `approval.state` is `approved`: the only versions Email with Outlook may attach */
   approved?: boolean
+  /** an approval is waiting on this version, and who it asked, level by level (LB-76) */
+  approval_pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
+  /** the live doc's revision this version froze */
+  revision?: number
 }
 
 /** A reply as a card draws it. */
@@ -1604,6 +1616,7 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
     locked: opensReadOnly(row),
     signing_state: row.signing?.state || undefined,
     editorFile: row.editorFile,
+    artifact_id: row.artifactId || undefined,
     versions: row.versions,
   }
 }
@@ -1650,6 +1663,18 @@ export function markdownAsPlainText(md: string): string {
 }
 
 /** Every version of the given documents, from each document's own `versions` list. */
+/** The approval waiting on a version, with who it asked at each level; undefined when none waits. */
+export function pendingApproval(v: LegalDocumentVersion): DocumentVersionRow['approval_pending'] {
+  if (v.ap?.state !== 'pending') return undefined
+  const levels = (v.ap.levels ?? [])
+    .map((l) => ({
+      rule: (l.rule === 'any' ? 'any' : 'all') as 'any' | 'all',
+      who: (l.who ?? []).map((w) => (typeof w === 'string' ? w : (w.who ?? ''))).filter(Boolean),
+    }))
+    .filter((l) => l.who.length)
+  return levels.length ? { days: v.ap.days, levels } : undefined
+}
+
 export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionRow[] {
   return docs.flatMap((d) =>
     (d.versions ?? [])
@@ -1671,7 +1696,9 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
           redline: Array.isArray(v.redline) ? v.redline : undefined,
-          approved: v.approval?.state === 'approved',
+          approved: (v.ap ?? v.approval)?.state === 'approved',
+          approval_pending: pendingApproval(v),
+          revision: typeof v.revision === 'number' ? v.revision : undefined,
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),

@@ -67,6 +67,8 @@ Actions of other things that change links this thing holds:
 | ripple row | answer | rule |
 |---|---|---|
 | legal-document.add~legal-activity.l.request | keep | legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
+| legal-document.edit-in-place~legal-activity.l.request | keep | legal-document.edit-in-place.r.each-save-records-its-editor |
+| legal-document.save-version~legal-activity.l.request | keep | legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.request | keep | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.who | copy | legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
 | legal-request.delete~legal-activity.l.request | cascade | legal-request.delete.r.takes-the-thread |

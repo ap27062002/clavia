@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 150. Full grid (every action x every link of its thing, in or out): 457 pairs, 371 not answered anywhere. The full grid is only counted.
+Required pairs: 154. Full grid (every action x every link of its thing, in or out): 477 pairs, 389 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -72,9 +72,13 @@ Required pairs: 150. Full grid (every action x every link of its thing, in or ou
 | legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-request.l.main-document | touches | keep legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo |
 | legal-document.download | legal-document.l.request | touches | keep legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
+| legal-document.edit-in-place | legal-activity.l.request | touches | keep legal-document.edit-in-place.r.each-save-records-its-editor |
+| legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |
 | legal-document.open-in-editor | legal-document.l.request | touches | keep legal-document.open-in-editor.r.a-requests-folder-is-made-once |
 | legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
+| legal-document.save-version | legal-activity.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
+| legal-document.save-version | legal-document.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-email.create | legal-email.l.attachment-document | touches | keep legal-email.create.r.only-an-approved-version-may-be-attached |
 | legal-email.create | legal-email.l.created-by | touches | keep legal-email.create.r.writes-the-draft-created-line |
 | legal-email.create | legal-email.l.document | touches | keep legal-email.create.r.only-an-approved-version-may-be-attached |

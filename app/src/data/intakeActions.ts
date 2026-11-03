@@ -58,6 +58,14 @@ import type {
   LegalDocumentCompareInput,
   LegalDocumentCompareResult,
   LegalUpdateFieldName,
+  LegalDocumentDocApiInput,
+  LegalDocumentDocApiResult,
+  LegalDocumentSaveVersionInput,
+  LegalDocumentSaveVersionResult,
+  LegalDocumentApprovalInput,
+  LegalDocumentApprovalResult,
+  LegalDocumentRecordEditInput,
+  LegalDocumentRecordEditResult,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
@@ -68,6 +76,10 @@ import {
   LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
+  LEGAL_DOCUMENT_DOC_API,
+  LEGAL_DOCUMENT_SAVE_VERSION,
+  LEGAL_DOCUMENT_APPROVAL,
+  LEGAL_DOCUMENT_RECORD_EDIT,
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
   LEGAL_INTAKE_REQUEST_SUMMARY,
@@ -1496,4 +1508,149 @@ export function useEmailReplyToVersion() {
     [mutateAsync],
   )
   return { replyToVersion, isPending }
+}
+
+// ─── Legal Document | Doc API, Legal Document | Save Version (LB-76) ─────────
+
+/**
+ * One call to the editable-docs service through `Legal Document | Doc API`, answering the
+ * service's own body. Throws when the call did not reach the service (`ok` not true) — a
+ * refused EDIT still answers here, inside the body, and is read by `liveDoc.ts`.
+ *
+ * Only paths under `/api/doc/` are sent: the automation calls whatever path it is given, as the
+ * person, so the app never hands it one it did not build.
+ */
+export function useDocApi() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const callDoc = useCallback(
+    async (input: LegalDocumentDocApiInput): Promise<Record<string, unknown>> => {
+      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops))?$/.test(input.path)) {
+        throw new Error('That is not a document address the app reads or writes.')
+      }
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_DOC_API.context,
+          id: LEGAL_DOCUMENT_DOC_API.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_DOC_API.storedInputs,
+            parameters: { __internals__: internals(), ...only({ method: input.method, path: input.path, body: input.body }) },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentDocApiResult>(envelope)
+      if (result.ok !== true) {
+        throw new Error(result.error || (result.status ? `The document service answered ${result.status}.` : 'The document service did not answer.'))
+      }
+      return result.body ?? {}
+    },
+    [mutateAsync],
+  )
+
+  return { callDoc, isPending }
+}
+
+/** Freezes the document's live doc as its next version through `Legal Document | Save Version`. */
+export function useSaveVersion() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const saveVersion = useCallback(
+    async (input: LegalDocumentSaveVersionInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_SAVE_VERSION.context,
+          id: LEGAL_DOCUMENT_SAVE_VERSION.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_SAVE_VERSION.storedInputs,
+            parameters: { __internals__: internals(), ...only({ documentId: input.documentId, name: input.name }) },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentSaveVersionResult>(envelope)
+      if (notOk(result)) throw new Error(result.error || 'The version could not be saved.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { saveVersion, isPending }
+}
+
+/**
+ * Restarts the approval waiting on a document's older version, after an edit made a new one
+ * (LB-76, pm:answers.md "ask the user that they have made a edit do they want to restart the
+ * pending approval"): the old one is replaced, then the same people are asked on the new one.
+ */
+export function useRestartApproval() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const call = useCallback(
+    async (input: LegalDocumentApprovalInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_APPROVAL.context,
+          id: LEGAL_DOCUMENT_APPROVAL.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_APPROVAL.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ documentId: input.documentId, op: input.op, version: input.version, plan: input.plan, by: input.by }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentApprovalResult>(envelope)
+      if (notOk(result)) throw new Error(result.error || 'The approval could not be changed.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  const restartApproval = useCallback(
+    async (documentId: string, from: number, to: number, plan: NonNullable<LegalDocumentApprovalInput['plan']>) => {
+      // ask on the new version first: if that fails, the old one is still waiting, untouched
+      await call({ documentId, op: 'ask', version: to, plan })
+      try {
+        await call({ documentId, op: 'replace', version: from, by: `v${to}` })
+      } catch (failure) {
+        throw Object.assign(new Error(`Approval was asked on v${to}, but the one on v${from} could not be closed: ${(failure as Error).message}`), { asked: true })
+      }
+    },
+    [call],
+  )
+
+  return { restartApproval, isPending }
+}
+
+/**
+ * Records who last edited a document's wording, and its Activity line, after a save that wrote
+ * words (LB-76, pm:answers.md: a line on the Activity tab and the last editor on every save).
+ */
+export function useRecordEdit() {
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+
+  const recordEdit = useCallback(
+    async (input: LegalDocumentRecordEditInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_RECORD_EDIT.context,
+          id: LEGAL_DOCUMENT_RECORD_EDIT.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_RECORD_EDIT.storedInputs,
+            parameters: { __internals__: internals(), ...only({ documentId: input.documentId, revision: input.revision }) },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentRecordEditResult>(envelope)
+      if (notOk(result)) throw new Error(result.error || 'The edit could not be recorded.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { recordEdit }
 }

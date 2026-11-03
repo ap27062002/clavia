@@ -99,9 +99,11 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 - [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
 - [Delete a document](legal-document-delete.md) (`legal-document.delete`)
 - [Download a version as a Word file with the comments the person may read](legal-document-download.md) (`legal-document.download`)
+- [Type into a request's document on the request page](legal-document-edit-in-place.md) (`legal-document.edit-in-place`)
 - [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
 - [Reclaim an editor session as a new version](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
+- [Save a document's live doc as its next version](legal-document-save-version.md) (`legal-document.save-version`)
 - [Rename a document or one of its versions](legal-document-update.md) (`legal-document.update`)
 
 ## legal-email

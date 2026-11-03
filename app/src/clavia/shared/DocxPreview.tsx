@@ -17,7 +17,7 @@ export type DocxState = 'loading' | 'drawn' | 'failed'
 // (`https://<tenant>/auth/file/asset/download/…`, on seeded rows). The platform's own file paths
 // are fetched from THIS origin, which is the tenant when deployed and the proxy in dev; any other
 // address is fetched without the session's cookies, so they never go to another host.
-function fileRequest(url: string): [string, RequestInit] {
+export function fileRequest(url: string): [string, RequestInit] {
   const own = /^\/(api|auth)\//
   if (own.test(url)) return [url, { credentials: 'include' }]
   try {

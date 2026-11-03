@@ -908,3 +908,83 @@ export const LEGAL_DOCUMENT_COMPARE = {
   overridable: ["fromDocumentId", "toDocumentId", "fromVersion", "toVersion", "name", "saveAs"],
 } as const
 // <<< callable 6add049d4c0e205463f2d4de
+
+// >>> callable 6adf4d01dc9159704c386e3d
+export const LEGAL_DOCUMENT_DOC_API = {
+  id: "e_6ae9ccb75d720460d977c732",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3202},
+  automationId: "6adf4d01dc9159704c386e3d",
+  storedInputs: {
+  "automationId": "6adf4d01dc9159704c386e3d",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "method": "{{method}}",
+    "path": "{{path}}",
+    "body": "{{body}}"
+  },
+  "synchronous": true
+},
+  overridable: ["method", "path", "body"],
+} as const
+// <<< callable 6adf4d01dc9159704c386e3d
+
+// >>> callable 6adf4d0a923f9d23880fb640
+export const LEGAL_DOCUMENT_SAVE_VERSION = {
+  id: "e_6ae9ccb700c509147d5de07a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3202},
+  automationId: "6adf4d0a923f9d23880fb640",
+  storedInputs: {
+  "automationId": "6adf4d0a923f9d23880fb640",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "name": "{{name}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "name"],
+} as const
+// <<< callable 6adf4d0a923f9d23880fb640
+
+// >>> callable 6addd575fabd1f57db8843f2
+export const LEGAL_DOCUMENT_APPROVAL = {
+  id: "e_6aea04e15d720460d98dcead",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3204},
+  automationId: "6addd575fabd1f57db8843f2",
+  storedInputs: {
+  "automationId": "6addd575fabd1f57db8843f2",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "version": "{{version}}",
+    "plan": "{{plan}}",
+    "by": "{{by}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "version", "plan", "by"],
+} as const
+// <<< callable 6addd575fabd1f57db8843f2
+
+// >>> callable 6aea050cad938653b0dc1951
+export const LEGAL_DOCUMENT_RECORD_EDIT = {
+  id: "e_6aea05f75d720460d98ddf04",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3204},
+  automationId: "6aea050cad938653b0dc1951",
+  storedInputs: {
+  "automationId": "6aea050cad938653b0dc1951",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "revision": "{{revision}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "revision"],
+} as const
+// <<< callable 6aea050cad938653b0dc1951
