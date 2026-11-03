@@ -1,0 +1,21 @@
+{
+ "slice": "slice.conv-deleted-link-gone-person",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-02T22:08:58Z",
+ "seeds": [
+  "conv.deleted-link.r.a-gone-person-reads-deleted-user"
+ ],
+ "rows": [
+  {
+   "id": "conv.deleted-link.r.a-gone-person-reads-deleted-user",
+   "kind": "rule",
+   "page": "conventions/deleted-link.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

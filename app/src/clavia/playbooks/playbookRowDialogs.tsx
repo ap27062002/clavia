@@ -16,6 +16,7 @@ import {
   useRefresh,
   useSignedInUser,
   useUpdatePlaybook,
+  personLabel,
   useUserNames,
   workspaceOffered,
   type Audience,
@@ -162,7 +163,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
   const ownerId = row?.ownerUserId
   const audience: Audience = mine?.audience ?? (row?.audience === 'workspace' || (row?.status === 'live' && !row?.audience) ? 'workspace' : 'restricted')
   const people = mine?.people ?? (row?.shared_with ?? []).filter((id) => id && id !== ownerId)
-  const { names, emails, loading: namesLoading } = useUserNames([ownerId, ...people])
+  const { emails, lookup } = useUserNames([ownerId, ...people])
 
   const [query, setQuery] = useState('')
   const [staged, setStaged] = useState<SharePerson[]>([])
@@ -315,14 +316,13 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
     </div>
   )
 
+  // a person the lookup gives no name reads Unknown user and stays listed, so the owner can still
+  // take them off; while the names load the row shows no name (conv.deleted-link.r.a-person-with-
+  // no-name-reads-unknown-user, conv.deleted-link.r.a-name-still-loading-shows-no-name)
   const ownerRow: SharePerson | undefined = ownerId
-    ? { key: ownerId, name: names.get(ownerId) ?? (namesLoading ? '…' : 'Unknown user'), email: emails.get(ownerId) }
+    ? { key: ownerId, name: personLabel(lookup, ownerId), email: emails.get(ownerId) }
     : undefined
-  const rows = people.flatMap((id) => {
-    const name = names.get(id)
-    if (!name && !namesLoading) return []
-    return [{ key: id, name: name ?? '…', email: emails.get(id) }]
-  })
+  const rows = people.map((id) => ({ key: id, name: personLabel(lookup, id), email: emails.get(id) }))
   const generalOpts: Record<string, { label: string; sub: string }> = workspaceOffered()
     ? { restricted: GENERAL.restricted, workspace: { ...GENERAL.workspace, label: workspace ? `Everyone at ${workspace}` : GENERAL.workspace.label } }
     : { restricted: GENERAL.restricted }

@@ -1,7 +1,7 @@
 // The editor's pure rules, testable without rendering it.
 import { describe, expect, it } from 'vitest'
 
-import { CLAUSE_FIELDS, MAX_FALLBACKS, toPayload, UNKNOWN_USER } from '@/data'
+import { CLAUSE_FIELDS, MAX_FALLBACKS, toPayload, UNKNOWN_USER, personLabel } from '@/data'
 import {
   canAddFallback,
   commentsBeside,
@@ -32,7 +32,8 @@ describe('editedSince', () => {
 
 describe('who owns a playbook and who changed it last', () => {
   const names = new Map([['116306', 'hk']])
-  const userName = (id: string | undefined) => (id ? names.get(id) : undefined)
+  const lookup = { names, loading: false }
+  const userName = (id: string | undefined, stored?: string) => personLabel(lookup, id, stored)
   const row = {
     id: 'e_1',
     playbook_key: 'playbook-a',
@@ -51,10 +52,22 @@ describe('who owns a playbook and who changed it last', () => {
     expect(toPlaybook(row, [], [], userName).updatedBy).toBe('hk')
   })
 
-  it('says Unknown user for an id this app cannot see, and falls back to nobody else', () => {
+  it('says Unknown user for an id the lookup gives no name, and falls back to nobody else (LB-291)', () => {
     const pb = toPlaybook({ ...row, ownerUserId: '109625', lastModifiedBy: '-1' }, [], [], userName)
     expect(pb.owner).toBe(UNKNOWN_USER)
     expect(pb.updatedBy).toBe(UNKNOWN_USER)
+  })
+
+  it('shows no name while the names load', () => {
+    const loading = { names: new Map<string, string>(), loading: true }
+    const pb = toPlaybook(row, [], [], (id, stored) => personLabel(loading, id, stored))
+    expect(pb.owner).toBe('')
+    expect(pb.updatedBy).toBe('')
+  })
+
+  it('reads a version written with the Unknown user placeholder as Unknown user, not as a name', () => {
+    const v = { id: 'v', version_key: 'playbook-a-v1', playbook: 'playbook-a', number: 1, by_label: UNKNOWN_USER, ownerUserId: '109625' }
+    expect(toVersion(v, 'A', userName).by).toBe(UNKNOWN_USER)
   })
 
   it('credits a version to the user whose run wrote it, over the stored label', () => {
@@ -69,7 +82,7 @@ describe('who owns a playbook and who changed it last', () => {
 })
 
 describe("a version's title and when it was taken, as the version menu shows them", () => {
-  const userName = () => undefined
+  const userName = () => ''
   const base = { id: 'v', version_key: 'playbook-a-v2', playbook: 'playbook-a', number: 2 }
 
   it('reads the Enterprise Brain import\'s version as its number, as every version is named (LB-288)', () => {

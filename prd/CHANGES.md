@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-03: chg.2026-11-03.lb-291-a-person-with-no-name-reads-unknown-user — Unknown user for everyone with no name on Playbooks, builder accounts and deleted people alike; blank while names load; no raw ids; the Share dialog keeps nameless people (LB-291, Sujal Aggarwal).
 - 2026-11-03: chg.2026-11-03.playbooks-list-not-ok-answers — the Playbooks list says what went wrong (a refused read's reason, a dash for a failed or cut clause count, a line for a cut read) and its row menu is Copy Link and Download only, the owner downloading the current draft and anyone else the published version (dec.2026-11-03.playbooks-list-honest-and-row-menu, decided by Sujal Aggarwal; LB-308, LB-309).
 - 2026-11-03: chg.2026-11-03.playbook-writes-through-server — the Playbooks screens write a playbook's name, description, clauses and sections through `LB | playbook.edit`, make a blank draft through `LB | playbook.create`, and keep the playbook's chat id through `LB | playbook.save_chat_id`; who can view it and its link name are still written by the browser (LB-295..LB-302, LB-310, LB-311).
 - 2026-11-03: chg.2026-11-03.playbook-archive-v4-and-chat-id — the book now quotes the newest playbook archive automation: a restore always goes to drafts, an archive of an archived playbook is refused, and the delete takes clause and version rows a page at a time. The playbook chat id field and its store are built on the server, with no screen yet (LB-301, LB-303, LB-304, LB-311).

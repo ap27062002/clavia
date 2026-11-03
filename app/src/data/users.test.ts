@@ -10,9 +10,10 @@ import {
   peoplePickerRequest,
   pickerPageOf,
   userEmailsOf,
+  personLabel,
   userIdsToLookUp,
-  userLabel,
   userNamesOf,
+  type UserLookup,
 } from '@/data/users'
 
 describe('userIdsToLookUp', () => {
@@ -66,12 +67,42 @@ describe('userNamesOf', () => {
   })
 })
 
-describe('userLabel', () => {
-  it('is the name, or Unknown user — never another person', () => {
-    const names = new Map([['116306', 'hk']])
-    expect(userLabel(names, '116306')).toBe('hk')
-    expect(userLabel(names, '109625')).toBe(UNKNOWN_USER)
-    expect(userLabel(names, undefined)).toBe(UNKNOWN_USER)
+// conv.deleted-link.r.a-person-with-no-name-reads-unknown-user and
+// conv.deleted-link.r.a-name-still-loading-shows-no-name
+// (dec.2026-11-03.a-person-with-no-name-reads-unknown-user)
+describe('personLabel', () => {
+  const read = (names: [string, string][], loading = false): UserLookup => ({ names: new Map(names), loading })
+
+  it('is the name the lookup gave — never another person', () => {
+    expect(personLabel(read([['116306', 'hk']]), '116306')).toBe('hk')
+  })
+
+  it('reads Unknown user for any id the lookup gives no name: gone, a builder account, or a failed read', () => {
+    // a builder account (109625) and a deleted person (51870) are both absent from the answer
+    expect(personLabel(read([['116306', 'hk']]), '109625')).toBe(UNKNOWN_USER)
+    expect(personLabel(read([['116306', 'hk']]), '51870')).toBe(UNKNOWN_USER)
+    expect(personLabel(read([]), '109625')).toBe(UNKNOWN_USER)
+  })
+
+  it('reads Unknown user for an id never worth a lookup, never a number, even while loading', () => {
+    for (const lookup of [read([]), read([], true)]) {
+      expect(personLabel(lookup, '-1')).toBe(UNKNOWN_USER)
+      expect(personLabel(lookup, undefined)).toBe(UNKNOWN_USER)
+      expect(personLabel(lookup, '')).toBe(UNKNOWN_USER)
+    }
+  })
+
+  it('shows no words while the names load — not Unknown user', () => {
+    expect(personLabel(read([], true), '109625')).toBe('')
+  })
+
+  it('shows a label stored beside the id when the lookup has no name, but not the Unknown user placeholder', () => {
+    const lookup = read([['116306', 'hk']])
+    expect(personLabel(lookup, '51870', ' Assistant ')).toBe('Assistant')
+    expect(personLabel(lookup, '51870', UNKNOWN_USER)).toBe(UNKNOWN_USER)
+    expect(personLabel(lookup, '116306', 'Assistant')).toBe('hk')
+    // the placeholder is not a name, so it does not show before the names come
+    expect(personLabel(read([], true), '51870', UNKNOWN_USER)).toBe('')
   })
 })
 
@@ -158,6 +189,7 @@ describe('pickerPageOf', () => {
 describe('a user id the platform returns as a number', () => {
   it('is looked up and labelled as text', () => {
     expect(userIdsToLookUp([109625 as unknown as string, '109625', undefined])).toEqual(['109625'])
-    expect(userLabel(new Map([['109625', 'Sujal']]), 109625 as unknown as string)).toBe('Sujal')
+    const lookup: UserLookup = { names: new Map([['109625', 'Sujal']]), loading: false }
+    expect(personLabel(lookup, 109625 as unknown as string)).toBe('Sujal')
   })
 })

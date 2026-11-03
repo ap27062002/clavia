@@ -236,7 +236,8 @@ function PlaybookCopilot({
   const { versions } = usePlaybookVersions(isNew ? undefined : playbookKey)
   // the version the docked playbook's v-tag shows. The reply's card names the agent's own copy's
   // version, which counts the agent's saves, not ours (PB-07: "v1" beside a playbook at v2)
-  const version = playbook ? pbLatestVersion(toPlaybook(playbook, [], versions, () => undefined)) : undefined
+  // no person words: pbLatestVersion reads only the version numbers, never the owner or an author
+  const version = playbook ? pbLatestVersion(toPlaybook(playbook, [], versions, () => '')) : undefined
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
@@ -259,8 +260,9 @@ function PlaybookCopilot({
     : {
         playbookId: playbookKey,
         playbookName: playbook?.name || 'Untitled playbook',
+        // no person words: playbookForAgent sends only the name, description and clauses
         ...(playbook
-          ? { currentPlaybook: playbookForAgent(toPlaybook(playbook, clauses, [], () => undefined)), currentPlaybookNote: CURRENT_PLAYBOOK_NOTE }
+          ? { currentPlaybook: playbookForAgent(toPlaybook(playbook, clauses, [], () => '')), currentPlaybookNote: CURRENT_PLAYBOOK_NOTE }
           : {}),
       }
 

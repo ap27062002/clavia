@@ -92,14 +92,15 @@ states in this book.
 ## 6. Links it stores
 Every link here is checked by nothing. The only declared reference is `owner`, to the member record:
 be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "properties.owner". The person links name platform
-users, who are not records of this app. Today a platform user the app cannot name shows as "Unknown
-user" (fe:data/users.ts "The name for one id, or"). The PM decided every screen shows a plain
+users, who are not records of this app. A platform user the users lookup gives no name shows as "Unknown
+user" (fe:data/users.ts "export const UNKNOWN_USER = 'Unknown user'"), as
+conv.deleted-link.r.a-person-with-no-name-reads-unknown-user says. The PM decided every screen shows a plain
 deleted state for a linked thing that is gone (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-playbook.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "The name for one id, or" |
-| obj-lb-playbook.l.last-editor | n/a: a platform user of the tenant, which is not a record of this app and has no page | `lastModifiedBy` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "The platform user who saved the row last." · fe:clavia/playbooks/playbookModel.ts "updatedBy: userName(row.lastModifiedBy)" |
+| obj-lb-playbook.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "export function personLabel(" |
+| obj-lb-playbook.l.last-editor | n/a: a platform user of the tenant, which is not a record of this app and has no page | `lastModifiedBy` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | fe:data/playbooks.ts "The platform user who saved the row last." · fe:clavia/playbooks/playbookModel.ts "updatedBy: person(row.lastModifiedBy)" |
 | obj-lb-playbook.l.shared-with | n/a: platform users of the tenant, which are not records of this app and have no page | `shared_with[]` | many | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Platform user ids the owner chose" · live:playbook.duplicate.v2.ts "record: {" |
 | obj-lb-playbook.l.old-member-owner | n/a: a member row, stored in `OBJ_lb_member`, whose thing page belongs to Settings and is not written | `owner` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "ENTITY_ID:OBJ_lb_member" · be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Not used." |
 | obj-lb-playbook.l.source-eb-playbook | e-playbook | `source_eb_playbook_id` | one | nothing | id only | keep e-playbook.r.a-gone-agent-playbook-is-skipped | n/a: the agent's playbook has no archived state this app knows of | n/a: the agent's playbooks are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "source_eb_playbook_id: entityId.toString()" |
@@ -1048,7 +1049,7 @@ examples: [obj-lb-playbook.x.an-old-author-name-is-kept-by-id]
 proofs: []
 sources:
   - pm:answers.md "copy any value still needed onto the platform user id, then remove owner, by and by_label"
-  - fe:clavia/playbooks/playbookModel.ts "row.by_label?.trim()"
+  - fe:clavia/playbooks/playbookModel.ts "person(row.ownerUserId, row.by_label)"
 ```
 
 One reader still needs a value: the Versions list falls back to `by_label` when the platform cannot

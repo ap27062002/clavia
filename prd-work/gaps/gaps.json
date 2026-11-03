@@ -1424,7 +1424,7 @@
   {
    "id": "seed:obj-lb-playbook-a-person-the",
    "kind": "rule-differs",
-   "book_id": "conv.deleted-link.r.a-gone-person-reads-deleted-user",
+   "book_id": "conv.deleted-link.r.a-person-with-no-name-reads-unknown-user",
    "part": "part-2-playbooks",
    "target_says": "A person who is gone reads as a plain deleted state, \"Deleted user\", on every part-2 screen.",
    "code_does": "userLabel answers \"Unknown user\" for any id the platform does not name, and the owner cell in the dialogs does the same, so a gone person reads \"Unknown user\".",
