@@ -25,7 +25,9 @@ An editor adds a blank clause to the playbook sheet: after a clause, at the end 
 the first clause of a new section. The Undo after a delete also comes here, because it writes the
 deleted clauses again. The new row is made by `LB | playbook.edit` (op `add_clause`), which first checks the
 person owns the playbook and that it is not archived (obj-lb-playbook.r.every-write-checks-the-editor;
-obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
+obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). It refuses a key already on the
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). Where the new clause
+lands and what it holds stay as written here.
 
 A section is not a record (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so
 adding a section is adding one clause under a new section name. Each add starts

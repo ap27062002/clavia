@@ -30,11 +30,12 @@ with the canvas id the reply names. The automation maps the agent's sections and
 clause rows. A first import makes a new draft; a later one updates the same playbook, found by
 `source_eb_playbook_id`.
 
-**Which code runs is not fully known.** Version 3 is saved and is quoted here. Version 2 is deployed,
-and it is not in the repo (f.playbook-import-deployed-version-unknown). So whether the deployed
-import still writes a version row cannot be read from the code. The PM decided it must not
-(obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v3 writes none
-(live:playbook.import_from_eb.v3.ts "It writes no version: a version is what a publish takes").
+**Version 7 is deployed, and it is the export quoted here** (LB-306). It refuses an anonymous
+caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
+finds our playbook by `source_eb_playbook_id` alone, and reads the clause rows of these playbooks
+only, page by page. The PM decided an import writes no version row
+(obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
 
 The newer-wins check is in the browser, not in the automation. Before the call, the browser also
 writes our row itself to tag it, with no server check
@@ -102,13 +103,13 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.build-with-ai-makes-a-draft]
 proofs: []
 sources:
-  - live:playbook.import_from_eb.v3.ts "Create the new playbook drafts"
-  - live:playbook.import_from_eb.v3.ts "def base = prefix + slug(ebName)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "def base = prefix + slug(ebName)"
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (landed.playbook_key !== playbookKey) into(landed.playbook_key)"
 ```
 
 Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates; who may import into one that exists is obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook: the same
-rule holds for a playbook the import makes. Today anyone signed in may.
+rule holds for a playbook the import makes. Today anyone signed in may; only an anonymous caller is refused.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses
 **When** a playbook of ours already holds the agent playbook's id, **the system shall** set its name, its description, both agent ids and its last change from the agent's copy, write every clause of the agent's copy over the clause row with the same key, and leave its status, version, published version and who can view it as they were.
@@ -125,8 +126,8 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
 proofs: []
 sources:
-  - live:playbook.import_from_eb.v3.ts "Refresh the playbooks an earlier import already created"
-  - live:playbook.import_from_eb.v3.ts "Write the clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Refresh the playbooks an earlier import already created"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Write the clause rows"
 ```
 
 On a published playbook the change is unpublished work: reviews keep the published version until
@@ -151,11 +152,14 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-archived-playbook-is-
 proofs: []
 sources:
   - pm:answers.md "the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "is archived, so this import was not applied. Restore it to a draft first."
 ```
 
-This is obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only for the import. Today
-the import does not look at the status, and writes into an archived playbook
-(f.playbook-import-writes-into-archived).
+This is obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only for the import. Since
+v7 the import skips an archived playbook and writes nothing for it
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "is archived, so this import was not applied. Restore it to a draft first."),
+which closes the server half of f.playbook-import-writes-into-archived. The rule stays `decided`
+until a release-to-test run proves it.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in · A name another published playbook holds is not brought in
 **If** a later import into a published playbook carries a name that another published playbook already has, **then the system shall** bring in the clauses and the description, keep our playbook's own name, and say that the agent's name is taken.
@@ -177,7 +181,34 @@ sources:
 ```
 
 Names are compared as obj-lb-playbook.rename.r.how-a-live-name-is-compared says. A draft may hold any
-name; the check comes when it is published. Today nothing checks this (f.playbook-import-ignores-live-names).
+name; the check comes when it is published. Since v7 a later import keeps our name when another
+playbook already holds the agent's name (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Keep our name when the Enterprise Brain name is taken by another playbook."),
+and says so in its message. Today's code is wider than this rule: it also keeps our name when the
+other playbook is a draft or archived, and it compares the exact text, not case and outer spaces.
+So f.playbook-import-ignores-live-names is now that smaller gap. A first import with a taken name
+is obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name · What a first import does when another playbook already has the agent's name
+**When** a first import makes a new draft whose agent name another playbook of ours already holds, **the system shall** do what q.obj-lb-playbook-import-first-taken-name decides. Today it makes the draft under the agent's name and adds a note naming the other playbook.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name
+ears: event
+uses: [obj-lb-playbook.f.name]
+cases: [bad-input]
+states: [obj-lb-playbook.s.draft]
+status: unknown
+decision: none
+questions: [q.obj-lb-playbook-import-first-taken-name]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.a-first-import-meets-a-taken-name]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "new playbook(s) share their Enterprise Brain name with an existing playbook"
+```
+
+No PM answer covers this case. A draft may hold any name until it is published
+(obj-lb-playbook.r.live-names-are-unique), so today's way breaks no decided rule; the question asks
+whether the note is wanted.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed · Clauses the agent's copy no longer holds are removed, even one a review cites
 **When** a later import runs, **the system shall** delete every clause row of our playbook that the agent's copy no longer holds, even one a contract review cites, since that review goes on reading the clause's pinned wording.
@@ -195,7 +226,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.a-cited-clause-is-droppe
 proofs: []
 sources:
   - pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike"
-  - live:playbook.import_from_eb.v3.ts "Remove the clause rows the Enterprise Brain playbook no longer holds"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Remove the clause rows the Enterprise Brain playbook no longer holds"
 ```
 
 The import already does this. Restore does not yet: it keeps a cited clause, which is now the gap
@@ -217,7 +248,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped]
 proofs: []
 sources:
   - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it"
-  - live:playbook.import_from_eb.v3.ts "can import into it. Nothing was written for it."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "can import into it. Nothing was written for it."
 ```
 
 **Today the import is the owner's alone**: it skips anyone else with "Only the owner of playbook <key>
@@ -261,12 +292,14 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-clause-step-fails]
 proofs: []
 sources:
-  - live:playbook.import_from_eb.v3.ts "Create the new playbook drafts"
-  - live:playbook.import_from_eb.v3.ts "Write the clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Write the clause rows"
 ```
 
-The import reads at most 500 playbooks and 500 clause rows of all playbooks, and says so in its
-message when there are more (live:playbook.import_from_eb.v3.ts "More than 500 clause rows exist, so stale clause rows may remain."). That is a code cap for the findings owner.
+The import reads at most 500 playbooks, and says so in its message when there are more
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "More than 500 playbooks exist, so a generated key may collide."). Since v7 it reads the
+clause rows of the playbooks it imports into page by page, so the old 500 clause row cap is gone
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "While more clause rows of these playbooks remain").
 
 ## 3. Examples
 
@@ -389,6 +422,20 @@ then:
 proof: none
 ```
 
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.a-first-import-meets-a-taken-name
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name]
+case: bad-input
+states: [obj-lb-playbook.s.draft]
+given:
+  - a playbook of ours is already named "Mutual NDA"
+when: Ana starts Build with AI, and the agent's new playbook is also named "Mutual NDA"
+then:
+  - today a new draft named "Mutual NDA" is made, and the message notes that its name is shared with the other playbook
+  - read back: the Playbooks list, read again, shows two playbooks named "Mutual NDA"
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -446,4 +493,17 @@ door: two-way
 who: the PM, Saumya Pandey
 status: answered
 answer: the recommended option — pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks". Decided by Saumya Pandey (delegated in chat 2026-11-02); step: recommended. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-import-first-taken-name
+blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name]
+ask: A first import makes a new draft. If another playbook of ours already has the agent's name, what happens? Today the draft takes the agent's name, and the import's message notes the clash.
+options: [make the draft under the agent's name and note the clash, as today (recommended); make the draft under the agent's name with no note; add a number to the new draft's name]
+recommended: make the draft under the agent's name and note the clash, as today (recommended)
+default_if_no_answer: make the draft under the agent's name and note the clash, as today (recommended)
+door: two-way
+who: the PM team
+status: open
+answer: none
 ```

@@ -53,7 +53,7 @@ the live object. Saving the new export is owed (f.playbook-live-exports-not-save
 | obj-lb-playbook-clause.f.fallback-3 | Fallback 3 | `fallback_3` | text | no | no | n/a: words, not an id | the third fallback | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3" |
 | obj-lb-playbook-clause.f.fallback-3-drafting | Fallback 3 drafting | `fallback_3_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 3. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3 drafting" |
 | obj-lb-playbook-clause.f.fallback-4 | Fallback 4 | `fallback_4` | text | no | no | n/a: words, not an id | the fourth and last fallback. On the live object, not in the saved export. An import puts any fifth and later fallback here too, one per line | fe:data/playbooks.ts "'fallback_4'," · live:playbook.publish.v3.ts "'fallback_4', 'fallback_4_drafting']" |
-| obj-lb-playbook-clause.f.fallback-4-drafting | Fallback 4 drafting | `fallback_4_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 4. On the live object, not in the saved export. Stored, not shown | fe:data/playbooks.ts "'fallback_4_drafting'," · live:playbook.restore_version.v2.ts "fallback_4_drafting: v.fallback_4_drafting," |
+| obj-lb-playbook-clause.f.fallback-4-drafting | Fallback 4 drafting | `fallback_4_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 4. On the live object, not in the saved export. Stored, not shown | fe:data/playbooks.ts "'fallback_4_drafting'," · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "'fallback_4', 'fallback_4_drafting']" |
 | obj-lb-playbook-clause.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
 | obj-lb-playbook-clause.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it | fe:data/playbooks.ts "modifiedTime?: number" |
 
@@ -269,7 +269,8 @@ proofs: []
 sources:
   - fe:data/playbooks.ts "export const MAX_FALLBACKS = 4"
   - fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && ("
-  - live:playbook.import_from_eb.v3.ts "Clavia holds four fallbacks. Anything beyond the fourth is appended onto"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Clavia holds four fallbacks. Anything beyond the fourth is appended onto"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A clause holds at most four fallbacks (fallback_1 to fallback_4)"
 ```
 
 ```example
@@ -491,6 +492,7 @@ proofs: []
 sources:
   - pm:answers.md "no, read only: the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 **Today it is not so**: whether the sheet can be typed in depends only on who is looking and which
@@ -529,7 +531,7 @@ examples: [obj-lb-playbook-clause.x.drafting-wording-is-kept-unseen]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "What the clause covers. Stored, not shown."
-  - live:playbook.import_from_eb.v3.ts "rec['starting_drafting'] = ''"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "rec['starting_drafting'] = ''"
 ```
 
 ```example
@@ -573,7 +575,7 @@ No field of a clause is personal. The wording is a legal position, not a person'
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · live:playbook.restore_version.v2.ts "deletes the clause rows the snapshot does not hold unless a contract review cites them" · live:playbook.import_from_eb.v3.ts "Remove the clause rows the Enterprise Brain playbook no longer holds" |
+| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "deletes the clause rows the snapshot does not hold unless a contract review cites them" · be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Remove the clause rows the Enterprise Brain playbook no longer holds" |
 
 ## 13. Conflicts
 None: the saved export and the live object disagree on the fourth fallback, but the live object was

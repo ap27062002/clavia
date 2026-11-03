@@ -36,7 +36,11 @@ which saves unsaved typing, then calls `LB | playbook.restore_version` through t
 (fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {") and goes back to the
 newest. The toast says "Restored v<n> into the draft. Publish to make it live.", and names any clause
 the automation kept because a review cites it (fe:clavia/playbooks/playbookTitleMenu.ts "Kept because a review cites"). A refusal
-shows the automation's own words. Today the automation lets only the owner restore and writes no
+shows the automation's own words. v5 of the automation is deployed and is the export quoted here
+(LB-307). Since v5 it refuses an anonymous caller first
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
+then anyone but the owner, then an archived playbook, and it never writes the status. Today the
+automation lets only the owner restore and writes no
 history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
 so both are gaps; an editor is the owner in the app today, so the menu offers it to the owner alone.
 
@@ -59,7 +63,7 @@ proofs: []
 sources:
   - pm:answers.md "an owner or an editor restores an older version into the draft"
   - pm:answers.md "publishing it stays a separate step"
-  - live:playbook.restore_version.v2.ts "leaves version and published_version untouched"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "leaves version and published_version untouched"
 ```
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore · The owner or an editor may restore a version
@@ -80,7 +84,7 @@ sources:
   - pm:answers.md "an owner or an editor restores an older version into the draft"
 ```
 
-Today's automation refuses anyone but the owner (live:playbook.restore_version.v2.ts "Only the owner of this playbook can restore one of its versions."). A playbook's chat can already be shared, so an editor who is not the owner can exist today, and the automation refuses them.
+Today's automation refuses anyone but the owner (be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Only the owner of this playbook can restore one of its versions."). A playbook's chat can already be shared, so an editor who is not the owner can exist today, and the automation refuses them.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-restore-writes-one-history-row · A restore writes one history row of ids
 **When** a version is restored, **the system shall** write one history row of kind kind.playbook-history.restored that holds who restored it, as a platform user id, which playbook, which version number, and when.
@@ -158,7 +162,7 @@ sources:
 ```
 
 **Today's restore automation does the opposite**: it keeps a clause a review cites and names it in its
-answer (live:playbook.restore_version.v2.ts "unless a contract review cites them"). That is a gap
+answer (be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "unless a contract review cites them"). That is a gap
 for the developers, f.playbook-restore-keeps-cited-clauses.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored · Restore version is refused on an archived playbook
@@ -177,13 +181,17 @@ examples: [obj-lb-playbook.lb-playbook-restore-version.x.an-archived-one-is-refu
 proofs: []
 sources:
   - pm:answers.md "the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "is archived, so no version can be restored into it. Restore it to a draft first."
 ```
 
 This is obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only for Restore version. So
 the only way out of the archive is Restore to drafts (obj-lb-playbook.lb-playbook-archive-unarchive).
-Today's restore automation writes into an archived playbook, and sets one that was never published
-to draft (live:playbook.restore_version.v2.ts "Stamp the playbook and mark it a draft"): a code
-gap, f.playbook-restore-takes-a-playbook-out-of-the-archive.
+Since v5 the restore automation refuses an archived playbook and writes nothing
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "is archived, so no version can be restored into it. Restore it to a draft first."),
+and its last step stamps only the last change, never the status
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "properties.updated_at"). That closes the server half of
+f.playbook-restore-takes-a-playbook-out-of-the-archive. The rule stays `decided`: nothing in the
+app starts a restore yet.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.two-restores-at-once · A restore saves typing first, and two restores run one after the other
 **When** an owner or an editor restores a version, **the system shall** first save the typing not yet saved, then restore; and **if** two restores of one playbook run at once, **then** each writes in turn, so the one that lands last stands, and each writes its own history row.
@@ -244,8 +252,8 @@ examples: [obj-lb-playbook.lb-playbook-restore-version.x.an-empty-version]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - live:playbook.restore_version.v2.ts "holds no clauses, so restoring it would empty the playbook."
-  - live:playbook.restore_version.v2.ts "has more than 500 clause rows, which this automation does not restore."
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "holds no clauses, so restoring it would empty the playbook."
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "has more than 500 clause rows, which this automation does not restore."
 ```
 
 The automation writes the clauses, then removes the extra ones one by one, then stamps the

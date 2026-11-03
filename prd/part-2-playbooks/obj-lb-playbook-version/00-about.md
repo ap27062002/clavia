@@ -54,11 +54,11 @@ None: this thing has no part-way state.
 | obj-lb-playbook-version.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a version is never copied; a playbook copy writes its own version 1 for the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows" |
 | obj-lb-playbook-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | n/a: a version is never copied | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_member" |
 | obj-lb-playbook-version.l.author | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | n/a: a version is never copied | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "The name for one id, or" |
-| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · live:playbook.restore_version.v2.ts "def ck = key + '-' + id" |
+| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def ck = key + '-' + id" |
 
 A snapshot keeps the clause's wording, not only its id. So when a clause is deleted, its version
 still reads as it was, and restoring that version writes the clause again under the same key
-(live:playbook.restore_version.v2.ts "upserts the snapshot's clause rows").
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows").
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -111,7 +111,7 @@ sources:
   - pm:answers.md "a version is saved only on publish and on duplicate; an agent edit, and bringing the agent's playbook in, change the draft and make no version"
   - live:playbook.publish.v3.ts "Snapshots the clause rows into a new OBJ_lb_playbook_version row"
   - live:playbook.duplicate.v2.ts "and records a version 1 snapshot."
-  - live:playbook.import_from_eb.v3.ts "It writes no version: a version is what a publish takes (LB-209)."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes (LB-209)."
 ```
 
 The live code saved on the tenant already does this. **What runs for the import is not known**: v3
@@ -185,7 +185,7 @@ questions: []
 examples: [obj-lb-playbook-version.x.restore-leaves-v2-alone]
 proofs: []
 sources:
-  - live:playbook.restore_version.v2.ts "and leaves version and published_version untouched."
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "and leaves version and published_version untouched."
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows"
 ```
 
@@ -350,10 +350,10 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | n/a: a version is written by publish, the domain row below, and as version 1 by obj-lb-playbook.lb-playbook-duplicate, whose page sits on the playbook because it makes a playbook | live:playbook.duplicate.v2.ts "Record the starting version" |
-| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | live:playbook.restore_version.v2.ts "and leaves version and published_version untouched." |
+| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "and leaves version and published_version untouched." |
 | delete | n/a: a version is deleted only with its playbook, by obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows" |
 | archive | n/a: a version has no archived state; archiving puts away the playbook, not its versions | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "One saved version of a playbook (v1, v2 ...)" |
-| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | live:playbook.restore_version.v2.ts "upserts the snapshot's clause rows" |
+| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows" |
 | move | n/a: a version belongs to one playbook for good | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "<playbook>-v<n>, e.g. saas-v4." |
 | copy | n/a: a version is never copied; a playbook copy writes a new version 1 | live:playbook.duplicate.v2.ts "Record the starting version" |
 | merge | n/a: versions are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "One saved version of a playbook (v1, v2 ...)" |

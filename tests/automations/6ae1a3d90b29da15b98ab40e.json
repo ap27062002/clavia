@@ -1,0 +1,54 @@
+{
+  "automation": "6ae1a3d90b29da15b98ab40e",
+  "name": "LB | playbook.import_from_eb",
+  "note": "Inputs copy the app's own call (app/src/data/intakeActions.ts useImportPlaybooksFromEb: artifact_ids as an array of strings, key_prefix). Slice slice.obj-lb-playbook-lb-playbook-import-from-eb (LB-306). artifact_ids below are real, pre-existing Enterprise Brain artifacts already on this test workspace (object e_artifact_detail, artifactType PLAYBOOK) -- read-only tenant seed data, never created or changed by these rows; only the LB playbook our own import call creates is ours to clean up. Every row's own key_prefix is 'qa-${run}-${row}-', so the created playbook's KEY is traceable and removable the way 'QA ${run} ...' names are elsewhere -- the import automation takes no name input (it always writes the Enterprise Brain record's own name), so the playbook's NAME itself cannot be made to start with QA; cleanup still removes the row by its key. Not written as rows, proved by code read instead: (1) The D1 editor gate (owner only): the groovy's re-import branch ('Only the owner of the Clavia playbook an earlier import made may import into it again... A new import makes a new playbook, which belongs to the user running the import.') gates strictly on RUN.userId == ownerUserId, same as restore_version's gate and the same reasoning: draft-mode runs always carry one single UnifyApps Headless identity, so there is no second person to drive as a distinct editor, and the app counts the owner alone as an editor today anyway (canEdit is isOwner; the playbook keeps no chat id yet, slice.obj-lb-playbook-save-chat-id). (2) A taken published name is not brought in: the groovy sets the playbook's name unconditionally from the Enterprise Brain record ('{{ n_axq2g.outputs.item.name }}') with no check against other published playbooks (only generated KEYS are deduplicated, via usedKeys). Driving this meaningfully needs a later import whose candidate name newly collides with another already-published playbook's name; the Enterprise Brain source names are fixed seed data (never renamed by us) and no automation exposed to the app renames an OBJ_lb_playbook, so there is no way to make a second import's name value diverge from the first import's without either mutating the shared Enterprise Brain seed records (out of scope, not ours) or writing a stored field directly (not something run_tests.py's object tool can do -- it only reads). Two Enterprise Brain playbooks on this workspace do coincidentally share one name ('Mutual NDA Negotiation Playbook', e_6ae8f0f8dd29d978b0ee79f6 and e_6ae8268033185c43abd68070), but re-importing either one into its own, already-matching playbook can only ever re-apply the SAME name value, so it cannot show a difference between today's code and the decided rule either.",
+  "rows": [
+    {
+      "id": "lb306-archived-playbook-import-skipped",
+      "rule": "obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import",
+      "ticket": "LB-306",
+      "why": "GAP: n_0d74c's isUpdate branch only checks the caller against the owner; it never reads the playbook's status before writing new content, clause rows and (while still draft) a fresh version snapshot. Today, a later import into an archived playbook lands in `imported` (success true, skipped empty) instead of being skipped with the 'restore it to a draft first' reason.",
+      "steps": [
+        {
+          "input": {"artifact_ids": ["e_6ae8268033185c43abd68070"], "key_prefix": "qa-${run}-${row}-"},
+          "expect": {"success": true, "imported.0.artifact_id": "e_6ae8268033185c43abd68070", "imported.0.updated": false},
+          "save": {"key": "imported.0.playbook_key"}
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "archive"},
+          "expect": {"success": true, "action_taken": "archive"}
+        },
+        {
+          "input": {"artifact_ids": ["e_6ae8268033185c43abd68070"], "key_prefix": "qa-${run}-${row}-"},
+          "expect": {"success": false, "skipped.0.artifact_id": "e_6ae8268033185c43abd68070", "skipped.0.reason": {"contains": "draft first"}, "imported": {"length": 0}}
+        }
+      ],
+      "cleanup": [
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+        {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+      ]
+    },
+    {
+      "id": "lb306-still-works-later-import-updates-the-same-playbook",
+      "rule": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook",
+      "ticket": "LB-306",
+      "why": "still works: a first import creates a new draft (updated false); a later import of the same Enterprise Brain artifact finds our playbook by source_eb_playbook_id and updates it in place (updated true, the exact same playbook_key), rather than creating a duplicate -- the source-id matching the gap list also names. Owned draft throughout, so this is also the normal/owned-draft happy path. Uses e_6ae8efa9b9ca754e4978dc4a ('MSA IP Ownership & License Playbook'), picked after reading every OBJ_lb_playbook row's source_eb_playbook_id (154 rows, 45 already claimed) to find an Enterprise Brain playbook no earlier work on this shared test tenant had imported yet: e_6ae8f2a522a33064d45c67cd ('Testing Phswase') and e_6ae8f6cdb9ca754e49793878 ('NDA - IP Ownership Playbook (Disclosing Party)') were tried first and both turned out already owned by other, pre-existing playbooks (playbook-sgfgdu, eb-nda-ip-ownership-playbook-disclosing-party), so their own re-import is refused for us and errors the row with no answer to save from.",
+      "steps": [
+        {
+          "input": {"artifact_ids": ["e_6ae8efa9b9ca754e4978dc4a"], "key_prefix": "qa-${run}-${row}-"},
+          "expect": {"success": true, "imported.0.artifact_id": "e_6ae8efa9b9ca754e4978dc4a", "imported.0.updated": false, "imported.0.clauses": {"exists": true}},
+          "save": {"key": "imported.0.playbook_key"}
+        },
+        {
+          "input": {"artifact_ids": ["e_6ae8efa9b9ca754e4978dc4a"], "key_prefix": "qa-${run}-${row}-"},
+          "expect": {"success": true, "imported.0.updated": true, "imported.0.playbook_key": "${key}", "skipped": {"length": 0}}
+        }
+      ],
+      "cleanup": [
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "delete"}},
+        {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"missing": true}}
+      ]
+    }
+  ]
+}

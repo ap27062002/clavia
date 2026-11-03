@@ -3,27 +3,26 @@
   "key": "WORKFLOW_DEFINITION:6ae185a8dd4a2e2af451e16b",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae185a8dd4a2e2af451e16b",
-  "version": 1,
-  "cachedAt": "2026-10-31T09:44:05.651Z",
-  "source": "solution-refresh",
+  "version": 5,
+  "cachedAt": "2026-11-02T23:36:11.806Z",
+  "source": "read",
   "ref": {
-    "id": "6ae185a8dd4a2e2af451e16b",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "kind": "automation",
+    "id": "6ae185a8dd4a2e2af451e16b"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793164712408,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 4,
     "deploymentState": {
-      "deployedAt": 1793438682124,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae5b3da3687116aeda8d428",
-      "deploymentNotes": "Owner-only restore (ownerUserId == run user); unused by_member_key input removed.",
+      "deployedAt": 1793662157517,
+      "deployedBy": 109625,
+      "deployedDefinitionId": "6ae91ccdf3206e4af95ebc90",
+      "deploymentNotes": "LB-307: refuse archived, never set status, owner only. Deployed on Sujal's go.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 4,
+      "workflowVersion": 5
     },
     "description": "Restores an earlier playbook version in place, for the playbook's owner only: upserts the snapshot's clause rows, deletes the clause rows the snapshot does not hold unless a contract review cites them, and leaves version and published_version untouched.",
     "edges": [
@@ -147,7 +146,7 @@
         "fromNodeId": "n_37jtm",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_11qkf",
+        "toNodeId": "n_gjlkx",
         "type": "next"
       },
       {
@@ -159,29 +158,6 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_11qkf",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_6kthv",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_11qkf",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_gjlkx",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_6kthv",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_bb8zl",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_gjlkx",
         "priority": 0,
         "skip": false,
@@ -190,11 +166,11 @@
       }
     ],
     "id": "6ae185a8dd4a2e2af451e16b",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793438682125,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793662157518,
     "lcName": "lb | playbook.restore_version",
-    "modifiedTime": 1793438682125,
+    "modifiedTime": 1793662157518,
     "name": "LB | playbook.restore_version",
     "nodes": [
       {
@@ -334,15 +310,25 @@
               "number": {
                 "type": "number",
                 "title": "Version number"
+              },
+              "user_id": {
+                "type": "string",
+                "title": "User id"
+              },
+              "is_anonymous": {
+                "type": "string",
+                "title": "Is anonymous"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef key = txt(val('playbook_key'))\ndef rawNumber = val('number')\ndef parsed = null\nif (rawNumber instanceof Number) {\n  def d = (rawNumber as Number).doubleValue()\n  if (d == Math.floor(d)) parsed = (rawNumber as Number).longValue()\n} else {\n  def s = txt(rawNumber)\n  if (s.isLong()) parsed = (s as Long)\n}\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'playbook_key is required.'\n} else if (parsed == null) {\n  ok = 'no'\n  message = 'number is required and must be a whole number.'\n} else if (parsed < 1L) {\n  ok = 'no'\n  message = 'number must be 1 or greater.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  number: (parsed == null ? 0L : parsed)]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef normId = { v ->\n  def s = txt(v)\n  if (s.isEmpty()) return ''\n  try { return new BigDecimal(s).stripTrailingZeros().toPlainString() } catch (Exception e) { return s }\n}\ndef caller = normId(val('user_id'))\ndef anonymous = txt(val('is_anonymous')).equalsIgnoreCase('true') || caller.isEmpty() || caller == '0' || caller == '-1'\ndef key = txt(val('playbook_key'))\ndef rawNumber = val('number')\ndef parsed = null\nif (rawNumber instanceof Number) {\n  def d = (rawNumber as Number).doubleValue()\n  if (d == Math.floor(d)) parsed = (rawNumber as Number).longValue()\n} else {\n  def s = txt(rawNumber)\n  if (s.isLong()) parsed = (s as Long)\n}\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (anonymous) {\n  // LB-307: an anonymous or unidentified caller is refused before anything is read or written.\n  ok = 'no'\n  message = 'Sign in to restore a playbook version. Nothing was written.'\n} else if (key.isEmpty()) {\n  ok = 'no'\n  message = 'playbook_key is required.'\n} else if (parsed == null) {\n  ok = 'no'\n  message = 'number is required and must be a whole number.'\n} else if (parsed < 1L) {\n  ok = 'no'\n  message = 'number must be 1 or greater.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  number: (parsed == null ? 0L : parsed)]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "playbook_key": "{{ n_rftnc.outputs.playbook_key }}",
-            "number": "{{ n_rftnc.outputs.number }}"
+            "number": "{{ n_rftnc.outputs.number }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "is_anonymous": "{{ __RUN__.outputs.isAnonymousUser }}"
           }
         },
         "options": {
@@ -509,6 +495,10 @@
           },
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false,
+          "fields": [
+            "properties.number",
+            "properties.snapshot"
+          ],
           "includeTotalCount": false
         },
         "options": {
@@ -558,6 +548,9 @@
           },
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false,
+          "fields": [
+            "properties.clause_key"
+          ],
           "includeTotalCount": false
         },
         "options": {
@@ -616,10 +609,6 @@
                 "type": "integer",
                 "title": "Clauses created"
               },
-              "set_draft": {
-                "type": "string",
-                "title": "Set draft"
-              },
               "now": {
                 "type": "integer",
                 "title": "Now"
@@ -631,7 +620,6 @@
               "candidates",
               "clauses_updated",
               "clauses_created",
-              "set_draft",
               "now"
             ]
           },
@@ -677,7 +665,7 @@
               }
             }
           },
-          "code": "import groovy.json.JsonSlurper\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number')) ?: 0L\ndef caller = txt(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef rows = (val('current') ?: []) as List\ndef truncated = txt(val('current_truncated')).equalsIgnoreCase('true')\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting']\n\ndef ok = 'yes'\ndef message = ''\ndef upserts = []\ndef candidates = []\ndef updated = 0\ndef created = 0\ndef setDraft = 'no'\n\ndef version = null\nvers.each { v ->\n  def p = props(v)\n  if (num(p['number']) == wanted) version = p\n}\n\ndef snapClauses = null\nif (version != null) {\n  try {\n    def parsed = new JsonSlurper().parseText(txt(version['snapshot']))\n    if (parsed instanceof Map && parsed['clauses'] instanceof List) snapClauses = parsed['clauses'] as List\n  } catch (Exception e) {\n    snapClauses = null\n  }\n}\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'No playbook found with key ' + key + '.'\n} else if (caller.isEmpty() || txt((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) != caller) {\n  // Only the playbook's owner may restore one of its versions.\n  ok = 'no'\n  message = 'Only the owner of this playbook can restore one of its versions. Nothing was written.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has more than 500 clause rows, which this automation does not restore.'\n} else if (version == null) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has no version ' + wanted + '.'\n} else if (snapClauses == null) {\n  ok = 'no'\n  message = 'Version ' + wanted + ' of playbook ' + key + ' has a snapshot that could not be read as JSON with a clauses list.'\n} else if (snapClauses.isEmpty()) {\n  ok = 'no'\n  message = 'Version ' + wanted + ' of playbook ' + key + ' holds no clauses, so restoring it would empty the playbook.'\n} else {\n  setDraft = txt(props(pbs[0])['published_version']).isEmpty() ? 'yes' : 'no'\n  def existing = [] as Set\n  rows.each { r -> existing << txt(props(r)['clause_key']) }\n\n  // Older snapshots carry no section_order or clause_order. Order then comes from the array\n  // position, and each section takes the order of its first appearance.\n  def sectionOrders = [:]\n  def nextSectionOrder = 0L\n  def seen = [] as Set\n  snapClauses.eachWithIndex { c, index ->\n    def m = (c instanceof Map) ? c : [:]\n    def id = txt(m['id'])\n    if (id.isEmpty()) return\n    def ck = key + '-' + id\n    if (!seen.add(ck)) return\n    def section = txt(m['section'])\n    if (section.isEmpty()) section = 'General'\n    if (!sectionOrders.containsKey(section)) {\n      nextSectionOrder = nextSectionOrder + 1L\n      sectionOrders[section] = nextSectionOrder\n    }\n    def sectionOrder = num(m['section_order']) ?: (sectionOrders[section] as Long)\n    def clauseOrder = num(m['clause_order']) ?: ((index as Long) + 1L)\n    def rec = [:]\n    rec['clause_key'] = ck.toString()\n    rec['playbook'] = key.toString()\n    rec['section'] = section.toString()\n    rec['section_order'] = sectionOrder\n    rec['clause_order'] = clauseOrder\n    WORDING.each { f -> rec[f] = txt(m[f]).toString() }\n    upserts << rec\n    if (existing.contains(ck)) updated = updated + 1 else created = created + 1\n  }\n\n  if (upserts.isEmpty()) {\n    ok = 'no'\n    message = 'Version ' + wanted + ' of playbook ' + key + ' holds no clause with an id, so there is nothing to restore.'\n  } else {\n    def keep = upserts.collect { it['clause_key'] } as Set\n    existing.each { ck -> if (!ck.isEmpty() && !keep.contains(ck)) candidates << ck.toString() }\n  }\n}\n\ncandidates << '__lb_no_such_clause__'\nresult = [ok: ok.toString(), message: message.toString(), upserts: upserts, candidates: candidates,\n  clauses_updated: updated, clauses_created: created, set_draft: setDraft.toString(), now: now]",
+          "code": "import groovy.json.JsonSlurper\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef normId = { v ->\n  def s = txt(v)\n  if (s.isEmpty()) return ''\n  try { return new BigDecimal(s).stripTrailingZeros().toPlainString() } catch (Exception e) { return s }\n}\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number')) ?: 0L\ndef caller = normId(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef rows = (val('current') ?: []) as List\ndef truncated = txt(val('current_truncated')).equalsIgnoreCase('true')\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting', 'fallback_4', 'fallback_4_drafting']\n\ndef ok = 'yes'\ndef message = ''\ndef upserts = []\ndef candidates = []\ndef updated = 0\ndef created = 0\n\ndef version = null\nvers.each { v ->\n  def p = props(v)\n  if (num(p['number']) == wanted) version = p\n}\n\ndef snapClauses = null\nif (version != null) {\n  try {\n    def parsed = new JsonSlurper().parseText(txt(version['snapshot']))\n    if (parsed instanceof Map && parsed['clauses'] instanceof List) snapClauses = parsed['clauses'] as List\n  } catch (Exception e) {\n    snapClauses = null\n  }\n}\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'No playbook found with key ' + key + '.'\n} else if (caller.isEmpty() || caller == '0' || caller == '-1' || normId((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) != caller) {\n  // D1 editor gate (LB-307): only the playbook's owner may restore one of its versions.\n  ok = 'no'\n  message = 'Only the owner of this playbook can restore one of its versions. Nothing was written.'\n} else if (txt(props(pbs[0])['status']).equalsIgnoreCase('archived')) {\n  // LB-307: an archived playbook is never restored into.\n  ok = 'no'\n  message = 'Playbook ' + key + ' is archived, so no version can be restored into it. Restore it to a draft first. Nothing was written.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has more than 500 clause rows, which this automation does not restore.'\n} else if (version == null) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has no version ' + wanted + '.'\n} else if (snapClauses == null) {\n  ok = 'no'\n  message = 'Version ' + wanted + ' of playbook ' + key + ' has a snapshot that could not be read as JSON with a clauses list.'\n} else if (snapClauses.isEmpty()) {\n  ok = 'no'\n  message = 'Version ' + wanted + ' of playbook ' + key + ' holds no clauses, so restoring it would empty the playbook.'\n} else {\n  def existing = [] as Set\n  rows.each { r -> existing << txt(props(r)['clause_key']) }\n\n  // Older snapshots carry no section_order or clause_order. Order then comes from the array\n  // position, and each section takes the order of its first appearance.\n  def sectionOrders = [:]\n  def nextSectionOrder = 0L\n  def seen = [] as Set\n  snapClauses.eachWithIndex { c, index ->\n    def m = (c instanceof Map) ? c : [:]\n    def id = txt(m['id'])\n    if (id.isEmpty()) return\n    def ck = key + '-' + id\n    if (!seen.add(ck)) return\n    def section = txt(m['section'])\n    if (section.isEmpty()) section = 'General'\n    if (!sectionOrders.containsKey(section)) {\n      nextSectionOrder = nextSectionOrder + 1L\n      sectionOrders[section] = nextSectionOrder\n    }\n    def sectionOrder = num(m['section_order']) ?: (sectionOrders[section] as Long)\n    def clauseOrder = num(m['clause_order']) ?: ((index as Long) + 1L)\n    def rec = [:]\n    rec['clause_key'] = ck.toString()\n    rec['playbook'] = key.toString()\n    rec['section'] = section.toString()\n    rec['section_order'] = sectionOrder\n    rec['clause_order'] = clauseOrder\n    WORDING.each { f -> rec[f] = txt(m[f]).toString() }\n    upserts << rec\n    if (existing.contains(ck)) updated = updated + 1 else created = created + 1\n  }\n\n  if (upserts.isEmpty()) {\n    ok = 'no'\n    message = 'Version ' + wanted + ' of playbook ' + key + ' holds no clause with an id, so there is nothing to restore.'\n  } else {\n    def keep = upserts.collect { it['clause_key'] } as Set\n    existing.each { ck -> if (!ck.isEmpty() && !keep.contains(ck)) candidates << ck.toString() }\n  }\n}\n\ncandidates << '__lb_no_such_clause__'\nresult = [ok: ok.toString(), message: message.toString(), upserts: upserts, candidates: candidates,\n  clauses_updated: updated, clauses_created: created, now: now]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -911,10 +899,14 @@
               "clauses_created": {
                 "type": "number",
                 "title": "Clauses created"
+              },
+              "cited_truncated": {
+                "type": "boolean",
+                "title": "Cited truncated"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return 0L\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : 0L\n}\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number'))\ndef updated = num(val('clauses_updated'))\ndef created = num(val('clauses_created'))\ndef cands = ((val('candidates') ?: []) as List).collect { txt(it) }.findAll { !it.isEmpty() && it != '__lb_no_such_clause__' }\ndef citedRows = (val('cited') ?: []) as List\n\ndef citedKeys = [] as Set\ncitedRows.each { r ->\n  def p = (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:]\n  def pc = txt(p['playbook_clause'])\n  if (!pc.isEmpty()) citedKeys << pc\n}\n\ndef deletes = []\ndef kept = []\ncands.unique().sort().each { ck ->\n  if (citedKeys.contains(ck)) kept << ck.toString() else deletes << ck.toString()\n}\n\ndef message = 'Restored playbook ' + key + ' from version ' + wanted + ': ' + updated +\n  ' clauses updated, ' + created + ' created, ' + deletes.size() + ' deleted.'\nif (!kept.isEmpty()) {\n  message = message + ' Kept ' + kept.size() + ' clause(s) a contract review still cites: ' + kept.join(', ') + '.'\n}\nmessage = message + ' version and published_version were left unchanged.'\nresult = [message: message.toString(), delete_keys: deletes, clauses_deleted: deletes.size(), kept_cited: kept]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return 0L\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : 0L\n}\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number'))\ndef updated = num(val('clauses_updated'))\ndef created = num(val('clauses_created'))\ndef cands = ((val('candidates') ?: []) as List).collect { txt(it) }.findAll { !it.isEmpty() && it != '__lb_no_such_clause__' }\ndef citedRows = (val('cited') ?: []) as List\ndef citedTruncated = txt(val('cited_truncated')).equalsIgnoreCase('true')\n\ndef citedKeys = [] as Set\ncitedRows.each { r ->\n  def p = (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:]\n  def pc = txt(p['playbook_clause'])\n  if (!pc.isEmpty()) citedKeys << pc\n}\n\ndef deletes = []\ndef kept = []\ncands.unique().sort().each { ck ->\n  // If the citation read was cut off, a cited clause could be missed: keep every candidate.\n  if (citedTruncated || citedKeys.contains(ck)) kept << ck.toString() else deletes << ck.toString()\n}\n\ndef message = 'Restored playbook ' + key + ' from version ' + wanted + ': ' + updated +\n  ' clauses updated, ' + created + ' created, ' + deletes.size() + ' deleted.'\nif (citedTruncated && !kept.isEmpty()) {\n  message = message + ' Kept ' + kept.size() + ' clause(s) the snapshot does not hold, because more than 500 contract review rows cite this playbook and not all could be checked: ' + kept.join(', ') + '.'\n} else if (!kept.isEmpty()) {\n  message = message + ' Kept ' + kept.size() + ' clause(s) a contract review still cites: ' + kept.join(', ') + '.'\n}\nmessage = message + ' version and published_version were left unchanged.'\nresult = [message: message.toString(), delete_keys: deletes, clauses_deleted: deletes.size(), kept_cited: kept]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -931,7 +923,8 @@
               "items": "{{ n_82hmx.outputs.objects[0] }}"
             },
             "clauses_updated": "{{ n_q7fo7.outputs.result.clauses_updated }}",
-            "clauses_created": "{{ n_q7fo7.outputs.result.clauses_created }}"
+            "clauses_created": "{{ n_q7fo7.outputs.result.clauses_created }}",
+            "cited_truncated": "{{ n_82hmx.outputs.hasMore }}"
           }
         },
         "options": {
@@ -980,7 +973,9 @@
               "fallback_2": "{{ n_q7fo7.outputs.result.upserts[0].fallback_2 }}",
               "fallback_2_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_2_drafting }}",
               "fallback_3": "{{ n_q7fo7.outputs.result.upserts[0].fallback_3 }}",
-              "fallback_3_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_3_drafting }}"
+              "fallback_3_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_3_drafting }}",
+              "fallback_4": "{{ n_q7fo7.outputs.result.upserts[0].fallback_4 }}",
+              "fallback_4_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_4_drafting }}"
             }
           },
           "skipUpdate": false
@@ -1050,93 +1045,16 @@
       },
       {
         "context": {
-          "appName": "if_else",
-          "resourceName": "if_else_condition",
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "nlfd7-1",
-        "id": "n_11qkf",
-        "index": 16,
-        "inputs": {
-          "filters": [
-            {
-              "property": "{{ n_q7fo7.outputs.result.set_draft }}",
-              "filter": {
-                "operator": "EQUAL",
-                "value": "yes"
-              }
-            }
-          ],
-          "operator": "AND"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Nothing published yet?",
-        "title": "Condition",
-        "type": "IF_ELSE"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_11qkf@nlfd7-1@y",
-        "id": "n_6kthv",
-        "index": 17,
-        "inputs": {
-          "recordId": "{{ n_9umat.outputs.result.playbook_key }}",
-          "writeThroughSessionVariables": false,
-          "object_type": "OBJ_lb_playbook",
-          "skipIfBlank": false,
-          "skipPermissionCheck": false,
-          "updateFields": [
-            {
-              "fieldName": "properties.status",
-              "actionType": "SET",
-              "setValue": "draft"
-            },
-            {
-              "fieldName": "properties.updated_at",
-              "actionType": "SET",
-              "setValue": "{{ n_q7fo7.outputs.result.now }}"
-            }
-          ],
-          "skipSchemaValidation": true,
-          "unsetIfNull": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Stamp the playbook and mark it a draft",
-        "title": "Update an existing record's fields",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_11qkf@nlfd7-1@n",
         "id": "n_gjlkx",
-        "index": 18,
+        "index": 16,
         "inputs": {
           "recordId": "{{ n_9umat.outputs.result.playbook_key }}",
           "writeThroughSessionVariables": false,
@@ -1174,7 +1092,7 @@
         "fallbackMode": "STOP",
         "groupId": "nlfd7-1",
         "id": "n_bb8zl",
-        "index": 19,
+        "index": 17,
         "inputs": {
           "result": {
             "success": true,
@@ -1217,7 +1135,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 5,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

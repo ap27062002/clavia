@@ -27,6 +27,9 @@ no-code-yet`, for two gaps. First, the delete is to run in an automation that ch
 (obj-lb-playbook.r.every-write-checks-the-editor); today the browser deletes the row unchecked
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Second, a clause delete is to ask
 first, as a section delete does; today the bin on a clause deletes at once.
+For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
+so this page keeps `ours: no-code-yet`.
 
 The clauses after it are numbered again (obj-lb-playbook-clause.r.order-is-worked-out-on-each-save),
 and a section left with no clause is gone (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share).

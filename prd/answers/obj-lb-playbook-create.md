@@ -30,6 +30,14 @@ row and refuses a person who holds no Legal role or Admin
 (fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
+On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
+anyone who holds neither the Legal role nor an Admin role, and writes nothing
+(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
+be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
+already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
+It makes a draft at version 1 with one empty clause under General. Which stored roles count as Admin, Senior and Junior
+is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team-creates).
+
 (from [part-2-playbooks/obj-lb-playbook/create.md](../part-2-playbooks/obj-lb-playbook/create.md))
 
 ## 2. Rules it follows
@@ -42,13 +50,13 @@ row and refuses a person who holds no Legal role or Admin
 #### obj-lb-playbook.create.r.only-the-legal-team-creates · Only someone on the Legal team may create a playbook
 **If** the person who asks to create a playbook holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse and write nothing; a Non-Legal person may only view the playbooks shared with them.
 - Status: decided; open: q.obj-lb-playbook-who-may-create.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today anyone signed in may
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
 - Example obj-lb-playbook.create.x.a-requester-is-refused: Given Raj works in Sales and holds no Legal role. When Raj calls the create automation directly. Then the call is refused, and no playbook is made.
 
 #### obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook · A Non-Legal person is not offered New Playbook
 **While** the signed-in person holds no Legal role, **the system shall** not show New Playbook, nor its Build with AI and Build manually ways, on the Playbooks list; a direct call is still refused (obj-lb-playbook.create.r.only-the-legal-team-creates).
 - Status: decided; open: q.obj-lb-playbook-new-playbook-hidden-for-non-legal.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today anyone signed in may
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
 - Example obj-lb-playbook.create.x.nora-sees-no-new-playbook: Given Nora works in Sales and holds no Legal role. When Nora opens the Playbooks list. Then there is no New Playbook button, and the empty list offers none.
 
 #### obj-lb-playbook.create.r.a-second-press-does-nothing · A second press while a create runs makes nothing more
