@@ -1,4 +1,4 @@
-// The four playbook automations the app calls, one wrapper each.
+// The playbook automations the app calls, one wrapper each.
 //
 // Each wrapper names its own typed input, maps it to the automation's snake_case
 // parameters, and hands them to `useCallable` from ./callable — which owns the envelope,
@@ -14,16 +14,22 @@ import { useCallback } from 'react'
 
 import type {
   ArchivePlaybookInput,
+  CreatePlaybookInput,
   DuplicatePlaybookInput,
+  EditPlaybookInput,
   PublishPlaybookInput,
   RestorePlaybookVersionInput,
+  SavePlaybookChatIdInput,
 } from './automationTypes'
 import { type AutomationOutcome, useCallable } from './callable'
 import {
   ARCHIVE_PLAYBOOK,
+  CREATE_PLAYBOOK,
   DUPLICATE_PLAYBOOK,
+  EDIT_PLAYBOOK,
   PUBLISH_PLAYBOOK,
   RESTORE_PLAYBOOK_VERSION,
+  SAVE_PLAYBOOK_CHAT_ID,
 } from './callables'
 
 /** A clause the publish validation refused, and which of its wordings are empty. */
@@ -178,4 +184,83 @@ export function useRestorePlaybookVersion() {
   )
 
   return { restore, isPending, error, reset }
+}
+
+/** A clause a playbook edit wrote, by key and record id. */
+export type EditedClause = { clause_key: string; id: string }
+
+export type EditPlaybookResult = AutomationOutcome & {
+  playbook_key?: string
+  created?: EditedClause[]
+  updated?: EditedClause[]
+  deleted?: EditedClause[]
+}
+
+/**
+ * One change to a playbook, through `LB | playbook.edit`: its name, its description, or its
+ * clauses and sections (obj-lb-playbook.r.every-write-checks-the-editor).
+ *
+ * Only the owner may edit: an anonymous caller, an unknown key, anyone else, and an archived
+ * playbook are refused, and so are a blank name, a blank or taken section name and a fifth
+ * fallback. A refusal writes nothing and is thrown with the automation's own sentence. The
+ * caller builds `input` with `editOpInput` (@/clavia/playbooks/playbookEdits): every value a
+ * string, lists and objects as JSON.
+ */
+export function usePlaybookEdit() {
+  const { call, isPending, error, reset } = useCallable<EditPlaybookResult, EditPlaybookInput>(
+    EDIT_PLAYBOOK,
+    'This change could not be saved.',
+  )
+  return { edit: call, isPending, error, reset }
+}
+
+export type CreatePlaybookResult = AutomationOutcome & {
+  playbook_key?: string
+  /** the playbook row's record id */
+  id?: string
+}
+
+/**
+ * A blank draft playbook, through `LB | playbook.create`: version 1, no name or description,
+ * one empty clause under General, owned by the signed-in person.
+ *
+ * Only the Legal team (a Legal role, or Admin) may create; anyone else is refused and nothing
+ * is written. When the clause write fails after the playbook row is made, the refusal still
+ * carries `playbook_key` (read it with `failureResult`): the draft is there, with no clause.
+ */
+export function useCreatePlaybookDraft() {
+  const { call, isPending, error, reset } = useCallable<CreatePlaybookResult, CreatePlaybookInput>(
+    CREATE_PLAYBOOK,
+    'This playbook could not be created.',
+  )
+  const create = useCallback(
+    (input: { playbookKey?: string } = {}) => call({ playbook_key: input.playbookKey ?? '' }),
+    [call],
+  )
+  return { create, isPending, error, reset }
+}
+
+export type SavePlaybookChatIdResult = AutomationOutcome & {
+  /** `saved`, `already_saved` (another chat was stored first and stays), or `none`. */
+  action_taken?: string
+  playbook_key?: string
+  /** the chat id the playbook keeps now: the first one stored */
+  chat_id?: string
+}
+
+/**
+ * Keep a playbook's chat on the playbook (obj-lb-playbook.save-chat-id), through
+ * `LB | playbook.save_chat_id`. The owner only; the first id stored stays, so a second save
+ * answers `already_saved` with the id that is kept.
+ */
+export function useSavePlaybookChatId() {
+  const { call, isPending, error, reset } = useCallable<SavePlaybookChatIdResult, SavePlaybookChatIdInput>(
+    SAVE_PLAYBOOK_CHAT_ID,
+    'This chat could not be saved on the playbook.',
+  )
+  const saveChatId = useCallback(
+    (input: { playbookKey: string; chatId: string }) => call({ playbook_key: input.playbookKey, chat_id: input.chatId }),
+    [call],
+  )
+  return { saveChatId, isPending, error, reset }
 }

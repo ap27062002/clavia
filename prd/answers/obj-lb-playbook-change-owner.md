@@ -61,7 +61,7 @@ not built.
 #### obj-lb-playbook.change-owner.r.who-may-be-the-new-owner · The new owner must hold a Legal role
 **If** the person picked as the new owner holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse the hand-over and write nothing.
 - Status: decided; open: q.obj-lb-playbook-new-owner-who.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today anyone signed in may: the create automation refuses anyone else, and the app does not call it yet
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
 - Example obj-lb-playbook.change-owner.x.a-requester-picked: Given Raj works in Sales and holds no Legal role. When Ana picks Raj as the new owner of "Vendor MSA". Then the hand-over is refused, and Ana stays the owner.
 
 #### obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over · A hand-over resets the playbook's chat

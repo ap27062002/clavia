@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.name, obj-lb-p
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -30,21 +29,17 @@ with one empty clause under General, and it opens with the cursor in its title. 
 this action: it opens a chat, and the playbook it makes is made by
 obj-lb-playbook.lb-playbook-import-from-eb.
 
-**Today the browser makes the playbook row and its clause row on its own**, and nothing checks the Legal role
-(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({"; the
-today rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided every write goes
-through an automation that checks the person (obj-lb-playbook.r.every-write-checks-the-editor), and
-that only the Legal team creates. So this page is the target; the gap is
-f.playbook-writes-skip-the-editor-check. The owner is whoever made it
+Build manually asks `LB | playbook.create` for the draft, which makes the playbook row and its clause
+row and refuses a person who holds no Legal role or Admin
+(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
-`LB | playbook.create` now does this on the server (LB-300). It refuses an anonymous caller, then
+On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
 anyone who holds neither the Legal role nor an Admin role, and writes nothing
 (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
 be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
 already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
-It makes a draft at version 1 with one empty clause under General. Nothing in the app calls it yet,
-so the page keeps its `ours: no-code-yet` mark. Which stored roles count as Admin, Senior and Junior
+It makes a draft at version 1 with one empty clause under General. Which stored roles count as Admin, Senior and Junior
 is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team-creates).
 
 ## 2. Rules
@@ -58,14 +53,14 @@ ears: event
 uses: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.status]
 cases: [create]
 states: [obj-lb-playbook.s.draft]
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.create.x.ana-builds-by-hand]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/NewPlaybookDialog.tsx "blankClause(newClauseKey(pbKey), 'General')"
+  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"
   - fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`"
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "('playbook-' + token())"
 ```

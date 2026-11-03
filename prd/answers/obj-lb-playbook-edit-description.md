@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder)" on Playbook sheet (under the title, on the newest version; read only while the playbook is archived (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only)).
 - **Where the code starts it:** `screen.playbook-view.description`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 3 (2 decided, 1 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -24,14 +24,11 @@ An editor types in the description box under the playbook's title on its sheet. 
 playbook should be used, and the agent reads it to pick a playbook for a contract. The sheet saves
 it shortly after typing stops, with the playbook's last change.
 
-**Today the browser writes the row itself**
-(fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })"; the today
-rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
-automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor). So this page is
-the target.
-On the server, op `set_description` of the edit automation writes the description only when it
-differs from the stored one (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "case 'set_description':"). No screen calls it yet, which is why
-the mark `ours: no-code-yet` stays.
+The sheet sends it to `LB | playbook.edit` (op `set_description`), which refuses anyone but the owner
+and an archived playbook
+(fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }"; obj-lb-playbook.r.every-write-checks-the-editor).
+On the server, op `set_description` writes the description only when it differs from the stored one
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "case 'set_description':").
 
 (from [part-2-playbooks/obj-lb-playbook/edit-description.md](../part-2-playbooks/obj-lb-playbook/edit-description.md))
 
@@ -39,7 +36,7 @@ the mark `ours: no-code-yet` stays.
 
 #### obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops · The description is saved after typing stops, only when it was edited here
 **When** an editor stops typing in the description, **the system shall** save it with the playbook's last change, and shall write the description only when it was edited on this sheet, so an agent's change to it in the meantime stands; an empty description is saved empty and shows the box's hint.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: today; open: q.obj-lb-playbook-server-keeps-todays-details.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.edit-description.x.ana-writes-when-to-use-it: Given Ana owns the draft "Vendor MSA" with no description. When Ana types "Use for SaaS vendors over 50k a year" and stops typing. Then the description is saved, with the playbook's last change; read back: the playbook, opened again, shows the description, and the list's search finds "Vendor MSA" by "SaaS vendors".
 - Example obj-lb-playbook.edit-description.x.the-agent-wrote-it-meanwhile: Given Ana has "Vendor MSA" open on its sheet and is typing in a clause. When the agent changes the description from the chat, and then Ana's clause edit saves. Then the agent's description stands, because Ana did not edit the description here; read back: the playbook, opened again, has the agent's description and Ana's clause edit.
@@ -78,9 +75,9 @@ None: no history rule names this action.
 - **changed-while-open**: [obj-lb-playbook.edit-description.x.the-agent-wrote-it-meanwhile](../part-2-playbooks/obj-lb-playbook/edit-description.md). Given Ana has "Vendor MSA" open on its sheet and is typing in a clause. When the agent changes the description from the chat, and then Ana's clause edit saves. Then the agent's description stands, because Ana did not edit the description here; read back: the playbook, opened again, has the agent's description and Ana's clause edit.
 - **copy**: n/a, a copy takes the source's description once (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries); later edits do not reach it.
 - **deleted-link**: [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; open: q.obj-lb-playbook-save-after-a-real-delete).
-- **empty-input**: [obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops](../part-2-playbooks/obj-lb-playbook/edit-description.md) · The description is saved after typing stops, only when it was edited here (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
+- **empty-input**: [obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops](../part-2-playbooks/obj-lb-playbook/edit-description.md) · The description is saved after typing stops, only when it was edited here (today; open: q.obj-lb-playbook-server-keeps-todays-details).
 - **outside**: n/a, nothing leaves Legal Brain.
-- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
+- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
 - **time**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
@@ -92,7 +89,7 @@ None: no row on its page says the screen and the system disagree.
 
 - [obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The copy carries the name, the description, what it applies to and the clauses, and nothing about who sees it (today).
 - [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; open: q.obj-lb-playbook-save-after-a-real-delete).
-- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
+- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
 

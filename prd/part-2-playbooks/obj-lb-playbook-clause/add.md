@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook-clause.f.record-id, obj-lb-playbook-clause.f.cla
 writes_history: []
 edits_kinds: []
 reads: [obj-lb-playbook]
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -27,13 +26,11 @@ old_ids: []
 ## 1. What it does
 An editor adds a blank clause to the playbook sheet: after a clause, at the end of a section, or as
 the first clause of a new section. The Undo after a delete also comes here, because it writes the
-deleted clauses again. Marked `ours: no-code-yet`: the new row is to be made by an automation that first checks the
-person is an editor (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser makes it,
-unchecked (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Where the new clause
+deleted clauses again. The new row is made by `LB | playbook.edit` (op `add_clause`), which first checks the
+person owns the playbook and that it is not archived (obj-lb-playbook.r.every-write-checks-the-editor;
+obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). It refuses a key already on the
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). Where the new clause
 lands and what it holds stay as written here.
-Op `add_clause` of the edit automation is that automation, deployed; it refuses a key already on the
-playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). The sheet does not call it
-yet, so `ours: no-code-yet` stays on this page.
 
 A section is not a record (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so
 adding a section is adding one clause under a new section name. Each add starts
@@ -50,7 +47,7 @@ ears: event
 uses: [obj-lb-playbook-clause.f.section, obj-lb-playbook-clause.f.clause-key]
 cases: [empty-input]
 states: []
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook-clause.add.x.a-clause-after-liability, obj-lb-playbook-clause.add.x.the-first-clause-of-an-empty-playbook]
@@ -60,7 +57,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => p.clauses.splice(p.clauses.findIndex((x) => x.id === after.id) + 1, 0, c))"
   - fe:clavia/playbooks/PlaybookView.tsx "const section = secName && names.includes(secName) ? secName : (names[names.length - 1] ?? 'General')"
   - fe:data/playbooks.ts "export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "if (!have) {"
+  - fe:clavia/playbooks/playbookEdits.ts "return { op: 'add_clause', clauseKey: c.id, section, afterKey, fields: clauseWords(c) }"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "at = list.findIndexOf { it.key == after } + 1"
 ```
 
@@ -109,7 +106,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) }"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "rowsRef.current.delete(was.id)"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "deletedRef.current.delete(op.clauseKey)"
   - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def pc = txt(p['playbook_clause'])"
 ```
 

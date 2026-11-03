@@ -80,7 +80,7 @@ The owner copies the playbook as it reads now, or the older version on screen.
 #### obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy · Only someone on the Legal team may copy a playbook
 **If** a person who holds no Legal role asks to copy a playbook, **then the system shall** refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them.
 - Status: decided; open: q.obj-lb-playbook-non-legal-clone.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today anyone signed in may: the create automation refuses anyone else, and the app does not call it yet
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in
 - Example obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone: Given Ana's "Vendor MSA" is published to the workspace; Nora works in Sales, holds no Legal role, and may see it. When Nora asks to clone "Vendor MSA". Then the copy is refused, and nothing is written; Nora can still read "Vendor MSA" and download it.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone · The owner's unsaved typing is saved before the copy

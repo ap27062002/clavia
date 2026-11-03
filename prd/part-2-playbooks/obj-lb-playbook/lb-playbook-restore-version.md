@@ -221,11 +221,12 @@ examples: [obj-lb-playbook.lb-playbook-restore-version.x.ben-typed-into-a-remove
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const saved = await updateClause(have.id, row)"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
 ```
 
-Today the sheet writes over the row it holds, so what the platform does with an update of a removed
-row is not known (f.playbook-save-over-a-removed-clause). When nothing is unsaved, an open sheet just
+Today `LB | playbook.edit` refuses an edit of a clause that is not on the playbook and writes nothing;
+the sheet keeps the typing and shows its words, which do not yet name the restore
+(f.playbook-save-over-a-removed-clause). When nothing is unsaved, an open sheet just
 shows the restore (obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved).
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.the-restore-keeps-the-automations-checks · The restore keeps the automation's own refusals

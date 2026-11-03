@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the playbook's name, typed over where it is written (Rename, the tooltip)" on Playbook header and title menu (the header, beside a chat or after Rename in the title menu, on the newest version only; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed)); "Rename" on Playbook header and title menu (the title menu, on the newest version, while the playbook is not archived. Decided: for every editor (obj-lb-playbook.rename); today for the owner alone, a gap); "the title, typed into; Untitled playbook when empty" on Playbook sheet (the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed)); "Playbook name (the aria-label); Untitled playbook when empty" on Rename Playbook (the dialog's field; Enter saves); "Rename" on Rename Playbook (the foot of the dialog, on the right); "Undo, on Renamed to “<name>”" on Rename Playbook (the message after a rename).
 - **Where the code starts it:** `screen.rename-playbook-dialog.rename`, `screen.rename-playbook-dialog.name`, `screen.rename-playbook-dialog.undo`, `screen.playbook-artifact.name`, `screen.playbook-artifact.rename`, `screen.playbook-view.title`.
-- **Its own rules:** 7 (7 decided).
+- **Its own rules:** 7 (6 decided, 1 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -24,13 +24,9 @@ A playbook is renamed in the Rename dialog from the list's row menu, in the name
 header (Rename in the title menu puts the cursor there), or in the title on the sheet. Each writes
 the name and the last change.
 
-Today the name goes straight from the browser into the row
-(obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
-automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor), and today's
-browser checks move into it. So this page is the target.
-The server half is built: op `rename` of the edit automation trims the name and writes it with the
-last change (obj-lb-playbook.r.every-write-checks-the-editor says who it refuses). The app still
-renames through the browser, so this page keeps `ours: no-code-yet`.
+Each of them sends the name to `LB | playbook.edit` (op `rename`), which trims the name, writes it alone
+with the last change, and refuses anyone but the owner, an archived playbook and a blank name, writing nothing
+(obj-lb-playbook.r.every-write-checks-the-editor).
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one
 (obj-lb-playbook.rename.r.a-blank-name). The agent finds a published playbook by its current name,
@@ -43,7 +39,7 @@ so renaming one renames it for the agent at once
 
 #### obj-lb-playbook.rename.r.rename-writes-the-name · Rename writes the new name and the last change, and nothing else
 **When** an editor renames a playbook, **the system shall** write the new name, with spaces at the ends taken off, and stamp the last change, and keep every other field as it is stored at that moment.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: today; open: q.obj-lb-playbook-server-keeps-todays-details.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.rename.x.ana-renames-from-the-list: Given Ana owns the draft "NDA". When Ana opens Rename Playbook from its row, types "Mutual NDA " and presses Rename. Then the name is "Mutual NDA", and the row glows; "Renamed to “Mutual NDA”" shows with Undo; read back: the Playbooks list, read again, shows "Mutual NDA", last updated now.
 - Example obj-lb-playbook.rename.x.the-agent-renamed-it-meanwhile: Given Ana has "NDA" open on its sheet, and is typing in a clause. When the agent renames it "NDA (mutual)" from the chat, and Ana's clause edit saves after. Then Ana's save keeps the name "NDA (mutual)", because she did not edit the name; read back: the playbook, opened again, is named "NDA (mutual)" and has Ana's clause edit.

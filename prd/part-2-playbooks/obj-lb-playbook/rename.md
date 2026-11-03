@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.name, obj-lb-playbook.f.updated-at]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -29,13 +28,9 @@ A playbook is renamed in the Rename dialog from the list's row menu, in the name
 header (Rename in the title menu puts the cursor there), or in the title on the sheet. Each writes
 the name and the last change.
 
-Today the name goes straight from the browser into the row
-(obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
-automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor), and today's
-browser checks move into it. So this page is the target.
-The server half is built: op `rename` of the edit automation trims the name and writes it with the
-last change (obj-lb-playbook.r.every-write-checks-the-editor says who it refuses). The app still
-renames through the browser, so this page keeps `ours: no-code-yet`.
+Each of them sends the name to `LB | playbook.edit` (op `rename`), which trims the name, writes it alone
+with the last change, and refuses anyone but the owner, an archived playbook and a blank name, writing nothing
+(obj-lb-playbook.r.every-write-checks-the-editor).
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one
 (obj-lb-playbook.rename.r.a-blank-name). The agent finds a published playbook by its current name,
@@ -53,14 +48,14 @@ ears: event
 uses: [obj-lb-playbook.f.name, obj-lb-playbook.c.may-edit]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.rename.x.ana-renames-from-the-list, obj-lb-playbook.rename.x.the-agent-renamed-it-meanwhile]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/playbookRowDialogs.tsx "name: to, updated_at: Date.now() })"
+  - fe:clavia/playbooks/playbookRowDialogs.tsx "await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })"
   - fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "pbUpdates << set('name', str(v('name')))"
 ```
@@ -154,7 +149,7 @@ sources:
 ```
 
 Today Rename and the sheet's title stay open on an archived playbook (f.playbook-archived-name-editable).
-`LB | playbook.edit` refuses the rename on the server, but the screens do not call it yet.
+The screens now send the rename to `LB | playbook.edit`, which refuses it on the server.
 
 #### obj-lb-playbook.rename.r.the-dialog-offers-undo · The Rename dialog offers Undo, which writes the old name back
 **When** a rename from the dialog is written, **the system shall** close the dialog, make the row glow and say "Renamed to “<name>”" with Undo; Undo writes the old name back, and says "The old name could not be put back." when it fails.

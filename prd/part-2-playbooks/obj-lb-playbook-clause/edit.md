@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook-clause.f.title, obj-lb-playbook-clause.f.startin
 writes_history: []
 edits_kinds: []
 reads: [obj-lb-playbook]
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -27,13 +26,11 @@ old_ids: []
 ## 1. What it does
 An editor types into a clause on the playbook sheet: its title, its Starting Position, what is Not
 acceptable, and up to four fallbacks. They can also add an empty fallback card or delete one. The
-words are saved a moment after typing stops. Marked `ours:
-no-code-yet`: the words are to be saved by an editor-checked automation
-(obj-lb-playbook.r.every-write-checks-the-editor), and today the browser saves them with no check
-(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Which fields an edit writes stays
-as written here.
-The server side exists as op `edit_clause` of the edit automation, and it refuses a field it does not
-know (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Unknown clause field: "). Until the sheet calls it, the page stays `ours: no-code-yet`.
+words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_clause`), which
+refuses anyone but the owner and an archived playbook
+(obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
+It also refuses a field it does not know
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Unknown clause field: "). Which fields an edit writes stays as written here.
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.
@@ -49,15 +46,15 @@ ears: event
 uses: [obj-lb-playbook-clause.f.title, obj-lb-playbook-clause.f.starting-position, obj-lb-playbook-clause.f.not-acceptable]
 cases: [same-time]
 states: []
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook-clause.edit.x.ana-softens-liability]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const edited = editedSince(want, was)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const row = { ...toPayload(have), ...edited } as typeof want"
+  - fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }"
+  - fe:clavia/playbooks/playbookEdits.ts "a clause's changed words only, a section renamed once rather than each of"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "List fs = WORDING.findAll { f2.containsKey(it) }"
 ```
 
@@ -106,7 +103,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "if (clauseChanged(have, row)) {"
+  - fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }"
   - fe:clavia/playbooks/playbookModel.ts "fallbacks: fallbacks.slice(0, last + 1),"
 ```
 
@@ -152,7 +149,7 @@ examples: [obj-lb-playbook-clause.edit.x.drafting-stays-after-an-edit]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "What the clause covers. Stored, not shown."
-  - fe:clavia/playbooks/usePlaybookEditor.ts "Only what was edited HERE since the last save is written, field by field, on top of"
+  - fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }"
 ```
 
 ## 3. Examples
