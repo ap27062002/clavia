@@ -20,6 +20,9 @@
 //     unknown, not the default.
 import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
+import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
+import { compareInput } from '@/clavia/intake/compareRun'
+import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
@@ -153,6 +156,7 @@ import {
   useRouteRequest,
   useSoftDeleteRequest,
   useChangeDocument,
+  useCompareDocuments,
   unresolvedComments,
   counterpartyEdit,
   counterpartyNameEdit,
@@ -221,6 +225,16 @@ const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 /** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). */
 const wordLabel = (d: IntakeDocument) => (d.locked ? 'Open in Word (read only)' : 'Open in Word')
+/** Open in Word reads the document's working version. A comparison is saved as a Word file now
+ *  (LB-194); one saved before that is a PDF, with no Word file behind it, so Word is not offered for it */
+const redlineLatest = (d: IntakeDocument) => {
+  const v = d.versions[d.versions.length - 1]
+  return !!v && isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
+}
+const NO_WORD_FOR_REDLINE = 'Saved as a PDF before comparisons were Word files. Compare again to open it in Word.'
+/** A menu's Open in Word, off for an old PDF comparison, says why on hover (LB-194). */
+const wordWhy = (d: IntakeDocument, items: MenuEntry[]): MenuEntry[] =>
+  redlineLatest(d) ? items.map((e) => ('label' in e && e.label === wordLabel(d) ? { ...e, why: NO_WORD_FOR_REDLINE } : e)) : items
 /** Points a tab opened at the click to `url`, cut off from this page; a new tab when it was blocked. */
 const sendTab = (tab: Window | null, url: string) => {
   if (!tab) return void window.open(url, '_blank', 'noopener,noreferrer')
@@ -286,7 +300,19 @@ interface Said {
 const SAID_KINDS = ['reply', 'note']
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
-type LiveVersion = DocVersion & { url?: string; position?: number }
+type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[] }
+
+/** One paragraph of a saved comparison, as the reference paints it (`paintComparison`): a
+ *  heading stays a heading, and `rqp-rl` gives the struck and new words their tint. */
+function RedlineLine({ row }: { row: RedlineRow }) {
+  // screen readers do not announce <del>/<ins>: `.rqp-rl` gives each a hidden spoken label in CSS,
+  // which stays out of the page's text (a comment's quote, a selection)
+  const marks = row.spans.map((sp, j) => (sp.k === 'del' ? <del key={j}>{sp.s}</del> : sp.k === 'ins' ? <ins key={j}>{sp.s}</ins> : sp.s))
+  // the document's headings sit under the page's own h1, so they are drawn one level down
+  if (row.t === 'h1') return <h2 className="doc-h1 rqp-rl">{marks}</h2>
+  if (row.t === 'h2' || row.t === 'h3') return <h3 className="doc-h2 rqp-rl">{marks}</h3>
+  return <p className="doc-p rqp-rl">{marks}</p>
+}
 
 /**
  * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
@@ -351,6 +377,11 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       n: v.number,
       approved: v.approved,
       note: v.note,
+      // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
+      // `cmp` set on every redline version — even one whose rows can't be read — so Compare
+      // never offers it as a side (the automation refuses one)
+      redline: redlineRows(v.redline),
+      cmp: v.is_redline || undefined,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
       blocks: (v.content ?? '')
@@ -590,6 +621,7 @@ function DocRow({
   d,
   cpName,
   on,
+  shown,
   onOpen,
   onVersions,
   onMore,
@@ -597,6 +629,8 @@ function DocRow({
   d: IntakeDocument
   cpName: string | null
   on: boolean
+  /** the version on screen for the open document, its latest for any other (the reference's docRow): the pill says it */
+  shown: number
   onOpen: () => void
   onVersions: (anchor: HTMLElement) => void
   onMore: (anchor: HTMLElement) => void
@@ -642,7 +676,7 @@ function DocRow({
             onVersions(e.currentTarget)
           }}
         >
-          v{d.versions.length}
+          v{shown + 1}
           <span className="rqp-dc-chev">
             <I d={DOWN} size={12} />
           </span>
@@ -663,7 +697,10 @@ function DocRow({
   )
 }
 
-/** Compare in the version menu: hidden until the book has it in and its automation is bound. */
+/** Compare in the version menu (LB-194). Built and bound, and HIDDEN: `Legal Document | Compare`
+ *  reads both sides' text through `/api/doc`, which orbit UAT does not serve (LB-76), so every
+ *  run refuses there. Turn it on once `/api/doc` answers and the book has Compare in
+ *  (feat.intake-documents.scope.compare is `out`). */
 const COMPARE_IN_VERSION_MENU = false
 /** Review v{n} as {side}’s Changes in the version menu: hidden until compare is available
  *  (asked 2026-11-02). It needs both versions' text, which only a compare can give today. */
@@ -795,6 +832,10 @@ export default function RequestPage() {
   const newVersionFor = useRef<{ d: IntakeDocument } | null>(null)
   // the file picked for Upload a New Version, while its dialog is open
   const [versionUp, setVersionUp] = useState<{ d: IntakeDocument; file: File } | null>(null)
+  // COMPARE (LB-194), behind COMPARE_IN_VERSION_MENU: the side the dialog opens on, while open
+  const [compareFrom, setCompareFrom] = useState<Side | null>(null)
+  const { compareDocuments } = useCompareDocuments()
+  const compareGate = useOneAtATime()
   const newVersionInput = useRef<HTMLInputElement>(null)
   // Review as their changes: the rounds made on this page, by document, the one open, and the
   // decisions on its points (by `docId:v`). On the page only — where a round is stored is a
@@ -1129,6 +1170,37 @@ export default function RequestPage() {
     return done
   }
 
+  /** Compare from a document's menu: with fewer than two versions to pick from, the
+   *  reference's sentence instead of a dialog that has nothing to offer. */
+  const openCompare = (d: IntakeDocument, k: number) => {
+    if (comparableVersions(docs).length < 2) return void toast('Upload another version or document to compare.')
+    // by id: the ⋯ menu keeps the document it opened on, and the list may have been rebuilt since
+    const di = docs.findIndex((x) => x.id === d.id)
+    if (di < 0) return void toast('That document is no longer on this request.')
+    setCompareFrom({ di, k })
+  }
+
+  /** One Compare (LB-194): the redline lands as a new document or the next version, and the
+   *  documents and Activity are read again so it shows without a reload. */
+  const runCompare = async (a: Side, b: Side, asVersion: boolean, name: string) => {
+    const input = compareInput(docs, a, b, asVersion, name)
+    if ('refused' in input) return void toast.error(input.refused)
+    try {
+      const made = await compareDocuments(input)
+      const title = made.title ?? 'the document'
+      toast.success(
+        asVersion
+          ? made.versionN != null
+            ? `The redline is v${made.versionN} of ${title}`
+            : `The redline is the latest version of ${title}`
+          : `${made.title ?? 'The redline'} is now beside the other documents`,
+      )
+    } catch (failure) {
+      toast.error('These versions could not be compared', { description: failureMessage(failure, 'Legal Document | Compare did not finish.'), duration: 12000 })
+    }
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+  }
+
   const reroute = () => routeGate.run(rerouteOnce)
 
   const rerouteOnce = async () => {
@@ -1335,7 +1407,8 @@ export default function RequestPage() {
   // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
   // the preview has to be the document, to the space. Its stored text is only the fallback when
   // the file cannot be fetched or drawn.
-  const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') ? ver.url : undefined
+  // a comparison is drawn from its marks (RedlineLine), not through the Word preview of its file
+  const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') && !(ver as LiveVersion).redline?.length ? ver.url : undefined
   const [docx, setDocx] = useState<{ url: string; state: DocxState } | null>(null)
   const docxState = docxUrl && docx?.url === docxUrl ? docx.state : docxUrl ? 'loading' : undefined
   const showDocx = !!docxUrl && docxState !== 'failed'
@@ -1783,6 +1856,8 @@ export default function RequestPage() {
    * after the await.
    */
   const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
+    // a comparison has no editable doc behind it: its stored copy (the PDF, or the redline itself) is the file
+    if (isRedlineVersion(v)) return await storedCopy(d, v)
     // the number on screen names the file; the stored position is what the automation reads
     const n = d.versions.indexOf(v) + 1
     const name = `${safeFileName(titleOf(d), 'Document')} v${n}.docx`
@@ -1828,7 +1903,11 @@ export default function RequestPage() {
         }
         tab?.close()
         if (result.code === SHAREPOINT_NOT_SET_UP) {
-          toast.info('SharePoint is not set up for this workspace, so here is the Word file instead.')
+          toast.info(
+            isRedlineVersion(v)
+              ? 'SharePoint is not set up for this workspace, so here is the comparison instead.'
+              : 'SharePoint is not set up for this workspace, so here is the Word file instead.',
+          )
           return await wordFile(d, v)
         }
         toast.error(result.error || 'Could not open it in Word. Try again.')
@@ -1842,11 +1921,21 @@ export default function RequestPage() {
   // the version as stored: its file when it has one (named by its own type), its text otherwise,
   // and nothing at all rather than an empty file
   const storedCopy = async (d: IntakeDocument, v: LiveVersion) => {
-    const base = safeFileName(v.file ?? titleOf(d), 'Document')
+    // a comparison's stored name is the automation's ("<title> — v1 vs v3 <stamp>.docx"): it is saved
+    // under the document's own name instead, so a typed name or a rename is what lands on disk
+    const ext = (v.file ?? '').match(/\.[a-z0-9]+$/i)?.[0] ?? ''
+    const n = d.versions.indexOf(v) + 1
+    const base = isRedlineVersion(v)
+      ? safeFileName(`${titleOf(d)}${d.versions.length > 1 ? ` v${n}` : ''}${ext}`, 'Comparison')
+      : safeFileName(v.file ?? titleOf(d), 'Document')
     let name: string | null = base
+    // a comparison with no stored file (or a stale link) is saved from its redline, as a file Word opens
+    const redlineFile = () => saveBlob(redlineWordFile(titleOf(d), v.redline!), (name = `${safeFileName(titleOf(d), 'Comparison')}.doc`))
     if (v.url) name = await saveFromUrl(v.url, base)
+    else if (v.redline?.length) redlineFile()
     else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), (name = `${base}.txt`))
     else return void toast.info('This version has no file and no text, so there is nothing to download.')
+    if (v.url && !name && v.redline?.length) redlineFile()
     if (name) toast.success(`“${name}” is downloading`)
   }
 
@@ -2238,10 +2327,8 @@ export default function RequestPage() {
           cpName={cpName}
           on={doc?.id === d.id && !docHidden}
           onOpen={() => openDoc(d.id)}
-          onVersions={(anchor) => {
-            openDoc(d.id)
-            setMenu({ anchor, kind: 'ver' })
-          }}
+          shown={doc?.id === d.id ? at : d.versions.length - 1}
+          onVersions={(anchor) => setMenu({ anchor, kind: 'ver', d })}
           onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
         />
       ))}
@@ -2939,8 +3026,8 @@ export default function RequestPage() {
                 {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
                     to legal (Legal Document | SharePoint refuses the rest) */}
                 {legal && (
-                  <Tip label={wordLabel(doc)}>
-                    <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
+                  <Tip label={redlineLatest(doc) ? NO_WORD_FOR_REDLINE : wordLabel(doc)}>
+                    <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc)} disabled={wordGate.busy || redlineLatest(doc)} onClick={() => openWord(doc, ver)}>
                       <img src={word} alt="" />
                       <span className="rqp-tool-t">{wordLabel(doc)}</span>
                     </button>
@@ -2981,13 +3068,17 @@ export default function RequestPage() {
                   </div>
                 ) : (
                 <div className="doc-page rqp-page" ref={pageRef}>
+                  {/* a saved comparison: only its <del>/<ins> marks are read, the words stay text */}
+                  {(ver as LiveVersion).redline?.map((row, i) => (
+                    <RedlineLine key={`r${i}`} row={row} />
+                  ))}
                   {/* stored text, rendered AS TEXT: a document's content is tenant data */}
-                  {(ver.blocks ?? []).map((b, i) => (
+                  {!(ver as LiveVersion).redline?.length && (ver.blocks ?? []).map((b, i) => (
                     <p key={i} className="doc-p">
                       {b.v}
                     </p>
                   ))}
-                  {!ver.blocks?.length && (
+                  {!ver.blocks?.length && !(ver as LiveVersion).redline?.length && (
                     <p className="doc-p">
                       {ver.note ??
                         (ver.file
@@ -3149,60 +3240,80 @@ export default function RequestPage() {
           })}
         />
       )}
-      {menu?.kind === 'ver' && doc && (
+      {menu?.kind === 'ver' && doc && (() => {
+        // the menu of the document it was opened from: a row's pill opens its own document's list
+        // and changes nothing on screen until a version is picked (the reference's docRow pill)
+        // read fresh: the list may have been rebuilt (or the document deleted) since the menu opened
+        const md = menu.d ? docs.find((x) => x.id === menu.d!.id) : doc
+        if (!md) return null
+        const cur = md.id === doc.id
+        const mLatest = md.versions.length - 1
+        const mAt = cur ? at : mLatest
+        return (
         <ListFrom
           anchor={menu.anchor}
           label="Versions"
           onClose={() => setMenu(null)}
-          rows={doc.versions
+          rows={md.versions
             .map((v, i) => ({
               key: String(i),
-              on: i === at,
+              on: i === mAt,
               lead: <span className="rqp-ver-v">v{i + 1}</span>,
-              name: `${v.name}${i === latestI ? ' · Latest' : ''}`,
-              sub: `${pbWhen(v.when)} · ${v.by}${commentCount(openByVersion.get(i + 1) ?? 0)}`,
-              run: () => setVi(i === latestI ? null : i),
+              name: `${v.name}${i === mLatest ? ' · Latest' : ''}`,
+              sub: `${pbWhen(v.when)} · ${v.by}${cur ? commentCount(openByVersion.get(i + 1) ?? 0) : ''}`,
+              run: () => {
+                if (!cur) return openDoc(md.id, i === mLatest ? undefined : i + 1)
+                setVi(i === mLatest ? null : i)
+                showDoc()
+              },
             }))
             .reverse()}
           // the prototype's version menu (modules-work.js, docRow): under the versions, a rule,
           // then Upload a New Version and Compare
           actions={[
-            {
-              key: 'upload',
-              lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
-              name: 'Upload a New Version',
-              run: () => {
-                newVersionFor.current = { d: doc }
-                newVersionInput.current?.click()
-              },
-            },
-            // COMPARE IS IN THE MENU BUT HIDDEN (asked 2026-11-02): the book has it out
-            // (feat.intake-documents.scope.compare) and `Legal Document | Compare` has no
-            // binding yet, so the item would only fail. Turn the flag on once both are done.
+            // a comparison document takes no new version: Add refuses one
+            // (legal-document.add.r.refuses-a-deleted-document-or-a-comparison)
+            ...(isComparisonDoc(md)
+              ? []
+              : [
+                  {
+                    key: 'upload',
+                    lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
+                    name: 'Upload a New Version',
+                    run: () => {
+                      newVersionFor.current = { d: md }
+                      newVersionInput.current?.click()
+                    },
+                  },
+                ]),
+            // COMPARE IS IN THE MENU BUT HIDDEN (LB-194): bound to `Legal Document | Compare`,
+            // and off until `/api/doc` answers on the tenant and the book has it in. As in the
+            // reference, the new side starts on the document's latest version, the old on the one before.
             ...(COMPARE_IN_VERSION_MENU
-              ? [{ key: 'compare', lead: <span className="rqp-ver-add">{COMPARE13}</span>, name: 'Compare', run: () => toast('Compare is not available yet.') }]
+              ? [{ key: 'compare', lead: <span className="rqp-ver-add">{COMPARE13}</span>, name: 'Compare', run: () => openCompare(md, mAt) }]
               : []),
             // REVIEW AS THEIR CHANGES, HIDDEN (asked 2026-11-02): the version on show read as the
             // other side's markup of the one before it. Offered on a version that is not a
             // comparison, not v1, and has no round yet (the prototype's canReview)
-            ...(REVIEW_IN_VERSION_MENU && canReview(doc.versions, at, rounds[doc.id] ?? [])
+            ...(REVIEW_IN_VERSION_MENU && canReview(md.versions, mAt, rounds[md.id] ?? [])
               ? [
                   {
                     key: 'review',
                     lead: <span className="rqp-ver-add">{EYE13}</span>,
-                    name: `Review v${at + 1} as ${sideOf(cpName)}’s Changes`,
+                    name: `Review v${mAt + 1} as ${sideOf(cpName)}’s Changes`,
                     run: () => {
-                      const made = roundFromVersions(doc.versions, at + 1, at)
-                      if (!made) return void toast(`v${at + 1} cannot be compared yet: its text is not read.`)
-                      setRounds((all) => ({ ...all, [doc.id]: [...(all[doc.id] ?? []), made] }))
-                      setOpenRound({ docId: doc.id, v: made.v })
+                      const made = roundFromVersions(md.versions, mAt + 1, mAt)
+                      if (!made) return void toast(`v${mAt + 1} cannot be compared yet: its text is not read.`)
+                      setRounds((all) => ({ ...all, [md.id]: [...(all[md.id] ?? []), made] }))
+                      setOpenRound({ docId: md.id, v: made.v })
                     },
                   },
                 ]
               : []),
           ]}
         />
-      )}
+      )
+      })()}
       {versionUp && (
         <UploadVersionDialog
           file={versionUp.file}
@@ -3213,6 +3324,18 @@ export default function RequestPage() {
           // LB-342: the dialog closes only once the version is in; a failure keeps it open
           // with the typed version name and comment
           onUpload={(v) => uploadVersion(versionUp.d, [versionUp.file], v)}
+        />
+      )}
+      {compareFrom && (
+        <CompareDialog
+          docs={docs}
+          start={compareFrom}
+          short={(d) => shortTitle(d, cpName)}
+          onClose={() => setCompareFrom(null)}
+          onRun={(a, b, asVersion, name) => {
+            setCompareFrom(null)
+            void compareGate.run(() => runCompare(a, b, asVersion, name))
+          }}
         />
       )}
       {menu?.kind === 'team' && menu.row && (
@@ -3226,30 +3349,40 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          items={(() => {
+          items={wordWhy(menu.d, (() => {
             const d = menu.d
-            const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
+            const last = d.versions[d.versions.length - 1] as LiveVersion | undefined
+            // the version Word opens: none when the working version is an old comparison PDF (LB-194)
+            const v = redlineLatest(d) ? undefined : last
             return [
               ...(legal ? [{ label: wordLabel(d), img: word, disabled: !v || wordGate.busy, run: () => v && openWord(d, v) }] : []),
               {
                 label: 'Download',
                 icon: 'download' as const,
-                disabled: !v,
-                run: () => v && download(d, v),
+                disabled: !last,
+                run: () => last && download(d, last),
               },
               // the prototype's menu (modules-work.js docDots, LB-319): Open in Word, Download,
               // Upload a New Version, Rename, then Delete. One Upload a New Version, as in the
               // version menu: its dialog asks whose paper it is, so the menu no longer splits it
               // into Upload Their Markup and Upload Our Revision. Compare stays out: the book
               // has it out (feat.intake-documents.scope.compare) and it has no automation yet.
-              {
-                label: 'Upload a New Version',
-                icon: 'files' as const,
-                run: () => {
-                  newVersionFor.current = { d }
-                  newVersionInput.current?.click()
-                },
-              },
+              // a comparison document takes no new version: Add refuses one
+              // (legal-document.add.r.refuses-a-deleted-document-or-a-comparison)
+              ...(isComparisonDoc(d)
+                ? []
+                : [
+                    {
+                      label: 'Upload a New Version',
+                      icon: 'files' as const,
+                      run: () => {
+                        newVersionFor.current = { d }
+                        newVersionInput.current?.click()
+                      },
+                    },
+                  ]),
+              // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu
+              ...(COMPARE_IN_VERSION_MENU ? [{ label: 'Compare', icon: 'compare' as const, run: () => openCompare(d, d.versions.length - 1) }] : []),
               // RENAME takes the anchor the menu was pressed from, because the menu itself is
               // gone by the time the popover opens and `menu.anchor` would be a detached node.
               {
@@ -3273,7 +3406,7 @@ export default function RequestPage() {
               // delete, which is permanent.
               { label: 'Delete', icon: 'trash' as const, danger: true, run: () => void doDeleteDoc(d) },
             ]
-          })()}
+          })())}
         />
       )}
       {menu?.kind === 'dots' && (

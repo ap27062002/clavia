@@ -29,6 +29,8 @@ export const GLYPHS = {
   /* the request menu's Message <requester>: the reference's own `ask` bubble, copied off it
      rather than drawn again (proto:src/modules-work.js:1162 mxGlyphs) */
   ask: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4c-.5.4-1.3 0-1.3-.6V16.9A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+  /* the document menu's Compare (modules-work.js docDots, LB-194): the reference's up/down arrows */
+  compare: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
 } as const
 export type GlyphKey = keyof typeof GLYPHS
 

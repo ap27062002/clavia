@@ -3,27 +3,26 @@
   "key": "WORKFLOW_DEFINITION:6add049cf14ba609d4f92000",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049cf14ba609d4f92000",
-  "version": 7,
-  "cachedAt": "2026-10-31T23:39:32.240Z",
-  "source": "solution-refresh",
+  "version": 8,
+  "cachedAt": "2026-11-03T08:05:46.124Z",
+  "source": "build",
   "ref": {
-    "id": "6add049cf14ba609d4f92000",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "kind": "automation",
+    "id": "6add049cf14ba609d4f92000"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793182454741,
     "deleted": false,
-    "deployedVersion": 6,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793449544951,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae5de483687116aedc970b6",
-      "deploymentNotes": "A Word file added or uploaded as a new version brings its comments in as the request's threads (Legal Document | Word Comments op read); open threads carry over where their words still are",
+      "deployedAt": 1793693141233,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae995d415adb20daf9a1982",
+      "deploymentNotes": "LB-194: new-version text replace sends the Doc API guard (target kind blocks + ifHash/ifRev); a refused op is now a failure, not a silent success",
       "status": "DEPLOYED",
-      "version": 6,
-      "workflowVersion": 7
+      "version": 7,
+      "workflowVersion": 8
     },
     "description": "Add a document (a template's first draft filled from the request, or their file read as text with what they changed in Word kept beside it) or Upload a New Version: the text is written into the document's editable doc and named as the version.",
     "edges": [
@@ -348,24 +347,13 @@
       },
       {
         "fromNodeId": "n_vid",
-        "id": "next@n_vid@n_wcIf",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_wcIf",
+        "toNodeId": "n_l2y47",
         "type": "next"
       },
       {
-        "fromNodeId": "n_wcIf",
-        "id": "next@n_wcIf@n_stop",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stop",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_wcIf",
-        "id": "if@n_wcIf@n_wcR",
+        "fromNodeId": "n_l2y47",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -373,8 +361,15 @@
         "type": "if"
       },
       {
+        "fromNodeId": "n_l2y47",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
         "fromNodeId": "n_wcR",
-        "id": "next@n_wcR@n_stop",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stop",
@@ -382,11 +377,11 @@
       }
     ],
     "id": "6add049cf14ba609d4f92000",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793449544954,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793693141234,
     "lcName": "legal document | add",
-    "modifiedTime": 1793449544954,
+    "modifiedTime": 1793693141234,
     "name": "Legal Document | Add",
     "nodes": [
       {
@@ -1538,7 +1533,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap o = asMap(asMap(binding.hasVariable('outline') ? outline : null).body)\nString md = str(binding.hasVariable('markdown') ? markdown : null)\nString aid = str(binding.hasVariable('artifactId') ? artifactId : null)\nList ids = asList(o.blocks).collect { str(asMap(it).id) }.findAll { it }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\nMap op = ids ? [op: 'replace', target: [ids: ids], with: [kind: 'markdown', content: md], ifRev: rev]\n             : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\nreturn [path: '/api/doc/' + aid + '/ops', body: [readRevision: rev, ops: [op]]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap o = asMap(asMap(binding.hasVariable('outline') ? outline : null).body)\nString md = str(binding.hasVariable('markdown') ? markdown : null)\nString aid = str(binding.hasVariable('artifactId') ? artifactId : null)\nList bl = asList(o.blocks).collect { asMap(it) }.findAll { str(it.id) }\nList ids = bl.collect { str(it.id) }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\n// the Doc API refuses a replace with no guard (missing_guard): target kind 'blocks', ifRev, and for one block its ifHash (LB-194)\nMap op = ids ? ([op: 'replace', target: [kind: 'blocks', ids: ids], with: [kind: 'markdown', content: md], ifRev: rev] + (ids.size() == 1 ? [ifHash: str(bl[0].hash)] : [:]))\n             : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\nreturn [path: '/api/doc/' + aid + '/ops', body: [readRevision: rev, ops: [op]]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1639,7 +1634,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the doc just made, or the one the document has (its text just replaced); a refused call no longer stops the run\nString a = str(binding.hasVariable('existing') ? existing : null)\nMap made = asMap(binding.hasVariable('made') ? made : null)\nMap applied = asMap(binding.hasVariable('applied') ? applied : null)\nString b = str(asMap(made.body).artifactId)\nString err = made.containsKey('ok') && made.ok != true ? ('the doc could not be made: ' + str(made.error))\n           : applied.containsKey('ok') && applied.ok != true ? ('the text could not be written: ' + str(applied.error)) : ''\n// a refused or failed doc call keeps no new artifact id: the document is still recorded, without an editable doc\nreturn [artifactId: err ? a : (a ?: b), ok: !err && (a ?: b) as boolean, error: err ?: ((a ?: b) ? '' : 'no doc')]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the doc just made, or the one the document has (its text just replaced); a refused call no longer stops the run\nString a = str(binding.hasVariable('existing') ? existing : null)\nMap made = asMap(binding.hasVariable('made') ? made : null)\nMap applied = asMap(binding.hasVariable('applied') ? applied : null)\nString b = str(asMap(made.body).artifactId)\nString err = made.containsKey('ok') && made.ok != true ? ('the doc could not be made: ' + str(made.error))\n           : applied.containsKey('ok') && applied.ok != true ? ('the text could not be written: ' + str(applied.error)) : ''\n// the ops call answers 200 even when it refuses an op: a refusal means the text was NOT written (LB-194)\nMap refused = asList(asMap(applied.body).results).collect { asMap(it) }.find { str(it.refused) }\nif (!err && refused) err = 'the text could not be written: ' + str(refused.refused) + (str(refused.reason) ? (' — ' + str(refused.reason)) : '')\n// a refused or failed doc call keeps no new artifact id: the document is still recorded, without an editable doc\nreturn [artifactId: err ? a : (a ?: b), ok: !err && (a ?: b) as boolean, error: err ?: ((a ?: b) ? '' : 'no doc')]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -2041,8 +2036,7 @@
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
@@ -2050,7 +2044,7 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
-        "id": "n_wcIf",
+        "id": "n_l2y47",
         "index": 36,
         "inputs": {
           "filters": [
@@ -2064,9 +2058,14 @@
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "A Word file?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -2079,7 +2078,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "CONTINUE",
-        "groupId": "n_wcIf@n_hdhkg@_rr-1@y@y",
+        "groupId": "n_l2y47@n_hdhkg@_rr-1@y@y",
         "id": "n_wcR",
         "index": 37,
         "inputs": {
@@ -2180,7 +2179,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 7,
+    "version": 8,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

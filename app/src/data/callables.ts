@@ -885,3 +885,26 @@ export const SAVE_PLAYBOOK_CHAT_ID = {
   overridable: ["playbook_key", "chat_id"],
 } as const
 // <<< callable 6ae914b59be7ac5b0797cd3c
+
+// >>> callable 6add049d4c0e205463f2d4de
+export const LEGAL_DOCUMENT_COMPARE = {
+  id: "e_6ae98fd4ae865d00f414d983",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3201},
+  automationId: "6add049d4c0e205463f2d4de",
+  storedInputs: {
+  "automationId": "6add049d4c0e205463f2d4de",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "fromDocumentId": "{{fromDocumentId}}",
+    "toDocumentId": "{{toDocumentId}}",
+    "fromVersion": "{{fromVersion}}",
+    "toVersion": "{{toVersion}}",
+    "name": "{{name}}",
+    "saveAs": "{{saveAs}}"
+  },
+  "synchronous": true
+},
+  overridable: ["fromDocumentId", "toDocumentId", "fromVersion", "toVersion", "name", "saveAs"],
+} as const
+// <<< callable 6add049d4c0e205463f2d4de

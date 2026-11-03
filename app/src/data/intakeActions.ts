@@ -55,6 +55,8 @@ import type {
   LegalRequestSummaryResult,
   LegalDocumentChangeInput,
   LegalDocumentChangeResult,
+  LegalDocumentCompareInput,
+  LegalDocumentCompareResult,
   LegalUpdateFieldName,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
@@ -81,6 +83,7 @@ import {
 import { type AutomationOutcome, internals, useCallable } from './callable'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
 import { ENTITY } from './bindings'
+import { COMPARE_BINDING } from './compareBinding'
 import { readsFrom } from '@/lib/data'
 
 /** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
@@ -1120,6 +1123,59 @@ export function useChangeDocument() {
   )
 
   return { changeDocument, isPending, error, reset }
+}
+
+// ─── Legal Document | Compare ────────────────────────────────────────────────
+
+/**
+ * A redline between two versions, kept as a new document or as the next version (LB-194).
+ *
+ * ONLY CALLED BEHIND `COMPARE_IN_VERSION_MENU`, which is off: the automation compares
+ * editable-doc text read through `/api/doc`, and orbit UAT does not serve it (LB-76), so
+ * every run refuses there today. See `LegalDocumentCompareInput`.
+ *
+ * Refuses with a SINGULAR `error`, read the way `useChangeDocument` reads it.
+ */
+export function useCompareDocuments() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const compareDocuments = useCallback(
+    async (input: LegalDocumentCompareInput) => {
+      // no data source yet (compareBinding.ts): say so rather than send a call that is refused
+      if (!COMPARE_BINDING) throw new Error('Compare is not connected yet.')
+      const envelope = await mutateAsync({
+        data: {
+          context: COMPARE_BINDING.context,
+          id: COMPARE_BINDING.id,
+          inputs: {
+            ...COMPARE_BINDING.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // the versions are INTEGERS on the automation side — never String(n)
+              ...only({
+                fromDocumentId: input.fromDocumentId,
+                toDocumentId: input.toDocumentId,
+                fromVersion: input.fromVersion,
+                toVersion: input.toVersion,
+                name: input.name,
+                saveAs: input.saveAs,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentCompareResult>(envelope)
+      // `!result.ok`: an unreadable envelope answers `{}`, and that is not a comparison made
+      if (!result.ok) {
+        throw new Error(result.error || 'These versions could not be compared.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { compareDocuments, isPending, error, reset }
 }
 
 // ─── Legal Intake | Change Comment ───────────────────────────────────────────
