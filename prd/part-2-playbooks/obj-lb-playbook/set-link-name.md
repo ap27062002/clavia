@@ -55,7 +55,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "unique_name: before.unique_name ?? name_,"
-  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_3.json "Set at the first publish and never changed after"
+  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Set at the first publish and never changed after"
 ```
 
 A playbook restored to drafts keeps its link name, and the link is broken until it is published

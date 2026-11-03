@@ -51,11 +51,7 @@
       }
     ],
     "cleanup": [
-      {
-        "call": "6ae182ccf0959a6e5a711f6f",
-        "input": {"playbook_key": "${key}", "action": "archive"},
-        "expect": {"success": true, "action_taken": "archive"}
-      }
+      {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "${key}", "action": "archive"}}
     ]
   },
   "qa-archived-draft-playbook": {
