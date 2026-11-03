@@ -51,6 +51,7 @@ import {
 } from '@/data'
 import { CommentCard } from './CommentsPane'
 import { mayChangeStatus, mayReply } from './commentWays'
+import { whoHasIt } from './whoHasIt'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
@@ -226,6 +227,8 @@ export default function RequesterPortal() {
 
   const submitter = r.submitter_name ?? null
   const assignee = r.assignee_name ?? null
+  // who has it: the assignee, or Clavia when a rule handed it over (LB-343)
+  const holder = whoHasIt(r)
   // the entries meant for the requester, as the automations marked them
   const said = (activityRows ?? []).filter((a) => a.portal === true)
   const isRequester = (a: (typeof said)[number]) =>
@@ -309,10 +312,15 @@ export default function RequesterPortal() {
           </div>
           <h1 className="rqo-title">{r.title ?? 'Your request'}</h1>
           <div className="rqo-who">
-            {assignee ? (
+            {holder?.kind === 'person' ? (
               <>
-                <Face name={assignee} className="pb-av" />
-                <span>{assignee} has this</span>
+                <Face name={holder.name} className="pb-av" />
+                <span>{holder.name} has this</span>
+              </>
+            ) : holder?.kind === 'clavia' ? (
+              <>
+                <ClaviaQuill tone="paper" size={24} />
+                <span>Clavia has this</span>
               </>
             ) : (
               <span className="rqo-faint">Waiting to be picked up by legal</span>
