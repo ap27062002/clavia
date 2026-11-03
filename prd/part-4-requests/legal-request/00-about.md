@@ -1128,3 +1128,1512 @@ then:
   - a week later, the Send dialog on RQ-1071 — a different request, same counterparty — opens with Laura Chen already selected on Acme Corp's level
   - read back: a send for a counterparty nobody has signed for before, say Northwind Ltd, still opens on the empty free form
 ```
+
+**The rest of the signing chapter landed on 2026-11-03.** The PM answered the 46 questions of LB-286 in one sitting, taking the artifact's recommended option everywhere she did not say otherwise (`prd-work/pm/request-2026-11-03-signing-46-answers.md` holds the sheet and her verbatim modifications). Each answer below is one question block and one decided rule under the floor decision. One of the 46 was settled days earlier and is not re-ruled here: which service ships (S-07) is dec.2026-10-30.docusign-is-the-default-signing-service, carried by q.legal-request-signing-service-default above, and nothing below contradicts it.
+
+#### legal-request.r.our-signers-are-workspace-defaults-picked-from-members · Who signs for us: one or a few workspace defaults, members all, set by an admin — and our side signs in Part 1
+**The system shall** hold who signs for our side as one default signer, or a few, for the whole workspace, set by an admin and picked from the workspace's Members — never a free-typed outsider — with per-type signing rules left for a later phase; and it **shall not** offer a Part-1 send in which only the counterparty signs, because our side signs on every Part-1 envelope. The counterparty's signer is a different matter with its own rule: legal-request.r.the-counterparty-signer-is-remembered-per-counterparty already holds the per-counterparty memory, and the 2026-11-03 answer restates it rather than re-ruling it.
+
+```rule
+id: legal-request.r.our-signers-are-workspace-defaults-picked-from-members
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-default-signer-rides-on-every-send]
+proofs: []
+sources:
+  - pm:answers.md "one default signer, or a few, for the whole workspace, set by an admin"
+  - pm:answers.md "picked by admins from Members"
+  - pm:answers.md "only the counterparty signs is not in Part 1"
+```
+
+```example
+id: legal-request.x.the-default-signer-rides-on-every-send
+rules: [legal-request.r.our-signers-are-workspace-defaults-picked-from-members]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - an admin has set Mei, a workspace member, as the default signer for our side
+when: Grace sends RQ-1056's document for signature, and later asks for an envelope with nobody on our side at all
+then:
+  - the envelope carries Mei on our side without Grace picking anybody
+  - the counterparty-only envelope is not offered, because our side signs on every Part-1 send
+  - an admin trying to set a signer who is not a member is not offered them, because signers come from Members
+proof: none
+```
+
+```question
+id: q.legal-request-signing-who-signs-for-us
+blocks: [legal-request.r.our-signers-are-workspace-defaults-picked-from-members]
+ask: Who signs for our own side of an envelope — one workspace default, per-type rules, or a free pick at send time? Must those people be Legal Brain members, and does Part 1 allow an envelope in which only the counterparty signs? (S-01, S-06 and S-38 of LB-286.)
+options: [one default signer, or a few, for the whole workspace, set by an admin, members all, with rules later, and no counterparty-only envelope in Part 1; per-type signing rules from day one, with whoever a rule names; a free pick of any name and email at send time, member or not]
+recommended: one default signer, or a few, for the whole workspace, set by an admin, members all, with rules later, and no counterparty-only envelope in Part 1
+default_if_no_answer: one default signer, or a few, for the whole workspace, set by an admin, members all, with rules later, and no counterparty-only envelope in Part 1
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "one default signer, or a few, for the whole workspace, set by an admin", pm:answers.md "picked by admins from Members", and pm:answers.md "only the counterparty signs is not in Part 1". On the counterparty half of S-38 her words restate the memory already ruled, pm:request-2026-11-03-signing-46-answers.md "the signer is autoftched with an ability to edit through the button given" — that half stays with legal-request.r.the-counterparty-signer-is-remembered-per-counterparty and is not re-ruled here
+```
+
+#### legal-request.r.settings-signing-is-admin-only-in-part-1 · Settings › Signing is legal admins' alone, holds the Part-1 set, and the devs seed dummy signers until it exists
+**The system shall** let legal admins alone change Settings › Signing, which in Part 1 holds the default signers, the signing order, the service, reminders and link expiry — the §17 rule editor comes later — and until that screen is built the developers seed dummy signers so the signing flow can run end to end without it.
+
+```rule
+id: legal-request.r.settings-signing-is-admin-only-in-part-1
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-lawyer-cannot-change-signing-settings]
+proofs: []
+sources:
+  - pm:answers.md "legal admins only may change Settings › Signing"
+  - pm:answers.md "the default signers, the signing order, the service, reminders and link expiry"
+  - pm:request-2026-11-03-signing-46-answers.md "direct the user / dev to create some dummy users and show them for this flow for now"
+```
+
+**The screen does not exist, and the flow must not wait for it.** Her instruction for the interim is the quote above: the devs create dummy signers and show them for this flow, so sending can be built and tested before any Settings › Signing screen is. The dummies are scaffolding, not a product surface, and they go when the screen lands.
+
+```example
+id: legal-request.x.a-lawyer-cannot-change-signing-settings
+rules: [legal-request.r.settings-signing-is-admin-only-in-part-1]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana is a legal admin and Grace is a lawyer who is not one
+when: each opens Settings › Signing, before the screen is built and after
+then:
+  - before the screen exists, the devs' seeded dummy signers are what the Send dialog shows, and the flow runs on them
+  - once built, Ana may change the default signers, the order, the service, reminders and link expiry, and Grace may not
+  - the §17 rule editor is not on the Part-1 screen at all
+proof: none
+```
+
+```question
+id: q.legal-request-signing-settings-who-and-what
+blocks: [legal-request.r.settings-signing-is-admin-only-in-part-1]
+ask: Who may change Settings › Signing, what does the screen hold in Part 1, and what carries the flow while the screen does not exist yet? (S-02 and S-37 of LB-286, S-02 and S-37 both blockers.)
+options: [legal admins only, holding the default signers, signing order, service, reminders and link expiry, with the rule editor later and dev-seeded dummy signers in the interim; any lawyer may change it, with the same contents; the whole of §17 including the rule editor ships in Part 1 and nothing runs before it]
+recommended: legal admins only, holding the default signers, signing order, service, reminders and link expiry, with the rule editor later and dev-seeded dummy signers in the interim
+default_if_no_answer: legal admins only, holding the default signers, signing order, service, reminders and link expiry, with the rule editor later and dev-seeded dummy signers in the interim
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "legal admins only may change Settings › Signing" and pm:answers.md "the default signers, the signing order, the service, reminders and link expiry", with her interim instruction verbatim: pm:request-2026-11-03-signing-46-answers.md "direct the user / dev to create some dummy users and show them for this flow for now"
+```
+
+#### legal-request.r.send-is-blocked-while-nobody-signs-for-us · Nobody set to sign for us blocks the send, with the reason and a pointer to Settings
+**If** a send for signature is attempted while no default signer is set for our side, **the system shall** block the send and say why, with a pointer to Settings › Signing, rather than sending a one-sided envelope or picking somebody itself.
+
+```rule
+id: legal-request.r.send-is-blocked-while-nobody-signs-for-us
+ears: unwanted
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-send-with-no-default-signer]
+proofs: []
+sources:
+  - pm:answers.md "block Send and say why, with a pointer to Settings"
+```
+
+```example
+id: legal-request.x.a-send-with-no-default-signer
+rules: [legal-request.r.send-is-blocked-while-nobody-signs-for-us]
+case: outside
+states: []
+given:
+  - no default signer is set for our side in Settings › Signing
+when: Grace presses Send for Signature on RQ-1056's document
+then:
+  - the send is blocked, no envelope goes out, and the message says nobody is set to sign for us
+  - the message points at Settings › Signing, where a legal admin can set somebody
+  - after an admin sets a signer, the same press sends
+proof: none
+```
+
+```question
+id: q.legal-request-signing-nobody-set-to-sign
+blocks: [legal-request.r.send-is-blocked-while-nobody-signs-for-us]
+ask: What happens when legal presses Send and no default signer is set for our side? (S-03 of LB-286, a blocker.)
+options: [block Send and say why, with a pointer to Settings; send the envelope to the counterparty only and add our side later; let the sender pick any member ad hoc in the dialog]
+recommended: block Send and say why, with a pointer to Settings
+default_if_no_answer: block Send and say why, with a pointer to Settings
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "block Send and say why, with a pointer to Settings"
+```
+
+#### legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee · Our side is locked in the Send dialog for everyone but the request's assignee
+**While** the Send dialog is open, **the system shall** show our side's signers locked for everyone except the request's assignee, who may change them there for that envelope; anyone else changes who signs for us in Settings › Signing, never in the dialog.
+
+```rule
+id: legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee
+ears: state
+uses: [legal-request.f.assignee, legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.only-the-assignee-edits-our-side]
+proofs: []
+sources:
+  - pm:answers.md "our side stays locked in the Send dialog for everyone except the request's assignee"
+  - pm:request-2026-11-03-signing-46-answers.md "A but only assignee"
+```
+
+**What she did not say, kept visible.** Her whole answer was the four words quoted above, and they name no second actor. The plain reading — locked for everyone but the assignee — is what this rule carries. If she meant the artifact's option A unchanged, with S-15's circle, the difference shows only for a legal admin who is not the assignee; a developer who hits that corner asks rather than guessing.
+
+```example
+id: legal-request.x.only-the-assignee-edits-our-side
+rules: [legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee]
+case: who-may
+states: []
+given:
+  - RQ-1056 is assigned to Grace, and Ana is a legal admin who does not hold it
+when: Grace and then Ana open its Send dialog and try to change who signs for us
+then:
+  - Grace may change our signer there, for this envelope
+  - Ana finds our side locked in the dialog, and changes the workspace default in Settings › Signing instead
+  - the counterparty's signer stays editable for both, behind its own Edit button
+proof: none
+```
+
+```question
+id: q.legal-request-signing-send-dialog-locks-our-side
+blocks: [legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee]
+ask: Can legal change who signs for us inside the Send dialog, or is our side locked there? (S-04 of LB-286.)
+options: [locked in the dialog for everyone, changed only in Settings; locked for everyone except the request's assignee, who may change it in the dialog; freely editable in the dialog for anyone who may send]
+recommended: locked in the dialog for everyone, changed only in Settings
+default_if_no_answer: locked in the dialog for everyone, changed only in Settings
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: not quite the recommended option — her words were pm:request-2026-11-03-signing-46-answers.md "A but only assignee", carried as pm:answers.md "our side stays locked in the Send dialog for everyone except the request's assignee". She named no second actor, so the plain reading stands and the caveat is written on the rule: if she meant A unchanged with S-15's circle, the difference shows only for a legal admin who is not the assignee
+```
+
+#### legal-request.r.the-company-name-comes-from-settings-general · The company name on envelopes comes from Settings › General, admin-edited — and v1 does not wait for the editor
+**The system shall** take the company name that envelopes and signer emails carry from Settings › General, editable by legal admins; and because the PM placed that editor after the first release, v1 ships without it and nothing in the signing flow waits on it — the devs use the tenant's configured name until the editor lands.
+
+```rule
+id: legal-request.r.the-company-name-comes-from-settings-general
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-company-name-on-an-envelope]
+proofs: []
+sources:
+  - pm:answers.md "Settings › General, editable by legal admins"
+  - pm:request-2026-11-03-signing-46-answers.md "should not block the v1 rollout"
+```
+
+```example
+id: legal-request.x.the-company-name-on-an-envelope
+rules: [legal-request.r.the-company-name-comes-from-settings-general]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - the workspace's company name is Northwind Ltd, and no Settings › General editor is built yet
+when: Grace sends RQ-1056's document for signature in v1
+then:
+  - the signer's email says it comes from Northwind Ltd, taken from the tenant's configured name
+  - the send does not wait on the missing editor, because the PM placed it after v1
+  - once the editor lands, a legal admin changes the name there and later envelopes carry the new one
+proof: none
+```
+
+```question
+id: q.legal-request-signing-company-name
+blocks: [legal-request.r.the-company-name-comes-from-settings-general]
+ask: Where does the company name on envelopes and signer emails come from, and who edits it? (S-05 of LB-286.)
+options: [Settings › General, editable by legal admins; a hard-coded tenant value nobody edits; typed per envelope in the Send dialog]
+recommended: Settings › General, editable by legal admins
+default_if_no_answer: Settings › General, editable by legal admins
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option with a timing rider — pm:answers.md "Settings › General, editable by legal admins", and her words pm:request-2026-11-03-signing-46-answers.md "should not block the v1 rollout": v1 ships without the editor and nothing in signing waits on it
+```
+
+#### legal-request.r.envelopes-out-keep-their-signers · An envelope already out keeps its signers, whatever Settings does behind it
+**The system shall** leave every envelope already out untouched when the signing settings change or one of our signers is removed from the workspace: the envelope keeps its signers and carries on in DocuSign, with Change signer offered on it; and **while** a removed signer is still among the defaults, **the system shall** flag them in Settings and block new sends until an admin replaces them.
+
+```rule
+id: legal-request.r.envelopes-out-keep-their-signers
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-removed-signer-and-the-envelope-out]
+proofs: []
+sources:
+  - pm:answers.md "envelopes already out keep their signers"
+  - pm:answers.md "Settings flags them and Send is blocked until they are replaced"
+```
+
+```example
+id: legal-request.x.a-removed-signer-and-the-envelope-out
+rules: [legal-request.r.envelopes-out-keep-their-signers]
+case: time
+states: []
+given:
+  - Mei is our default signer, RQ-1056's envelope is out with her on it, and an admin then removes Mei from the workspace
+when: the removal lands, and Ana later changes the signing settings too
+then:
+  - RQ-1056's envelope keeps Mei and carries on in DocuSign, with Change signer offered if legal wants her off it
+  - Settings flags Mei among the defaults, and a new send on any request is blocked until an admin replaces her
+  - Ana's settings change reaches no envelope already out, only sends after it
+proof: none
+```
+
+```question
+id: q.legal-request-signing-envelopes-keep-their-signers
+blocks: [legal-request.r.envelopes-out-keep-their-signers]
+ask: What happens to envelopes already out when the signing settings change, or when one of our signers is removed from the workspace? (S-28 and S-39 of LB-286.)
+options: [nothing reaches an envelope already out, it keeps its signers, Settings flags a removed one and blocks new sends until replaced, and Change signer is offered; settings changes re-draw every live envelope; a removed signer voids every envelope they are on]
+recommended: nothing reaches an envelope already out, it keeps its signers, Settings flags a removed one and blocks new sends until replaced, and Change signer is offered
+default_if_no_answer: nothing reaches an envelope already out, it keeps its signers, Settings flags a removed one and blocks new sends until replaced, and Change signer is offered
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "envelopes already out keep their signers" and pm:answers.md "Settings flags them and Send is blocked until they are replaced"
+```
+
+#### legal-request.r.one-company-docusign-account-connected-by-admins · One company DocuSign account carries every envelope, and legal admins alone touch the connection
+**The system shall** send every envelope from one company DocuSign account, connected once by an admin — never a per-lawyer account — and **shall** let legal admins alone connect, reconnect and disconnect it. For dev and UAT the account is a developer sandbox, already set up with Naman on the backend team, whom the devs confirm the credentials with; in production each customer connects their own paid account.
+
+```rule
+id: legal-request.r.one-company-docusign-account-connected-by-admins
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.every-envelope-rides-one-account]
+proofs: []
+sources:
+  - pm:answers.md "one company DocuSign account, connected once by an admin"
+  - pm:answers.md "legal admins only may connect, reconnect and disconnect"
+  - pm:request-2026-11-03-signing-46-answers.md "this is there with naman from be ask them"
+```
+
+```example
+id: legal-request.x.every-envelope-rides-one-account
+rules: [legal-request.r.one-company-docusign-account-connected-by-admins]
+case: who-may
+states: []
+given:
+  - Ana, a legal admin, connected the company DocuSign account; Grace is a lawyer who is not an admin
+when: Grace sends two documents on two different requests, and later looks for a disconnect control
+then:
+  - both envelopes go out from the one company account, not from anything of Grace's
+  - connect, reconnect and disconnect are Ana's controls, and Grace has none of them
+  - on the dev and UAT tenants the account is the sandbox already set up with Naman, and the devs confirm its credentials with him
+proof: none
+```
+
+```question
+id: q.legal-request-signing-docusign-account
+blocks: [legal-request.r.one-company-docusign-account-connected-by-admins]
+ask: Whose DocuSign account do envelopes go out from, who may touch the connection, and which account serves dev and UAT? (S-08, S-09 and S-46 of LB-286, S-08 and S-46 blockers.)
+options: [one company account connected once by an admin, admin-only connect, reconnect and disconnect, a developer sandbox for dev and UAT and each customer's own paid account in production; each lawyer connects their own DocuSign; one shared account that any lawyer may reconnect]
+recommended: one company account connected once by an admin, admin-only connect, reconnect and disconnect, a developer sandbox for dev and UAT and each customer's own paid account in production
+default_if_no_answer: one company account connected once by an admin, admin-only connect, reconnect and disconnect, a developer sandbox for dev and UAT and each customer's own paid account in production
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "one company DocuSign account, connected once by an admin" and pm:answers.md "legal admins only may connect, reconnect and disconnect"; on S-46 her words are pm:request-2026-11-03-signing-46-answers.md "this is there with naman from be ask them" — the dev and UAT sandbox is already set up with Naman on the backend team and the devs confirm with him
+```
+
+#### legal-request.r.the-workflow-is-the-no-connection-guard · The backend workflow is the guard when DocuSign is not connected: it runs, refuses, and returns the error the screen shows
+**When** a send for signature starts and DocuSign is not connected, **the system shall** have the backend workflow itself find that out and return the error the screen shows — the workflow runs, finds no DocuSign connection, and answers with the refusal — and the UI **shall not** pre-read the connection state to decide whether to call it.
+
+```rule
+id: legal-request.r.the-workflow-is-the-no-connection-guard
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-send-with-docusign-disconnected]
+proofs: []
+sources:
+  - pm:answers.md "the workflow runs, finds no DocuSign connection, and returns the error the screen shows"
+  - pm:request-2026-11-03-signing-46-answers.md "let the workflow run and send error"
+```
+
+**Where the guard lives was her own instruction, not a developer default.** Her words: the check "has to be configured in the be", the UI must not "start reading on the ui itself" — so the one place that knows whether a connection exists is the workflow that needs it, and the screen only relays what the workflow answered. This closes half of `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`: the deployed run tests no connection today, and this rule says where that test goes.
+
+```example
+id: legal-request.x.a-send-with-docusign-disconnected
+rules: [legal-request.r.the-workflow-is-the-no-connection-guard]
+case: outside
+states: []
+given:
+  - no DocuSign connection exists on the tenant
+when: Grace presses Send for Signature, and the Send dialog calls the signing workflow
+then:
+  - the dialog opens and calls the workflow without first reading any connection state
+  - the workflow runs, finds no connection, sends no envelope, and returns the error
+  - the screen shows the workflow's error, and a send after an admin connects goes through the same path and succeeds
+proof: none
+```
+
+```question
+id: q.legal-request-signing-no-connection-guard
+blocks: [legal-request.r.the-workflow-is-the-no-connection-guard]
+ask: When DocuSign is not connected, where does the refusal live — does the UI pre-read the connection and disable Send, or does the workflow run and return the error? (S-10 of LB-286.)
+options: [the workflow is the guard: it runs, finds no connection and returns the error the screen shows, and the UI never pre-reads the connection; the UI reads the connection state on open and disables Send with an inline notice; both, a UI pre-read for the notice and the workflow check as the backstop]
+recommended: the workflow is the guard: it runs, finds no connection and returns the error the screen shows, and the UI never pre-reads the connection
+default_if_no_answer: the workflow is the guard: it runs, finds no connection and returns the error the screen shows, and the UI never pre-reads the connection
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: in scope, and the guard is the backend's — her words pm:request-2026-11-03-signing-46-answers.md "let the workflow run and send error", carried as pm:answers.md "the workflow runs, finds no DocuSign connection, and returns the error the screen shows"; the UI does not pre-read the connection state
+```
+
+#### legal-request.r.disconnecting-docusign-asks-first · Disconnecting DocuSign with envelopes out asks first, and the envelopes carry on there
+**When** an admin disconnects DocuSign while envelopes are out, **the system shall** ask first, saying how many envelopes are out with DocuSign, that they carry on there, and that Clavia stops seeing updates until the account is reconnected — and only then disconnect.
+
+```rule
+id: legal-request.r.disconnecting-docusign-asks-first
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-disconnect-with-three-envelopes-out]
+proofs: []
+sources:
+  - pm:answers.md "Clavia stops seeing updates until you reconnect"
+```
+
+```example
+id: legal-request.x.a-disconnect-with-three-envelopes-out
+rules: [legal-request.r.disconnecting-docusign-asks-first]
+case: time
+states: []
+given:
+  - three envelopes are out with DocuSign across two requests
+when: Ana presses Disconnect on the DocuSign connection
+then:
+  - a confirm says 3 envelopes are out with DocuSign, that they carry on there, and that Clavia stops seeing updates until she reconnects
+  - cancelling leaves the connection and the envelopes untouched
+  - confirming disconnects, the three envelopes keep running inside DocuSign, and their updates land once somebody reconnects
+proof: none
+```
+
+```question
+id: q.legal-request-signing-disconnect-with-envelopes-out
+blocks: [legal-request.r.disconnecting-docusign-asks-first]
+ask: What happens when an admin disconnects DocuSign while envelopes are out? (S-11 of LB-286.)
+options: [ask first, with the count of envelopes out, that they carry on in DocuSign and that Clavia stops seeing updates until reconnect; refuse the disconnect while any envelope is out; disconnect silently and void every live envelope]
+recommended: ask first, with the count of envelopes out, that they carry on in DocuSign and that Clavia stops seeing updates until reconnect
+default_if_no_answer: ask first, with the count of envelopes out, that they carry on in DocuSign and that Clavia stops seeing updates until reconnect
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — the confirm's words end pm:answers.md "Clavia stops seeing updates until you reconnect"
+```
+
+#### legal-request.r.signature-fields-go-at-anchor-text · Signature fields land at anchor text, else on a signature page at the end
+**When** an envelope is prepared, **the system shall** place each signer's signature fields at the document's anchor text — "Signed by", "Signature" — and, when a document has no anchors, **shall** append a signature page at the end and place them there, so no envelope ever goes out with nowhere to sign.
+
+```rule
+id: legal-request.r.signature-fields-go-at-anchor-text
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.document-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-document-with-no-anchors]
+proofs: []
+sources:
+  - pm:answers.md "at anchor text (Signed by, Signature), else a signature page at the end"
+  - pm:request-2026-11-03-signing-46-answers.md "identify where the signature blocks are and then configure it accordingly"
+```
+
+```example
+id: legal-request.x.a-document-with-no-anchors
+rules: [legal-request.r.signature-fields-go-at-anchor-text]
+case: outside
+states: []
+given:
+  - RQ-1056's NDA ends with a Signed by block for each party, and RQ-1071's letter has no anchor text at all
+when: each document is sent for signature
+then:
+  - the NDA's fields sit at its Signed by anchors, one per signer
+  - the letter gains a signature page at the end, and its fields sit there
+  - neither envelope goes out with a signer who has nowhere to sign
+proof: none
+```
+
+```question
+id: q.legal-request-signing-field-placement
+blocks: [legal-request.r.signature-fields-go-at-anchor-text]
+ask: Where do the signature fields go in the PDF DocuSign shows the signers? (S-12 of LB-286.)
+options: [at anchor text like Signed by and Signature, else a signature page appended at the end; always a signature page at the end, ignoring anchors; legal places fields by hand in DocuSign before each send]
+recommended: at anchor text like Signed by and Signature, else a signature page appended at the end
+default_if_no_answer: at anchor text like Signed by and Signature, else a signature page appended at the end
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in her words — pm:request-2026-11-03-signing-46-answers.md "identify where the signature blocks are and then configure it accordingly", carried as pm:answers.md "at anchor text (Signed by, Signature), else a signature page at the end"
+```
+
+#### legal-request.r.a-send-starts-two-places-on-any-open-request · A send starts from the header or a document's menu, on any open request, and offers only the latest real version
+**When** legal starts a send, **the system shall** offer it in two places — the request header's button and Send for Signature in each document's ⋯ menu — on any open request, moving the status on as the documents go out; and it **shall** offer only each document's latest version that is not a comparison, never an older version and never a redline.
+
+```rule
+id: legal-request.r.a-send-starts-two-places-on-any-open-request
+ears: event
+uses: [legal-request.f.status, legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-send-from-the-documents-menu]
+proofs: []
+sources:
+  - pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu"
+  - pm:answers.md "any open request, and sending moves the status on"
+  - pm:answers.md "only the latest version that isn't a comparison"
+```
+
+```example
+id: legal-request.x.a-send-from-the-documents-menu
+rules: [legal-request.r.a-send-starts-two-places-on-any-open-request]
+case: outside
+states: []
+given:
+  - RQ-1056 is in Drafting with one document at v3, whose v2 is a comparison
+when: Grace opens the document's ⋯ menu and picks Send for Signature
+then:
+  - the Send dialog opens on v3, and neither v2 nor any older version is offered
+  - the same dialog is reachable from the request header's button
+  - once the envelope goes out the status moves on, rather than the send being refused for not being in some one status
+proof: none
+```
+
+```question
+id: q.legal-request-signing-where-and-what-may-be-sent
+blocks: [legal-request.r.a-send-starts-two-places-on-any-open-request]
+ask: Where can legal start a send, at which request statuses, and which version of a document may go out? (S-13, S-14 and S-40 of LB-286.)
+options: [the header button and each document's ⋯ menu, on any open request with the status moving on, offering only the latest non-comparison version; the header button only, and only from Negotiation; any version the sender picks, from anywhere]
+recommended: the header button and each document's ⋯ menu, on any open request with the status moving on, offering only the latest non-comparison version
+default_if_no_answer: the header button and each document's ⋯ menu, on any open request with the status moving on, offering only the latest non-comparison version
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu", pm:answers.md "any open request, and sending moves the status on", and pm:answers.md "only the latest version that isn't a comparison"
+```
+
+#### legal-request.r.the-assignee-and-legal-admins-send-and-manage · One circle presses Send, Remind, Change signer and Void: the assignee and legal admins
+**The system shall** let the request's assignee and the legal admins — and nobody else — press Send, and the same circle Remind a signer, Change a signer and Void an envelope, so the people who may put an envelope out are exactly the people who may manage it while it is out.
+
+```rule
+id: legal-request.r.the-assignee-and-legal-admins-send-and-manage
+ears: ubiquitous
+uses: [legal-request.f.assignee, legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.who-may-send-and-who-may-not]
+proofs: []
+sources:
+  - pm:answers.md "the assignee and legal admins may press Send, and the same circle may Remind, Change signer and Void"
+```
+
+```example
+id: legal-request.x.who-may-send-and-who-may-not
+rules: [legal-request.r.the-assignee-and-legal-admins-send-and-manage]
+case: who-may
+states: []
+given:
+  - RQ-1056 is assigned to Grace; Ana is a legal admin; Tom, a lawyer, is neither
+when: each of the three tries Send, and later Remind, Change signer and Void on the envelope out
+then:
+  - Grace and Ana may do all four
+  - Tom may do none of them, on this request, though he can read it as legal
+  - Priya in sales, on no part of the request, is not even shown the controls
+proof: none
+```
+
+```question
+id: q.legal-request-signing-who-may-act
+blocks: [legal-request.r.the-assignee-and-legal-admins-send-and-manage]
+ask: Who may press Send, and who may Remind, Change signer and Void while an envelope is out? (S-15 and S-21 of LB-286.)
+options: [the assignee and legal admins, one circle for sending and managing alike; any lawyer; the assignee alone]
+recommended: the assignee and legal admins, one circle for sending and managing alike
+default_if_no_answer: the assignee and legal admins, one circle for sending and managing alike
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, for both questions at once — pm:answers.md "the assignee and legal admins may press Send, and the same circle may Remind, Change signer and Void"
+```
+
+#### legal-request.r.no-signing-order-and-all-signers-must-sign · Part 1 promises no signing order, and every signer on the envelope must sign
+**The system shall** promise no signing order in Part 1 — her words were that there is no restriction or rule for this, so the backend's level-1 and level-2 is an implementation default and not a product rule, and nothing on screen says who signs first — and **shall** allow several counterparty signers on one envelope, all of whom must sign before anything counts as signed; an "any one of them" mode waits for a later phase.
+
+```rule
+id: legal-request.r.no-signing-order-and-all-signers-must-sign
+ears: ubiquitous
+uses: [legal-request.f.envelopes, legal-request.f.signed-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.two-signers-and-no-promised-order]
+proofs: []
+sources:
+  - pm:answers.md "no ordering rule in Part 1"
+  - pm:answers.md "all of them must sign"
+  - pm:request-2026-11-03-signing-46-answers.md "there is no restriction or rule for this"
+```
+
+```example
+id: legal-request.x.two-signers-and-no-promised-order
+rules: [legal-request.r.no-signing-order-and-all-signers-must-sign]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope carries two counterparty signers, Laura and Sam, and Mei for our side
+when: Sam signs before Laura, and Laura asks why she was not first
+then:
+  - nothing on screen promised any order, so nothing is wrong and nothing apologises
+  - the envelope is not signed until Laura, Sam and Mei have all signed
+  - an envelope that only needs any one of the counterparty signers is not offered in Part 1
+proof: none
+```
+
+```question
+id: q.legal-request-signing-order-and-plurality
+blocks: [legal-request.r.no-signing-order-and-all-signers-must-sign]
+ask: In what order do the people on an envelope sign, and when there is more than one counterparty signer, must all of them sign? (S-16 and S-17 of LB-286.)
+options: [no order rule in Part 1 and all signers must sign, with any-one-of-them later; counterparty first then our side, enforced; the sender picks an order per envelope]
+recommended: no order rule in Part 1 and all signers must sign, with any-one-of-them later
+default_if_no_answer: no order rule in Part 1 and all signers must sign, with any-one-of-them later
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: on order, her words — pm:request-2026-11-03-signing-46-answers.md "there is no restriction or rule for this", carried as pm:answers.md "no ordering rule in Part 1": the backend's level-1 and level-2 stays an implementation default nothing on screen promises. On plurality, several signers are allowed and pm:answers.md "all of them must sign"; any-one-of-them waits
+```
+
+#### legal-request.r.open-comments-warn-and-do-not-block · Open comments warn the sender and never block the send
+**When** legal sends documents that still have open comments, **the system shall** warn them that comments are open and let them send anyway, so an unresolved thread slows a send down by one look and never stops it.
+
+```rule
+id: legal-request.r.open-comments-warn-and-do-not-block
+ears: event
+uses: [legal-request.f.open-comments, legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-send-over-an-open-comment]
+proofs: []
+sources:
+  - pm:answers.md "warn and let them send anyway"
+```
+
+```example
+id: legal-request.x.a-send-over-an-open-comment
+rules: [legal-request.r.open-comments-warn-and-do-not-block]
+case: outside
+states: []
+given:
+  - RQ-1056's document has one open comment thread
+when: Grace sends it for signature
+then:
+  - a warning says the document still has open comments
+  - Grace sends anyway and the envelope goes out
+  - cancelling at the warning sends nothing and loses nothing
+proof: none
+```
+
+```question
+id: q.legal-request-signing-open-comments
+blocks: [legal-request.r.open-comments-warn-and-do-not-block]
+ask: Documents still have open comments when legal sends for signature — block, warn, or say nothing? (S-18 of LB-286.)
+options: [warn and let them send anyway; block until every comment is resolved; say nothing]
+recommended: warn and let them send anyway
+default_if_no_answer: warn and let them send anyway
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "warn and let them send anyway"
+```
+
+#### legal-request.r.the-status-moves-when-all-documents-are-out · The request stays in Negotiation until every document is out, then reads Out for signature
+**While** only some of a request's documents are out for signature, **the system shall** keep the request's status at Negotiation, and move it to Out for signature only when all of them are out — so the status names where the whole request stands, not its furthest document.
+
+```rule
+id: legal-request.r.the-status-moves-when-all-documents-are-out
+ears: state
+uses: [legal-request.f.status, legal-request.f.envelopes]
+cases: []
+states: [legal-request.s.negotiation, legal-request.s.signature]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.one-of-two-documents-is-out]
+proofs: []
+sources:
+  - pm:answers.md "Negotiation until all are out, then Out for signature"
+  - be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "outN == n ? 'signature'"
+```
+
+```example
+id: legal-request.x.one-of-two-documents-is-out
+rules: [legal-request.r.the-status-moves-when-all-documents-are-out]
+case: time
+states: []
+given:
+  - RQ-1056 has two documents and only the first has been sent for signature
+when: Roger checks the request's status, and the second document is sent an hour later
+then:
+  - while one of the two is still unsent the status reads Negotiation
+  - once both are out it reads Out for signature
+  - the deployed signing run already counts this way, which is why this answer makes it a rule rather than a change
+proof: none
+```
+
+```question
+id: q.legal-request-signing-status-while-some-are-out
+blocks: [legal-request.r.the-status-moves-when-all-documents-are-out]
+ask: Only some of a request's documents are out for signature — what does the request's status say? (S-19 of LB-286.)
+options: [Negotiation until all are out, then Out for signature; Out for signature as soon as any document is out; a mixed badge naming both]
+recommended: Negotiation until all are out, then Out for signature
+default_if_no_answer: Negotiation until all are out, then Out for signature
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "Negotiation until all are out, then Out for signature", which is also how the deployed run counts
+```
+
+#### legal-request.r.documents-picked-together-share-one-envelope · Documents picked together go out as one envelope in Part 1
+**When** several documents are picked for one send, **the system shall** put them in one envelope, so the signers sign once for the lot; splitting a send into envelopes by rule comes with the signing rules, after Part 1.
+
+```rule
+id: legal-request.r.documents-picked-together-share-one-envelope
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.document-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.two-documents-one-envelope]
+proofs: []
+sources:
+  - pm:answers.md "one envelope in Part 1"
+```
+
+```example
+id: legal-request.x.two-documents-one-envelope
+rules: [legal-request.r.documents-picked-together-share-one-envelope]
+case: outside
+states: []
+given:
+  - Grace picks RQ-1056's NDA and its order form together in the Send dialog
+when: she sends them for signature
+then:
+  - one envelope goes out carrying both documents
+  - each signer gets one email and signs the lot in one sitting
+  - no rule splits the pair into two envelopes, because rules are off in Part 1
+proof: none
+```
+
+```question
+id: q.legal-request-signing-one-envelope
+blocks: [legal-request.r.documents-picked-together-share-one-envelope]
+ask: Several documents picked together — one envelope or several? (S-20 of LB-286.)
+options: [one envelope in Part 1, split by rule once rules are on; one envelope per document always; the sender chooses per send]
+recommended: one envelope in Part 1, split by rule once rules are on
+default_if_no_answer: one envelope in Part 1, split by rule once rules are on
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "one envelope in Part 1"
+```
+
+#### legal-request.r.everyone-signs-in-docusign-from-its-email · The signers get DocuSign's standard email and everyone signs there, our side included
+**The system shall** have DocuSign send each signer its standard email, from our company name, with the subject Please sign: {document} and an optional note from legal; and **shall** offer no in-app signing to anybody — our own signer included — so everyone signs in DocuSign from the email.
+
+```rule
+id: legal-request.r.everyone-signs-in-docusign-from-its-email
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.our-signer-gets-the-same-email]
+proofs: []
+sources:
+  - pm:answers.md "DocuSign's standard email from our company name"
+  - pm:answers.md "everyone signs in DocuSign from the email"
+```
+
+```example
+id: legal-request.x.our-signer-gets-the-same-email
+rules: [legal-request.r.everyone-signs-in-docusign-from-its-email]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope is out to Laura for the counterparty and Mei for us, with a note from Grace
+when: each of them goes to sign
+then:
+  - both got DocuSign's standard email from our company name, subject Please sign: NDA, with Grace's note in it
+  - Mei signs in DocuSign from her email like Laura does, and finds no Sign control inside Legal Brain
+  - the request page shows the envelope's progress, not a signing surface
+proof: none
+```
+
+```question
+id: q.legal-request-signing-the-signers-email
+blocks: [legal-request.r.everyone-signs-in-docusign-from-its-email]
+ask: What email do the signers get, and can our own signer sign inside Legal Brain instead? (S-41 and S-42 of LB-286.)
+options: [DocuSign's standard email from our company name with subject Please sign and an optional note, and everyone signs in DocuSign; a Legal Brain email with a deep link, and our side signs in-app; both an email and an in-app Sign now]
+recommended: DocuSign's standard email from our company name with subject Please sign and an optional note, and everyone signs in DocuSign
+default_if_no_answer: DocuSign's standard email from our company name with subject Please sign and an optional note, and everyone signs in DocuSign
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "DocuSign's standard email from our company name" with the subject Please sign: {document} and an optional note from legal, and pm:answers.md "everyone signs in DocuSign from the email": no in-app signing for anybody
+```
+
+#### legal-request.r.void-needs-a-reason-signers-see · Voiding an envelope needs a reason, and the signers are sent it
+**When** somebody voids an envelope, **the system shall** require a reason before the void runs and send that reason to the signers, so nobody who was asked to sign is left wondering why the ask disappeared.
+
+```rule
+id: legal-request.r.void-needs-a-reason-signers-see
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-void-carries-its-reason]
+proofs: []
+sources:
+  - pm:answers.md "a Void reason is required and sent to signers"
+```
+
+```example
+id: legal-request.x.a-void-carries-its-reason
+rules: [legal-request.r.void-needs-a-reason-signers-see]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope is out to Laura and Mei
+when: Grace presses Void and tries to confirm with the reason empty
+then:
+  - the void does not run until she writes a reason
+  - with "terms changed, a new version is coming" written, the envelope is voided and Laura and Mei are each sent the reason
+  - the void and its reason land on the request's activity
+proof: none
+```
+
+```question
+id: q.legal-request-signing-void-needs-a-reason
+blocks: [legal-request.r.void-needs-a-reason-signers-see]
+ask: Does Void need a reason, and do the signers see it? (S-22 of LB-286.)
+options: [yes, a reason is required and sent to signers; a reason is optional and internal; no reason at all]
+recommended: yes, a reason is required and sent to signers
+default_if_no_answer: yes, a reason is required and sent to signers
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "a Void reason is required and sent to signers"
+```
+
+#### legal-request.r.reminders-are-off-by-default-and-links-follow-the-account · Automatic reminders start off, an admin may set every N days, and links expire by DocuSign's account default
+**The system shall** send no automatic reminder until an admin turns them on with an every-N-days setting — off is the default — and **shall** let a signing link stay valid for DocuSign's account default, showing that period in Settings rather than inventing one of its own.
+
+```rule
+id: legal-request.r.reminders-are-off-by-default-and-links-follow-the-account
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.no-reminder-goes-out-on-its-own]
+proofs: []
+sources:
+  - pm:answers.md "off by default and an admin can set every N days"
+  - pm:answers.md "DocuSign's account default, shown in Settings"
+```
+
+```example
+id: legal-request.x.no-reminder-goes-out-on-its-own
+rules: [legal-request.r.reminders-are-off-by-default-and-links-follow-the-account]
+case: time
+states: []
+given:
+  - RQ-1056's envelope has sat unsigned for a week, and nobody changed the reminder setting
+when: the week passes, and Ana then sets reminders to every 3 days
+then:
+  - in that week no reminder went out on its own, because off is the default
+  - after Ana's setting, DocuSign reminds the waiting signers every 3 days
+  - Settings shows the signing link validity as DocuSign's account default, which is where a reader learns how long links live
+proof: none
+```
+
+```question
+id: q.legal-request-signing-reminders-and-expiry
+blocks: [legal-request.r.reminders-are-off-by-default-and-links-follow-the-account]
+ask: Should reminders go out on their own, and how long does a signing link stay valid? (S-23 and S-24 of LB-286.)
+options: [reminders off by default with an admin every-N-days setting, and links valid for DocuSign's account default shown in Settings; reminders on by default; a link validity of our own choosing per envelope]
+recommended: reminders off by default with an admin every-N-days setting, and links valid for DocuSign's account default shown in Settings
+default_if_no_answer: reminders off by default with an admin every-N-days setting, and links valid for DocuSign's account default shown in Settings
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "off by default and an admin can set every N days", and the link validity is pm:answers.md "DocuSign's account default, shown in Settings"
+```
+
+#### legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation · A signer's decline ends the envelope with the reason, unlocks the documents, and the request returns to Negotiation
+**When** a signer declines, **the system shall** mark the envelope Declined with the signer's reason, unlock the documents it carried, and move the request back to Negotiation, so legal can rework the paper and send again.
+
+```rule
+id: legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.status]
+cases: []
+states: [legal-request.s.negotiation]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.laura-declines]
+proofs: []
+sources:
+  - pm:answers.md "the envelope is Declined with the reason, the documents unlock, and the request goes back to Negotiation"
+```
+
+```example
+id: legal-request.x.laura-declines
+rules: [legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation]
+case: outside
+states: []
+given:
+  - RQ-1056 is Out for signature with its envelope out to Laura and Mei
+when: Laura declines with "liability cap too low"
+then:
+  - the envelope reads Declined, carrying her reason
+  - the documents unlock, so a new version can be made
+  - the request's status goes back to Negotiation, and the decline with its reason is on the activity
+proof: none
+```
+
+```question
+id: q.legal-request-signing-a-decline
+blocks: [legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation]
+ask: A signer declines — what happens to the envelope, the documents and the request? (S-25 of LB-286.)
+options: [the envelope is Declined with the reason, the documents unlock, and the request goes back to Negotiation; the envelope stays out for the remaining signers; the request is cancelled]
+recommended: the envelope is Declined with the reason, the documents unlock, and the request goes back to Negotiation
+default_if_no_answer: the envelope is Declined with the reason, the documents unlock, and the request goes back to Negotiation
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "the envelope is Declined with the reason, the documents unlock, and the request goes back to Negotiation"
+```
+
+#### legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer · A bounced signer email tells the assignee and offers Change signer
+**When** a signer's email bounces, **the system shall** tell the assignee which address bounced and offer Change signer, so a typo in an address costs one correction and not a silent week of waiting.
+
+```rule
+id: legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.assignee]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-bounced-address]
+proofs: []
+sources:
+  - pm:answers.md "tell the assignee {email} bounced and offer Change signer"
+```
+
+```example
+id: legal-request.x.a-bounced-address
+rules: [legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope went to laura.chen@acemcorp.com, a misspelling that bounces
+when: DocuSign reports the bounce
+then:
+  - Grace, the assignee, is told laura.chen@acemcorp.com bounced
+  - Change signer is offered beside the message, and fixing the address re-sends to the right one
+  - the envelope's other signers are untouched
+proof: none
+```
+
+```question
+id: q.legal-request-signing-a-bounce
+blocks: [legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer]
+ask: A signer's email bounces — who is told, and what can they do? (S-26 of LB-286.)
+options: [tell the assignee which address bounced and offer Change signer; silently retry; void the envelope]
+recommended: tell the assignee which address bounced and offer Change signer
+default_if_no_answer: tell the assignee which address bounced and offer Change signer
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "tell the assignee {email} bounced and offer Change signer"
+```
+
+#### legal-request.r.an-edit-inside-docusign-voids-the-envelope · An envelope edited inside DocuSign is voided, and the editor is alerted where the app can reach them
+**If** someone edits an envelope inside DocuSign while it is out, **the system shall** void that envelope, and wherever the app owns the surface the person making the change is on, it **shall** alert them first that the document is already out for signature — but the void itself never waits on the alert.
+
+```rule
+id: legal-request.r.an-edit-inside-docusign-voids-the-envelope
+ears: unwanted
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.an-envelope-edited-in-docusign]
+proofs: []
+sources:
+  - pm:answers.md "the envelope is voided, and wherever the app can reach the person making the change they are alerted"
+  - pm:request-2026-11-03-signing-46-answers.md "void it but the person making changes should see an alert"
+```
+
+**What she did not say, kept visible.** Who exactly "the person making changes" is when the edit happens inside DocuSign — a surface the app cannot put an alert in front of — is the developers' call. The app alerts wherever it owns the surface, and the envelope is voided either way.
+
+```example
+id: legal-request.x.an-envelope-edited-in-docusign
+rules: [legal-request.r.an-edit-inside-docusign-voids-the-envelope]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope is out, and somebody with DocuSign access edits its recipients inside DocuSign
+when: the app learns of the edit
+then:
+  - the envelope is voided, so nothing signed against the tampered copy counts
+  - where the app owns a surface the editor is on, they were alerted first that this is already out for signature
+  - where the edit happened wholly inside DocuSign, the void still runs, and who could have been alerted there is the developers' call
+proof: none
+```
+
+```question
+id: q.legal-request-signing-an-edit-inside-docusign
+blocks: [legal-request.r.an-edit-inside-docusign-voids-the-envelope]
+ask: Someone edits the envelope inside DocuSign while it is out — what does the app do? (S-27 of LB-286.)
+options: [accept the edit and carry on; void the envelope, alerting the person making the change wherever the app can reach them; lock DocuSign-side editing off entirely]
+recommended: void the envelope, alerting the person making the change wherever the app can reach them
+default_if_no_answer: void the envelope, alerting the person making the change wherever the app can reach them
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: her words — pm:request-2026-11-03-signing-46-answers.md "void it but the person making changes should see an alert", carried as pm:answers.md "the envelope is voided, and wherever the app can reach the person making the change they are alerted". She did not say who that person is when the edit is wholly inside DocuSign; the rule leaves that corner to the developers and the void never waits on the alert
+```
+
+#### legal-request.r.an-envelope-out-blocks-delete-and-new-versions · While an envelope is out, nothing under it may be deleted and no new version may land
+**While** a request has an envelope out for signature, **the system shall** refuse deleting the request or any document the envelope carries until the envelope is voided, and **shall** refuse a new version of a carried document with the message that signers sign exactly the version that went out — "Signers sign exactly v{n}. To change it, void the signature request first" — offering Void and edit as the one way through.
+
+```rule
+id: legal-request.r.an-envelope-out-blocks-delete-and-new-versions
+ears: state
+uses: [legal-request.f.envelopes]
+cases: [locked]
+states: [legal-request.s.signature]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-delete-and-an-upload-while-out]
+proofs: []
+sources:
+  - pm:answers.md "blocked until the envelope is voided"
+  - pm:answers.md "void the signature request first"
+```
+
+```example
+id: legal-request.x.a-delete-and-an-upload-while-out
+rules: [legal-request.r.an-envelope-out-blocks-delete-and-new-versions]
+case: locked
+states: [legal-request.s.signature]
+given:
+  - RQ-1056 is Out for signature, its envelope carrying the NDA at v3
+when: Grace presses Delete on the request (legal-request.delete), then tries to upload a v4 of the NDA
+then:
+  - the delete is refused until the envelope is voided
+  - the upload is refused with "Signers sign exactly v3. To change it, void the signature request first", and Void and edit is offered
+  - taking Void and edit voids the envelope with a reason, and then the upload goes through
+proof: none
+```
+
+```question
+id: q.legal-request-signing-the-envelope-locks-the-documents
+blocks: [legal-request.r.an-envelope-out-blocks-delete-and-new-versions]
+ask: While an envelope is out, may the request or its documents be deleted, and may a new version be uploaded? (S-29 and S-44 of LB-286.)
+options: [both are blocked until the envelope is voided, the upload refusal naming the exact version and offering Void and edit; deletes are blocked but uploads quietly re-send; both are allowed and the envelope keeps the old copy]
+recommended: both are blocked until the envelope is voided, the upload refusal naming the exact version and offering Void and edit
+default_if_no_answer: both are blocked until the envelope is voided, the upload refusal naming the exact version and offering Void and edit
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — deletes are pm:answers.md "blocked until the envelope is voided", and a new version is refused with the message that signers sign exactly the sent version: pm:answers.md "void the signature request first", with Void and edit offered
+```
+
+#### legal-request.r.only-docusign-marks-anyone-signed · No hand-recorded signatures: only DocuSign marks anyone as signed
+**The system shall** offer no way to record a signature or a decline by hand — a paper signature, a scanned page, a phone call — so the only thing that marks any signer as signed is DocuSign's own completion; her words were to let DocuSign handle this.
+
+```rule
+id: legal-request.r.only-docusign-marks-anyone-signed
+ears: ubiquitous
+uses: [legal-request.f.envelopes, legal-request.f.signed-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-paper-signature-has-no-home]
+proofs: []
+sources:
+  - pm:answers.md "only DocuSign marks anyone as signed"
+  - pm:request-2026-11-03-signing-46-answers.md "let docusing handle this"
+```
+
+```example
+id: legal-request.x.a-paper-signature-has-no-home
+rules: [legal-request.r.only-docusign-marks-anyone-signed]
+case: outside
+states: []
+given:
+  - Laura signed a printed copy of RQ-1056's NDA and posted it back
+when: Grace looks for a way to mark Laura as signed by hand
+then:
+  - there is none: no Record signature control exists anywhere
+  - the envelope still shows Laura as waiting until she signs in DocuSign
+  - legal's way through is the usual one — remind Laura, or void and re-send — never a hand-entered mark
+proof: none
+```
+
+```question
+id: q.legal-request-signing-no-paper-signatures
+blocks: [legal-request.r.only-docusign-marks-anyone-signed]
+ask: Can legal record a signature or a decline by hand, for a counterparty that signed on paper? (S-43 of LB-286.)
+options: [yes, a Record by hand control with the scan attached; no, only DocuSign marks anyone as signed; only an admin may record by hand]
+recommended: no, only DocuSign marks anyone as signed
+default_if_no_answer: no, only DocuSign marks anyone as signed
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: her words — pm:request-2026-11-03-signing-46-answers.md "let docusing handle this", carried as pm:answers.md "only DocuSign marks anyone as signed": no hand-recorded signatures or declines
+```
+
+#### legal-request.r.cancelling-asks-first-then-voids-every-live-envelope · Cancelling a request with envelopes out asks first, then voids them all with the reason Request cancelled
+**When** a request is cancelled or withdrawn while an envelope is out, **the system shall** ask first, and on yes void every live envelope on the request with the reason Request cancelled, which the signers are sent like any other void reason.
+
+```rule
+id: legal-request.r.cancelling-asks-first-then-voids-every-live-envelope
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.status]
+cases: []
+states: [legal-request.s.cancelled]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-cancel-with-an-envelope-out]
+proofs: []
+sources:
+  - pm:answers.md "voids every live envelope with the reason Request cancelled"
+```
+
+```example
+id: legal-request.x.a-cancel-with-an-envelope-out
+rules: [legal-request.r.cancelling-asks-first-then-voids-every-live-envelope]
+case: time
+states: []
+given:
+  - RQ-1056 has one envelope out to Laura and Mei, and the deal has fallen through
+when: Grace cancels the request
+then:
+  - a confirm says the live envelope will be voided, and nothing happens until she says yes
+  - on yes, the envelope is voided with the reason Request cancelled, and Laura and Mei are sent it
+  - the request moves to Cancelled under its ordinary status rules, with the void on its activity
+proof: none
+```
+
+```question
+id: q.legal-request-signing-cancel-voids
+blocks: [legal-request.r.cancelling-asks-first-then-voids-every-live-envelope]
+ask: A request is cancelled or withdrawn while an envelope is out — what happens to the envelope? (S-45 of LB-286.)
+options: [ask first, then void every live envelope with the reason Request cancelled; leave the envelopes running; refuse the cancel while anything is out]
+recommended: ask first, then void every live envelope with the reason Request cancelled
+default_if_no_answer: ask first, then void every live envelope with the reason Request cancelled
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — ask first, then pm:answers.md "voids every live envelope with the reason Request cancelled"
+```
+
+#### legal-request.r.legal-closes-a-signed-request-by-hand · Nothing moves a request to Done on its own: when everything is signed, the assignee is prompted and closes it by hand
+**When** every document that needs signing on a request is signed, **the system shall** prompt the assignee that it is ready to be marked completed, and **shall not** move the status to Done itself: legal closes it by hand, because Done is final — legal-activity.legal-intake-update-field.r.done-is-the-end refuses every move off it and Reopen is gone — so the one move nobody can take back is a move only a person makes.
+
+```rule
+id: legal-request.r.legal-closes-a-signed-request-by-hand
+ears: event
+uses: [legal-request.f.status, legal-request.f.signed-count]
+cases: []
+states: [legal-request.s.done]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.everything-signed-and-nobody-moved-it]
+proofs: []
+sources:
+  - pm:answers.md "legal closes it by hand"
+  - pm:answers.md "the backend's auto-move to Done is switched off"
+```
+
+**Chosen knowingly against the code that runs today.** The deployed signing run moves the status itself the moment the last signature lands (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "signed == n ? 'done'"`), and the PM was shown that and answered B anyway, as a one-way door: Done is final and LB-324's refusal wording assumes a person closes it. Switching the auto-move off is a code change the developers owe; `f.the-signing-run-auto-moves-a-request-to-done` in `prd-work/findings.md` carries it.
+
+```example
+id: legal-request.x.everything-signed-and-nobody-moved-it
+rules: [legal-request.r.legal-closes-a-signed-request-by-hand]
+case: time
+states: [legal-request.s.done]
+given:
+  - RQ-1056 needs two documents signed, and the second signature has just landed in DocuSign
+when: the signing run records the last signature, and Grace opens the request the next morning
+then:
+  - the status has not moved: the request still reads Out for signature, with everything signed
+  - Grace is prompted that it is ready, and marking it completed is her press, not the run's
+  - once she marks it Done it is final, which is exactly why no automation made the move for her
+proof: none
+```
+
+```question
+id: q.legal-request-signing-done-by-hand
+blocks: [legal-request.r.legal-closes-a-signed-request-by-hand]
+ask: Does the request move to Done by itself when everything is signed? The deployed run moves it, Done is final with Reopen removed, and LB-324's wording assumes a person closes it. (S-30 of LB-286, asked as a direct one-way door.)
+options: [A, yes: the run moves it to Done on the last signature, as the code does today; B, no: the assignee is prompted that it is ready and legal closes it by hand, with the auto-move switched off]
+recommended: B, no: the assignee is prompted that it is ready and legal closes it by hand, with the auto-move switched off
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: B — pm:answers.md "legal closes it by hand", and pm:answers.md "the backend's auto-move to Done is switched off". Answered knowingly against the deployed run's behaviour (be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "signed == n ? 'done'"), because Done is final with no Reopen; the code change is the developers' and f.the-signing-run-auto-moves-a-request-to-done carries it
+```
+
+#### legal-request.r.the-certificate-stays-beside-the-signed-copy · DocuSign's certificate of completion is kept next to the signed copy, and anyone who can see the request may download it
+**When** an envelope completes, **the system shall** keep DocuSign's certificate of completion next to the signed copy on the request, and let anyone who can see the request download either — the certificate is part of the record of the signing, not a restricted extra.
+
+```rule
+id: legal-request.r.the-certificate-stays-beside-the-signed-copy
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.roger-downloads-the-certificate]
+proofs: []
+sources:
+  - pm:answers.md "anyone who can see the request may download it"
+```
+
+```example
+id: legal-request.x.roger-downloads-the-certificate
+rules: [legal-request.r.the-certificate-stays-beside-the-signed-copy]
+case: who-may
+states: []
+given:
+  - RQ-1056's envelope is complete, and Roger is its requester
+when: Roger opens the request and looks at the signed document
+then:
+  - the certificate of completion sits next to the signed copy
+  - Roger downloads both, because he can see the request and that is the whole test
+  - Priya in sales, who cannot see the request, reaches neither
+proof: none
+```
+
+```question
+id: q.legal-request-signing-the-certificate
+blocks: [legal-request.r.the-certificate-stays-beside-the-signed-copy]
+ask: Is DocuSign's certificate of completion kept, where, and who may download it? (S-31 of LB-286.)
+options: [kept next to the signed copy, downloadable by anyone who can see the request; kept but admin-only; not kept, fetched from DocuSign on demand]
+recommended: kept next to the signed copy, downloadable by anyone who can see the request
+default_if_no_answer: kept next to the signed copy, downloadable by anyone who can see the request
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — kept next to the signed copy, and pm:answers.md "anyone who can see the request may download it"
+```
+
+#### legal-request.r.a-signed-document-stays-locked-for-good · A signed document is locked for good; a change is a new document
+**The system shall** keep a signed document locked for ever — no new version, no edit, no unlock — so a change after signing means adding a new document to the request, and what was signed stays exactly what was signed.
+
+```rule
+id: legal-request.r.a-signed-document-stays-locked-for-good
+ears: ubiquitous
+uses: [legal-request.f.envelopes, legal-request.f.signed-count]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.an-amendment-is-a-new-document]
+proofs: []
+sources:
+  - pm:answers.md "stays locked for good; changes mean adding a new document"
+```
+
+```example
+id: legal-request.x.an-amendment-is-a-new-document
+rules: [legal-request.r.a-signed-document-stays-locked-for-good]
+case: time
+states: []
+given:
+  - RQ-1056's NDA is signed, and a month later the parties agree to change the term
+when: Grace goes to make the change
+then:
+  - the signed NDA offers no new version and no edit, now or ever
+  - she adds the amendment as a new document on the request, which signs through its own envelope
+  - the signed NDA and its certificate read exactly as they did the day the envelope completed
+proof: none
+```
+
+```question
+id: q.legal-request-signing-a-signed-document-is-locked
+blocks: [legal-request.r.a-signed-document-stays-locked-for-good]
+ask: A signed document needs a change — does it ever unlock? (S-32 of LB-286.)
+options: [it stays locked for good and changes mean adding a new document; an admin may unlock it; a new version may be added on top with the signed one kept below]
+recommended: it stays locked for good and changes mean adding a new document
+default_if_no_answer: it stays locked for good and changes mean adding a new document
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "stays locked for good; changes mean adding a new document"
+```
+
+#### legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email · Signing events reach the assignee and the requester, in the bell and by email
+**When** an envelope is sent, a signer signs, a signer declines, or everyone has signed, **the system shall** tell the assignee and the requester, both in the bell and by email — her answer took the artifact's wider option and added the email channel in her own words, the samee + email.
+
+```rule
+id: legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email
+ears: event
+uses: [legal-request.f.assignee, legal-request.f.submitter, legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.a-signature-lands-and-two-people-hear]
+proofs: []
+sources:
+  - pm:answers.md "in the bell and by email, for sent, each signature, declined and everyone signed"
+  - pm:request-2026-11-03-signing-46-answers.md "the samee + email"
+```
+
+```example
+id: legal-request.x.a-signature-lands-and-two-people-hear
+rules: [legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email]
+case: outside
+states: []
+given:
+  - RQ-1056 was asked by Roger and is assigned to Grace, with its envelope out
+when: Laura signs, and later the last signer finishes
+then:
+  - Grace and Roger each get a bell notification and an email for Laura's signature
+  - the same pair hear again, both ways, when everyone has signed
+  - nobody else is notified, though anyone who can see the request can read the activity lines
+proof: none
+```
+
+```question
+id: q.legal-request-signing-who-is-told
+blocks: [legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email]
+ask: Who is told about signing events — sent, each signature, declined, everyone signed — and on which channels? (S-33 of LB-286.)
+options: [the assignee only, in the bell; the assignee and the requester, in the bell and by email; everyone on the deal team, in the bell]
+recommended: the assignee and the requester, in the bell and by email
+default_if_no_answer: the assignee and the requester, in the bell and by email
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the artifact's B plus email, in her words — pm:request-2026-11-03-signing-46-answers.md "the samee + email", carried as pm:answers.md "in the bell and by email, for sent, each signature, declined and everyone signed", to the assignee and the requester
+```
+
+#### legal-request.r.the-requester-sees-chips-and-a-signing-line · The requester sees Out for signature and Signed as chips, with a line saying who it waits on
+**While** a request is out for signature or signed, **the system shall** show its requester chips for Out for signature and Signed, plus a signing line saying who it is waiting on — and no more of the envelope's insides, which stay legal's view.
+
+```rule
+id: legal-request.r.the-requester-sees-chips-and-a-signing-line
+ears: state
+uses: [legal-request.f.envelopes, legal-request.f.status]
+cases: []
+states: [legal-request.s.signature]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.what-roger-sees-while-it-is-out]
+proofs: []
+sources:
+  - pm:answers.md "chips for Out for signature and Signed, plus a signing line saying who it is waiting on"
+```
+
+```example
+id: legal-request.x.what-roger-sees-while-it-is-out
+rules: [legal-request.r.the-requester-sees-chips-and-a-signing-line]
+case: outside
+states: [legal-request.s.signature]
+given:
+  - RQ-1056 is Out for signature, waiting on Laura, and Roger asked for it
+when: Roger opens his requester view
+then:
+  - he sees the Out for signature chip and a signing line saying it is waiting on Laura
+  - when everyone has signed, the chip reads Signed
+  - the envelope card with its per-signer rows is not his view; that stays legal's
+proof: none
+```
+
+```question
+id: q.legal-request-signing-what-the-requester-sees
+blocks: [legal-request.r.the-requester-sees-chips-and-a-signing-line]
+ask: What does the requester see of the signing? (S-34 of LB-286.)
+options: [chips for Out for signature and Signed, plus a signing line saying who it is waiting on; the full envelope card legal sees; nothing until it is signed]
+recommended: chips for Out for signature and Signed, plus a signing line saying who it is waiting on
+default_if_no_answer: chips for Out for signature and Signed, plus a signing line saying who it is waiting on
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "chips for Out for signature and Signed, plus a signing line saying who it is waiting on"
+```
+
+#### legal-request.r.signer-details-are-kept-as-long-as-the-request · Signer details live as long as the request and its contract
+**The system shall** keep the signer details an envelope gathers — names, email addresses, and the IPs in the certificate of completion — for as long as the request and its contract are kept, which under legal-request.keep.for-ever is for ever; no shorter sweep takes them out.
+
+```rule
+id: legal-request.r.signer-details-are-kept-as-long-as-the-request
+ears: ubiquitous
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.lauras-details-years-on]
+proofs: []
+sources:
+  - pm:answers.md "kept as long as the request and its contract are kept"
+```
+
+**It extends the keep row rather than contradicting it.** Section 12 already keeps the request and its thread for ever and erases nothing; this answer says the signers on legal-request.f.envelopes and the certificate's IPs ride that same period, answered knowingly as a one-way door. The wider exposure note on legal-request.r.every-word-is-kept-and-nothing-is-masked covers these values too, since the envelope list holds the signers' names and addresses.
+
+```example
+id: legal-request.x.lauras-details-years-on
+rules: [legal-request.r.signer-details-are-kept-as-long-as-the-request]
+case: time
+states: []
+given:
+  - RQ-1056 was signed years ago, with Laura's name, email and the certificate's IPs on its envelope entry
+when: anyone asks how long those values are kept
+then:
+  - as long as the request and its contract, which nothing sweeps away, so they are still there
+  - no operation erases or masks any of them in the meantime
+  - who may read them turns on who may read the request, which is the one protection, as everywhere on this record
+proof: none
+```
+
+```question
+id: q.legal-request-signing-signer-details-retention
+blocks: [legal-request.r.signer-details-are-kept-as-long-as-the-request]
+ask: How long do we keep signer details — names, emails, the IPs in the certificate of completion? (S-35 of LB-286.)
+options: [as long as the request and its contract are kept; a fixed period of their own, then erased; erased when the envelope completes]
+recommended: as long as the request and its contract are kept
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, answered knowingly as a one-way door — pm:answers.md "kept as long as the request and its contract are kept", which under the keep row is for ever
+```
+
+#### legal-request.r.signing-writes-every-activity-line · Every signing event writes an Activity line, readable by everyone who can see the request
+**When** anything happens to an envelope, **the system shall** write it on the request's activity — sent, each signature, reminded, signer changed, declined with its reason, voided, resent, signed copy saved — each line visible to everyone who can see the request, with no signing line held back as internal.
+
+```rule
+id: legal-request.r.signing-writes-every-activity-line
+ears: event
+uses: [legal-request.f.envelopes, legal-request.f.last-activity-at]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-thread-tells-the-signing-story]
+proofs: []
+sources:
+  - pm:answers.md "sent, each signature, reminded, signer changed, declined with reason, voided, resent, signed copy saved"
+```
+
+```example
+id: legal-request.x.the-thread-tells-the-signing-story
+rules: [legal-request.r.signing-writes-every-activity-line]
+case: outside
+states: []
+given:
+  - RQ-1056's envelope went out, Laura was reminded once, Sam was swapped in for a bounced signer, and everyone then signed
+when: Roger, who asked for it, reads the request's activity
+then:
+  - he finds a line for the send, the reminder, the signer change, each signature, and the signed copy being saved
+  - a decline or a void, had either happened, would be there too with its reason
+  - every one of those lines is readable by anyone who can see the request, Roger included
+proof: none
+```
+
+```question
+id: q.legal-request-signing-activity-lines
+blocks: [legal-request.r.signing-writes-every-activity-line]
+ask: Which Activity lines does signing write, and who sees them? (S-36 of LB-286.)
+options: [all of them — sent, each signature, reminded, signer changed, declined with reason, voided, resent, signed copy saved — visible to everyone who can see the request; a single sent and signed pair; all of them, but internal to legal]
+recommended: all of them — sent, each signature, reminded, signer changed, declined with reason, voided, resent, signed copy saved — visible to everyone who can see the request
+default_if_no_answer: all of them — sent, each signature, reminded, signer changed, declined with reason, voided, resent, signed copy saved — visible to everyone who can see the request
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — all of them, pm:answers.md "sent, each signature, reminded, signer changed, declined with reason, voided, resent, signed copy saved", visible to everyone who can see the request
+```
