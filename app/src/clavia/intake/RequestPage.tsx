@@ -207,6 +207,9 @@ const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
 const AT = '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>'
 const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
+const BACK_D = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+/** " · 2 open comments" after a version's date in its menu; nothing when it has none (proto verBtn) */
+const commentCount = (n: number) => (n ? ` · ${n} open ${n === 1 ? 'comment' : 'comments'}` : '')
 const CMT_D =
   '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'
 const X_D = '<path d="M6 6l12 12M18 6 6 18"/>'
@@ -1154,6 +1157,24 @@ export default function RequestPage() {
   const setTab = (t: Tab) => moveTo({ tab: t })
   const setVi = (i: number | null) => moveTo({ v: i == null ? undefined : i + 1 }, true)
   const [docHidden, setDocHidden] = useState(false)
+  // on a narrow page the document opens OVER the details instead of beside them (the
+  // prototype's `show-doc`, proto src/modules-work.js:3981); "Details" takes it away again
+  const [docOver, setDocOver] = useState(false)
+  // narrow is the page's own width against the 960px container query on `.rqp-host`, not a guess
+  // from what the stylesheet happens to hide; widening takes the document off the details
+  const [host, setHost] = useState<HTMLDivElement | null>(null)
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    if (!host) return
+    const watch = new ResizeObserver(([e]) => setNarrow((e?.contentRect.width ?? Infinity) <= 960))
+    watch.observe(host)
+    return () => watch.disconnect()
+  }, [host])
+  useEffect(() => {
+    if (!narrow) setDocOver(false)
+  }, [narrow])
+  // the document menu's Add another document: a file of their paper, as the Documents tab's own
+  const newDocInput = useRef<HTMLInputElement>(null)
   // The comments pane, open beside the document (LB-162), and the comment being written.
   // `draft` lives HERE rather than inside the pane because the selection gesture that starts
   // one happens in the document, which is the pane's sibling, not its child.
@@ -1333,6 +1354,15 @@ export default function RequestPage() {
     return m
   }, [comments])
   const threadsOn = (id: string) => threadsByDoc.get(id) ?? []
+  // the open threads on each version of the document on show, for the version menu: counted
+  // the way the bar's badge counts (`unresolvedComments`). A thread with no version belongs to
+  // none of the rows, so it is in the badge and in no row
+  const openByVersion = useMemo(() => {
+    const m = new Map<number, number>()
+    for (const c of (doc && threadsByDoc.get(doc.id)) ?? [])
+      if (c.status !== 'resolved' && c.version != null) m.set(c.version, (m.get(c.version) ?? 0) + 1)
+    return m
+  }, [threadsByDoc, doc])
   const cmtDoc =
     docs.find((d) => d.id === cmtDocId) ??
     (docId && doc?.id === docId && threadsOn(docId).length ? doc : null) ??
@@ -1491,9 +1521,16 @@ export default function RequestPage() {
   }
 
   const paperless = docs.length === 0
+  // Show the document: unfolded beside the page, and laid OVER it only when the page is narrow
+  // — the panel is `display: none` there until `show-doc` (clavia.css @container 960px). On a
+  // wide page `docOver` stays false, so a later narrowing does not cover the details unasked.
+  const showDoc = () => {
+    setDocHidden(false)
+    setDocOver(narrow)
+  }
   const openDoc = (id: string, v?: number) => {
     moveTo({ doc: id, v: v ?? undefined })
-    setDocHidden(false)
+    showDoc()
   }
 
   const say = () => sayGate.run(sayOnce)
@@ -1653,6 +1690,12 @@ export default function RequestPage() {
     } else if (isOpen(r)) await move(r, 'waiting')
   }
 
+  /** A file input's pick, for the Documents tab and the document menu alike: their paper, added. */
+  const pickTheirPaper = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(e.target.files ?? [])]
+    e.target.value = ''
+    void addTheirPaper(picked)
+  }
   /**
    * Upload their paper and add it to this request through Legal Document | Add. The
    * automation's own reason is shown when it says no — never a success it did not give.
@@ -2583,11 +2626,7 @@ export default function RequestPage() {
             multiple
             accept={DOCX_ACCEPT}
             disabled={upload.isUploading || addingDoc}
-            onChange={(e) => {
-              const picked = [...(e.target.files ?? [])]
-              e.target.value = ''
-              void addTheirPaper(picked)
-            }}
+            onChange={pickTheirPaper}
           />
         </label>
       </>
@@ -2634,7 +2673,7 @@ export default function RequestPage() {
             if (!d) return
             // replace: going from thread to thread is one stop in the history, not one per thread
             moveTo({ doc: d.id, v: c.version != null && c.version < d.versions.length ? c.version : undefined }, true)
-            setDocHidden(false)
+            showDoc()
           },
         }}
       />
@@ -2693,14 +2732,16 @@ export default function RequestPage() {
 
 
   return (
-    <div className="rqp-host">
+    <div className="rqp-host" ref={setHost}>
       <div
-        className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}${leftPinned && leftWidth ? ' is-left-pinned' : ''}`}
+        className={`rqp${docHidden ? ' is-doc-hidden' : ''}${docOver && !docHidden ? ' show-doc' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}${leftPinned && leftWidth ? ' is-left-pinned' : ''}`}
         style={leftWidth ? ({ '--rqp-left-w': `${leftWidth}px` } as CSSProperties) : undefined}
       >
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
-            <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document" onClick={() => setDocHidden(false)}>
+            <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document"
+              onClick={showDoc}
+            >
               <span className="br-pane-ic">
                 <I d={PAGE} size={16} />
               </span>
@@ -2808,18 +2849,29 @@ export default function RequestPage() {
           <section className={`rqp-right${cmtPane ? ' has-cmts' : ''}`}>
             <header className="rqp-bar">
               <div className="rqp-bar-l">
-                <button className="rqp-docsw" type="button" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'doc' })}>
-                  <span className="rqp-doc-n">{shortTitle(doc, cpName)}</span>
-                  <span className="rqp-ver-c">
-                    <S d={CHEV_D} />
+                {/* shown only on a narrow page, where the document lies over the details */}
+                <button className="rqp-doc-back" type="button" onClick={() => setDocOver(false)}>
+                  <span>
+                    <I d={BACK_D} size={15} />
                   </span>
+                  Details
                 </button>
-                <button className="rqp-ver" type="button" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'ver' })}>
-                  v{at + 1}
-                  <span className="rqp-ver-c">
-                    <S d={CHEV_D} />
-                  </span>
-                </button>
+                <Tip label={shortTitle(doc, cpName)}>
+                  <button className="rqp-docsw" type="button" aria-haspopup="listbox" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'doc' })}>
+                    <span className="rqp-doc-n">{shortTitle(doc, cpName)}</span>
+                    <span className="rqp-ver-c">
+                      <S d={CHEV_D} />
+                    </span>
+                  </button>
+                </Tip>
+                <Tip label={[ver.name, ver.by].filter(Boolean).join(' · ') || `Version ${at + 1}`}>
+                  <button className="rqp-ver" type="button" aria-haspopup="listbox" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'ver' })}>
+                    v{at + 1}
+                    <span className="rqp-ver-c">
+                      <S d={CHEV_D} />
+                    </span>
+                  </button>
+                </Tip>
               </div>
               <div className="rqp-bar-r">
                 {/* Comments beside the document (LB-162). The badge counts the threads on THIS
@@ -2992,6 +3044,19 @@ export default function RequestPage() {
             sub: d.versions.length ? `v${d.versions.length} · ${pbWhen(d.versions[d.versions.length - 1]!.when)}` : undefined,
             run: () => openDoc(d.id),
           }))}
+          ruled={false}
+          actions={[
+            {
+              key: 'add',
+              lead: <span className="rqp-ver-add rqp-ver-add--doc"><I d={PLUS} size={13} /></span>,
+              name: upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Add another document',
+              // Word only: their paper is .docx (LB-192), whatever the prototype's line says
+              sub: 'Word (.docx)',
+              run: () => {
+                if (!upload.isUploading && !addingDoc) newDocInput.current?.click()
+              },
+            },
+          ]}
         />
       )}
       {verRenameMode && (
@@ -3068,7 +3133,7 @@ export default function RequestPage() {
               on: i === at,
               lead: <span className="rqp-ver-v">v{i + 1}</span>,
               name: `${v.name}${i === latestI ? ' · Latest' : ''}`,
-              sub: `${pbWhen(v.when)} · ${v.by}`,
+              sub: `${pbWhen(v.when)} · ${v.by}${commentCount(openByVersion.get(i + 1) ?? 0)}`,
               run: () => setVi(i === latestI ? null : i),
             }))
             .reverse()}
@@ -3269,6 +3334,8 @@ export default function RequestPage() {
           void addNewVersion(picked)
         }}
       />
+      {/* the document menu's Add another document: the same pick as the Documents tab's own */}
+      <input ref={newDocInput} type="file" hidden multiple accept={DOCX_ACCEPT} disabled={upload.isUploading || addingDoc} onChange={pickTheirPaper} />
 
       {renameDoc && (
         <TextMenu

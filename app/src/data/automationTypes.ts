@@ -504,7 +504,7 @@ export type LegalChangeCommentInput = {
   /** The comment, the reply, or the new text of an edit. Refused when empty on
    *  `add` / `reply` / `edit` / `editReply`. */
   text?: string
-  /** `op: 'add'`: the first mention GETS THE THREAD unless `assignTo` says otherwise. */
+  /** `op: 'add'`: who is named. Naming someone does not hand them the thread: since LB-282 only `assignTo` does. */
   mentions?: LegalCommentPerson[]
   /** Read on `add` and `reply` only, and only when `userId` is non-empty — see the note
    *  above. `userId` is a PLATFORM user id, as `legal_comment.assignee` stores one. */

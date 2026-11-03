@@ -1657,20 +1657,16 @@ export function CommentsPane({
           // the list is empty, so a comment naming nobody sends no `mentions` at all rather
           // than an empty one.
           mentions: mentions.length ? mentions : undefined,
-          // SENT AFTER `mentions` FOR A REASON, though the key order does not matter to the
-          // call: the automation gives the thread to the first mention UNLESS `assignTo` says
-          // otherwise, so naming someone and handing it to someone else does what it says.
+          // the only thing that hands the thread over (LB-282): a mention alone assigns nobody
           assignTo: assignTo ?? undefined,
         })
         after()
         onDraft(null)
         if (result.commentId) setFocusId(result.commentId)
-        // WHO HAS IT is read the way the automation decides it, not from `assignTo` alone: with
-        // no `assignTo`, the thread goes to the FIRST MENTION. Reporting "Comment added." while
-        // the thread had just been handed to the person named would be the toast disagreeing
-        // with the row it is confirming.
-        const withWhom = assignTo?.name ?? mentions[0]?.name
-        toast.success(withWhom ? `Comment added, and it is with ${withWhom}.` : 'Comment added.')
+        // WHO HAS IT is `assignTo` alone: since LB-282 Change Comment no longer gives the thread
+        // to the first mention, so naming someone without ticking Assign to hands it to nobody,
+        // and the toast must not say otherwise.
+        toast.success(assignTo ? `Comment added, and it is with ${assignTo.name}.` : 'Comment added.')
       } catch (failure) {
         // The gate is released by `run`'s own `finally`, so the draft survives a refusal and
         // the words are not lost.
@@ -1704,7 +1700,12 @@ export function CommentsPane({
    */
   const setStatus = (comment: CommentRow, to: 'resolve' | 'reopen') =>
     void statusGate.run(async () => {
+      // the Undo puts back the status the thread HAD, as the prototype does (`c.status = was`):
+      // a replied thread resolved and undone is replied again, not open. It goes through the
+      // opposite op first, because only resolve and reopen write the line Activity shows;
+      // `status` writes none
       const back = to === 'resolve' ? 'reopen' : 'resolve'
+      const was = comment.status
       try {
         await changeComment({ op: to, commentId: comment.id })
         after()
@@ -1717,9 +1718,13 @@ export function CommentsPane({
               void (async () => {
                 try {
                   await changeComment({ op: back, commentId: comment.id })
-                  after()
+                  if (was === 'replied') await changeComment({ op: 'status', commentId: comment.id, status: was })
                 } catch (failure) {
                   toast.error(failureMessage(failure, 'That could not be undone.'))
+                } finally {
+                  // read again either way: a reopen that went through before the status step
+                  // failed has still changed the thread
+                  after()
                 }
               })()
             },
