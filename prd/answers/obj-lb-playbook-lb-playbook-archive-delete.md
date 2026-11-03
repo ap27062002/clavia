@@ -35,11 +35,12 @@ the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-dow
 list's Delete left the code in LB-309. The one start is the title menu's Delete,
 which opens the same dialog (screen.confirm-delete-playbook.delete).
 
-Two facts about the code, which are not rules. The clause delete and the version delete each take at
-most 500 rows in one step
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "limit"), so a draft with
-more than 500 clauses would keep the rest after its row is gone. And the steps are not one
-transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
+Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
+delete and the version delete each take 500 rows a page and go round until none is left
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+is not removed and the answer says to delete again
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md))
 

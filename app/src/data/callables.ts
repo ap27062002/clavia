@@ -819,3 +819,69 @@ export const LEGAL_INTAKE_REQUEST_SUMMARY = {
   overridable: ["id"],
 } as const
 // <<< callable 6ae868b4fbdd550a9a51b0ff
+
+// >>> callable 6ae9162c9be7ac5b0797fb4b
+export const EDIT_PLAYBOOK = {
+  id: "e_6ae95ca7ae865d00f40ff0a2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3201},
+  automationId: "6ae9162c9be7ac5b0797fb4b",
+  storedInputs: {
+  "automationId": "6ae9162c9be7ac5b0797fb4b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "playbook_key": "{{playbook_key}}",
+    "op": "{{op}}",
+    "name": "{{name}}",
+    "description": "{{description}}",
+    "clause_key": "{{clause_key}}",
+    "section": "{{section}}",
+    "after_key": "{{after_key}}",
+    "fields": "{{fields}}",
+    "clause_keys": "{{clause_keys}}",
+    "from": "{{from}}",
+    "to": "{{to}}",
+    "order": "{{order}}"
+  },
+  "synchronous": true
+},
+  overridable: ["playbook_key", "op", "name", "description", "clause_key", "section", "after_key", "fields", "clause_keys", "from", "to", "order"],
+} as const
+// <<< callable 6ae9162c9be7ac5b0797fb4b
+
+// >>> callable 6ae9156156566c7449e7fec5
+export const CREATE_PLAYBOOK = {
+  id: "e_6ae95ca790081806a67a73df",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3201},
+  automationId: "6ae9156156566c7449e7fec5",
+  storedInputs: {
+  "automationId": "6ae9156156566c7449e7fec5",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "playbook_key": "{{playbook_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["playbook_key"],
+} as const
+// <<< callable 6ae9156156566c7449e7fec5
+
+// >>> callable 6ae914b59be7ac5b0797cd3c
+export const SAVE_PLAYBOOK_CHAT_ID = {
+  id: "e_6ae95ca790081806a67a73e2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3201},
+  automationId: "6ae914b59be7ac5b0797cd3c",
+  storedInputs: {
+  "automationId": "6ae914b59be7ac5b0797cd3c",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "playbook_key": "{{playbook_key}}",
+    "chat_id": "{{chat_id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["playbook_key", "chat_id"],
+} as const
+// <<< callable 6ae914b59be7ac5b0797cd3c

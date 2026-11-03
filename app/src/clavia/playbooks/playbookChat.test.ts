@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
-import { pbChangeFor, pbLatestVersion } from '@/clavia/playbooks/playbookChat'
+import { chatIdToSave, chatsToTry, pbChangeFor, pbLatestVersion } from '@/clavia/playbooks/playbookChat'
 import { blankClause } from '@/clavia/playbooks/playbookModel'
 
 const KEY = 'playbook-7k2m9x'
@@ -143,5 +143,43 @@ describe('pbLatestVersion', () => {
 
   it('falls back to the row s own version when there is no history', () => {
     expect(pbLatestVersion(playbook())).toBe(2)
+  })
+})
+
+// LB-311: the playbook keeps its chat (obj-lb-playbook.save-chat-id)
+describe('chatsToTry', () => {
+  it('the chat the playbook keeps comes first, then the one this browser remembers', () => {
+    expect(chatsToTry('c-row', 'c-local')).toEqual(['c-row', 'c-local'])
+  })
+  it('one id once; a blank or "new" one is no chat', () => {
+    expect(chatsToTry('c-1', 'c-1')).toEqual(['c-1'])
+    expect(chatsToTry('  ', 'new')).toEqual([])
+    expect(chatsToTry(undefined, 'c-local')).toEqual(['c-local'])
+  })
+})
+
+describe('chatIdToSave', () => {
+  it('the first turn of the owner on a playbook that keeps no chat stores it', () => {
+    expect(chatIdToSave('c-1', { chat_id: '' }, true)).toBe('c-1')
+    expect(chatIdToSave('c-1', {}, true)).toBe('c-1')
+  })
+  it('a playbook that keeps a chat already keeps it: the first stored stays', () => {
+    expect(chatIdToSave('c-2', { chat_id: 'c-1' }, true)).toBeUndefined()
+  })
+  it('nobody but the owner stores it (the automation refuses them)', () => {
+    expect(chatIdToSave('c-1', {}, false)).toBeUndefined()
+  })
+  it('no chat yet, or the row not read yet, stores nothing', () => {
+    expect(chatIdToSave(undefined, {}, true)).toBeUndefined()
+    expect(chatIdToSave('new', {}, true)).toBeUndefined()
+    expect(chatIdToSave('c-1', undefined, true)).toBeUndefined()
+  })
+})
+
+describe('a fifth fallback is never added from the chat', () => {
+  it('a clause with four fallbacks gets none more', () => {
+    const full: Clause = { ...blankClause(`${KEY}-full`, 'General'), topic: 'Liability', fallbacks: [1, 2, 3, 4].map((n) => ({ text: `f${n}`, language: '' })) }
+    const pb = { id: KEY, name: 'P', description: '', status: 'draft', owner: '', updated: '', clauses: [full] } as unknown as Playbook
+    expect(pbChangeFor(pb, 'add another fallback to liability', newClause)).toBeNull()
   })
 })

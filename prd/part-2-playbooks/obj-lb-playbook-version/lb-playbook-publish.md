@@ -361,7 +361,7 @@ examples: [obj-lb-playbook-version.lb-playbook-publish.x.a-hand-made-playbook-go
 proofs: []
 sources:
   - live:playbook.publish.v3.ts "recordId: checkTheInputs.result.playbook_key,"
-  - fe:data/playbooks.ts "A playbook this app creates through `useCreateRecord` gets a generated"
+  - fe:data/playbooks.ts "A playbook made by `LB | playbook.create` gets a generated"
   - fe:data/playbooks.ts "first new playbook the id and the key are NOT interchangeable."
 ```
 

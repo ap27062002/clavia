@@ -13,7 +13,7 @@
 //     its record id, so for seeded rows the two are the same string and the
 //     automations read clauses by key. A clause this app creates must match that,
 //     or the automations stop seeing it.
-//   * A playbook this app creates through `useCreateRecord` gets a generated
+//   * A playbook made by `LB | playbook.create` gets a generated
 //     `e_…` record id while keeping the `playbook_key` it was given, so after the
 //     first new playbook the id and the key are NOT interchangeable.
 //
@@ -23,9 +23,9 @@
 
 import { useCallback, useMemo } from 'react'
 
-import { useCreateRecord, useData, useDeleteRecord, useUpdateRecord } from '@/lib/data'
+import { useData, useUpdateRecord } from '@/lib/data'
 
-import { ENTITY, extractPage, type LeafFilter } from './bindings'
+import { ENTITY, extractPage, toPayload, type LeafFilter } from './bindings'
 
 export type PlaybookStatus = 'live' | 'draft' | 'archived'
 
@@ -62,6 +62,12 @@ export interface PlaybookRow {
   shared_with?: string[]
   /** The public link name, `/playbooks/<unique_name>/details`. Set at the first publish, then locked. */
   unique_name?: string
+  /**
+   * The playbook's chat (obj-lb-playbook.save-chat-id): the conversation Edit with chat opens,
+   * for any editor on any device. Written only by `LB | playbook.save_chat_id`, the owner's,
+   * and the first id stored stays. A duplicate starts with none.
+   */
+  chat_id?: string
   createdTime?: number
   modifiedTime?: number
   /** The platform user who created the row — the playbook's owner. Stamped by the platform. */
@@ -318,19 +324,60 @@ export function usePlaybookVersions(playbookKey: string | undefined) {
 
 // ─── Writes ──────────────────────────────────────────────────────────────────
 //
-// A clause write names the playbook object too: the list's Clauses count and the
-// editor's heading are read from `OBJ_lb_playbook`, and without `refresh` they
-// would keep the old figure until a reload.
+// A playbook is made, renamed, described and its clauses and sections written ONLY through
+// automations that check the person (obj-lb-playbook.r.every-write-checks-the-editor):
+// `useCreatePlaybookDraft` and `usePlaybookEdit` in ./playbookActions. No hook here creates,
+// changes or deletes a clause row. What is still written straight onto the playbook row has
+// no automation yet: who can view it and its link name (the Publish and Share dialogs), and
+// the link to the agent's own playbook (the chat's import).
 
-export const useCreatePlaybook = () => useCreateRecord<PlaybookRow>(ENTITY.playbook)
 export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)
 
-export const useCreateClause = () =>
-  useCreateRecord<PlaybookClauseRow>(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
-export const useUpdateClause = () =>
-  useUpdateRecord<PlaybookClauseRow>(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
-export const useDeleteClause = () =>
-  useDeleteRecord(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
+/** The fields of a playbook a person can change in one write. The record id is never one. */
+export type PlaybookEdits = Partial<Omit<PlaybookRow, 'id' | 'playbook_key'>>
+
+/**
+ * A playbook write's payload: the row AS STORED NOW, with only the edited fields laid on it
+ * (obj-lb-playbook.r.a-write-changes-only-what-was-edited). An update replaces the whole
+ * properties map, so every field the person did not touch has to ride along from `stored` —
+ * and `stored` must be a fresh read, or a status, version, audience or link name written
+ * since (a publish in another tab) is put back.
+ */
+export function playbookWriteOf(stored: PlaybookRow, edits: PlaybookEdits): Record<string, unknown> {
+  return { ...toPayload(stored), ...edits }
+}
+
+/**
+ * The name and the description as edited since `was`: a field left alone is not in the
+ * answer, so a write built from it keeps whatever the row holds for it now.
+ */
+export function playbookTextEdits(
+  was: { name?: string; description?: string },
+  now: { name?: string; description?: string },
+): PlaybookEdits {
+  return {
+    ...(now.name !== was.name ? { name: now.name } : {}),
+    ...(now.description !== was.description ? { description: now.description } : {}),
+  }
+}
+
+/**
+ * The one way to write a person's edits to a playbook: read the row again, lay only the
+ * edited fields on it, write. A row that cannot be read now (gone, or the read failed) is
+ * not written from an older copy; the write is refused with an error.
+ */
+export function useEditPlaybook(playbookKey: string | undefined) {
+  const { reread } = usePlaybook(playbookKey)
+  const update = useUpdatePlaybook()
+  return useCallback(
+    async (edits: PlaybookEdits): Promise<PlaybookRow | undefined> => {
+      const stored = await reread()
+      if (!stored) throw new Error('This playbook could not be read again before saving.')
+      return update(stored.id, playbookWriteOf(stored, edits))
+    },
+    [reread, update],
+  )
+}
 
 // ─── Keys ────────────────────────────────────────────────────────────────────
 

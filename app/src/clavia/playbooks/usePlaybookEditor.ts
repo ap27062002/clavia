@@ -1,5 +1,8 @@
 // The playbook editor's data layer: one live playbook, its clauses and its
-// history, with every edit written back to OBJ_lb_playbook_clause.
+// history, with every edit written back through `LB | playbook.edit`, the
+// automation that refuses anyone but the owner and an archived playbook
+// (obj-lb-playbook.r.every-write-checks-the-editor). The browser writes no
+// playbook or clause row itself.
 //
 // WHY A DRAFT AND NOT A WRITE PER KEYSTROKE.
 // The editor types into the text it reads, so a clause's starting position is an
@@ -12,7 +15,9 @@
 //   * `change` is the only way in, and it both updates the draft and schedules
 //     the save, so no edit can be left only on screen.
 //   * `savedRef` is what we know the records hold. Every save diffs the draft
-//     against it, so only the clauses that actually changed are written.
+//     against it (./playbookEdits), so only what actually changed is sent, and
+//     each op that lands is laid on it at once: a refusal half way leaves it
+//     saying exactly what was written, and the draft keeps what was typed.
 //   * A refetch must never clobber what someone is typing. The draft is re-seeded
 //     from the records only while nothing is dirty and no write is in flight —
 //     which is also what makes a publish or a restore appear without a reload.
@@ -25,39 +30,23 @@ import {
   ENTITY,
   failureMessage,
   newClauseKey,
-  toPayload,
-  useCreateClause,
-  useDeleteClause,
+  usePlaybookEdit,
   useUserNames,
   usePlaybook,
   usePlaybookClauses,
   usePlaybookVersions,
   useRefresh,
-  useUpdateClause,
-  useUpdatePlaybook,
   type PlaybookClauseRow,
   type PlaybookRow,
   type PlaybookVersionRow,
 } from '@/data'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
-import { blankClause, desiredClauseRows, editedSince, toPlaybook } from '@/clavia/playbooks/playbookModel'
+import { applyEditOp, editOpInput, nextEditOp } from '@/clavia/playbooks/playbookEdits'
+import { blankClause, desiredClauseRows, toPlaybook } from '@/clavia/playbooks/playbookModel'
 
 /** How long after the last keystroke the records are brought level. */
 const SAVE_AFTER_MS = 700
-
-type ClausePayload = ReturnType<typeof desiredClauseRows>[number]
-
-/** Did anything a clause write carries actually change? */
-function clauseChanged(row: PlaybookClauseRow, next: ClausePayload): boolean {
-  const keys = Object.keys(next) as Array<keyof ClausePayload>
-  return keys.some((k) => {
-    const a = row[k as keyof PlaybookClauseRow]
-    const b = next[k]
-    if (typeof b === 'number') return a !== b
-    return (typeof a === 'string' ? a : '') !== (typeof b === 'string' ? b : '')
-  })
-}
 
 export interface PlaybookEditor {
   /** The playbook as the screens read it, or undefined while loading / not found. */
@@ -99,10 +88,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     ...versionRows.map((v) => v.ownerUserId),
   ])
 
-  const updatePlaybook = useUpdatePlaybook()
-  const createClause = useCreateClause()
-  const updateClause = useUpdateClause()
-  const removeClause = useDeleteClause()
+  const { edit } = usePlaybookEdit()
   const refresh = useRefresh()
 
   const userName = useCallback((id: string | undefined) => (id ? names.get(id) : undefined), [names])
@@ -148,6 +134,13 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const saveErrorRef = useRef<string | null>(null)
 
   rowRef.current = row
+  // the clause rows as last read, for the clauses another tab wrote that the draft never had
+  const readRowsRef = useRef<PlaybookClauseRow[]>([])
+  readRowsRef.current = clauseRows
+  // clauses this tab deleted: a read from before the delete can still list them
+  const deletedRef = useRef(new Set<string>())
+  // clauses this tab added, which a read from before the add does not list yet
+  const createdRef = useRef(new Set<string>())
 
   const noteSaveError = useCallback((message: string | null) => {
     saveErrorRef.current = message
@@ -172,6 +165,8 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       keyRef.current = playbookKey
       dirtyRef.current = false
       rowsRef.current = new Map(clauseRows.map((c) => [c.clause_key, c]))
+      deletedRef.current = new Set()
+      createdRef.current = new Set()
     } else if (stamp === seededRef.current) {
       return
     } else if (dirtyRef.current || inflightRef.current > 0) {
@@ -187,73 +182,68 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [server, stamp, playbookKey])
 
-  /** One pass: write whatever the draft has that the records do not. */
+  /**
+   * One pass: send whatever the draft has that the records do not, one op of
+   * `LB | playbook.edit` at a time (./playbookEdits). A refusal is thrown with the
+   * automation's own sentence and stops the pass; what landed before it is already
+   * on `savedRef`, and the draft keeps every keystroke for the next try.
+   *
+   * Only what was edited HERE since the last save is sent: the rows can move under the
+   * draft while it is dirty (Clavia's agent writes the same clauses from the chat, another
+   * tab renames), and sending the whole draft would put the older text over theirs. The
+   * automation stamps the playbook's `updated_at` on every op that writes, which the list
+   * sorts by and shows as Last updated.
+   */
   const persistOnce = useCallback(async () => {
     const next = draftRef.current
-    const base = savedRef.current
-    const current = rowRef.current
     const key = playbookKey
-    if (!next || !base || !current || !key) return
+    // no row read yet: nothing of this playbook's is on screen to have been edited
+    if (!next || !savedRef.current || !rowRef.current || !key) return
 
-    // The clauses first, so the playbook's own `updated_at` is stamped last and
-    // reflects the whole edit.
-    let touched = next.name !== base.name || next.description !== base.description
-
-    // Only what was edited HERE since the last save is written, field by field, on top of
-    // the stored row. The rows can move under the draft while it is dirty (Clavia's agent
-    // writes the same clauses from the chat), and writing the whole draft back would put
-    // the older text over what the agent wrote.
-    const desired = desiredClauseRows(key, next.clauses)
-    const before = new Map(desiredClauseRows(key, base.clauses).map((r) => [r.clause_key, r]))
-    for (const want of desired) {
-      const have = rowsRef.current.get(want.clause_key)
-      if (!have) {
-        const created = await createClause(want)
-        if (created?.id) rowsRef.current.set(want.clause_key, created)
-        touched = true
-        continue
+    // more ops than the draft can need means the diff is not settling: stop, never spin
+    const most = next.clauses.length * 3 + savedRef.current.clauses.length + 10
+    for (let n = 0; ; n++) {
+      // a clause deleted here that another editor deleted first, and the last read no longer
+      // lists, is already gone: nothing to send for it (the automation would refuse a key it
+      // does not hold, and the save would fail for nothing)
+      const read = new Set(readRowsRef.current.map((r) => r.clause_key))
+      const keep = new Set(next.clauses.map((c) => c.id))
+      const gone = savedRef.current.clauses.filter((c) => !keep.has(c.id) && !read.has(c.id) && !createdRef.current.has(c.id))
+      if (gone.length) savedRef.current = { ...savedRef.current, clauses: savedRef.current.clauses.filter((c) => !gone.includes(c)) }
+      const saved: Playbook = savedRef.current
+      const inPlay = new Set([...saved.clauses, ...next.clauses].map((c) => c.id))
+      const others = readRowsRef.current
+        .filter((r) => !inPlay.has(r.clause_key) && !deletedRef.current.has(r.clause_key))
+        .map((r) => ({ key: r.clause_key, section: r.section || 'General' }))
+      const stored = new Set([...rowsRef.current.keys()].filter((k) => !deletedRef.current.has(k)))
+      const op = nextEditOp(saved, next, stored, others)
+      if (!op) break
+      if (n >= most) throw new Error('This change could not be saved. Reload the playbook and try again.')
+      const result = await edit(editOpInput(key, op))
+      // the record ids the automation wrote: a comment on a clause addresses its row
+      if (op.op === 'add_clause') {
+        deletedRef.current.delete(op.clauseKey)
+        createdRef.current.add(op.clauseKey)
       }
-      const was = before.get(want.clause_key)
-      const edited = editedSince(want, was)
-      if (!Object.keys(edited).length) continue
-      const row = { ...toPayload(have), ...edited } as typeof want
-      if (clauseChanged(have, row)) {
-        const saved = await updateClause(have.id, row)
-        rowsRef.current.set(want.clause_key, saved ?? { ...have, ...row })
-        touched = true
+      for (const made of result.created ?? []) {
+        const clause = next.clauses.find((c) => c.id === made.clause_key)
+        const row = clause ? desiredClauseRows(key, [clause])[0] : undefined
+        if (row && made.id) rowsRef.current.set(made.clause_key, { ...row, id: made.id } as PlaybookClauseRow)
       }
-    }
-
-    // Clauses the draft no longer has.
-    const kept = new Set(desired.map((d) => d.clause_key))
-    for (const was of base.clauses) {
-      if (kept.has(was.id)) continue
-      const have = rowsRef.current.get(was.id)
-      if (!have) continue
-      await removeClause(have.id)
-      rowsRef.current.delete(was.id)
-      touched = true
-    }
-
-    // The name and the description live on the playbook row, and so does
-    // `updated_at` — which the list SORTS by and shows as Last updated, so a
-    // clause-only edit has to stamp it too or the list keeps the old date.
-    //
-    // An update REPLACES the properties map, so the whole row rides along:
-    // `playbook_key`, `status` and `version` are required, and a payload short
-    // of one of them is refused outright.
-    if (touched) {
-      await updatePlaybook(current.id, {
-        ...toPayload(current),
-        // the stored name unless it was edited here, so a rename by the agent stands
-        name: next.name !== base.name ? next.name : current.name,
-        description: next.description !== base.description ? next.description : current.description,
-        updated_at: Date.now(),
-      })
+      if (op.op === 'remove_clauses') {
+        for (const gone of op.clauseKeys) {
+          rowsRef.current.delete(gone)
+          deletedRef.current.add(gone)
+          createdRef.current.delete(gone)
+        }
+      }
+      savedRef.current = applyEditOp(saved, op, next)
+      // the list's Clauses count and Last updated, and the rows, read again
+      void refresh(ENTITY.playbook, ENTITY.playbookClause)
     }
 
     savedRef.current = structuredClone(next)
-  }, [playbookKey, updatePlaybook, createClause, updateClause, removeClause])
+  }, [playbookKey, edit, refresh])
 
   /** Run the saves one after another; a save asked for mid-flight runs after. */
   const flush = useCallback(async () => {
@@ -287,9 +277,13 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
           refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
         }
       } catch (failure) {
-        // the draft stays dirty, so the next edit tries again
+        // the draft stays dirty, so the next edit tries again; the automation's own words
+        // are shown (not the owner, archived, a blank name …) and nothing typed is lost
         dirtyRef.current = true
         noteSaveError(failureMessage(failure, 'This change could not be saved.'))
+        // the records may have moved (a clause another editor removed): read them again, so
+        // the next try works from them; the draft is not re-seeded while it is dirty
+        void refresh(ENTITY.playbook, ENTITY.playbookClause)
       } finally {
         runningRef.current = false
         runRef.current = null

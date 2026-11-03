@@ -1,0 +1,124 @@
+{
+  "automation": "6ae914b59be7ac5b0797cd3c",
+  "name": "LB | playbook.save_chat_id",
+  "note": "New automation (draft v0, not deployed). Contract: in {playbook_key, chat_id} -> out {success, message, action_taken: saved|already_saved|none, playbook_key, chat_id}. Rule: obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id (LB-311) -- the first message of a playbook's chat stores the chat's id on the playbook, so any editor on any device opens the same chat; obj-lb-playbook.save-chat-id.r.two-first-chats-at-once -- a second save on a playbook that already keeps a chat id keeps the FIRST stored id, never overwriting it; obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat -- a duplicate never carries over the source playbook's chat id. Confirmed live on the draft before writing these rows: a blank playbook_key answers 'playbook_key is required.', a blank chat_id answers 'chat_id is required.', and an unknown key answers 'No playbook found with key <key>.' -- all three with success:false, action_taken:'none', chat_id:''. Setup: qa-draft-playbook (a never-published draft owned by the test user, from _setups.json). Owner-only (obj-lb-playbook.r.every-write-checks-the-editor, 'not owner' refusal 'Only the owner of this playbook can save its chat. Nothing was written.') is PROVED BY CODE READ, not by a row: this harness has exactly one legal test user (same constraint noted in tests/automations/6ae182ccf0959a6e5a711f6f.json and 6ae5dd923687116aedc93336.json), so a not-owner call cannot be driven from outside. Every row that calls the automation as the owning test user (rows 1, 2, 6) is this rule's own still-works proof for the owner path.",
+  "rows": [
+    {
+      "id": "first-save-stores-the-id",
+      "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+      "ticket": "LB-311",
+      "why": "The first save on a QA draft playbook that keeps no chat id yet stores the sent id, and read-back shows chat_id set to that id while name and status stay unchanged.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"status": "draft", "chat_id": {"exists": false}},
+          "save": {"nameBefore": "name"}
+        },
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "${key}", "chat_id": "QA ${run} first-save chat-1"},
+          "expect": {"success": true, "action_taken": "saved", "message": {"contains": "Saved"},
+                     "playbook_key": "${key}", "chat_id": "QA ${run} first-save chat-1"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"chat_id": "QA ${run} first-save chat-1", "status": "draft", "name": "${nameBefore}"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "first-stored-id-stays",
+      "rule": "obj-lb-playbook.save-chat-id.r.two-first-chats-at-once",
+      "ticket": "LB-311",
+      "why": "GAP coverage for the two-first-chats-at-once rule: saving a second, different chat id on a playbook that already keeps one must not overwrite it -- the answer and the stored row both keep the FIRST id (A), never the second (B).",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "${key}", "chat_id": "QA ${run} two-chats chat-A"},
+          "expect": {"success": true, "action_taken": "saved", "chat_id": "QA ${run} two-chats chat-A"}
+        },
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "${key}", "chat_id": "QA ${run} two-chats chat-B"},
+          "expect": {"success": true, "action_taken": "already_saved", "chat_id": "QA ${run} two-chats chat-A"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"chat_id": "QA ${run} two-chats chat-A"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "blank-inputs-refused",
+      "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+      "ticket": "LB-311",
+      "why": "A blank playbook_key or a blank chat_id is refused with its own reason, nothing written, no record needed.",
+      "steps": [
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "", "chat_id": "QA ${run} blank-inputs chat-1"},
+          "expect": {"success": false, "action_taken": "none", "chat_id": "", "message": "playbook_key is required."}
+        },
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "QA ${run} blank-inputs not-a-real-key", "chat_id": ""},
+          "expect": {"success": false, "action_taken": "none", "chat_id": "", "message": "chat_id is required."}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "unknown-playbook-refused",
+      "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+      "ticket": "LB-311",
+      "why": "A playbook_key that names no row is refused by name, nothing written.",
+      "steps": [
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "QA ${run} unknown-playbook-does-not-exist", "chat_id": "QA ${run} unknown-playbook chat-1"},
+          "expect": {"success": false, "action_taken": "none", "chat_id": "",
+                     "message": "No playbook found with key QA ${run} unknown-playbook-does-not-exist."}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "duplicate-leaves-chat-id-empty",
+      "rule": "obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat",
+      "ticket": "LB-311",
+      "why": "GAP/ripple coverage: a chat id saved on a playbook must not carry over to a copy made of it by LB | playbook.duplicate -- the copy's own chat_id stays missing or empty.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae914b59be7ac5b0797cd3c",
+          "input": {"playbook_key": "${key}", "chat_id": "QA ${run} duplicate-source chat-1"},
+          "expect": {"success": true, "action_taken": "saved", "chat_id": "QA ${run} duplicate-source chat-1"}
+        },
+        {
+          "call": "6ae185aef0959a6e5a716110",
+          "input": {"source_playbook_key": "${key}", "name": "QA ${run} duplicate-leaves-chat-id-empty copy"},
+          "expect": {"success": true},
+          "save": {"copyKey": "playbook_key"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${copyKey}"},
+          "expect": {"chat_id": {"exists": false}}
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${copyKey}", "action": "delete"},
+          "expect": {"success": true}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${copyKey}"},
+          "expect": {"missing": true}
+        }
+      ],
+      "cleanup": []
+    }
+  ]
+}
