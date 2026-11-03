@@ -1,0 +1,994 @@
+{
+ "mode": "draft",
+ "results": [
+  {
+   "id": "lb303-archive-already-archived-is-refused",
+   "rule": "obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook",
+   "ticket": "LB-303",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb303-archive-already-archived-is-refused playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb303-archive-already-archived-is-refused-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "name": "QA 1103-080138 lb303-archive-already-archived-is-refused playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb303-archive-already-archived-is-refused-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": false,
+      "message": "Playbook qa-1103-080138-lb303-archive-already-archived-is-refused-playbook is already archived. Nothing was written.",
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action_taken": "none",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb303-archive-already-archived-is-refused-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb303-archive-already-archived-is-refused-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "lb303-still-works-archiving-a-live-or-draft-playbook",
+   "rule": "obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu",
+   "ticket": "LB-303",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb303-still-works-archiving-a-live-or-draft-playbook playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "name": "QA 1103-080138 lb303-still-works-archiving-a-live-or-draft-playbook playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678501691,
+      "applies_to": [],
+      "name": "QA 1103-080138 lb303-still-works-archiving-a-live-or-draft-playbook playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "version": 1,
+      "status": "archived",
+      "id": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb303-still-works-archiving-a-live-or-draft-playbook-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "lb304-unarchiving-a-playbook-that-is-not-archived-is-refused",
+   "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored",
+   "ticket": "LB-304",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb304-unarchiving-a-playbook-that-is-not-archived-is-refused playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook",
+      "name": "QA 1103-080138 lb304-unarchiving-a-playbook-that-is-not-archived-is-refused playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook",
+      "action": "unarchive"
+     },
+     "answer": {
+      "success": false,
+      "message": "Playbook qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook is not archived, so there is nothing to unarchive. Nothing was written.",
+      "playbook_key": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook",
+      "action_taken": "none",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb304-unarchiving-a-playbook-that-is-not-archived-is-refused-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "lb304-restoring-a-published-playbook-sets-status-draft-never-live",
+   "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft",
+   "ticket": "LB-304",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "name": "QA 1103-080138 lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185a10b29da15b96fce87",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook"
+     },
+     "answer": {
+      "success": true,
+      "message": "Published qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook as version 2 with 7 clauses.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "version_number": 2,
+      "version_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook-v2",
+      "problems": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action": "unarchive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook was unarchived and restored to drafts.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action_taken": "unarchive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678503624,
+      "applies_to": [],
+      "name": "QA 1103-080138 lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "version": 2,
+      "status": "draft",
+      "published_version": 2,
+      "id": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb304-restoring-a-published-playbook-sets-status-draft-never-live-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": [
+    "qa-archived-published-playbook's record (named 'QA ${run} lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."
+   ]
+  },
+  {
+   "id": "lb304-the-answer-no-longer-says-it-went-live",
+   "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.t.toast",
+   "ticket": "LB-304",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb304-the-answer-no-longer-says-it-went-live playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "name": "QA 1103-080138 lb304-the-answer-no-longer-says-it-went-live playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185a10b29da15b96fce87",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook"
+     },
+     "answer": {
+      "success": true,
+      "message": "Published qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook as version 2 with 7 clauses.",
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "version_number": 2,
+      "version_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook-v2",
+      "problems": []
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action": "unarchive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook was unarchived and restored to drafts.",
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action_taken": "unarchive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb304-the-answer-no-longer-says-it-went-live-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": [
+    "qa-archived-published-playbook's record (named 'QA ${run} lb304-the-answer-no-longer-says-it-went-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."
+   ]
+  },
+  {
+   "id": "lb304-still-works-restoring-a-never-published-playbook-sets-draft",
+   "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft",
+   "ticket": "LB-304",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb304-still-works-restoring-a-never-published-playbook-sets-draft playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "name": "QA 1103-080138 lb304-still-works-restoring-a-never-published-playbook-sets-draft playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action": "archive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook was archived. 0 open contract(s) still reference it.",
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action_taken": "archive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action": "unarchive"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook was unarchived and restored to drafts.",
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action_taken": "unarchive",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678508173,
+      "applies_to": [],
+      "name": "QA 1103-080138 lb304-still-works-restoring-a-never-published-playbook-sets-draft playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb304-still-works-restoring-a-never-published-playbook-sets-draft-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows",
+   "rule": "obj-lb-playbook.delete-erases.r.delete-removes-the-playbook-and-every-linked-row",
+   "ticket": "LB-301",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080138 lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "name": "QA 1103-080138 lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "fallback_3_drafting": "",
+      "fallback_2": "",
+      "clause_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook-vnzq29",
+      "fallback_1": "",
+      "not_acceptable_drafting": "",
+      "fallback_4": "",
+      "fallback_3": "",
+      "section": "General",
+      "fallback_2_drafting": "",
+      "title": "",
+      "section_order": 1,
+      "clause_order": 3,
+      "not_acceptable": "",
+      "fallback_1_drafting": "",
+      "starting_drafting": "",
+      "starting_position": "",
+      "fallback_4_drafting": "",
+      "playbook": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "covers": "",
+      "id": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook-vnzq29"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_version",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "number": 1,
+      "name": "Copied from Employee Contract Playbook version 2",
+      "created_at": 1793678505886,
+      "by_label": "Unknown user",
+      "snapshot": "{\"name\":\"QA 1103-080138 lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows playbook\",\"description\":\"Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.\",\"clauses\":[{\"id\":\"g5qt9c\",\"section\":\"General\",\"section_order\":1,\"clause_order\":1},{\"id\":\"mj73tg\",\"section\":\"General\",\"section_order\":1,\"clause_order\":2},{\"id\":\"vnzq29\",\"section\":\"General\",\"section_order\":1,\"clause_order\":3},{\"id\":\"ocg4sv\",\"section\":\"General\",\"section_order\":1,\"clause_order\":4},{\"id\":\"ntsn73\",\"section\":\"General\",\"section_order\":1,\"clause_order\":5},{\"id\":\"mi2ob8\",\"section\":\"New section\",\"section_order\":2,\"clause_order\":6},{\"id\":\"jt05f2\",\"section\":\"New section 2\",\"section_order\":3,\"clause_order\":7}]}",
+      "version_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook-v1",
+      "playbook": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "id": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook-v1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_clause",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook_version",
+      "filters": [
+       {
+        "field": "playbook",
+        "op": "EQUAL",
+        "values": [
+         "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": false,
+      "message": "No playbook found with key qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "playbook_key": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook",
+      "action_taken": "none",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080138-lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  }
+ ],
+ "leaked": [
+  {
+   "row": "lb304-restoring-a-published-playbook-sets-status-draft-never-live",
+   "ticket": "LB-304",
+   "leak": "qa-archived-published-playbook's record (named 'QA ${run} lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."
+  },
+  {
+   "row": "lb304-the-answer-no-longer-says-it-went-live",
+   "ticket": "LB-304",
+   "leak": "qa-archived-published-playbook's record (named 'QA ${run} lb304-the-answer-no-longer-says-it-went-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."
+  }
+ ]
+}

@@ -271,7 +271,7 @@ export default function AssistantScreen() {
   useEffect(() => {
     openRequest()
     return () => {
-      useAssistantBridge.getState().set({ caseId: undefined, send: undefined, busy: false })
+      useAssistantBridge.getState().set({ caseId: undefined, busy: false })
     }
   }, [])
 

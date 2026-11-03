@@ -3,16 +3,15 @@
   "key": "ENTITY_TYPE:OBJ_lb_playbook",
   "entityType": "ENTITY_TYPE",
   "id": "OBJ_lb_playbook",
-  "version": 3,
-  "cachedAt": "2026-10-31T09:44:01.713Z",
-  "source": "solution-refresh",
+  "version": 4,
+  "cachedAt": "2026-11-02T23:34:27.609Z",
+  "source": "read",
   "ref": {
-    "id": "OBJ_lb_playbook",
-    "type": "ENTITY_TYPE",
-    "state": "COMPLETED"
+    "kind": "object",
+    "id": "OBJ_lb_playbook"
   },
   "entity": {
-    "columnCounts": 14,
+    "columnCounts": 15,
     "createdTime": 1793116445548,
     "deleted": false,
     "description": "A negotiation playbook: the positions Clavia checks a contract against. Its clauses are LB Playbook Clause rows and its history is LB Playbook Version rows. Copied from OBJ_clavia_playbook (schema only).",
@@ -35,7 +34,8 @@
           "source_eb_artifact_id",
           "audience",
           "shared_with",
-          "unique_name"
+          "unique_name",
+          "chat_id"
         ]
       },
       "schema": {
@@ -187,6 +187,11 @@
             "type": "string",
             "title": "Link name",
             "help": "The public link name: /playbooks/<unique_name>/details. Set at the first publish and never changed after; unique across playbooks."
+          },
+          "chat_id": {
+            "type": "string",
+            "title": "Chat id",
+            "help": "The id of the playbook's chat (Edit with chat), stored by the first turn or by Build with AI. Empty until a chat exists; cleared when that chat is deleted. The first stored id is kept."
           }
         },
         "required": [
@@ -196,9 +201,9 @@
         ]
       }
     },
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793430590876,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793659931519,
     "lcName": "lb playbook",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -256,7 +261,8 @@
         "source_eb_artifact_id",
         "audience",
         "shared_with",
-        "unique_name"
+        "unique_name",
+        "chat_id"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -299,6 +305,7 @@
       "supportsDistinctValues": false,
       "supportsWebhook": false,
       "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
       "translationsEnabled": false,
       "uniqueKeyFields": [],
       "urlValidationEnabledFields": [],
@@ -307,7 +314,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793430590876,
+    "modifiedTime": 1793659931519,
     "name": "LB Playbook",
     "ownerUserId": 109625,
     "packaged": false,
@@ -464,6 +471,11 @@
             "type": "string",
             "title": "Link name",
             "help": "The public link name: /playbooks/<unique_name>/details. Set at the first publish and never changed after; unique across playbooks."
+          },
+          "chat_id": {
+            "type": "string",
+            "title": "Chat id",
+            "help": "The id of the playbook's chat (Edit with chat), stored by the first turn or by Build with AI. Empty until a chat exists; cleared when that chat is deleted. The first stored id is kept."
           }
         },
         "required": [
@@ -477,7 +489,7 @@
     "tags": [
       "Nebula"
     ],
-    "version": 3,
+    "version": 4,
     "entityType": "ENTITY_TYPE"
   }
 }
