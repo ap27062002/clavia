@@ -1,0 +1,22 @@
+{
+  "kind": "build",
+  "title": "The server checks who is reading before it returns any request data",
+  "why": "Any signed-in person can read or change every request, note and document with a hand-made call. Internal notes and personal details are open to anyone in the app.",
+  "change": [
+    "Every read and write of request data goes through a run that checks who is asking.",
+    "The general data sources no longer let the browser name any record and filter."
+  ],
+  "done_when": [
+    "As a person not on a request, call the data source by hand for its notes. Nothing comes back.",
+    "As a person not on a request, try to change it by hand. It is refused."
+  ],
+  "now": "Not started. The rule is decided. First try the hand-made call on the test site: role rights cannot be read from the repo.",
+  "details": [
+    "The app ships the five general storage data sources with includeCurrentUserPermissions false.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-request-no-read-of-a."
+  ],
+  "book": [
+    "legal-request.r.a-read-asks-who-is-reading"
+  ],
+  "key": "slice.legal-request-read-gate"
+}

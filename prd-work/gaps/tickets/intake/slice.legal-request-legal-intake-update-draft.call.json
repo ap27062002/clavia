@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Submit with AI saves only real fields, and its agent is saved",
+        "description": "**Why it matters**\nSubmit with AI writes two fields the request record does not have. A later edit of that row then fails. The agent it uses is also not saved, so nobody can check its tools.\n\n**What changes**\n- Update Draft writes only fields the request record has, or the record gets those two fields.\n- The Clavia agent export is saved in the backend folder.\n\n**Done when**\n- Make a draft with Submit with AI. Edit the row with the record tool. It saves.\n- The Clavia agent file is in the backend folder and lists its tools.\n\n**Where it stands**\nWaits on a person: adding fields changes how stored data is shaped, a one-way door.\n\n**For the developer**\n- Update Draft writes noDeal and draftFiles with skipSchemaValidation on.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-request-legal-intake-update-draft, seed:legal-request-clavia-agent-has-the.\n\n**Book:** `legal-request.legal-intake-update-draft`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-request-legal-intake-update-draft"
+      }
+    ]
+  }
+}

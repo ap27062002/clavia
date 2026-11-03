@@ -1,0 +1,22 @@
+{
+  "kind": "build",
+  "title": "A document that stopped syncing with Word says so, with Reconnect",
+  "why": "A lawyer edits a document in Word and trusts that Clavia gets the edits. When the sync fails, the page still says Editing in Word. Nobody knows the edits are not coming back.",
+  "change": [
+    "When a sync fails, the document shows a Not syncing band.",
+    "The band has a Reconnect button that starts the sync again."
+  ],
+  "done_when": [
+    "Make the Word sync fail for a document. The band shows.",
+    "Press Reconnect. The sync runs again and the band goes when it works."
+  ],
+  "now": "Not started. The rules are decided. One open question asks how often the page re-reads while Word has the file.",
+  "details": [
+    "Editor Sync only stamps syncTriedAt on a failure and tries again on its next run.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:legal-document.reconnect-editor."
+  ],
+  "book": [
+    "legal-document.reconnect-editor"
+  ],
+  "key": "slice.legal-document-reconnect-editor"
+}

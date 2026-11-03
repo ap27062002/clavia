@@ -1,0 +1,27 @@
+{
+  "kind": "build",
+  "title": "Mark as Completed uses the right word, and every change shows",
+  "why": "Legal reads the thread to know what happened to a request. Two field changes leave no line there. Mark as Completed says Signed even on an advice ask, and shows a raw error with no way forward.",
+  "change": [
+    "A change to the main document or to the obligations writes its own line in the thread.",
+    "Mark as Completed names the status in words that fit the kind of request.",
+    "When papers are not signed yet, the screen says so in plain words and offers a way forward."
+  ],
+  "done_when": [
+    "Change the main document. A line for it shows in the thread.",
+    "Change the obligations. A line for it shows in the thread.",
+    "Mark an advice request as completed. No screen says Signed.",
+    "Mark a request whose papers are not yet signed as completed. The screen explains what to do."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "Update Field v11 writes no activity line for mainDocumentId and obligations.",
+    "Status label: REQUEST_STATUS_LABEL.done in the frontend reads Signed.",
+    "Gaps in prd-work/gaps/gaps.json: rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed, seed:legal-activity-eighteen-of-the-twenty."
+  ],
+  "book": [
+    "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line",
+    "legal-activity.legal-intake-update-field"
+  ],
+  "key": "slice.legal-activity-legal-intake-update-field"
+}

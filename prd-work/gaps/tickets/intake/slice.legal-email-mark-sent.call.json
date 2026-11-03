@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Every email sent from Outlook gets its Emailed line",
+        "description": "**Why it matters**\nLegal drafts an email from a request and sends it from Outlook. The Emailed line is never written when the email is sent after 30 days, or when there are more than 200 drafts.\n\n**What changes**\n- A draft sent from Outlook gets its Emailed line however late it is sent.\n- The check looks at every open draft, not only the newest 200.\n- The book page for marking an email sent says it is built, by checking every 2 minutes.\n\n**Done when**\n- Send a request draft from Outlook after 31 days. The Emailed line shows.\n- With more than 200 open drafts, send an old one. The Emailed line shows.\n- The book check passes with the page marked as built.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Legal Email | Sync reads only the newest 200 draft or sent rows, and drafts never leave draft.\n- Gaps in prd-work/gaps/gaps.json: missing-action:legal-email.mark-sent, rule-differs:legal-email.mark-sent, rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed.\n\n**Book:** `legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed`, `legal-email.mark-sent`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-email-mark-sent"
+      }
+    ]
+  }
+}

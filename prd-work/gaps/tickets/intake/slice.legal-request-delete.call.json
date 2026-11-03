@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Settle how a request is deleted, and who may do it",
+        "description": "**Why it matters**\nToday any signed-in person sees Delete on any request, and Delete only hides it. The PM decided a Legal Admin deletes a request for good. A newer decision kept the hide for now.\n\n**What changes**\n- A person settles if Delete removes a request for good or hides it with Undo.\n- A person settles who may delete: a Legal Admin only, or a lawyer too.\n- The server then refuses Delete from anyone else, and the screen hides it from them.\n\n**Done when**\n- As a person who may not delete, open a request. No Delete shows, and a direct call is refused.\n- As a person who may, delete a request. It does what the settled rule says.\n\n**Where it stands**\nWaits on the PM: two decisions disagree on Delete, and both are one-way doors.\n\n**For the developer**\n- The screens call useSoftDeleteRequest. The hard delete run Legal Intake | Delete Request is deployed but unused.\n- Decisions: dec.2026-10-28.delete-is-a-hard-delete and dec.2026-10-30.delete-is-reversible-for-now.\n- Gaps in prd-work/gaps/gaps.json: missing-action:legal-request.delete, seed:legal-request-delete-is-shown-to-dec-2026-10.\n\n**Book:** `legal-request.delete`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-request-delete"
+      }
+    ]
+  }
+}

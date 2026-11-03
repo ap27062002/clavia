@@ -1,0 +1,24 @@
+{
+  "kind": "build",
+  "title": "Send papers to be signed from a request, with DocuSign first",
+  "why": "Legal needs to send papers to be signed from a request. The app has no screen for it. The saved run picks the in-house signing when no service is named, and never checks a connection.",
+  "change": [
+    "The request page has the send to be signed controls the PM asked for.",
+    "The send uses DocuSign by default.",
+    "The send is refused before anything locks when DocuSign is not connected."
+  ],
+  "done_when": [
+    "Send a document to be signed from a request. It goes by DocuSign.",
+    "Turn off the DocuSign link and send. It is refused and nothing locks."
+  ],
+  "now": "Not started. The rules are decided. Big: the developers should split it.",
+  "details": [
+    "Signing v9 sends with the in-house e-sign when no provider is named.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-document-the-app-has-no, seed:legal-document-the-deployed-send-picks."
+  ],
+  "book": [
+    "legal-request.r.the-app-carries-the-prototypes-signing-surface",
+    "legal-request"
+  ],
+  "key": "slice.legal-request-signing"
+}

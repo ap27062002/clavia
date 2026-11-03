@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "New requests use the saved routing rules and the true name",
+        "description": "**Why it matters**\nLegal sets routing rules so each request goes to the right person. A new request ignores the rules on screen and skips a broken rule in silence. It can also be filed under another name.\n\n**What changes**\n- A new request is routed by the routing rule records, the same ones the Routing rules screen shows.\n- A rule with a number that cannot be read is named in a warning at the run.\n- The person who asked is the signed-in person. A caller cannot write another name or email.\n\n**Done when**\n- Change a routing rule on screen. Submit a request it fits. The request follows the changed rule.\n- Save a rule with an amount that has no number. Submit a request. A warning names the rule.\n- Submit with another name and email in a direct call. The request shows the signed-in person.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Create Request v7 routes from legal_intake_settings.design.settings, not from the routing rule records.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-intake-settings-the-create-automation, seed:legal-intake-settings-a-routing-rule, seed:legal-request-legal-intake-create-request.\n\n**Book:** `legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits`, `legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported`, `legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-intake-settings-legal-intake-create-request"
+      }
+    ]
+  }
+}

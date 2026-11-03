@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The contract page shows the whole request thread, not only 50 lines",
+        "description": "**Why it matters**\nA lawyer opens a contract to see how its request went. The page shows only the newest 50 thread lines. Older lines are gone from view, with no sign that more exist.\n\n**What changes**\n- The contract page can page to the start of the request thread, like the request page does.\n\n**Done when**\n- Open a contract whose request has more than 50 thread lines. Press Show earlier until the first line shows.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- The request page and the requester view already page, 50 at a time, with Show earlier.\n- RequestDetailPage.tsx reads the newest 50 lines with no way to see more.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-activity-the-read-of-a.\n\n**Book:** `legal-activity.r.the-thread-must-page-to-its-end`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-thread-paging"
+      }
+    ]
+  }
+}

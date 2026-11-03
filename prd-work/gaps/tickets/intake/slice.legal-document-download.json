@@ -1,0 +1,21 @@
+{
+  "kind": "build",
+  "title": "A Word download holds only comments the person may read",
+  "why": "A person outside Legal who is given a request downloads a Word copy with every comment on it, internal ones too.",
+  "change": [
+    "The Word copy holds only the comment threads the person may read.",
+    "Being assigned the request does not give a person outside Legal every thread."
+  ],
+  "done_when": [
+    "As a person outside Legal assigned to a request, download a document. Only threads you are named in are in the file."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "Word Comments v23 treats the request assignee or delegate like Legal.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-document-the-download-run-gives-dec-2026-11."
+  ],
+  "book": [
+    "legal-document.download.r.the-copy-holds-only-threads-the-person-may-read"
+  ],
+  "key": "slice.legal-document-download"
+}

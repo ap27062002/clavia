@@ -1,0 +1,20 @@
+{
+  "kind": "build",
+  "title": "Decide what to do with the old run that wipes words from done requests",
+  "why": "A saved run replaces the words of a finished request for good. Nothing calls it now, and the book says nothing is wiped. If anything starts it, those words are lost.",
+  "change": [
+    "A person decides whether to delete the Mask run."
+  ],
+  "done_when": [
+    "The Mask run is gone from the backend, or a person wrote down why it stays."
+  ],
+  "now": "Waits on a person: deleting a run is their call.",
+  "details": [
+    "Legal Intake | Mask at completion is saved. Update Field v11 and Signing no longer call it.",
+    "Gaps in prd-work/gaps/gaps.json: stale-code:legal-activity.legal-intake-mask-at-completion."
+  ],
+  "book": [
+    "legal-activity"
+  ],
+  "key": "slice.legal-activity-legal-intake-mask-at-completion"
+}

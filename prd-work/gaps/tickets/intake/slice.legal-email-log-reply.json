@@ -1,0 +1,26 @@
+{
+  "kind": "build",
+  "title": "Late email replies are logged, and only Word files offer a version",
+  "why": "Legal sends emails from a request and waits for replies. A reply that comes after 30 days is never logged. Also, Add as new version shows for any attachment and then fails.",
+  "change": [
+    "A reply to an email from a request is logged however late it comes, or the screen says the watch has ended.",
+    "Add as new version shows only under a reply with a Word file.",
+    "The book page for logging a reply says it is built, by checking every 2 minutes."
+  ],
+  "done_when": [
+    "Reply to a request email after 31 days. The reply is logged, or the screen says the watch ended.",
+    "Reply with a PDF only. Add as new version does not show.",
+    "The book check passes with the page marked as built."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "Legal Email | Check stops looking 30 days after the email was sent.",
+    "Gaps in prd-work/gaps/gaps.json: missing-action:legal-email.log-reply, rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version, rule-differs:legal-email.log-reply.r.matches-by-conversation-id."
+  ],
+  "book": [
+    "legal-email.log-reply.r.matches-by-conversation-id",
+    "legal-email.log-reply.r.a-docx-reply-offers-a-new-version",
+    "legal-email.log-reply"
+  ],
+  "key": "slice.legal-email-log-reply"
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "People named in a note are stored as people, and as personal data",
+        "description": "**Why it matters**\nWhen someone is named in a note, the store keeps them as plain text and does not mark it as personal data. So the tag cannot be read back as a person, and a request to remove their data can miss it.\n\n**What changes**\n- The store keeps each tag as a person, with their id and name.\n- The tag field is marked as personal data.\n\n**Done when**\n- Tag a person in a note. Read the row back. The tag holds their id and name.\n- Look at the store settings. The tag field is in the personal data list.\n\n**Where it stands**\nWaits on a person: this changes how stored data is shaped, which is a one-way door.\n\n**For the developer**\n- legal_activity declares mentions as a list of plain strings, and its piiFields list is empty.\n- Add Note and Change Comment write objects with a userId and a name.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-activity-legal-activity-mentions-is.\n\n**Book:** `legal-activity`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-mentions"
+      }
+    ]
+  }
+}

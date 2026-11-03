@@ -1,0 +1,25 @@
+{
+  "kind": "build",
+  "title": "A person named on a request sees that line, and can reply to it",
+  "why": "People outside Legal are named so they see a question meant for them. Today a tag shows them nothing, unless the line is a reply. They also have no way to answer.",
+  "change": [
+    "The requester view shows a person every line they are named in, internal notes too.",
+    "The server sends a named line to that person, and no other internal line.",
+    "A named person can reply to the line from the requester view."
+  ],
+  "done_when": [
+    "Tag a person outside Legal in an internal note. In their view, the note shows.",
+    "As that person, read the thread with a direct call. No other internal note comes back.",
+    "As that person, reply to the note. The reply shows in the thread."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "The requester view reads with portal-only on, so internal lines never arrive.",
+    "Messages keep only rows where internal is false. Nothing reads mentions.",
+    "Gaps in prd-work/gaps/gaps.json: seed:legal-activity-an-internal-note-is, seed:legal-activity-no-reply-path-exists-legal-activity-legal, seed:legal-activity-the-requester-view-s-dec-2026-11."
+  ],
+  "book": [
+    "legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags"
+  ],
+  "key": "slice.legal-activity-messages-column"
+}

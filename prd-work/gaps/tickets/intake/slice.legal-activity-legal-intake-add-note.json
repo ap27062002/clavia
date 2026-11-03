@@ -1,0 +1,26 @@
+{
+  "kind": "build",
+  "title": "Only people on a request can post on it, and the reply message is true",
+  "why": "A requester answers Legal and the screen says it was sent to a named lawyer. Nobody gets a message, so they wait. Also, anyone signed in can post on any request.",
+  "change": [
+    "The server refuses a note or reply from a person who is not on the request.",
+    "People on the request are the person who asked, the person it is assigned to, the deal team, and Legal.",
+    "After the requester answers, the screen says the answer is saved on the request. It names no person.",
+    "The requester view stops saying that a reply on their first channel lands on the request."
+  ],
+  "done_when": [
+    "As a signed-in person not on a request, post a note with a direct call. It is refused and nothing is written.",
+    "As a deal team member, post a note. It is saved.",
+    "As the requester, answer Legal. The message says it is saved on the request.",
+    "Open the requester view. It does not promise that a reply on another channel lands here."
+  ],
+  "now": "Not started. Every rule here is decided, so a developer can start.",
+  "details": [
+    "Add Note v5 checks only that someone is signed in and the request can be read.",
+    "Gaps in prd-work/gaps/gaps.json: rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee, seed:legal-activity-legal-intake-add-note, rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel."
+  ],
+  "book": [
+    "legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post"
+  ],
+  "key": "slice.legal-activity-legal-intake-add-note"
+}

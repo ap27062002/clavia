@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "The person who asked sees when their request changes status",
+        "description": "**Why it matters**\nThe person who asked follows their request in the requester view. When Legal moves it to a new status, that line never shows for them. They do not know their request moved.\n\n**What changes**\n- Each status change writes its thread line so the requester view shows it.\n- A note stays hidden from the requester, as now.\n\n**Done when**\n- Move a request to a new status. In the requester view, the line shows.\n- Write a note on the request. In the requester view, it does not show.\n\n**Where it stands**\nNot started. Every rule here is decided, so a developer can start.\n\n**For the developer**\n- Update Field writes its lines with no internal field. The requester view shows a line only when internal is false.\n- Gaps in prd-work/gaps/gaps.json: seed:legal-activity-a-status-move-never.\n\n**Book:** `legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-status-row-reaches-requester"
+      }
+    ]
+  }
+}

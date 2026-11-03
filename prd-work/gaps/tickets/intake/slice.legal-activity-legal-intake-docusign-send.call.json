@@ -1,0 +1,14 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Decide what to do with the DocuSign run nothing starts",
+        "description": "**Why it matters**\nA saved run can send a real DocuSign envelope, but nothing starts it and the book has no page for it. A run like this can be started by mistake and send papers to real people.\n\n**What changes**\n- A person decides: delete the DocuSign run, or make it the send step of the signing work.\n- If it stays, the book gets a page for it before any screen calls it.\n\n**Done when**\n- The DocuSign run is either gone from the backend, or it has a book page and is called only by the signing work.\n\n**Where it stands**\nWaits on a person: deleting a run is their call.\n\n**For the developer**\n- Legal Intake | DocuSign v5 is deployed. No screen, callable or other run calls it.\n- Gaps in prd-work/gaps/gaps.json: stale-code:legal-activity.legal-intake-docusign-send.\n\n**Book:** `legal-activity`",
+        "project": "3549480788",
+        "team": "8646676203",
+        "idempotencyKey": "ticket:slice.legal-activity-legal-intake-docusign-send"
+      }
+    ]
+  }
+}
