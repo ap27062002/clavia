@@ -16,6 +16,7 @@ export default function ClaviaDialog({
   busy = false,
   onEscape,
   backdrop = true,
+  dimClassName,
 }: {
   label: string
   className: string
@@ -29,6 +30,8 @@ export default function ClaviaDialog({
   onEscape?: (close: () => void) => void
   /** false: a click outside does nothing, so only the dialog's own controls close it */
   backdrop?: boolean
+  /** a class on the dimmed backdrop too, for the reference's `pb-dim mx-rqf-dim` (Compare centres on it) */
+  dimClassName?: string
 }) {
   const [closing, setClosing] = useState(false)
   const id = useId()
@@ -51,7 +54,7 @@ export default function ClaviaDialog({
   })
   const host = document.querySelector('.cv-app') ?? document.body
   return createPortal(
-    <div className={`pb-dim${role === 'alertdialog' ? ' pb-dim--center' : ''}${closing ? ' is-closing' : ''}`} onClick={(e) => backdrop && e.target === e.currentTarget && close()}>
+    <div className={`pb-dim${dimClassName ? ` ${dimClassName}` : ''}${role === 'alertdialog' ? ' pb-dim--center' : ''}${closing ? ' is-closing' : ''}`} onClick={(e) => backdrop && e.target === e.currentTarget && close()}>
       <div className={`pb-dlg ${className}`} role={role} aria-modal="true" aria-label={label}>
         <DialogEscapeOwner.Provider value={id}>{children(close)}</DialogEscapeOwner.Provider>
       </div>

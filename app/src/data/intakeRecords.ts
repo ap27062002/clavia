@@ -61,6 +61,8 @@ export interface LegalFileRef {
   mimeType?: string
   size?: number
   url?: string
+  /** the platform's signed download link, which a file an automation wrote carries instead of `url` */
+  link?: string
 }
 
 /**
@@ -566,6 +568,8 @@ export interface DocumentVersionRow {
   /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
+  /** a saved comparison's paragraphs as stored (`{ t, v }`, marks in `v`): read with `redlineRows` */
+  redline?: unknown[]
   /** `approval.state` is `approved`: the only versions Email with Outlook may attach */
   approved?: boolean
 }
@@ -1619,9 +1623,10 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           created_at: v.at,
           note: v.note,
           file_name: v.file?.name,
-          file_url: v.file?.url,
+          file_url: v.file?.url ?? v.file?.link,
           content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
+          redline: Array.isArray(v.redline) ? v.redline : undefined,
           approved: v.approval?.state === 'approved',
         } satisfies DocumentVersionRow
       })

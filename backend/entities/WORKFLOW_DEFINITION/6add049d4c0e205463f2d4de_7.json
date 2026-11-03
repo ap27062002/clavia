@@ -1,0 +1,1288 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6add049d4c0e205463f2d4de",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6add049d4c0e205463f2d4de",
+  "version": 7,
+  "cachedAt": "2026-11-03T09:38:27.076Z",
+  "source": "build",
+  "ref": {
+    "kind": "automation",
+    "id": "6add049d4c0e205463f2d4de"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182457492,
+    "deleted": false,
+    "deployedVersion": 6,
+    "deploymentState": {
+      "deployedAt": 1793697971862,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae9a8b315adb20daf9cd596",
+      "deploymentNotes": "LB-194: a comparison is saved as a Word (.docx) file with an asset link, not a PDF, so it opens in Word, downloads as .docx and takes new versions",
+      "status": "DEPLOYED",
+      "version": 6,
+      "workflowVersion": 7
+    },
+    "description": "A read-only redline between any two versions, kept as a new document or a new version with its PDF.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_from",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_from",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_to",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_to",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vt098",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vt098",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fromR",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vt098",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rv2ho",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fromR",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_toR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_toR",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fnsgh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fnsgh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rq23b",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rq23b",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dm1rg",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rq23b",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_veltn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dm1rg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_af7nm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_af7nm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tgt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tgt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cfcbh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cfcbh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vhfru",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vhfru",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vupd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vhfru",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vnew",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vupd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_31suy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vnew",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_31suy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_31suy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vid",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vid",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6add049d4c0e205463f2d4de",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793697971863,
+    "lcName": "legal document | compare",
+    "modifiedTime": 1793697971863,
+    "name": "Legal Document | Compare",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "versionN": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "description": "Filled in by the platform for the agent; leave it out",
+                "title": "Chat",
+                "type": "string"
+              },
+              "fromDocumentId": {
+                "title": "Old document",
+                "type": "string"
+              },
+              "fromVersion": {
+                "title": "Old version",
+                "type": "integer"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "saveAs": {
+                "description": "document (default) | version",
+                "title": "Save as",
+                "type": "string"
+              },
+              "toDocumentId": {
+                "title": "New document",
+                "type": "string"
+              },
+              "toVersion": {
+                "title": "New version",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "fromDocumentId",
+              "toDocumentId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (automation ids)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_from",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.fromDocumentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The old document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_to",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.toDocumentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The new document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "fromN": {
+                "type": "integer"
+              },
+              "fromPath": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "toN": {
+                "type": "integer"
+              },
+              "toPath": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fromDoc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "toDoc": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef pickVersion = { Map d, Object nRaw ->\n    List vs = asList(d.versions).collect { asMap(it) }\n    if (!vs) return [ok: false, error: (str(d.title) ?: 'the document') + ' has no versions yet']\n    int latest = vs.size()\n    int n = num(nRaw) != null ? (num(nRaw) as int) : latest\n    if (n < 1 || n > latest) return [ok: false, error: 'no version ' + n + ' of ' + str(d.title) + ' (it has ' + latest + ')']\n    Map v = vs[n - 1]\n    boolean text = num(v.docVersion) != null && str(d.artifactId)\n    // the latest text version is the doc as it is now, typing included; an older one is the doc as it was named\n    boolean newestText = text && !(n < latest && ((n..<latest).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    String path = !text ? '' : ('/api/doc/' + str(d.artifactId) + (newestText ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long))))\n    [ok: true, n: n, version: v, isText: text, path: path, isRedline: asList(v.redline) as boolean]\n}\ndef tabBlocks = { Object body -> List tabs = asList(asMap(asMap(body).doc).tabs); tabs ? asList(asMap(tabs[0]).blocks) : [] }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap fd = row(binding.hasVariable('fromDoc') ? fromDoc : null), td = row(binding.hasVariable('toDoc') ? toDoc : null)\ndef fail = { String e -> [ok: false, error: e, fromPath: '', toPath: '', fromN: 0, toN: 0] }\nif (!fd.id || !td.id) return fail('both documents are needed')\n// a removed document is not compared or written to (LB-194)\nfor (Map d : [fd, td]) { if (d.removed == true) return fail((str(d.title) ?: 'that document') + ' was removed') }\n// refused before either text is read (LB-194): it used to be found only after both reads\nif (str(p.saveAs) == 'version' && fd.id != td.id) return fail('a comparison is saved as a new version only within one document')\nMap a = pickVersion(fd, p.fromVersion), b = pickVersion(td, p.toVersion)\nif (!a.ok) return fail('old: ' + a.error)\nif (!b.ok) return fail('new: ' + b.error)\nif (fd.id == td.id && a.n == b.n) return fail('pick two different versions to compare')\n// as in the design: a comparison is read, not compared again, and a PDF has no text to compare\nfor (Map s : [a, b]) { if (s.isRedline) return fail('v' + s.n + ' is a comparison: compare the versions it was made from'); if (!s.isText) return fail('v' + s.n + ' is a file with no text (compare works on Word documents and text)') }\nreturn [ok: true, error: '', fromPath: a.path, toPath: b.path, fromN: a.n, toN: b.n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "fromDoc": "{{ n_from.outputs.objects[0] }}",
+            "params": "{{ n_start.outputs }}",
+            "toDoc": "{{ n_to.outputs.objects[0] }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Which texts",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_vt098",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vt098@_rr-1@y",
+        "id": "n_fromR",
+        "index": 7,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "{{ n_pick.outputs.result.fromPath }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The old text",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vt098@_rr-1@y",
+        "id": "n_toR",
+        "index": 8,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "{{ n_pick.outputs.result.toPath }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The new text",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vt098@_rr-1@y",
+        "id": "n_fnsgh",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "cmp": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "isNew": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "redline": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "fromDoc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "fromN": {
+                "type": "integer"
+              },
+              "fromRead": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "toDoc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "toN": {
+                "type": "integer"
+              },
+              "toRead": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\n// what a reader sees of a markdown line, for comparing (LB-194): an image is not text, a link reads as\n// its words (a link with no words is a space, never its address), a <br> as a space, Word's hard break (a trailing backslash) as nothing; a table row reads\n// as its filled cells, and a row with none is left out\ndef plain = { String t -> bare((t ?: '').replaceAll(/!\\[[^\\]]*\\]\\([^)]*\\)/, '')\n    // Word keeps a hyperlink twice, as its address and then its words ([url](url)[here](url)): the address copy goes\n    .replaceAll(/\\[[^\\]]*\\]\\(([^)]*)\\)(?=\\[[^\\]]*\\]\\(\\1\\))/, ' ').replaceAll(/\\[([^\\]]*)\\]\\(([^)]*)\\)/) { all, txt, url -> txt ? txt : ' ' }\n    .replaceAll(/(?i)<br\\s*\\/?>/, ' ').replaceAll(/\\\\\\s*$/, '')).replaceAll(/\\s+/, ' ').trim() }\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String lt = str(l.t)\n    String v = lt == 'ol' ? (str(l.n) + '. ' + plain(str(l.v))) : lt == 'li' ? ('• ' + plain(str(l.v)))\n        : (lt == 'tr' || lt == 'th') ? asList(l.cells).collect { plain(str(it)) }.findAll { it }.join(' | ') : plain(str(l.v))\n    [t: t, v: v] }.findAll { str(it.v) && str(it.v) != '•' } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef pickVersion = { Map d, Object nRaw ->\n    List vs = asList(d.versions).collect { asMap(it) }\n    if (!vs) return [ok: false, error: (str(d.title) ?: 'the document') + ' has no versions yet']\n    int latest = vs.size()\n    int n = num(nRaw) != null ? (num(nRaw) as int) : latest\n    if (n < 1 || n > latest) return [ok: false, error: 'no version ' + n + ' of ' + str(d.title) + ' (it has ' + latest + ')']\n    Map v = vs[n - 1]\n    boolean text = num(v.docVersion) != null && str(d.artifactId)\n    // the latest text version is the doc as it is now, typing included; an older one is the doc as it was named\n    boolean newestText = text && !(n < latest && ((n..<latest).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    String path = !text ? '' : ('/api/doc/' + str(d.artifactId) + (newestText ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long))))\n    [ok: true, n: n, version: v, isText: text, path: path, isRedline: asList(v.redline) as boolean]\n}\ndef tabBlocks = { Object body -> List tabs = asList(asMap(asMap(body).doc).tabs); tabs ? asList(asMap(tabs[0]).blocks) : [] }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap fd = row(binding.hasVariable('fromDoc') ? fromDoc : null), td = row(binding.hasVariable('toDoc') ? toDoc : null)\nint fromN = num(binding.hasVariable('fromN') ? fromN : null) as int, toN = num(binding.hasVariable('toN') ? toN : null) as int\nMap out = [ok: false, error: '', title: '', name: '', isNew: true, requestId: str(td.requestId), documentId: '', html: '', redline: [], cmp: [:], summary: '', fileName: '']\nMap fa = asMap(binding.hasVariable('fromRead') ? fromRead : null), ta = asMap(binding.hasVariable('toRead') ? toRead : null)\nif (fa.ok != true) { out.error = 'old: ' + str(fa.error); return out }\nif (ta.ok != true) { out.error = 'new: ' + str(ta.error); return out }\nList A = docParas(tabBlocks(fa.body)), Bl = docParas(tabBlocks(ta.body))\n// paragraphs lined up first (one that did not change is matched to itself), then each changed one word by word\ndef lcs = { List x, List y, Closure eq ->\n    int[][] t = new int[x.size() + 1][y.size() + 1]\n    for (int i = x.size() - 1; i >= 0; i--) for (int j = y.size() - 1; j >= 0; j--) t[i][j] = eq(x[i], y[j]) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1])\n    List ops = []; int i = 0, j = 0\n    while (i < x.size() && j < y.size()) { if (eq(x[i], y[j])) { ops << ['=', i, j]; i++; j++ } else if (t[i + 1][j] >= t[i][j + 1]) { ops << ['-', i, -1]; i++ } else { ops << ['+', -1, j]; j++ } }\n    while (i < x.size()) { ops << ['-', i, -1]; i++ }\n    while (j < y.size()) { ops << ['+', -1, j]; j++ }\n    ops\n}\ndef words = { String t -> (t ?: '').split(/(?<=\\s)|(?=\\s)|(?=[.,;:!?])/).findAll { it != '' } as List }\n// two paragraphs word by word, as the reference marks them (intake-compare.js mxWordDiff): a phrase\n// replaced reads as the old phrase struck, a space, then the new one (\"thirty (30)\" for\n// \"forty-five (45)\", not the words interleaved), so changes kept apart only by spaces are joined\ndef wordDiff = { String o, String nw -> List x = words(o), y = words(nw)\n    List runs = []\n    lcs(x, y, { u, v -> u == v }).each { op ->\n        String k = op[0] == '=' ? 'eq' : (op[0] == '-' ? 'del' : 'ins')\n        String t = op[0] == '+' ? y[op[2]] : x[op[1]]\n        if (runs && runs[-1][0] == k) runs[-1][1] = runs[-1][1] + t else runs << [k, t]\n    }\n    List grps = []\n    for (int n = 0; n < runs.size(); n++) {\n        String k = runs[n][0], t = runs[n][1]\n        boolean joinable = k == 'eq' && t ==~ /\\s+/ && grps && grps[-1][0] != 'eq' && n + 1 < runs.size() && runs[n + 1][0] != 'eq'\n        if (k != 'eq' || joinable) {\n            List g = (grps && grps[-1][0] == 'grp') ? grps[-1] : null\n            if (g == null) { g = ['grp', '', '']; grps << g }\n            if (joinable) { if (g[1]) g[1] = g[1] + t; if (g[2]) g[2] = g[2] + t }\n            else if (k == 'del') g[1] = g[1] + t else g[2] = g[2] + t\n        } else grps << [k, t]\n    }\n    // the space after a change belongs to the text that follows it\n    StringBuilder sb = new StringBuilder()\n    grps.each { List r ->\n        if (r[0] != 'grp') { sb.append(esc(r[1])); return }\n        String d = r[1], i = r[2]\n        String tail = ((i ?: d) =~ /\\s*$/)[0]\n        if (d) sb.append('<del>' + esc(d.replaceAll(/\\s+$/, '')) + '</del>')\n        if (d && i) sb.append(' ')\n        if (i) sb.append('<ins>' + esc(i.replaceAll(/\\s+$/, '')) + '</ins>')\n        sb.append(tail)\n    }\n    sb.toString() }\nList ops = lcs(A, Bl, { u, v -> str(u.v) == str(v.v) })\nList blocks = []; int changes = 0, ins = 0, del = 0\n// a run of removed paragraphs and the new ones beside it are paired in order, each word by word,\n// and only what is left over is a whole paragraph removed or added (LB-194: [a,b]->[c,d] read a\n// gone, b->c, d new). `insertions` / `deletions` count the paragraphs that gained / lost words.\nint q = 0\nwhile (q < ops.size()) {\n    def op = ops[q]\n    if (op[0] == '=') { blocks << [t: str(Bl[op[2]].t), v: esc(str(Bl[op[2]].v))]; q++; continue }\n    List gone = [], came = []\n    while (q < ops.size() && ops[q][0] != '=') { if (ops[q][0] == '-') gone << ops[q][1] else came << ops[q][2]; q++ }\n    int m = Math.min(gone.size(), came.size())\n    for (int r = 0; r < m; r++) {\n        String wd = wordDiff(str(A[gone[r]].v), str(Bl[came[r]].v))\n        blocks << [t: str(Bl[came[r]].t), v: wd]; changes++\n        if (wd.contains('<ins>')) ins++\n        if (wd.contains('<del>')) del++\n    }\n    for (int r = m; r < gone.size(); r++) { blocks << [t: str(A[gone[r]].t), v: '<del>' + esc(str(A[gone[r]].v)) + '</del>']; del++; changes++ }\n    for (int r = m; r < came.size(); r++) { blocks << [t: str(Bl[came[r]].t), v: '<ins>' + esc(str(Bl[came[r]].v)) + '</ins>']; ins++; changes++ }\n}\nif (!blocks) blocks << [t: 'p', v: 'No differences.']\nString base = str(td.title) ?: 'Document'\nboolean asVersion = str(p.saveAs) == 'version'\nif (asVersion && fd.id != td.id) { out.error = 'a comparison is saved as a new version only within one document'; return out }\nout.ok = true\n// a new document takes the name typed in the dialog as its title (LB-194: it was dropped for the default)\nout.title = asVersion ? base : (str(p.name) ?: (base + ' — v' + fromN + ' vs v' + toN))\nout.name = asVersion ? (str(p.name) ?: ('Redline of v' + fromN + ' and v' + toN)) : 'Comparison'\nout.isNew = !asVersion\nout.documentId = asVersion ? td.id : 'none'\nout.redline = blocks\nout.cmp = [from: [documentId: fd.id, v: fromN], to: [documentId: td.id, v: toN], changes: changes, insertions: ins, deletions: del]\nout.summary = changes + ' change' + (changes == 1 ? '' : 's') + ' between v' + fromN + ' and v' + toN\n// the file keeps its exact name in storage, so the name is made unique: two compares with one title\n// overwrote each other's PDF (LB-194)\nout.fileName = base + ' — v' + fromN + ' vs v' + toN + ' ' + Long.toString(System.currentTimeMillis(), 36) + '.docx'\nout.html = page(out.title, '<h1>' + esc(out.title) + '</h1>' + blocks.collect { Map bl -> String t = str(bl.t) ==~ /h[1-3]/ ? str(bl.t) : 'p'; '<' + t + '>' + bl.v + '</' + t + '>' }.join(''))\nreturn out",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "fromDoc": "{{ n_from.outputs.objects[0] }}",
+            "fromN": "{{ n_pick.outputs.result.fromN }}",
+            "fromRead": "{{ n_fromR.outputs }}",
+            "params": "{{ n_start.outputs }}",
+            "toDoc": "{{ n_to.outputs.objects[0] }}",
+            "toN": "{{ n_pick.outputs.result.toN }}",
+            "toRead": "{{ n_toR.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vt098@_rr-1@y",
+        "id": "n_rq23b",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_fnsgh.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_convert_html_to_docx",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_dm1rg",
+        "index": 11,
+        "inputs": {
+          "fileName": "{{ n_fnsgh.outputs.result.fileName }}",
+          "keepExactFileName": true,
+          "option": "htmlString",
+          "htmlString": "{{ n_fnsgh.outputs.result.html }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "version, as the reference keeps a comparison (`file: name + '.docx'`)",
+        "title": "Convert HTML to DOCX",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_create_unifyapps_asset_from_file",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_af7nm",
+        "index": 12,
+        "inputs": {
+          "file": "{{ n_dm1rg.outputs.fileDetails }}",
+          "accessScope": "ALL_USERS",
+          "name": "{{ n_fnsgh.outputs.result.fileName }}",
+          "isBuilderAsset": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "an asset, so the app has a link to download it by, like an uploaded version's",
+        "title": "Create UnifyApps asset from file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_tgt",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_fnsgh.outputs.result.documentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document it becomes a version of",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_cfcbh",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "activities": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "create": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "versionN": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "named": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request's document gets this as its next version, or is created with it; one Activity line says so\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList found = asList(binding.hasVariable('docs') ? docs : null).collect { asMap(it) }\nMap named = asMap(asMap(binding.hasVariable('named') ? named : null).body)\nString userId = str(binding.hasVariable('userId') ? userId : null)\nString userName = str(binding.hasVariable('userName') ? userName : null)\nlong now = nowMs()\nString whose = str(p.whose) ?: 'clavia'\nString vname = str(p.name) ?: (whose == 'theirs' ? 'Their version' : whose == 'ours' ? 'Our version' : 'Clavia’s draft')\nMap by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]\nif (whose == 'clavia' && str(p.agentCase) && userId) by = [name: 'Clavia', agent: true, onBehalfOf: [userId: userId, name: userName]]\nMap doc = found ? found[0] : null\nMap dp = doc ? asMap(doc.properties) : [:]\nList vs = doc ? asList(dp.versions).collect { asMap(it) } : []\nint n = vs.size() + 1\nMap version = [n: n, name: vname, whose: whose, by: by, at: now]\nif (num(named.entityVersion) != null) { version.docVersion = num(named.entityVersion) as long; version.revision = num(named.revision) != null ? (num(named.revision) as long) : null }\n['file', 'changes', 'cmp', 'redline', 'note', 'signedCopy'].each { String k -> Object v = p[k]; if (v instanceof Map ? !((Map) v).isEmpty() : (v instanceof List ? !((List) v).isEmpty() : str(v))) version[k] = v }\nif (p.pdf == true || str(p.pdf) == 'true') version.pdf = true\n// the Word file's asset link, so the app downloads and previews it like an upload (LB-194)\nif (version.file instanceof Map && str(p.fileUrl)) version.file = ((Map) version.file) + [url: str(p.fileUrl)]\nString title = str(p.title) ?: str(dp.title) ?: 'Document'\nString action = doc ? 'update' : (str(p.requestId) ? 'create' : 'none')\nList updates = doc ? [[actionType: 'SET', fieldName: 'properties.versions', setValue: vs + [version]],\n                      [actionType: 'SET', fieldName: 'properties.currentVersion', setValue: n]] : []\nif (doc && str(p.artifactId) && str(p.artifactId) != str(dp.artifactId)) updates << [actionType: 'SET', fieldName: 'properties.artifactId', setValue: str(p.artifactId)]\nMap create = doc ? [:] : [requestId: str(p.requestId), title: title, kind: str(p.kind) == 'comparison' ? 'comparison' : 'document',\n                          source: whose, shared: false, currentVersion: 1, locked: false, removed: false, versions: [version]]\n// a comparison or a PDF has no doc\nif (create && str(p.artifactId)) create.artifactId = str(p.artifactId)\nString requestId = doc ? str(dp.requestId) : str(p.requestId)\nString what = (whose == 'clavia' ? 'published' : 'added') + ' v' + n + ' of ' + title + (vname ? (': ' + vname) : '') + (str(p.note) ? (' (' + str(p.note) + ')') : '')\nList acts = requestId ? [[requestId: requestId, who: by, ev: 'version', at: now, what: what, ref: [docId: doc ? str(doc.id) : null, v: n]]] : []\nreturn [action: action, updates: updates, create: create, activities: acts, documentId: doc ? str(doc.id) : '', versionN: n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_tgt.outputs.objects }}",
+              "items": "{{ n_tgt.outputs.objects[0] }}"
+            },
+            "named": {},
+            "params": {
+              "cmp": "{{ n_fnsgh.outputs.result.cmp }}",
+              "file": "{{ n_dm1rg.outputs.fileDetails }}",
+              "fileUrl": "{{ n_af7nm.outputs.assetUrl }}",
+              "kind": "comparison",
+              "name": "{{ n_fnsgh.outputs.result.name }}",
+              "note": "{{ n_fnsgh.outputs.result.summary }}",
+              "redline": "{{ n_fnsgh.outputs.result.redline }}",
+              "requestId": "{{ n_fnsgh.outputs.result.requestId }}",
+              "title": "{{ n_fnsgh.outputs.result.title }}",
+              "whose": "clavia"
+            },
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_vhfru",
+        "index": 15,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_cfcbh.outputs.result.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "update"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vhfru@n_rq23b@n_vt098@_rr-1@y@y@y",
+        "id": "n_vupd",
+        "index": 16,
+        "inputs": {
+          "recordId": "{{ n_cfcbh.outputs.result.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_cfcbh.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_cfcbh.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_cfcbh.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_cfcbh.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Add the version",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vhfru@n_rq23b@n_vt098@_rr-1@y@y@n",
+        "id": "n_vnew",
+        "index": 17,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_cfcbh.outputs.result.create }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create the document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_create_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_31suy",
+        "index": 18,
+        "inputs": {
+          "useRawPayload": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_cfcbh.outputs.result.activities }}",
+            "items": "{{ n_cfcbh.outputs.result.activities[0] }}"
+          },
+          "skipUpdate": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create or update records in bulk",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_vid",
+        "index": 19,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "string"
+              },
+              "existing": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString a = str(binding.hasVariable('existing') ? existing : null)\nString b = str(binding.hasVariable('created') ? created : null)\nreturn [documentId: a ?: b]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "created": "{{ n_vnew.outputs.id }}",
+            "existing": "{{ n_cfcbh.outputs.result.documentId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@y",
+        "id": "n_stop",
+        "index": 20,
+        "inputs": {
+          "result": {
+            "documentId": "{{ n_vid.outputs.result.documentId }}",
+            "error": "=\"\"",
+            "ok": true,
+            "summary": "{{ n_fnsgh.outputs.result.summary }}",
+            "title": "{{ n_fnsgh.outputs.result.title }}",
+            "versionN": "{{ n_cfcbh.outputs.result.versionN }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rq23b@n_vt098@_rr-1@y@n",
+        "id": "n_veltn",
+        "index": 21,
+        "inputs": {
+          "result": {
+            "error": "{{ n_fnsgh.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vt098@_rr-1@n",
+        "id": "n_rv2ho",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "error": "{{ n_pick.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 7,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

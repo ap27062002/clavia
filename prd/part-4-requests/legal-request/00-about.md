@@ -716,7 +716,7 @@ proof: none
 ```
 
 #### legal-request.r.the-request-page-loads-the-request-first · The request page waits for the request, then fills its documents, thread and comments as each read answers
-**The system shall** show one circular loader in the middle of the page, labelled Loading this request… for a screen reader, until the request itself is read, Request not found when no request carries the number in the address, and then the page, with Loading the documents… and Loading the activity… in their places until those reads answer and the comments beside a document filled when theirs does; the thread starts at its newest page and Show earlier activity asks for one more. The numbers it shows are each document's version count and, on a document, how many of its comment threads are not resolved.
+**The system shall** show one circular loader in the middle of the page, labelled Loading this request… for a screen reader, until the request itself is read, Request not found when no request carries the number in the address, and then the page, with Loading the documents… and Loading the activity… in their places until those reads answer and the comments beside a document filled when theirs does; the thread starts at its newest page and Show earlier activity asks for one more. The numbers it shows are, on each document's row, the version on screen for the open document and the latest version for any other, and, on a document, how many of its comment threads are not resolved.
 
 ```rule
 id: legal-request.r.the-request-page-loads-the-request-first
@@ -737,7 +737,9 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "Loading the documents…"
   - fe:clavia/intake/RequestPage.tsx "Loading the activity…"
   - fe:clavia/intake/RequestPage.tsx "'Show earlier activity'"
-  - fe:clavia/intake/RequestPage.tsx "v{d.versions.length}"
+  - fe:clavia/intake/RequestPage.tsx "v{shown + 1}"
+  - fe:clavia/intake/RequestPage.tsx "shown={doc?.id === d.id ? at : d.versions.length - 1}"
+  - proto:src/modules-work.js "const on = i === di, shown = on ? vi : d.versions.length - 1;"
   - fe:clavia/intake/RequestPage.tsx "The badge counts the threads on THIS"
 ```
 

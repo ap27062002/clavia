@@ -3166,6 +3166,9 @@ body[data-bare] .br-pane { display: none; }
 .rqp-tool--icon { width: 32px; }
 .rqp-tool--icon:hover, .rqp-tool--word:hover { background: var(--tint); border-color: var(--line-strong); color: var(--text); }
 .rqp-tool--word { margin-left: 0; color: var(--text); }
+/* off (an old PDF comparison, or a run in progress): it reads as off (LB-194) */
+.rqp-tool--word:disabled { opacity: .45; cursor: default; }
+.rqp-tool--word:disabled:hover { background: var(--surface); border-color: var(--line); }
 .rqp-bar-t--one { flex-direction: row; align-items: center; gap: 8px; }
 .rqp-bar-t--one .rqp-docsw { margin: 0 0 0 -5px; }
 .rqp-bar-t--one .rqp-ver { margin: 0; height: 24px; padding: 0 4px 0 2px; align-self: center; }
@@ -3511,6 +3514,12 @@ body[data-bare] .br-pane { display: none; }
 .rqp-rl del { color: #B4483C; text-decoration: line-through; text-decoration-color: rgba(180,72,60,.7); background: #FBEDEA; border-radius: 2px; }
 .rqp-rl ins { color: #1F6E46; text-decoration: underline; text-decoration-color: rgba(31,110,70,.55); text-underline-offset: 3px; background: #E8F3EC; border-radius: 2px; }
 .rqp-rl .is-at { box-shadow: 0 0 0 2px #F0C766; }
+/* a long unbroken run (a pasted address) wraps inside the page instead of running off it (LB-194) */
+.rqp-rl { overflow-wrap: anywhere; }
+/* a mark's spoken label: read by a screen reader, not seen, and not part of the page's text */
+.rqp-rl del::before, .rqp-rl ins::before { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rqp-rl del::before { content: "deleted: "; }
+.rqp-rl ins::before { content: "inserted: "; }
 .rqp-cmp { margin: 0 auto 14px; }
 .rqp-cmp-v { padding: 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rqp-scroll > .rqp-cmp { position: sticky; top: 12px; }

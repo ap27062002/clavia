@@ -429,6 +429,47 @@ export type LegalDocumentChangeResult = {
   error?: string
 }
 
+/* ──────────────────── Legal Document | Compare ────────────────────
+ * 6add049d4c0e205463f2d4de · requires `fromDocumentId` and `toDocumentId`
+ *
+ * A read-only redline between any two versions, kept as a new document beside the others
+ * (`saveAs: 'document'`, the default) or as the next version of the one document both sides
+ * belong to (`saveAs: 'version'`), with its PDF.
+ *
+ * IT COMPARES EDITABLE-DOC TEXT ONLY. Its "Which texts" step refuses a version with no
+ * editable doc behind it ("v<n> is a file with no text …") and reads both texts through
+ * `Legal Document | Doc API` (`/api/doc/<id>` and `…/snapshot`). So on a tenant that does not
+ * serve `/api/doc` every compare refuses — the reason the menu item is hidden (LB-194, LB-76).
+ *
+ * REFUSES WITH A SINGULAR `error` ("old: …", "new: …", "a comparison is saved as a new
+ * version only within one document"), the shape `Document Change` uses.
+ */
+
+export type LegalDocumentCompareInput = {
+  fromDocumentId: string
+  toDocumentId: string
+  /** 1-based, the stored `n`; checked against the stored list. Absent: the latest. */
+  fromVersion?: number
+  toVersion?: number
+  name?: string
+  /** read off the trigger's description: "document (default) | version" */
+  saveAs?: 'document' | 'version'
+  /** filled in by the platform for the agent; the app never sends it */
+  caseId?: never
+}
+
+export type LegalDocumentCompareResult = {
+  ok?: boolean
+  error?: string
+  /** the document the redline was written to: a new one, or the one it became a version of */
+  documentId?: string
+  /** that document's title */
+  title?: string
+  /** the version the redline is, on that document */
+  versionN?: number
+  summary?: string
+}
+
 /* ──────────────────── Legal Intake | Change Comment ────────────────────
  * 6add009cf14ba609d4f88640 · no parameter is required, but `op` decides everything
  *

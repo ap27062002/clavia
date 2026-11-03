@@ -53,3 +53,4 @@ slice: gaps
 | scan-gaps | step 1 (find.py, sibling-differs) | todo.46 |
 | scan-gaps | step 4 (pick_sample.py) | todo.47 |
 | write-prd | readers/unifyapps (Way 3 step 1) | todo.48 |
+| write-prd | - | none |
