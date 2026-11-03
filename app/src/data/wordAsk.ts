@@ -8,26 +8,27 @@
 
 import { useMemo } from 'react'
 
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { useData } from '@/lib/data'
 
 const GLOBAL_CONFIG = 'enterprise_search_global_config'
 const MODEL_OBJECT = 'ai_agent_llm_model'
 
 /**
- * The agent that answers in the Word pane: "Ask Clavia", the Word legal agent the ChargePoint
- * add-in uses. It was moved to orbit and is now owned by Sujal. It runs on Vertex Sonnet 4.6, and
- * fetches playbooks itself through its "Ask Clavia | Get playbook by name" tool. After its verdict
- * on a clause it posts the Doc Suggestions card, which the pane draws (src/word/ask/clauseCard).
- * The Word tools are not the agent's: the word.js bundle hands them to whichever agent the copilot
- * talks to.
+ * The agent that answers in the Word pane: `clavia_agent`, the one agent every other Clavia chat
+ * uses (New Chat, Submit with AI, the Ask box on a request, playbooks), so the add-in and the app
+ * talk to the same Clavia. Its instructions are being extended for Word by the agent's owners.
  *
- * ITS INSTRUCTIONS ARE STILL CHARGEPOINT-SPECIFIC. They were written for the ChargePoint add-in
- * and have not been changed for Legal Brain. Changing them is the agent owner's decision, not
- * this file's.
+ * Until 3 Nov this was "Ask Clavia" (e_6ad3251c4557fe49f9837b64), the Word legal agent copied
+ * from the ChargePoint add-in. The Word tools are not the agent's: the word.js bundle hands them
+ * to whichever agent the copilot talks to. The clause card (src/word/ask/clauseCard) is drawn
+ * only when the agent posts a Doc Suggestions message (cardModel.ts `DOC_SUGGESTIONS_*`), so
+ * clause cards come back once `clavia_agent` has that card tool and the instructions to post it.
  *
- * It replaced the app's own `clavia_agent` (LB-197), the agent every other Clavia chat uses.
+ * Word chats are tagged `EXTENSION` (AskScreen), so they stay out of the app's History, which
+ * reads only untagged, `new_chat` and `playbook` conversations (data/chatCase.ts).
  */
-const WORD_AGENT_ID = 'e_6ad3251c4557fe49f9837b64'
+const WORD_AGENT_ID = CLAVIA_AGENT_ID
 
 /** What the empty chat and the composer say, word for word as the ChargePoint add-in has them. */
 export const WORD_ASK_TEXT = {
