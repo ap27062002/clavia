@@ -471,6 +471,8 @@ export interface ListAction {
   key: string
   lead: ReactNode
   name: string
+  /** a second line, as "Word (.docx)" under Add another document */
+  sub?: string
   run: () => void
 }
 
@@ -478,6 +480,7 @@ export function ListFrom({
   anchor,
   rows,
   actions,
+  ruled = true,
   label,
   onClose,
 }: {
@@ -485,6 +488,8 @@ export function ListFrom({
   rows: ListRow[]
   /** drawn after the rows, under a rule, as the prototype's version menu has them */
   actions?: ListAction[]
+  /** the rule between the rows and the actions; the document menu has none (proto listFrom) */
+  ruled?: boolean
   label: string
   onClose: () => void
 }) {
@@ -518,7 +523,7 @@ export function ListFrom({
           <span className="mx-tpk-tick">{r.on ? TICK15 : null}</span>
         </button>
       ))}
-      {actions && actions.length > 0 && <div className="rqp-vers-rule" role="separator" />}
+      {ruled && actions && actions.length > 0 && <div className="rqp-vers-rule" role="separator" />}
       {actions?.map((a) => (
         <button
           key={a.key}
@@ -532,7 +537,7 @@ export function ListFrom({
           {a.lead}
           <span className="mx-rqf-pick-t">
             <span className="mx-rqf-pick-n">{a.name}</span>
-            <span className="mx-rqf-pick-s" />
+            <span className="mx-rqf-pick-s">{a.sub ?? ''}</span>
           </span>
           <span className="mx-tpk-tick" />
         </button>
