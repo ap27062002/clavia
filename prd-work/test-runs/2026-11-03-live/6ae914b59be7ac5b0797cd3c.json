@@ -1,0 +1,514 @@
+{
+ "mode": "draft",
+ "results": [
+  {
+   "id": "first-save-stores-the-id",
+   "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+   "ticket": "LB-311",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080209 first-save-stores-the-id playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080209-first-save-stores-the-id-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "name": "QA 1103-080209 first-save-stores-the-id playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-first-save-stores-the-id-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678531230,
+      "applies_to": [],
+      "name": "QA 1103-080209 first-save-stores-the-id playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-1103-080209-first-save-stores-the-id-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "chat_id": "QA 1103-080209 first-save chat-1"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved the chat on the playbook.",
+      "action_taken": "saved",
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "chat_id": "QA 1103-080209 first-save chat-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-first-save-stores-the-id-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678531230,
+      "applies_to": [],
+      "name": "QA 1103-080209 first-save-stores-the-id playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "version": 1,
+      "status": "draft",
+      "chat_id": "QA 1103-080209 first-save chat-1",
+      "id": "qa-1103-080209-first-save-stores-the-id-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080209-first-save-stores-the-id-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080209-first-save-stores-the-id-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-first-save-stores-the-id-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "first-stored-id-stays",
+   "rule": "obj-lb-playbook.save-chat-id.r.two-first-chats-at-once",
+   "ticket": "LB-311",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080209 first-stored-id-stays playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080209-first-stored-id-stays-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "name": "QA 1103-080209 first-stored-id-stays playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "chat_id": "QA 1103-080209 two-chats chat-A"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved the chat on the playbook.",
+      "action_taken": "saved",
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "chat_id": "QA 1103-080209 two-chats chat-A"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "chat_id": "QA 1103-080209 two-chats chat-B"
+     },
+     "answer": {
+      "success": true,
+      "message": "This playbook already keeps a chat, so its stored chat id was kept.",
+      "action_taken": "already_saved",
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "chat_id": "QA 1103-080209 two-chats chat-A"
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-first-stored-id-stays-playbook"
+     },
+     "answer": {
+      "updated_at": 1793678531219,
+      "applies_to": [],
+      "name": "QA 1103-080209 first-stored-id-stays playbook",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "version": 1,
+      "status": "draft",
+      "chat_id": "QA 1103-080209 two-chats chat-A",
+      "id": "qa-1103-080209-first-stored-id-stays-playbook"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080209-first-stored-id-stays-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080209-first-stored-id-stays-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-first-stored-id-stays-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "blank-inputs-refused",
+   "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+   "ticket": "LB-311",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "",
+      "chat_id": "QA 1103-080209 blank-inputs chat-1"
+     },
+     "answer": {
+      "success": false,
+      "message": "playbook_key is required.",
+      "action_taken": "none",
+      "playbook_key": "",
+      "chat_id": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "QA 1103-080209 blank-inputs not-a-real-key",
+      "chat_id": ""
+     },
+     "answer": {
+      "success": false,
+      "message": "chat_id is required.",
+      "action_taken": "none",
+      "playbook_key": "QA 1103-080209 blank-inputs not-a-real-key",
+      "chat_id": ""
+     },
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "unknown-playbook-refused",
+   "rule": "obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id",
+   "ticket": "LB-311",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "QA 1103-080209 unknown-playbook-does-not-exist",
+      "chat_id": "QA 1103-080209 unknown-playbook chat-1"
+     },
+     "answer": {
+      "success": false,
+      "message": "No playbook found with key QA 1103-080209 unknown-playbook-does-not-exist.",
+      "action_taken": "none",
+      "playbook_key": "QA 1103-080209 unknown-playbook-does-not-exist",
+      "chat_id": ""
+     },
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  },
+  {
+   "id": "duplicate-leaves-chat-id-empty",
+   "rule": "obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat",
+   "ticket": "LB-311",
+   "status": "pass",
+   "why": "",
+   "calls": [
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "filters": [
+       {
+        "field": "status",
+        "op": "EQUAL",
+        "values": [
+         "live"
+        ]
+       }
+      ]
+     },
+     "answer": {
+      "audience": "restricted",
+      "source_eb_playbook_id": "e_6ae6fcf433185c43abcb5e76",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "version": 2,
+      "source_eb_artifact_id": "e_6ae6fcf333185c43abcb5e71",
+      "shared_with": [
+       "62315"
+      ],
+      "unique_name": "untitled-playbook-copy-copy-2",
+      "updated_at": 1793522942953,
+      "applies_to": [],
+      "name": "Employee Contract Playbook",
+      "playbook_key": "untitled-playbook-copy-2",
+      "status": "live",
+      "published_version": 2,
+      "id": "untitled-playbook-copy-2"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "untitled-playbook-copy-2",
+      "name": "QA 1103-080209 duplicate-leaves-chat-id-empty playbook",
+      "from_version": 2
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated untitled-playbook-copy-2 version 2 into qa-1103-080209-duplicate-leaves-chat-id-empty-playbook with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "name": "QA 1103-080209 duplicate-leaves-chat-id-empty playbook",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae914b59be7ac5b0797cd3c",
+     "input": {
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "chat_id": "QA 1103-080209 duplicate-source chat-1"
+     },
+     "answer": {
+      "success": true,
+      "message": "Saved the chat on the playbook.",
+      "action_taken": "saved",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "chat_id": "QA 1103-080209 duplicate-source chat-1"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae185aef0959a6e5a716110",
+     "input": {
+      "source_playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "name": "QA 1103-080209 duplicate-leaves-chat-id-empty copy"
+     },
+     "answer": {
+      "success": true,
+      "message": "Duplicated qa-1103-080209-duplicate-leaves-chat-id-empty-playbook into qa-1103-080209-duplicate-leaves-chat-id-empty-copy with 7 clauses, as a draft at version 1.",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy",
+      "name": "QA 1103-080209 duplicate-leaves-chat-id-empty copy",
+      "clauses_copied": 7
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy"
+     },
+     "answer": {
+      "updated_at": 1793678534561,
+      "applies_to": [],
+      "name": "QA 1103-080209 duplicate-leaves-chat-id-empty copy",
+      "description": "Negotiation positions, red lines and fallbacks for employee contracts. Drafted from the employer's side.",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy",
+      "version": 1,
+      "status": "draft",
+      "id": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy"
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080209-duplicate-leaves-chat-id-empty-copy was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-duplicate-leaves-chat-id-empty-copy"
+     },
+     "answer": {
+      "missing": true
+     },
+     "wrong": []
+    },
+    {
+     "call": "6ae182ccf0959a6e5a711f6f",
+     "input": {
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "action": "delete"
+     },
+     "answer": {
+      "success": true,
+      "message": "Playbook qa-1103-080209-duplicate-leaves-chat-id-empty-playbook was deleted, with its clause rows and its version rows.",
+      "playbook_key": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook",
+      "action_taken": "delete",
+      "open_contracts": 0,
+      "downgraded_to": ""
+     },
+     "cleanup": true,
+     "wrong": []
+    },
+    {
+     "call": "read",
+     "input": {
+      "object": "OBJ_lb_playbook",
+      "id": "qa-1103-080209-duplicate-leaves-chat-id-empty-playbook"
+     },
+     "answer": {
+      "missing": true
+     },
+     "cleanup": true,
+     "wrong": []
+    }
+   ],
+   "leaks": []
+  }
+ ],
+ "leaked": []
+}
