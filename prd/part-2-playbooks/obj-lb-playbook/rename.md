@@ -58,7 +58,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "name: to, updated_at: Date.now() })"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,"
+  - fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),"
 ```
 
 The header's name field also folds runs of spaces into one

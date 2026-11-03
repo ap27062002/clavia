@@ -31,7 +31,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useUpdatePlaybook } from '@/data'
+import { ENTITY, failureMessage, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
@@ -364,7 +364,7 @@ function ImportAgentPlaybook({
   const { playbook, reread } = usePlaybook(isNew ? undefined : playbookKey)
   const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
   const refresh = useRefresh()
-  const updatePlaybook = useUpdatePlaybook()
+  const editPlaybook = useEditPlaybook(isNew ? undefined : playbookKey)
   const { importFromEb } = useImportPlaybooksFromEb()
   const readConversation = useReadConversation()
 
@@ -399,19 +399,16 @@ function ImportAgentPlaybook({
         done.current = once
       }
       try {
-        // the cached row can trail a save the sheet just made, so its name and description
-        // come from the editor's draft, once written
+        // the sheet's edits go first, so the row read again below holds them
         const editor = isNew ? null : livePlaybookEditor(playbookKey)
         if (editor) await editor.flush()
         const draft = editor?.get()
         // the description before the turn: the import writes the agent's own over it (PB-01)
         const before = isNew ? undefined : (draft?.description ?? pb?.description)
         if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {
-          await updatePlaybook(pb.id, {
-            ...toPayload(pb),
-            ...(draft ? { name: draft.name, description: draft.description } : {}),
-            source_eb_playbook_id: agent.entityId,
-          })
+          // only the link to the agent's playbook is this write's own; the rest is the row
+          // as stored now (obj-lb-playbook.r.a-write-changes-only-what-was-edited)
+          await editPlaybook({ source_eb_playbook_id: agent.entityId })
         }
         const result = await importFromEb({ artifactIds: [agent.artifactId] })
         const landed = result?.imported?.[0]
@@ -420,10 +417,10 @@ function ImportAgentPlaybook({
           return
         }
         if (!isNew && landed.playbook_key === playbookKey) {
-          // the row as the import left it, read again: the whole record is written back
+          // the description as the import left it, read again; only the description is written
           const fresh = await reread()
           const keep = fresh ? descriptionToKeep(before, fresh.description, ask) : null
-          if (fresh && keep != null) await updatePlaybook(fresh.id, { ...toPayload(fresh), description: keep })
+          if (keep != null) await editPlaybook({ description: keep })
         }
         await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
         // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
@@ -435,7 +432,7 @@ function ImportAgentPlaybook({
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh, openArtifact, pathname, reread],
+    [isNew, playbookKey, into, editPlaybook, importFromEb, refresh, openArtifact, pathname, reread],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A
