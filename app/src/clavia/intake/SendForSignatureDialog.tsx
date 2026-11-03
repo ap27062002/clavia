@@ -1,0 +1,377 @@
+// Send for signature (LB-286): the dialog "Select docs for signature" opens beside an Out for
+// signature status. Drawn after the PM's Clavia artifact as the ticket's recording shows it —
+// a Documents box (each document with its version, Add document under them), then the
+// Signers, level by level: the other side first, with + Signer and Edit, then our company,
+// locked, with "Signing settings" and the line under it naming the service.
+//
+// The rules it keeps are in ./sendSignature.ts; the send itself is `useSendForSignature`.
+import { useMemo, useRef, useState } from 'react'
+import type { IntakeDocument } from '@/clavia/data/intake'
+import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import { Face } from '@/clavia/shared/Face'
+import { ListFrom } from '@/clavia/shared/Menus'
+import { Tile, extOf } from '@/clavia/shared/cells'
+import {
+  type DraftSigner,
+  type SignatureDoc,
+  PROVIDER_NAME,
+  isSendable,
+  sendBlock,
+  sendableVersion,
+  sendLabel,
+  signerProblem,
+} from './sendSignature'
+
+const X = (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+)
+const CHEV = (
+  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+  </svg>
+)
+const TRASH = (
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />
+  </svg>
+)
+const PLUS = (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M8 3.5v9M3.5 8h9" />
+  </svg>
+)
+const LOCK = (
+  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+    <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
+  </svg>
+)
+
+const versionsSaid = (n: number) => (n === 1 ? '1 version' : `${n} versions`)
+
+type Menu = { kind: 'add' | 'doc' | 'ver'; at: number; anchor: HTMLElement } | null
+
+export default function SendForSignatureDialog({
+  docs,
+  start,
+  them: theirStart,
+  us,
+  counterparty,
+  company,
+  provider,
+  connected,
+  short,
+  onSend,
+  onClose,
+}: {
+  /** every document on the request */
+  docs: IntakeDocument[]
+  /** what is picked when it opens (`firstPick`) */
+  start: SignatureDoc[]
+  /** their signers to start from (`theirSigners`) */
+  them: DraftSigner[]
+  /** our signers, as Settings › Signing names them (`ourSigners`) — not editable here */
+  us: DraftSigner[]
+  /** the other side's name, for their level's heading */
+  counterparty: string
+  /** our company's name, for our level's heading */
+  company: string
+  /** clavia | docusign | adobe */
+  provider: string
+  /** false while this app has no way to send with that service */
+  connected: boolean
+  short: (d: IntakeDocument) => string
+  onSend: (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => Promise<void>
+  onClose: () => void
+}) {
+  const [chosen, setPicked] = useState<SignatureDoc[]>(start)
+  const [them, setThem] = useState<DraftSigner[]>(theirStart)
+  // the signer being edited: their key, with the words typed so far. A blank signer opens editing.
+  const blank = theirStart.find((s) => signerProblem(s))
+  const [editing, setEditing] = useState<DraftSigner | null>(blank ? { ...blank } : null)
+  const [tried, setTried] = useState(false)
+  const [menu, setMenu] = useState<Menu>(null)
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  const newKey = useRef(0)
+
+  const byId = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs])
+  // checked again each time the documents are read: one sent, signed or removed meanwhile drops out
+  // and each goes at its latest sendable version, so a version added meanwhile is the one sent
+  const picked = chosen.flatMap((p) => {
+    const d = byId.get(p.docId)
+    return d && isSendable(d) ? [{ docId: p.docId, v: sendableVersion(d)! }] : []
+  })
+  const free = docs.filter((d) => isSendable(d) && !picked.some((p) => p.docId === d.id))
+  const block = sendBlock({ docs: picked, them, us, editing: editing != null, company, connected })
+  const service = PROVIDER_NAME[provider] ?? provider
+
+  const finishEdit = () => {
+    if (!editing) return
+    setTried(true)
+    if (signerProblem(editing)) return
+    setThem((xs) => (xs.some((x) => x.key === editing.key) ? xs.map((x) => (x.key === editing.key ? editing : x)) : [...xs, editing]))
+    setEditing(null)
+    setTried(false)
+  }
+  const cancelEdit = () => {
+    // a saved signer keeps what it had; the one being edited goes only if it was never filled in
+    if (editing) setThem((xs) => xs.filter((x) => x.key !== editing.key || !signerProblem(x)))
+    setEditing(null)
+    setTried(false)
+  }
+  const addSigner = () => {
+    if (editing) return
+    setEditing({ key: `new${++newKey.current}`, name: '', title: '', email: '' })
+  }
+
+  const send = async (close: () => void) => {
+    if (block || sending) return
+    setSending(true)
+    setFailed(null)
+    try {
+      await onSend(picked, them, us)
+      setSending(false)
+      close()
+    } catch (e) {
+      setSending(false)
+      setFailed(e instanceof Error ? e.message : 'It could not be sent for signature.')
+    }
+  }
+
+  const docRow = (p: SignatureDoc, i: number) => {
+    const d = byId.get(p.docId)
+    if (!d) return null
+    return (
+      <div className="sig-doc" key={p.docId}>
+        <Tile kind="file" ext={extOf(d.title)} />
+        <button
+          className="sig-doc-pick"
+          type="button"
+          aria-label="Choose another document"
+          disabled={!free.length}
+          onClick={(e) => setMenu({ kind: 'doc', at: i, anchor: e.currentTarget })}
+        >
+          <span className="sig-doc-n">{short(d)}</span>
+          {free.length > 0 && <span className="sig-chev">{CHEV}</span>}
+        </button>
+        <button className="sig-ver" type="button" aria-label={`Version ${p.v}`} onClick={(e) => setMenu({ kind: 'ver', at: i, anchor: e.currentTarget })}>
+          v{p.v}
+          <span className="sig-chev">{CHEV}</span>
+        </button>
+        {picked.length > 1 && (
+          <button className="sig-icon" type="button" aria-label={`Remove ${short(d)}`} title="Remove" onClick={() => setPicked((xs) => xs.filter((x) => x.docId !== p.docId))}>
+            {TRASH}
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const editRow = (s: DraftSigner) => {
+    const problem = tried ? signerProblem(s) : null
+    return (
+      <div className="sig-card sig-edit" key={s.key}>
+        <div className="sig-edit-grid">
+          <input
+            className={`mx-rqf-in${problem === 'Add a name' ? ' is-bad' : ''}`}
+            placeholder="Name"
+            aria-label="Name"
+            autoFocus
+            value={s.name}
+            onChange={(e) => setEditing({ ...s, name: e.target.value })}
+            onKeyDown={(e) => e.key === 'Enter' && finishEdit()}
+          />
+          <input
+            className="mx-rqf-in"
+            placeholder="Title (optional)"
+            aria-label="Title"
+            value={s.title}
+            onChange={(e) => setEditing({ ...s, title: e.target.value })}
+            onKeyDown={(e) => e.key === 'Enter' && finishEdit()}
+          />
+          <input
+            className={`mx-rqf-in sig-edit-mail${problem && problem !== 'Add a name' ? ' is-bad' : ''}`}
+            placeholder="Email address"
+            aria-label="Email address"
+            type="email"
+            value={s.email}
+            onChange={(e) => setEditing({ ...s, email: e.target.value })}
+            onKeyDown={(e) => e.key === 'Enter' && finishEdit()}
+          />
+        </div>
+        <div className="sig-edit-foot">
+          <span className="sig-err" role={problem ? 'alert' : undefined}>
+            {problem ?? ''}
+          </span>
+          <button className="pb-btn pb-btn--sm" type="button" onClick={cancelEdit}>
+            Cancel
+          </button>
+          <button className="pb-btn pb-btn--sm pb-btn--primary" type="button" onClick={finishEdit}>
+            Done
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const personRow = (s: DraftSigner, edit?: () => void) => (
+    <div className="sig-person" key={s.key}>
+      <Face name={s.name || s.email} className="sig-av" />
+      <span className="sig-who">
+        <b>{s.name || s.email}</b>
+        {/* a signer known only by their address is named by it, so it is not said twice */}
+        <span>{[s.title, s.email !== (s.name || s.email) ? s.email : ''].filter(Boolean).join(' · ')}</span>
+      </span>
+      {edit && (
+        <button className="pb-btn pb-btn--sm" type="button" onClick={edit} disabled={editing != null}>
+          Edit
+        </button>
+      )}
+    </div>
+  )
+
+  // a signer being added is drawn after the others until Done saves it
+  const theirRows = editing && !them.some((x) => x.key === editing.key) ? [...them, editing] : them
+
+  return (
+    <ClaviaDialog label="Send for signature" className="mx-rqf sig-dlg" onClose={onClose} busy={sending}>
+      {(close) => (
+        <>
+          <header className="mx-rqf-head">
+            <h2 className="pb-dlg-t sig-t">Send for signature</h2>
+            <button className="pbv-icon mx-rqf-x" type="button" aria-label="Close" onClick={close}>
+              {X}
+            </button>
+          </header>
+          <div className="mx-rqf-body sig-body">
+            <section className="sig-sec">
+              <span className="sig-h">Documents</span>
+              <div className="sig-box">
+                {picked.map(docRow)}
+                {free.length > 0 ? (
+                  <button className="sig-add" type="button" onClick={(e) => setMenu({ kind: 'add', at: -1, anchor: e.currentTarget })}>
+                    {PLUS}
+                    Add document
+                  </button>
+                ) : (
+                  !picked.length && <p className="sig-none">Every document on this request is out for signature or signed already.</p>
+                )}
+              </div>
+            </section>
+
+            <section className="sig-sec">
+              <span className="sig-h">Signers</span>
+              <div className="sig-level">
+                <div className="sig-level-h">
+                  <span className="sig-n">1</span>
+                  <b>{counterparty}</b>
+                  <button className="sig-link" type="button" onClick={addSigner} disabled={editing != null}>
+                    + Signer
+                  </button>
+                </div>
+                <div className="sig-card">
+                  {theirRows.map((s) =>
+                    editing?.key === s.key
+                      ? editRow(editing)
+                      : personRow(s, () => {
+                          setEditing({ ...s })
+                          setTried(false)
+                        }),
+                  )}
+                </div>
+              </div>
+              <div className="sig-level">
+                <div className="sig-level-h">
+                  <span className="sig-n">2</span>
+                  <b>{company}</b>
+                  <span className="sig-lock" title="Who signs for us comes from the rule in Settings › Signing">
+                    {LOCK}
+                    Signing settings
+                  </span>
+                </div>
+                <div className="sig-card sig-card--ours">
+                  {us.length ? (
+                    us.map((s, i) => (
+                      <div className="sig-then" key={s.key}>
+                        {i > 0 && <span className="sig-then-w">then</span>}
+                        {personRow(s)}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="sig-none">Nobody is set to sign for {company} yet.</p>
+                  )}
+                </div>
+              </div>
+              <p className="sig-note">
+                Sent with {service}. To change who signs for {company}, change the rule in Settings.
+              </p>
+            </section>
+          </div>
+          <footer className="mx-rqf-foot sig-foot">
+            <span className="sig-why" role={failed ? 'alert' : undefined}>
+              {failed ?? (block && !(block === 'Finish editing the signer first') ? block : '')}
+            </span>
+            <button className="pb-btn" type="button" onClick={close} disabled={sending}>
+              Cancel
+            </button>
+            <button
+              className="pb-btn pb-btn--primary"
+              type="button"
+              disabled={!!block || sending}
+              title={block ?? undefined}
+              onClick={() => void send(close)}
+            >
+              {sending ? 'Sending…' : sendLabel(picked.length)}
+            </button>
+          </footer>
+
+          {menu?.kind === 'add' || menu?.kind === 'doc' ? (
+            <ListFrom
+              anchor={menu.anchor}
+              label="Documents"
+              ruled={false}
+              onClose={() => setMenu(null)}
+              rows={free.map((d) => ({
+                key: d.id,
+                on: false,
+                lead: <Tile kind="file" ext={extOf(d.title)} />,
+                name: short(d),
+                sub: versionsSaid(d.versions.length),
+                run: () =>
+                  setPicked((xs) =>
+                    menu.kind === 'add'
+                      ? [...xs, { docId: d.id, v: sendableVersion(d)! }]
+                      : xs.map((x) => (x.docId === picked[menu.at]?.docId ? { docId: d.id, v: sendableVersion(d)! } : x)),
+                  ),
+              }))}
+            />
+          ) : null}
+          {menu?.kind === 'ver' &&
+            (() => {
+              const p = picked[menu.at]
+              const d = p && byId.get(p.docId)
+              if (!p || !d) return null
+              return (
+                <ListFrom
+                  anchor={menu.anchor}
+                  label="Which version"
+                  ruled={false}
+                  onClose={() => setMenu(null)}
+                  // only the latest version that isn't a comparison may go (spec 9): the list names it
+                  rows={d.versions.flatMap((v, i) => {
+                    const n = v.n ?? i + 1
+                    return n === sendableVersion(d)
+                      ? [{ key: String(n), on: p.v === n, lead: <span className="rqp-ver-v">v{n}</span>, name: v.name, sub: v.by, run: () => {} }]
+                      : []
+                  })}
+                />
+              )
+            })()}
+        </>
+      )}
+    </ClaviaDialog>
+  )
+}

@@ -177,6 +177,9 @@ import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
+import SendForSignatureDialog from './SendForSignatureDialog'
+import { firstPick, isSendable, ourRule, ourSigners, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
+import { sendBindingFor, useSendForSignature } from '@/data/signing'
 import { Tip } from '@/clavia/shared/Tip'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
@@ -379,7 +382,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       note: v.note,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
       // `cmp` set on every redline version — even one whose rows can't be read — so Compare
-      // never offers it as a side (the automation refuses one)
+      // never offers it as a side (the automation refuses one), and Send for signature never sends one
       redline: redlineRows(v.redline),
       cmp: v.is_redline || undefined,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
@@ -395,6 +398,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       title: d.title ?? d.document_key,
       source: d.source_template,
       locked: d.locked,
+      signing: d.signing_state,
       editor: liveEditorFile(d.editorFile)
         ? {
             since: lastOpenedAt(d.editorFile),
@@ -1313,6 +1317,12 @@ export default function RequestPage() {
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
   const mailFrom = settingsRows?.[0]?.outlook
+  // Send for signature (LB-286): open from "Select docs for signature" beside an Out for
+  // signature status. Who signs for us and the service come from Settings › Signing.
+  const signing = settingsRows?.[0]?.signing
+  const company = typeof settingsRows?.[0]?.company === 'string' && settingsRows[0].company ? settingsRows[0].company : 'your company'
+  const [sigOpen, setSigOpen] = useState(false)
+  const { send: sendForSignature } = useSendForSignature()
   // While an email this request handed to Outlook is still watched (a draft, or replies for 30
   // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
   // within about 2 minutes: read the thread again when the window comes back, and once a minute.
@@ -2880,6 +2890,17 @@ export default function RequestPage() {
               </button>
               <div className="br-top-r">
                 <StatusButton r={r} className="rqp-stage" chev />
+                {/* LB-286: beside an Out for signature status, as the PM's artifact has it — the way
+                    to pick what goes to the signers. The assignee or a legal admin only, as the
+                    status itself (canWorkRequest), and only while a document may still go. */}
+                {r.legal_status === 'signature' && canWorkRequest(signedIn, r.assignee_user_id) && docs.some(isSendable) && (
+                  <button className="rqp-sigsel" type="button" onClick={() => setSigOpen(true)}>
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z" />
+                    </svg>
+                    Select docs for signature
+                  </button>
+                )}
                 {/* No "Ask Clavia" button here on purpose. The dock's ask bar below already
                     reads "Ask about RQ-…", already collects the question, and is where a
                     person looks for it — so LB-81 repointed THAT at the real agent instead
@@ -3131,6 +3152,39 @@ export default function RequestPage() {
         />
       )}
 
+      {sigOpen && (
+        <SendForSignatureDialog
+          docs={docs}
+          start={firstPick(docs, doc?.id)}
+          them={theirSigners(r.envelopes, r.contact)}
+          us={ourSigners(signing)}
+          counterparty={cpName ?? 'The other side'}
+          company={company}
+          provider={providerOf(signing)}
+          connected={sendBindingFor(providerOf(signing)) != null}
+          short={(d) => shortTitle(d, cpName)}
+          onClose={() => setSigOpen(false)}
+          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => {
+            await sendForSignature({
+              requestId: r.id,
+              provider: providerOf(signing),
+              documents: picked.map((p) => ({ documentId: p.docId, v: p.v })),
+              // their side signs first (level 0), then ours (spec 10: counterparty first, us after)
+              signers: [
+                ...them.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'them' as const, level: 0 })),
+                ...us.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'us' as const, level: 1 })),
+              ],
+              levels: [
+                { side: 'them', rule: 'all' },
+                { side: 'us', rule: ourRule(signing) },
+              ],
+              order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
+            })
+            toast.success(sentSaid(picked.length))
+            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+          }}
+        />
+      )}
       {/* the Comments tab: which document's comments, and how many are still open on each
           (proto src/modules-work.js:3763) */}
       {menu?.kind === 'cmtdoc' && (

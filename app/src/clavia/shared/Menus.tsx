@@ -4,8 +4,9 @@
 // mx-ap card). Both open under the control that opened them, keep inside the
 // window, and close on an outside press, Escape or a pick. They only draw:
 // what each choice does stays with the caller.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { DialogEscapeOwner } from './ClaviaDialog'
 
 /** Which control a menu is open under, as state a button can own. */
 export function useMenuAnchor() {
@@ -494,9 +495,13 @@ export function ListFrom({
   onClose: () => void
 }) {
   const el = usePopover(anchor, onClose, false)
+  // opened from a dialog (the Send for signature version list), Escape shuts this list and leaves
+  // the dialog open: the dialog waits while a menu marked with its id is up
+  const owner = useContext(DialogEscapeOwner)
   return createPortal(
     <div
       ref={el}
+      data-own-escape={owner ?? undefined}
       className="cv-app mx-tpk rqp-vers"
       role="listbox"
       aria-label={label}
