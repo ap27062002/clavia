@@ -505,14 +505,15 @@ examples: [obj-lb-playbook.x.the-row-menu]
 proofs: []
 sources:
   - pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only, so Clone, Delete, Edit with chat and Restore to drafts leave the list menu and stay where the playbook itself offers them"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'View', icon: 'look', onSelect: view },"
+  - fe:clavia/playbooks/playbookListRules.ts "{ label: 'Copy Link', icon: 'copy', onSelect: (r) => void actions.copyLink(r) },"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenu={() => playbookRowMenu<Row>({ copyLink, download: setDownloading })}"
 ```
 
-Today the row menu has six items: View, Edit with Chat, Rename, Share, Duplicate, and Delete. Download
-is built and never shown (fe:clavia/playbooks/downloadPlaybook.tsx "export function PlaybookDownload"),
-and the row's Copy Link is never called (fe:data/playbookAccess.ts "export const copyPlaybookListLink").
-The gap is f.playbook-list-menu-is-not-the-pms. Duplicate and Delete in today's menu still start
-obj-lb-playbook.lb-playbook-duplicate and obj-lb-playbook.lb-playbook-archive-delete.
+Built for LB-309: the row menu holds Copy Link and Download, on every row and for everyone who sees
+it. View, Edit with Chat, Rename, Share, Duplicate and Delete left it; the row itself opens the
+playbook (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}"). What Copy Link copies
+is obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published; which version Download
+gives is obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.
 
 ```example
 id: obj-lb-playbook.x.the-row-menu
@@ -525,6 +526,136 @@ when: Ana opens the menu on its row in the Playbooks list
 then:
   - the menu shows Copy Link and Download, and nothing else
   - Clone and Delete are in the playbook's own title menu
+proof: none
+```
+
+#### obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published · A row's Copy Link copies the link page once published, else the playbook's own page
+**The system shall** put on the clipboard, for Copy Link on a Playbooks list row, the playbook's link page (`/playbooks/<link name>/details`) when it is published and has a link name, and otherwise the playbook's own page (`/playbooks/<key>`), and say "Link copied." or that the clipboard could not be reached; it writes nothing.
+
+```rule
+id: obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see]
+cases: [menu]
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft, obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-03.playbooks-list-honest-and-row-menu
+questions: []
+examples: [obj-lb-playbook.x.a-draft-row-copies-its-own-page]
+proofs: []
+sources:
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "Copy Link: the link page once published, else the playbook's own page"
+  - fe:clavia/playbooks/playbookListRules.ts "return row.status === 'live' && row.unique_name ? copyPlaybookListLink(row.unique_name, say) : copyPlaybookPageLink(row.playbook_key, say)"
+```
+
+A draft and an archived playbook have no working link page (obj-lb-playbook.r.a-link-opens-one-playbook),
+so their own page is copied. It opens for whoever may see the playbook, and says why not to anyone else.
+
+```example
+id: obj-lb-playbook.x.a-draft-row-copies-its-own-page
+rules: [obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published]
+case: menu
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA", key vendor-msa, never published
+when: Ana picks Copy Link on its row
+then:
+  - the clipboard holds the address of /playbooks/vendor-msa
+  - a message says Link copied.
+proof: none
+```
+
+#### obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version · A row's Download gives the owner the current draft and anyone else the published version
+**The system shall** build, for Download on a Playbooks list row, a Word file of the playbook as it reads now when the person is its owner, and of its published version for anyone else; when there is no published version to give, it says "Couldn't download this playbook. Try again." and saves nothing.
+
+```rule
+id: obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version
+ears: ubiquitous
+uses: [obj-lb-playbook.c.may-see]
+cases: [menu, who-may]
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft, obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-11-03.playbooks-list-honest-and-row-menu
+questions: []
+examples: [obj-lb-playbook.x.a-reader-downloads-the-published-text]
+proofs: []
+sources:
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "Download: a non-owner gets the published version, the owner the current draft"
+  - fe:clavia/playbooks/playbookListRules.ts "return isOwner(row, me)"
+  - fe:clavia/playbooks/downloadPlaybook.tsx "usePlaybookVersions(mine ? undefined : row.playbook_key)"
+```
+
+```example
+id: obj-lb-playbook.x.a-reader-downloads-the-published-text
+rules: [obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns "Vendor MSA", published as v3, and has changed a clause since
+  - Ben may see it
+when: Ben picks Download on its row
+then:
+  - Ben's file holds v3 as published, without Ana's later change
+  - when Ana picks Download, her file holds the change
+proof: none
+```
+
+#### obj-lb-playbook.r.the-list-says-what-went-wrong · The Playbooks list says what it could not show
+**The system shall** show, when the playbook read is refused with a reason, "These playbooks could not be loaded." followed by that reason, and "These playbooks could not be loaded. Check your connection and try again." for any other failure; show a dash, never 0, in every Clauses cell while the clause-count read is out, when it fails and when it was cut; and say under the table "Showing the first 200 playbooks." when the playbook read was cut, "Clause counts could not be loaded." (with a refusal's reason) when the count read failed, and "Clause counts are not shown: there are more than 300 clauses to count." when it was cut; an answer with no records list counts as a failure.
+
+```rule
+id: obj-lb-playbook.r.the-list-says-what-went-wrong
+ears: ubiquitous
+uses: []
+cases: [piece-fails, partly-loaded]
+states: []
+status: decided
+decision: dec.2026-11-03.playbooks-list-honest-and-row-menu
+questions: []
+examples: [obj-lb-playbook.x.a-refused-read-says-why, obj-lb-playbook.x.a-cut-count-shows-dashes]
+proofs: []
+sources:
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "a refused answer shows its reason in the error line"
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "A failed clause count shows a dash, not 0"
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "A list cut at 300 says so, and pages the rest if the data layer allows"
+  - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "An answer with no status counts as a failure"
+  - fe:clavia/playbooks/playbookListRules.ts "return `${LIST_FAILED} ${reason ?? LIST_TRY_AGAIN}`"
+  - fe:clavia/playbooks/playbookListRules.ts "if (read.loading || read.error || !read.complete) return '—'"
+  - fe:clavia/playbooks/playbookListRules.ts "if (args.playbooksCut) notes.push(`Showing the first ${args.playbooksLimit} playbooks.`)"
+  - fe:data/bindings.ts "throw new Error('unexpected fetch response: no response.objects')"
+```
+
+A reason is shown only when the failure carries one the platform or an automation answered
+(fe:clavia/playbooks/playbookListRules.ts "if (!(failure as { payload?: unknown } | null)?.payload) return undefined");
+any other error's text is internal and is never shown. Neither read pages the rest yet: the data
+layer reads a stored object in one page (dec.2026-11-03.playbooks-list-honest-and-row-menu). The list
+calls no automation once its row menu holds only Copy Link and Download, so no automation answer
+with a missing `success` reaches it.
+
+```example
+id: obj-lb-playbook.x.a-refused-read-says-why
+rules: [obj-lb-playbook.r.the-list-says-what-went-wrong]
+case: piece-fails
+states: []
+given:
+  - Ben's role may not read OBJ_lb_playbook, and the platform refuses the read with "Access denied"
+when: Ben opens the Playbooks list
+then:
+  - the list says These playbooks could not be loaded. Access denied
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.a-cut-count-shows-dashes
+rules: [obj-lb-playbook.r.the-list-says-what-went-wrong]
+case: partly-loaded
+states: []
+given:
+  - Ana may see 30 playbooks with 400 clause rows between them
+when: Ana opens the Playbooks list
+then:
+  - every Clauses cell shows a dash
+  - under the table: Clause counts are not shown: there are more than 300 clauses to count.
 proof: none
 ```
 
@@ -660,10 +791,11 @@ sources:
   - pm:request-2026-11-02-infinite-scroll-lists.md "For both intake as well as the playbook."
 ```
 
-Past 200 playbooks the list says nothing and shows only the first 200. The tab, status and search
+Past 200 playbooks the list shows the first 200 and says so under the table
+(obj-lb-playbook.r.the-list-says-what-went-wrong). The tab, status and search
 are not in the page's address, so a reload or a shared link starts on All, Any status, no search
 (fe:clavia/playbooks/PlaybooksListScreen.tsx "const [status, setStatus] = useState<PlaybookStatus"). A
-load failure says so: fe:clavia/playbooks/PlaybooksListScreen.tsx "These playbooks could not be loaded. Check your connection and try again."
+load failure says so, with a refusal's reason (obj-lb-playbook.r.the-list-says-what-went-wrong).
 
 ```example
 id: obj-lb-playbook.x.sixty-playbooks-scroll-in
@@ -681,7 +813,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-figures · The list's Clauses and Version columns are worked out in the browser
-**The system shall** show, on each list row, the number of its clauses, counted from one read of the clause rows of every listed playbook, with a dash while that read is out, and the version reviews use for a published playbook or the playbook's own version number otherwise.
+**The system shall** show, on each list row, the number of its clauses, counted from one read of the clause rows of every listed playbook, 0 for a playbook that read found no clause for, a dash when the count is not known for sure (obj-lb-playbook.r.the-list-says-what-went-wrong), and the version reviews use for a published playbook or the playbook's own version number otherwise.
 
 ```rule
 id: obj-lb-playbook.r.the-list-figures
@@ -696,14 +828,14 @@ examples: [obj-lb-playbook.x.a-published-playbook-shows-its-published-number]
 proofs: []
 sources:
   - fe:data/playbooks.ts "export const CLAUSES_LIMIT = 300"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "render: (p) => p.clauseCount ?? '—',"
+  - fe:clavia/playbooks/playbookListRules.ts "return count ?? 0"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "p.status === 'live' && p.published_version != null"
 ```
 
-**The clause count is wrong past 300 clause rows.** The count read stops at 300 rows across all
-listed playbooks and says whether it was cut (fe:data/playbooks.ts "return { counts, complete: !hasMore, loading, error }"),
-but the list ignores that and shows the short counts as true. This is a code gap for the findings
-owner (playbooks-thing-writer notes).
+The count read stops at 300 rows across all listed playbooks and says whether it was cut
+(fe:data/playbooks.ts "return { counts, complete: !hasMore, loading, error }"). Since LB-308 the
+list reads that and shows a dash in every cell when it was cut, never a short count as true
+(obj-lb-playbook.r.the-list-says-what-went-wrong).
 
 ```example
 id: obj-lb-playbook.x.a-published-playbook-shows-its-published-number

@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.updated-at, obj-lb-playbook-clause.f.clause-ke
 writes_history: [kind.playbook-history.restored]
 edits_kinds: []
 reads: [obj-lb-playbook-version, obj-lb-playbook-clause, obj-lb-contract-review-clause]
-ours: no-code-yet
 status: draft
 old_ids: [obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-kept -> obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too]
 ---
@@ -30,14 +29,20 @@ menu. The older version's clauses are written back into the playbook as its draf
 published: the published version, and what reviews use, stay as they were until someone publishes.
 A history row records who restored which version and when.
 
-**Nothing starts this today.** `LB | playbook.restore_version` exists (v5 is deployed and is the
-export quoted here, LB-307), and the app's wrapper is never called
-(fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {"). The control
-`screen.playbook-artifact.restore-version` is not built. Since v5 the automation refuses an
-anonymous caller first (be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
-then anyone but the owner, then an archived playbook, and it never writes the status. It still lets
-only the owner restore and writes no history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
-so both are gaps.
+**The title menu starts it (LB-307).** While an older version is on screen and the playbook is not
+archived, the title menu offers Restore version beside Versions
+(fe:clavia/playbooks/playbookTitleMenu.ts "const restoreVersion = s.editor && s.viewingOld && !s.archived"),
+which saves unsaved typing, then calls `LB | playbook.restore_version` through the app's wrapper
+(fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {") and goes back to the
+newest. The toast says "Restored v<n> into the draft. Publish to make it live.", and names any clause
+the automation kept because a review cites it (fe:clavia/playbooks/playbookTitleMenu.ts "Kept because a review cites"). A refusal
+shows the automation's own words. v5 of the automation is deployed and is the export quoted here
+(LB-307). Since v5 it refuses an anonymous caller first
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
+then anyone but the owner, then an archived playbook, and it never writes the status. Today the
+automation lets only the owner restore and writes no
+history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
+so both are gaps; an editor is the owner in the app today, so the menu offers it to the owner alone.
 
 ## 2. Rules
 
@@ -108,13 +113,14 @@ ears: event
 uses: [obj-lb-playbook.c.may-edit]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-11-02.playbook-new-controls-place
 questions: [q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-restore-version-control]
 examples: [obj-lb-playbook.lb-playbook-restore-version.x.ana-restores-v2]
 proofs: []
 sources:
   - pm:answers.md "add a Restore control"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "...(restoreVersion ? (['restore-version'] as const) : []),"
 ```
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored · Restore version restores the older version on screen
@@ -126,7 +132,7 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
+status: today
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-restore-which-version]
 examples: [obj-lb-playbook.lb-playbook-restore-version.x.which-one]
@@ -134,6 +140,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "only the owner, on the newest, edits; an older version is read-only"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const n = versions[current]?.number"
 ```
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too · A clause the older version lacks is removed, even one a review cites
@@ -397,7 +404,7 @@ the published version, which a restore leaves alone.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.lb-playbook-restore-version.t.menu-item | screen.playbook-artifact.restore-version | Restore version (not built) | the control does not exist yet, and nothing calls the restore automation | obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu | no |
+| obj-lb-playbook.lb-playbook-restore-version.t.menu-item | screen.playbook-artifact.restore-version | Restore version (Restoring… while it runs); then Restored v<n> into the draft. Publish to make it live. | the older version on screen is written into the draft; nothing is published | obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu | yes |
 
 ## 8. Open questions
 

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Restore version, on an older version" on Playbook header and title menu (**not built**: the title menu, while an older version is open, for the owner and every editor); the Version restored kind on Playbook history rows.
+- **Started from:** "Restore version, and Restoring… while it runs" on Playbook header and title menu (the title menu, beside Versions, while an older version is open and the playbook is not archived, for every editor (today the owner, since an editor is the owner: canEdit is isOwner)); the Version restored kind on Playbook history rows.
 - **Where the code starts it:** `screen.playbook-artifact.restore-version`.
-- **Its own rules:** 10 (10 decided).
+- **Its own rules:** 10 (8 decided, 2 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook-version.l.snapshot-clauses → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -26,14 +26,20 @@ menu. The older version's clauses are written back into the playbook as its draf
 published: the published version, and what reviews use, stay as they were until someone publishes.
 A history row records who restored which version and when.
 
-**Nothing starts this today.** `LB | playbook.restore_version` exists (v5 is deployed and is the
-export quoted here, LB-307), and the app's wrapper is never called
-(fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {"). The control
-`screen.playbook-artifact.restore-version` is not built. Since v5 the automation refuses an
-anonymous caller first (be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
-then anyone but the owner, then an archived playbook, and it never writes the status. It still lets
-only the owner restore and writes no history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
-so both are gaps.
+**The title menu starts it (LB-307).** While an older version is on screen and the playbook is not
+archived, the title menu offers Restore version beside Versions
+(fe:clavia/playbooks/playbookTitleMenu.ts "const restoreVersion = s.editor && s.viewingOld && !s.archived"),
+which saves unsaved typing, then calls `LB | playbook.restore_version` through the app's wrapper
+(fe:data/playbookActions.ts "export function useRestorePlaybookVersion() {") and goes back to the
+newest. The toast says "Restored v<n> into the draft. Publish to make it live.", and names any clause
+the automation kept because a review cites it (fe:clavia/playbooks/playbookTitleMenu.ts "Kept because a review cites"). A refusal
+shows the automation's own words. v5 of the automation is deployed and is the export quoted here
+(LB-307). Since v5 it refuses an anonymous caller first
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
+then anyone but the owner, then an archived playbook, and it never writes the status. Today the
+automation lets only the owner restore and writes no
+history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
+so both are gaps; an editor is the owner in the app today, so the menu offers it to the owner alone.
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md))
 
@@ -57,13 +63,13 @@ so both are gaps.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu · Restore version is an item in the playbook's title menu
 **When** an owner or an editor opens the title menu, **the system shall** offer Restore version beside Versions; which version it restores is obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored.
-- Status: decided; open: q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-restore-version-control.
+- Status: today; open: q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-restore-version-control.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.lb-playbook-restore-version.x.ana-restores-v2: Given Ana owns "Vendor MSA", published as v3 with 12 clauses; v2 had 10 of them, with older wording. When Ana opens v2 from Versions and chooses Restore version in the title menu. Then the sheet holds the 10 clauses of v2, worded as in v2, and the 2 later clauses are removed; the playbook stays published at v3, and reviews still use v3; one history row of kind restored holds Ana's user id, the key of "Vendor MSA", the number 2 and the time; read back: the playbook, opened again, shows 10 clauses and "unpublished changes", and the Versions list still ends at v3.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.which-version-is-restored · Restore version restores the older version on screen
 **When** an owner or an editor reads an older version, opened from Versions, and chooses Restore version, **the system shall** restore that version; the item shows only while an older version is on screen.
-- Status: decided; open: q.obj-lb-playbook-restore-which-version.
+- Status: today; open: q.obj-lb-playbook-restore-which-version.
 - Example obj-lb-playbook.lb-playbook-restore-version.x.which-one: Given Ana is reading v2 of "Vendor MSA", opened from Versions. When Ana chooses Restore version. Then v2 is restored; read back: the playbook, opened again, shows the clauses of v2.
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too · A clause the older version lacks is removed, even one a review cites
@@ -137,7 +143,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 8. Where the screen says something else
 
-- screen.playbook-artifact.restore-version shows: Restore version (not built). What really happens: the control does not exist yet, and nothing calls the restore automation (rule [obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu](../part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
