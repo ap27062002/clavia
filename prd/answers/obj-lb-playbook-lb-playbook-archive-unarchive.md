@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Restore, in a band that says "Archived · read-only. Restore it to edit or publish it."" on Playbook header and title menu (above the sheet of an archived playbook, for the owner; others see "Archived · read-only" alone); "Restore" on Playbook header and title menu (the title menu, for the owner, on an archived playbook).
+- **Started from:** "Restore, in a band that says "Archived · read-only. Restore it to edit or publish it."" on Playbook header and title menu (above the sheet of an archived playbook, for the owner; others see "Archived · read-only" alone); "Restore, and Restoring… while it runs" on Playbook header and title menu (the title menu, for the owner, on an archived playbook).
 - **Where the code starts it:** `screen.playbook-artifact.restore-to-drafts`, `screen.playbook-artifact.archived-banner-restore`.
 - **Its own rules:** 5 (2 decided, 3 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -55,7 +55,7 @@ The gap is f.playbook-unarchive-goes-live.
 - Example obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore: Given Ana's "Vendor MSA" is archived; Priya is an Admin on the Legal team, not its owner, and may see it. When Priya opens its title menu. Then the menu offers Clone only, and no Restore; a direct call from Priya is refused with "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written.".
 
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so · After a restore the playbook is read again and the screen says where it went
-**When** the restore answers, **the system shall** read the playbook again and say "Restored. It is published again." for a playbook that has a published version, or "Restored to drafts." for one that never had one; when it fails, it shall say "This playbook could not be changed." and leave the playbook archived.
+**When** the restore answers that it restored the playbook, **the system shall** read the playbook again and say "Restored to drafts."; when it is refused, fails, or answers with no success, it shall say why, or "This playbook could not be changed.", and leave the playbook archived on screen.
 - Status: today.
 - Example obj-lb-playbook.lb-playbook-archive-unarchive.x.a-published-one-comes-back-as-a-draft: Given Ana owns "Vendor MSA", published as v3 to the workspace, then archived; Ben could see it while it was published. When Ana opens it and chooses Restore. Then its status is draft; its published version stays 3 and its link name and audience stay; the screen says "Restored to drafts."; Ben no longer sees "Vendor MSA" until Ana publishes it again; read back: the Playbooks list, read again, shows "Vendor MSA" as Draft.
 - Example obj-lb-playbook.lb-playbook-archive-unarchive.x.the-call-fails: Given Ana's "Vendor MSA" is archived, and the network drops. When Ana chooses Restore. Then the screen says "This playbook could not be changed."; read back: the playbook, opened again, is still Archived.
@@ -91,7 +91,7 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.playbook-artifact.restore-to-drafts shows: Restored. It is published again. (or Restored to drafts. for one never published). What really happens: the words say what today's automation does, but the decided rule sends every restored playbook to drafts (rule [obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 

@@ -1,0 +1,15 @@
+{
+  "slice": "slice.obj-lb-playbook-lb-playbook-archive-unarchive",
+  "decision": "short",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast",
+    "rule-differs:screen.playbook-artifact.not-ok-answer"
+  ],
+  "gap_row_count": 2
+}

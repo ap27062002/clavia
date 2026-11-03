@@ -1,7 +1,7 @@
 // The editor's pure rules, testable without rendering it.
 import { describe, expect, it } from 'vitest'
 
-import { CLAUSE_FIELDS, MAX_FALLBACKS, UNKNOWN_USER } from '@/data'
+import { CLAUSE_FIELDS, MAX_FALLBACKS, toPayload, UNKNOWN_USER } from '@/data'
 import {
   canAddFallback,
   commentsBeside,
@@ -132,6 +132,18 @@ describe('the fourth fallback', () => {
     expect(written).toMatchObject({ fallback_4: 'Four', fallback_4_drafting: 'Four, drafted.' })
     const [three] = desiredClauseRows('pb', [{ ...toClause(row), fallbacks: toClause(row).fallbacks.slice(0, 3) }])
     expect(three).toMatchObject({ fallback_3: 'Three', fallback_4: '', fallback_4_drafting: '' })
+  })
+
+  // LB | playbook.edit may write fallback_4 after this sheet read the clause with three. A later
+  // save here of another field writes only what was edited, on top of the stored row (the merge
+  // persistOnce makes: `{ ...toPayload(have), ...editedSince(want, was) }`), so the fourth stays.
+  it('is kept when another field is saved after it was written elsewhere', () => {
+    const three = { ...toClause(row), fallbacks: toClause(row).fallbacks.slice(0, 3) }
+    const [was] = desiredClauseRows('pb', [three])
+    const [want] = desiredClauseRows('pb', [{ ...three, topic: 'Liability cap' }])
+    const edited = editedSince(want, was)
+    expect(edited).toEqual({ title: 'Liability cap' })
+    expect({ ...toPayload(row), ...edited }).toMatchObject({ title: 'Liability cap', fallback_4: 'Four', fallback_4_drafting: 'Four, drafted.' })
   })
 
   it('is every write field, so an update that replaces the properties keeps it', () => {

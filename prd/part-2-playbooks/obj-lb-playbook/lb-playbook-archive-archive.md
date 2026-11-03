@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.status, obj-lb-playbook.f.updated-at]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -29,11 +28,12 @@ The owner chooses Archive in the playbook's title menu. The playbook's status be
 nothing else on it changes. Reviews stop using it, and it can be restored to a draft
 (obj-lb-playbook.lb-playbook-archive-unarchive).
 
-**Nothing starts this today.** `LB | playbook.archive` has the job `archive`, and no screen calls it
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Archive the playbook"). Today a
-playbook becomes archived only when a delete may not be real
-(obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead). The
-PM asked for the plain Archive item. Its control, `screen.playbook-artifact.archive`, is not built.
+**The title menu starts it (LB-303).** The owner's title menu offers Archive on a playbook that is
+not archived (fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"), which
+calls the job `archive` of `LB | playbook.archive`
+(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "await archive({ playbookKey: pb.id, action: 'archive' })").
+A playbook also becomes archived when a delete may not be real
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead).
 
 ## 2. Rules
 
@@ -129,17 +129,26 @@ ears: event
 uses: []
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-11-02.playbook-delete-and-archive
 questions: [q.obj-lb-playbook-archive-control]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "yes, an Archive item in the playbook's title menu"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "was archived."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Couldn't save your last changes, so the playbook was not archived. Try again."
 ```
 
+Built in LB-303. What is typed and not saved yet is written first. One press runs once: while the
+call is out the item reads "Archiving…" and is greyed (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "running === 'archive' || archiveLanding ? 'Archiving…' : 'Archive'").
+The toast names the playbook only when the answer says it archived; a refusal shows the automation's
+own words (fe:clavia/playbooks/playbookTitleMenu.ts "if (result?.success === true && result.action_taken === 'archive') return { ok: true, words: archivedWords(name) }").
+The browser check is prd-work/slices/slice.obj-lb-playbook-lb-playbook-archive-archive/evidence.md.
+
 On an archived playbook the same menu offers Restore instead
-(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: RESTORE"). What a direct
+(fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: running === 'restore' ? 'Restoring…' : RESTORE"). What a direct
 call that archives an archived playbook does is
 obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook.
 
@@ -268,7 +277,7 @@ obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-versi
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.lb-playbook-archive-archive.t.menu-item | screen.playbook-artifact.archive | Archive (not built) | the control does not exist yet; today a playbook is archived only by a delete that may not be real | obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu | no |
+| obj-lb-playbook.lb-playbook-archive-archive.t.menu-item | screen.playbook-artifact.archive | Archive (Archiving… while the call is out); then “<name>” was archived. | the owner's playbook is archived, after unsaved typing is saved; it reads only until restored | obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu | yes |
 
 ## 8. Open questions
 
