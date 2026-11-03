@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Checks one slice's write-back: the book is up to date and stays the only source of truth.
 
-    python3 scripts/check.py <book> <slice-dir> [--inventory <inventory.json>] [--repo <dir>] [--draft] [--full]
+    python3 scripts/check.py <book> <slice-dir> [--inventory <inventory.json>] [--repo <dir>] [--root <repo root>]
+                             [--draft] [--full]
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
 --draft turns WB05 (change note moved, CHANGES.md line) and the "status done" test into reports,
 for use before finish.py. --full prints every failing item under its line.
 --repo is where skill paths in section 2 start (default: the git root that holds the book; outside git,
 the folder that holds the book). WB03 says so when that folder has no skills/.
+--root is where the evidence paths in the book rows' `last run` start (default: the current folder).
+A slice's proofs are its agreed rows in <book>/proofs.md (prove's slice_proofs); a proof passed when its `last run`
+is a pass with evidence that exists.
 Exit code 1 when any blocking check counts more than 0.
 """
 import argparse
@@ -15,12 +19,12 @@ import os
 import subprocess
 import sys
 
-from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIONS, book_check, book_proofs,
+from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIONS, book_check, book_rows,
                     code_files, find_change, fixed_reason, gap_rows, is_code_source, load_json, md, newer_version,
-                    proof_map, proven_rows, release_front, row_info, shape,
+                    proof_rows, release_front, row_info, shape, prove,
                     parse, passed, proof_results, read, resolve, section_rows, sections, table_rows, slice_bugs, split_sources,
                     change_block, bug_checks, bug_rows, failed_bugs, work_dir, BUGS_FILE, CHG_FILE, FINISH_WRITES,
-                    SKILLS, fully_proven, proposed_skill)
+                    SKILLS, fully_proven, proposed_skill, slice_proofs)
 from recheck import listed, touched
 import apply_rules
 from common import settings
@@ -60,7 +64,7 @@ def wb_shape(wb, draft):
     return bad
 
 
-def run(book, sdir, inventory=None, repo=None, draft=False):
+def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
     book, sdir = os.path.abspath(book), os.path.abspath(sdir)
     repo = os.path.abspath(repo or repo_of(book))
     out = {}
@@ -80,9 +84,10 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
     fm = md.front_matter(wb)
     chg = fm.get("change", "")
     B = parse(book)
-    proofs = proof_map(B, book, sdir)
-    in_book = book_proofs(B, book)
-    results = proof_results(sdir)
+    S = slice_proofs(B, book, sdir)
+    proofs = proof_rows(S)
+    in_book = book_rows(os.path.join(book, "proofs.md"))
+    results = proof_results(S, root)
     ok = passed(results)
     rel = release_front(sdir)
     made_up = rel.get("made_up") == "yes"
@@ -93,18 +98,16 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
     rows2 = {r["bug"]: r for r in section_rows(wb, "2. Bugs")}
     start_p = os.path.join(sdir, START_FILE)
     start = load_json(start_p) if os.path.isfile(start_p) else None
-    # proofs the bug converter added after prove (S8): new since start.py, with no result yet. They run in the
+    # proofs the bug converter added after prove (S8): new draft rows since start.py. They run in the
     # next slice; review-pack lists them as "added after prove".
     after_prove = sorted(r["new id"].strip() for r in rows2.values() if r["becomes"].strip() == "proof"
-                         and start is not None and r["new id"].strip() not in start.get("proofs", [])
-                         and r["new id"].strip() not in results)
+                         and start is not None and r["new id"].strip() not in start.get("proofs", []))
 
     add("WB00", "write-back.md has its front matter, sections in order and exact table headers",
         lambda: wb_shape(wb, draft))
 
     def wb01():
-        bad = [f"{p}: proof-results.md names a proof neither the slice nor the book has" for p in results
-               if p not in proofs]
+        bad = []
         if made_up:
             # a made-up run proves nothing about the code: no rule may become today because of it
             was = (start or {}).get("rules", {})
@@ -116,6 +119,11 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
                 if r and was.get(rid) != "today" and not r["now"].strip().startswith("not moved"):
                     bad.append(f"{rid}: section 1 says '{r['now']}'; a made-up run says 'not moved: made up run'")
             return bad
+        was = (start or {}).get("rules", {})
+        for rid in sorted({r for ids in proofs.values() for r in ids} - set(flips)):
+            if row_info(B, rid)[0] == "today" and was.get(rid, "today") != "today":
+                why = sorted({f"{p} ({results[p]})" for p, ids in proofs.items() if rid in ids and results[p] != "pass"})
+                bad.append(f"{rid}: moved to today, but its proofs did not all pass at their last run: {', '.join(why)}")
         for rid, pids in sorted(flips.items()):
             status, page, _ = row_info(B, rid)
             if not page:
@@ -131,7 +139,8 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
             if not r or r["now"].strip() != "today":
                 bad.append(f"{rid}: no row with now 'today' in section 1")
         return bad
-    add("WB01", "every rule (or ripple or part-way row) a passed proof names is today; a rule lists the proof", wb01)
+    add("WB01", "every rule (or ripple or part-way row) whose proofs all passed is today and lists the proof; "
+                "one with a proof that did not pass stays as it was", wb01)
 
     def wb02():
         bad = []
@@ -169,7 +178,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
 
     def wb03():
         bad = []
-        bugs = slice_bugs(sdir)
+        bugs = slice_bugs(sdir, results)
         for bid in sorted(bugs):
             r = rows2.get(bid)
             if not r:
@@ -178,12 +187,8 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
             kind, new = r["becomes"].strip(), r["new id"].strip()
             if kind not in BECOMES:
                 bad.append(f"{bid}: becomes '{kind}' is not one of {', '.join(BECOMES)}; a note is not enough")
-            elif kind == "proof" and new not in proofs:
-                bad.append(f"{bid}: proof {new} is not in the book")
-            elif bid.startswith("no-proof:") and kind != "proof":
-                bad.append(f"{bid}: a rule with no proof must become a proof, not a {kind}")
-            elif bid.startswith("no-proof:") and bid[9:] not in proofs.get(new, []):
-                bad.append(f"{bid}: proof {new} does not prove {bid[9:]}")
+            elif kind == "proof" and new not in in_book:
+                bad.append(f"{bid}: proof {new} is not a row of {os.path.join(os.path.basename(book), 'proofs.md')}")
             elif kind == "rule" and new not in B["rules"]:
                 bad.append(f"{bid}: rule {new} is not in the book")
             elif kind == "check" and proposed_skill(r["where"]) is not None:
@@ -222,13 +227,17 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
             kind, new = r["becomes"].strip(), r["new id"].strip()
             if kind == "proof" and new in start.get("proofs", []):
                 bad.append(f"{bid}: proof {new} was in the book before write-back; make a new one")
+            row = in_book.get(new) if kind == "proof" else None
+            if row and row.get("status", "").strip() != "draft":
+                bad.append(f"{bid}: proof {new} is '{row.get('status', '').strip()}'; a proof made from a bug is a new draft "
+                           "row until the proofs step agrees it")
+            if row and prove.run_of(row.get("last run"))[0] != "not run":
+                bad.append(f"{bid}: proof {new} has a last run; a new proof has not run (prove runs it in the next slice)")
             if kind == "rule" and new in start.get("rules", {}) and new not in by_change.get(bid, []):
                 bad.append(f"{bid}: rule {new} was in the book before write-back; make a new one")
-            if kind == "proof" and new in results and new not in ok:
-                bad.append(f"{bid}: proof {new} ran and did not pass its last round; fix the build or the proof")
         return bad
     add("WB04", "every proof or rule made from a bug is new (a book bug's rule may come from its own book change); "
-                "a new proof that ran has passed", wb04)
+                "a new proof is a draft row that has not run", wb04)
 
     def wb05():
         where, note = find_change(book, chg)
@@ -268,7 +277,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
         for r in section_rows(wb, "3. Gaps closed"):
             g, pid = rows.get(r["gap"].strip()), r["proof"].strip()
             if pid not in ok:
-                bad.append(f"{r['gap']}: proof {pid} did not pass")
+                bad.append(f"{r['gap']}: proof {pid} did not pass at its last run")
             if not g:
                 bad.append(f"{r['gap']}: not in gaps.json")
             elif not draft and (g.get("status") != "dropped" or g.get("reason") != fixed_reason(pid, chg)):
@@ -330,9 +339,6 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
         return bad
     add("WB09", "the as-built book was read again from the code for every changed folder", wb09)
 
-    add("WB10", "every passed proof of the slice is in the book's proofs.md, so the book keeps it",
-        lambda: [f"{p}: passed but not in {os.path.join(os.path.basename(book), 'proofs.md')}" for p in ok if p not in in_book])
-
     def wb11():
         res = bug_checks.run(sdir, book, work_dir(book), "closed")
         return [f"{cid} {it}" for cid, blocking, _, items in res if blocking for it in items]
@@ -358,8 +364,8 @@ def run(book, sdir, inventory=None, repo=None, draft=False):
         return apply_rules.not_in_book(book, apply_rules.wanted(read(p))) if os.path.isfile(p) else []
     add("WB13", "the new text of chg.md section 3 is in the book pages (apply_rules.py writes it)", wb13)
 
-    add("R1", "proofs that did not pass their last round (their rules stay as they are)",
-        lambda: [p for p in sorted(results) if p not in ok], blocking=False)
+    add("R1", "proofs that did not pass at their last run (their rules stay as they are)",
+        lambda: [f"{p}: {results[p]}" for p in sorted(results) if p not in ok], blocking=False)
     add("R2", "bugs that became a check in a skill (tell the skill's owner; 'proposed: <skill>' is not made yet)",
         lambda: [f"{b}: {r['new id']} in {r['where']}" for b, r in sorted(rows2.items())
                  if r["becomes"].strip() == "check"], blocking=False)
@@ -386,11 +392,12 @@ def main(argv=None):
     ap.add_argument("slice_dir")
     ap.add_argument("--inventory")
     ap.add_argument("--repo")
+    ap.add_argument("--root", default=".")
     ap.add_argument("--draft", action="store_true")
     ap.add_argument("--full", action="store_true")
     a = ap.parse_args(argv)
     inv = load_json(a.inventory) if a.inventory else None
-    res = run(a.book, a.slice_dir, inv, a.repo, a.draft)
+    res = run(a.book, a.slice_dir, inv, a.repo, a.draft, a.root)
     show(res, a.full)
     return 1 if any(r["blocking"] and r["items"] for r in res.values()) else 0
 

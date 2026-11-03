@@ -13,13 +13,13 @@ status: draft
 
 # Review: <plain_title from summary.md>
 
-Slice `<slice id>` · change `<chg id>` · built from 11 files and <n> decisions.
+Slice `<slice id>` · change `<chg id>` · built from 10 files and <n> decisions.
 
-Ready to go live: **yes** | **no** (<n open one-way doors>, <n proofs failed>, <n proofs not run>, <n proofs with no result>, <n open proof findings>, <n similar misses still open>, <n skills with no went-wrong row>, release status: <draft, when not ready>) | **yes** (release status: ready)
+Ready to go live: **yes** | **no** (<n open one-way doors>, <n proofs failed>, <n proofs not run>, <n open review findings>, <n rules waiting on a question>, <n rules or rows waiting on the proofs step>, <n similar misses still open>, <n skills with no went-wrong row>, release status: <draft, when not ready>) | **yes** (release status: ready)
 
 ## 1. Open one-way doors
 <table from questions.md: question | what is asked | options | default if no answer | blocks>
-<table from proofs.md Open findings: finding | what | why left open — or "None open." when both are empty>
+<table from decisions-review.md Open findings: finding | what | why left open — or "None open." when both are empty>
 
 ### Bugs and why the book missed them
 <from bugs.md: "<n> bugs: <n> code, <n> book", then bug | class | what | why missed | book change | stop repeat;
@@ -40,11 +40,12 @@ Ready to go live: **yes** | **no** (<n open one-way doors>, <n proofs failed>, <
 <decisions with door two-way, with the reason; cases.md rows whose answer differs from what the book says; a count of the rest>
 
 ## 5. Proofs
-<counts (only each proof's last round counts); table of proofs of kind new, failed first, with result and evidence link;
- then any proof write-back added after prove, with result "added after prove, run next slice">
+<the slice's agreed rows in <book>/proofs.md, counted from each row's last run; table of rows that prove a rule the change adds or changes, failed first, with result and evidence (a path from the repo root, or a link);
+ then the rules and rows that wait ("waiting on <question>" or "waiting on the proofs step"),
+ then any row write-back added after prove, with result "added after prove, run next slice">
 
 ## 6. Old things re-proved
-<table of proofs of kind ripple, failed first>
+<table of rows that prove only an old rule the change reaches, failed first>
 
 ## 7. Risks left and what is watched
 <hard parts kept as "out of slice: ...", failed proof count, the watch table from release.md>

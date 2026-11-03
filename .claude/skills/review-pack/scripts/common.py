@@ -5,6 +5,7 @@ The shapes it expects are in SKILL.md, section "What each file must give".
 It uses write-prd's markdown reader and book parser, so ids mean the same thing everywhere.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -26,25 +27,37 @@ import bugs  # noqa: E402  (check-today)
 import skill_version  # noqa: E402  (check-today: which skills made each file)
 import skills_todo  # noqa: E402  (check-today)
 
+
+
+def _load(name, skill):
+    """Another skill's common.py under its own name: every skill has a common.py, so a plain import is ambiguous."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(SKILL, "..", skill, "scripts", "common.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# the slice's proofs are rows of the book's proofs page (LINE.md: the one test store); prove reads them
+prove = _load("prove_common", "prove")
+write_proofs = _load("write_proofs_common", "write-proofs")
+
 # the files the line writes into a slice folder, in line order (LINE.md)
-SLICE_FILES = ["today.md", "chg.md", "cases.md", "hard-parts.md", "questions.md", "proofs.md", "tasks.md",
-               "nebula-brief.md", "release.md", "proof-results.md"]
+SLICE_FILES = ["today.md", "chg.md", "cases.md", "hard-parts.md", "questions.md", "tasks.md",
+               "nebula-brief.md", "release.md"]
 SUMMARY = "summary.md"      # the only file an agent writes for this skill
 REVIEW = "review.md"        # written by build_review.py only
 BUGS = bugs.BUGS_FILE       # bugs.md: only in a bug slice (check-today S1)
 WENT = skills_todo.WENT_FILE  # went-wrong.md: one row per line skill that ran
 
-RESULTS = ["pass", "fail", "not-run"]
-PROOF_KINDS = ["new", "ripple"]
 RELEASE_HEADINGS = ["1. What was released", "2. Old data moved", "3. How to undo", "4. Watch after release",
                     "5. Run log"]
 RELEASE_KEYS = ["released_to", "released_at", "undo_tested", "status"]
 RELEASE_STATUSES = ["draft", "ready"]
-OPEN_FINDINGS = "Open findings"            # proofs.md "## <n>. Open findings" (section 6), written by lock.py --open-finding
+OPEN_FINDINGS = "Open findings"            # decisions-review.md "## Open findings" (make-decisions' open_finding.py)
 OPEN_FINDINGS_HEADER = ["finding", "what", "why left open"]
-WAITING = "Waiting proofs"                 # proofs.md "## 5. Waiting proofs": proofs that wait on an open question
+WAITS_ON_PROOFS = "the proofs step"        # what a rule with no agreed row, or a draft row, waits on
 NOT_STAMPED = ("review.md", "review-notes.md")  # made by this step; the version table lists the steps before it
-WRITE_BACK_START = "write-back-start.json"  # write-back's list of the proofs at its start (S9)
+WRITE_BACK_START = prove.WRITE_BACK_START
 ADDED_AFTER_PROVE = "added after prove, run next slice"
 FIRST_SECTION = "1. Open one-way doors"
 UNDO_SECTION = "9. How to undo"
@@ -134,51 +147,31 @@ def load_slice(slice_dir, decisions_dir=None, book_dir=None):
     S["questions"] = {d.get("id", ""): d for d, _ in md.fenced(T["questions.md"], "question")}
     S["questions_none"] = none_line(T["questions.md"])
 
-    # proofs.md and proof-results.md
-    S["proofs"] = tables_with(T["proofs.md"], ["id", "rule", "kind"])
-    # proofs that wait on an open one-way question (write-proofs section 5): no result is expected yet.
-    # They are shown as "waiting on <question>", never counted as missing (e2e2.2).
-    wait_body = "".join(body for h, body in sections(T["proofs.md"])
-                        if re.sub(r"^\d+\.\s*", "", h.strip()).lower() == WAITING.lower())
-    S["waiting"] = tables_with(wait_body, ["id", "rule", "kind"])
-    for w in S["waiting"]:
-        w["_waits"] = [i for i in ids_in(w.get("waits on", "")) if i.startswith("q.")]
-    waiting_ids = {w["id"].strip() for w in S["waiting"]}
-    S["proofs"] = [p for p in S["proofs"] if p["id"].strip() not in waiting_ids]
-    S["results"] = tables_with(T["proof-results.md"], ["proof", "result", "evidence"])
-    of = "".join(body for h, body in sections(T["proofs.md"])
-                 if re.sub(r"^\d+\.\s*", "", h.strip()).lower() == OPEN_FINDINGS.lower())
-    S["open_findings"] = [r for r in tables_with(of, OPEN_FINDINGS_HEADER) if r["finding"].strip()]
-    # make-decisions (S3) hands findings left open after its last round to the person the same way:
-    # decisions-review.md "## Open findings" (open_finding.py), same header
+    # make-decisions (S3) hands findings left open after its last round to the person:
+    # decisions-review.md "## Open findings" (open_finding.py)
+    S["open_findings"] = []
     dr = os.path.join(slice_dir, "decisions-review.md")
     if os.path.isfile(dr):
         of = "".join(body for h, body in sections(read(dr))
                      if re.sub(r"^\d+\.\s*", "", h.strip()).lower() == OPEN_FINDINGS.lower())
-        S["open_findings"] += [r for r in tables_with(of, OPEN_FINDINGS_HEADER) if r["finding"].strip()]
-    # a proof write-back (S9) added after prove (S8) ran: not in write-back-start.json and no result yet.
-    # It runs in the next slice. It is listed on its own and never counted as missing.
-    S["added_after_prove"] = []
-    sp = os.path.join(slice_dir, WRITE_BACK_START)
-    if os.path.isfile(sp):
-        try:
-            at_start = set(json.load(open(sp)).get("proofs") or [])
-        except (ValueError, AttributeError):
-            at_start = None
-            S["faults"].append(f"{WRITE_BACK_START} is not a JSON object with a proofs list")
-        if at_start is not None:
-            have = {r["proof"].strip() for r in S["results"]}
-            S["added_after_prove"] = [p for p in S["proofs"]
-                                      if p["id"].strip() not in at_start and p["id"].strip() not in have]
-            gone = {p["id"].strip() for p in S["added_after_prove"]}
-            S["proofs"] = [p for p in S["proofs"] if p["id"].strip() not in gone]
-    # old proofs the prove step found in the book appear only in proof-results.md, with kind ripple
-    S["slice_proofs"] = list(S["proofs"])
-    listed = {p["id"].strip() for p in S["proofs"]}
-    for pid, r in results_by_proof(S).items():
-        if pid not in listed and (r.get("kind") or "").strip() == "ripple":
-            S["proofs"].append({"id": pid, "rule": r.get("rule", ""), "kind": "ripple",
-                                "expected": "old proof in the book", "_from": "proof-results.md"})
+        S["open_findings"] = [r for r in tables_with(of, OPEN_FINDINGS_HEADER) if r["finding"].strip()]
+
+    # the slice's proofs: its agreed rows in the book's proofs page, and what each says it ran
+    S["B"] = parse(book_dir) if book_dir else None
+    S["found"] = (prove.slice_proofs(S["B"], book_dir, slice_dir) if S["B"]
+                  else {"proofs": {}, "draft": [], "no_proof": {}, "ids": set(), "counts_from": "",
+                        "added_after_prove": {}})
+    rows = dict(S["found"]["proofs"])
+    # a row write-back (S9) added after prove (S8) ran: slice_proofs leaves it out of the slice's rows; listed here
+    S["added_after_prove"] = [proof_line(pid, row) for pid, row in S["found"]["added_after_prove"].items()]
+    if os.path.isfile(os.path.join(slice_dir, WRITE_BACK_START)) and prove.proofs_at_write_back(slice_dir) is None:
+        S["faults"].append(f"{WRITE_BACK_START} is not a JSON object with a proofs list")
+    S["rows"] = rows
+    S["proofs"] = [proof_line(pid, row) for pid, row in rows.items()]
+    # a row that proves only rules the slice reaches (it does not add, change or list them) re-proves old things
+    own = set(S["change"]["added"] + S["change"]["changed"]) | {r["id"].strip() for r in S["cases"]}
+    for p in S["proofs"]:
+        p["kind"] = "new" if set(prove.split_list(p["rule"])) & own else "ripple"
 
     # tasks.md and nebula-brief.md: shown as counts and links
     S["tasks"] = [r for r in tables_with(T["tasks.md"], ["id"]) if r["id"].strip()]
@@ -216,6 +209,11 @@ def load_slice(slice_dir, decisions_dir=None, book_dir=None):
     # decisions: the ones this slice names
     S["decisions"], S["decision_missing"] = load_decisions(S)
 
+    # what the slice waits on: a rule that waits on an open question, or on a row that is not agreed yet.
+    # Shown as "waiting on <question>", never counted as a failed check (LINE.md lesson 12).
+    S["waiting"] = [{"id": rule, "questions": open_questions_of(S, rule)} for rule in S["found"]["no_proof"]]
+    S["waiting"] += [{"id": pid, "questions": []} for pid in S["found"]["draft"]]
+
     # which skills made each slice file (skill_version stamps); report only
     S["versions"] = [(f, v) for f, v in skill_version.show_rows(slice_dir) if f not in NOT_STAMPED]
     return S
@@ -223,7 +221,7 @@ def load_slice(slice_dir, decisions_dir=None, book_dir=None):
 
 def named_decision_ids(S):
     ids = list(S["change"]["decisions"])
-    for name in ("cases.md", "questions.md", "hard-parts.md", "proofs.md", "tasks.md"):
+    for name in ("cases.md", "questions.md", "hard-parts.md", "tasks.md"):
         ids += [i for i in ids_in(S["texts"][name]) if i.startswith("dec.")]
     seen, out = set(), []
     for i in ids:
@@ -271,32 +269,32 @@ def answered(S, qid):
     return bool(d and (d.get("status") or "").strip() == "answered") or bool(answering_decision(S, qid))
 
 
-def still_waiting(S, w):
-    """The questions a waiting proof still waits on: those not answered."""
-    return [q for q in w["_waits"] if not answered(S, q)]
+def open_questions_of(S, rule):
+    """The questions an unknown rule of the book still waits on. [] for a rule that waits on no question."""
+    d = (S["B"]["rules"].get(rule) or {}) if S["B"] else {}
+    if (d.get("status") or "").strip() != "unknown":
+        return []
+    return [q for q in md.as_list(d.get("questions"))
+            if (S["B"]["questions"].get(q, {}).get("status") or "").strip() != "answered" and not answered(S, q)]
 
 
 def waiting_on(S):
     """Everything the slice waits on before it can go live, in order: open one-way questions,
-    then questions a waiting proof names, then open review findings handed to the person."""
+    then questions a waiting rule names, then the proofs step, then open review findings handed to the person."""
     out = list(open_one_way(S))
     for w in S["waiting"]:
-        out += [q for q in still_waiting(S, w) if q not in out]
+        out += [q for q in w["questions"] if q not in out]
+    if any(not w["questions"] for w in S["waiting"]):
+        out.append(WAITS_ON_PROOFS)
     out += [f["finding"].strip() for f in S["open_findings"] if f["finding"].strip() not in out]
     return out
 
 
-def results_by_proof(S):
-    """One row per proof: the row of its highest round when proof-results.md has a round column.
-    Only the last round counts (LINE.md): a round 1 fail and a round 2 pass is a pass."""
-    out = {}
-    for r in S["results"]:
-        pid = r["proof"].strip()
-        rnd = int(r["round"]) if (r.get("round") or "").strip().isdigit() else 0
-        old = out.get(pid)
-        if old is None or rnd >= (int(old["round"]) if (old.get("round") or "").strip().isdigit() else 0):
-            out[pid] = r
-    return out
+def proof_line(pid, row):
+    """One agreed book row as the page shows it: its last run, read through prove's run_of."""
+    result, date, evidence = prove.run_of(row.get("last run"))
+    return {"id": pid, "rule": row.get("proves", ""), "expected": write_proofs.unquoted(row.get("expected")),
+            "result": result, "date": date, "evidence": evidence, "row": row}
 
 
 def inputs_hash(S):
@@ -309,6 +307,7 @@ def inputs_hash(S):
         h.update(S["texts"][name].encode())
     for text in S["similar_texts"]:
         h.update(text.encode())
+    h.update(json.dumps({k: S["found"][k] for k in ("proofs", "draft", "no_proof")}, sort_keys=True).encode())
     for i in sorted(S["decisions"]):
         h.update(read(S["decisions"][i]["_file"]).encode())
     return h.hexdigest()[:12]

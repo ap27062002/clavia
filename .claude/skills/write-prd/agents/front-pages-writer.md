@@ -70,7 +70,7 @@ Do not start without these.
 
 ## 6. Judged by
 - `check.py`: front matter and headings, ids defined once, every journey step names an action that exists, prose counts match their lists.
-- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit.
+- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit (`check.py` K81).
 - The reviewer: reads only `overview.md` and `features.md`, lists what it thinks is in, and compares with the parts. Differences are findings.
 
 ## 7. Decides alone

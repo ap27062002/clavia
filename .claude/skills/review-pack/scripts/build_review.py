@@ -13,9 +13,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (ADDED_AFTER_PROVE, BUGS, FIRST_SECTION, REVIEW, SLICE_FILES, UNDO_SECTION, WENT,  # noqa: E402
-                    answering_decision, bugs, cell, inputs_hash, load_slice, md, open_one_way, results_by_proof,
-                    skills_todo, still_waiting, waiting_on)
+from common import (ADDED_AFTER_PROVE, BUGS, FIRST_SECTION, REVIEW, SLICE_FILES, UNDO_SECTION, WAITS_ON_PROOFS,  # noqa: E402
+                    WENT, answering_decision, bugs, cell, inputs_hash, load_slice, md, open_one_way, prove,
+                    skills_todo, waiting_on)
 
 VERSIONS_SECTION = "11. Skill versions"
 
@@ -26,11 +26,12 @@ NO_BUGS = "No bugs in this slice: it has no bugs.md (a feature slice)."
 MARK = "<!-- made by build_review.py. Do not edit by hand. Change the slice files or summary.md, then build again. -->"
 
 
-def link(path):
-    p = (path or "").strip()
-    if not p or p.lower() in ("none", "-"):
+def link(evidence):
+    """A link stays a link. A file is named from the repo root, as the row's last run names it."""
+    e = (evidence or "").strip()
+    if not e:
         return "none"
-    return f"[{p}]({p})"
+    return f"[{e}]({e})" if e.startswith(("http://", "https://")) else f"`{e}`"
 
 
 def n(count, one, many=None):
@@ -74,25 +75,17 @@ def table(header, rows):
 
 
 def proof_rows(S, kind):
-    res = results_by_proof(S)
-    rows = []
-    for p in S["proofs"]:
-        if (p.get("kind") or "").strip() != kind:
-            continue
-        r = res.get(p["id"].strip(), {})
-        result = (r.get("result") or "no result").strip()
-        rows.append((result, [p["id"], p.get("rule", ""), p.get("expected", ""), result, link(r.get("evidence"))]))
-    order = {"fail": 0, "no result": 1, "not-run": 2, "pass": 3}
+    rows = [(p["result"], [p["id"], p["rule"], p["expected"], p["result"], link(p["evidence"])])
+            for p in S["proofs"] if p["kind"] == kind]
+    order = {"fail": 0, prove.NOT_RUN: 1, "pass": 2}
     rows.sort(key=lambda x: order.get(x[0], 1))
     return [r for _, r in rows]
 
 
 def counts(S):
-    res = results_by_proof(S)
-    c = {"pass": 0, "fail": 0, "not-run": 0, "no result": 0}
+    c = {"pass": 0, "fail": 0, prove.NOT_RUN: 0}
     for p in S["proofs"]:
-        r = (res.get(p["id"].strip(), {}).get("result") or "no result").strip()
-        c[r if r in c else "no result"] += 1
+        c[p["result"]] += 1
     return c
 
 
@@ -156,14 +149,16 @@ def render(S):
     wait = waiting_on(S)
     if c["fail"]:
         not_ready.append(n(c["fail"], "proof") + " failed")
-    if c["not-run"]:
-        not_ready.append(n(c["not-run"], "proof") + " not run")
-    if c["no result"]:
-        not_ready.append(n(c["no result"], "proof") + " with no result")
+    if c[prove.NOT_RUN]:
+        not_ready.append(n(c[prove.NOT_RUN], "proof") + " not run")
     if S["open_findings"]:
         not_ready.append(n(len(S["open_findings"]), "open review finding"))
-    if [w for w in S["waiting"] if still_waiting(S, w)]:
-        not_ready.append(n(len([w for w in S["waiting"] if still_waiting(S, w)]), "proof") + " waiting on a question")
+    asks = [w for w in S["waiting"] if w["questions"]]
+    if asks:
+        not_ready.append(n(len(asks), "rule") + " waiting on a question")
+    if len(asks) < len(S["waiting"]):
+        not_ready.append(n(len(S["waiting"]) - len(asks), "rule or row", "rules or rows")
+                         + f" waiting on {WAITS_ON_PROOFS}")
     if S["bug_counts"]["open"]:
         not_ready.append(n(S["bug_counts"]["open"], "similar miss", "similar misses") + " still open")
     if no_went_row(S):
@@ -191,7 +186,7 @@ def render(S):
                      S["questions"][q].get("default_if_no_answer", ""), S["questions"][q].get("blocks", "")]
                     for q in opens])
     if S["open_findings"]:
-        L += ([""] if opens else []) + ["Review findings the writer could not close (proofs.md and decisions-review.md, Open findings). "
+        L += ([""] if opens else []) + ["Review findings the writer could not close (decisions-review.md, Open findings). "
               "Accept each, or send the slice back.", ""]
         L += table(["finding", "what", "why left open"],
                    [[f["finding"], f.get("what", ""), f.get("why left open", "")] for f in S["open_findings"]])
@@ -244,28 +239,23 @@ def render(S):
         L.append("")
 
     # 5. proofs of what changed
+    book_page = os.path.relpath(os.path.join(S["book"], "proofs.md"), S["dir"])
     L += ["## 5. Proofs", "",
-          f"{n(len(S['proofs']), 'proof')}: {c['pass']} pass, {c['fail']} fail, {c['not-run']} not run, "
-          f"{c['no result']} with no result ([proofs.md](proofs.md), [proof-results.md](proof-results.md)). "
-          "Only each proof's last round counts.", ""]
+          f"{n(len(S['proofs']), 'proof')}: {c['pass']} pass, {c['fail']} fail, {c[prove.NOT_RUN]} not run "
+          f"([proofs.md]({book_page}), the book's one test store). Each count is the row's last run.", ""]
     new = proof_rows(S, "new")
     L += table(["proof", "rule", "expected", "result", "evidence"], new) if new else ["None."]
     L.append("")
     if S["waiting"]:
-        L += [f"{n(len(S['waiting']), 'proof')} wait on a one-way question ([proofs.md](proofs.md), Waiting proofs). "
-              "Not counted above; each runs once its question is answered.", ""]
-        L += table(["proof", "rule", "expected", "result"],
-                   [[w["id"], w.get("rule", ""), w.get("expected", ""),
-                     (results_by_proof(S).get(w["id"].strip(), {}).get("result") or
-                      ("waiting on " + ", ".join(still_waiting(S, w)) if still_waiting(S, w) else "no result"))]
-                    for w in S["waiting"]])
+        L += [f"{n(len(S['waiting']), 'rule or row', 'rules or rows')} of this slice cannot be run yet. "
+              "Not counted above; each runs once its question is answered or the proofs step has agreed its row.", ""]
+        L += table(["rule or row", "waiting on"], [[w["id"], ", ".join(w["questions"]) or WAITS_ON_PROOFS] for w in S["waiting"]])
         L.append("")
     if S["added_after_prove"]:
         L += [f"{n(len(S['added_after_prove']), 'proof')} added by write-back after prove ran. "
               "Not counted above; they run in the next slice.", ""]
         L += table(["proof", "rule", "expected", "result"],
-                   [[p["id"], p.get("rule", ""), p.get("expected", ""), ADDED_AFTER_PROVE]
-                    for p in S["added_after_prove"]])
+                   [[p["id"], p["rule"], p["expected"], ADDED_AFTER_PROVE] for p in S["added_after_prove"]])
         L.append("")
 
     # 6. old things re-proved
@@ -321,11 +311,9 @@ def render(S):
     for f in S["open_findings"]:
         yes.append(f"Accept open proof finding `{f['finding'].strip()}` ({f.get('what', '').strip()}), "
                    "or send the slice back.")
-    res = results_by_proof(S)
     for p in S["proofs"]:
-        r = (res.get(p["id"].strip(), {}).get("result") or "no result").strip()
-        if r != "pass":
-            yes.append(f"Go live with `{p['id']}` at **{r}**, or send the slice back.")
+        if p["result"] != "pass":
+            yes.append(f"Go live with `{p['id']}` at **{p['result']}**, or send the slice back.")
     yes.append(f"Release the {n(len(S['released']), 'item')} in section 8 to live"
                + (f", and move the old data the same way ({n(len(S['moved']), 'line')} under \"Old data moved\")." if S["moved"]
                   else "."))

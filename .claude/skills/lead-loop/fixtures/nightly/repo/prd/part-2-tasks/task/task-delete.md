@@ -5,6 +5,7 @@ thing: task
 verb: delete
 title: Delete a task
 status: draft
+feature: feat.tasks.scope.tasks
 old_ids: []
 ---
 

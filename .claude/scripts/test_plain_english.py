@@ -38,6 +38,9 @@ check("a name inside a sentence is left alone", pe.rare_words("The owner on Task
 check("a compound word passes when each part is common", pe.rare_words("The task-list owner can't delete it.", COMMON) == [])
 check("PLANTED FAULT caught: a compound with an uncommon part", pe.rare_words("The owner can hard-leverage it.", COMMON) == ["hard-leverage"])
 check("an app's own word is allowed", pe.rare_words("The assignee can delete it.", COMMON, {"assignee"}) == [])
+check("an app's own word with 's is allowed too", pe.rare_words("The assignee's task list.", COMMON, {"assignee"}) == [])
+check("an app's own word counts with an ending too", pe.rare_words("The assignees can delete it.", COMMON, {"assignee"}) == [])
+check("an unknown word with 's is still rare", pe.rare_words("The assignee's task list.", COMMON, set()) == ["assignee's"])
 check("with no word list, only sentence length is checked", pe.problems("why", "We leverage synergies.", None, set()) == []
       if pe.load_common_words() is None else True)
 

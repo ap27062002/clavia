@@ -1,5 +1,5 @@
-"""`/pm-loop is-ready <MAR>` -- Stage 2 of pm-loop (SKILL.md). Answers yes or no to "can a dev
-or designer start this ticket today", against the 9 "ready" points in the book rules ("Nothing is
+"""`/pm-loop is-ready <TICKET>` -- Stage 2 of pm-loop (SKILL.md). Answers yes or no to "can a dev
+start this ticket today", against the 9 "ready" points in the book rules ("Nothing is
 built until the book is ready"). A script decides what it can read from files; what no file can
 answer is reported as "needs a person", never guessed as yes (LINE.md rule 3: "a script decides
 done... an agent's word is never enough").
@@ -8,7 +8,8 @@ done... an agent's word is never enough").
 
 Three of the nine points have a direct file test today: point 3 (every ripple-kind gap of the
 slice is fixed, not left open), point 7 (a one-way door has a decision naming a real person,
-never "agent"), and point 8 (a proofs.md exists once write-proofs has run). The other six --
+never "agent"), and point 8 (every rule the slice touches has an agreed row in the book's
+proofs.md, read by review_done.slice_rows). The other six --
 who_may/started_from, every case has a rule, part-way coverage, history/privacy, what the
 screen shows, and check.py's own blocking count -- need either the action page's prose or a
 check.py run; this script names them as "needs a person to check" rather than assuming pass.
@@ -22,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import common  # noqa: E402
+import review_done  # noqa: E402  (the one reader of a slice's rows in the book's proofs.md)
 
 READS_PROSE = (
     "1, 2, 4, 5, 6: who_may/started_from, every case's rule, part-way rows, history/privacy, "
@@ -82,13 +84,14 @@ def cmd_run(args):
     else:
         notes.append("3. no open ripple rows")
 
-    # Point 8: write-proofs (S4) has run.
-    slice_dir = os.path.join(args.work, "slices", args.slice)
-    proofs_path = os.path.join(slice_dir, "proofs.md")
-    if not os.path.isfile(proofs_path):
-        hard_fail.append(f"8. no proofs.md yet for this slice ({proofs_path})")
+    # Point 8: every rule the slice touches has an agreed row in the book's proofs.md (write-proofs).
+    found = review_done.slice_rows(args.book, os.path.join(args.work, "slices", args.slice))
+    why_not = review_done.not_ready(found)
+    if why_not:
+        hard_fail.append(f"8. {why_not}; run the proofs step for the feature first "
+                         "(a rule that waits on a question gets its row once it is answered)")
     else:
-        notes.append(f"8. {proofs_path} exists")
+        notes.append(f"8. every rule of the slice has an agreed row: {', '.join(found['proofs'])}")
 
     # Point 9: check.py's own blocking count, when the caller already ran it this session.
     if args.check_blocking is None:

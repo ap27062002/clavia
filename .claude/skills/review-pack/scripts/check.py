@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Checks a slice folder and its review.md.
 
-    python3 scripts/check.py <slice-dir> [--book <book-dir>] [--decisions <dir>] [--full]
+    python3 scripts/check.py <slice-dir> [--book <book-dir>] [--decisions <dir>] [--root <repo root>] [--full]
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing items>
 --full prints every failing item under its line.
 Exit code 1 when any blocking check counts more than 0.
 The book defaults to <book> when the slice sits in <book>-work/slices/<slice-id>/.
 Decisions default to <book>/decisions/.
+The slice's proofs are its agreed rows in <book>/proofs.md. An evidence path in a row's `last run` is from the
+repo root (--root, default the current folder).
 """
 import argparse
 import os
@@ -16,21 +18,15 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from build_review import BUGS_TITLE, render  # noqa: E402
-from common import (FIRST_SECTION, PROOF_KINDS, RELEASE_HEADINGS, RELEASE_KEYS, RELEASE_STATUSES, RESULTS, REVIEW,  # noqa: E402
+from common import (FIRST_SECTION, RELEASE_HEADINGS, RELEASE_KEYS, RELEASE_STATUSES, REVIEW,  # noqa: E402
                     SLICE_FILES, SUMMARY, SUMMARY_MAX_SENTENCES, SUMMARY_MAX_WORDS, TITLE_MAX_WORDS,
-                    answering_decision, bugs, ids_in, is_person, load_slice, md, numbered_steps, open_one_way, parse,
-                    read, results_by_proof, sections, skills_todo, still_waiting)
+                    WAITS_ON_PROOFS, answering_decision, bugs, ids_in, is_person, load_slice, md, numbered_steps,
+                    open_one_way, prove, read, sections, skills_todo)
 
 
-def book_ids(S):
-    if not S["book"] or not os.path.isdir(S["book"]):
-        return None
-    return set(parse(S["book"])["defs"])
-
-
-def run(slice_dir, book=None, decisions=None):
+def run(slice_dir, book=None, decisions=None, root="."):
     S = load_slice(slice_dir, decisions, book)
-    known = book_ids(S)
+    known = set(S["B"]["defs"]) if S["B"] else None
     ch = S["change"]
     added = set(ch["added"])
     checks = []
@@ -55,54 +51,26 @@ def run(slice_dir, book=None, decisions=None):
             bad.append(f"{name}: slice '{got}'")
     add("P02", True, f"every file's front matter says slice: {S['id']}", bad)
 
-    # P03 every proof has a result
-    res = results_by_proof(S)
-    bad, seen = [], set()
-    for p in S["proofs"]:
-        pid = p["id"].strip()
-        if pid in seen:
-            bad.append(f"{pid}: listed twice in proofs.md")
-        seen.add(pid)
-        if (p.get("kind") or "").strip() not in PROOF_KINDS:
-            bad.append(f"{pid}: kind '{p.get('kind')}' is not {' or '.join(PROOF_KINDS)}")
-        r = res.get(pid)
-        if not r:
-            bad.append(f"{pid}: no row in proof-results.md")
-        elif (r.get("result") or "").strip() not in RESULTS:
-            bad.append(f"{pid}: result '{r.get('result')}' (needs {', '.join(RESULTS)})")
-    if not S["slice_proofs"] and not S["waiting"] and "proofs.md" not in S["missing"]:
-        bad.append("proofs.md has no proof rows (columns id, rule, kind)")
-    # a waiting proof (proofs.md section 5) needs no result while a question it waits on is open
-    for w in S["waiting"]:
-        wid = w["id"].strip()
-        r = res.get(wid)
-        if r:
-            if (r.get("result") or "").strip() not in RESULTS:
-                bad.append(f"{wid}: result '{r.get('result')}' (needs {', '.join(RESULTS)})")
-        elif not w["_waits"]:
-            bad.append(f"{wid}: a waiting proof that names no q. question in 'waits on'")
-        elif not still_waiting(S, w):
-            bad.append(f"{wid}: waits on {', '.join(w['_waits'])}, now answered, so it is no longer waiting: "
-                       "it needs a result in proof-results.md")
-    add("P03", True, "every proof in proofs.md has a result in its last round: pass, fail or not-run "
-        "(not-run makes the page say not ready; a proof write-back added after prove is listed, not counted; "
-        "a waiting proof needs none while its question is open)", bad)
-
-    # P04 every result has evidence, and names a real proof
+    # P03 every agreed row of the slice has a last run in the book's shape
     bad = []
-    seen |= {w["id"].strip() for w in S["waiting"]}
-    for pid, r in res.items():
-        if pid not in seen:
-            bad.append(f"{pid}: in proof-results.md but not in proofs.md, and its kind is not ripple")
-        if (r.get("result") or "").strip() not in RESULTS:
-            bad.append(f"{pid}: result '{r.get('result')}' is not one of {', '.join(RESULTS)}")
-        ev = (r.get("evidence") or "").strip()
-        if (r.get("result") or "").strip() in ("pass", "fail"):
-            if not ev or ev.lower() in ("none", "-", "n/a"):
-                bad.append(f"{pid}: no evidence")
-            elif not re.match(r"^https?://", ev) and not os.path.exists(os.path.join(S["dir"], ev)):
-                bad.append(f"{pid}: evidence '{ev}' not found")
-    add("P04", True, "every result names a proof and has evidence: a file in the slice folder or a link", bad)
+    for p in S["proofs"]:
+        cell = (p["row"].get("last run") or "").strip()
+        if p["result"] == prove.NOT_RUN and cell != prove.NOT_RUN:
+            bad.append(f"{p['id']}: last run '{cell}' is not '{prove.NOT_RUN}' or '<pass or fail> <date> <evidence>'")
+    if not S["proofs"] and not S["waiting"] and S["book"]:
+        bad.append("the slice has no agreed row in the book's proofs page, and nothing waits on one")
+    add("P03", True, "every agreed row of the slice has a last run: 'not run' (the page says not ready), or pass or "
+        "fail with a date and evidence (a row write-back added after prove is listed, not counted; a rule that waits "
+        "on a question or on the proofs step is listed, not failed)", bad)
+
+    # P04 every pass or fail has evidence that exists (prove's done rule)
+    bad = [f"{pid}: {why}" for pid, why in
+           prove.done({p["id"]: p["row"] for p in S["proofs"] if p["result"] == "pass"}, root,
+                      S["found"]["counts_from"])[1].items()]
+    bad += [f"{p['id']}: fail with no evidence at {p['evidence']}" for p in S["proofs"]
+            if p["result"] == "fail" and not prove.evidence_ok(p["evidence"], root)]
+    add("P04", True, "every pass or fail in a row's last run has evidence: a file from the repo root that exists, "
+        "or a link", bad)
 
     # P05 one-way doors: each is a question; each answer is a person's decision
     bad = []
@@ -143,7 +111,7 @@ def run(slice_dir, book=None, decisions=None):
     else:
         top = secs[0][1]
         bad += [f"{q}: open, but not in the first section" for q in opens if q not in top]
-        bad += [f"{f['finding'].strip()}: open proof finding, but not in the first section"
+        bad += [f"{f['finding'].strip()}: open review finding, but not in the first section"
                 for f in S["open_findings"] if f["finding"].strip() not in top]
         if not opens and not S["open_findings"] and "None open." not in top:
             bad.append("no door is open, but the first section does not say 'None open.'")
@@ -151,7 +119,7 @@ def run(slice_dir, book=None, decisions=None):
             bad.append(f"the first section has no '{BUGS_TITLE}' part")
         if S["bug_counts"]["open"] and "still open.**" not in top:
             bad.append(f"{S['bug_counts']['open']} similar misses still open, but the first section does not say so")
-    add("P06", True, "every open one-way door, open proof finding, bug and open similar miss is in the first "
+    add("P06", True, "every open one-way door, open review finding, bug and open similar miss is in the first "
         "section of review.md", bad)
 
     # P07 every decision the slice names exists
@@ -163,14 +131,10 @@ def run(slice_dir, book=None, decisions=None):
             bad.append(f"{i}: no reason")
     add("P07", True, "every decision the slice names exists, with a door and a reason", bad)
 
-    # P08 every row points at an id that exists in the book (or that the change adds)
+    # P08 every changed or removed row and every decision row is an id in the book (or added by the change).
+    # The proof rows are in the book already: write-proofs P23 checks their ids.
     bad = []
     if known is not None:
-        for p in S["proofs"] + S["waiting"]:
-            rule = p.get("rule", "").replace("`", "")
-            for i in ids_in(rule) or [rule.strip() or "(blank)"]:
-                if i not in known and i not in added:
-                    bad.append(f"{p['id']}: rule '{i}' not in the book and not added by {ch['id']}")
         for i in ch["changed"] + ch["removed"]:
             if i not in known:
                 bad.append(f"{ch['id']}: changed or removed '{i}' is not in the book")
@@ -180,7 +144,7 @@ def run(slice_dir, book=None, decisions=None):
                     bad.append(f"{di}: changes '{i}', not in the book and not added by {ch['id']}")
         if not ch["id"]:
             bad.append("chg.md has no ```change block with an id")
-    add("P08", True, "every proof rule, changed row and decision row is an id in the book or added by chg.md", bad)
+    add("P08", True, "every changed or removed row and decision row is an id in the book or added by chg.md", bad)
 
     # P09 the page has an undo section with steps
     bad = []
@@ -210,6 +174,7 @@ def run(slice_dir, book=None, decisions=None):
     if len(title.split()) > TITLE_MAX_WORDS:
         bad.append(f"plain_title has {len(title.split())} words (at most {TITLE_MAX_WORDS})")
     others = "\n".join(S["texts"][n] for n in SLICE_FILES)
+    others += "\n".join(f"{p['id']} {p['rule']} {p['expected']}" for p in S["proofs"])
     others += "\n".join(read(d["_file"]) for d in S["decisions"].values())
     for i in ids_in((wc + " " + title).replace("`", "")):
         if i not in others and (known is None or i not in known):
@@ -264,7 +229,7 @@ def run(slice_dir, book=None, decisions=None):
     add("P14", True, "every skill S1 to S9 wrote a row in went-wrong.md: a todo id in skills-todo, or none", bad)
 
     # reports
-    add("R01", False, "proofs that failed", [p for p, r in res.items() if (r.get("result") or "").strip() == "fail"])
+    add("R01", False, "proofs that failed", [p["id"] for p in S["proofs"] if p["result"] == "fail"])
     add("R02", False, "hard parts left out of this slice",
         [h["id"] for h in S["hard_parts"] if (h.get("becomes") or "").strip().startswith("out of slice:")
          and (h.get("status") or "").strip() == "kept"])
@@ -273,12 +238,12 @@ def run(slice_dir, book=None, decisions=None):
     add("R04", False, "open one-way doors (the slice cannot go live until each is answered)", opens)
     add("R05", False, "proofs write-back added after prove (run in the next slice)",
         [p["id"] for p in S["added_after_prove"]])
-    add("R06", False, "proofs not run in their last round (the page says not ready)",
-        [p for p, r in res.items() if (r.get("result") or "").strip() == "not-run"])
-    add("R07", False, "open review findings left for the person (proofs.md and decisions-review.md, Open findings)",
+    add("R06", False, "proofs not run (the page says not ready; record_runs.py writes last run)",
+        [p["id"] for p in S["proofs"] if p["result"] == prove.NOT_RUN])
+    add("R07", False, "open review findings left for the person (decisions-review.md, Open findings)",
         [f["finding"].strip() for f in S["open_findings"]])
-    add("R08", False, "proofs waiting on an open question (no result yet; shown as waiting on <question>)",
-        [f"{w['id'].strip()}: waiting on {', '.join(still_waiting(S, w))}" for w in S["waiting"] if still_waiting(S, w)])
+    add("R08", False, "rules and rows that wait (on an open question, or on the proofs step; no row to run yet)",
+        [f"{w['id']}: waiting on {', '.join(w['questions']) or WAITS_ON_PROOFS}" for w in S["waiting"]])
     seen_v = []
     for _f, v in S["versions"]:
         if v and v not in seen_v:
@@ -295,6 +260,7 @@ def main():
     ap.add_argument("slice_dir")
     ap.add_argument("--book")
     ap.add_argument("--decisions")
+    ap.add_argument("--root", default=".", help="the repo root; evidence paths in the book's proofs page are from it")
     ap.add_argument("--full", action="store_true")
     a = ap.parse_args()
     if not a.book:
@@ -304,7 +270,7 @@ def main():
             print(f"book not found next to {a.slice_dir} (looked for {b}); pass --book <book-dir>", file=sys.stderr)
             sys.exit(2)
     failed = False
-    for cid, blocking, name, items in run(a.slice_dir, a.book, a.decisions):
+    for cid, blocking, name, items in run(a.slice_dir, a.book, a.decisions, a.root):
         print(f"{cid} {'block' if blocking else 'report'} {len(items)} {'; '.join(items[:5])}".rstrip())
         if a.full and items:
             print(f"    {name}")

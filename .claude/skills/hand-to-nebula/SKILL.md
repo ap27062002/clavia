@@ -1,6 +1,6 @@
 ---
 name: hand-to-nebula
-description: Use when a slice of the line has its tasks.md and locked proofs.md, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
+description: Use when a slice of the line has its tasks.md and its proofs agreed in the book's proofs.md, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
 user-invocable: false
 ---
 
@@ -31,7 +31,7 @@ One new thing: the **brief**. UnifyApps Headless's router writes its own builder
 |---|---|
 | `scripts/draft.py` | writes the first draft of `nebula-brief.md`, with `<fill: ...>` marks |
 | `scripts/check.py` | checks `nebula-brief.md`; with `--results`, also the saved UnifyApps Headless reports |
-| `scripts/common.py` | reads the book, tasks.md, proofs.md, chg.md and the brief; holds the UnifyApps Headless facts. It imports the test agent rule (`test_agents`) and the proofs.md reader from plan-tasks' `scripts/common.py`; it has no copy of its own |
+| `scripts/common.py` | reads the book, tasks.md, the slice's proof rows, chg.md and the brief; holds the UnifyApps Headless facts. It imports the test agent rule (`test_agents`) and the slice's proofs (`slice_proofs`) through plan-tasks' `scripts/common.py`; it has no copy of its own |
 | `scripts/test_check.py` | plants faults in a tiny fixture and fails unless each is caught |
 | `scripts/fixtures/` | a one-thing billing book and one slice (`slice.invoice-void`) |
 | `templates/nebula-brief.md` | the shape of the brief file |
@@ -44,10 +44,10 @@ One new thing: the **brief**. UnifyApps Headless's router writes its own builder
 | File | Made by | What this skill reads from it |
 |---|---|---|
 | `tasks.md` | plan-tasks (S5) | the table with columns `id`, `task`, `side`, `entity`, `rows`, `proofs`, `needs`; also `agent` (a test task's agent) and `waits on` (the person's answers it waits for) when they are there |
-| `proofs.md` | write-proofs (S4) | the table `id \| rule \| kind \| expected` (also reads ```proof blocks) |
+| `<book>/proofs.md` | write-proofs (`/next-step`'s `proofs` step) | the slice's agreed rows (found by `slice_proofs`): each row's `expected`, quoted word for word |
 | `chg.md` | check-today (S1) | rows the change adds or changes, in full, so their new text can be quoted |
 | `cases.md` | decide-cases (S2) | ids only cases.md defines (other rows `<action>.k.<case>`, history rows `<action>~<history id>`); their text is the case's `answer: reason` |
-| `proofs.md` `oracle`, `setup` and `action` columns | write-proofs (S4) | which agent runs a test task (see "Which agent runs a test" below) |
+| the proof rows' `oracle`, `setup` and `action` columns | write-proofs | which agent runs a test task (see "Which agent runs a test" below) |
 | the book | write-prd | every id, and the text of each rule and row |
 
 Also `<work>/tool-limits.md`, beside the slice folders. It is one lasting list of what a tool we do not own answers wrongly or leaves out. It has one table, `id | tool | wrong answer | date | do instead`. `tool` is a builder agent (`ua:automation-agent`) or a read one has (`inspect_workflow_run`, from `READS_OF_AGENT`). It lives across slices, so a limit found once is never found again at full cost. The file may be missing: then no brief carries a limit.
@@ -102,7 +102,7 @@ The backend is the UnifyApps Headless solution folder `<backend>/`. If the front
 
 ## Step 1. Check the inputs are ready
 
-- `proofs.md` front matter says `status: locked`. If not, stop: proofs must be locked before a build (S4).
+- Every rule the slice touches has an agreed row in `<book>/proofs.md`. `draft.py` stops, and says "run the proofs step for the feature first", while a row is `draft` or a rule has no row. A rule that waits on an open question needs no row yet.
 - Every decision `chg.md` names exists. A one-way door with no person's answer stops here.
 - Run the code reader again if the inventory is older than the slice's `today.md`. A brief built on old code tells UnifyApps Headless wrong facts.
 
@@ -137,7 +137,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 |---|---|---|
 | H01 | yes | every task is in exactly one brief |
 | H02 | yes | every brief names at least one proof |
-| H03 | yes | every proof a brief names is in proofs.md, and its expected result is quoted word for word |
+| H03 | yes | every proof a brief names is an agreed row of the book's proofs.md for this slice, and its `expected` is quoted word for word |
 | H04 | yes | every proof of a task is in that task's brief; every task names a proof |
 | H05 | yes | every id under "How to think about it" is in the book, chg.md or cases.md, and its text is quoted word for word |
 | H06 | yes | every row a task names is in its brief as `build`; a task that builds an action (names it, or one of its own rows) brings every ripple and part-way row of it; a task that names only `<action>~<holder>` rows brings only the action's rows at those holders |
@@ -154,7 +154,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 | H19 | yes | every brief carries, word for word, each `tool-limits.md` row whose tool is its agent or one of that agent's reads |
 | H14 | yes | the build order table and task map match the brief blocks |
 | H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved UnifyApps Headless report, saved with our task id, with status ok, a read-back line and an answer for each known hazard (`hazards: {<id>: <what the search returned>}`); a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
-| R01 | report | proofs no brief names (plan-tasks left them without a task) |
+| R01 | report | agreed proof rows of the slice that no brief names (plan-tasks left them without a task) |
 | R02 | report | backend briefs where every care is n/a |
 | R03 | report | build rows whose book status is unknown or conflict |
 | R04 | report | blocking review findings still open: status not `fixed`, `fixed by writer: <brief, row, what changed>` or `sent to <step>: <why>` |
@@ -190,7 +190,7 @@ Steps:
    Do not deploy or publish. Return each builder report as JSON.
    ```
 3. Save each report as it came back to `<slice folder>/build/<brief id>.json`, with each entry's `id` set to our task id.
-4. A test brief for `ua:test-author-agent` goes through `ua:app-test-author`, which starts one test-author-agent per scenario. A test brief for `ua:automation-agent` asks for a test run that makes the setup, does the action and reads the locked result. Send test briefs only after release-to-test (S7) has put the build on the test tenant.
+4. A test brief for `ua:test-author-agent` goes through `ua:app-test-author`, which starts one test-author-agent per scenario. A test brief for `ua:automation-agent` asks for a test run that makes the setup, does the action and reads the result against each row's `expected`. Send test briefs only after release-to-test (S7) has put the build on the test tenant.
 5. When a wave of build briefs is back, run `check.py ... --results <slice folder>/build`. After the test briefs, add `--after-release`. A failed task goes back to its brief once with its error in `Last attempt`; a second failure goes to the person.
 
 ## Done
@@ -246,4 +246,4 @@ A skill problem is: a check that fired wrongly or missed a fault, a card that sa
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
 
 A tool we do not own that answered wrongly in this run (said it did work it did not do, warned about a correct edit, left out a detail a measurement needs) is neither. Add one row to `<work>/tool-limits.md`: the tool, the wrong or missing answer, today's date, and what to do instead. If the file is new, start it with the header `| id | tool | wrong answer | date | do instead |`. Then the next brief that uses the tool carries it (H19). Also file the cause against the tool's own tracker through `improve-loop` (`tool: <word>`).
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

@@ -6,11 +6,14 @@ Every line skill ends with one step: say what went wrong in this run.
   with the fixed shape | id | slice | skill | step | what | smallest fix | status |, and one row in
   the slice's went-wrong.md that points at it.
 - Nothing wrong becomes one row in went-wrong.md with todo "none".
+- The same skill, step and what again adds the slice to the open row that has them; no second row.
+- A saved prompt (for example a scheduled task) can be the source: --skill prompt:<its name>.
 Before the next slice uses a skill, its open rows are fixed (status "fixed: <planted fault name>",
-and that name is in the skill's test) or marked "not fixing: <why>". check-today (S1) blocks until then.
+and that name is in the skill's test), marked "not fixing: <why>", or filed as an issue by improve-loop
+(it appends "-> #<n>" to the smallest fix). check-today (S1) blocks until then.
 
-    python3 skills_todo.py add  --work <book>-work --slice <slice-id | gaps> --skill <skill> --step <step>
-                                --what "<what went wrong>" --fix "<smallest fix>"
+    python3 skills_todo.py add  --work <book>-work --slice <slice-id | gaps> --skill <skill | prompt:<name>>
+                                --step <step> --what "<what went wrong>" --fix "<smallest fix>"
     python3 skills_todo.py none --work <book>-work --slice <slice-id | gaps> --skill <skill>
     python3 skills_todo.py check --work <book>-work [--full]          # the S1 gate: W1 to W4
     python3 skills_todo.py ran <slice-dir> [--skills a,b,...] [--full] # W5: every skill left a row
@@ -19,6 +22,7 @@ Exit code 1 when any blocking check counts more than 0.
 """
 import argparse
 import glob
+import hashlib
 import os
 import re
 import sys
@@ -37,10 +41,23 @@ LINE_SKILLS = ["scan-gaps", "check-today", "decide-cases", "make-decisions", "wr
                "hand-to-nebula", "release-to-test", "prove", "write-back", "review-pack"]
 # the skills a slice runs before review-pack checks went-wrong.md (S1 to S9)
 SLICE_SKILLS = LINE_SKILLS[1:-1]
-OWNED_ELSEWHERE = ["write-prd", "dev-loop", "pm-loop", "design-loop", "lead-loop",
+OWNED_ELSEWHERE = ["write-prd", "dev-loop", "pm-loop", "lead-loop",
                     "improve-loop", "doctor-prd", "next-step"]  # the persona loops own their own lines, like dev-loop
 # A skill that was folded into another one. Old rows may still name it; its tests moved too.
-MOVED_SKILLS = {"fix-group": "dev-loop"}
+MOVED_SKILLS = {"fix-group": "dev-loop", "design-loop": "dev-loop"}
+PROMPT = re.compile(r"prompt:[\w.-]+")  # a saved prompt named as the source of a miss
+FILED = re.compile(r"-> #\d+")  # improve-loop's write_back.py appends this when it files the row
+
+
+def known_skill(skill):
+    return skill in LINE_SKILLS + OWNED_ELSEWHERE or bool(PROMPT.fullmatch(skill))
+
+
+def skill_arg(v):
+    if not known_skill(v):
+        raise argparse.ArgumentTypeError(f"'{v}' is not one of {', '.join(LINE_SKILLS + OWNED_ELSEWHERE)}, "
+                                         "and not prompt:<saved prompt name>")
+    return v
 
 
 def read(p):
@@ -55,11 +72,15 @@ def table(text, header):
     return None
 
 
+def todo_table(text):
+    """The first table with TODO_HEADER: md's dict with "rows" and "bad" (rows whose cell count is wrong)."""
+    return next((tb for tb in md.tables(text) if tb["header"] == TODO_HEADER), None)
+
+
 def todo_rows(work):
-    p = os.path.join(work, TODO_FILE)
-    if not os.path.isfile(p):
-        return []
-    return table(read(p), TODO_HEADER) or []
+    text = todo_text(work)
+    tb = todo_table(text) if text is not None else None
+    return tb["rows"] if tb else []
 
 
 def todo_text(work):
@@ -74,25 +95,24 @@ def todo_text(work):
     return read(p)
 
 
-def row_cell_counts(text):
-    """(row id, cell count) for every row line under the todo header.
-
-    md's table reader keys cells by header name, so a row with a cell missing
-    is dropped rather than reported. These counts are read from the raw lines.
-    """
-    out = []
-    for ln in text.splitlines():
-        t = ln.strip()
-        if not t.startswith("|") or not t.endswith("|"):
-            continue
-        cells = [c.strip() for c in t.strip("|").split("|")]
-        if cells and re.fullmatch(r"todo\.\d+", cells[0]):
-            out.append((cells[0], len(cells)))
-    return out
-
-
 def cell(v):
     return " ".join(str(v).replace("|", "/").split())
+
+
+def row_line(cells):
+    """One table row; a | inside a cell is written \\| so md.split_row reads it back as one cell."""
+    return "| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |\n"
+
+
+def new_id(skill, step, what, text):
+    """todo.<6 digits> made from the line's own words, never from a count of the rows before it.
+    A count gave two branches the same next id, and their merge held one id twice.
+    A number already in the file, in any shape, moves on to the next free one."""
+    taken = set(re.findall(r"\btodo\.(\d+)\b", text))
+    n = int(hashlib.sha1(f"{skill}\n{step}\n{what}".encode()).hexdigest(), 16) % 900000 + 100000
+    while str(n) in taken:
+        n = n + 1 if n < 999999 else 100000
+    return f"todo.{n}"
 
 
 def went_path(work, slice_id):
@@ -118,27 +138,27 @@ def add(work, slice_id, skill, step, what, fix):
     text = read(p) if os.path.isfile(p) else "# Skill follow-ups\n"
     if TODO_HEADING not in text:
         text = text.rstrip("\n") + f"\n\n{TODO_HEADING}\n\n| {' | '.join(TODO_HEADER)} |\n|{'---|' * len(TODO_HEADER)}\n"
-    nums = [int(m) for m in re.findall(r"^\| todo\.(\d+) \|", text, re.M)]
-    tid = f"todo.{max(nums, default=0) + 1}"
-    # The counter above only sees a row shaped exactly "| todo.N |". A row a person hand-pasted,
-    # reformatted, or left over from a branch merge can still name that id without matching that
-    # shape -- the counter would then pick the same id again and silently double it (#800's
-    # incident: two branches' rows collided and one was lost). A loose scan for the id as a bare
-    # word, anywhere in the file, catches that before writing -- refuse rather than guess.
-    if re.search(rf"\b{re.escape(tid)}\b", text):
-        sys.exit(f"refused: {tid} already appears in {p}, even though it did not match this "
-                  f"script's own row-id counter -- a hand-edited or malformed row is using it. "
-                  "Fix that row's id by hand before adding a new one.")
-    row = f"| {tid} | {cell(slice_id)} | {cell(skill)} | {cell(step)} | {cell(what)} | {cell(fix)} | open |\n"
-    # the table is the last thing under its heading: append right after its last row
     lines = text.splitlines(keepends=True)
-    start = next(i for i, ln in enumerate(lines) if ln.strip() == TODO_HEADING)
-    i = next(i for i in range(start, len(lines)) if lines[i].startswith("| id |"))
-    while i + 1 < len(lines) and lines[i + 1].startswith("|"):
-        i += 1
-    if not lines[i].endswith("\n"):
-        lines[i] += "\n"
-    lines.insert(i + 1, row)
+    tb = todo_table(text)
+    same = next((r for r in (tb["rows"] if tb else []) if r["status"] == "open"
+                 and [r["skill"], r["step"], r["what"]] == [cell(skill), cell(step), cell(what)]), None)
+    if same:
+        slices = same["slice"].split("; ")
+        if cell(slice_id) not in slices:
+            same["slice"] = "; ".join(slices + [cell(slice_id)])
+            lines[same["_line"] - 1] = row_line([same[k] for k in TODO_HEADER])
+        tid = same["id"]
+    else:
+        tid = new_id(cell(skill), cell(step), cell(what), text)
+        row = row_line([tid, cell(slice_id), cell(skill), cell(step), cell(what), cell(fix), "open"])
+        # the table is the last thing under its heading: append right after its last row
+        start = next(i for i, ln in enumerate(lines) if ln.strip() == TODO_HEADING)
+        i = next(i for i in range(start, len(lines)) if lines[i].startswith("| id |"))
+        while i + 1 < len(lines) and lines[i + 1].startswith("|"):
+            i += 1
+        if not lines[i].endswith("\n"):
+            lines[i] += "\n"
+        lines.insert(i + 1, row)
     with open(p, "w", encoding="utf-8") as fh:
         fh.write("".join(lines))
     add_went(work, slice_id, skill, step, tid)
@@ -157,18 +177,21 @@ def fault_in_test(skill, name):
 
 def check(work):
     text = todo_text(work)
-    rows = todo_rows(work)
+    tb = todo_table(text) if text is not None else None
+    rows = tb["rows"] if tb else []
     out = []
     w0 = []
     if text is None:
         w0.append(f"work folder not found: {os.path.join(work, TODO_FILE)}")
-    elif not rows and row_cell_counts(text):
+    elif tb is None and re.search(r"^\|\s*todo\.\d+\s*\|", text, re.M):
         w0.append(f"{TODO_FILE} has todo rows but no '{' | '.join(TODO_HEADER)}' table header")
     out.append(("W0", True, "the work folder and its skills-todo table were really read "
                             "(a gate that reads nothing never passes)", w0))
-    w1 = [f"{r['id']}: {r['skill']}: {r['what'][:60]}" for r in rows if r["status"] == "open"]
-    out.append(("W1", True, "no skill-todo line from a run is still open: fix it (with a planted fault in that "
-                            "skill's test) or mark it 'not fixing: <why>' before the next slice", w1))
+    w1 = [f"{r['id']}: {r['skill']}: {r['what'][:60]}" for r in rows
+          if r["status"] == "open" and not FILED.search(r["smallest fix"])]
+    out.append(("W1", True, "no skill-todo line from a run is open and unfiled: fix it (with a planted fault in "
+                            "that skill's test), mark it 'not fixing: <why>', or let improve-loop file it "
+                            "('-> #<n>') before the next slice", w1))
     w2 = []
     for r in rows:
         if r["status"].startswith("fixed: "):
@@ -182,15 +205,14 @@ def check(work):
           and not (r["status"].startswith("not fixing: ") and len(r["status"].split()) >= 5)]
     out.append(("W3", True, "every status is open, 'fixed: <fault name>' or 'not fixing: <why, 3+ words>'", w3))
     w4 = [f"{r['id']}: skill '{r['skill']}'" for r in rows
-          if r["skill"] not in LINE_SKILLS + OWNED_ELSEWHERE + list(MOVED_SKILLS)]
+          if not known_skill(r["skill"]) and r["skill"] not in MOVED_SKILLS]
     w4 += [f"{r['id']}: empty {k}" for r in rows for k in TODO_HEADER if not r[k].strip()]
     ids = [r["id"] for r in rows]
     w4 += [f"{i}: used twice" for i in sorted(set(ids)) if ids.count(i) > 1]
-    if text is not None:
-        w4 += [f"{rid}: {n} cells, want {len(TODO_HEADER)}"
-               for rid, n in row_cell_counts(text) if n != len(TODO_HEADER)]
-    out.append(("W4", True, "every line has the fixed shape: id, slice, skill (a line skill or write-prd), "
-                            "step, what, smallest fix, status", w4))
+    w4 += [f"line {n}: {len(md.split_row(raw))} cells, want {len(TODO_HEADER)} (write a | inside a cell as \\|)"
+           for n, raw in (tb["bad"] if tb else [])]
+    out.append(("W4", True, "every line has the fixed shape: id, slice, skill (a line skill, write-prd, or "
+                            "prompt:<saved prompt name>), step, what, smallest fix, status", w4))
     return out
 
 
@@ -226,7 +248,7 @@ def main():
     for p in (a, n):
         p.add_argument("--work", required=True)
         p.add_argument("--slice", required=True)
-        p.add_argument("--skill", required=True, choices=LINE_SKILLS + OWNED_ELSEWHERE)
+        p.add_argument("--skill", required=True, type=skill_arg)
     a.add_argument("--step", required=True)
     a.add_argument("--what", required=True)
     a.add_argument("--fix", required=True)

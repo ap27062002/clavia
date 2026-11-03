@@ -69,3 +69,8 @@ behaviour
 colour
 favourite
 hidden
+your
+loop
+merge
+setup
+worktree

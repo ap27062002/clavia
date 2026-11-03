@@ -1,23 +1,22 @@
-"""Step 2 of prove: check the proof lock, find the old proofs, and write proof-results.md.
+"""Step 2 of prove: find the slice's proofs in the book, and write proof-results.md.
 
 Run:  python3 start.py <book-dir> <slice-dir> --run-by <prover name> --built-by <a,b> --tenant <host>
 
-Reads <slice-dir>/proofs.md, cases.md, chg.md and the book.
+The slice's proofs are the agreed rows of <book>/proofs.md that prove what the slice touches (common.slice_proofs).
 Refuses (exit 1, writes nothing) when release.md (S7) is missing or its front matter is not status: ready,
-or when a proof changed after the lock with no reason, or was never locked.
-Otherwise writes <slice-dir>/proof-results.md: the lock check, one "todo" row per proof (new and old),
-and the rules that cases.md rows reach but no proof covers.
+when a row of the slice is not agreed yet, or when a rule the slice touches has no agreed row
+(a rule whose status is unknown is reported as waiting on its question).
+Otherwise writes <slice-dir>/proof-results.md: one "todo" row per proof, and section 3 (rules with no proof).
 Each result row names its evidence file, evidence/r<round>-<proof slug>.md; the prover writes it.
 Run it again for the next round: the round goes up by 1, earlier rows, evidence and checker rows stay.
 """
 import argparse
-import datetime
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (CHECKER_HEADER, md, read, EVIDENCE_DIR, evidence_path, LOCK_CHECK_HEADER, NO_PROOF_HEADER, RESULT_HEADER, TODO, cell,  # noqa: E402
-                    lock_check, old_proofs, parse, read_proofs, read_results)
+from common import (CHECKER_HEADER, EVIDENCE_DIR, RESULT_HEADER, TODO, cell, chg_ids, evidence_path,  # noqa: E402
+                    md, parse, read, read_results, rules_of_row, slice_proofs, split_list)
 
 
 def table(header, rows):
@@ -42,20 +41,25 @@ def main():
     if status != "ready":
         sys.exit(f"refused: release.md status is '{status}', not ready. Finish release-to-test (S7) first; "
                  f"proofs run against a build that is not released prove nothing.")
-    P = read_proofs(os.path.join(a.slice_dir, "proofs.md"))
-    if not P["proofs"]:
-        sys.exit("refused: proofs.md has no proof rows under '## 1. Proofs'.")
-    checked = lock_check(P)
-    bad = [c for c in checked if c[3] in ("changed-no-reason", "not-locked")]
-    if bad:
-        print("refused: these proofs changed after the lock with no reason, or were never locked:", file=sys.stderr)
-        for pid, locked, now, res in bad:
-            print(f"  {pid}  lock {locked}  now {now}  {res}", file=sys.stderr)
-        print("Send the slice back to write-proofs. Nothing was run and nothing was written.", file=sys.stderr)
-        return 1
-
+    chg = os.path.join(a.slice_dir, "chg.md")
+    change = md.front_matter(read(chg)).get("id", "").strip() if os.path.isfile(chg) else ""
+    if not change:
+        sys.exit("refused: chg.md is missing or has no id. Finish check-today (S1) first.")
     B = parse(a.book)
-    old, no_proof = old_proofs(B, a.book, a.slice_dir, P)
+    S = slice_proofs(B, a.book, a.slice_dir)
+    if S["draft"] or S["no_proof"] or not S["proofs"]:
+        print("refused: the book does not have an agreed proof for everything this slice touches.", file=sys.stderr)
+        for pid in S["draft"]:
+            print(f"  not agreed yet: {pid}", file=sys.stderr)
+        for rule in S["no_proof"]:
+            rule_block = B["rules"].get(rule, {})
+            if rule_block.get("status") == "unknown":
+                waits = ", ".join(md.as_list(rule_block.get("questions"))) or "its open question"
+                print(f"  waiting on {waits}: {rule} has no row until the question is answered", file=sys.stderr)
+            else:
+                print(f"  no proof row: {rule}", file=sys.stderr)
+        print("Run the proofs step for the feature first. Nothing was run and nothing was written.", file=sys.stderr)
+        return 1
 
     out_path = os.path.join(a.slice_dir, "proof-results.md")
     prev = read_results(out_path) if os.path.isfile(out_path) else None
@@ -66,24 +70,21 @@ def main():
         except ValueError:
             rnd = 2
     slug = os.path.basename(os.path.normpath(a.slice_dir)).replace("slice.", "", 1)
-    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    slice_id = os.path.basename(os.path.normpath(a.slice_dir))
+    changed = chg_ids(chg)
 
     rows = [[r[k] for k in RESULT_HEADER] for r in (prev["results"] if prev else [])]
-    for pid, r in P["proofs"].items():
-        rows.append([pid, str(rnd), TODO, evidence_path(a.slice_dir, rnd, pid), r["kind"].strip(), r["rule"].strip(), TODO])
-    for pid, d in sorted(old.items()):
-        rows.append([pid, str(rnd), TODO, evidence_path(a.slice_dir, rnd, pid), "ripple", ", ".join(d["rules"]), TODO])
+    for pid, r in S["proofs"].items():
+        rules = list(dict.fromkeys(rules_of_row(B, r)))
+        kind = "new" if changed & (set(rules) | set(split_list(r.get("proves")))) else "ripple"
+        rows.append([pid, str(rnd), TODO, evidence_path(a.slice_dir, rnd, pid), kind, ", ".join(rules), TODO])
 
-    L = ["---", f"id: proof-results.{slug}", "kind: proof-results", f"slice: {P['fm'].get('slice', '')}",
-         f"change: {P['fm'].get('change', '')}", f"tenant: {a.tenant}", f"run_by: {a.run_by}",
-         f"built_by: [{', '.join(built)}]", f"round: {rnd}", f"lock_checked_at: {now}", "status: draft", "---", "",
-         f"# Proof results: {P['fm'].get('slice', slug)}", "", "## 1. Lock check", ""]
-    L += table(LOCK_CHECK_HEADER, [list(c) for c in checked]) + ["", "## 2. Results", ""]
+    L = ["---", f"id: proof-results.{slug}", "kind: proof-results", f"slice: {slice_id}",
+         f"change: {change}", f"tenant: {a.tenant}", f"run_by: {a.run_by}",
+         f"built_by: [{', '.join(built)}]", f"round: {rnd}", "status: draft", "---", "",
+         f"# Proof results: {slice_id}", "", "## 2. Results", ""]
     L += table(RESULT_HEADER, rows) + ["", "## 3. Rules reached with no proof", ""]
-    if no_proof:
-        L += table(NO_PROOF_HEADER, [[r, ", ".join(rows_)] for r, rows_ in sorted(no_proof.items())])
-    else:
-        L.append("None: every rule reached has a proof.")
+    L.append("None: every rule reached has a proof.")
     L += ["", "## 4. Result checker", ""]
     chk = prev["checker"] if prev else []
     L += table(CHECKER_HEADER, [[r[k] for k in CHECKER_HEADER] for r in chk]) if chk else \
@@ -91,8 +92,7 @@ def main():
     os.makedirs(os.path.join(a.slice_dir, EVIDENCE_DIR), exist_ok=True)
     with open(out_path, "w") as fh:
         fh.write("\n".join(L) + "\n")
-    print(f"wrote {out_path}: round {rnd}, {len(P['proofs'])} slice proofs, {len(old)} old proofs, "
-          f"{len(no_proof)} rules reached with no proof")
+    print(f"wrote {out_path}: round {rnd}, {len(S['proofs'])} proofs")
     return 0
 
 

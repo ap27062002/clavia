@@ -6,7 +6,7 @@ Write the only two lines of `review.md` that a script cannot write: a plain titl
 ## 2. Reads
 Do not start without these.
 - `<plugin>/skills/review-pack/templates/summary.md`.
-- The slice folder: `bugs.md` (when there is one), `today.md`, `chg.md`, `cases.md`, `questions.md`, `proofs.md`, `proof-results.md`, `release.md`.
+- The slice folder: `bugs.md` (when there is one), `today.md`, `chg.md`, `cases.md`, `questions.md`, `release.md`. The slice's proofs are its agreed rows in `<book>/proofs.md`; section 5 of the page lists them with their last run.
 - A first build of the page: `python3 <plugin>/skills/review-pack/scripts/build_review.py <slice-dir> --stdout`. Read sections 1, 5, 6 and 7 before you write a word. Section 1 also lists the bugs, their class and the similar misses.
 - The book pages of the rows in `chg.md`, only to find the plain words for them.
 
@@ -25,7 +25,7 @@ Do not read the build code or the UnifyApps Headless briefs. The person reads wh
 ## 4. Thinking examples
 
 ### Taskboard (example only): label delete, where a proof failed (P8, P10)
-- **Read:** `proof-results.md` has 6 pass and 1 fail. The fail is `proof.cleanup-keeps-label-marks`: label ids do not start with `lbl_`, so the nightly cleanup removes the 43 marks the backfill wrote.
+- **Read:** section 5 of the page shows 7 rows: 6 pass and 1 fail. The fail is `proof.cleanup-keeps-label-marks`: label ids do not start with `lbl_`, so the nightly cleanup removes the 43 marks the backfill wrote.
 - **Tempted:** "Labels a task uses can no longer be deleted." It reads well, and 6 of 7 proofs back it.
 - **Noticed:** after the first night, every task saved before the release loses its mark again. For those tasks the sentence is false.
 - **Wrote:** "The nightly cleanup still removes these marks, so the old tasks lose their protection each night." The 43 is copied from `release.md` section 2.

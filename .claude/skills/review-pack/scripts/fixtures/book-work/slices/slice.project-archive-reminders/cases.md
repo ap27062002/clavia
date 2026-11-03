@@ -11,7 +11,7 @@ status: draft
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
 | project.archive~task.l.project | end-of-life | task.l.project | keep | keep | tasks keep their project id | none | two-way | see project.archive.r.keep-tasks |
-| project.archive~reminder.l.task | ripple | reminder.l.task | keep | clear | an archived project must send nothing | none | two-way | see dec.2026-01-20.archive-checks-before-send |
+| project.archive~reminder.l.task | ripple | reminder.l.task | keep | clear | an archived project must send nothing | none | two-way | see dec.2026-01-20.archive-checks-before-send; task.remind.r.send-once; task.remind.r.skip-done |
 
 ## 4. Part-way rows
 | id | row kind | other end | book says | answer | reason | question | door | source |

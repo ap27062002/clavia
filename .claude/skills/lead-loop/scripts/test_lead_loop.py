@@ -12,6 +12,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -197,8 +198,9 @@ def main():
           all(r["key"] != "TB-911" for rows in ready["by_area"].values() for r in rows))
     check("a Done ticket is never listed as ready to dispatch",
           all(r["key"] != "TB-913" for rows in ready["by_area"].values() for r in rows))
-    check("an owned Dev Todo ticket plus an unowned Design Todo ticket: only 2 are ready",
-          ready["total"] == 2)
+    check("an unowned ticket in the old Design Todo status is listed as Dev Todo work, never lost",
+          ready["total"] == 2 and any(r["key"] == "TB-912" and r["status"] == "dev-todo"
+                                      for rows in ready["by_area"].values() for r in rows))
     check("dispatch groups by area, falling back to '(no area)' rather than dropping the row",
           "(no area)" in ready["by_area"])
 
@@ -353,11 +355,130 @@ def main():
           no_slice_report.get("rows_with_no_slice") == ["rule-differs:widget.r.loose"]
           and all(r["slice"] for r in no_slice_report["rows"]))
 
+    test_new_app()
+
     print()
     if FAILS:
         print(f"{len(FAILS)} FAILED: {FAILS}")
         sys.exit(1)
     print("all checks passed")
+
+
+SKILLS = os.path.dirname(os.path.dirname(HERE))
+SAMPLE_BOOK = os.path.join(SKILLS, "write-prd", "book", "scripts", "fixtures", "sample-book")
+TITLES = {"slice.add-and-remind": "Add a task and get one reminder when it is due",
+          "slice.project-archive": "Put a project away so it takes no new tasks",
+          "slice.project-archive-edge": "Putting a project away stops the notes still to send",
+          "slice.project-create": "Create a project to hold tasks",
+          "slice.task-complete": "Mark a task done",
+          "slice.label-delete": "Delete a label and take it off every task"}
+
+
+def test_new_app():
+    """A new app: the Taskboard sample book, no code, no inventory. Stage 1 (scan-gaps) and stage 2
+    (sync, by feature) turn the book into tickets with no person step: one per slice for the main
+    level, none for an edge level still closed, the edge ticket once edge opens, and none twice."""
+    tmp = tempfile.mkdtemp(prefix="lead-loop-new-app-")
+    try:
+        book, work = os.path.join(tmp, "prd"), os.path.join(tmp, "prd-work")
+        shutil.copytree(SAMPLE_BOOK, book)
+        feature_page = os.path.join(book, "part-1-work", "feature-tasks.md")
+        with open(feature_page) as fh:
+            text = fh.read()
+        with open(feature_page, "w") as fh:
+            fh.write(text.replace("depth: full", "depth: small"))
+        settings_path = os.path.join(tmp, "product-book.json")
+        shutil.copy(os.path.join(SKILLS, "dev-loop", "fixtures", "sync-atlas", "product-book.json"), settings_path)
+        env = dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path)
+        live = os.path.join(SKILLS, "dev-loop", "fixtures", "sync-atlas", "live-fields.json")
+        os.makedirs(os.path.join(work, "gaps"))
+        with open(os.path.join(work, "gaps", "titles.json"), "w") as fh:
+            json.dump(TITLES, fh)
+
+        def run(script, *args):
+            p = subprocess.run([sys.executable, os.path.join(SKILLS, script), *args], cwd=tmp,
+                               capture_output=True, text=True, env=env)
+            return p.returncode, p.stdout, p.stderr
+
+        def scan():
+            found = run("scan-gaps/scripts/find.py", book, "--inventory", os.path.join(work, "inventory.json"))
+            checked = run("scan-gaps/scripts/check.py", os.path.join(work, "gaps"))
+            return found[0] == 0 and checked[0] == 0, found[1] + found[2] + checked[1]
+
+        filed = []
+
+        def sync():
+            """Stage 2 for every feature; its calls are applied, as Atlas would list the tickets after."""
+            made = []
+            for feature in ("feat.tasks", "feat.labels"):
+                existing = os.path.join(tmp, "existing.json")
+                with open(existing, "w") as fh:
+                    json.dump(filed, fh)
+                code, out, err = run("dev-loop/scripts/sync_atlas.py", "plan-feature", "--work", work, "--book", book,
+                                     "--feature", feature, "--project-id", "proj-1", "--existing", existing,
+                                     "--live-fields", live)
+                if code:
+                    return None, err
+                for call in json.loads(out):
+                    made += [(call["tool"], i) for i in call["args"].get("issues", call["args"].get("updates", []))]
+            for tool, i in made:
+                fields = {f["field"]: f["value"] for f in i.get("customFields", [])}
+                if tool == "create_issues":
+                    filed.append({"key": f"TB-{len(filed) + 1}", "status": "Dev Todo", "title": i["title"],
+                                  "description": i["description"], "project": "proj-1", "priority": i.get("priority"),
+                                  "customFields": fields})
+                else:
+                    ticket = next(t for t in filed if t["key"] == i["issue"])
+                    ticket.update({k: v for k, v in i.items() if k in ("title", "description", "priority")})
+                    ticket["customFields"].update(fields)
+            return made, ""
+
+        def book_ids(made):
+            return {dict((f["field"], f["value"]) for f in i["customFields"])["Book id"]
+                    for tool, i in made if tool == "create_issues"}
+
+        ok, out = scan()
+        check("new app: scan-gaps writes and passes a gap list from the book alone, with no code", ok)
+        with open(os.path.join(work, "gaps", "gaps.json")) as fh:
+            gaps = json.load(fh)
+        main_slices = {r["slice"] for r in gaps["rows"] if common.fix_group_common.levels.gap_level(r) == "main"}
+        check("new app: the gap list has a made_at, so /next-step's gaps step sees the scan", bool(gaps.get("made_at")))
+
+        made, err = sync()
+        ids = book_ids(made or [])
+        check(f"new app: the first sync makes one ticket per feature and one per slice of main rules "
+              f"(got {sorted(ids)}; {err.strip()})",
+              made is not None and ids == {"feat.tasks", "feat.labels"} | main_slices and len(main_slices) == 5)
+        check("new app: no ticket for an edge rule while its feature is at depth small",
+              not any(i.endswith("-edge") for i in ids))
+
+        made, _ = sync()
+        check("new app: a second sync makes nothing twice", made == [])
+        ok, _ = scan()
+        made, _ = sync()
+        check("new app: scanning again and syncing again still makes nothing twice", ok and made == [])
+
+        code, _, err = run("write-prd/book/scripts/open_edge.py", book, "--feature", "feat.tasks")
+        ok, _ = scan()
+        made, _ = sync()
+        check(f"new app: once edge opens, the next sync makes only the edge ticket (got {sorted(book_ids(made or []))})",
+              code == 0 and ok and book_ids(made or []) == {"slice.project-archive-edge"})
+        made, _ = sync()
+        check("new app: after edge opens, a second sync still makes nothing twice", made == [])
+
+        report = reconcile.build_report(None, common.all_gaps_rows(work), filed, {})
+        check(f"planted: an edge ticket is never a ticket with no gap row, and nothing is missing "
+              f"(got {report['ticket_no_gap_row']}, {report['missing_in_atlas']})",
+              report["ticket_no_gap_row"] == [] and report["missing_in_atlas"] == [])
+        main_key = next(t["key"] for t in filed if t["customFields"]["Book id"] == "slice.project-archive")
+        done = [dict(t, status="Done") for t in filed if t["key"] == main_key]
+        close_done.run(work, done, "2026-11-03")
+        rows = {r["id"]: r["status"] for r in common.all_gaps_rows(work)}
+        check(f"planted: the main ticket reaching Done closes its main rows and leaves the edge row open (got {rows})",
+              rows["missing-action:project.archive"] == "dropped"
+              and rows["missing-action:project.archive.r.stop-reminders"] == "confirmed")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

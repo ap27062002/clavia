@@ -4,7 +4,8 @@ Run:  python3 test_check.py
 
 Copies scripts/fixtures/ to a temp folder. The clean copy must pass check.py with exit 0.
 Then each planted fault goes into a fresh copy, and the named check must fire (count above 0, exit 1).
-Last, start.py must refuse to run when a proof changed after the lock with no reason.
+Last, start.py must refuse a slice whose rows are not all agreed, or whose rule has no agreed row, and write
+round 2 for a slice that already has results.
 """
 import os
 import re
@@ -17,7 +18,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 FIX = os.path.join(HERE, "fixtures")
 SLICE = os.path.join("book-work", "slices", "slice.label-delete-in-use")
 RESULTS = os.path.join(SLICE, "proof-results.md")
-PROOFS = os.path.join(SLICE, "proofs.md")
+PAGE = os.path.join("book", "proofs.md")
 EV_REFUSED = os.path.join(SLICE, "evidence", "r1-label-delete-refused.md")
 EV_KEPT = os.path.join(SLICE, "evidence", "r1-task-labels-kept.md")
 
@@ -43,6 +44,10 @@ def drop_line(root, rel, pattern):
 FAULTS = [
     ("a proof has no result", "P04",
      lambda r: drop_line(r, RESULTS, r"^\| proof\.label-delete-names-tasks \| 1 \| fail")),
+    ("an agreed book row of the slice got no result row", "P04",
+     lambda r: open(os.path.join(r, PAGE), "a").write(
+         '| proof.label-delete-in-use-later | label.delete.r.in-use | "x" | "actor.member Ben opens screen.labels" | '
+         '"stored: L1 is still stored; fail if: L1 is gone" | stored | agreed | not run | none yet | n/a: written from the book |\n')),
     ("a proof is still todo", "P04",
      lambda r: edit(r, RESULTS, "| proof.label-delete-refused | 1 | pass |", "| proof.label-delete-refused | 1 | todo |")),
     ("a pass has no evidence", "P05",
@@ -68,17 +73,14 @@ FAULTS = [
      lambda r: edit(r, RESULTS, "| proof.task-labels-kept | agree | get_records app_task tsk_p1_0120: label_ids [\"lbl_p1_0120\"] | none |",
                     "| proof.task-labels-kept | agree | get_records app_task tsk_p1_0120: label_ids [\"lbl_p1_0120\"] | none |\n"
                     "| proof.label-delete-refused | disagree | get_records app_label lbl_p1_0120: total 0 | the label is gone |")),
-    ("the lock check was skipped", "P02",
-     lambda r: [drop_line(r, RESULTS, r"^lock_checked_at:"),
-                drop_line(r, RESULTS, r"^\| proof\.label-delete-(refused|names-tasks) \| [0-9a-f]{16} \|")]),
-    ("a proof changed after the run's lock check, with no reason", "P03",
-     lambda r: edit(r, PROOFS, "the reply is in_use; L1 is still stored", "the reply is in_use or deleted")),
+    ("a results row names a proof that is not a row of the book's proofs page", "P09",
+     lambda r: edit(r, RESULTS, "| proof.task-labels-kept | 1 | pass |", "| proof.task-labels-gone | 1 | pass |")),
     ("the prover also built the slice", "P08",
      lambda r: edit(r, RESULTS, "run_by: prover-1", "run_by: brief.backend-1")),
     ("stored evidence read through an automation run", "P10",
      lambda r: edit(r, EV_REFUSED, "kind: stored\ntool: get_records", "kind: stored\ntool: trigger_workflow_run")),
-    ("a rule reached with no proof is not listed", "P11",
-     lambda r: drop_line(r, RESULTS, r"^\| task\.r\.open-keeps \|")),
+    ("a rule the slice reaches has no agreed row, and section 3 does not list it", "P11",
+     lambda r: [drop_line(r, PAGE, r"^\| proof\.task-open-keeps \|"), drop_line(r, RESULTS, r"^\| proof\.task-open-keeps \|")]),
     ("evidence read before the build was released (P05 ignored the time)", "P05",
      lambda r: edit(r, EV_REFUSED, "at: 2026-01-21T10:02:11Z", "at: 2026-01-21T08:02:11Z")),
     ("a redo in the same round wrote over round 1 (two rows of one proof in round 1)", "P13",
@@ -88,7 +90,7 @@ FAULTS = [
     ("a round 2 row points at the round 1 evidence file", "P13",
      lambda r: edit(r, RESULTS, "| proof.task-labels-kept | 1 | pass | evidence/r1-task-labels-kept.md |",
                     "| proof.task-labels-kept | 2 | pass | evidence/r1-task-labels-kept.md |")),
-    ("an old proof was not run", "P04",
+    ("a ripple proof was not run", "P04",
      lambda r: drop_line(r, RESULTS, r"^\| proof\.task-labels-kept \| 1 \| pass")),
     # issue #3: a probe is trusted only once it is shown to see
     ("a pass rests on a reading with no control reading", "P14",
@@ -111,14 +113,14 @@ FAULTS = [
                     "tool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]")),
     # issue #4: a value read over time needs every reading, not the first and the last
     ("a value that must hold still moved and came back (131, 87, 127, 131 px), and is called a pass", "P05",
-     lambda r: [edit(r, PROOFS, "the reply is in_use; L1 is still stored",
-                     "the reply is in_use; L1 is still stored; the dialog height, read every 25 ms for 75 ms: every "
-                     "reading is the same"),
+     lambda r: [edit(r, PAGE, "stored: L1 is still stored; fail if: L1 is gone",
+                     "stored: L1 is still stored; the dialog height, read every 25 ms for 75 ms: every "
+                     "reading is the same; fail if: L1 is gone"),
                 edit(r, EV_REFUSED, "  - total 1; name \"L1 p1-0120\"",
                      "  - 0: 131 px\n  - 25: 87 px\n  - 50: 127 px\n  - 75: 131 px")]),
     ("a proof reads a value every 25 ms for 3 s, and the evidence holds 1 reading", "P05",
-     lambda r: edit(r, PROOFS, "the reply is in_use; L1 is still stored",
-                    "the reply is in_use; L1 is still stored, read every 25 ms for 3 s")),
+     lambda r: edit(r, PAGE, "stored: L1 is still stored; fail if: L1 is gone",
+                    "stored: L1 is still stored, read every 25 ms for 3 s; fail if: L1 is gone")),
 ]
 
 
@@ -131,6 +133,15 @@ def run_check(root):
         if len(parts) >= 3 and parts[1] in ("block", "report"):
             counts[parts[0]] = int(parts[2])
     return p.returncode, counts, p.stdout + p.stderr
+
+
+def start(root):
+    """Run start.py on a copy of the fixture. (exit code, results file before, after, messages)."""
+    before = open(os.path.join(root, RESULTS)).read()
+    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
+                        os.path.join(root, SLICE), "--run-by", "prover-2", "--built-by", "brief.backend-1",
+                        "--tenant", "test.example.com"], capture_output=True, text=True)
+    return p.returncode, before, open(os.path.join(root, RESULTS)).read(), p.stderr + p.stdout
 
 
 def fresh():
@@ -182,49 +193,57 @@ def main():
     # start.py must refuse when release.md is not ready (S7 not done)
     root = fresh()
     edit(root, os.path.join(SLICE, "release.md"), "status: ready", "status: draft")
-    before = open(os.path.join(root, RESULTS)).read()
-    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
-                        os.path.join(root, SLICE), "--run-by", "prover-2", "--built-by", "brief.backend-1",
-                        "--tenant", "test.example.com"], capture_output=True, text=True)
-    if p.returncode == 1 and before == open(os.path.join(root, RESULTS)).read() and "not ready" in p.stderr:
+    code, before, after, err = start(root)
+    if code == 1 and before == after and "not ready" in err:
         print("ok   start.py refuses when release.md is not status: ready, and writes nothing")
     else:
-        print(f"FAIL start.py ran with release.md status draft (exit {p.returncode})\n{p.stdout}{p.stderr}")
+        print(f"FAIL start.py ran with release.md status draft (exit {code})\n{err}")
         bad += 1
-    # start.py must refuse a proof changed after the lock with no reason
+    # start.py must refuse while a row of the slice is a draft, and write nothing
     root = fresh()
-    edit(root, PROOFS, "the reply is in_use; L1 is still stored", "the reply is in_use or deleted")
-    before = open(os.path.join(root, RESULTS)).read()
-    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
-                        os.path.join(root, SLICE), "--run-by", "prover-2", "--built-by", "brief.backend-1",
-                        "--tenant", "test.example.com"], capture_output=True, text=True)
-    after = open(os.path.join(root, RESULTS)).read()
-    if p.returncode == 1 and before == after and "changed-no-reason" in p.stderr:
-        print("ok   start.py refuses a proof changed with no reason, and writes nothing")
+    page = os.path.join(root, PAGE)
+    text = open(page).read()
+    open(page, "w").write(re.sub(r"(\| proof\.task-labels-kept \|.*?\| )agreed( \|)", r"\1draft\2", text))
+    code, before, after, err = start(root)
+    if code == 1 and before == after and "not agreed yet: proof.task-labels-kept" in err:
+        print("ok   start.py refuses while a row of the slice is a draft, and writes nothing")
     else:
-        print(f"FAIL start.py ran on a changed proof (exit {p.returncode})\n{p.stdout}{p.stderr}")
+        print(f"FAIL start.py ran with a draft row (exit {code})\n{err}")
         bad += 1
-    # with a reason row, start.py runs and adds round 2
+    # start.py must refuse a rule that has no agreed row
     root = fresh()
-    edit(root, PROOFS, "the reply is in_use; L1 is still stored", "the reply is in_use naming T1; L1 is still stored")
-    sys.path.insert(0, HERE)
-    from common import proof_hash, read_proofs
-    P = read_proofs(os.path.join(root, PROOFS))
-    new = proof_hash(P["proofs"]["proof.label-delete-refused"])
-    old = P["lock"]["proof.label-delete-refused"]["hash"].strip()
-    edit(root, PROOFS, "None: no proof changed after the lock.",
-         "| proof | old hash | new hash | reason | decided by |\n|---|---|---|---|---|\n"
-         f"| proof.label-delete-refused | {old} | {new} | the reply must also name the task | dec.2026-01-21.name-tasks |")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
-                        os.path.join(root, SLICE), "--run-by", "prover-2", "--built-by", "brief.backend-1",
-                        "--tenant", "test.example.com"], capture_output=True, text=True)
-    txt = open(os.path.join(root, RESULTS)).read()
-    if p.returncode == 0 and "round: 2" in txt and "changed-with-reason" in txt and "| 1 | pass |" in txt:
-        print("ok   start.py runs a proof changed with a reason, as round 2, and keeps round 1")
+    drop_line(root, PAGE, r"^\| proof\.label-delete-names-tasks \|")
+    code, before, after, err = start(root)
+    if code == 1 and before == after and "no proof row: label.delete.r.names-tasks" in err:
+        print("ok   start.py refuses a rule with no agreed row, and writes nothing")
     else:
-        print(f"FAIL start.py round 2 (exit {p.returncode})\n{p.stdout}{p.stderr}")
+        print(f"FAIL start.py ran with a rule that has no row (exit {code})\n{err}")
         bad += 1
-    print(f"\n{len(FAULTS) + 6 - bad} of {len(FAULTS) + 6} tests pass")
+    # a rule with an open question has no row yet: start.py says it waits, and does not call it a missing row
+    root = fresh()
+    drop_line(root, PAGE, r"^\| proof\.task-open-keeps \|")
+    edit(root, os.path.join("book", "part-1-work", "task", "00-about.md"),
+         "status: today\nproofs: []", "status: unknown\nquestions: [q.open-keeps]\nproofs: []")
+    code, before, after, err = start(root)
+    if code == 1 and before == after and "waiting on q.open-keeps: task.r.open-keeps" in err and "no proof row" not in err:
+        print("ok   start.py says a rule with an open question is waiting on it, not a missing row")
+    else:
+        print(f"FAIL start.py on a rule with an open question (exit {code})\n{err}")
+        bad += 1
+    # start.py writes round 2, keeps round 1, and reads no slice proofs.md (a slice that is mid-line may still hold one)
+    root = fresh()
+    open(os.path.join(root, SLICE, "proofs.md"), "w").write("## 1. Proofs\n| id | rule | kind | expected |\n|---|---|---|---|\n"
+                                                           "| proof.old-only | label.delete.r.in-use | new | x |\n")
+    code, before, after, err = start(root)
+    if code == 0 and "round: 2" in after and "| 1 | pass |" in after and "proof.old-only" not in after \
+            and "| proof.label-delete-names-tasks | 2 | todo | evidence/r2-label-delete-names-tasks.md | new | " \
+                "label.delete.r.names-tasks | todo |" in after \
+            and "| proof.task-labels-kept | 2 | todo | evidence/r2-task-labels-kept.md | ripple | task.r.labels-kept | todo |" in after:
+        print("ok   start.py writes round 2 from the book's rows (kind new or ripple), keeps round 1, ignores a slice proofs.md")
+    else:
+        print(f"FAIL start.py round 2 (exit {code})\n{err}\n{after}")
+        bad += 1
+    print(f"\n{len(FAULTS) + 8 - bad} of {len(FAULTS) + 8} tests pass")
     return 1 if bad else 0
 
 

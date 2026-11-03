@@ -25,7 +25,6 @@
     "project_name": "Taskboard book gaps",
     "statuses": {
       "dev-todo": "e_fake_status_dev_todo",
-      "design-todo": "e_fake_status_design_todo",
       "in-dev": "e_fake_status_in_dev",
       "dev-blocked": "e_fake_status_dev_blocked",
       "dev-review": "e_fake_status_dev_review",

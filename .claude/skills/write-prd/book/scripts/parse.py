@@ -139,7 +139,13 @@ FRONT_TABLES = {
                       " | ".join(NOT_WRITTEN_HEADER)],
 }
 SLICES_HEADER = "id | trigger | actor | result you can see | rows | blocked by | status"
-PROOFS_HEADER = "id | proves | setup | action | oracle | status | last run | source"
+# The book's proofs page, the one test store (LINE.md lesson 2: this list is its one home; write-proofs,
+# prove and write-back import it). `expected` is what must be seen; `test case` is the Test Studio case id,
+# "none yet" until a case is made. OLD_PROOFS_COLS is the shape before 2026-11; upgrade_book.py adds the two.
+PROOFS_COLS = ["id", "proves", "setup", "action", "expected", "oracle", "status", "last run", "test case", "source"]
+OLD_PROOFS_COLS = ["id", "proves", "setup", "action", "oracle", "status", "last run", "source"]
+PROOFS_HEADER = " | ".join(PROOFS_COLS)
+NO_CASE_YET = "none yet"
 JOURNEY_HEADER = "n | action | who | scene | must be seen | wait"
 JOURNEY_HEADING = re.compile(r"^(journey\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*) · (\S.*)$")
 DECISION_KEYS = ["id", "question", "options", "chosen", "reason", "door", "decided_by", "date", "answers", "changes"]
@@ -370,6 +376,8 @@ def parse(root):
     ripple, partway, cases, kinds, controls, actors = {}, {}, {}, {}, {}, {}
     screens, screen_cases, choices = {}, {}, {}
     conflicts = {}
+    targets = {}                        # target.<slug> rows of the Targets table
+    feature_targets = defaultdict(list)  # feat.<page> -> the target ids under its "5. Targets"
     journeys, journeys_page = [], None  # journeys.md: long user stories an agent writes by hand
     not_written = {}
     screen_texts = {}                   # <action>.t.<slug> rows: screen text that must match
@@ -479,6 +487,8 @@ def parse(root):
             for r in tb["rows"]:
                 for c in want_cols:
                     r.setdefault(c, "")
+                if fm.get("kind") == "feature" and sec == "5. Targets":
+                    feature_targets[pid] += [i for i in ids_in(r.get("target", "")) if shape(i) == "target"]
                 rid = r.get("id", "") if h[0] == "id" else ""
                 if rid:
                     defs[rid].append(rel)
@@ -540,6 +550,8 @@ def parse(root):
                     screen_cases[rid] = dict(r, _file=rel)
                 elif s == "actor":
                     actors[rid] = dict(r, _file=rel)
+                elif s == "target":
+                    targets[rid] = dict(r, _file=rel)
                 elif s == "screen-text":
                     screen_texts[rid] = dict(r, _file=rel)
                 elif s == "feature-row" and ".scope." in rid:
@@ -564,6 +576,7 @@ def parse(root):
                 reach=reach, links=links, conds=conds, verb_rows=verb_rows, history=history, keeps=keeps,
                 rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs,
                 ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, screens=screens, screen_cases=screen_cases, choices=choices, actors=actors, conflicts=conflicts,
+                targets=targets, feature_targets=feature_targets,
                 not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, scope_rows=scope_rows, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
                 block_sources=block_sources, shape_bad=shape_bad, aliases=aliases, old_ids=old_ids, live_id_of=live_id_of,
                 changes=changes)

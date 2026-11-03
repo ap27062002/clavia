@@ -4,37 +4,19 @@ Run:  python3 check.py <book-dir> <slice-dir>
 
 Prints one line per check: <CHECK-ID> <block|report> <count> <first 5 failing ids>.
 Exit code 1 if any blocking count is above 0.
-It reads proofs.md, cases.md and chg.md in the slice folder, and the book.
-It works out the lock and the old proofs again itself; it never trusts what proof-results.md says about them.
+It reads cases.md and chg.md in the slice folder, and the book's proofs page.
+It finds the slice's proofs again itself (common.slice_proofs); it never trusts what proof-results.md says about them.
 It reads the evidence files each result row names (paths inside the slice folder, or links).
 """
 import argparse
-import datetime
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (KINDS, ORACLE_TOOLS, ORACLES, RESULT_HEADINGS, RESULT_KEYS, RESULTS, VERDICTS,  # noqa: E402
-                    bug_cell_fault, chg_ids, last_checker, last_round, lock_check, md, old_proofs, parse, proof_hash, read_proofs,
-                    ONE_VALUE, read_evidence, read_interval, read_results, shape, split_list)
-
-
-def when(v):
-    """A time like 2026-01-21T10:02:11Z, or None."""
-    try:
-        return datetime.datetime.fromisoformat((v or "").strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
-def released_at(slice_dir):
-    p = os.path.join(slice_dir, "release.md")
-    if not os.path.isfile(p):
-        return None
-    with open(p) as fh:
-        return when(md.front_matter(fh.read()).get("released_at"))
-
+                    bug_cell_fault, chg_ids, last_checker, last_round, md, parse, read_book_rows, slice_proofs,
+                    ONE_VALUE, read_evidence, read_interval, read_results, released_at, shape, split_list, when)
 
 EV_ROUND = re.compile(r"(?:^|/)r(\d+)-[^/]+$")
 
@@ -46,14 +28,14 @@ def run(book, slice_dir):
         items = list(items)
         out.append((cid, "block" if blocking else "report", len(items), items[:5], what))
 
-    P = read_proofs(os.path.join(slice_dir, "proofs.md"))
     rpath = os.path.join(slice_dir, "proof-results.md")
     if not os.path.isfile(rpath):
         add("P00", "proof-results.md exists", ["proof-results.md"])
         return out
     R = read_results(rpath)
     B = parse(book)
-    old, no_proof = old_proofs(B, book, slice_dir, P)
+    S = slice_proofs(B, book, slice_dir)
+    proofs, no_proof = S["proofs"], S["no_proof"]
     added = chg_ids(os.path.join(slice_dir, "chg.md"))
     last = last_round(R)
     fm = R["fm"]
@@ -73,36 +55,13 @@ def run(book, slice_dir):
             bad.append(f"{r['proof']} round {r['round'].strip()} bug cell: {bug_cell_fault(r['result'].strip(), r['bug'])}")
     add("P01", "file has its front matter, sections and cell words", bad)
 
-    # P02 lock check skipped or out of date
-    checked = {c[0]: c for c in lock_check(P)}
-    rows = {r["proof"].strip(): r for r in R["lock"]}
-    bad = []
-    if not fm.get("lock_checked_at"):
-        bad.append("lock_checked_at")
-    if not R["lock"]:
-        bad.append("lock check table")
-    for pid, (_, locked, now, _) in checked.items():
-        r = rows.get(pid)
-        if not r:
-            bad.append(pid)
-        elif r["hash now"].strip() != now or r["hash in lock"].strip() != locked:
-            bad.append(f"{pid} hash")
-    add("P02", "the lock was checked for every proof, and no proof changed since", bad)
-
-    # P03 a proof changed after the lock with no reason
-    bad = [pid for pid, c in checked.items() if c[3] in ("changed-no-reason", "not-locked")]
-    bad += [r["proof"] for r in R["lock"] if r["lock result"].strip() in ("changed-no-reason", "not-locked")]
-    add("P03", "no proof was run after it changed with no reason", sorted(set(bad)))
-
     # P04 every proof has a result
-    need = list(P["proofs"]) + list(old)
-    add("P04", "every proof (new and old) has a result in the last round",
-        [p for p in need if p not in last or last[p]["result"].strip() not in RESULTS])
+    add("P04", "every proof of the slice has a result in the last round",
+        [p for p in proofs if p not in last or last[p]["result"].strip() not in RESULTS])
 
     # P05 a pass has evidence of each oracle the proof names, read in its own evidence file
-    oracle_of = {pid: r.get("oracle", "") for pid, r in P["proofs"].items()}
-    oracle_of.update({pid: d["oracle"] for pid, d in old.items()})
-    expected_of = {pid: r.get("expected", "") for pid, r in P["proofs"].items()}
+    oracle_of = {pid: r.get("oracle", "") for pid, r in proofs.items()}
+    expected_of = {pid: r.get("expected", "") for pid, r in proofs.items()}
     bad, ev_all = [], []
     for pid, r in last.items():
         blocks, missing = read_evidence(slice_dir, r["evidence"])
@@ -174,14 +133,14 @@ def run(book, slice_dir):
     add("P08", "the agent that ran the proofs built nothing in this slice", bad)
 
     # P09 ids that exist
-    known = set(P["proofs"]) | set(old) | {p for p in B["defs"] if p.startswith("proof.")}
+    known = set(read_book_rows(os.path.join(book, "proofs.md")))
     bad = [r["proof"] for r in R["results"] if r["proof"].strip() not in known]
     bad += [f"{b.get('_file')} proof {b.get('proof', '')}" for pid, b in ev_all if b.get("proof", "").strip() != pid]
     for r in R["results"]:
         for i in split_list(r["rule"]):
             if shape(i) == "rule" and i not in B["defs"] and i not in added:
                 bad.append(f"{r['proof']} {i}")
-    add("P09", "every proof and rule id used exists in proofs.md, the book or chg.md; evidence names its own proof", bad)
+    add("P09", "every proof id is a row of the book's proofs page, every rule id is in the book or chg.md; evidence names its own proof", bad)
 
     # P10 evidence kind fits its tool
     bad = []
@@ -264,7 +223,6 @@ def run(book, slice_dir):
     seen = {r["proof"].strip() for r in R["checker"]}
     add("R04", "fails and not-runs the result checker has not read yet",
         [p for p, r in last.items() if r["result"].strip() in ("fail", "not-run") and p not in seen], False)
-    add("R05", "old proofs run", sorted(old), False)
     return out
 
 

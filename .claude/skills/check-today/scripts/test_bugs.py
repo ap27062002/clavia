@@ -5,10 +5,12 @@
 
 1. The good fixture slice passes bugs.py at stage start; once its similar misses are closed it passes stage closed.
 2. merge keeps the judge's cells when a finder adds a place.
-3. skills_todo.py add writes one todo row and one went-wrong row; check and ran pass and fail as they should.
+3. skills_todo.py add writes one todo row and one went-wrong row, merges a repeat, and gives two branches
+   different ids; check and ran pass and fail as they should.
 4. Each planted fault, in a fresh temp copy, makes its check fire.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,6 +104,8 @@ TODO_FAULTS = {  # name -> (old, new, check id) in work/notes/skills-todo.md
     "a row is written with a cell missing, so the row reader drops it": (
         "| K1 refuses a checker who is the reader | fixed: the checker is the reader |",
         "| fixed: the checker is the reader |", "W4"),
+    "a cell holds a bare |, so the row has a cell too many": (
+        "the reader also checked its own claims", "the reader | also checked its own claims", "W4"),
     "the todo table header was renamed, so no row is read": (
         "| id | slice | skill | step | what | smallest fix | status |",
         "| id | slice | skill | step | what | smallest fix | state |", "W0"),
@@ -191,11 +195,51 @@ def main():
         w = os.path.join(tmp, "work")
         shutil.copytree(work, w)
         os.makedirs(os.path.join(w, "slices", "slice.task-reopen"))
-        r = subprocess.run(todo_cmd("add", "--work", w, "--slice", "slice.task-reopen", "--skill", "decide-cases",
-                                    "--step", "S2 decider", "--what", "C12 ran before the judge",
-                                    "--fix", "run C12 after the judge"), capture_output=True, text=True)
-        if r.stdout.strip() != "todo.2":
-            bad.append(f"add printed '{r.stdout.strip()}', want todo.2")
+        def add(wd, slice_id, what, skill="decide-cases"):
+            r = subprocess.run(todo_cmd("add", "--work", wd, "--slice", slice_id, "--skill", skill,
+                                        "--step", "S2 decider", "--what", what, "--fix", "run C12 after the judge"),
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout.strip(), r.stderr
+
+        def todo_lines(wd):
+            return [ln for ln in open(os.path.join(wd, "notes", "skills-todo.md")) if ln.startswith("| todo.")]
+
+        _, tid, _ = add(w, "slice.task-reopen", "C12 ran before the judge")
+        if not re.fullmatch(r"todo\.\d{6}", tid):
+            bad.append(f"add printed '{tid}', want todo.<6 digits>")
+
+        # planted fault: the same skill, step and what again is a repeat, not a second row
+        os.makedirs(os.path.join(w, "slices", "slice.task-move"))
+        _, again, _ = add(w, "slice.task-move", "C12 ran before the judge")
+        add(w, "slice.task-move", "C12 ran before the judge")
+        rows = [ln for ln in todo_lines(w) if "C12 ran before the judge" in ln]
+        went = open(os.path.join(w, "slices", "slice.task-move", "went-wrong.md")).read()
+        ok = again == tid and len(rows) == 1 and "| slice.task-reopen; slice.task-move |" in rows[0] and tid in went
+        print(f"{'caught' if ok else 'MISSED'}  add  a repeat line keeps one row and adds the new slice to it")
+        if not ok:
+            bad.append(f"a repeat add should give {tid} with both slices in one row, got {again}\n{rows}\n{went}")
+
+        # planted fault: two branches add a line each to the same file; their merge must not hold one id twice
+        branch_ids = []
+        for b, what in (("a", "C12 ran before the judge on a branch"), ("b", "C09 read the wrong door words")):
+            wb = os.path.join(tmp, f"work-branch-{b}")
+            shutil.copytree(work, wb)
+            branch_ids.append(add(wb, "gaps", what)[1])
+        ok = branch_ids[0] != branch_ids[1]
+        print(f"{'caught' if ok else 'MISSED'}  add  two branches adding from the same file pick different ids")
+        if not ok:
+            bad.append(f"two branches picked the same id {branch_ids}")
+
+        # a saved prompt can be named as the source of a miss; a made-up skill name still cannot
+        code, pid, err = add(w, "gaps", "the nightly prompt never says which feature it reviewed",
+                             skill="prompt:nightly-review")
+        refused, _, _ = add(w, "gaps", "x", skill="scheduled-task")
+        code2, got, out = fired(todo_cmd("check", "--work", w))
+        ok = code == 0 and re.fullmatch(r"todo\.\d{6}", pid) and refused != 0 and "W4" not in got
+        print(f"{'ok' if ok else 'MISSED'}  add  prompt:<name> is a source; a bare 'scheduled-task' is refused")
+        if not ok:
+            bad.append(f"prompt source: add exit {code} '{pid}' {err}, bare name exit {refused}\n{out}")
+
         subprocess.run(todo_cmd("none", "--work", w, "--slice", "slice.task-reopen", "--skill", "check-today"),
                        check=True)
         code, got, out = fired(todo_cmd("check", "--work", w))
@@ -220,30 +264,51 @@ def main():
         with open(os.path.join(wm, "notes", "skills-todo.md"), "a") as fh:
             fh.write("| todo.2 | slice.task-reopen | fix-group | sync | a dropped row was synced | skip dropped rows "
                      "| fixed: a dropped gap row never appears in any slice's group |\n")
+            fh.write("| todo.3 | slice.task-rename | design-loop | spec | a state had no row | list every state "
+                     "| not fixing: the designer step was removed |\n")
         code, got, out = fired(todo_cmd("check", "--work", wm))
-        print(f"{'ok' if code == 0 else 'MISSED'}  an old fix-group row is checked against dev-loop's tests")
+        print(f"{'ok' if code == 0 else 'MISSED'}  old fix-group and design-loop rows pass, checked against dev-loop")
         if code != 0:
-            bad.append(f"an old fix-group row should pass W2 and W4\n{out}")
+            bad.append(f"old fix-group and design-loop rows should pass W2 and W4\n{out}")
 
-        # planted fault (#800): a row naming todo.2 that does not match the strict "| todo.N |"
-        # row shape (hand-pasted, reformatted) is invisible to add()'s own counter, which would
-        # then pick todo.2 again and silently write a duplicate. add() must refuse instead.
+        # planted fault (#800): an id written by hand in a shape no table reader sees (a note, a reformatted
+        # row) must still never be picked again by add.
+        probe = os.path.join(tmp, "work-probe")
+        shutil.copytree(work, probe)
+        os.makedirs(os.path.join(probe, "slices", "slice.task-reopen"))
+        _, would, _ = add(probe, "slice.task-reopen", "x")
         w4 = os.path.join(tmp, "work-dup-id")
         shutil.copytree(work, w4)
         os.makedirs(os.path.join(w4, "slices", "slice.task-reopen"))
         p4 = os.path.join(w4, "notes", "skills-todo.md")
         with open(p4, "a") as fh:
-            fh.write("\n<!-- todo.2 reserved by hand, pending write -->\n")
-        r = subprocess.run(todo_cmd("add", "--work", w4, "--slice", "slice.task-reopen", "--skill", "decide-cases",
-                                     "--step", "S2 decider", "--what", "x", "--fix", "y"),
-                            capture_output=True, text=True)
-        ok = r.returncode != 0 and "todo.2" in (r.stdout + r.stderr)
-        print(f"{'caught' if ok else 'MISSED'}  add refuses a duplicate id its own counter missed (planted fault)")
+            fh.write(f"\n<!-- {would} reserved by hand, pending write -->\n")
+        _, picked, _ = add(w4, "slice.task-reopen", "x")
+        ok = picked != would and open(p4).read().count(would) == 1
+        print(f"{'caught' if ok else 'MISSED'}  add skips an id written by hand outside the table (planted fault)")
         if not ok:
-            bad.append(f"add should have refused the todo.2 collision\n{r.stdout}{r.stderr}")
-        text4 = open(p4).read()
-        if text4.count("todo.2") != 1:
-            bad.append(f"add must not have written a second todo.2 row after refusing\n{text4}")
+            bad.append(f"add picked {picked}; {would} was already written by hand\n{open(p4).read()}")
+
+        # a line improve-loop filed as an issue ("-> #<n>") does not block; the same line unfiled does
+        filed = os.path.join(tmp, "work-filed")
+        shutil.copytree(work, filed)
+        sub(os.path.join(filed, "notes", "skills-todo.md"),
+            "| K1 refuses a checker who is the reader | fixed: the checker is the reader |",
+            "| K1 refuses a checker who is the reader -> #12 | open |")
+        code, got, out = fired(todo_cmd("check", "--work", filed))
+        print(f"{'ok' if code == 0 else 'MISSED'}  W1   an open line filed upstream (-> #12) does not block")
+        if code != 0:
+            bad.append(f"an open line filed as an issue should not block\n{out}")
+
+        # a | written as \| inside a cell is one cell, as md.split_row reads it, so W4 stays silent
+        esc = os.path.join(tmp, "work-escaped")
+        shutil.copytree(work, esc)
+        sub(os.path.join(esc, "notes", "skills-todo.md"),
+            "the reader also checked its own claims", "the reader \\| the checker were one agent")
+        code, got, out = fired(todo_cmd("check", "--work", esc))
+        print(f"{'ok' if code == 0 else 'MISSED'}  W4   a \\| inside a cell is not a cell too many")
+        if code != 0:
+            bad.append(f"an escaped pipe should not count as a cell\n{out}")
 
         # 4. planted faults
         for name, (stage, edits, cid) in FAULTS.items():

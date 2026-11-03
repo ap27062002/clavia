@@ -166,4 +166,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <book>-wor
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <book>-work --slice <slice-id> --skill make-decisions`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

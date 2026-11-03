@@ -405,6 +405,7 @@ def main():
     test_id_gone()
     test_not_ok_answers()
     test_slice_feature()
+    test_no_code()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -1670,6 +1671,93 @@ def test_slice_feature():
             row_ = {r["id"]: r for r in json.load(fh)["rows"]}["rule-differs:screen.customer-list.not-ok-answer"]
         expect(row_["slice"] == "slice.bill-a-customer" and row_["feature"] == "feat.billing.scope.invoices",
                f"a row of a slices.md slice gets its trigger's feature, not its own action's (got {row_})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_no_code():
+    """A new app has a book and no code. find.py does not stop: every action is not built, its edge
+    rules get rows of their own, and it confirms them itself in done/no-code.json, quoting the book.
+    A second run changes nothing, and a row a later step closed stays closed."""
+    edge_void = VOID_PAGE.replace("status: decided\ndecision:", "level: edge\nstatus: decided\ndecision:")
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-no-code-")
+    try:
+        book, gaps = os.path.join(tmp, "book"), os.path.join(tmp, "book-work", "gaps")
+        shutil.copytree(os.path.join(FIX, "sample-book"), book)
+        add_void_page(book)
+        with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
+            fh.write(edge_void)
+        settings_path = os.path.join(tmp, "product-book.json")
+        with open(settings_path, "w") as fh:
+            json.dump({"folders": {"book": "book", "work": "book-work", "frontend": "app", "backend": "backend"}}, fh)
+        env = dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path)
+        no_inv = os.path.join(tmp, "book-work", "inventory.json")
+
+        def find(inventory=no_inv):
+            p = subprocess.run([sys.executable, "find.py", book, "--inventory", inventory], cwd=HERE,
+                               capture_output=True, text=True, env=env)
+            return p.returncode, p.stdout + p.stderr
+
+        def read(name):
+            with open(os.path.join(gaps, name)) as fh:
+                return fh.read()
+
+        code, out = find()
+        rows = {r["id"]: r for r in json.loads(read("gaps.json"))["rows"]}
+        want = {"missing-action:customer.create", "missing-action:invoice.create", "missing-action:invoice.void",
+                "missing-action:invoice.void.r.only-open"}
+        expect(code == 0 and set(rows) == want and all(r["status"] == "confirmed" for r in rows.values()),
+               f"no code: every action is a confirmed not-built row, and its edge rule one more (got {sorted(rows)})", out)
+        edge = rows.get("missing-action:invoice.void.r.only-open", {})
+        expect(edge.get("level") == "edge" and edge.get("slice") == rows["missing-action:invoice.void"]["slice"]
+               and edge.get("source") == 'ref:billing-guide.md "Only open invoices can be voided"',
+               f"no code: the edge rule's row is level edge, in its action's slice, quoting the rule's own source (got {edge})")
+        expect(not os.listdir(os.path.join(gaps, "todo")) and os.path.isfile(os.path.join(gaps, "done", "no-code.json")),
+               "no code: no row is left for a confirm agent; find.py's rows are in done/no-code.json", out)
+        code, out = run("check.py", gaps)
+        expect(code == 0, "no code: check.py passes on find.py's own rows (G2 quotes the book)", out)
+
+        before, before_gaps = read("done/no-code.json"), json.loads(read("gaps.json"))["rows"]
+        code, out = find()
+        expect(code == 0 and read("done/no-code.json") == before and json.loads(read("gaps.json"))["rows"] == before_gaps,
+               "no code: a second run changes nothing", out)
+
+        closed = [dict(r, status="dropped", reason="fixed: TB-7 (2026-11-03)") if r["id"].endswith("only-open") else r
+                  for r in json.loads(before)]
+        with open(os.path.join(gaps, "done", "no-code.json"), "w") as fh:
+            json.dump(closed, fh)
+        find()
+        again = {r["id"]: r for r in json.loads(read("gaps.json"))["rows"]}
+        expect(again["missing-action:invoice.void.r.only-open"]["status"] == "dropped",
+               "planted: a row close-done closed stays closed when find.py runs again")
+
+        os.makedirs(os.path.join(tmp, "backend"))
+        code, out = find()
+        expect(code == 1 and "Run the code reader first" in out,
+               "planted: no inventory but a backend folder means the reader has not run, not that there is no code", out)
+
+        frames = os.path.join(tmp, "frames-inventory.json")
+        with open(frames, "w") as fh:
+            json.dump({"sources": [{"root": ".", "kind": "frames", "alias": "fig"}],
+                       "actions": [{"id": "invoice.void", "thing": "invoice"}]}, fh)
+        shutil.rmtree(gaps)
+        code, out = find(frames)
+        frames_rows = json.loads(read("gaps.json"))["rows"]
+        expect(code == 0 and len(frames_rows) == 4 and all(r["status"] == "confirmed" for r in frames_rows),
+               "an inventory read from frames only is drawn, not code: every action is still not built", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp, book, built, inv, gaps, find_cmd = fresh_book()
+    try:
+        add_void_page(book)
+        with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
+            fh.write(edge_void)
+        code, out = run(*find_cmd)
+        got = cand(gaps)
+        expect(got.get("missing-action:invoice.void.r.only-open", {}).get("level") == "edge"
+               and got["missing-action:invoice.void.r.only-open"]["status"] == "candidate",
+               "with code too, a missing action's edge rule is a row of its own, for a confirm agent", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

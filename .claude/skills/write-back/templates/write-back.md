@@ -25,7 +25,7 @@ status: open
 <!-- One row per row of bugs.md, and one per proof that failed in any round (bug id fail:<proof id>).
      A bugs.md row that a fail row names (same bug. id) is listed once, as fail:<proof id>.
      A check in a skill this run may not edit: where and test are "proposed: <skill>".
-     becomes: check, proof or rule. new id: the check id, proof id or rule id that now exists.
+     becomes: check, proof or rule. A proof is a new draft row in the book's proofs.md. new id: the check id, proof id or rule id that now exists.
      where: the skill script that holds the check, or the book page that holds the proof or rule.
      test: for a check, the test file that plants the fault; otherwise "n/a: <reason>". EXAMPLE ROWS below. -->
 | bug | what | becomes | new id | where | test |

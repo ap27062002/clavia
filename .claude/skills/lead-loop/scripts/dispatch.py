@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 5 of lead-loop: dispatch. Lists Atlas sub-issues in Dev Todo or Design Todo with no
+"""Stage 5 of lead-loop: dispatch. Lists Atlas sub-issues in Dev Todo with no
 owner yet, grouped by their Area custom field, so a person can hand them out. It only
 suggests — it never calls `update_issue` to set an assignee (the book rules: a one-way door like
 "who works on what" is a person's call, and lead-loop.md section 5 says dispatch "relays",
@@ -32,7 +32,7 @@ def _load_common():
 
 common = _load_common()
 
-READY_STATUSES = {"dev-todo", "design-todo"}
+READY_STATUSES = {"dev-todo"}
 
 
 def build(atlas_issues):
@@ -59,7 +59,7 @@ def to_markdown(report):
             lines.append(f"- `{r['key']}` [{r['status']}] {r['title']}")
         lines.append("")
     if not report["by_area"]:
-        lines.append("Nothing ready — every Dev Todo / Design Todo ticket already has an owner.")
+        lines.append("Nothing ready — every Dev Todo ticket already has an owner.")
     return "\n".join(lines)
 
 

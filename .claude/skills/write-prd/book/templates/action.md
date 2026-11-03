@@ -80,7 +80,9 @@ sources:
 <!-- EXAMPLE below. A rule used by a part-way row needs an example whose states name that state (check K20).
      A rule of a write (not a refusal) ends one example on a then line "read back: <the next place that shows
      the result>": the list after the person leaves the page, the reopened record, the next run (check K76).
-     An ordering rule's example has one row from every source the screen draws at that level. -->
+     An ordering rule's example has one row from every source the screen draws at that level.
+     A rule that acts only on a change or only once has 'remembers: <what holds the earlier value>, until <when>'
+     in its rule block (check K80), and an example that reloads or reopens. -->
 
 ```example
 id: project.archive.x.reminder-cancelled

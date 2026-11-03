@@ -20,15 +20,14 @@ from common import (RAN_WORDS, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_TEST_
                     BRIEF_SECTIONS, CARES, EXTRA_CARES, KEEP_AS_IS, KINDS_OF_AGENT, PLACEHOLDER, READS_OF_AGENT,
                     RELEASE_KINDS, SCREEN_TEST_AGENT, SIDE_OF_AGENT, SIDES, SIDES_OF_AGENT, SRC, TABLE_OF,
                     PASS_WORDS, REVIEW_CLOSED, SAVE_ONLY_READS, BookText, entity_kind, id_list, is_na, limit_care, limits_for,
-                    norm, read_briefs, read_limits, read_proof_tests, read_proofs, read_tasks)
-# H16 reads the agent rule from the files itself: the tasks.md agent cell and the proofs.md oracle, setup and
-# action cells. It never calls test_agents, which draft.py uses (LINE.md, lesson 9).
+                    norm, read_briefs, read_limits, read_proofs, read_tasks)
+# H16 reads the agent rule from the files itself: the tasks.md agent cell and the oracle, setup and
+# action cells of the book row. It never calls test_agents, which draft.py uses (LINE.md, lesson 9).
 
 
 def run(slice_dir, book_dir, results=None, after_release=False):
     tasks = read_tasks(os.path.join(slice_dir, "tasks.md"))
-    proofs = read_proofs(os.path.join(slice_dir, "proofs.md"))
-    proof_tests = read_proof_tests(os.path.join(slice_dir, "proofs.md"))
+    proofs, proof_tests, _ = read_proofs(book_dir, slice_dir)
     book = BookText(book_dir, os.path.join(slice_dir, "chg.md"), os.path.join(slice_dir, "cases.md"))
     doc = read_briefs(os.path.join(slice_dir, "nebula-brief.md"))
     by_task = {t["id"]: t for t in tasks}
@@ -58,22 +57,22 @@ def run(slice_dir, book_dir, results=None, after_release=False):
     # H02 every brief names a proof
     add("H02", "brief names no proof", [b["head_id"] for b in briefs if not id_list(b["meta"].get("proofs"))])
 
-    # H03 every proof a brief names is in proofs.md, and its locked result is quoted word for word
+    # H03 every proof a brief names is an agreed row of the book, and its expected is quoted word for word
     bad = []
     for b in briefs:
         named = id_list(b["meta"].get("proofs"))
-        rows = {r["proof"]: r["locked result"] for r in rows_of(b, "Proofs it must pass")}
+        rows = {r["proof"]: r["expected"] for r in rows_of(b, "Proofs it must pass")}
         for p in named:
             if p not in proofs:
-                bad.append(f"{b['head_id']}: {p} not in proofs.md")
+                bad.append(f"{b['head_id']}: {p} is not an agreed row of <book>/proofs.md for this slice")
             elif p not in rows:
                 bad.append(f"{b['head_id']}: {p} has no row under Proofs it must pass")
             elif norm(rows[p]) != norm(proofs[p]):
-                bad.append(f"{b['head_id']}: {p} locked result differs from proofs.md")
+                bad.append(f"{b['head_id']}: {p} expected differs from <book>/proofs.md")
         for p in rows:
             if p not in named:
                 bad.append(f"{b['head_id']}: {p} has a row but is not in the brief block")
-    add("H03", "proof missing from proofs.md, or quoted wrong", bad)
+    add("H03", "proof is not an agreed row of the book, or quoted wrong", bad)
 
     # H04 every proof of a task is in that task's brief
     add("H04", "a task's proof is not in its brief",
@@ -356,7 +355,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
 
     # reports
     named = {p for b in briefs for p in id_list(b["meta"].get("proofs"))}
-    add("R01", "proof in proofs.md that no brief names", sorted(set(proofs) - named), blocking=False)
+    add("R01", "agreed proof row of the slice that no brief names", sorted(set(proofs) - named), blocking=False)
     add("R02", "backend brief where every care is n/a",
         [b["head_id"] for b in briefs if SIDE_OF_AGENT.get(b["meta"].get("agent")) == "backend" and
          all(is_na(r["for this build"]) for r in rows_of(b, "What to take care of") if r["care"] in CARES)],

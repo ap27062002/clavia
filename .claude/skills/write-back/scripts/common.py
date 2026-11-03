@@ -27,6 +27,7 @@ import settings  # noqa: E402  (the plugin's product-book.json reader)
 import md  # noqa: E402,F401  (write-prd)
 from ids import shape  # noqa: E402,F401  (write-prd)
 from parse import SRC, parse, ids_in, is_na, sections  # noqa: E402,F401  (write-prd)
+from levels import feature_of_block  # noqa: E402  (write-prd)
 
 
 
@@ -40,6 +41,11 @@ def load_module(name, path):
 
 book_check = load_module("book_check", os.path.join(BOOK_SCRIPTS, "check.py"))
 
+# prove has the one reader of a slice's proofs and the one done rule. Both skills have a common.py, so it loads under its own name.
+prove = load_module("prove_common", os.path.join(SKILLS, "prove", "scripts", "common.py"))
+slice_proofs = prove.slice_proofs
+book_rows = prove.read_book_rows
+
 # bugs.md has one home for its shape and its checks: check-today's bugs.py. Appended, never put first:
 # check-today also has a common.py and a check.py, and ours must win.
 if not os.path.isfile(os.path.join(BUG_SCRIPTS, "bugs.py")):
@@ -51,11 +57,9 @@ from bugs import BUGS_HEADER  # noqa: E402,F401  (check-today)
 # ---- the slice files
 
 WB_FILE = "write-back.md"
-START_FILE = "write-back-start.json"
+START_FILE = prove.WRITE_BACK_START
 CHG_FILE = "chg.md"
 RESULTS_FILE = "proof-results.md"
-PROOFS_FILE = "proofs.md"
-SHORT_PROOF_FILE = "proof.md"     # dev-loop's short path writes this instead of proofs.md
 BUGS_FILE = "bugs.md"
 
 WB_KEYS = ["id", "slice", "change", "book", "gaps", "as_built", "status"]
@@ -68,7 +72,6 @@ WB_HEADERS = {
     "5. As-built book": ["folder", "reader run at", "owners run", "result"],
 }
 BECOMES = ("check", "proof", "rule")
-RESULTS = ("pass", "fail", "not-run")
 TODO = "todo"
 
 
@@ -134,92 +137,30 @@ def find_change(book, chg_id):
     return None, None
 
 
-# ---- proofs and their results
+# ---- proofs and their results: the slice's rows in the book's proofs page (prove's slice_proofs)
 
-RULE_COLS = ("rules", "rule", "proves", "rows")   # the column that names what a proof proves (LINE.md: `proves`)
 PROVEN_SHAPES = ("rule", "ripple", "partway")
 
 
-def _proof_tables(text):
-    """{proof id: [row ids]} from tables with an id column and one of RULE_COLS, and from ```proof blocks."""
+def proof_rows(S):
+    """{proof id: [row ids]}: the rule, ripple and part-way ids in `proves` of each agreed row of slice_proofs."""
+    return {pid: [i for i in prove.split_list(r.get("proves")) if shape(i) in PROVEN_SHAPES]
+            for pid, r in S["proofs"].items()}
+
+
+def proof_results(S, root="."):
+    """{proof id: "pass", "fail", "not run" or "no evidence"} from each row's `last run` (prove's run_of).
+    A pass whose evidence is no file under root and no link is "no evidence", not a pass."""
     out = {}
-    for tb in md.tables(text):
-        col = next((c for c in RULE_COLS if c in tb["header"]), None)
-        if tb["header"][:1] != ["id"] or not col:
-            continue
-        for r in tb["rows"]:
-            if shape(r["id"]) == "proof":
-                out[r["id"]] = [i for i in ids_in(r[col]) if shape(i) in PROVEN_SHAPES]
-    for d, _ in md.fenced(text, "proof"):
-        if shape(d.get("id", "")) == "proof":
-            v = d.get("rules") or d.get("rows") or ""
-            out[d["id"]] = [i for i in (md.as_list(v) or ids_in(v)) if shape(i) in PROVEN_SHAPES]
+    for pid, r in S["proofs"].items():
+        result, _, evidence = prove.run_of(r.get("last run"))
+        out[pid] = "no evidence" if result == "pass" and not prove.evidence_ok(evidence, root) else result
     return out
 
 
-def book_proofs(B, book):
-    """{proof id: [row ids]} the book holds: ```proof blocks on any page, and rows of <book>/proofs.md."""
-    out = {}
-    for pid, d in B["proofs"].items():
-        v = d.get("rules") or d.get("rows") or ""
-        out[pid] = [i for i in (md.as_list(v) or ids_in(v)) if shape(i) in PROVEN_SHAPES]
-    p = os.path.join(book, "proofs.md")
-    if os.path.isfile(p):
-        out.update(_proof_tables(read(p)))
-    return out
-
-
-def slice_proofs(slice_dir):
-    """{proof id: [row ids]} from the slice's proofs.md (write-proofs, S4), else its proof.md (dev-loop's short path)."""
-    for name in (PROOFS_FILE, SHORT_PROOF_FILE):
-        p = os.path.join(slice_dir, name)
-        if os.path.isfile(p):
-            return _proof_tables(read(p))
-    return {}
-
-
-def _results_rows(slice_dir):
-    p = os.path.join(slice_dir, RESULTS_FILE)
-    if not os.path.isfile(p):
-        return []
-    rows = []
-    for tb in md.tables(read(p)):
-        if tb["header"][:1] == ["proof"] and "result" in tb["header"]:
-            rows += tb["rows"]
-
-    def rnd(r):
-        try:
-            return int(r.get("round", "0"))
-        except ValueError:
-            return 0
-    return sorted(rows, key=rnd)    # stable: without a round column, file order is round order
-
-
-def proof_results(slice_dir):
-    """{proof id: [results in round order]} from proof-results.md (prove, S8)."""
-    out = {}
-    for r in _results_rows(slice_dir):
-        out.setdefault(r["proof"].strip(), []).append(r["result"].strip())
-    return out
-
-
-def proof_map(B, book, slice_dir):
-    """{proof id: [row ids]}: the book's proofs, then the slice's, then the rule column of proof-results.md."""
-    out = {}
-    for r in _results_rows(slice_dir):
-        if r.get("rule") and shape(r["rule"].strip()) in PROVEN_SHAPES:
-            out.setdefault(r["proof"].strip(), [r["rule"].strip()])
-    out.update(slice_proofs(slice_dir))
-    out.update(book_proofs(B, book))
-    return out
-
-
-def no_proof_rules(slice_dir):
-    """Rules prove found reached by the change but proved by nothing (its "Rules reached with no proof")."""
-    p = os.path.join(slice_dir, RESULTS_FILE)
-    if not os.path.isfile(p):
-        return []
-    return [r["rule"].strip() for r in table_rows(read(p), ["rule", "reached by"]) if shape(r["rule"].strip()) == "rule"]
+def feature_of_row(B, row):
+    """The home feature page id (feat.<page>) of the first rule a book row proves, or None."""
+    return next((f for f in (feature_of_block(B, rule) for rule in prove.rules_of_row(B, row)) if f), None)
 
 
 def row_info(B, rid):
@@ -244,37 +185,30 @@ def proven_rows(proofs, ok):
 
 
 def fully_proven(proofs, results):
-    """{row id: [passed proof ids]} for rows whose every proof that ran passed its last round.
+    """{row id: [passed proof ids]} for rows whose every proof that ran passed its last run.
     A rule with one passed proof and one failed proof is not proven (e2e2.11: a gap was closed
     while 2 other proofs of its rule failed)."""
     ok = passed(results)
     out = {}
     for rid, pids in proven_rows(proofs, ok).items():
-        ran = [p for p, rows in proofs.items() if rid in rows and p in results]
+        ran = [p for p, rows in proofs.items() if rid in rows and results.get(p, "not run") != "not run"]
         if all(p in ok for p in ran):
             out[rid] = pids
     return out
 
 
 def passed(results):
-    """Proofs whose last round passed."""
-    return sorted(p for p, rs in results.items() if rs and rs[-1] == "pass")
+    """Proofs whose last run is a pass with evidence."""
+    return sorted(p for p, r in results.items() if r == "pass")
 
 
-def failed_once(results):
-    """Proofs that failed in any round. Each failure is a bug found during the slice."""
-    return sorted(p for p, rs in results.items() if "fail" in rs)
-
-
-def failed_label(pid, rs):
-    """Words for a proof that failed in some round, chosen by its last result."""
-    first = rs.index("fail") + 1
-    last = rs[-1]
-    if last == "pass":
-        return f"{pid} failed in round {first}, then passed in its last round ({len(rs)})"
-    if last == "fail":
-        return f"{pid} failed in its last round ({len(rs)})"
-    return f"{pid} failed in round {first}; its last round ({len(rs)}) did not run"
+def failed_label(pid, result):
+    """Words for a proof that failed in some round, chosen by its last run."""
+    if result == "pass":
+        return f"{pid} failed in an earlier round, then passed at its last run"
+    if result == "fail":
+        return f"{pid} failed at its last run"
+    return f"{pid} failed in an earlier round; its last run is {result}"
 
 
 def release_front(slice_dir):
@@ -287,14 +221,17 @@ FAIL_BUG = re.compile(r"^bug: (bug\.[a-z0-9][a-z0-9-]*)")
 
 
 def failed_bugs(slice_dir):
-    """{proof id: [bug ids]} from the bug cell of each fail row ('bug: bug.<slug>: <what>').
+    """{proof id: [bug ids]} from the bug cell of each fail row of proof-results.md (prove's working file, the
+    only place a round that failed and then passed is kept): 'bug: bug.<slug>: <what>'.
     A fail row with no such cell gives an empty bug id, so a check can name it."""
+    p = os.path.join(slice_dir, RESULTS_FILE)
     out = {}
-    for r in _results_rows(slice_dir):
-        if r["result"].strip() != "fail":
-            continue
-        m = FAIL_BUG.match(r.get("bug", "").strip())
-        out.setdefault(r["proof"].strip(), []).append(m.group(1) if m else "")
+    for tb in md.tables(read(p)) if os.path.isfile(p) else []:
+        if tb["header"][:1] == ["proof"] and "result" in tb["header"]:
+            for r in tb["rows"]:
+                if r["result"].strip() == "fail":
+                    m = FAIL_BUG.match(r.get("bug", "").strip())
+                    out.setdefault(r["proof"].strip(), []).append(m.group(1) if m else "")
     return out
 
 
@@ -304,20 +241,19 @@ def bug_rows(slice_dir):
     return [r for r in table_rows(read(p), BUGS_HEADER) if r["id"].strip()] if os.path.isfile(p) else []
 
 
-def slice_bugs(slice_dir):
+def slice_bugs(slice_dir, results):
     """Every item section 2 must turn into a check, a proof or a rule:
-    bugs.md rows, one per proof that failed in any round, one per rule reached with no proof.
+    bugs.md rows, and one per proof that failed in any round (a fail row of proof-results.md, or a last run
+    that is a fail).
     A bugs.md row for a failed proof's bug is covered by its fail:<proof id> item, so it is not listed twice."""
     out = {}
-    of_fails = {b for bs in failed_bugs(slice_dir).values() for b in bs if b}
+    fails = failed_bugs(slice_dir)
+    of_fails = {b for bs in fails.values() for b in bs if b}
     for r in bug_rows(slice_dir):
         if r["id"].strip() not in of_fails:
             out[r["id"].strip()] = r["what"]
-    for pid, rs in proof_results(slice_dir).items():
-        if "fail" in rs:
-            out[f"fail:{pid}"] = failed_label(pid, rs)
-    for rid in no_proof_rules(slice_dir):
-        out[f"no-proof:{rid}"] = f"the change reaches {rid} and no proof proves it"
+    for pid in sorted(set(fails) | {p for p, r in results.items() if r == "fail"}):
+        out[f"fail:{pid}"] = failed_label(pid, results.get(pid, "not run"))
     return out
 
 

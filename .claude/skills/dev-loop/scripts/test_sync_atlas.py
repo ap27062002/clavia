@@ -121,9 +121,41 @@ def main():
     check("widget-delete's severity is set to part-way by its option name, not its first or last gap's",
           field(delete_update, "ATLAS_SEVERITY_FIELD") == common.ATLAS_SEVERITY_OPTION["part-way"] == "Part-way")
 
+    every_field = {common.atlas_setting(c) for c in ("ATLAS_BOOK_ID_FIELD", "ATLAS_SEVERITY_FIELD",
+                   "ATLAS_AREA_FIELD", "ATLAS_DEV_CATEGORY_FIELD", "ATLAS_CATEGORY_FIELD")}
     clone_create = item_for(creates2, common.book_id_of("slice", "slice.widget-clone"))
     check("a slice needing no PM answer never gets Dev Category Product",
           field(clone_create, "ATLAS_DEV_CATEGORY_FIELD") != common.ATLAS_DEV_CATEGORY_OPTION["Product"])
+    check("a new slice gets its feature's assignees and the watchers",
+          clone_create.get("assignees") == ["dev.one@example.test", "dev.two@example.test"]
+          and clone_create.get("watchers") == ["pm.one@example.test"])
+    # the fixture's part-9-fixture has no Area option, so Area is the one field left out here
+    check("a new slice sets every custom field the settings name, except an Area its part has none for",
+          {f["field"] for f in clone_create["customFields"]} == every_field - {common.atlas_setting("ATLAS_AREA_FIELD")})
+    check("a slice whose rows name code that exists is Type Bug",
+          field(clone_create, "ATLAS_CATEGORY_FIELD") == "Bug")
+    not_built = {k: dict(r, kind="missing-action") if r.get("slice") == "slice.widget-clone" else r
+                 for k, r in gaps_by_id.items()}
+    nb_plan = sync_atlas.plan_calls("widget", result, [], "proj-1", "test", not_built)
+    check("a new slice whose gap rows all say it is not built gets Type Feature",
+          field(item_for(nb_plan["creates"], common.book_id_of("slice", "slice.widget-clone")),
+                "ATLAS_CATEGORY_FIELD") == "Feature")
+    check("a slice whose every row says it is not built is Type Feature",
+          common.category_for([{"kind": "missing-action"}, {"kind": "missing-screen-control"}]) == "Feature"
+          and common.category_for([{"kind": "missing-action"}, {"kind": "rule-differs"}]) == "Bug")
+    check("a slice with no feature gets no assignees, so a person hands it out",
+          "assignees" not in item_for(creates2, common.book_id_of("slice", "slice.widget-privacy")))
+    check("the new parent gets the watchers", any(c.get("watchers") == ["pm.one@example.test"]
+          for c in fresh["creates"] if "parent" not in c))
+    held = sync_atlas.people_fields(["dev.one@example.test"], ["pm.one@example.test"],
+                                    {"assignees": ["someone.else@example.test"], "watchers": ["pm.one@example.test"]})
+    check("an update never replaces a person's own assignee, and adds no watcher already there", held == {})
+    filled = sync_atlas.people_fields(["dev.one@example.test"], ["pm.one@example.test"],
+                                      {"assignees": [], "watchers": ["x@example.test"]})
+    check("an update fills an empty assignee list and adds the missing watcher to the list it read",
+          filled == {"assignees": ["dev.one@example.test"], "watchers": ["x@example.test", "pm.one@example.test"]})
+    check("an update leaves people alone when the row was read without them",
+          sync_atlas.people_fields(["dev.one@example.test"], ["pm.one@example.test"], {}) == {})
     privacy_create = item_for(creates2, common.book_id_of("slice", "slice.widget-privacy"))
     check("a slice that needs a PM answer gets Dev Category Product",
           field(privacy_create, "ATLAS_DEV_CATEGORY_FIELD") == common.ATLAS_DEV_CATEGORY_OPTION["Product"])
@@ -370,7 +402,7 @@ def main():
         sync_atlas.check_slice_shape(
             book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
             body=good_body, has_project=False, status="dev-todo",
-            needs_pm=False, is_screen_change=False,
+            needs_pm=False,
         )
     except sync_atlas.ShapeError:
         raised = True
@@ -382,7 +414,7 @@ def main():
         sync_atlas.check_slice_shape(
             book_id="slice.widget-clone", title="[slice.widget-clone] widget clone",
             body=good_body, has_project=True, status="dev-todo",
-            needs_pm=False, is_screen_change=False,
+            needs_pm=False,
         )
     except sync_atlas.ShapeError:
         raised = True
@@ -394,44 +426,31 @@ def main():
         sync_atlas.check_slice_shape(
             book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
             body="**Gaps in this slice**\n- `widget.clone.r.name-unique`: something",
-            has_project=True, status="dev-todo", needs_pm=False, is_screen_change=False,
+            has_project=True, status="dev-todo", needs_pm=False,
         )
     except sync_atlas.ShapeError:
         raised = True
     check("a body with nothing but a gap list is refused, never a ticket on its own", raised)
 
-    raised = False
-    try:
-        sync_atlas.check_slice_shape(
-            book_id="slice.widget-screen", title="widget screen [slice.widget-screen]",
-            body=good_body, has_project=True, status="dev-todo",
-            needs_pm=False, is_screen_change=True,
-        )
-    except sync_atlas.ShapeError:
-        raised = True
-    check("a screen-changing slice sent to Dev Todo instead of Design Todo is refused", raised)
-
     check("a PM-needing slice not sent to Awaiting Customer is refused",
           _raises_shape_error(book_id="slice.widget-privacy", title="widget privacy [slice.widget-privacy]",
                                body=good_body, has_project=True, status="dev-todo",
-                               needs_pm=True, is_screen_change=False))
+                               needs_pm=True))
 
     check("a clean call (project set, plain-words-first title, full body, right status) passes",
           not _raises_shape_error(book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
                                    body=good_body, has_project=True, status="dev-todo",
-                                   needs_pm=False, is_screen_change=False))
+                                   needs_pm=False))
 
     # ---- common.touches_screen / status_for_slice: the real signal plan_calls uses ----------
     check("common.touches_screen is true for a missing-screen-control row (a screen gap)",
           common.touches_screen([{"book_id": "screen.gadget-editor.rename-button"}]) is True)
     check("common.touches_screen is false for a plain backend rule row",
           common.touches_screen([{"book_id": "widget.clone.r.name-unique"}]) is False)
-    check("status_for_slice: a PM door always wins over a screen change",
-          common.status_for_slice(True, True) == "awaiting-pm")
-    check("status_for_slice: a screen change with no PM door goes to design-todo, never dev-todo",
-          common.status_for_slice(False, True) == "design-todo")
-    check("status_for_slice: neither door nor screen is plain dev-todo",
-          common.status_for_slice(False, False) == "dev-todo")
+    check("status_for_slice: a PM door waits on the PM",
+          common.status_for_slice(True) == "awaiting-pm")
+    check("status_for_slice: no PM door is build work, screen change or not",
+          common.status_for_slice(False) == "dev-todo")
 
     # ---- plan_calls, end to end: gadget-rename (a real screen gap, no PM door) ---------------
     gadget_grouped = common.slices_in_module(FIXTURE_WORK, "gadget")
@@ -439,8 +458,8 @@ def main():
     gadget_gaps_by_id = {r["id"]: r for r in common.gaps_rows(FIXTURE_WORK)}
     gadget_plan = sync_atlas.plan_calls("gadget", gadget_result, [], "proj-1", "test", gadget_gaps_by_id)
     rename_create = item_for(gadget_plan["creates"], "slice.gadget-rename")
-    check("gadget-rename (a real screen gap, no PM door) is filed as Design Todo, never Dev Todo",
-          rename_create["status"] == common.ATLAS_STATUS["design-todo"] == "Design Todo")
+    check("gadget-rename (a real screen gap, no PM door) is filed as Dev Todo: no designer step",
+          rename_create["status"] == common.ATLAS_STATUS["dev-todo"] == "Dev Todo")
     check("every create carries a project, the exact ~110-ticket miss",
           all(c.get("project") == "proj-1" for c in gadget_plan["creates"]))
     check("gadget-rename's title has plain words first, the book id last",
@@ -448,12 +467,11 @@ def main():
     for section in sync_atlas.REQUIRED_BODY_SECTIONS:
         check(f"gadget-rename's body carries the '{section}' section",
               section in rename_create["description"])
-    check("a screen change's 'How to check it' names its screen-rows.md with address, input and exact text",
-          "slices/slice.gadget-rename/screen-rows.md" in rename_create["description"]
-          and "start address" in rename_create["description"])
+    check("a screen change's 'How to check it' names the book's proofs.md rows, not a file in the work folder",
+          "`prd/proofs.md`" in rename_create["description"] and "screen-rows.md" not in rename_create["description"])
     widget_delete_create = item_for(creates, "slice.widget-delete")
     check("a backend-only change's 'How to check it' names no screen rows",
-          "screen-rows.md" not in widget_delete_create["description"])
+          "proofs.md" not in widget_delete_create["description"])
 
     delete_create = item_for(gadget_plan["creates"], "slice.gadget-delete")
     check("gadget-delete (a plain backend gap, no screen, no PM door) is filed as Dev Todo",
@@ -463,7 +481,7 @@ def main():
     gadget_tickets = [
         ticket("TB-20", common.book_id_of("module", "gadget")),
         ticket("TB-21", "slice.gadget-rename", status="In Dev"),
-        ticket("TB-22", "slice.gadget-delete", status="Design Todo"),
+        ticket("TB-22", "slice.gadget-delete", status="Awaiting Customer"),
     ]
     with_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
                                         gadget_gaps_by_id, update=True)["updates"]
@@ -475,6 +493,14 @@ def main():
     delete_update = next(u for u in with_update if u["issue"] == "TB-22")
     check("a slice still in a status plan sets itself is moved to the right one under --update",
           delete_update.get("status") == "Dev Todo")
+    old_status = [ticket("TB-20", common.book_id_of("module", "gadget")),
+                  ticket("TB-23", "slice.gadget-rename", status="Design Todo")]
+    check("a ticket in the old Design Todo status reads as Dev Todo, so no step loses it",
+          common.ticket_status_key(old_status[1]) == "dev-todo")
+    old_update = [u for u in sync_atlas.plan_calls("gadget", gadget_result, old_status, "proj-1", "test",
+                                                    gadget_gaps_by_id, update=True)["updates"] if u["issue"] == "TB-23"]
+    check("a ticket in the old Design Todo status is never moved on the board by --update",
+          all("status" not in u for u in old_update))
     no_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
                                       gadget_gaps_by_id, update=False)["updates"]
     check("without --update, status is never touched on an existing ticket at all",
@@ -567,6 +593,110 @@ def main():
         check("a missing field id stops and names the key and fetch_custom_fields",
               "atlas.fields.severity" in msgs[2] and "fetch_custom_fields" in msgs[2])
 
+    # ---- plan-feature: the feature ticket, then its work tickets under it ----------------------
+    tree_grouped = common.slices_in_feature(FIXTURE_WORK, "feat.widgets")
+    check("a feature holds the slices whose rows name it, and no slice without a feature",
+          set(tree_grouped) >= {"slice.widget-delete", "slice.widget-clone"}
+          and not any(s.startswith("slice.widget-privacy") or s.startswith("slice.gadget") for s in tree_grouped))
+    tree_result = slices_for.to_result("feat.widgets", tree_grouped)
+    slice_ids = [s["slice"] for s in tree_result["slices"]]
+    try:
+        sync_atlas.plan_feature_calls("feat.widgets", tree_result, [], "proj-1", "t", gaps_by_id, {})
+        no_title_refused = False
+    except sync_atlas.ShapeError as e:
+        no_title_refused = "no good title" in str(e)
+    check("a slice with no title is refused, never filed under its id", no_title_refused)
+    titles = {sid: f"A list in use cannot be changed by anyone, case {i}" for i, sid in enumerate(slice_ids)}
+    tree = sync_atlas.plan_feature_calls("feat.widgets", tree_result, [], "proj-1", "t", gaps_by_id, titles)
+    by_bid = {field(c, "ATLAS_BOOK_ID_FIELD"): c for c in tree["creates"]}
+    top = by_bid.get("feat.widgets")
+    check("the feature ticket is titled with its Feature option and has no parent",
+          top and top["title"] == "Widgets" and "parent" not in top)
+    check("no ticket is made for a scope row: the scope sits in the work ticket's title",
+          "feat.widgets.scope.delete" not in by_bid and "feat.widgets.scope.clone" not in by_bid)
+    sl = by_bid[common.book_id_of("slice", "slice.widget-clone")]
+    check("a work ticket sits right under the feature ticket, titled Feature | Scope | What",
+          sl["parent"] == sync_atlas.new_key("t:feat.widgets")
+          and sl["title"] == "Widgets | Clone | " + titles["slice.widget-clone"])
+    check("the title leaves out a scope that repeats the feature, and a screen nobody reaches",
+          sync_atlas.ticket_title("Emails", "feat.emails.scope.emails", None, "X") == "Emails | X")
+    check("the title names the screen and control when the book has one",
+          sync_atlas.ticket_title("Emails", "feat.emails.scope.snippets", "Snippet row menu › Rename", "X")
+          == "Emails | Snippets | Snippet row menu › Rename | X")
+    check("a screen is named by its own name in the book, not its id in words",
+          sync_atlas.screen_name("screen.campaigns-smart-sc-id.abort", {"screen.campaigns-smart-sc-id": "Smart campaign page",
+                                 "screen.campaigns-smart-sc-id.abort": "Abort Campaign"}) == "Smart campaign page › Abort Campaign")
+    sync_atlas._STARTS["many-starts"] = ({}, {"camp.create": ["screen.overview.email-to-send", "screen.overview.save",
+                                         "screen.menu.new", "screen.sidebar.campaign-clone"]})
+    check("the control the rule's own words name wins over the first one listed",
+          sync_atlas.where_for([{"book_id": "camp.create.r.clone-copies-flow"}], "many-starts") == "Sidebar › Campaign clone")
+    sync_atlas._STARTS["thing-words"] = ({}, {"mail.lifecycle": ["screen.mail-editor.mail-draft", "screen.list.a",
+                                          "screen.list.b", "screen.list.c"]})
+    check("a row with no rule part, or the thing's own name, never picks a control",
+          sync_atlas.where_for([{"book_id": "mail.lifecycle"}, {"book_id": "mail.lifecycle.r.mail-blocks"}], "thing-words") is None)
+    sync_atlas._STARTS["ripple-words"] = ({}, {"mail.send": ["screen.list.stream-pick", "screen.list.a",
+                                           "screen.list.b", "screen.list.c"]})
+    check("a ripple row's linked thing never picks a control: only a rule's own words do",
+          sync_atlas.where_for([{"book_id": "mail.send~stream-item.l.mail"}], "ripple-words") is None)
+    check("an action started from more than 3 places, with no control the rule names, gives no screen",
+          sync_atlas.where_for([{"book_id": "camp.create.r.gate"}], "many-starts") is None)
+    lab = {"screen.api": "Opportunities REST API", "screen.api.del": "POST /rest/v1/opportunities/delete.json",
+           "screen.menu": "Landing page row menu", "screen.menu.prev": "Preview actions > Generate Preview URL",
+           "screen.list": "Campaign results list", "screen.list.csv": "Download the activity matching these filters as CSV"}
+    check("an API call as a control gives the screen alone",
+          sync_atlas.screen_name("screen.api.del", lab) == "Opportunities REST API")
+    check("a menu path keeps only its last step",
+          sync_atlas.screen_name("screen.menu.prev", lab) == "Landing page row menu › Generate Preview URL")
+    check("a control label that is a sentence gives the screen alone",
+          sync_atlas.screen_name("screen.list.csv", lab) == "Campaign results list")
+    check("a control label loses its note in brackets and keeps only its first choice",
+          sync_atlas.screen_name("screen.a-b.c", {"screen.a-b.c": "Governance (and its Mode), Lock"}) == "A b › Governance")
+    check("where_for picks the control most rows start from, by the book's started_from",
+          sync_atlas.where_for([{"book_id": "screen.snippet-row-menu.rename"}], FIXTURE_BOOK).startswith("Snippet row menu"))
+    check("a parent lists its work tickets by title, never by slice id",
+          titles["slice.widget-clone"] in top["description"] and "slice." not in top["description"].split("Built from")[0])
+    booked = sync_atlas.plan_feature_calls("feat.widgets", tree_result, [], "proj-1", "t", gaps_by_id, titles,
+                                           book=FIXTURE_BOOK)
+    body = next(c for c in booked["creates"] if field(c, "ATLAS_BOOK_ID_FIELD") == "slice.widget-delete")["description"]
+    top_part = body.split("**PM question**")[0].split("**How to check it**")[0]
+    check("what is wrong and what it should do name no rule id (the PM question keeps its own, pm-loop reads it)",
+          "widget.delete.r." not in top_part)
+    check("a work ticket's checks come from the book's worked example",
+          "When an owner deletes list L:" in body and "the delete is refused and names board B" in body)
+    sync_atlas._EXAMPLES["two-examples"] = {"r1": [{"given": [], "when": "A", "then": ["x", "y"]},
+                                                   {"given": [], "when": "B", "then": ["z"]}]}
+    check("checks are numbered 1, 2 by example, not by line",
+          [l for l in sync_atlas.how_to_check([{"book_id": "r1"}], "two-examples") if l[0].isdigit()]
+          == ["1. When A:", "2. When B:"])
+    check("the rule ids sit under Book, last", "Rules: `widget.delete.r.in-use-locks`" in body.split("**Book**")[1])
+    check("every ticket in the tree carries the Feature field", all(field(c, "ATLAS_FEATURE_FIELD") == "Widgets"
+                                                                      for c in tree["creates"]))
+    check("the plan makes 1 feature ticket and one work ticket per slice",
+          len(tree["creates"]) == 1 + len(slice_ids))
+    waves = sync_atlas.tree_batches(tree)
+    first_bids = [field(i, "ATLAS_BOOK_ID_FIELD") for i in waves[0]["args"]["issues"]]
+    second_bids = {field(i, "ATLAS_BOOK_ID_FIELD") for i in waves[1]["args"]["issues"]}
+    check("the feature ticket goes out alone first, then its work tickets",
+          first_bids == ["feat.widgets"] and second_bids == {common.book_id_of("slice", x) for x in slice_ids})
+    reply = {"results": [{"ref": "t:feat.widgets", "key": "TB-50"}]}
+    filled = sync_atlas.fill_keys(waves[1], [reply])
+    check("fill swaps a parent placeholder for the key Atlas gave it",
+          all(i["parent"] == "TB-50" for i in filled["args"]["issues"]))
+    try:
+        sync_atlas.fill_keys(waves[1], [])
+        fill_refused = False
+    except sync_atlas.ShapeError:
+        fill_refused = True
+    check("fill refuses while a parent has no key yet", fill_refused)
+    as_read = [ticket(f"TB-{60 + n}", field(c, "ATLAS_BOOK_ID_FIELD"), title=c["title"], description=c["description"],
+                      project="proj-1", priority=c.get("priority"), customFields={f["field"]: f["value"] for f in c["customFields"]})
+               for n, c in enumerate(tree["creates"])]
+    again = sync_atlas.plan_feature_calls("feat.widgets", tree_result, as_read, "proj-1", "t", gaps_by_id, titles)
+    check("a second run with the tree already filed creates nothing", again["creates"] == [])
+    check("a title with brackets, an id, code or over 70 characters is refused",
+          sync_atlas.title_problems("A list [in use] cannot change") and sync_atlas.title_problems("Fix slice.widget-clone now") and sync_atlas.title_problems("Fix `deleteList` now")
+          and sync_atlas.title_problems("x " * 40))
+
     # ---- ticket: one ticket by hand, plain on top --------------------------------------------
     good = {
         "kind": "build",
@@ -577,6 +707,8 @@ def main():
         "now": "Not started.",
         "details": ["The delete runs in the Delete List automation."],
         "book": ["widget.delete.r.in-use-locks"],
+        "type": "Bug", "dev_category": "BE", "feature": "feat.widgets.scope.delete",
+        "part": "part-2-tasks", "book_id": "widget.delete.r.in-use-locks",
     }
 
     def refused(t, book=None):
@@ -599,7 +731,39 @@ def main():
     check("a ticket cannot pick its own project", "project" not in good and
           sync_atlas.ticket_call(dict(good, project="other"))["args"]["issues"][0]["project"] == "fake-project-1")
 
+    # ---- every field the settings name is set on a new ticket, from both ways in -------------
+    check("a hand ticket sets every custom field the settings name",
+          {f["field"] for f in item["customFields"]} == every_field)
+    check("a hand ticket gets its feature's assignees, by the scope row's feature page",
+          item.get("assignees") == ["dev.one@example.test", "dev.two@example.test"])
+    check("a hand ticket gets the watchers from atlas.watchers", item.get("watchers") == ["pm.one@example.test"])
+    check("a build ticket starts in Dev Todo, by the status name", item.get("status") == "Dev Todo")
+    check("a hand ticket links the book page that holds its book id",
+          [l["url"] for l in item.get("links", [])]
+          == ["https://example.test/taskboard/blob/main/book/part-9-fixture/widget/widget-delete.md"])
+    check("nothing is left out of a full hand ticket", sync_atlas.ticket_left_out(good, call) == [])
+    question = dict(good, kind="question", question="Who may delete a list?", options=["Owner", "Admin"])
+    for k in ("dev_category",):
+        question.pop(k)
+    q_item = sync_atlas.ticket_call(question)["args"]["issues"][0]
+    check("a question with no dev_category is Dev Category Product and waits for the PM",
+          field(q_item, "ATLAS_DEV_CATEGORY_FIELD") == "Product" and q_item["status"] == "Awaiting Customer")
+    bare = {k: v for k, v in good.items() if k not in ("feature", "part", "book_id")}
+    left = sync_atlas.ticket_left_out(bare, sync_atlas.ticket_call(bare))
+    check("a ticket with no feature, part or book id lists the 3 it leaves out",
+          len(left) == 3 and any("assignees" in x for x in left))
+    upd = sync_atlas.ticket_call({"issue": "TB-9", **{k: v for k, v in good.items() if k not in ("type", "dev_category", "severity")}})
+    upd_item = upd["args"]["updates"][0]
+    check("an update sets no default: no Type, Dev Category, Severity, status or people it was not given",
+          field(upd_item, "ATLAS_CATEGORY_FIELD") is None and field(upd_item, "ATLAS_DEV_CATEGORY_FIELD") is None
+          and field(upd_item, "ATLAS_SEVERITY_FIELD") is None and "status" not in upd_item
+          and "assignees" not in upd_item and "watchers" not in upd_item)
+
     planted = {
+        "a new ticket with no type is refused": {k: v for k, v in good.items() if k != "type"},
+        "a new build with no dev_category is refused": {k: v for k, v in good.items() if k != "dev_category"},
+        "a type the settings do not name is refused": dict(good, type="Chore"),
+        "a status the settings do not name is refused": dict(good, status="in-limbo"),
         "a book id in the why is refused": dict(good, why="widget.delete.r.in-use-locks is not built yet."),
         "code in backticks in a change is refused": dict(good, change=["Add a gate to `deleteList`."]),
         "a raw id in the title is refused": dict(good, title="Gate 6ae1ad46c683b83e43c3378f"),

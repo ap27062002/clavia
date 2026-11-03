@@ -12,8 +12,3 @@ change: chg.2026-01-21.remind-once
 |---|---|---|---|
 | proof.remind-once | fail | evidence/remind-once-1.txt | bug: bug.remind-sent-twice-round-1: two reminders went out for task T1 |
 | proof.remind-once | pass | evidence/remind-once-2.txt | none |
-
-## 4. Rules reached with no proof
-| rule | reached by |
-|---|---|
-| task.create.r.reminder-set | task.create sets the reminder that task.remind sends |

@@ -44,20 +44,17 @@ def main():
         save(os.path.join(work, "gaps", "gaps.json"), {"rows": [{k: r[k] for k in ("id", "slice")} for r in rows]})
         save(os.path.join(tmp, "batch.json"), {"groups": [{"gaps": rows[:2]}, {"gaps": rows[2:]}]})
         save(os.path.join(work, "slices", "slice.b", "chg.md"), "check-today's own note\n")
-        save(os.path.join(work, "slices", "slice.b", "size.json"), {"decision": "full"})
-        save(os.path.join(work, "slices", "slice.c", "proofs.md"), "the full line's proofs\n")
         code = write_short_slice.main(["--batch", os.path.join(tmp, "batch.json"), "--work", work, "--date", "2026-02-01"])
         a = os.path.join(work, "slices", "slice.a")
-        chg, proof = read(os.path.join(a, "chg.md")), read(os.path.join(a, "proof.md"))
+        chg = read(os.path.join(a, "chg.md"))
         say(code == 0 and "id: chg.2026-02-01.a\n" in chg and "changed: [task.remind.r.send-once, task.complete]" in chg,
             "chg.md names every book id the slice's gap rows fix as changed")
-        say("| proof.task-remind-r-send-once | task.remind.r.send-once | run |" in proof and "task.complete |" not in proof,
-            "proof.md has one row per rule, none for an action id")
-        say("the code still does: two \\| reminders |" in proof, "a | in a gap row's words does not break the table")
         say(read(os.path.join(work, "slices", "slice.b", "chg.md")) == "check-today's own note\n",
             "a chg.md that is there is never overwritten")
-        say(not os.path.exists(os.path.join(work, "slices", "slice.b", "proof.md")), "no proof.md when size.json says full")
-        say(not os.path.exists(os.path.join(work, "slices", "slice.c", "proof.md")), "no proof.md when proofs.md is there")
+        say(read(os.path.join(work, "slices", "slice.c", "chg.md")).count("```change") == 1 and "changed: [task.move.r.due]" in read(os.path.join(work, "slices", "slice.c", "chg.md")),
+            "every slice of the batch gets its own chg.md")
+        say(not any(f in ("proof.md", "proofs.md") for _, _, names in os.walk(os.path.join(work, "slices")) for f in names),
+            "planted: no proof file is written in any slice; the tests are the book's rows")
         say(write_short_slice.main(["--batch", os.path.join(tmp, "missing.json"), "--work", work]) == 2,
             "exit 2 when batch.json cannot be read")
     print(f"\n{len(failures)} failures")

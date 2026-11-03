@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """"Not yet known" numbers for doctor-prd: how old the code inventory and as-built are, code
 things and actions with no book page and no "not written" reason, book commits since the last
-gap scan, and the last nightly review of each part (from `Nightly review: <part>, <date>`
-commit titles)."""
+gap scan, and the last nightly review of each feature (from `Nightly review: <feature>, <date>`
+commit titles, the ones lead-loop's nightly run makes)."""
 import importlib.util
 import os
 import re
@@ -32,10 +32,20 @@ def not_written_ids(book):
     return {r.get("id") for r in common.md_table(tail, "id") if r.get("id")}
 
 
-def thing_parts(book):
-    return sorted(p for p in os.listdir(book) if p.startswith("part-") and any(
-        os.path.isfile(os.path.join(book, p, d, "00-about.md")) for d in os.listdir(os.path.join(book, p))
-        if os.path.isdir(os.path.join(book, p, d))))
+FEATURE_KIND = re.compile(r"^kind:\s*feature\s*$", re.M)
+
+
+def feature_ids(book):
+    """The feature page ids, in path order."""
+    out = []
+    for dirpath, _, files in sorted(os.walk(book)):
+        for name in sorted(files):
+            if name.startswith("feature-") and name.endswith(".md"):
+                head = common.read_text(os.path.join(dirpath, name))[:600]
+                m = ID_RE.search(head)
+                if m and FEATURE_KIND.search(head):
+                    out.append(m.group(1))
+    return out
 
 
 def count_unknown(root, folders, today, gaps_made_at):
@@ -50,9 +60,9 @@ def count_unknown(root, folders, today, gaps_made_at):
     since = common.git(root, "rev-list", "--count", f"--since={gaps_made_at}", "HEAD", "--",
                        folders["book"]) if gaps_made_at else ""
     nightly = []
-    for part in thing_parts(book):
-        day = common.git(root, "log", "-1", "--format=%cs", f"--grep=Nightly review: {part},")
-        nightly.append({"part": part, "last_review": day or None})
+    for feature in feature_ids(book):
+        day = common.git(root, "log", "-1", "--format=%cs", f"--grep=Nightly review: {feature},")
+        nightly.append({"feature": feature, "last_review": day or None})
     no_inventory = inv is None
     return {"inventory_days": common.days_since((inv or {}).get("made_at"), today),
             "as_built_days": common.days_since(as_built_day, today),
@@ -61,5 +71,5 @@ def count_unknown(root, folders, today, gaps_made_at):
             "not_written": len(not_written),
             "no_page_first": (things + actions)[:20],
             "book_commits_since_scan": int(since) if since else common.NOT_CHECKED,
-            "parts_never_reviewed": sum(1 for n in nightly if not n["last_review"]),
+            "features_never_reviewed": sum(1 for n in nightly if not n["last_review"]),
             "nightly": nightly}

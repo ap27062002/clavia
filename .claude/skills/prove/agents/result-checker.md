@@ -6,7 +6,7 @@ As a second fresh agent, read again on the test tenant the evidence of every fai
 ## 2. Reads
 Do not start without these.
 - The list from `python3 <plugin>/skills/prove/scripts/pick_sample.py <slice-dir>`. It is your whole list. Do not pick your own passes.
-- `<slice-dir>/proofs.md`: each listed proof, word for word.
+- The book's `proofs.md`: the row of each listed proof, word for word.
 - `<slice-dir>/proof-results.md` and the evidence files its rows name.
 - The book rule each listed row names, and the rule the proof itself names if they differ.
 - The same UnifyApps Headless read tools as the prover: `get_records`, `inspect_workflow_run`, and the Test Studio reads. You never run `trigger_workflow_run`, and you never write test data. You only read.

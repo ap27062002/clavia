@@ -76,7 +76,35 @@ def moved_no_why(b, s):
     run("weigh.py", b, s)
 
 
+def book_page(b):
+    return os.path.join(b, "proofs.md")
+
+
+def old_slice_proofs(s):
+    """The slice proofs.md that write-proofs used to make. Nothing reads it any more."""
+    with open(os.path.join(s, "proofs.md"), "w") as fh:
+        fh.write("## 1. Proofs\n| id | rule | kind | oracle | setup | action | expected |\n|---|---|---|---|---|---|---|\n"
+                 "| proof.old-only | project.archive~task.l.project | ripple | screen | x | y | z |\n")
+
+
+def without_row(b, pid):
+    line = [ln for ln in open(book_page(b)).read().splitlines() if ln.startswith(f"| {pid} ")][0]
+    edit(book_page(b), line + "\n", "")
+
+
 FAULTS = [
+    # the one test store: the slice's proofs are the agreed rows of <book>/proofs.md
+    ("a proof row of the slice is still draft", "P20",
+     lambda b, s: edit(book_page(b), "| stored | agreed |", "| stored | draft |")),
+    ("a rule the slice touches has no row in the book", "P20",
+     lambda b, s: without_row(b, "proof.archive-stops-reminder")),
+    ("a decision changes a rule's sentence in chg.md section 3, and its row was agreed for the old one", "P20",
+     lambda b, s: edit(os.path.join(s, "chg.md"), "## 3. New and changed rows in full\n",
+                       "## 3. New and changed rows in full\n\n#### project.archive.r.stop-reminders · Archive keeps "
+                       "reminders\nArchiving a project keeps every reminder and sends it to the project owner instead.\n")),
+    ("a task names a proof that only an old slice proofs.md holds", "P03",
+     lambda b, s: (old_slice_proofs(s), edit(os.path.join(s, T), "| project.archive~task.l.project | "
+                                            "proof.archive-keeps-project |", "| project.archive~task.l.project | proof.old-only |"))),
     # #5: a figure that drops work must say what it counted, and count what decides the cost
     ("a scale cell drops work on a bare figure, with no reading", "P19",
      lambda b, s: edit(os.path.join(s, T), SMALL, "| none: only 568 rows match the archive read |")),
@@ -146,11 +174,13 @@ FAULTS = [
                        "| task:archive-cancels-every-reminder | test | ua:automation-agent |")),
     # write-proofs joins oracle parts, and the joined cell was read as one unknown word
     ("a joined oracle 'stored, screen' with a stored setup goes only to the UI test author", "P04",
-     lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen | project P1 has 3 open tasks |",
-                       "| ripple | stored, screen | project P1 has 3 open tasks, written straight to the store |")),
+     lambda b, s: (edit(book_page(b), "| screen | agreed |", "| stored, screen | agreed |"),
+                   edit(book_page(b), '"project P1 has 3 open tasks"',
+                        '"project P1 has 3 open tasks, written straight to the store"'))),
     ("a screen proof whose setup needs a timer goes only to the UI test author", "P04",
-     lambda b, s: edit(os.path.join(s, "proofs.md"), "| a member archives P1 | each of the 3 tasks",
-                       "| a member archives P1, then the reminder timer runs once | each of the 3 tasks")),
+     lambda b, s: edit(book_page(b), '"project P1 has 3 open tasks" | "actor.member archives P1 on screen.project-list"',
+                       '"project P1 has 3 open tasks" | "actor.member archives P1 on screen.project-list, then '
+                       'the reminder timer runs once"')),
     ("a proof has two test tasks on the same agent", "P04",
      lambda b, s: edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
                        "\n| task:recheck-archive-keeps-project-again | again | test | test: again | "
@@ -158,7 +188,7 @@ FAULTS = [
                        "task:archive-cancels-every-reminder | test | ua:test-author-agent | none: small | none |"
                        "\n\n## 4. Rows that need no build")),
     ("an oracle part that is not screen, stored, api or run", "P04",
-     lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, eyes |")),
+     lambda b, s: edit(book_page(b), "| screen | agreed |", "| screen, eyes | agreed |")),
     ("a row in section 4 has no source", "P13",
      lambda b, s: edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |", "| trust me |")),
     # #900: an id written from memory was never resolved against the code reader's inventory
@@ -267,8 +297,8 @@ def main():
     # 6. a ripple proof locks an old rule that is not a row of the slice; the test task that names
     #    the proof may name that rule (P03), and P05 then finds the rule in the task's rows
     b, s = copy()
-    edit(os.path.join(s, "proofs.md"), "| proof.archive-keeps-project | project.archive~task.l.project | ripple |",
-         "| proof.archive-keeps-project | project.archive.r.tasks-stay | ripple |")
+    edit(book_page(b), "| proof.archive-keeps-project | project.archive~task.l.project |",
+         "| proof.archive-keeps-project | project.archive.r.tasks-stay |")
     edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
          "| project.archive~task.l.project, project.archive.r.tasks-stay | proof.archive-keeps-project |")
     code, out = run("check.py", b, s)
@@ -301,7 +331,7 @@ def main():
     # 9. must pass: a joined oracle 'screen, api' (the screen reads, the api reads back) split into two
     #    test tasks, one per agent. weigh.py widens the range by one for that proof.
     b, s = copy()
-    edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, api |")
+    edit(book_page(b), "| screen | agreed |", "| screen, api | agreed |")
     edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
          "\n| task:recheck-archive-keeps-project-api | a test run reads the archived project's tasks back from the "
          "api and sees each still names it | test | test: archived project keeps its tasks, api read-back | "
@@ -316,7 +346,7 @@ def main():
         print("ok: a joined 'screen, api' oracle split into one test task per agent passes")
     # 10. must pass: the same proof with one automation agent task (the screen part only reads what the api returns)
     b, s = copy()
-    edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, api |")
+    edit(book_page(b), "| screen | agreed |", "| screen, api | agreed |")
     edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | ua:test-author-agent |",
          "| task:archive-cancels-every-reminder | test | ua:automation-agent |")
     os.remove(os.path.join(s, "size-first.json"))
@@ -369,7 +399,7 @@ def main():
     edit(dp, "changes: [task.remind.r.send-once]", "changes: [task.remind.r.send-once, project.archive.r.stop-reminders]")
     sys.path.append(HERE)
     from common import parse, rows_to_cover
-    got = rows_to_cover(parse(b), s)["rows"]
+    got = rows_to_cover(parse(b), b, s)["rows"]
     if "task.remind.r.send-once" in got:
         fails.append("a book decision that only shares a row pulled in its other row task.remind.r.send-once")
     else:
@@ -409,6 +439,16 @@ def main():
             fails.append(f"a figure with a reading that counts '{counts}' must pass:\n" + out)
         else:
             print(f"ok: a figure whose reading counts '{counts}' passes")
+    # 11a. a rule with an open question has no row yet: R04 reports it as waiting, P20 does not block
+    b, s = copy()
+    edit(os.path.join(b, "part-1-work", "project", "archive.md"), "states: [task.s.reminder-due]\nstatus: today",
+         "states: [task.s.reminder-due]\nstatus: unknown")
+    without_row(b, "proof.archive-stops-reminder")
+    code, out = run("check.py", b, s)
+    if fired(out, "P20") or "R04 report 1 project.archive.r.stop-reminders: waiting on q.archive-while-sending" not in out:
+        fails.append("a rule with status unknown must be reported by R04, and must not fire P20:\n" + out)
+    else:
+        print("ok: a rule waiting on a question is reported by R04, not blocked by P20")
     # 11. every planted fault is caught
     for name, cid, plant in FAULTS:
         b, s = copy()

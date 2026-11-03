@@ -95,6 +95,15 @@ with contextlib.redirect_stdout(out):
 assert code == 0, out.getvalue()
 print("ok    a limit a person decided passes")
 
+# the sample book's Targets table holds target.remind-on-time: a target asks for a number the code keeps
+SAMPLE = os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts", "fixtures", "sample-book")
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    code = check_rule_sources.main(["--rules", rules_file(TABLE + "| server/reminders.py:9 | sends a due reminder at "
+                                    "most 5 minutes late | target.remind-on-time |\n"), "--book", SAMPLE])
+assert code == 0, out.getvalue()
+print("ok    a book target as the source of a time limit passes")
+
 code, said = run(TABLE)
 assert code == 1 and "S1" in said and "no rows" in said, said
 print("ok    planted: a table with no rows and no None line fails")

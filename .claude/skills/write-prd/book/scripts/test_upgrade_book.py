@@ -12,6 +12,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from check import KNOWN_ABOUT  # noqa: E402
+from parse import OLD_PROOFS_COLS, PROOFS_COLS  # noqa: E402
 
 SCRIPT = os.path.join(HERE, "upgrade_book.py")
 fails = []
@@ -52,9 +53,19 @@ try:
           json.dumps({"_about": "old words", "K26": ["a.k.x missing", "b.k.y missing"], "K77": ["c"]}))
     script = os.path.join(work, "notes.py")
     write(script, 'x = "app:server/tasks.py:41 \\"status = done\\""\n')
+    proofs = os.path.join(book, "proofs.md")
+    write(proofs, "---\nid: book.proofs\nkind: proofs\ntitle: Proofs\nstatus: draft\n---\n\n# Proofs\n\n"
+                  "| id | proves | setup | action | oracle | status | last run | source |\n|---|---|---|---|---|---|---|---|\n"
+                  '| proof.remind-once | task.remind.r.send-once | "task T1 is due" | "the job runs" | stored, screen | locked '
+                  '| 2026-10-20 pass; test case: TS-77 | n/a: this row is the lasting copy; lock hash 0123 |\n'
+                  '| proof.untag | label.delete.r.untag | "T1 has Urgent" | "Ben deletes Urgent" | stored | locked | not run '
+                  '| n/a: this row is the lasting copy; lock hash 4567 |\n'
+                  '| proof.pipe | task.create.r.name | "a task named A \\| B" | "Ana saves" | stored | locked | not run '
+                  '| n/a: lock hash 89ab |\n')
 
     code, out = run(book, work, "--dry-run")
-    check(code == 0 and "would change 3 files: 4 sources" in out, f"--dry-run counts 4 sources in 3 files: {out.strip()}")
+    check(code == 0 and "would change 4 files: 4 sources" in out and "6 proof rows" in out,
+          f"--dry-run counts 4 sources in 4 files and 6 proof row changes (3 widened, 3 made draft): {out.strip()}")
     check("tasks.py:41" in read(page), "--dry-run writes nothing")
 
     code, out = run(book, work)
@@ -68,8 +79,39 @@ try:
     known = json.loads(read(os.path.join(book, "known-faults.json")))
     check(known == {"_about": KNOWN_ABOUT, "K26": 2, "K77": 1}, f"known-faults.json keeps a count per check: {known}")
     check("tasks.py:41" in read(script), "a file that is not .md, .json or .yaml is left alone")
+    page_rows = [ln for ln in read(proofs).splitlines() if ln.startswith("| proof.")]
+    check("| id | proves | setup | action | expected | oracle | status | last run | test case | source |" in read(proofs),
+          "the proofs page gets the expected and test case columns")
+    check(page_rows[0] == '| proof.remind-once | task.remind.r.send-once | "task T1 is due" | "the job runs" | '
+          'n/a: in the slice file named in source | stored, screen | draft | 2026-10-20 pass | TS-77 | '
+          'n/a: this row is the lasting copy; lock hash 0123 |',
+          f"a test case id moves out of last run into its own column, a locked row becomes draft, and no cell is lost: {page_rows[0]}")
+    check(page_rows[1].endswith("| not run | none yet | n/a: this row is the lasting copy; lock hash 4567 |"),
+          f"a row with no test case says none yet: {page_rows[1]}")
+    check(page_rows[2] == '| proof.pipe | task.create.r.name | "a task named A \\| B" | "Ana saves" | '
+          'n/a: in the slice file named in source | stored | draft | not run | none yet | n/a: lock hash 89ab |',
+          f"planted: a row with a pipe inside a cell is widened like any other, and keeps the pipe: {page_rows[2]}")
 
-    before = {p: read(p) for p in (page, gaps, os.path.join(book, "known-faults.json"))}
+    import io
+    from contextlib import redirect_stderr
+    from upgrade_book import proof_rows_to_draft, proofs_with_new_columns
+    head = "| " + " | ".join(OLD_PROOFS_COLS) + " |"
+    new, n = proofs_with_new_columns("# Proofs\n\n" + head)
+    check(n == 0 and new.endswith("|---|---|---|---|---|---|---|---|---|---|"),
+          "planted: a header on the last line gets a separator and no error")
+    err = io.StringIO()
+    with redirect_stderr(err):
+        new, n = proofs_with_new_columns(head + "\n|---|---|---|---|---|---|---|---|\n"
+                                         '| proof.e | task.x.r.y | "a | b" | "a" | stored | locked | not run | n/a: h |\n')
+    check(n == 0 and "line 3: 9 cells, not 8" in err.getvalue(),
+          f"planted: a row with a stray pipe is left as it is and named on stderr: {err.getvalue().strip()}")
+    new, n = proof_rows_to_draft("| " + " | ".join(PROOFS_COLS) + " |\n"
+                                 '| proof.c | task.x.r.y | "s" | "a" | "stored: x; fail if: y" | stored | changed | not run | none yet | n/a |\n'
+                                 '| proof.a | task.x.r.y | "s" | "a" | "stored: x; fail if: y" | stored | agreed | not run | none yet | n/a |\n')
+    check(n == 1 and "| changed |" not in new and "| agreed |" in new,
+          "a changed row becomes draft; an agreed row stays")
+
+    before = {p: read(p) for p in (page, gaps, proofs, os.path.join(book, "known-faults.json"))}
     code, out = run(book, work)
     check(code == 0 and "changed 0 files" in out and all(read(p) == t for p, t in before.items()),
           "a second run changes nothing")

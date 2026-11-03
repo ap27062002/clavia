@@ -22,8 +22,8 @@ hand-numbered id, or a row can land below the wrong heading with no header/divid
 Either way nothing used to say so (#800's incident: 8 rows lost twice, found only because the
 collected count came up short). This script now reports both instead of silently losing one
 side of a collision or missing a row outside its table: "duplicate_ids" and "orphan_rows" in
-its output. It never fixes either on its own -- that is `check-today/scripts/skills_todo.py`'s
-job, picking the next free id before writing a row.
+its output. It never fixes either on its own. `check-today/scripts/skills_todo.py add` makes each
+new id from the line's own words, so two branches that add different lines no longer pick the same id.
 
 A run can also write a follow-up as a plain prose bullet ("- skill | step | what | fix |
 open, ...") instead of a table row -- the table-matching above already finds a table under any

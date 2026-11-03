@@ -8,7 +8,7 @@ Appends " -> #<n>" (or " -> #<n> (new evidence added)" for an existing issue) to
 the row's "smallest fix" cell of notes/skills-todo.md's "## From line runs" table, by todo id.
 The row's status is untouched -- write-back only ever adds the link; closing the todo is still
 the normal "fixed: <fault>" / "not fixing: <why>" path (LINE.md rule 9), done separately once
-the fix lands.
+the fix lands. Until then the link alone keeps check-today's W1 from blocking on the row.
 """
 import argparse
 import os
@@ -21,13 +21,13 @@ sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import md  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
 import settings  # noqa: E402
+sys.path.append(os.path.join(SKILLS, "check-today", "scripts"))
+from skills_todo import TODO_HEADER, row_line  # noqa: E402  (the one row shape)
 
 
 def _work_default():
     folder = settings.load().folder("work")
     return str(folder) if folder else "work"
-
-TODO_HEADER = ["id", "slice", "skill", "step", "what", "smallest fix", "status"]
 
 
 def mark(work, todo_id, issue_number, comment=False):
@@ -48,7 +48,7 @@ def mark(work, todo_id, issue_number, comment=False):
                 found = True
                 break  # already written back once; do not duplicate the link
             cells[fix_i] = (cells[fix_i] + " " + link).strip()
-            lines[i] = "| " + " | ".join(cells) + " |\n"
+            lines[i] = row_line(cells)
             found = True
             break
     if not found:

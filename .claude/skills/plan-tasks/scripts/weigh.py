@@ -37,7 +37,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     path = os.path.join(a.slice_dir, "tasks.md")
     T = read_tasks(path)
-    R = rows_to_cover(parse(a.book), a.slice_dir)
+    R = rows_to_cover(parse(a.book), a.book, a.slice_dir)
     c, faults = size_from(T, R, a.book)
     if faults:
         for f in faults:
@@ -62,7 +62,7 @@ def main(argv=None):
     how = "features.md" if c["depth how"] == "chosen" else "proposed in features.md; the person has not chosen"
     t = set_row(t, "depth", c["depth"], how)
     t = set_row(t, "rows to cover", c["rows to cover"], "cases.md, chg.md and the decisions, counted by script")
-    t = set_row(t, "proofs", c["proofs"], "proofs.md")
+    t = set_row(t, "proofs", c["proofs"], "<book>/proofs.md")
     t = set_row(t, "rows that need no build", c["rows that need no build"], "section 4")
     t = set_row(t, "rows to build", c["rows to build"], "rows to cover minus section 4")
     t = set_row(t, "build items", c["build items"], "section 2")

@@ -2,7 +2,7 @@
 
 Run:  python3 draft.py <slice-dir> --book <book-dir> [--force]
 
-It reads <slice-dir>/tasks.md, proofs.md and chg.md (if there), and the book.
+It reads <slice-dir>/tasks.md and chg.md (if there), and the book, with the slice's proofs in <book>/proofs.md.
 It picks the UnifyApps Headless agent of each task from its entity, groups the tasks into one
 brief per agent call, puts the briefs in build order, and copies in every book row
 and proof each brief must quote, word for word.
@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (AGENT_FOR_ENTITY, CARES, CARE_WORDS, KEEP_AS_IS, READS_OF_AGENT, SIDES_OF_AGENT,  # noqa: E402
                     TEST_KIND_OF_AGENT, BookText, cell, entity_kind, limit_care, limits_for, read_limits,
-                    read_proof_tests, read_proofs, read_tasks, test_agents)
+                    read_proofs, read_tasks, test_agents)
 
 AGENT_ORDER = ["ua:fde-agent", "ua:automation-agent", "ua:agent-builder", "ua:app-agent",
                "ua:code-app-agent", "ua:page-reviewer", "ua:test-author-agent"]
@@ -174,9 +174,9 @@ def write(slice_dir, book_dir, briefs, tasks, proofs, book, limits=()):
             out.append("- Calls across automations: test-run each changed automation on its own. A callable runs its "
                        "deployed version, so a read-back that goes through a call waits for release-to-test (S7).")
         out += ["",
-                "### Proofs it must pass", "", "| proof | locked result |", "|---|---|"]
+                "### Proofs it must pass", "", "| proof | expected |", "|---|---|"]
         for p in b["proofs"]:
-            out.append(f"| {p} | {cell(proofs.get(p, 'NOT IN proofs.md'))} |")
+            out.append(f"| {p} | {cell(proofs.get(p, 'NOT AN AGREED ROW OF THE BOOK'))} |")
         reads = ", ".join(sorted(READS_OF_AGENT[b["agent"]]))
         out += ["", "### Read-back evidence to return", "", "| task | read with | the read-back must show |",
                 "|---|---|---|"]
@@ -196,9 +196,11 @@ def main():
     if os.path.exists(dst) and not a.force:
         sys.exit(f"{dst} exists. Pass --force to write it again (agent text is lost).")
     tasks = read_tasks(os.path.join(a.slice_dir, "tasks.md"))
-    proofs = read_proofs(os.path.join(a.slice_dir, "proofs.md"))
+    proofs, proof_tests, stops = read_proofs(a.book, a.slice_dir)
+    if stops:
+        sys.exit("The slice's proofs are not ready:\n  " + "\n  ".join(stops))
     book = BookText(a.book, os.path.join(a.slice_dir, "chg.md"), os.path.join(a.slice_dir, "cases.md"))
-    briefs = plan(tasks, read_proof_tests(os.path.join(a.slice_dir, "proofs.md")))
+    briefs = plan(tasks, proof_tests)
     with open(dst, "w") as fh:
         fh.write(write(a.slice_dir, a.book.rstrip("/"), briefs, tasks, proofs, book, read_limits(a.slice_dir)))
     print(f"wrote {dst}: {len(briefs)} briefs, {len(tasks)} tasks, "

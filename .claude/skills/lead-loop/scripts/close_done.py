@@ -112,7 +112,6 @@ def already_closed_by(row, ticket_key):
 def run(work, atlas_issues, date):
     gaps_dir = os.path.join(work, "gaps")
     all_rows = common.all_gaps_rows(work)
-    gaps_by_slice = common.rows_by_slice(all_rows)
 
     closed, already_closed, skipped_not_done, no_gap_rows = [], [], [], []
     missing_owner_report = []
@@ -129,7 +128,7 @@ def run(work, atlas_issues, date):
             skipped_not_done.append(key)
             continue
 
-        rows = gaps_by_slice.get(sid, [])
+        rows = common.slice_rows(all_rows, sid)
         if not rows:
             no_gap_rows.append(key)
             continue

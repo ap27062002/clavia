@@ -22,7 +22,7 @@ GitHub issue:
 Input shape (causes.json), written by the triaging agent:
 
     {"causes": [{"slug": "...", "cause": "<general words>", "fix_lives_in": "...",
-                 "area": "...", "evidence_ids": ["todo.1", "design-loop.md:...:1"],
+                 "area": "...", "evidence_ids": ["todo.1", "dev-loop.md:...:1"],
                  "tool": "<only when the fix lives in a tool we do not own>"}]}
 
     python3 triage.py --evidence evidence.json --causes causes.json

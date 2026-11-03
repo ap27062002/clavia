@@ -16,6 +16,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 
@@ -65,9 +66,9 @@ class Args:
     the optional flags, so a test that does not name one sees exactly what the CLI would pass --
     not an AttributeError, and not a value the CLI could never produce."""
 
-    DEFAULTS = {"changes": "", "confirms": "", "status": "", "question": None,
+    DEFAULTS = {"changes": "", "confirms": "", "question": None,
                 "title": None, "question_text": None, "reason": None, "slug": None,
-                "force": False, "own_words": "", "about": "", "book": ""}
+                "force": False, "own_words": "", "about": "", "book": "", "root": "."}
 
     def __init__(self, **kw):
         self.__dict__.update(self.DEFAULTS)
@@ -146,7 +147,7 @@ def test_answer_record():
             answer.cmd_record,
             Args(ticket=ticket_with_q, pick="A", pm="pat@example.com", book=os.path.join(FIXTURES, "book"),
                  slice="slice.widget-delete", question="q.widget-delete-in-use", out_dir=td,
-                 date="2026-10-19", changes="widget.widget-delete.r.in-use", confirms="", status=""),
+                 date="2026-10-19", changes="widget.widget-delete.r.in-use", confirms=""),
         )
         data = json.loads(out)
         check("record writes the PM's own words to an answer file",
@@ -162,8 +163,8 @@ def test_answer_record():
         check("record passes every option the PM saw to sync_atlas (check K05 wants `options:`)",
               '--options "' in data["sync_atlas_decision_command"]
               and "Keep today's behaviour" in data["sync_atlas_decision_command"])
-        check("a ticket whose own Screen line names a control moves to Design Todo, not Dev Todo",
-              data["move_to_status"] == "design-todo")
+        check("an answered ticket moves to Dev Todo, even when its Screen line names a control",
+              data["move_to_status"] == "dev-todo")
         # #756: a ticket leaving Awaiting Customer must stop looking like the PM's own, both
         # as its assignee and as its Dev Category -- a version that only moves the status and
         # leaves the PM assigned with "Product" still set is the planted fault this catches.
@@ -171,7 +172,7 @@ def test_answer_record():
         # one-by-one update_issue shape (fieldId, optionIds) is the planted fault this catches.
         check("record prints one update_issues item by name: status, no assignee, Dev Category UI+BE",
               data["update_issues_item"] == {
-                  "issue": "FIX-1", "status": "Design Todo", "assignees": [],
+                  "issue": "FIX-1", "status": "Dev Todo", "assignees": [],
                   "customFields": [{"field": "Dev Category", "value": "UI+BE"}]})
 
         # #798: posting the comment before moving the status bumps the ticket's version, so a
@@ -196,7 +197,7 @@ def test_answer_record():
             answer.cmd_record(Args(ticket=ticket_with_q, pick="A", pm="pat@example.com",
                                     book=os.path.join(FIXTURES, "book"),
                                     slice="slice.widget-delete", question=None, out_dir=td,
-                                    date="2026-10-19", changes="", confirms="", status=""))
+                                    date="2026-10-19", changes="", confirms=""))
         except SystemExit as exc:
             raised = str(exc)
         check("a question id the book does not carry is refused, never filed as an answer",
@@ -228,109 +229,23 @@ def test_answer_record():
               and datac["update_issues_item"]["customFields"]
               == [{"field": "Dev Category", "value": "UI+BE"}])
 
-        # Planted fault: a Screen line may name a control and still say nothing visible changes.
-        # A version that reads only "is the Screen line non-empty" sends a pure implementation
-        # ticket to a designer with nothing to draw (it was once moved to Design Todo in error).
-        out3 = run_capturing(
-            answer.cmd_record,
-            Args(ticket=os.path.join(FIXTURES, "ticket-fix-3-nothing-to-design.json"),
-                 pick="A", pm="pat@example.com", book=os.path.join(FIXTURES, "book"),
-                 slice="slice.widget-delete", question="q.widget-delete-in-use", out_dir=td,
-                 date="2026-10-19", changes="widget.widget-delete.r.in-use", confirms="", status=""),
-        )
-        data3 = json.loads(out3)
-        check("a Screen line that says 'not a new control' goes to Dev Todo, not Design Todo",
-              data3["move_to_status"] == "dev-todo")
-        # Planted faults: the first fix for #753 was a closed list of exact phrases, and real
-        # tickets do not use only those words. "no new element" and "behaviour only" both named
-        # a control and both meant nothing to design, and both routed to the design stage. A
-        # version that goes back to matching whole phrases must fail here.
-        for fixture, why in (("ticket-fix-4-no-new-element.json", "no new element"),
-                              ("ticket-fix-5-behaviour-only.json", "behaviour only"),
-                              # "same" is not a negation, so a negation-only match read
-                              # "same Delete control" as a NEW control and sent it to a designer.
-                              ("ticket-fix-7-same-control.json", "same Delete control")):
-            outp = run_capturing(
-                answer.cmd_record,
-                Args(ticket=os.path.join(FIXTURES, fixture), pick="A", pm="pat@example.com",
-                     book=os.path.join(FIXTURES, "book"), slice="slice.widget-delete",
-                     question="q.widget-delete-in-use", out_dir=td, date="2026-10-19",
-                     changes="", confirms="", status=""),
-            )
-            datap = json.loads(outp)
-            check(f"a Screen line saying '{why}' goes to Dev Todo, not Design Todo",
-                  datap["move_to_status"] == "dev-todo")
-
-        # Planted fault: a ticket's own Screen line says BOTH that a control is new and that
-        # another one is not, because one of each is on the ticket. No rule over the words
-        # settles it, so record must refuse rather than default either way -- a default sends a
-        # designer to a ticket with nothing to draw, or a dev to a screen nobody drew.
-        raised = ""
-        try:
-            answer.cmd_record(Args(ticket=os.path.join(FIXTURES, "ticket-fix-6-both-ways.json"),
-                                    pick="A", pm="pat@example.com",
-                                    book=os.path.join(FIXTURES, "book"),
-                                    slice="slice.widget-delete", question="q.widget-delete-in-use",
-                                    out_dir=td, date="2026-10-19", changes="", confirms="",
-                                    status=""))
-        except SystemExit as exc:
-            raised = str(exc)
-        check("a Screen line that says both things at once is refused, never defaulted",
-              "says both" in raised and "--status" in raised)
-
-        out6 = run_capturing(
-            answer.cmd_record,
-            Args(ticket=os.path.join(FIXTURES, "ticket-fix-6-both-ways.json"), pick="A",
-                 pm="pat@example.com", book=os.path.join(FIXTURES, "book"),
-                 slice="slice.widget-delete", question="q.widget-delete-in-use", out_dir=td,
-                 date="2026-10-19", changes="", confirms="", status="design-todo"),
-        )
-        data6 = json.loads(out6)
-        check("a person's own --status is used, and the comment says a person chose it",
-              data6["move_to_status"] == "design-todo"
-              and "a person chose design-todo" in data6["comment_text"])
-
-        # A book id like screen.contents-index.edit-draft carries the word "screen" without
-        # claiming anything. Planted fault: a version that matches inside ids makes almost every
-        # ticket ambiguous, since every Screen line cites its own control id.
-        check("a control id in the Screen line is not read as a claim that something is new",
-              answer.screen_from_text(
-                  "Screen\nDelete on the row menu (screen.widget-list.delete) - no new control"
-              )[0] is False)
-
-        # And the other way: a Screen line that really does add something visible still goes to
-        # the design stage, so the generalised match cannot swallow every ticket.
-        check("a Screen line naming a real new element still goes to Design Todo",
-              answer.screen_from_text(
-                  "Screen\nAdds a new element: the holder list under the refusal")[0] is True)
-
-        check("record passes the rows the choice changes through to sync_atlas (check R16)",
-              data3["changes_passed"] == ["widget.widget-delete.r.in-use"])
-        # #753, requirement 3: when a named control and the line's own words disagree, the
-        # comment names the matched phrase, so a PM reading Atlas sees why.
-        check("the comment names the exact phrase that moved it to Dev Todo",
-              "not a new control" in data3["comment_text"])
-
-        # Planted fault: a ticket whose Screen line names a control with nothing that disagrees
-        # must get no phrase note at all -- a version that always appends one would be noise on
-        # every ordinary design ticket.
         out1 = run_capturing(
             answer.cmd_record,
             Args(ticket=ticket_with_q, pick="A", pm="pat@example.com",
                  book=os.path.join(FIXTURES, "book"), slice="slice.widget-delete",
                  question="q.widget-delete-in-use", out_dir=td,
-                 date="2026-10-19", changes="widget.widget-delete.r.in-use", confirms="", status=""),
+                 date="2026-10-19", changes="widget.widget-delete.r.in-use", confirms=""),
         )
         data1 = json.loads(out1)
-        check("a Screen line with a real control and no disagreeing words gets no phrase note",
-              "Screen names a control" not in data1["comment_text"])
+        check("record passes the rows the choice changes through to sync_atlas (check R16)",
+              data1["changes_passed"] == ["widget.widget-delete.r.in-use"])
 
         raised = False
         try:
             answer.cmd_record(Args(ticket=ticket_with_q, pick="Z", pm="pat@example.com",
                                     book=os.path.join(FIXTURES, "book"), slice="slice.widget-delete",
                                     question="q.widget-delete-in-use", out_dir=td,
-                                    date="2026-10-19", changes="", confirms="", status=""))
+                                    date="2026-10-19", changes="", confirms=""))
         except SystemExit as exc:
             raised = True
             off_menu_hint = str(exc)
@@ -349,7 +264,7 @@ def test_answer_record():
                  "minutes, then allow the delete.", pm="pat@example.com",
                  book=os.path.join(FIXTURES, "book"), slice="slice.widget-delete",
                  question="q.widget-delete-in-use", out_dir=td, date="2026-10-19",
-                 changes="", confirms="", status=""),
+                 changes="", confirms=""),
         )
         data_off = json.loads(out_off)
         check("an off-menu answer is never recorded under a letter the decider did not choose",
@@ -508,6 +423,21 @@ def test_is_ready():
         raised = True
     check("a slice with no gap rows at all refuses rather than printing a guessed yes", raised)
 
+    check("point 8 passes when every rule of the slice has an agreed row in the book",
+          "8. every rule of the slice has an agreed row: proof.widget-clone-name-unique" in out_good)
+    check("planted: widget-delete-edge has no slice folder, so no agreed row, and point 8 says so",
+          "8. no agreed row" in out_edge)
+    root, work8, book8 = fresh_work_and_book()
+    edit_page(book8, "| agreed | fail 2026-11-03", "| draft | fail 2026-11-03")
+    out = run_capturing(is_ready.cmd_run, Args(work=work8, book=book8, slice="slice.widget-clone", check_blocking=None))
+    check("planted: a draft row of the slice stops point 8, and the row is named",
+          out.startswith("slice.widget-clone: no") and "8. rows not agreed yet: proof.widget-clone-name-unique" in out)
+    edit_page(book8, "proof.widget-clone-name-unique | widget.clone.r.name-unique", "proof.widget-clone-name-unique | widget.clone.r.other")
+    out = run_capturing(is_ready.cmd_run, Args(work=work8, book=book8, slice="slice.widget-clone", check_blocking=None))
+    check("planted: a rule of the slice that no agreed row proves stops point 8, and the rule is named",
+          "8. rules with no agreed row: widget.clone.r.name-unique" in out)
+    shutil.rmtree(root)
+
 
 def test_add_feature():
     book = os.path.join(FIXTURES, "book")
@@ -529,20 +459,114 @@ def test_add_feature():
     check("a feature with no change note yet is refused, not silently treated as ready", raised)
 
 
+def fresh_work_and_book():
+    """A copy of the fixture's work and book folders. Evidence paths in the book's proofs page are from the copy's root."""
+    root = tempfile.mkdtemp(prefix="pm-loop-test-")
+    for name in ("work", "book"):
+        shutil.copytree(os.path.join(FIXTURES, name), os.path.join(root, name))
+    return root, os.path.join(root, "work"), os.path.join(root, "book")
+
+
+def edit_page(book, old, new):
+    page = os.path.join(book, "proofs.md")
+    with open(page, encoding="utf-8") as fh:
+        text = fh.read()
+    assert old in text, old
+    with open(page, "w", encoding="utf-8") as fh:
+        fh.write(text.replace(old, new, 1))
+
+
+def done_buckets(root, work, book):
+    out = run_capturing(review_done.cmd_run, Args(tickets=os.path.join(FIXTURES, "tickets-done.json"),
+                                                  work=work, book=book, root=root))
+    data = json.loads(out)
+    return {name: {e["identifier"]: e for e in data[name]} for name in ("acceptable", "needs_fix", "no_evidence")}
+
+
 def test_review_done():
     out = run_capturing(review_done.cmd_run,
                          Args(tickets=os.path.join(FIXTURES, "tickets-done.json"),
-                              work=os.path.join(FIXTURES, "work")))
+                              work=os.path.join(FIXTURES, "work"), book=os.path.join(FIXTURES, "book"),
+                              root=FIXTURES))
     data = json.loads(out)
-    check("widget-delete's last round (round 2, pass) is what counts, not round 1's fail",
+    check("widget-delete's two rows both pass with evidence that exists, so it is acceptable",
           any(e["identifier"] == "FIX-10" for e in data["acceptable"]))
-    check("widget-clone's one failing proof puts it in needs_fix, never acceptable",
+    check("widget-clone's one failing row puts it in needs_fix, never acceptable",
           any(e["identifier"] == "FIX-11" for e in data["needs_fix"]))
+    check("the failing row is named",
+          "proof.widget-clone-name-unique" in next(e for e in data["needs_fix"] if e["identifier"] == "FIX-11")["failing"])
     check("widget-privacy has no review.md at all -- never shown as acceptable (planted fault)",
           any(e["identifier"] == "FIX-12" for e in data["no_evidence"]))
     check("acceptable never includes a ticket from needs_fix or no_evidence",
           {e["identifier"] for e in data["acceptable"]}.isdisjoint(
               {e["identifier"] for e in data["needs_fix"] + data["no_evidence"]}))
+
+    root, work, book = fresh_work_and_book()
+    gone = os.path.join(root, "work", "slices", "slice.widget-delete", "evidence", "r2-p.01.md")
+    os.remove(gone)
+    b = done_buckets(root, work, book)
+    check("planted: a pass whose evidence file is gone is no_evidence, not acceptable",
+          "FIX-10" in b["no_evidence"] and "no evidence" in b["no_evidence"]["FIX-10"]["reason"])
+    shutil.rmtree(root)
+
+    root, work, book = fresh_work_and_book()
+    edit_page(book, "pass 2026-11-03 work/slices/slice.widget-delete/evidence/r2-p.01.md",
+              "pass 2026-11-03 https://atlas.example/files/1")
+    check("a pass with a link as evidence is acceptable", "FIX-10" in done_buckets(root, work, book)["acceptable"])
+    edit_page(book, "pass 2026-11-03 https://atlas.example/files/1", "fail 2026-11-03 https://atlas.example/files/1")
+    b = done_buckets(root, work, book)
+    check("planted: a fail is needs_fix, and the row is named",
+          "proof.widget-delete-in-use" in b["needs_fix"].get("FIX-10", {}).get("failing", {}))
+    edit_page(book, "fail 2026-11-03 https://atlas.example/files/1", "not run")
+    b = done_buckets(root, work, book)
+    check("planted: a row that is not run is no_evidence", "not run" in b["no_evidence"].get("FIX-10", {}).get("reason", ""))
+    edit_page(book, "| not run | TS-1 |", "| pass 2026-11-03 work/slices/slice.widget-delete/evidence/r2-p.01.md | TS-1 |")
+    check("planted: after the rows pass again the ticket is acceptable", "FIX-10" in done_buckets(root, work, book)["acceptable"])
+    edit_page(book, "| agreed | pass 2026-11-03 work/slices/slice.widget-delete/evidence/r1-p.02.md", "| draft | pass 2026-11-03 work/slices/slice.widget-delete/evidence/r1-p.02.md")
+    b = done_buckets(root, work, book)
+    check("planted: a row of the slice that is still draft is no_evidence, and the row is named",
+          "proof.widget-delete-name-shown" in b["no_evidence"].get("FIX-10", {}).get("reason", ""))
+    shutil.rmtree(root)
+
+    root, work, book = fresh_work_and_book()
+    with open(os.path.join(book, "proofs.md"), encoding="utf-8") as fh:
+        lines = [ln for ln in fh.read().split("\n") if not ln.startswith("| proof.widget-delete-name-shown")]
+    with open(os.path.join(book, "proofs.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+    b = done_buckets(root, work, book)
+    check("planted: a rule of the slice with no row is no_evidence, and the rule is named",
+          "widget.widget-delete.r.name-shown" in b["no_evidence"].get("FIX-10", {}).get("reason", ""))
+    shutil.rmtree(root)
+
+    # a later slice on the same rules, released after the passes, that ran nothing is not done from the old passes
+    root, work, book = fresh_work_and_book()
+    sdir = os.path.join(root, "work", "slices", "slice.widget-delete")
+    with open(os.path.join(sdir, "release.md"), "w", encoding="utf-8") as fh:
+        fh.write("---\nslice: slice.widget-delete\nreleased_at: 2026-12-01T10:00:00Z\n---\n")
+    b = done_buckets(root, work, book)
+    check("planted: passes from before the slice's release are no_evidence, not acceptable",
+          "FIX-10" in b["no_evidence"] and "before this slice's release" in b["no_evidence"]["FIX-10"]["reason"])
+    edit_page(book, "pass 2026-11-03", "pass 2026-12-02")
+    edit_page(book, "pass 2026-11-03", "pass 2026-12-02")
+    check("a pass after the release (a nightly run) makes the ticket acceptable again",
+          "FIX-10" in done_buckets(root, work, book)["acceptable"])
+    shutil.rmtree(root)
+
+    # a proof write-back added after prove runs in the next slice; review-pack lists it apart, and so does done
+    root, work, book = fresh_work_and_book()
+    sdir = os.path.join(root, "work", "slices", "slice.widget-delete")
+    with open(os.path.join(sdir, "write-back-start.json"), "w", encoding="utf-8") as fh:
+        json.dump({"proofs": ["proof.widget-delete-in-use", "proof.widget-delete-name-shown"]}, fh)
+    with open(os.path.join(book, "proofs.md"), "a", encoding="utf-8") as fh:
+        fh.write('| proof.widget-delete-in-use-twice | widget.widget-delete.r.in-use | "W-1 is named by G-1 and G-2" | '
+                 '"actor.member presses Delete on W-1 on screen.widget-list" | "screen: names G-1 and G-2; fail if: W-1 '
+                 'is deleted" | screen | draft | not run | none yet | n/a: from bug.x |\n')
+    check("planted: a draft row write-back added after prove does not keep the ticket out of acceptable",
+          "FIX-10" in done_buckets(root, work, book)["acceptable"])
+    edit_page(book, "| screen | draft | not run | none yet | n/a: from bug.x |", "| screen | agreed | not run | none yet | n/a: from bug.x |")
+    check("planted: nor does the same row once agreed, before it has run",
+          "FIX-10" in done_buckets(root, work, book)["acceptable"])
+    shutil.rmtree(root)
 
 
 def test_sync_atlas_pm_question():

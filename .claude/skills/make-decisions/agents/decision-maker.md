@@ -28,7 +28,7 @@ Do the 10 steps for each open question. Write them under `### 1.` to `### 10.` h
 7. **Data shape and undo.** What is stored under each option. Can we go back with no loss? Sent emails and expired rows cannot come back.
 8. **Law and privacy.** Check GDPR (erase, storage, objection to marketing). For any message sent to people, check the opt-out laws and the bulk sender rules (CAN-SPAM, Gmail, Yahoo). Name the law, or a duty id, or write `n/a: <reason>`.
 9. **Pick and why.** Pick the reference's option unless there is a strong reason. Then a pre-mortem: "It is 3 months later and this failed. Why?" Write the most likely reason and the guard.
-10. **Proof that it works.** One Given / When / Then that a tester can run. write-proofs (S4) locks it.
+10. **Proof that it works.** One Given / When / Then that a tester can run. The proofs step's writer turns it into a row of `<book>/proofs.md`.
 
 Then the door. Answer the 7 door tests in `door_tests`, each `yes` or `no` with a reason. Compare with what the book's rules say today, not with the option you like.
 - **Read your own words for door words.** If the question, the options, the pick, the reason, the rule text or steps 6 and 7 say the stored data is rewritten or saved differently, that something is personal or private, that a right or role changes, that a new limit stops people (a cap, a quota, a maximum, a threshold, a rate limit, a step that waits for approval), that history is lost, or that a message leaves the app (an email, an SMS, a reminder that goes again, a call to an outside web address, a write to another system, a test run that emails real people), that test is `yes`. A `no` must name the same words and say why they do not apply. check.py D8 reads them (`DOOR_WORDS` in `scripts/common.py`).

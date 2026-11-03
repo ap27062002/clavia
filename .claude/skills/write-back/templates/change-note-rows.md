@@ -10,7 +10,7 @@
 | task.remind.r.send-once | changed | part-1-work/task/remind.md | now runs in code: status today, code source, proof proof.remind-once |
 
 ## 3. New and changed rows in full
-<!-- EXAMPLE: the rule id is added to "changed" in the change block; new proof and rule ids from bugs go in "added". -->
+<!-- EXAMPLE: the rule id is added to "changed" in the change block; a new draft proof row and a new rule id from a bug go in "added". -->
 ```change
 id: chg.2026-01-21.remind-once
 why: one reminder per task, as dec.2026-01-15.reminder-once decided

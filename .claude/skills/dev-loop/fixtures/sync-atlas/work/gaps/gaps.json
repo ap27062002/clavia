@@ -18,7 +18,8 @@
       "status": "confirmed",
       "reason": "people mid-flow may hold a widget",
       "found_by": "fixture",
-      "hint": ""
+      "hint": "",
+      "feature": "feat.widgets.scope.delete"
     },
     {
       "id": "rule-differs:widget.delete.r.name-shown",
@@ -33,7 +34,8 @@
       "status": "confirmed",
       "reason": "",
       "found_by": "fixture",
-      "hint": ""
+      "hint": "",
+      "feature": "feat.widgets.scope.delete"
     },
     {
       "id": "rule-differs:widget.clone.r.name-unique",
@@ -48,7 +50,8 @@
       "status": "confirmed",
       "reason": "",
       "found_by": "fixture",
-      "hint": ""
+      "hint": "",
+      "feature": "feat.widgets.scope.clone"
     },
     {
       "id": "privacy:widget.history.audit",

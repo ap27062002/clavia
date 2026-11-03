@@ -299,6 +299,23 @@ def main():
         twice = fh.read()
     check("write_back run twice on the same todo does not duplicate the link",
           twice.count("-> #123") == 1)
+    # planted fault: a cell holding an escaped \| must keep it escaped, or the row grows a cell
+    with open(os.path.join(work, "notes", "skills-todo.md"), "a", encoding="utf-8") as fh:
+        fh.write("\n## From line runs, escaped\n\n| id | slice | skill | step | what | smallest fix | status |\n"
+                 "|---|---|---|---|---|---|---|\n"
+                 "| todo.20 | gaps | scan-gaps | find step | the `a \\| b` quote lost one side | read both sides | open |\n")
+    write_back.mark(work, "todo.20", 124)
+    with open(os.path.join(work, "notes", "skills-todo.md"), encoding="utf-8") as fh:
+        row20 = next(ln for ln in fh if ln.startswith("| todo.20 |"))
+    check("write_back keeps a \\| inside a cell escaped, so the row still has 7 cells",
+          len(collect.md.split_row(row20)) == 7 and "-> #124" in row20)
+    # a saved prompt named as the source (skills_todo.py add --skill prompt:<name>) is gathered like any row
+    with open(os.path.join(work, "notes", "skills-todo.md"), "a", encoding="utf-8") as fh:
+        fh.write("| todo.21 | gaps | prompt:nightly-review | step 2 | the prompt never says which feature it "
+                 "reviewed | name the feature in the prompt's first line | open |\n")
+    gathered = {r["id"]: r for r in collect.from_skills_todo(work)[0]}
+    check("collect reads a row whose source is a saved prompt (prompt:<name>)",
+          "todo.21" in gathered and "prompt:nightly-review" in gathered["todo.21"]["where"])
 
     test_merged_prs(work)
 

@@ -8,7 +8,7 @@ Do not start without these.
 - `<slice-dir>/tasks.md` (S5): every task, its side, entity, rows and layer. `data move` tasks are yours to move.
 - `<slice-dir>/build/<brief id>.json` (S6): UnifyApps Headless's build reports. Every task must be `ok` with a read-back. If one is not, stop: send it back to `hand-to-nebula`.
 - `<slice-dir>/nebula-brief.md` (S6): the "What to take care of" table of each brief. Every `read-limit` care that is not `n/a` needs a watch row.
-- `<slice-dir>/proofs.md` (S4): the proof ids. The `[proof]` undo step names one.
+- `<book>/proofs.md`: the slice's agreed proof rows. The `[proof]` undo step names one.
 - `<slice-dir>/chg.md` (S1) and `questions.md` (S3): the rule ids the change adds, and the stored-shape decisions. A move with no decision behind it goes back to `make-decisions`.
 - The book page of every field, rule and link a move touches: its history rule, its keep and erase rule, its actions table (is "update" `n/a`?).
 - The UnifyApps Headless solution folder's `.nebula/solution-chart.md` (in `<backend>/`): its first line names the tenant host.
@@ -74,7 +74,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - One question block per move appended to `<slice-dir>/questions.md` (shared tenant only), from `templates/move-question.md`.
 - `<slice-dir>/bugs.md`: one row `| bug.<slug> | S7 | what | source |` for each fault a read-back shows.
 - `<slice-dir>/notes/release-writer.md`: what you could not find, and every choice you made alone.
-Never edit `tasks.md`, `proofs.md`, the build reports, the book, or a report in `release/`.
+Never edit `tasks.md`, `<book>/proofs.md`, the build reports, the book, or a report in `release/`.
 
 ## 6. Judged by
 - `check.py` exit code 0.

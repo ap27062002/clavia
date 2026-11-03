@@ -14,7 +14,7 @@ Before it reads any code, it applies the owner's rules (LINE.md, "One way in for
 - a feature's rows are in the book already (write-prd's way for a feature ran first);
 - every bug has a class, and a **book bug** fixes the book first, says why the book missed it, and starts a hunt for similar bugs;
 - a **code bug a person reported** says which step let it through, and starts the same hunt;
-- no skill-todo line from an earlier run is still open.
+- no skill-todo line from an earlier run is still open and not filed as an issue.
 
 In three sentences:
 1. `find_touched.py` lists every book row, code file and JSON id path the slice may touch, from a few seed ids.
@@ -65,7 +65,7 @@ New here: the **claim** (one thing the code does, with a quote and a book id) an
 | inventory | `<work>/inventory.json`, from a code reader run today | yes |
 | slice id | `slice.<thing>-<slug>`, from the book's `slices.md` or the gap rows | yes |
 | feature: the book change | the change note write-prd's way for a feature wrote, in `<book>/changes/` | yes, for a feature |
-| skills-todo | `<work>/notes/skills-todo.md`, section `## From line runs` | no; when present, no line may be open |
+| skills-todo | `<work>/notes/skills-todo.md`, section `## From line runs` | no; when present, no line may be open and not filed |
 
 **Which book `agree` compares with.** With `--as-built`, a claim's `agree` compares the code with the **as-built** book: it says whether the book of today is right about the code. What the target book wants is not a disagreement; it goes in `chg.md` as a change. Without `--as-built`, `agree` compares with `<book>`.
 
@@ -93,7 +93,7 @@ Every file has front matter `slice: <slice-id>` (LINE.md, "Shapes every slice fi
 python3 <plugin>/skills/check-today/scripts/skills_todo.py check --work <work>
 ```
 
-It must exit 0. Every line from an earlier run is fixed (with a planted fault in that skill's test) or marked `not fixing: <why>`. If not, fix the skills first. The slice waits.
+It must exit 0. Every line from an earlier run is fixed (with a planted fault in that skill's test), marked `not fixing: <why>`, or filed as an issue by improve-loop (`-> #<n>` after its smallest fix). If not, fix the skills or file the lines first. The slice waits.
 
 Then say what the slice is, in `today.md` front matter `slice_kind`:
 - **feature**: refuse to start unless write-prd's way for a feature has put its rows in the book (pages, rules, links, ripple, questions answered or decided). Write that change note's id as `book_change`. `chg.md` must add no row (F2): a row the feature needs and the book lacks goes back to write-prd.
@@ -127,6 +127,8 @@ Your name: <reader name>. Return: the claim counts by agree value, every disagre
 ```
 
 The reader runs `check.py` (no `--final`) until every blocking count is 0.
+
+A claim that the platform cannot do something is proven by one real call and its answer, never by a type or a doc alone (T14).
 
 ```
 python3 <plugin>/skills/check-today/scripts/check.py <slice-dir> --book <book> --inventory <work>/inventory.json [--as-built <dir>] [--gaps <gaps.json>]
@@ -182,6 +184,7 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | T11 | yes | open points have ids and say yes or no to one-way door |
 | T12 | yes | every `t.`, `h.`, `d.`, `o.` id used is defined |
 | T13 | yes | an open point's own row is never one an answered question or an agreed decision already names |
+| T14 | yes | a claim that the platform or an outside API cannot do something cites one saved real call, `call:calls/<name>.md "<words from the answer>"` (a file in the slice folder with a `request:` line and an `answer:` line). A type, a schema or a doc alone is not proof: such a claim starts `unproven:` and an open point names it. A team once built weeks of workaround on a type that had no field for X; the call took X all along |
 | C1 | yes | `chg.md` has the change-note shape, front matter `slice:`, one `change` block with `decisions:` (decision ids only), and the block matches its rows |
 | C2 | yes | changed and removed ids exist in the book; added ids are new, well shaped, on a thing that exists |
 | C3 | yes | every row's `what` ends with `why:` and names a claim, hidden link, disagreement, gap id or `request` |
@@ -192,7 +195,7 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | C8 | yes | every added or changed rule is written `#### <id> · <title>` with its sentence on the next line; every added or changed table row is written in full under the book's own table header; every `### <page>, <section>` line names a real section of that page (for example `6. Links it stores`, not `5. Links`), and each row sits under the line of its own page (LINE.md; hand-to-nebula reads them) |
 | C9 | yes | a row that says its rule holds on every screen (not one action on one thing) is a `conv.<area>.r.<slug>` rule on a conventions page, `conventions/<area>.md`; the book had no such home before, so such a rule was recorded as a decision and no row carried it |
 | K1 to K3 | yes, with `--final` | the checker is not the reader; every sampled claim re-opened; no claim of today's sample left with found or holds `no` |
-| W1 to W4 | yes | no skill-todo line from a run is open; a `fixed:` line names a fault in that skill's test; `not fixing:` has a why; every line has the fixed shape |
+| W1 to W4 | yes | no skill-todo line from a run is open and unfiled; a `fixed:` line names a fault in that skill's test; `not fixing:` has a why; every line has the fixed shape |
 | B1 | yes | `today.md` says `slice_kind: bug` or `feature` |
 | B2, B3 | yes | a bug slice has `bugs.md` in the 8-column shape; every bug has class `code` or `book` |
 | B4 | yes | a code bug says `book is right: <book id>`, and the id is in the book |
@@ -224,7 +227,7 @@ Report each line as a number.
 | claims re-opened by the checker | every disagreeing claim, and at least 1 in 5 of the rest |
 | re-opened claims left with found or holds `no` | 0 |
 | inventory made on the day of the run | yes |
-| skill-todo lines open from earlier runs | 0 |
+| skill-todo lines open and unfiled from earlier runs | 0 |
 | bugs with no class | 0 |
 | book bugs with no book change, why-missed line or stop-repeat | 0 |
 | book bugs with fewer than 3 finders | 0 |
@@ -267,4 +270,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill check-today`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

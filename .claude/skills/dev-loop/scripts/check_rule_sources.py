@@ -21,8 +21,8 @@ names one or more book ids or decision ids, split by `, ` or `; `. A file with n
   S1  the file has the table, or a `None: <why>` line
   S2  every row names the code and what it does
   S3  every row has a source; `none` or blank is a rule no person asked for
-  S4  every source is a book id that can ask for a rule (a rule, field, condition, case, keep, duty,
-      screen text...) or a decision page. A thing or action id names no rule; an open question
+  S4  every source is a book id that can ask for a rule (a rule, field, condition, case, keep, target,
+      duty, screen text...) or a decision page. A thing or action id names no rule; an open question
       is not an answer.
   S5  a limit (make-decisions' permission door words: a cap, quota, rate, approval step) is backed
       by a book rule or by a decision a person made, never by an agent's decision alone
@@ -57,7 +57,7 @@ DEC_ID = re.compile(r"^dec\.\d{4}-\d{2}-\d{2}\.[a-z0-9-]+$")
 NO_SOURCE = {"", "none", "n/a", "-", "unknown", "agent"}
 # book id shapes that can ask for a rule; a thing, action, page, state or open question cannot
 SOURCE_SHAPES = {"rule", "field", "condition", "case", "keep", "history", "screen-text", "ripple", "partway",
-                 "duty", "cost", "control", "screen-case", "feature-row"}
+                 "target", "duty", "cost", "control", "screen-case", "feature-row"}
 DECIDED_BY = re.compile(r"^decided_by:\s*(.*)$", re.M)
 
 

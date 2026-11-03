@@ -2,11 +2,12 @@
 
 It reuses write-prd's book reader (parse.py, ids.py, md.py). It never reads a book page itself.
 It holds:
-- how to read the slice's proofs.md and work out the hash of each proof (the lock),
-- how to find the old proofs: rules that cases.md rows reach, then book proofs of those rules,
+- how to find a slice's proofs and the done rule (slice_proofs, done): the rows of the book's proofs page,
 - how to read proof-results.md.
 """
+import datetime
 import hashlib
+import json
 import os
 import re
 import sys
@@ -18,21 +19,19 @@ if not os.path.isdir(BOOK_SCRIPTS):
     sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. prove needs it beside this skill.")
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import levels  # noqa: E402  (write-prd)
 import md  # noqa: E402  (write-prd)
-from ids import shape  # noqa: E402  (write-prd)
-from parse import ids_in, parse, sections  # noqa: E402,F401  (write-prd)
+from ids import action_of, shape  # noqa: E402  (write-prd)
+from parse import NO_CASE_YET, PROOFS_COLS, ids_in, parse, sections  # noqa: E402,F401  (write-prd)
+from proofs_page import read_rows as read_book_rows, set_cells  # noqa: E402,F401  (write-prd)
 
-PROOF_HEADER = ["id", "rule", "kind", "oracle", "setup", "action", "expected"]
-PROOF_NEED = ["id", "rule", "kind", "expected"]
-LOCK_HEADER = ["proof", "hash", "locked at", "locked by"]
-CHANGED_HEADER = ["proof", "old hash", "new hash", "reason", "decided by"]
-LOCK_CHECK_HEADER = ["proof", "hash in lock", "hash now", "lock result"]
 RESULT_HEADER = ["proof", "round", "result", "evidence", "kind", "rule", "bug"]
 NO_PROOF_HEADER = ["rule", "reached by"]
 CHECKER_HEADER = ["proof", "verdict", "what was read again", "finding"]
-RESULT_HEADINGS = ["1. Lock check", "2. Results", "3. Rules reached with no proof", "4. Result checker"]
+RESULT_HEADINGS = ["2. Results", "3. Rules reached with no proof", "4. Result checker"]
+WRITE_BACK_START = "write-back-start.json"  # write-back's list of the slice's proofs at its start (S9)
 EVIDENCE_DIR = "evidence"   # inside the slice folder: one file per proof per round, of ```evidence blocks
-RESULT_KEYS = ["id", "kind", "slice", "change", "tenant", "run_by", "built_by", "round", "lock_checked_at", "status"]
+RESULT_KEYS = ["id", "kind", "slice", "change", "tenant", "run_by", "built_by", "round", "status"]
 RESULTS = ["pass", "fail", "not-run"]
 TODO = "todo"
 KINDS = ["new", "ripple"]
@@ -52,7 +51,8 @@ ORACLE_TOOLS = {
 }
 
 # A proof over a value that can change while it is read names how often it is read, and for how long:
-# "every 25 ms for 3 s". write-proofs P18 asks for it; check.py P05 asks for that many readings.
+# "every 25 ms for 3 s". The proof writer names it in expected (write-proofs' proof-writer card, step 10);
+# check.py P05 asks for that many readings.
 READ_EVERY = re.compile(r"\bevery (\d+(?:\.\d+)?) ?(ms|s)\b,? (?:for|over) (\d+(?:\.\d+)?) ?(ms|s)\b", re.I)
 
 # "every reading is the same": the readings of such a proof may hold one value only. Each seen line is
@@ -95,7 +95,7 @@ def none_line(text):
 
 
 def section_map(text):
-    """{'1. Lock check': body, ...} for the ## headings."""
+    """{'2. Results': body, ...} for the ## headings."""
     out, cur, buf = {}, None, []
     fence = False
     for line in text.splitlines():
@@ -122,50 +122,7 @@ def rows_of(text, header):
     return out
 
 
-# ---------------------------------------------------------------- proofs.md and the lock
-
-def proof_hash(row):
-    """The lock hash of one proof row: every column that says what the proof is, in a fixed order.
-    A column the table does not have counts as empty."""
-    text = "\x1f".join(" ".join((row.get(c) or "").split()) for c in PROOF_HEADER)
-    return hashlib.sha256(text.encode()).hexdigest()[:16]
-
-
-def read_proofs(path):
-    t = read(path)
-    secs = section_map(t)
-    proofs = {}
-    for tb in md.tables(secs.get("1. Proofs", "")):
-        if not all(c in tb["header"] for c in PROOF_NEED):   # LINE.md: at least id | rule | kind | expected
-            continue
-        for r in tb["rows"]:
-            pid = r["id"].strip()
-            if pid:
-                proofs[pid] = r
-    lock = {r["proof"].strip(): r for r in rows_of(secs.get("2. Lock", ""), LOCK_HEADER) if r["proof"].strip()}
-    changed = rows_of(secs.get("3. Changed after lock", ""), CHANGED_HEADER)
-    return {"fm": md.front_matter(t), "proofs": proofs, "lock": lock, "changed": changed, "text": t}
-
-
-def lock_check(P):
-    """One row per proof: (proof, hash in lock, hash now, lock result).
-    lock result: match, changed-with-reason, changed-no-reason, not-locked."""
-    out = []
-    for pid, row in P["proofs"].items():
-        now = proof_hash(row)
-        locked = (P["lock"].get(pid, {}).get("hash") or "").strip()
-        if not locked:
-            out.append((pid, "none", now, "not-locked"))
-        elif locked == now:
-            out.append((pid, locked, now, "match"))
-        else:
-            ok = any(c["proof"].strip() == pid and c["old hash"].strip() == locked and c["new hash"].strip() == now
-                     and c["reason"].strip() and c["decided by"].strip() for c in P["changed"])
-            out.append((pid, locked, now, "changed-with-reason" if ok else "changed-no-reason"))
-    return out
-
-
-# ---------------------------------------------------------------- old proofs
+# ---------------------------------------------------------------- what a slice touches
 
 def chg_ids(path, keys=("added", "changed")):
     """Ids the change note adds or changes (they may not be in the book yet), or the ids of other keys."""
@@ -210,50 +167,6 @@ def reached_rules(B, rows):
     return out
 
 
-def book_proofs(B, book):
-    """{proof id: {"rules": [...], "oracle": str}} from ```proof blocks and from rows in <book>/proofs.md."""
-    out = {}
-    for pid, d in B["proofs"].items():
-        rules = [i for i in ids_in(" ".join(str(d.get(k, "")) for k in ("rule", "rules", "proves"))) if shape(i) == "rule"]
-        out[pid] = {"rules": rules, "oracle": d.get("oracle", "")}
-    p = os.path.join(book, "proofs.md")
-    if os.path.isfile(p):
-        for tb in md.tables(read(p)):
-            h = tb["header"]
-            if h[:1] != ["id"]:
-                continue
-            cols = [c for c in h if c.startswith(("rule", "proves"))]
-            ocol = next((c for c in h if c.startswith("oracle")), None)
-            for r in tb["rows"]:
-                if not r["id"].startswith("proof."):
-                    continue
-                rules = [i for c in cols for i in ids_in(r.get(c, "")) if shape(i) == "rule"]
-                out[r["id"]] = {"rules": rules, "oracle": r.get(ocol, "") if ocol else ""}
-    # a rule block may name its proofs too
-    for rid, d in B["rules"].items():
-        for pid in md.as_list(d.get("proofs")):
-            if pid in out and rid not in out[pid]["rules"]:
-                out[pid]["rules"].append(rid)
-    return out
-
-
-def old_proofs(B, book, slice_dir, P):
-    """(old proofs {id: rules}, rules reached with no proof {rule: [row ids]})."""
-    reached = reached_rules(B, cases_rows(os.path.join(slice_dir, "cases.md")))
-    bp = book_proofs(B, book)
-    slice_rules = {r["rule"].strip() for r in P["proofs"].values()}
-    old, covered = {}, set(slice_rules)
-    for pid, d in bp.items():
-        hit = [r for r in d["rules"] if r in reached]
-        if hit:
-            covered |= set(hit)
-            if pid not in P["proofs"]:
-                old[pid] = {"rules": hit, "oracle": d["oracle"]}
-    removed = chg_ids(os.path.join(slice_dir, "chg.md"), ("removed",))   # a rule the change removes needs no proof
-    no_proof = {r: rows for r, rows in reached.items() if r not in covered and r not in removed}
-    return old, no_proof
-
-
 # ---------------------------------------------------------------- proof-results.md
 
 def evidence_path(slice_dir, rnd, pid):
@@ -296,7 +209,6 @@ def read_results(path):
     secs = section_map(t)
     return {"fm": md.front_matter(t), "secs": secs, "order": list(secs), "text": t,
             "dir": os.path.dirname(os.path.abspath(path)),
-            "lock": rows_of(secs.get("1. Lock check", ""), LOCK_CHECK_HEADER),
             "results": rows_of(secs.get("2. Results", ""), RESULT_HEADER),
             "no_proof": rows_of(secs.get("3. Rules reached with no proof", ""), NO_PROOF_HEADER),
             "checker": rows_of(secs.get("4. Result checker", ""), CHECKER_HEADER)}
@@ -343,3 +255,197 @@ def last_round(R):
         if pid not in out or n >= out[pid][0]:
             out[pid] = (n, r)
     return {p: r for p, (n, r) in out.items()}
+
+
+# ---------------------------------------------------------------- the book's proofs page: a slice's rows, and done
+
+AGREED = "agreed"
+NOT_RUN = "not run"
+RUN = re.compile(r"^(pass|fail)\s+(\d{4}-\d{2}-\d{2})\s+(\S.*)$")
+PROVEN_SHAPES = ("rule", "ripple", "partway")
+NEEDS_ROW = ("today", "decided")   # a rule with another status waits on its question and has no row yet
+
+
+def run_of(cell):
+    """A `last run` cell as (result, date, evidence). ("not run", "", "") for "not run" or anything else."""
+    m = RUN.match((cell or "").strip())
+    return (m.group(1), m.group(2), m.group(3).strip()) if m else (NOT_RUN, "", "")
+
+
+AGREED_HASH = re.compile(r"agreed hash ([0-9a-f]{16})")   # in a row's source, written by write-proofs' agree
+HASHED_COLS = ("setup", "action", "expected", "oracle")
+
+
+def rule_sentence(d):
+    """The sentence under a rule's '#### <id> · <title>' heading, or ''."""
+    m = re.search(rf"^#### {re.escape(d['id'])} · .*\n+(\S.*)$", d.get("_text", ""), re.M)
+    return m.group(1).strip() if m else ""
+
+
+def agreed_hash(B, row, sentences=None):
+    """A short hash of what a row's agreement covers: its setup, action, expected and oracle, the sentence of
+    each rule it proves, and the number and unit of each target it proves. `sentences` ({rule id: sentence})
+    stands in for the book's sentence of those rules.
+    write-proofs' agree writes it into source; a row whose hash no longer matches is stale."""
+    sentences = sentences or {}
+    text = "\n".join([f"{c}: {(row.get(c) or '').strip()}" for c in HASHED_COLS]
+                     + [f"{rid}: {sentences.get(rid) or rule_sentence(B['rules'][rid])}"
+                        for rid in sorted(set(rules_of_row(B, row))) if rid in B["rules"]]
+                     + [f"{tid}: {(B['targets'][tid].get('number and unit') or '').strip()}"
+                        for tid in sorted(set(split_list(row.get("proves")))) if tid in B["targets"]])
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def rules_of_row(B, row):
+    """The rule ids a book row proves: rule ids in proves, and the rule each ripple or part-way id there names."""
+    out = []
+    for i in split_list(row.get("proves")):
+        s = shape(i)
+        if s == "rule":
+            out.append(i)
+        elif s in ("ripple", "partway"):
+            rule = ((B["ripple"].get(i) or B["partway"].get(i) or {}).get("rule") or "").strip()
+            if shape(rule) == "rule":
+                out.append(rule)
+    return out
+
+
+def rules_needing_row(B, action):
+    """The rules of one action that need a proof row: status today or decided, at a level open for the action's
+    home feature (main always; edge once the feature's depth is not small)."""
+    pages = levels.feature_pages(B)
+    open_levels = levels.open_levels(B, levels.feature_of_block(B, action, pages), pages)
+    return {rid for rid, d in B["rules"].items() if action_of(rid) == action
+            and (d.get("status") or "").strip() in NEEDS_ROW and (d.get("level") or "main").strip() in open_levels}
+
+
+def slice_ids(B, slice_dir):
+    """The book ids a slice touches: chg.md's added and changed ids, its cases.md rows, and the rules they reach.
+    An action id in chg.md (a dev-loop gap may name one) stands for the rules of that action that need a row."""
+    rows = cases_rows(os.path.join(slice_dir, "cases.md"))
+    named = chg_ids(os.path.join(slice_dir, "chg.md"))
+    ids = {i for i in named if shape(i) in PROVEN_SHAPES}
+    ids |= {rid for i in named if shape(i) == "action" for rid in rules_needing_row(B, i)}
+    ids |= {rid for rid in rows if shape(rid) in PROVEN_SHAPES}
+    reached = reached_rules(B, rows)
+    ids |= set(reached)
+    return ids, reached
+
+
+def new_sentences(slice_dir):
+    """{rule id: sentence} from chg.md section 3: make-decisions (S3) writes there the new sentence of each rule a
+    decision changes, and write-back (S9) puts it in the book."""
+    p = os.path.join(slice_dir, "chg.md")
+    if not os.path.isfile(p):
+        return {}
+    body = next((b for name, b in section_map(read(p)).items() if name.startswith("3.")), "")
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^#### (\S+) · .*\n+(\S.*)$", body, re.M)}
+
+
+def stale_rows(B, rows, sentences):
+    """{proof id: why} for agreed rows that prove a rule whose sentence this slice changes (chg.md section 3 differs
+    from the book), and that were not agreed again for the new sentence (write-proofs' agree --slice)."""
+    out = {}
+    for pid, r in rows.items():
+        changed = sorted(rid for rid in set(rules_of_row(B, r)) if rid in sentences and rid in B["rules"]
+                         and sentences[rid] != rule_sentence(B["rules"][rid]))
+        m = AGREED_HASH.search(r.get("source") or "")
+        if changed and not (m and m.group(1) == agreed_hash(B, r, sentences)):
+            out[pid] = (f"agreed for the old sentence of {', '.join(changed)}, which this slice's decision changes "
+                        "(chg.md section 3); write it again for the new sentence and agree it with --slice")
+    return out
+
+
+def proofs_at_write_back(slice_dir):
+    """The proof ids write-back-start.json lists, or None when there is no such file or it holds no proofs list."""
+    p = os.path.join(slice_dir, WRITE_BACK_START)
+    if not os.path.isfile(p):
+        return None
+    try:
+        got = json.loads(read(p)).get("proofs")
+    except (ValueError, AttributeError):
+        return None
+    return set(got) if isinstance(got, list) else None
+
+
+def slice_proofs(B, book, slice_dir):
+    """The slice's proofs, from the book's proofs page alone (LINE.md: the one test store).
+    {"proofs": {proof id: row} whose status is agreed and whose proves names an id the slice touches,
+     "draft": [proof ids of the slice not agreed yet, or stale], "stale": {proof id: why} for agreed rows whose rule
+     this slice's decision changes and that were not agreed again for it (stale_rows), "no_proof": {rule: [row ids]}
+     for rules the slice touches that no agreed row proves, "ids": the ids the slice touches,
+     "counts_from": the first day a pass counts for the slice (pass_counts_from),
+     "added_after_prove": {proof id: row} a row write-back (S9) added after prove ran: not in write-back-start.json
+     and not run yet. It runs in the next slice, so it is in none of the lists above and done never waits on it}."""
+    ids, reached = slice_ids(B, slice_dir)
+    mine = {pid: r for pid, r in read_book_rows(os.path.join(book, "proofs.md")).items()
+            if set(split_list(r.get("proves"))) & ids}
+    at_start = proofs_at_write_back(slice_dir)
+    late = {pid: r for pid, r in mine.items()
+            if at_start is not None and pid not in at_start and run_of(r.get("last run"))[0] == NOT_RUN}
+    mine = {pid: r for pid, r in mine.items() if pid not in late}
+    agreed = {pid: r for pid, r in mine.items() if r.get("status", "").strip() == AGREED}
+    stale = stale_rows(B, agreed, new_sentences(slice_dir))
+    agreed = {pid: r for pid, r in agreed.items() if pid not in stale}
+    covered = {rid for r in agreed.values() for rid in rules_of_row(B, r)} | {i for r in agreed.values()
+                                                                               for i in split_list(r.get("proves"))}
+    removed = chg_ids(os.path.join(slice_dir, "chg.md"), ("removed",))
+    rules = {i for i in ids if shape(i) == "rule"}
+    no_proof = {r: reached.get(r, []) for r in sorted(rules) if r not in covered and r not in removed}
+    return {"proofs": agreed, "draft": sorted(set(mine) - set(agreed)), "stale": stale, "no_proof": no_proof, "ids": ids,
+            "counts_from": pass_counts_from(slice_dir), "added_after_prove": late}
+
+
+def when(v):
+    """A time like 2026-01-21T10:02:11Z or 2026-01-22 10:00, or None."""
+    try:
+        return datetime.datetime.fromisoformat((v or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def released_at(slice_dir):
+    """release.md's released_at as a time, or None."""
+    p = os.path.join(slice_dir, "release.md")
+    return when(md.front_matter(read(p)).get("released_at")) if os.path.isfile(p) else None
+
+
+def pass_counts_from(slice_dir):
+    """The first day a pass counts for this slice (yyyy-mm-dd): the day of release.md's released_at, else the day
+    in chg.md's change id (chg.<date>.<slug>: the day the slice started; a dev-loop short-path slice has no
+    release). '' when neither gives a day. A pass from before it was made for an older build."""
+    rel = released_at(slice_dir)
+    if rel:
+        return rel.date().isoformat()
+    p = os.path.join(slice_dir, "chg.md")
+    for d, _ in md.fenced(read(p), "change") if os.path.isfile(p) else []:
+        m = re.match(r"chg\.(\d{4}-\d{2}-\d{2})\.", (d.get("id") or "").strip())
+        if m:
+            return m.group(1)
+    return ""
+
+
+def evidence_ok(evidence, root):
+    """True when the evidence cell names something, and each part is a link or a file (from the repo root) that
+    exists. A cell may name several, split by ', ' (one file per oracle)."""
+    parts = split_list(evidence)
+    return bool(parts) and all(p.startswith(("http://", "https://")) or os.path.isfile(os.path.join(root, p))
+                               for p in parts)
+
+
+def done(proofs, root, counts_from):
+    """The one done rule: every row's last run is a pass with evidence that exists, dated on or after counts_from
+    (slice_proofs' "counts_from"). An older slice's pass never makes this slice done; a nightly pass after the
+    release does. (done, {proof id: why not})."""
+    why = {}
+    for pid, r in proofs.items():
+        result, date, evidence = run_of(r.get("last run"))
+        if result != "pass":
+            why[pid] = f"last run is {result}" + (f" ({evidence})" if evidence else "")
+        elif not evidence_ok(evidence, root):
+            why[pid] = f"pass with no evidence at {evidence or '(none)'}"
+        elif not counts_from:
+            why[pid] = "no day to count passes from: release.md has no released_at and chg.md's change id has no date"
+        elif date < counts_from:
+            why[pid] = f"pass on {date}, before this slice's release on {counts_from}; it proves an older build"
+    return not why, why

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 5 of write-back: close the gaps, move the change note to done, add the CHANGES.md line.
 
-    python3 scripts/finish.py <book> <slice-dir> [--inventory <inventory.json>] [--date yyyy-mm-dd]
+    python3 scripts/finish.py <book> <slice-dir> [--inventory <inventory.json>] [--date yyyy-mm-dd] [--root <repo root>]
 
 Refuses, and changes nothing, while write-back.md has a "todo" cell or the book's own check
 (write-prd check.py) has a blocking count above 0. Then:
@@ -19,8 +19,8 @@ import re
 import subprocess
 import sys
 
-from common import (FINISH_WRITES, GAP_SCRIPTS, HERE, TODO, book_check, WB_FILE, WB_SECTIONS, find_change, fixed_reason, load_json, md, passed,
-                    proof_results, read, save_json, section_rows, write)
+from common import (FINISH_WRITES, GAP_SCRIPTS, HERE, TODO, book_check, WB_FILE, WB_SECTIONS, find_change, fixed_reason, load_json, md, parse,
+                    passed, proof_results, read, save_json, section_rows, slice_proofs, write)
 import build  # noqa: E402  (write-prd)
 
 
@@ -96,6 +96,7 @@ def main(argv=None):
     ap.add_argument("slice_dir")
     ap.add_argument("--inventory")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--root", default=".", help="the repo root; evidence paths in the book rows' `last run` start here")
     a = ap.parse_args(argv)
     book, sdir = os.path.abspath(a.book), os.path.abspath(a.slice_dir)
     wb_path = os.path.join(sdir, WB_FILE)
@@ -135,7 +136,7 @@ def main(argv=None):
         os.remove(note)
         note = dest
         title = md.front_matter(text).get("title", chg)
-        ok = ", ".join(passed(proof_results(sdir))) or "none"
+        ok = ", ".join(passed(proof_results(slice_proofs(parse(book), book, sdir), a.root))) or "none"
         add_changes_line(book, f"- {a.date}: {title} ({chg}). Slice {fm.get('slice')}. Proofs passed: {ok}.")
         print(f"moved the change note to {dest} and added a line to CHANGES.md")
     elif where == "done":
@@ -146,7 +147,7 @@ def main(argv=None):
 
     build.build(book)
     write(wb_path, re.sub(r"^status: .*$", "status: done", read(wb_path), count=1, flags=re.M))
-    cmd = [sys.executable, os.path.join(HERE, "check.py"), book, sdir] + (["--inventory", a.inventory] if a.inventory else [])
+    cmd = [sys.executable, os.path.join(HERE, "check.py"), book, sdir, "--root", a.root] + (["--inventory", a.inventory] if a.inventory else [])
     return subprocess.run(cmd).returncode
 
 

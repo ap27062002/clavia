@@ -144,18 +144,14 @@ def edge_open(row, depths):
     return depths.get(page, "") not in MAIN_ONLY_DEPTHS
 
 
-def features_ready_for_edge(depths, gap_rows, open_main_by_feature):
-    """Feature page ids at depth small whose main part is done: at least one main gap row was fixed,
-    none is still confirmed, and no main question is open. /next-step then asks to open edge."""
-    rows_of = {}
-    for r in gap_rows:
-        page = ".".join((r.get("feature") or "").split(".")[:2])
-        if page and gap_level(r) == "main":
-            rows_of.setdefault(page, []).append(r)
-    ready = []
-    for page, depth in sorted(depths.items()):
-        mine = rows_of.get(page, [])
-        if (depth in MAIN_ONLY_DEPTHS and any(r.get("status") == "fixed" for r in mine)
-                and not any(r.get("status") == "confirmed" for r in mine) and not open_main_by_feature.get(page)):
-            ready.append(page)
-    return ready
+def features_main_decided(depths, open_main_by_feature):
+    """Feature page ids whose main flow is decided: no main question is open. The book of such a
+    feature is ready for its proof rows (write-proofs feature mode), before any code."""
+    return [page for page in sorted(depths) if not open_main_by_feature.get(page)]
+
+
+def features_ready_for_edge(depths, open_main_by_feature):
+    """Feature page ids at depth small whose main flow is decided (features_main_decided). Edge opens
+    once the main questions are answered, not once the main gaps are fixed (agreed 2026-11-03), so edge
+    proof rows can be written before any code. /next-step then asks to open edge."""
+    return [page for page in features_main_decided(depths, open_main_by_feature) if depths[page] in MAIN_ONLY_DEPTHS]

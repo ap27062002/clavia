@@ -37,6 +37,15 @@ TODAY_TABLES = {
     "open": "id | point | one-way door | claims",
 }
 ROLES = ["changes", "reads", "not touched"]
+# A claim that the platform or an outside API cannot do something. A type, a schema or a doc
+# with no field for X does not prove the call refuses X: one real call and its answer does (T14).
+LIMIT_CLAIM = re.compile(
+    r"\b(?:platform|api|endpoint|vendor|sdk|outside service|external service)\b.*?"
+    r"\b(?:cannot|can't|can not|does not (?:accept|support|allow|take)|doesn't (?:accept|support|allow|take)"
+    r"|will not (?:accept|take)|not supported|has no way|refuses|rejects|is not able)\b", re.I)
+# a source that cites a saved real call in the slice folder: call:<file> "quote from the answer"
+CALL_ALIAS = "call"
+UNPROVEN = "unproven:"
 AGREE = ["yes", "no", "not-in-book"]
 # hidden link kinds: every kind must be searched, even when nothing is found
 HIDDEN_KINDS = {

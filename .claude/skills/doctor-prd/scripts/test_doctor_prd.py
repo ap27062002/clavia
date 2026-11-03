@@ -60,7 +60,7 @@ def make_repo():
     with open(os.path.join(root, "prd-work", "notes", "later.md"), "w") as fh:
         fh.write("later\n")
     _git(root, "add", "-A")
-    _git(root, "commit", "-q", "-m", "Nightly review: part-2-tasks, 2026-10-28")
+    _git(root, "commit", "-q", "-m", "Nightly review: feat.tasks, 2026-10-28")
     os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(root, "product-book.json")
     tracker = os.path.join(td, "tracker.json")
     shutil.copy(os.path.join(FIXTURES, "tracker.json"), tracker)
@@ -140,9 +140,9 @@ def test_count_unknown():
     check("as-built age from its last commit", out["as_built_days"] == 10)
     check("comment has no page (planted)", out["things_no_page"] == 1)
     check("comment.add has no page; task.export is not written", out["actions_no_page"] == 1)
-    nightly = {n["part"]: n["last_review"] for n in out["nightly"]}
-    check("part-2 had a nightly review", nightly.get("part-2-tasks") == "2026-10-20")
-    check("part-4 never had one", nightly.get("part-4-labels") is None and out["parts_never_reviewed"] == 1)
+    nightly = {n["feature"]: n["last_review"] for n in out["nightly"]}
+    check("feat.tasks had a nightly review", nightly.get("feat.tasks") == "2026-10-20")
+    check("feat.labels never had one", nightly.get("feat.labels") is None and out["features_never_reviewed"] == 1)
 
 
 def test_count_sync():
@@ -183,6 +183,18 @@ def test_make_health():
     check("run: skill version", h["run"]["skill_version"].startswith("git:"))
     check("lookup walks lists", mh.lookup(h, "features.0.things") == 1)
     check("first run has no last", h["last"] == {})
+    check("proofs: a feature whose rules all have a proof row is not listed to write",
+          h["proofs"]["features_to_write"] == [] and h["pm"]["features_ready_for_edge"] == [])
+    page = os.path.join(root, "prd", "proofs.md")
+    with open(page) as fh:
+        kept = fh.read()
+    with open(page, "w") as fh:
+        fh.write(kept.replace("| task.create.r.needs-project |", "| task.create.r.due-date-in-past |"))
+    h3 = mh.make_health(root, FOLDERS, TODAY, tracker, check_out, "git:abc files:12345678")
+    check("planted: a decided feature whose rule lost its proof row is listed to write",
+          h3["proofs"]["features_to_write"] == ["feat.tasks"])
+    with open(page, "w") as fh:
+        fh.write(kept)
     # A second run reads the first run's numbers as `last`.
     work = os.path.join(root, "prd-work")
     os.makedirs(os.path.join(work, "doctor", "2026-10-28"))

@@ -92,6 +92,8 @@ slices_in_module = fix_group_common.slices_in_module
 ticket_status_key = fix_group_common.ticket_status_key
 ticket_book_id = fix_group_common.ticket_book_id
 ticket_field = fix_group_common.ticket_field
+# The rows one ticket holds: a slice's main rows, and '<slice>-edge' for its edge rows (write-prd levels.py).
+slice_rows = fix_group_common.levels.slice_rows
 
 
 def read_json(p):

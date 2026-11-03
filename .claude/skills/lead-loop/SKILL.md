@@ -5,7 +5,7 @@ description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying t
 
 # lead-loop
 
-`/lead-loop [--module <name>] [--mode now|nightly] [--part <part>]`
+`/lead-loop [--module <name>] [--mode now|nightly] [--feature <feature id>]`
 
 Folder names like `<book>/` and `<work>/` come from `product-book.json` (`folders.*`). Atlas ids come
 from its `atlas.*` keys; a missing key stops the script and names the key. `<plugin>` is the folder
@@ -58,7 +58,19 @@ gap list must never reach Atlas.
 
 ### Stage 2 — sync (book → Atlas)
 
-For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
+**By feature, when `atlas.fields.feature` is set** (the shape to use): one feature page at a time.
+1. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feat.x>`
+   lists the slices with no good title. 1 agent with `<plugin>/skills/dev-loop/agents/ticket-titler.md`
+   writes them into `<work>/gaps/titles.json`; commit that file.
+2. `sync_atlas.py plan-feature --work <work> --book <book> --feature <feat.x> --project-id <id>
+   --existing <existing.json> --live-fields <live-fields.json>` prints the calls: the feature ticket,
+   then one work ticket per slice right under it, titled `Feature | Scope | Screen › Control | What`
+   (the scope and the screen are left out when they repeat the feature or no row reaches a screen).
+   It refuses while a slice has no good title.
+3. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
+   <earlier replies...>` swaps each `{{key:...}}` parent for the key Atlas gave it.
+
+By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
 <existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
 never only in the title). `--existing` is the project's tickets as `list_issues` returns them,
@@ -74,7 +86,7 @@ the report — it never fails the whole run over a sibling skill that is still i
 
 `python3 <plugin>/skills/lead-loop/scripts/reconcile.py --work <work> --module <name> --atlas-issues issues.json
 [--book-slices <book>/generated/slices.md] [--book <book>/] [--check-report check.json]`. Builds one
-row per slice: the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
+row per slice (a `<slice>-edge` ticket is matched to its slice's edge rows): the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
 status (`unchecked` when none matches), and the book's own slice row (`unchecked` when
 `slices.md` has no row for it yet — true for most slices before write-back has run on them). Reports, never writes:
 - `missing_in_atlas` — a slice with a confirmed gap row but no matching Atlas issue. A slice whose rows are all dropped (fixed, or rejected by scan-gaps) is not listed.
@@ -102,7 +114,8 @@ straight (the book rules "one fact, one home") — never a second way of detecti
 ### Stage 4 — close-done
 
 `python3 <plugin>/skills/lead-loop/scripts/close_done.py --work <work> --atlas-issues issues.json --date <today>`. For every
-issue whose status is Done: marks its slice's `confirmed` gap rows `dropped`, with reason
+issue whose status is Done: marks the `confirmed` gap rows its ticket holds `dropped` (a slice's main
+rows, or its edge rows for a `<slice>-edge` ticket, write-prd `levels.slice_rows`), with reason
 `fixed: <ticket key> (<date>)`, through the `done/<part>.json` file that owns each row, then
 reruns `scan-gaps`'s own `join.py` to rebuild `gaps.json`/`gaps.md` — never a hand edit of
 `gaps.json` itself (the book rules: "nothing edits gaps.json by hand").
@@ -115,7 +128,7 @@ reruns `scan-gaps`'s own `join.py` to rebuild `gaps.json`/`gaps.md` — never a 
 
 ### Stage 5 — dispatch
 
-`python3 <plugin>/skills/lead-loop/scripts/dispatch.py --atlas-issues issues.json`. Lists Dev Todo / Design Todo tickets with no
+`python3 <plugin>/skills/lead-loop/scripts/dispatch.py --atlas-issues issues.json`. Lists Dev Todo tickets with no
 assignee, grouped by Area. **Suggests only — never calls an Atlas write, never assigns a
 person.** A person reads the list and hands tickets out by hand.
 
@@ -138,11 +151,21 @@ filed — a single loop's own run never sees both.
 
 ## Nightly mode
 
-`--mode nightly` is for a cloud schedule with no person there. It writes files and opens one PR.
-It **never writes to Atlas**, never files GitHub issues, never calls the live backend, and never
-changes the app's code. The stages that talk to other systems (2 sync, 3 reconcile,
-4 close-done, 5 dispatch, and improve-loop) run in the morning, with `--mode now`, after a
-person merges the night's PR.
+`--mode nightly` is for a schedule with no person there. Each night reviews one feature of the
+book deeply, against the book and the code, and keeps every real problem, big or small. It writes
+files and opens one PR. It never asks a question: a step that fails is written in `report.json`
+and the run goes on.
+
+It runs in a fresh worktree of the default branch, on branch `nightly/<date>`, never in a
+person's checkout: it never changes their files, branch or stash. N0 refuses any other branch,
+and refuses when `origin/nightly/<date>` exists (tonight already ran).
+
+It **never writes to Atlas**, never files GitHub issues, never changes the app's code, never edits
+the plugin's skills (a skill problem is an N6 line), never decides a one-way door, and never
+merges. It calls the test tenant only in N4's rows step: it makes Test Studio cases, runs them, and
+runs the backend test rows. It never calls a live tenant. The stages that talk to other systems
+(2 sync, 3 reconcile, 4 close-done, 5 dispatch, and improve-loop) run in the morning, with
+`--mode now`, after a person merges the night's PR.
 
 All scratch files go in `<work>/nightly/<date>/`, which is never committed. N0 refuses to start until the app's `.gitignore` has a `<work>/nightly/` line, and names the line to add.
 
@@ -150,16 +173,55 @@ All scratch files go in `<work>/nightly/<date>/`, which is never committed. N0 r
 app's merged PRs and files `self-improve` issues and skill PRs at night. The rule above is for
 lead-loop's own stages only.
 
+**Which feature.** The features are the book's live feature pages. With no `--feature`, N0 picks
+the one reviewed longest ago: a feature never reviewed first, then the oldest, then book order.
+So N features take N nights, every night reviews one, and none is left out. A review is the
+commit `Nightly review: <feature>, <date>` that N0 makes; N0 reads them on the default branch and
+on every pushed `nightly/*` branch (so the setup runs `git fetch origin` first), and a PR not
+merged yet still counts.
+
 | # | Step | What runs |
 |---|---|---|
-| N0 | pick the part | `python3 <plugin>/skills/lead-loop/scripts/pick_part.py --book <book> --date <today> --report <work>/nightly/<date>/report.json` (add `--part <part>` when `--part` is given). It prints the part, or `cleanup-only`, and creates `report.json` with `date`, `part` and empty `counts`, `failures` and `not_written`. An existing report keeps its counts. `cleanup-only` skips N1-N3 |
-| N1 | rescan | stage 1 above, narrowed to the part, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py find --book <book> --part <part> -- --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings`: it runs scan-gaps' `find.py` on the book with one `--only <thing>` per thing folder under `<book>/<part>/` (a folder name is the thing's id, the prefix of every id on its pages). Run it as written; never copy its flags into a shell variable. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. Then confirm them, with scan-gaps' own steps 2 to 4 on the scratch folder: `new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part>` (the todo/ folder then holds only the new candidates), scan-gaps' `chunk.py` on the scratch folder, one agent per todo file with scan-gaps' `agents/gap-confirmer.md` (all in one message, writing to the scratch `done/`), `join.py` and `check.py --draft` on the scratch folder, then 1 fresh agent with scan-gaps' `agents/gap-reviewer.md` on `pick_sample.py <scratch> --round 1` (refuted rows go back once, then `join.py` again). Then `new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --work <work> --date <date> --report <report.json>`: it copies the new rows that were checked (confirmed or dropped) into `<work>/gaps/done/<part>-nightly-<date>-confirmed.json` and sets `counts.confirmed_gaps`, `counts.dropped_candidates` and `counts.candidates_left`. Then scan-gaps' `join.py <work>/gaps`. A row still `candidate` is never copied; the PR names how many are left |
-| N2 | code review | 4 agents with `agents/code-finder.md`, one per job (`edge-cases`, `mirrors`, `not-in-book`, `repeated-code`), started in one message. `not-in-book` reads code to book: what the code does that no book row says. Then 1 fresh agent with `agents/code-judge.md`; it runs `code_findings.py --work <work> --part <part> --date <date> --judged <judged.json> --report <report.json>`. A re-run for the same night adds nothing ("already written"), and adds 0 to `counts.gap_rows`. One bad finding (even one with no `id`) is refused and listed; the rest are written. A kept `not-in-book` finding is also listed in `<work>/nightly/<date>/not-in-book.json`, for N3. At most 20 of them a night; the rest wait for the part's next night. Then scan-gaps' `join.py` |
-| N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on `<book>/<part>/` only. It writes `<work>/nightly/<date>/review.md`, whose header has the line `today rows sampled: <read> of <total>`. When the part has more than 150 `today` rows, start 2 fresh agents in one message instead: one for pass 4 alone, writing `review-facts.md` there, and one for the other passes, writing `review.md`. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then write each entry of `not-in-book.json` into the book, on its `book_id` page: a `today` rule (or a ripple or part-way row) whose source is the entry's code quote, never `decided`, because the code may be wrong. It becomes a `q.<slug>` question, with its rule `unknown`, when it looks like a bug, its severity is `privacy`, `law` or `one-way-door`, or it cannot be undone. Each rule and question names `level: main` or `level: edge` (write-prd CONTRACT.md K79). Then `build.py <book>` |
-| N4 | checks | `check.py <book>` with no flags (0 blocking, or the PR is a draft); `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --repoint` when the app has a backend |
+| N0 | pick the feature | `python3 <plugin>/skills/lead-loop/scripts/pick_feature.py --book <book> --date <today> --report <work>/nightly/<date>/report.json` (add `--feature <feature id>` when `--feature` is given). It prints the feature, makes the night's review commit, and creates `report.json` with `date`, `feature`, `part` (the folder of the feature page), `pages` (the feature page, its action pages, their thing pages, and the screen pages whose controls call its actions) and empty `counts`, `failures` and `not_written`. An existing report keeps its keys. Every later step reads the feature and its pages from `report.json` |
+| N1 | rescan | stage 1 above, narrowed to the feature, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py find --book <book> --report <work>/nightly/<date>/report.json -- --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings`: it runs scan-gaps' `find.py` on the book with one `--only` per id of the feature (the feature, its actions, their things), then keeps only the candidates whose home feature is tonight's. Run it as written; never copy its flags into a shell variable. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. Then confirm them, with scan-gaps' own steps 2 to 4 on the scratch folder: `new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json` (the todo/ folder then holds only the new candidates), scan-gaps' `chunk.py` on the scratch folder, one agent per todo file with scan-gaps' `agents/gap-confirmer.md` (all in one message, writing to the scratch `done/`), `join.py` and `check.py --draft` on the scratch folder, then 1 fresh agent with scan-gaps' `agents/gap-reviewer.md` on `pick_sample.py <scratch> --round 1` (refuted rows go back once, then `join.py` again). Then `new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --work <work> --report <report.json>`: it copies the new rows that were checked (confirmed or dropped) into `<work>/gaps/done/<feature>-nightly-<date>-confirmed.json` and sets `counts.confirmed_gaps`, `counts.dropped_candidates` and `counts.candidates_left`. Then scan-gaps' `join.py <work>/gaps`. A row still `candidate` is never copied; the PR names how many are left |
+| N2 | code review | 5 agents with `agents/code-finder.md`, one per job (`edge-cases`, `mirrors`, `not-in-book`, `repeated-code`, `flow`), started in one message. Each reads the feature's pages and the code they name, and follows the code wherever it goes. `not-in-book` reads code to book: what the code does that no book row says. `flow` walks each step of the feature from the screen to the stored data and back. Every finding has `fix_size`, `touches` and `user_impact`. Then 1 fresh agent with `agents/code-judge.md`; it never drops a finding because the fix is big, and it runs `code_findings.py --work <work> --judged <judged.json> --report <report.json>`. There is no cap: every kept finding is written, and listed in the PR, biggest fix first. A re-run for the same night adds nothing ("already written"), and adds 0 to `counts.gap_rows`. One bad finding (even one with no `id`) is refused and listed with its line; the rest are written. A kept `not-in-book` finding is also listed in `<work>/nightly/<date>/not-in-book.json`, for N3. Then scan-gaps' `join.py` |
+| N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on the feature's `pages` only. It writes `<work>/nightly/<date>/review.md`, whose header has the line `today rows sampled: <read> of <total>`. When the feature has more than 150 `today` rows, start 2 fresh agents in one message instead: one for pass 4 alone, writing `review-facts.md` there, and one for the other passes, writing `review.md`. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then write each entry of `not-in-book.json` into the book, on its `book_id` page: a `today` rule (or a ripple or part-way row) whose source is the entry's code quote, never `decided`, because the code may be wrong. It becomes a `q.<slug>` question, with its rule `unknown`, when it looks like a bug, its severity is `privacy`, `law` or `one-way-door`, or it cannot be undone. Each rule and question names `level: main` or `level: edge` (write-prd CONTRACT.md K79). Then `build.py <book>` |
+| N4 | checks | `check.py <book>` with no flags (0 blocking, or the PR is a draft); `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --repoint` when the app has a backend. Then the rows: every agreed row of `<book>/proofs.md` runs, every night (see "N4 rows" below) |
 | N5 | cleanup | See below. Each one is its own commit |
 | N6 | learn | `python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice gaps --skill lead-loop --step <N-step> --what "..." --fix "..."` for each step that hit a problem; one line per book error from N2, naming its `missed_by` step |
-| N7 | PR | First `python3 <plugin>/skills/lead-loop/scripts/merge_main.py --book <book> --report <work>/nightly/<date>/report.json`: it runs `git fetch origin <default branch>` and merges it, so the PR is not stale. When only built files conflict (`<book>/generated/`, `<book>/answers/`, `<book>/00-contents.md`), it takes main's version, reruns `build.py` and commits. When any other file conflicts, it aborts the merge and adds a failure naming the files; go on and open the PR as before. Then `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. On a night with a part, a missing review, or a sample line below the floor (at least 20%, and at least 30), is a failed N3 step and a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Kept items are "kept" lines, never a draft. The commands in `nightly.after_merge` are listed under "After merge, run". The body ends with a `**Found or missed:** found.` line, so the app's "found or missed" PR check passes. Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
+| N7 | PR | First `python3 <plugin>/skills/lead-loop/scripts/merge_main.py --book <book> --report <work>/nightly/<date>/report.json`: it runs `git fetch origin <default branch>` and merges it, so the PR is not stale. When only built files conflict (`<book>/generated/`, `<book>/answers/`, `<book>/00-contents.md`), it takes main's version, reruns `build.py` and commits. When any other file conflicts, it aborts the merge and adds a failure naming the files; go on and open the PR as before. Then `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, `Nightly review: <feature>, <date>`, then `draft` or `ready`, then the body. Keep the title as it is: N0 reads it back after a squash merge. A report missing date, feature or counts is a draft. A missing review, or a sample line below the floor (at least 20%, and at least 30), is a failed N3 step and a draft. Kept items are "kept" lines, never a draft. The commands in `nightly.after_merge` are listed under "After merge, run". The body ends with a `**Found or missed:** found.` line, so the app's "found or missed" PR check passes. Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
+
+N4 rows, in order. `<night>` is `<work>/nightly/<date>/`. Test Studio checks only the screen, so a
+row's `screen:` part runs as a Test Studio case and its `stored:`, `api:` and `run:` parts run as
+dev-loop's backend test rows. plan-tasks' `test_agents` decides which (LINE.md lesson 3).
+1. `python3 <plugin>/skills/prove/scripts/all_rows.py plan --book <book> --out <night>/rows`. It prints
+   the cases to make, the case ids to run, the rows with a backend part, and the draft rows (waiting).
+2. When there are cases to make: run `/ua:app-test-create-loop` on the app with the case source
+   `<night>/rows/cases-to-make.md`. Each scenario is an agreed row, word for word, so it is already
+   approved. The loop's run contract (`tests/<app slug>/run-contract.md`) is filled once, by a person,
+   on the first run; after that the loop asks nothing. With no contract, skip this step and add the
+   failure "no Test Studio run contract: run the create loop once by hand". Then save `fetch_test_cases`
+   (a `limit` above the case count) as `<night>/rows/cases.json`, run
+   `all_rows.py cases --book <book> --cases <night>/rows/cases.json`, and run step 1 again, so the new
+   cases run tonight too.
+3. When `plan.json` lists case ids in `run`: one `run_test_cases` call with `url` (the contract's app
+   platform link) and those `ids`, the way `app-test-signoff-loop`'s "Re-run" step does: poll as
+   `app-test-triage-loop` says, at most 40 polls 20 seconds apart, then save `fetch_run_executions`
+   (`url`, `runId`, `failedOnly: false`) word for word as `<night>/rows/executions.json`.
+4. When `plan.json` lists rows in `backend`: `python3 <plugin>/skills/dev-loop/scripts/run_tests.py
+   --mode deployed --out <night>/rows/backend`. Exit 1 (a row failed) is a result. Exit 2 (nothing ran,
+   or no sign-in) is a failure of this step.
+5. `python3 <plugin>/skills/prove/scripts/all_rows.py record --book <book> --work <work> --date <date>
+   --executions <night>/rows/executions.json --results <night>/rows/backend/results.json --report
+   <night>/report.json`. Leave out a file step 3 or 4 did not write. It writes the night's report,
+   `<work>/proof-runs/<date>.md`, each run row's `last run` with that report as evidence, and one `bug`
+   line per failed row in `<work>/findings/<part>.md`. Commit these with the night's PR.
+
+A failed row is not a failed step, and the PR stays ready. It is a bug, and it comes in the one way
+(LINE.md): N1 seeds its `bug` line on the night that reviews its rule's feature, a confirmer checks the code, the gap row goes
+to Atlas in the morning sync, and check-today (S1) classes it. A row not run (no case yet, no backend
+test row for its rule, a run not settled) keeps its `last run`; the report says why. A step that
+cannot run (no contract, no sign-in, `AUTH_EXPIRED`) adds a failure for N4, and the run goes on.
 
 N5, in order:
 1. `python3 <plugin>/skills/lead-loop/scripts/close_findings.py --findings <work>/findings --date <date> --close <id>=<commit or ticket> --report <report.json>`.
@@ -196,6 +258,7 @@ found (how many rows, what kind)`.
 | `scripts/after_merge.py` | stage 0 of `--mode now`: runs the `nightly.after_merge` commands |
 | `scripts/merge_main.py` | N7: merges the default branch before push; built-file conflicts are rebuilt, any other conflict aborts |
 | `scripts/report_json.py` | adds counts, kept items and failures to the night's `report.json` |
+| `scripts/pick_feature.py` | N0: the feature reviewed longest ago, its pages, and the night's review commit |
 | `scripts/test_lead_loop.py` | fixture tests for `reconcile.py` and `close_done.py`, with planted faults |
 | `fixtures/` | a tiny `widget` module: 4 slices covering missing-in-Atlas, ticket-no-gap-row, status drift, and a clean match, laid out the same way dev-loop's `fixtures/sync-atlas/` are (`candidates.json` + `done/*.json`, joined by `join.py`) |
 | `fixtures/book/` | a tiny fixture book (one `widget.delete` page with an `old_ids` entry and a decided rule, one decision page) for `ticket_text_drift` |

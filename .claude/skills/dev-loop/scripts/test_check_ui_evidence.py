@@ -1,77 +1,101 @@
 #!/usr/bin/env python3
-"""Planted faults for check_ui_evidence.py, on the Taskboard sample app. Run: python3 test_check_ui_evidence.py"""
+"""Planted faults for check_ui_evidence.py, on the Taskboard sample book. Run: python3 test_check_ui_evidence.py
+
+The slice's rows come from the book's proofs page (prove's slice_proofs); evidence.md is keyed by proof id."""
 import contextlib
 import io
 import os
+import shutil
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import check_ui_evidence  # noqa: E402
 
-HEAD = "| id | rule | address | input | expected | message | branch |\n|---|---|---|---|---|---|---|\n"
-IMPORT_ROWS = (
-    "| ui.1 | widget.import.r.result | /widgets/import | a file of 3 good rows | 3 widgets added | import result | all ok |\n"
-    "| ui.2 | widget.import.r.result | /widgets/import | 2 good rows, 1 with no name | 2 widgets added. Not added: row 3 (Name is empty) | import result | some failed |\n"
-    "| ui.3 | widget.import.r.result | /widgets/import | 3 rows that all exist already | No widgets added. 3 widgets updated | import result | all failed |\n"
-)
+SAMPLE_BOOK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts", "fixtures", "sample-book")
+ROW = ('| {pid} | {proves} | "tasks T1 and T2 carry Urgent" | "actor.member Ben opens screen.label-admin and presses Delete on Urgent" | '
+       '"{expected}" | {oracle} | {status} | not run | none yet | n/a: written from the book |')
+SCREEN = ROW.format(pid="proof.untag", proves="label.delete.r.untag", status="agreed", oracle="screen, stored",
+                    expected="screen: the board shows T1 and T2 with no Urgent tag; stored: 0 task rows name Urgent; fail if: T3 loses Later")
+STORED = ROW.format(pid="proof.untag-stored", proves="label.delete.r.untag", status="agreed", oracle="stored",
+                    expected="stored: 0 task rows name Urgent; fail if: T3 loses Later")
 EVIDENCE_HEAD = "| row | address | expected | seen | result | attachment |\n|---|---|---|---|---|---|\n"
-EVIDENCE = (
-    "| ui.1 | http://localhost:5173/widgets/import | 3 widgets added | 3 widgets added | pass | atlas:1 |\n"
-    "| ui.2 | http://localhost:5173/widgets/import | ... | 2 widgets added. Not added: row 3 (Name is empty) | pass | atlas:2 |\n"
-    "| ui.3 | http://localhost:5173/widgets/import | ... | No widgets added. 3 widgets updated | pass | atlas:3 |\n"
-)
+GOOD_RUN = "| proof.untag | http://localhost:5173/labels | no Urgent tag | the board shows T1 and T2 with no Urgent tag | pass | atlas:1 |\n"
 
 
-def run(rows=None, evidence=None, *extra):
-    d = tempfile.mkdtemp()
-    if rows is not None:
-        open(os.path.join(d, "screen-rows.md"), "w").write("## Screen rows\n\n" + rows)
+def run(rows, evidence=None, *extra):
+    root = tempfile.mkdtemp(prefix="ui-evidence-test-")
+    book = os.path.join(root, "book")
+    shutil.copytree(SAMPLE_BOOK, book)
+    page = os.path.join(book, "proofs.md")
+    head, sep, tail = open(page).read().partition("\n## Screen states")
+    open(page, "w").write(head.rstrip("\n") + "\n" + "\n".join(rows) + "\n" + sep + tail)
+    sdir = os.path.join(root, "work", "slices", "slice.label-delete")
+    os.makedirs(sdir)
+    open(os.path.join(sdir, "chg.md"), "w").write(
+        "---\nslice: slice.label-delete\n---\n```change\nid: chg.2026-11-03.label-delete\n"
+        "added: []\nchanged: [label.delete.r.untag]\nremoved: []\ndecisions: []\n```\n")
     if evidence is not None:
-        open(os.path.join(d, "evidence.md"), "w").write("## Screen\n\n" + evidence)
+        open(os.path.join(sdir, "evidence.md"), "w").write("## Screen\n\n" + evidence)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        code = check_ui_evidence.main(["--slice-dir", d, *extra])
+        code = check_ui_evidence.main(["--book", book, "--slice-dir", sdir, *extra])
     return code, out.getvalue()
 
 
-code, out = run(HEAD + IMPORT_ROWS, EVIDENCE_HEAD + EVIDENCE)
+code, out = run([SCREEN, STORED], EVIDENCE_HEAD + GOOD_RUN)
 assert code == 0, out
-print("ok    three runs of a built message, each from an address with its text recorded, pass")
+print("ok    a screen row with a run that has an address and the screen text passes; a stored row needs no run here")
 
-code, out = run(HEAD + IMPORT_ROWS.splitlines(True)[0], EVIDENCE_HEAD + EVIDENCE.splitlines(True)[0])
-assert code == 1 and "'some failed'" in out and "'all failed'" in out, out
-print("ok    planted: a built message run only where every item works is refused, naming both missing runs")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("http://localhost:5173/labels", ""))
+assert code == 1 and "proof.untag: evidence.md records no address" in out, out
+print("ok    planted: a run with no start address is refused")
 
-code, out = run(HEAD + "| ui.4 | widget.list.r.empty | the widget list | no widgets | No widgets yet | | |\n", None, "--rows-only")
-assert code == 1 and "ui.4: no start address" in out, out
-print("ok    planted: a screen row with no start address is refused before the build")
-
-code, out = run(HEAD + "| ui.4 | widget.list.r.empty | /widgets | no widgets | No widgets yet | | |\n", None, "--rows-only")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("http://localhost:5173/labels", "/labels"))
 assert code == 0, out
-print("ok    the same row with an address passes before the build")
+print("ok    a /path is an address too")
 
-no_seen = EVIDENCE.replace("| 3 widgets added | 3 widgets added | pass", "| 3 widgets added |  | pass")
-code, out = run(HEAD + IMPORT_ROWS, EVIDENCE_HEAD + no_seen)
-assert code == 1 and "ui.1: evidence.md records no text the screen showed" in out, out
-print("ok    planted: a pass with no text seen on the screen is refused")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("the board shows T1 and T2 with no Urgent tag", "Urgent still shows on T1"))
+assert code == 1 and "proof.untag: recorded pass, but the text seen does not hold the screen: part" in out, out
+print("ok    planted: a pass whose seen text is not the screen: part is refused")
 
-no_address = EVIDENCE.replace("| ui.3 | http://localhost:5173/widgets/import |", "| ui.3 | |")
-code, out = run(HEAD + IMPORT_ROWS, EVIDENCE_HEAD + no_address)
-assert code == 1 and "ui.3: evidence.md records no address" in out, out
-print("ok    planted: a run with no start address recorded is refused")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("the board shows T1 and T2 with no Urgent tag",
+                                                           "Urgent still shows on T1").replace("| pass |", "| fail |"))
+assert code == 0, out
+print("ok    a fail may show other text")
 
-wrong_text = EVIDENCE.replace("| No widgets added. 3 widgets updated | pass", "| Nobody was added | pass")
-code, out = run(HEAD + IMPORT_ROWS, EVIDENCE_HEAD + wrong_text)
-assert code == 1 and "ui.3: recorded pass, but the text seen does not hold the expected text" in out, out
-print("ok    planted: a pass whose seen text is not the expected text is refused")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("the board shows T1 and T2 with no Urgent tag", ""))
+assert code == 1 and "proof.untag: evidence.md records no text the screen showed" in out, out
+print("ok    planted: a run with no text seen is refused")
 
-code, out = run(HEAD + IMPORT_ROWS, EVIDENCE_HEAD + EVIDENCE.splitlines(True)[0])
-assert code == 1 and "ui.2: no run in evidence.md" in out, out
-print("ok    planted: a screen row with no run in evidence.md is refused")
+code, out = run([SCREEN], EVIDENCE_HEAD)
+assert code == 1 and "proof.untag: no run in evidence.md" in out, out
+print("ok    planted: a screen row with no run is refused")
 
-code, out = run(None, None)
-assert code == 1 and "no screen-rows.md" in out, out
-print("ok    planted: a screen change with no screen rows is refused")
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("proof.untag", "ui.1"))
+assert code == 1 and "proof.untag: no run in evidence.md" in out, out
+print("ok    planted: a run keyed by an old screen-row id, not the proof id, does not count")
+
+code, out = run([SCREEN], None)
+assert code == 1 and "no evidence.md" in out, out
+print("ok    planted: a screen change with no evidence.md is refused")
+
+code, out = run([SCREEN, ROW.format(pid="proof.untag-more", proves="label.delete.r.untag", status="draft", oracle="screen",
+                                    expected="screen: x; fail if: y")], EVIDENCE_HEAD + GOOD_RUN)
+assert code == 1 and "proof.untag-more: not agreed yet" in out, out
+print("ok    planted: a draft row of the slice means the ticket waits for the proofs step")
+
+code, out = run([], None, "--before-build")
+assert code == 1 and "label.delete.r.untag: no agreed row proves it" in out, out
+print("ok    planted: a rule with no agreed row stops the ticket before the build")
+
+code, out = run([STORED], EVIDENCE_HEAD + GOOD_RUN)
+assert code == 1 and "no agreed row with a screen: part" in out, out
+print("ok    planted: a screen check over rows that have no screen: part is refused, not passed with nothing checked")
+
+code, out = run([STORED], None, "--before-build")
+assert code == 0, out
+print("ok    before the build, agreed rows pass for a ticket with no screen, and no evidence.md is needed")
 
 print("all check_ui_evidence tests passed")

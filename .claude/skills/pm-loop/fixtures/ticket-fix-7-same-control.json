@@ -1,7 +1,0 @@
-{
- "issue": {
-  "identifier": "FIX-7",
-  "title": "[slice.widget-delete] widget delete",
-  "description": "What is wrong today\nA widget that anything names can still be deleted.\n\nWhat it should do\nwidget.widget-delete.r.in-use: a widget that anything names cannot be deleted.\n\nPM question\nThis slice touches a one-way door (part-way, 1 gap(s)). The book says: a widget that anything names cannot be deleted.\nA. Build it as the book decided: a widget that anything names cannot be deleted. (book's answer)\nB. Keep today's behaviour: a delete is never refused.\n\nHow to check it\n1. Make a holder, try to delete the widget, see it refused.\n\nScreen\nDelete (screen.widget-list.delete) - same Delete control; its final behaviour changes\n\nWho starts\nPM"
- }
-}

@@ -50,6 +50,11 @@ def split_row(line):
     return [c.strip().replace("\\|", "|") for c in cells]
 
 
+def join_row(cells):
+    """The one way back from split_row: a table line, with a pipe inside a cell written as \\|."""
+    return "| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |"
+
+
 def tables(text):
     """Yield dicts: {heading, header, rows[list of dict], bad[list of (line, raw)], line}.
     heading = the chain of #..#### headings above the table."""

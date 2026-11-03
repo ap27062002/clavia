@@ -1,13 +1,13 @@
 ---
 name: plan-tasks
-description: Use when one slice of an app with a product book has its cases.md, decisions and proofs.md ready, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
+description: Use when one slice of an app with a product book has its cases.md and decisions ready and its proofs agreed in the book's proofs.md, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
 user-invocable: false
 ---
 
 # plan-tasks
 
 This skill turns one slice's rows and proofs into a task list that UnifyApps Headless's builder agents can run.
-It is step S5 of the line (`<plugin>/skills/LINE.md`). It reads what S1 to S4 wrote. S6 (`hand-to-nebula`) reads what it writes.
+It is step S5 of the line (`<plugin>/skills/LINE.md`). It reads what S1 to S3 wrote, and the slice's proofs in `<book>/proofs.md`. S6 (`hand-to-nebula`) reads what it writes.
 
 In three sentences:
 1. Before any task is listed, a script counts the rows and proofs, and the planner weighs the job: the feature's depth, which rows need no build, and which objects, automations, pages and data moves the rest reach; `weigh.py` turns that into a range of tasks and saves it.
@@ -33,7 +33,7 @@ A fixed task count per size does not work: an agent can hit any count by cutting
 | build items | objects, automations and pages that must change (section 2) | the planner |
 | layers | how many of object, automation, page the items cover | `weigh.py` |
 | data moves | data move items (section 2) | the planner |
-| proofs | rows of `proofs.md` | `start.py` |
+| proofs | agreed rows of `<book>/proofs.md` that prove an id the slice touches | `start.py` |
 
 ```
 build tasks   from max(build items, ceil(rows to build / cap))  to  max(build items, rows to build x layers)
@@ -51,7 +51,7 @@ Split the proof's `oracle` cell on commas. write-proofs often joins parts, as in
 2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `ua:automation-agent`, as a test run.
 3. Both: two test tasks, one per agent, each naming the proof. Or one automation-agent task, when the screen part only reads a value the API also returns.
 
-The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-nebula imports it. P04 checks it from the proofs.md cells, without calling it (`<plugin>/skills/LINE.md`, lessons 3 and 9).
+The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-nebula imports it. P04 checks it from the cells of the book row, without calling it (`<plugin>/skills/LINE.md`, lessons 3 and 9).
 
 `weigh.py` writes the range into `tasks.md` and keeps the first one in `size-first.json`. A later range that differs is added to the `moves` list of `size-first.json`, with the counts that moved (old and new). Run `weigh.py --why "<why>"` so the move says why; P14 blocks a move with no why.
 
@@ -59,6 +59,7 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 
 - **write-prd's book reader** (`parse.py`, `ids.py`, `md.py`) for the book. plan-tasks never reads a book page itself.
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
+- **prove's `slice_proofs`** (`prove/scripts/common.py`) for the slice's proofs: the agreed rows of `<book>/proofs.md`, the draft ones, and the rules with no agreed row. plan-tasks never reads a proofs page itself.
 - **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
 - **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
 - **prove's `evidence` block** as the one record of a reading. A figure that drops work cites one by its `ev.` id; plan-tasks adds one line to it, `counts:`, which says what was counted. `readings` in prove's `common.py` reads them.
@@ -90,7 +91,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 | `cases.md` | decide-cases (S2) | yes |
 | `chg.md`, with `decisions:` in its change block | check-today (S1) | yes |
 | decisions named in `chg.md` | make-decisions (S3), in `<book>/decisions/` | yes, when named |
-| `proofs.md`, `## 1. Proofs` table `id \| rule \| kind \| oracle \| setup \| action \| expected` | write-proofs (S4) | yes |
+| `<book>/proofs.md`: the agreed rows that prove an id the slice touches (found by `slice_proofs` in prove's `common.py`) | write-proofs, in `/next-step`'s `proofs` step | yes; P20 blocks without them |
 | `limits.md` | decide-cases `scripts/find_limits.py` | yes; `check.py` blocks without it |
 | `today.md`, `hard-parts.md` | S1, S2 | read by the planner, not by scripts |
 | the book, with `part-0-front/features.md` | write-prd | yes |
@@ -117,10 +118,10 @@ All in `<work>/slices/<slice-id>/` unless said.
 The first 7 columns are the line's shape (`<plugin>/skills/LINE.md`, S5). The last 4 are plan-tasks' own; hand-to-nebula ignores them.
 
 - `id` is `task:<plain words>`. The colon keeps it apart from book ids (a book can have a thing called `task`).
-- `task`: what must be true when it is done, in one sentence.
+- `task`: what must be true when it is done, in one sentence. A test task says what its proof's `expected` says, in the row's own words.
 - `side`: `backend` (object, automation), `frontend` (page), `test`, or `move` (data move). Never two: a change on both sides is two tasks. A data move has its own side because hand-to-nebula (S6) builds the one-off but never runs it; only release-to-test (S7) runs it, after the person's answer (a move put in a build brief would run in S6, before S7).
 - `entity`: `<kind>: <name>`. Kinds: `object`, `record`, `automation`, `code-app`, `app`, `page`, `test`. A build or data move task uses an entity from section 2, word for word. Several tasks on one code app all use the same entity (`code-app: Taskboard app`); name each task's file in its `task` cell ("in `<frontend>/src/pages/Projects.tsx`, ..."), never in the entity. hand-to-nebula puts the tasks of one code app in one brief by this entity.
-- `rows`, `proofs`, `needs`: ids split by `, `, or `none`. **Every task names at least one proof**, and that proof locks one of the task's rows. `needs` holds task ids only.
+- `rows`, `proofs`, `needs`: ids split by `, `, or `none`. **Every task names at least one proof**, and that proof proves one of the task's rows. `needs` holds task ids only.
 - `layer`: object, automation, page, data move, test. A task that moves or fixes old rows is layer `data move`, even when its entity is an automation (section 2 names it as `data move`, and P06 holds the task to it).
 - `agent`, by entity kind: `object` and `record` `ua:fde-agent`; `automation` `ua:automation-agent`; `code-app` `ua:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `ua:app-agent`; `test` by "Which agent runs a test": `ua:test-author-agent` for the screen, `ua:automation-agent` for a test run on the test tenant. hand-to-nebula sends each test task to the agent this cell names.
 - `scale`: paging, a tree read, a limit number and what replaces it, or `none: <reason>`.
@@ -160,9 +161,9 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P01 | yes | front matter (`slice:` included), headings and table headers are right |
 | P17 | yes | every task id is `task:<plain-words>` and used once |
 | P02 | yes | every row to cover has a task: a build or data move task names it, or section 4 names it with a test task that names it too |
-| P03 | yes | every task names at least one row or proof, and only rows and proofs of this slice. A `ripple` proof locks an old rule that is not a row to cover; a task that names the proof may also name that rule |
-| P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the UnifyApps Headless agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the oracle parts, setup and action |
-| P05 | yes | every task names a proof that locks one of its rows; every proof has one test task, or two when it needs both test agents; a test task proves one proof |
+| P03 | yes | every task names at least one row or proof, and only rows of this slice and its agreed proof rows. A proof row may prove an old rule that is not a row to cover; a task that names the proof may also name that rule |
+| P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the UnifyApps Headless agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the book row's cells |
+| P05 | yes | every task names a proof that proves one of its rows; every proof has one test task, or two when it needs both test agents; a test task proves one proof |
 | P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task. Each section 2 `inventory id` is an id of that kind in `<work>/inventory.json` (or `new`), and each source quote is found in its file. A name typed from memory fails here, not at build time |
 | P07 | yes | the task count is inside the range; the size table matches what the script counts |
 | P08 | yes | no build task names more rows than the depth allows; no re-check more than twice that |
@@ -174,11 +175,13 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P14 | yes | `size-first.json` exists; every row in its `moves` list has a why (`weigh.py --why`); an older file with no `moves` needs `range changed: <why>` in section 6 |
 | P18 | yes | a task that makes a new helper, function, hook or component, and a section 2 item marked `new`, says `searched: <pattern> in <folders>` |
 | P19 | yes | every number in a `none:` scale, a `left out:` reason or a section 4 why cites a reading `ev.<id>` in `<slice>/evidence/` (prove's `evidence` block, with `counts:` saying what it counted); for a cost, the reading counts what the operation reads, not what it returns; an overhead is a step's own time, not its total |
-| P16 | yes | every row from `chg.md`, the decisions and `proofs.md` is in the book or added by `chg.md`; every decision `chg.md` names exists |
+| P16 | yes | every row from `chg.md` and the decisions is in the book or added by `chg.md`; every decision `chg.md` names exists |
+| P20 | yes | every rule the slice touches has an agreed row in `<book>/proofs.md`. A `draft` row, or a rule with no row, stops the step. Run the proofs step for the feature first. A rule with an open question needs no row yet, and R04 reports it |
 | P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range, with its `cost:`; in every round's file, a send-back line that rests on a number cites its reading |
-| R01 | report | rules to build that no proof locks |
+| R01 | report | rules to build that no proof proves |
 | R02 | report | depth only proposed |
 | R03 | report | tasks that wait on a person's answer |
+| R04 | report | rules that wait on an open question and so have no proof row yet |
 
 The planner fixes every blocking line, up to 5 rounds.
 
@@ -249,4 +252,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill plan-tasks`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.
+The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).

@@ -114,6 +114,12 @@ FAULTS = [
      lambda r: [edit(r, REL, "| 1,180 | ok | release/rb.3.json |", "| 1,180 | ok | release/rb.1.json |"),
                 edit(r, RB, "runs: [r1, r2]", "runs: [r1, r2, r4]"),
                 edit(r, RB, "runs: [r4, r5]", "runs: [r5]")]),
+    # the one test store: the [proof] step names an agreed row of <book>/proofs.md that the slice touches
+    ("the [proof] step names a proof that is not a row of the book", "L08",
+     lambda r: edit(r, REL, "4. [proof] Run proof.event-keeps-label-id.", "4. [proof] Run proof.no-such-proof.")),
+    ("the [proof] step names a proof that is still draft in the book", "L08",
+     lambda r: edit(r, os.path.join("book", "proofs.md"), "label_id of Later; fail if: the event has no label_id\" | stored | agreed |",
+                    "label_id of Later; fail if: the event has no label_id\" | stored | draft |")),
     ("a book id that does not exist", "L12",
      lambda r: edit(r, REL, "| task-event.f.label-name | q.task", "| task-event.f.label-title | q.task")),
     ("a release brief names another tenant", "L02",

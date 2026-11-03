@@ -116,7 +116,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
         for k in MY_DEC_KEYS:
             if not b.get(k, "").strip():
                 d4.append(f"{d['name']}: decision block has no {k}")
-        # write-proofs (S4) finds a slice's decisions by slice: and answers:
+        # review-pack finds the decision that answers a question by answers:
         ans = md.as_list(b.get("answers"))
         if not ans or not all(Q_ID.match(x) for x in ans):
             d4.append(f"{d['name']}: answers must name the q. id(s) it settles, got '{b.get('answers', '')}'")
