@@ -1,7 +1,7 @@
 {
   "automation": "6ae9156156566c7449e7fec5",
   "name": "LB | playbook.create",
-  "note": "New draft automation (not yet deployed). Input {playbook_key?} -- blank or omitted makes a server-generated key; a given key must match ^playbook-[a-z0-9]{1,40}$ (lower-case letters and digits only after the 'playbook-' prefix, no dashes, no underscores, 40 characters or fewer). Output {success, message, playbook_key, id}. Live cache read (6ae9156156566c7449e7fec5_0.json): 'Creates a blank draft playbook (version 1, no name or description) with one empty clause under General, for a caller who holds the Legal role or an Admin role. The caller becomes the owner. Refuses anyone else and writes nothing. LB-300.' The who-may-create gate (obj-lb-playbook.create.r.only-the-legal-team-creates) cannot be driven from this harness's one test user, who is Admin (so the gate passes on every row below) -- the non-Legal refusal is PROVED BY CODE READ, not by a row, same constraint noted in tests/automations/6ae182ccf0959a6e5a711f6f.json and 6ae9162c9be7ac5b0797fb4b.json. Every given playbook_key below is a fixed, compact literal (never the ${run} tag, which itself holds a dash -- e.g. '1103-031900' -- and so cannot satisfy the key's own no-dash shape); each is still unique within this file, since no two rows share one. Every created playbook is cleaned up via LB | playbook.archive (6ae182ccf0959a6e5a711f6f): action archive, then action delete -- a never-published draft is always deletable once archived (and in fact deletable before archiving too, since LB | playbook.archive's delete gate only needs published_version missing).",
+  "note": "New draft automation (not yet deployed). Input {playbook_key?} -- blank or omitted makes a server-generated key; a given key must match ^playbook-[a-z0-9]{1,40}$ (lower-case letters and digits only after the 'playbook-' prefix, no dashes, no underscores, 40 characters or fewer). Output {success, message, playbook_key, id}. Live cache read (6ae9156156566c7449e7fec5_0.json): 'Creates a blank draft playbook (version 1, no name or description) with one empty clause under General, for a caller who holds the Legal role or an Admin role. The caller becomes the owner. Refuses anyone else and writes nothing. LB-300.' The who-may-create gate (obj-lb-playbook.create.r.only-the-legal-team-creates) cannot be driven from this harness's one test user, who is Admin (so the gate passes on every row below) -- the non-Legal refusal is PROVED BY CODE READ, not by a row, same constraint noted in tests/automations/6ae182ccf0959a6e5a711f6f.json and 6ae9162c9be7ac5b0797fb4b.json. Every given playbook_key below is a fixed, compact literal (never the ${run} tag, which itself holds a dash -- e.g. '1103-031900' -- and so cannot satisfy the key's own no-dash shape); each is still unique within this file, since no two rows share one. Every created playbook is cleaned up via LB | playbook.archive (6ae182ccf0959a6e5a711f6f): action archive, then action delete -- a never-published draft is always deletable once archived (and in fact deletable before archiving too, since LB | playbook.archive's delete gate only needs published_version missing). Fixed keys because run_tests ${run} has a dash; product-book should add a dash-free run token. Because the key is fixed, every row using one (playbook-qagiven, playbook-qadupe) self-heals first: archive then delete that key with no `expect`, so a leftover from a failed cleanup never blocks this run; both calls are expected to answer `not found` on a clean tenant, which is fine since nothing is asserted on them.",
   "rows": [
     {
       "id": "given-key-makes-a-blank-draft-with-one-empty-clause-under-general",
@@ -9,6 +9,8 @@
       "ticket": "LB-300",
       "why": "Happy path (given key): the stored row is version 1, draft, no name, no description, owned by the test user, with exactly one clause row under section General and an empty title.",
       "steps": [
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qagiven", "action": "archive"}},
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qagiven", "action": "delete"}},
         {
           "call": "6ae9156156566c7449e7fec5",
           "input": {"playbook_key": "playbook-qagiven"},
@@ -73,6 +75,8 @@
       "ticket": "LB-300",
       "why": "GAP: creating with a playbook_key that already names a row is refused with a message naming it taken, and the existing row (and its clause) is left exactly as it was -- a planted bug that overwrites the existing row's clause (re-seeding a second empty clause, or clearing its name) fails the read-back after the second call.",
       "steps": [
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qadupe", "action": "archive"}},
+        {"call": "6ae182ccf0959a6e5a711f6f", "input": {"playbook_key": "playbook-qadupe", "action": "delete"}},
         {
           "call": "6ae9156156566c7449e7fec5",
           "input": {"playbook_key": "playbook-qadupe"},
