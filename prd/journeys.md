@@ -334,3 +334,17 @@ goal: start the redline of C3 again from the other side's text, and save it a se
 | 3 | obj-lb-contract-review-clause.edit-clause | actor.lawyer (Ana) | refusal: a clause with open changes | Kim's change on Term is open again, so Edit on Term is off (obj-lb-contract-review-clause.edit-clause.r.edit-waits-for-open-changes) | none |
 | 4 | obj-lb-contract-review-clause.reject-all | actor.lawyer (Ana) | change | Ana presses Reject all. Every change still open is dropped, the accepted Confidentiality change stays, and one history row is written for each change dropped | none |
 | 5 | obj-lb-document-version.finish-review | actor.lawyer (Ana) | reader | with no change open, Ana presses Finish review. A new version of C3's document is saved, one above the version saved in the first review, and no earlier version changed | none |
+
+## journey.ana-types-into-the-nda · Ana changes the NDA's words on the request page and keeps them as a version
+
+actor: actor.lawyer
+goal: change a few words of the newest version without leaving the request page, and keep the change as the next version
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-document.add | actor.lawyer (Ana) | lead-in | on RQ-1001, Ana uploads `acme-nda.docx`. A document, acme-nda, is on RQ-1001 at version 1, with a live doc behind it | none |
+| 2 | legal-document.edit-in-place | actor.lawyer (Ana) | build | Ana clicks into the Term paragraph of v1 and changes "two years" to "three years". Saving… then Saved shows above the page, and no new version and no thread line appear (legal-document.edit-in-place.r.typing-makes-no-version) | none |
+| 3 | legal-document.edit-in-place | actor.lawyer (Ben) | twice: two people, one paragraph | Ben, who read Term before Ana's save, changes it to "eighteen months". His save is refused, his words stay marked, and he is offered Use theirs or Keep mine. He picks Use theirs and sees "three years" (legal-document.edit-in-place.r.a-clash-asks-whose-words-stay) | none |
+| 4 | legal-document.edit-in-place | actor.stakeholder (Sam) | refusal: not legal | Sam opens acme-nda. Nothing is editable, and one line reads "Only the legal team edits this document." (legal-document.edit-in-place.r.who-may) | none |
+| 5 | legal-document.save-version | actor.lawyer (Ana) | reader | Ana picks Save as Version. A toast reads "Saved as v2 of acme-nda", the version menu shows v2, Our revision · Latest, and one Version line is on RQ-1001's thread (legal-document.save-version.r.save-as-version-freezes-the-live-doc) | none |
+| 6 | legal-document.edit-in-place | actor.lawyer (Ana) | reader: an older version | Ana picks v1 in the version menu. It is not editable, and the line above it says she is looking at v1 | none |

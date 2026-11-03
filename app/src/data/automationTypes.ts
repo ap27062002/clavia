@@ -470,6 +470,95 @@ export type LegalDocumentCompareResult = {
   summary?: string
 }
 
+/* ──────────────────── Legal Document | Doc API ────────────────────
+ * 6adf4d01dc9159704c386e3d · `path` is required
+ *
+ * The one way the app reaches the platform's editable-docs service (`/api/doc`): it calls
+ * the service as the person running it, and hands back the service's own answer in `body`.
+ * The service answers a refused edit with HTTP 200 too (`results[].refused`), so `ok` only
+ * says the call reached it — see `liveDoc.ts` for how an answer is read.
+ */
+export type LegalDocumentDocApiInput = {
+  /** [described] "GET | POST | PUT" */
+  method: 'GET' | 'POST' | 'PUT'
+  /** /api/doc, /api/doc/<id>/outline, .../ops, .../versions, .../snapshot?entityVersion=N */
+  path: string
+  body?: Record<string, unknown>
+}
+
+export type LegalDocumentDocApiResult = {
+  ok?: boolean
+  error?: string
+  status?: number
+  body?: Record<string, unknown>
+}
+
+/* ──────────────────── Legal Document | Save Version ────────────────────
+ * 6adf4d0a923f9d23880fb640 · `documentId` is required
+ *
+ * Freezes the document's editable doc as its next version (`POST /api/doc/<id>/versions`),
+ * adds that version to the `legal_document` row and writes an Activity line. It refuses a
+ * document it cannot version (no editable doc, out for signature, a comparison).
+ */
+export type LegalDocumentSaveVersionInput = {
+  documentId: string
+  /** Absent: the automation names it */
+  name?: string
+  /** filled in by the platform for the agent; the app never sends it */
+  caseId?: never
+}
+
+export type LegalDocumentSaveVersionResult = {
+  ok?: boolean
+  error?: string
+  documentId?: string
+  artifactId?: string
+  versionN?: number
+}
+
+/* ──────────────────── Legal Document | Approval ────────────────────
+ * 6addd575fabd1f57db8843f2 · `documentId` and `op` are required
+ *
+ * The approval of one version, kept on it as `ap`. This app uses two ops (LB-76): `replace`
+ * stops the approval waiting on an older version ("… replaced it", by `by`), and `ask` asks the
+ * same people again on the new one, with `plan` as `{ levels: [{ rule, who: [names] }], days }`.
+ * [body] op: ask | approve | changes | remind | reassign | cancel | withdraw | replace
+ */
+export type LegalDocumentApprovalInput = {
+  documentId: string
+  op: 'ask' | 'replace'
+  /** 1-based: the version the op is about */
+  version: number
+  plan?: { levels: { rule: 'any' | 'all'; who: string[] }[]; days?: number }
+  /** `replace`: what replaced it, said in the Activity line */
+  by?: string
+}
+
+export type LegalDocumentApprovalResult = {
+  ok?: boolean
+  error?: string
+}
+
+/* ──────────────────── Legal Document | Record Edit ────────────────────
+ * 6aea050cad938653b0dc1951 · `documentId` is required
+ *
+ * Called after every autosave that wrote words (LB-76): sets the document's `lastEdited`
+ * ({userId, name, at, n}) and adds at most one Activity line ("edited <title> in place") per
+ * person per document per 10 minutes. Refuses a deleted document ("This document was deleted.").
+ */
+export type LegalDocumentRecordEditInput = {
+  documentId: string
+  /** the live doc's revision after the save */
+  revision?: number
+}
+
+export type LegalDocumentRecordEditResult = {
+  ok?: boolean
+  error?: string
+  /** an Activity line was written by this call */
+  activity?: boolean
+}
+
 /* ──────────────────── Legal Intake | Change Comment ────────────────────
  * 6add009cf14ba609d4f88640 · no parameter is required, but `op` decides everything
  *

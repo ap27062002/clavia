@@ -23,6 +23,10 @@ export interface DocVersion {
   n?: number
   /** approved: the only versions Email with Outlook may attach */
   approved?: boolean
+  /** an approval waiting on this version, and who it asked (LB-76: restart it after an edit) */
+  pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
+  /** the live doc's revision this version froze: Save as Version skips one that changes nothing */
+  revision?: number
 }
 
 export interface IntakeDocument {
@@ -35,6 +39,8 @@ export interface IntakeDocument {
   signing?: string
   /** Open in Word's SharePoint file, while it is there (`liveEditorFile`) */
   editor?: { since?: number; by: string[] }
+  /** the editable doc behind it (`legal_document.artifactId`); absent for one added before /api/doc answered */
+  artifactId?: string
   versions: DocVersion[]
 }
 

@@ -22,6 +22,7 @@ import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
 import { compareInput } from '@/clavia/intake/compareRun'
+import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import RoundReview from '@/clavia/intake/RoundReview'
@@ -157,6 +158,11 @@ import {
   useSoftDeleteRequest,
   useChangeDocument,
   useCompareDocuments,
+  useSaveVersion,
+  useRestartApproval,
+  useDocApi,
+  readOutline,
+  editBlockedBy,
   unresolvedComments,
   counterpartyEdit,
   counterpartyNameEdit,
@@ -211,6 +217,8 @@ const DOWN = '<path d="m7 10 5 5 5-5"/>'
 const RIGHT = '<path d="M9 6l6 6-6 6"/>'
 const BACK = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
 const PLUS = '<path d="M12 6v12M6 12h12"/>'
+// Save as Version: a page with a tick, the version frozen
+const PAGE_TICK = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="m9 14 2 2 4-4"/>'
 const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
 // the reference's own Mention someone glyph (proto src/modules-work.js:2712)
 const AT = '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>'
@@ -379,6 +387,8 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       position: v.position,
       n: v.number,
       approved: v.approved,
+      pending: v.approval_pending,
+      revision: v.revision,
       note: v.note,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
       // `cmp` set on every redline version — even one whose rows can't be read — so Compare
@@ -399,6 +409,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       source: d.source_template,
       locked: d.locked,
       signing: d.signing_state,
+      artifactId: d.artifact_id,
       editor: liveEditorFile(d.editorFile)
         ? {
             since: lastOpenedAt(d.editorFile),
@@ -839,6 +850,13 @@ export default function RequestPage() {
   // COMPARE (LB-194), behind COMPARE_IN_VERSION_MENU: the side the dialog opens on, while open
   const [compareFrom, setCompareFrom] = useState<Side | null>(null)
   const { compareDocuments } = useCompareDocuments()
+  // EDITING IN PLACE (LB-76): the newest version's live doc, typed into by the legal side, and
+  // Save as Version to freeze it. `liveRef` saves what is typed before a version is made.
+  const { saveVersion } = useSaveVersion()
+  const { restartApproval } = useRestartApproval()
+  const { callDoc } = useDocApi()
+  const saveGate = useOneAtATime()
+  const liveRef = useRef<LiveDocHandle>(null)
   const compareGate = useOneAtATime()
   const newVersionInput = useRef<HTMLInputElement>(null)
   // Review as their changes: the rounds made on this page, by document, the one open, and the
@@ -1205,6 +1223,62 @@ export default function RequestPage() {
     refresh(ENTITY.legalDocument, ENTITY.legalActivity)
   }
 
+  /**
+   * Save as Version (LB-76): what is typed goes first, then the live doc becomes the next
+   * version. A save that would freeze the same words as the newest version is skipped
+   * (pm:answers.md "save be skipped"), and when an approval was waiting on the version before,
+   * the person is asked whether to ask for it again on the new one (pm:answers.md "ask the
+   * user that they have made a edit do they want to restart the pending approval").
+   */
+  const runSaveVersion = async (d: IntakeDocument) => {
+    const open = d.id === doc?.id ? liveRef.current : null
+    if (open && !(await open.flush())) {
+      return void toast.error('Not saved as a version', {
+        description: 'Some of your words are not saved yet. Sort that out on the page, then save the version.',
+      })
+    }
+    const last = d.versions[d.versions.length - 1] as LiveVersion | undefined
+    try {
+      const revision = open
+        ? open.revision()
+        : d.artifactId
+          ? readOutline(await callDoc({ method: 'GET', path: `/api/doc/${d.artifactId}/outline` }))?.revision
+          : undefined
+      if (revision != null && last?.revision === revision) {
+        return void toast(`Nothing has changed since v${d.versions.length}, so no new version was made.`)
+      }
+      const made = await saveVersion({ documentId: d.id })
+      const n = made.versionN ?? d.versions.length + 1
+      toast.success(`Saved as v${n} of ${d.title}`)
+      if (d.id === doc?.id) setVi(null)
+      const waiting = last?.pending
+      if (waiting && last?.position) {
+        const from = last.position
+        const names = waiting.levels.flatMap((l) => l.who).join(', ')
+        toast(`v${from} was waiting for approval from ${names}. You edited the document: ask them again on v${n}?`, {
+          duration: Infinity,
+          action: {
+            label: 'Restart approval',
+            onClick: () =>
+              void saveGate.run(async () => {
+                try {
+                  await restartApproval(d.id, from, n, { levels: waiting.levels, days: waiting.days })
+                  toast.success(`Approval asked again on v${n}`)
+                } catch (failure) {
+                  toast.error('The approval was not restarted', { description: failureMessage(failure, 'Legal Document | Approval did not finish.') })
+                }
+                refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+              }),
+          },
+          cancel: { label: 'Keep it on v' + from, onClick: () => undefined },
+        })
+      }
+    } catch (failure) {
+      toast.error('Not saved as a version', { description: failureMessage(failure, 'Legal Document | Save Version did not finish.'), duration: 12000 })
+    }
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+  }
+
   const reroute = () => routeGate.run(rerouteOnce)
 
   const rerouteOnce = async () => {
@@ -1412,6 +1486,19 @@ export default function RequestPage() {
   const latestI = doc ? doc.versions.length - 1 : 0
   const at = doc ? Math.min(vi ?? latestI, Math.max(0, latestI)) : 0
   const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
+  // Why the version on show cannot be typed into, or null when it can (legal-document.edit-in-place)
+  const editWhy =
+    doc && ver
+      ? editBlockedBy({
+          legal,
+          latest: at === latestI,
+          artifactId: doc.artifactId,
+          locked: doc.locked,
+          comparison: isComparisonDoc(doc) || isRedlineVersion(ver),
+          inWord: doc.editor ? (doc.editor.by.length ? doc.editor.by : ['someone']) : undefined,
+        })
+      : null
+  const typesHere = !!doc?.artifactId && !!ver && editWhy === null
 
   const comments = useMemo(() => commentRows ?? [], [commentRows])
   // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
@@ -1432,7 +1519,7 @@ export default function RequestPage() {
   // A VERSION WITH NO TEXT TAKES COMMENTS, BUT NOT ANCHORED ONES. One document on this tenant
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
-  const anchorable = showDocx ? docxState === 'drawn' : !!ver?.blocks?.length
+  const anchorable = typesHere || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length)
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
@@ -3083,7 +3170,23 @@ export default function RequestPage() {
                     </button>
                   </div>
                 )}
-                {showDocx && docxUrl ? (
+                {/* on the latest version, a reason it is read only (an older one has its own line above) */}
+                {editWhy && at === latestI && (
+                  <div className="rqp-live-bar is-ro" role="note">
+                    <span>{editWhy}</span>
+                  </div>
+                )}
+                {typesHere && doc.artifactId ? (
+                  <LiveDocEditor
+                    key={doc.id}
+                    artifactId={doc.artifactId}
+                    documentId={doc.id}
+                    docxUrl={docxUrl}
+                    pageRef={pageRef}
+                    handle={liveRef}
+                    onActivity={() => refresh(ENTITY.legalActivity)}
+                  />
+                ) : showDocx && docxUrl ? (
                   <div className="rqp-docx" ref={pageRef}>
                     <DocxPreview url={docxUrl} onState={(state) => setDocx({ url: docxUrl, state })} />
                   </div>
@@ -3340,6 +3443,19 @@ export default function RequestPage() {
                     },
                   },
                 ]),
+            // SAVE AS VERSION (LB-76): freezes the live doc as the next version. The legal side only,
+            // on a document with a live doc that is not out for signature and is not a comparison —
+            // the cases Legal Document | Save Version refuses anyway, kept out of the menu here
+            ...(legal && md.artifactId && !md.locked && !isComparisonDoc(md)
+              ? [
+                  {
+                    key: 'save-version',
+                    lead: <span className="rqp-ver-add"><I d={PAGE_TICK} size={13} /></span>,
+                    name: 'Save as Version',
+                    run: () => void saveGate.run(() => runSaveVersion(md)),
+                  },
+                ]
+              : []),
             // COMPARE IS IN THE MENU BUT HIDDEN (LB-194): bound to `Legal Document | Compare`,
             // and off until `/api/doc` answers on the tenant and the book has it in. As in the
             // reference, the new side starts on the document's latest version, the old on the one before.

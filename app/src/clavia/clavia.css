@@ -2978,6 +2978,32 @@ body[data-bare] .br-pane { display: none; }
 .rqp-page mark { background: #FBF0CF; color: var(--text); border-radius: 3px; padding: 0 2px; }
 .rqp-old { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 720px; margin: 0 auto 14px; padding: 9px 14px; border-radius: 10px; background: #FBF7EE; font-size: 13px; color: #6B5320; }
 .rqp-old[hidden] { display: none; }
+/* editing in place (LB-76): a line above the page only for a clash, a refusal, or why it is read only */
+.rqp-live-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto 10px; padding: 6px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12.5px; color: var(--text-soft); }
+.rqp-live-bar > span { flex: 1; }
+.rqp-live-bar.is-ro { position: static; background: #F6F4F0; box-shadow: none; }
+.rqp-live-bar.is-conflict { background: #FBF7EE; color: #6B5320; box-shadow: none; }
+.rqp-live-bar.is-failed { background: #FBEDEC; color: #8A2A22; box-shadow: none; }
+.rqp-live [data-conflict] { box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }
+.rqp-live .rqp-live-fixed { color: var(--text-soft); white-space: pre-wrap; cursor: default; }
+.rqp-live-note { color: var(--text-soft); }
+.rqp-live-wrap { position: relative; }
+.rqp-live-tb .doc-tb-b { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text); font-size: 13.5px; cursor: pointer; }
+.rqp-live-tb .doc-tb-b:hover, .rqp-live-tb .doc-tb-b[aria-pressed="true"] { background: var(--tint, rgba(132,115,71,.12)); }
+/* the moment of saving, said quietly in the page's corner; nothing over the page at rest */
+.rqp-live-saved { position: absolute; top: 10px; right: 16px; z-index: 2; font-size: 12px; color: var(--text-faint, #9a958c); pointer-events: none; }
+/* the reference's doc-tb, floating over the selected words (clavia-main artifacts.css .doc-pop) */
+.rqp-live-tb { position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(31,27,20,.12); }
+.rqp-live[contenteditable="true"] { outline: 0; cursor: text; }
+.rqp-live h2 { font-size: 22px; font-weight: 600; margin: 18px 0 8px; }
+.rqp-live h3 { font-size: 18px; font-weight: 600; margin: 16px 0 6px; }
+.rqp-live h4 { font-size: 15.5px; font-weight: 600; margin: 14px 0 6px; }
+.rqp-live p, .rqp-live li { font-size: 14.5px; line-height: 1.65; }
+.rqp-live p { margin: 0 0 10px; }
+.rqp-live ul, .rqp-live ol { margin: 0 0 10px; padding-left: 22px; }
+.rqp-live blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--line); color: var(--text-soft); }
+.rqp-live a { color: inherit; text-decoration: underline; }
+.rqp-live code { font-family: ui-monospace, monospace; font-size: .92em; }
 .rqp-right--empty { display: grid; place-items: center; }
 .rqp-none { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 340px; padding: 24px; text-align: center; }
 .rqp-none-ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 6px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }

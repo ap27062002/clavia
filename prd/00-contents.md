@@ -144,9 +144,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 5 | 0 | 2 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 11 | 3 | 8 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
 | [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 6 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
+| [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | draft | 7 | 1 | 3 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 7 | 0 | 2 |
@@ -271,9 +273,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [All four Playbooks features are written at full depth](decisions/dec.2026-11-02.playbooks-depth.md) | dec.2026-11-02.playbooks-depth | decision | agreed | 0 | 0 | 0 |
 | [The assignee or a legal admin moves a request's status, completes it and sets its due date; only a legal admin assigns it](decisions/dec.2026-11-02.who-may-change-a-request.md) | dec.2026-11-02.who-may-change-a-request | decision | agreed | 0 | 0 | 0 |
 | [The server checks every playbook write, only the Legal team creates, and an owner or a Legal Admin may hand a playbook over](decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md) | dec.2026-11-02.who-may-see-and-change-a-playbook | decision | agreed | 0 | 0 | 0 |
+| [The newest version of a request's document is typed into in place and saves as you type; Save as Version freezes it](decisions/dec.2026-11-03.a-document-is-typed-into-in-place.md) | dec.2026-11-03.a-document-is-typed-into-in-place | decision | agreed | 0 | 0 | 0 |
 | [On the Playbooks screens a person the users lookup gives no name reads Unknown user, whoever they are; a name still loading shows no words](decisions/dec.2026-11-03.a-person-with-no-name-reads-unknown-user.md) | dec.2026-11-03.a-person-with-no-name-reads-unknown-user | decision | agreed | 0 | 0 | 0 |
+| [After an edit is saved as a version, the person is asked whether to ask for a waiting approval again](decisions/dec.2026-11-03.an-edit-asks-before-restarting-an-approval.md) | dec.2026-11-03.an-edit-asks-before-restarting-an-approval | decision | agreed | 0 | 0 | 0 |
+| [Every in-place save records its editor, and editing adds one Activity line per burst](decisions/dec.2026-11-03.each-edit-records-its-editor.md) | dec.2026-11-03.each-edit-records-its-editor | decision | agreed | 0 | 0 | 0 |
+| [Only the legal side types into a request's document; everyone else reads it with a line that says why](decisions/dec.2026-11-03.only-legal-types-into-a-document.md) | dec.2026-11-03.only-legal-types-into-a-document | decision | agreed | 0 | 0 | 0 |
 | [The Playbooks list says what went wrong, and a row's Copy Link and Download follow the playbook's state and owner](decisions/dec.2026-11-03.playbooks-list-honest-and-row-menu.md) | dec.2026-11-03.playbooks-list-honest-and-row-menu | decision | agreed | 0 | 0 | 0 |
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
+| [Words typed in place that a save can never take are lost, and the page says so](decisions/dec.2026-11-03.words-a-save-cannot-take-are-lost.md) | dec.2026-11-03.words-a-save-cannot-take-are-lost | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
