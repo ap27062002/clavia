@@ -6591,3 +6591,61 @@ body > .cc-panel {
 .cv-copilot .MuiAutocompleteOption-root:hover,
 .cv-copilot .MuiAutocompleteOption-root.Mui-focused,
 .cv-copilot .MuiAutocompleteOption-root[aria-selected="true"] { background: var(--tint) !important; color: var(--text) !important; }
+
+/* ── Send for signature (LB-286): the dialog "Select docs for signature" opens, drawn after the
+   PM's Clavia artifact — a Documents box, then the signers level by level, ours locked ── */
+.rqp-sigsel { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font: inherit; font-size: 13px; color: var(--text); cursor: pointer; white-space: nowrap; }
+.rqp-sigsel:hover { border-color: var(--line-strong); }
+.rqp-sigsel svg { color: var(--text-soft); }
+.sig-dlg { width: min(640px, calc(100vw - 32px)); }
+.sig-t { font-family: inherit; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.sig-body { gap: 20px; padding-top: 10px; }
+.sig-sec { display: flex; flex-direction: column; gap: 10px; }
+.sig-h { font-size: 14px; color: var(--text-soft); }
+.sig-box { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sig-doc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.sig-doc .mx-tile { flex: none; transform: scale(.85); }
+.sig-doc-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+.sig-doc-pick:disabled { cursor: default; }
+.sig-doc-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.sig-chev { display: inline-grid; place-items: center; color: var(--text-faint); }
+.sig-ver { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border: 1px solid #CFE6D7; border-radius: 8px; background: #E8F3EC; font: inherit; font-size: 13px; font-weight: 600; color: #22663F; cursor: pointer; }
+.sig-ver .sig-chev { color: #22663F; }
+.sig-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
+.sig-icon:hover { background: #F3F1ED; color: var(--text); }
+.sig-add { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 18px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--text-soft); cursor: pointer; border-radius: 0 0 12px 12px; }
+.sig-add:hover { color: var(--text); background: #FAF9F6; }
+.sig-box > .sig-doc:last-child { border-bottom: 0; }
+.sig-none { margin: 0; padding: 13px 16px; font-size: 13px; color: var(--text-faint); }
+.sig-level { display: flex; flex-direction: column; gap: 8px; }
+.sig-level-h { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.sig-level-h b { flex: 1; min-width: 0; font-weight: 500; color: var(--text); }
+.sig-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #1F1F22; color: #fff; font-size: 11px; font-weight: 600; }
+.sig-link { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.sig-link:hover:not(:disabled) { color: var(--text); }
+.sig-link:disabled { opacity: .45; cursor: default; }
+.sig-lock { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; background: #F3F1ED; font-size: 12px; color: var(--text-soft); }
+.sig-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sig-card--ours { background: #FAF9F6; }
+.sig-card > .sig-person + .sig-person, .sig-card > .sig-then + .sig-then { border-top: 1px solid var(--line); }
+.sig-person { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.sig-av { flex: none; width: 28px; height: 28px; font-size: 11px; }
+.sig-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sig-who b { font-size: 15px; font-weight: 500; color: var(--text); }
+.sig-who span { font-size: 13px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sig-then { display: flex; align-items: center; }
+.sig-then-w { flex: none; padding-left: 14px; font-size: 12px; color: var(--text-faint); }
+.sig-then .sig-person { flex: 1; min-width: 0; }
+.sig-dlg .pb-btn--sm { height: 32px; padding: 0 14px; font-size: 13px; }
+.sig-edit { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; border: 0; }
+.sig-card > .sig-edit + .sig-person, .sig-card > .sig-person + .sig-edit { border-top: 1px solid var(--line); }
+.sig-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sig-edit-mail { grid-column: 1 / -1; }
+.sig-edit .mx-rqf-in.is-bad { border-color: #D9897E; }
+.sig-edit-foot { display: flex; align-items: center; gap: 8px; }
+.sig-err { flex: 1; font-size: 12.5px; color: #9C3B30; }
+.sig-note { margin: 0; font-size: 12px; color: var(--text-faint); }
+.sig-foot { align-items: center; }
+.sig-why { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-soft); }
+.sig-why[role="alert"] { color: #9C3B30; }
+@media (max-width: 520px) { .sig-edit-grid { grid-template-columns: 1fr; } .sig-why { flex-basis: 100%; } .sig-foot { flex-wrap: wrap; } }

@@ -186,6 +186,8 @@ export interface LegalRequestRow {
   /** epoch ms the gist was written */
   gistAt?: number
   contractId?: string
+  /** every signature request sent on this ask (legal-request.f.envelopes) */
+  envelopes?: LegalEnvelope[]
 }
 
 export interface LegalActivityRow {
@@ -259,6 +261,9 @@ export interface LegalDocumentRow {
   removed?: boolean
   /** out for signature or signed */
   locked?: boolean
+  /** where it stands with the signers, as Legal Intake | Signing keeps it: absent when it has
+   *  never gone out (legal-document.f.signing) */
+  signing?: { state?: 'out' | 'signed' | 'declined' | 'voided' | string; envelopeId?: string }
   /** the document's working copy in SharePoint, set by Legal Document | SharePoint */
   editorFile?: LegalEditorFile
   versions?: LegalDocumentVersion[]
@@ -350,6 +355,35 @@ export interface LegalCommentRow {
   removed?: boolean
 }
 
+export interface LegalSigningSettings {
+  /** clavia | docusign | adobe */
+  provider?: string
+  /** sequential | parallel */
+  order?: string
+  levels?: { side?: string; rule?: string; who?: unknown[] }[]
+}
+
+/** One signer inside a stored envelope (`legal_request.envelopes[].signers[]`). */
+export interface LegalEnvelopeSigner {
+  who?: string
+  title?: string
+  email?: string
+  /** them | us */
+  side?: string
+  level?: number
+  state?: string
+}
+
+/** One signature request as Legal Intake | Signing keeps it (legal-request.f.envelopes). */
+export interface LegalEnvelope {
+  id?: string
+  state?: string
+  sent?: number
+  provider?: string
+  docs?: { documentId?: string; v?: number }[]
+  signers?: LegalEnvelopeSigner[]
+}
+
 export interface LegalIntakeSettingsRow {
   id: string
   key?: string
@@ -369,6 +403,9 @@ export interface LegalIntakeSettingsRow {
   detailsByType?: { type?: string; fields?: string[] }[]
   channels?: Record<string, unknown>
   company?: unknown
+  /** the workspace's signing defaults (legal-request.f.envelopes names the provider): the
+   *  service, the order, and one level per side, `who` naming people or `@contact` */
+  signing?: LegalSigningSettings
   /** the Outlook mailbox Email with Outlook hands drafts to — for now one test mailbox */
   outlook?: { name?: string; mailbox?: string; connectionId?: string; mode?: string }
 }
@@ -460,6 +497,9 @@ export interface RequestRow {
   proposed_in?: string
   /** `contact` — the counterparty's person, not ours */
   contact?: { name?: string; role?: string; email?: string }
+  /** the signature requests sent on it, as stored — the Send dialog's counterparty signers
+   *  start from the last one (spec 10.1) */
+  envelopes?: LegalEnvelope[]
   /** the templates the request started from */
   template_ids?: string[]
   /** the playbook a review of this request runs against */
@@ -543,6 +583,8 @@ export interface RequestDocumentRow {
   shared?: boolean
   /** opens in Word read only: the server's own test (`lockedOf`), see `opensReadOnly` */
   locked?: boolean
+  /** `signing.state` as stored: out | signed | declined | voided, absent when never sent */
+  signing_state?: string
   editorFile?: LegalEditorFile
   /** the versions as the legal row keeps them — read through `documentVersionsOf` */
   versions?: LegalDocumentVersion[]
@@ -1445,6 +1487,7 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
         : undefined,
     proposed_in: row.proposedIn,
     contact: row.contact,
+    envelopes: row.envelopes,
     template_ids: row.templateIds,
     playbook_id: row.playbookId,
     // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
@@ -1559,6 +1602,7 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
     current_version: row.currentVersion,
     shared: row.shared,
     locked: opensReadOnly(row),
+    signing_state: row.signing?.state || undefined,
     editorFile: row.editorFile,
     versions: row.versions,
   }

@@ -31,6 +31,8 @@ export interface IntakeDocument {
   source?: string
   /** opens in Word read only: out for signature or signed */
   locked?: boolean
+  /** where it stands with the signers: out | signed | declined | voided, absent when never sent */
+  signing?: string
   /** Open in Word's SharePoint file, while it is there (`liveEditorFile`) */
   editor?: { since?: number; by: string[] }
   versions: DocVersion[]
