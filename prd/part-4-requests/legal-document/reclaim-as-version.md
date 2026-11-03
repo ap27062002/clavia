@@ -55,7 +55,7 @@ sources:
 
 **What closes a session.** The developers chose the idle timeout alone
 ([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)):
-`Legal Document | Editor Sync`, a scheduled automation, runs every 5 minutes and calls
+`Legal Document | Editor Sync`, a scheduled automation, runs every minute (every 5 until 2026-11-03, dec.2026-11-03.word-comments-come-back-at-the-next-sync) and calls
 `Legal Document | SharePoint` `sync` for each document with a live session; a sync that finds the file
 idle for 10 minutes stamps `editorFile.reclaimedAt`. A session is live exactly while `openedAt` is later
 than `reclaimedAt` (or `reclaimedAt` is empty) and the file is not gone; Signing, Editor Sync and

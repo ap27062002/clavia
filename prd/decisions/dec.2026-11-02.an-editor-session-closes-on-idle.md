@@ -65,7 +65,7 @@ The PM is the reference. The PM settled the length (pm:answers.md:102), what "cl
 (pm:answers.md:182) and left the trigger to the developers (pm:answers.md:180).
 
 ### 4. What our code does today
-`be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_14.json` op `sync` stamps `reclaimedAt` only in
+`be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_15.json` op `sync` stamps `reclaimedAt` only in
 the branch that adds a version (text changed), and no automation calls `sync` on a schedule.
 
 ### 5. Options
@@ -112,6 +112,10 @@ The timer's own bounds, chosen by the developers with this page (two-way: each i
 | page size and pages | 500 rows a page, at most 20 pages (10,000 rows) a run | one read is bounded |
 | reach past 20 pages | the run counts the documents first; with more than 20 pages they are cut into windows of 20 pages, and each 5-minute run reads the window `floor(now / 5 min) mod windows`, so every document is read once every `windows` runs (25,000 documents: 3 windows, each read every 15 minutes). The window comes from the clock, so no cursor is stored | before this, every run started at the first row, so documents past the 10,000th were never read; a live session in a later window waits at most `windows` runs, and Signing's own sync before a send covers it meanwhile |
 | deletes per run (Download sweep) | 200 files | set by [dec.2026-11-02.download-copies-are-swept-after-a-day](dec.2026-11-02.download-copies-are-swept-after-a-day.md); repeated here because the same run calls it |
+
+**Later.** dec.2026-11-03.word-comments-come-back-at-the-next-sync (LB-422) runs this timer every
+minute and reads a live file's Word comments at every sync; the 10-minute idle close and the version
+it makes are unchanged.
 
 The standing authority for an answer of this kind is
 [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).
