@@ -51,8 +51,8 @@ questions: []
 examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "publicAcl: false, accessScope: 'USER'"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
   - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
@@ -64,7 +64,7 @@ marked files older than 24 hours; files made before the marker, and every file a
 are never touched. A person whose link is older than a day presses Download again.
 
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
-**Where** the person who pressed Download is legal (they hold an app Legal role, read from the platform; no member record is read, dec.2026-11-02.no-member-records), or the request is assigned or delegated to them, **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+**Where** the person who pressed Download is legal (they hold an app Legal role, read from the platform; no member record is read, dec.2026-11-02.no-member-records), **the system shall** put every thread on that version into the copy; **where** they are anyone else — the request's assignee or delegate included (dec.2026-11-01.teams-and-roles-decide-visibility) — **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
 
 ```rule
 id: legal-document.download.r.the-copy-holds-only-threads-the-person-may-read
@@ -73,24 +73,38 @@ uses: [legal-comment.f.mentions, legal-comment.f.author]
 cases: [who-may]
 states: []
 status: today
-decision: dec.2026-11-02.no-member-records
-questions: []
-examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: [q.legal-document-download-assignee-reads-all]
+examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none, legal-document.download.x.a-non-legal-assignee-gets-only-their-threads]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean handles = me && (idOf(rq.assignee) == me || idOf(rq.delegatedTo) == me)"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "def mayRead = { Map c -> !limited || namesMe(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean limited = !legal"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```
 
-**The assignee half of this is settled since 2026-11-01, against what ships.** Under
+**The assignee half is settled since 2026-11-01 and built since 2026-11-04 (LB-330).** Under
 dec.2026-11-01.teams-and-roles-decide-visibility a Non-Legal reader, assignee or delegate or not,
-reads only the comments they are tagged in, so the server's carve-out that hands every thread to
-whoever the request is assigned or delegated to is a defect for the developers, recorded as
-`f.download-hands-a-non-legal-assignee-every-thread` in `prd-work/findings.md` — a findings row, not
-a rewrite of this `today` rule, which keeps saying what the code does. Who counts as legal is no longer a member's role
+reads only the comments they are tagged in. Until `Legal Document | Word Comments` version 25 the server
+handed every thread to whoever the request was assigned or delegated to; that carve-out is gone, and
+`f.download-hands-a-non-legal-assignee-every-thread` is fixed. Who counts as legal is no longer a member's role
 or status: since dec.2026-11-02.no-member-records it is whoever holds an app Legal role, which
 answers q.legal-document-download-invited-legal.
+
+```example
+id: legal-document.download.x.a-non-legal-assignee-gets-only-their-threads
+rules: [legal-document.download.r.the-copy-holds-only-threads-the-person-may-read]
+case: who-may
+states: []
+given:
+  - v1 of a document has three threads: an internal one written by a lawyer that mentions nobody, one that mentions Zoe, and one Zoe wrote
+  - the request is assigned to Zoe, who holds no Legal role
+when: Zoe presses Download on v1
+then:
+  - the Word file holds the thread that mentions her and the one she wrote, and not the internal one
+  - read back: a lawyer pressing Download on v1 gets all three
+proof: none
+```
 
 #### legal-document.download.r.only-the-threads-of-that-version · The copy holds the threads made on that version only
 **When** a version is downloaded, **the system shall** put in only the threads made on that version (or carried onto it from Word) and leave out deleted threads, so an older version's copy never carries comments about words it does not have.
@@ -106,7 +120,7 @@ questions: []
 examples: [legal-document.download.x.only-the-threads-of-that-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
 ```
 
 #### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
@@ -123,8 +137,8 @@ questions: []
 examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "nothing to make: a signed copy, or a version with no file and no text"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "nothing to make: a signed copy, or a version with no file and no text"
   - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
   - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
 ```
@@ -143,7 +157,7 @@ questions: []
 examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "return no + [error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "return no + [error: 'no such document']"
   - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 

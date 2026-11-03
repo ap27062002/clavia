@@ -127,7 +127,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
@@ -135,7 +135,7 @@ sources:
 `memberOf` reads the app's platform users in one lookup, not member records
 (dec.2026-11-02.no-member-records), and matches by email first, then by the full name (trimmed, inner
 spaces collapsed, any case) when exactly one app user has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
 A matched author is stored as that platform user's id, name and email. The file's `@mention` matcher,
 which also takes a first name only one app user has, reads the same users.
 

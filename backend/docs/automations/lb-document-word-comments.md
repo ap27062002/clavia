@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Document | Word Comments"}]
 planIds: []
 updatedAt: "2026-11-03T16:45:00.000Z"
 ---
-Automation id `6ae5dd923687116aedc93336`, saved version 24, deployed as version 19 on orbit UAT (2026-11-03, LB-422). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json` (draft v24, the deployed one).
+Automation id `6ae5dd923687116aedc93336`, saved version 24, deployed as version 19 on orbit UAT (2026-11-03, LB-422). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with find_entity_solutions on 2026-11-01. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json` (draft v24, the deployed one).
 
 ## Draft v24 (2026-11-03, deployed as v19): LB-422, a Word comment's time and its author's email
 
@@ -46,3 +46,15 @@ The file the link serves is named `__UNIFYAPPS_ASSET___<time>_<file name>`, so t
 - A signed-in app user who is not a member, on RQ-1138's Lumen-Acme-Mutual-NDA-TEST v1 (one thread): a valid .docx, 0 comments.
 - The same user on Need_To_Read v2 (a PDF): `skipped`, and the stored PDF was saved as it is.
 - Legal and the person who asked are not yet tested.
+
+## Who gets which threads in a download (LB-330, 2026-11-04)
+Version 25 (deployed on orbit as v20) gives every thread on the version to someone holding an app Legal
+role, and to anyone else only the threads that mention them or that they wrote. Until v24 the request's
+assignee or delegate was treated like legal (`boolean limited = !(legal || handles)`), so a non-Legal
+assignee downloaded every thread, internal ones included. Now `boolean limited = !legal`, per
+dec.2026-11-01.teams-and-roles-decide-visibility (q.legal-document-download-assignee-reads-all answered no).
+
+Proof (orbit, the deployed download step run on its own with three threads: an internal one mentioning
+nobody, one mentioning the caller, one the caller wrote): a non-Legal assignee, a non-Legal delegate and a
+non-Legal person with no link to the request each got the two that name them; a caller with a Legal role
+got all three. Before the fix the non-Legal assignee got all three.
