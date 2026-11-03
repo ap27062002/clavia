@@ -76,7 +76,7 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-playbook-clause.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a clause is never copied on its own; a playbook copy writes new clause rows under new keys that name the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its clause rows" |
+| obj-lb-playbook-clause.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a clause is never copied on its own; a playbook copy writes new clause rows under new keys that name the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" |
 
 The store declares this as a reference to the playbook, but nothing stops a row that names a key no
 playbook holds. The delete automation removes the clause rows itself before it removes the playbook.
@@ -120,8 +120,8 @@ obj-lb-playbook.c.may-edit on the playbook's page.
 
 ## 9. Always-true rules
 
-#### obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself · Today the browser writes clause rows itself, with no check on the server
-**The system shall**, today, let the browser create, change and delete clause rows itself, with no automation in between and no check on the server; it writes only the fields edited since its last save, on top of the row as stored, so when two people change one field at once the last write wins.
+#### obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself · Today the screens write clause rows through the edit automation, and the store's own writes stay open
+**The system shall**, today, write clause rows from the screens only through `LB | playbook.edit`, which refuses anyone but the playbook's owner and an archived playbook and writes nothing then; the store's own create, change and delete of a clause row stay open on the server, so a caller who goes round the screens can still write one; the sheet sends only the words edited since its last save, so when two people change one field at once the last write wins.
 
 ```rule
 id: obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself
@@ -135,15 +135,15 @@ questions: []
 examples: [obj-lb-playbook-clause.x.a-direct-call-changes-a-clause, obj-lb-playbook-clause.x.the-agent-and-the-sheet-change-one-clause]
 proofs: []
 sources:
-  - fe:data/playbooks.ts "export const useCreateClause = () =>"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const saved = await updateClause(have.id, row)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "Only what was edited HERE since the last save is written, field by field, on top of"
+  - fe:data/playbookActions.ts "export function usePlaybookEdit() {"
+  - fe:data/playbookActions.ts "Only the owner may edit: an anonymous caller, an unknown key, anyone else, and an archived"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "Only what was edited HERE since the last save is sent: the rows can move under the"
+  - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
 ```
 
-These are the checks the browser makes today. Under obj-lb-playbook.r.every-write-checks-the-editor
-they move into the automations, and the browser stops writing these rows itself.
+These are the checks the browser makes before it sends an edit. `LB | playbook.edit` makes them too
+(obj-lb-playbook.r.every-write-checks-the-editor).
 - At most four fallbacks (obj-lb-playbook-clause.r.at-most-four-fallbacks).
 - A section rename to a blank name, or to a name another section has, is refused
   (fe:clavia/playbooks/PlaybookView.tsx "if (!quiet) toast('A section with that name already exists.')").
@@ -451,7 +451,7 @@ examples: [obj-lb-playbook-clause.x.a-rename-stops-half-way]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks opened on 2026-11-02"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "for (const want of desired) {"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "savedRef.current = applyEditOp(saved, op, next)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "// the draft stays dirty, so the next edit tries again"
 ```
 
@@ -549,9 +549,9 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | obj-lb-playbook-clause.add | fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)" |
-| update | obj-lb-playbook-clause.edit | fe:clavia/playbooks/usePlaybookEditor.ts "const saved = await updateClause(have.id, row)" |
-| delete | obj-lb-playbook-clause.remove | fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)" |
+| create | obj-lb-playbook-clause.add | fe:clavia/playbooks/playbookEdits.ts "return { op: 'add_clause', clauseKey: c.id, section, afterKey, fields: clauseWords(c) }" |
+| update | obj-lb-playbook-clause.edit | fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }" |
+| delete | obj-lb-playbook-clause.remove | fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }" |
 | archive | n/a: a clause has no archived state; it is in its playbook or deleted | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "One clause of a playbook, in sheet order" |
 | restore | n/a: a deleted clause is not restored on its own. The sheet's Undo writes it again through obj-lb-playbook-clause.add, and restoring a whole version is obj-lb-playbook.lb-playbook-restore-version | fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo'" |
 | move | n/a: a clause cannot move to another playbook; nothing writes a new `playbook` value on an existing row. Moving it inside its playbook is obj-lb-playbook-clause.reorder | fe:clavia/playbooks/playbookModel.ts "playbook: playbookKey," |
@@ -573,7 +573,7 @@ No field of a clause is personal. The wording is a legal position, not a person'
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · live:playbook.restore_version.v2.ts "deletes the clause rows the snapshot does not hold unless a contract review cites them" · live:playbook.import_from_eb.v3.ts "Remove the clause rows the Enterprise Brain playbook no longer holds" |
+| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · live:playbook.restore_version.v2.ts "deletes the clause rows the snapshot does not hold unless a contract review cites them" · live:playbook.import_from_eb.v3.ts "Remove the clause rows the Enterprise Brain playbook no longer holds" |
 
 ## 13. Conflicts
 None: the saved export and the live object disagree on the fourth fallback, but the live object was

@@ -6,7 +6,7 @@ verb: delete
 title: Delete a playbook, or archive it when it was published or a contract uses it
 feature: feat.playbooks-archive-and-delete.scope.archive-delete
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.playbooks-list-screen.delete, screen.confirm-delete-playbook.delete]
+started_from: [screen.confirm-delete-playbook.delete]
 started_by: []
 touches: [obj-lb-playbook-clause.l.playbook, obj-lb-playbook-version.l.playbook, legal-request.l.playbook, canvas.l.playbook, chat-thread.l.playbook, obj-lb-contract-review-clause.l.playbook-clause]
 writes_fields: [obj-lb-playbook.f.status, obj-lb-playbook.f.updated-at]
@@ -34,15 +34,16 @@ row and the playbook row. Otherwise it archives the playbook instead, and the sc
 
 The PM kept today's rule and today's Undo, and asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). The PM also moved Delete off
-the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), so the
-list's Delete is today's code and a gap that will go. The decided start is the title menu's Delete,
+the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), and the
+list's Delete left the code in LB-309. The one start is the title menu's Delete,
 which opens the same dialog (screen.confirm-delete-playbook.delete).
 
-Two facts about the code, which are not rules. The clause delete and the version delete each take at
-most 500 rows in one step
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "limit"), so a draft with
-more than 500 clauses would keep the rest after its row is gone. And the steps are not one
-transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
+Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
+delete and the version delete each take 500 rows a page and go round until none is left
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+is not removed and the answer says to delete again
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 ## 2. Rules
 
@@ -62,9 +63,10 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-never-used-draft-goes]
 proofs: []
 sources:
   - pm:answers.md "a real delete erases the playbook, its clause rows and its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove the playbook row"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Refuse to remove the playbook row while rows still name it"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove the playbook row"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead · A playbook that was published, or that any contract names, is archived instead of deleted
@@ -83,12 +85,12 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-used-playbook-is-archi
 proofs: []
 sources:
   - pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it; otherwise it is archived instead"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Count every contract that references the playbook"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "could not be deleted, because it has a published version"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Count every contract that references the playbook"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "could not be deleted, because it has a published version"
 ```
 
 A contract counts when its `playbook` lookup or its old text field `playbook_key` holds the key
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Count every contract that references the playbook").
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Count every contract that references the playbook").
 Open means status new, progress or waiting. What the archive does to reviews is
 obj-lb-playbook.lb-playbook-archive-archive.r.reviews-stop-using-an-archived-playbook.
 
@@ -108,7 +110,6 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.cancel-keeps-it]
 proofs: []
 sources:
   - fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "Delete Playbook"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "confirmDelete.ask(row.name, () =>"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "run: () => confirmDelete.ask(pb.name, onDelete)"
 ```
 
@@ -192,8 +193,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-viewer-cannot-delete]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Only the owner of this playbook can archive, unarchive or delete it."
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Only the owner can delete this playbook."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!mine) return"
 ```
 
@@ -215,7 +215,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "No playbook found with key"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "No playbook found with key"
   - fe:clavia/playbooks/deleteWithUndo.ts "could not be deleted."
 ```
 
@@ -260,7 +260,8 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.the-version-step-fails]
 proofs: []
 sources:
   - pm:answers.md "a retry finishes it: the playbook row comes back, and pressing Delete again finishes the job"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Delete again to finish."
   - fe:clavia/playbooks/deleteWithUndo.ts "showPlaybook(key)"
 ```
 
@@ -284,11 +285,12 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
 ```
 
-Today such a save makes a new clause row that names a playbook that is gone
-(f.playbook-save-after-delete-writes-an-orphan-clause). It is the twin of
+Today `LB | playbook.edit` finds no playbook with that key and writes nothing, and the sheet keeps the
+typing and shows the automation's words (fe:clavia/playbooks/usePlaybookEditor.ts "noteSaveError(failureMessage(failure, 'This change could not be saved.'))");
+it used to make a new clause row naming a playbook that is gone (f.playbook-save-after-delete-writes-an-orphan-clause). It is the twin of
 obj-lb-playbook.lb-playbook-restore-version.r.an-edit-to-a-removed-clause-is-refused.
 
 ## 3. Examples
@@ -477,7 +479,7 @@ obj-lb-playbook.lb-playbook-archive-archive says what that does to reviews.
 | obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | a closed contract also stops the delete, and so does a version ever published; the versions are deleted too, and the dialog does not say so | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | nothing is deleted yet: the delete is sent after 6 seconds, and may then become an archive, so the words say a thing not yet done | obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | “<name>” was archived, not deleted — <n> open contracts still use it. | a playbook published once and used by no contract is archived too, and the toast then says 0 open contracts | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
-| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | the list's row menu should hold Copy Link and Download only; Delete stays in the title menu | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | no |
+| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | gone from the list's row menu in LB-309, which holds Copy Link and Download only; Delete stays in the title menu | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
 
 ## 8. Open questions
 

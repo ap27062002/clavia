@@ -10,6 +10,7 @@
 // unpublished work and says to publish it, which is what the Publish button
 // beside the chat then offers.
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
+import { canAddFallback } from '@/clavia/playbooks/playbookModel'
 
 export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`
 export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)
@@ -19,6 +20,34 @@ export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-'
  * key is "new" — `newPlaybookKey` makes "playbook-…" and the import "eb-…".
  */
 export const NEW_PLAYBOOK = 'new'
+
+/**
+ * The chats a playbook's chat tries first, best first: the one the playbook keeps
+ * (obj-lb-playbook.save-chat-id, the same for every editor on every device), then the one this
+ * browser remembers (`lb.playbookCase.<key>`, from before the playbook kept one). Each is read
+ * before it is opened, so a deleted one falls through to the next.
+ */
+export function chatsToTry(stored: string | undefined, remembered: string | undefined): string[] {
+  const out: string[] = []
+  for (const id of [stored, remembered]) {
+    const v = id?.trim()
+    if (v && v !== 'new' && !out.includes(v)) out.push(v)
+  }
+  return out
+}
+
+/**
+ * The chat id to store on the playbook now, or undefined for none. Only a real chat, only by
+ * the owner (the automation refuses anyone else), and only while the playbook keeps none: the
+ * first id stored stays (obj-lb-playbook.save-chat-id.r.two-first-chats-at-once). The same call
+ * stores the chat a browser only remembered, the first time its owner opens it.
+ */
+export function chatIdToSave(chatId: string | undefined, row: { chat_id?: string } | undefined, isOwner: boolean): string | undefined {
+  const id = chatId?.trim()
+  if (!id || id === 'new' || !row || !isOwner) return undefined
+  if (row.chat_id?.trim()) return undefined
+  return id
+}
 
 /** A name from the brief: its first clause, at most six words (playbooks.js draftName). */
 export function draftName(text: string) {
@@ -174,7 +203,9 @@ const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string, newCl
     test: (q) => /fallback/.test(q),
     run: (pb, q) => {
       const c = clauseIn(pb, q) ?? pb.clauses[0]
-      if (!c) return null
+      // a clause holds four fallbacks; a fifth would show here and never be saved (the edit
+      // automation refuses fallback_5), so it is not added
+      if (!c || !canAddFallback(c)) return null
       return {
         clauseId: c.id,
         name: `Added a fallback to ${c.topic}`,

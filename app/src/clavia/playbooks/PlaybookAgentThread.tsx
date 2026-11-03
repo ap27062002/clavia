@@ -31,7 +31,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useUpdatePlaybook } from '@/data'
+import { ENTITY, failureMessage, isOwner, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookClauses, usePlaybookEdit, usePlaybookVersions, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
@@ -43,7 +43,7 @@ import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { NEW_PLAYBOOK, pbLatestVersion, pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, chatIdToSave, chatsToTry, pbLatestVersion, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, agentPlaybookOf, descriptionToKeep, lastAsk, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
@@ -82,10 +82,13 @@ const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a
 
 /**
  * This playbook's latest conversation: `undefined` while looking, `null` when it has none.
- * Remembered from the last visit when still listed; otherwise the newest few conversations
- * are read for the playbook their runtime context names (the list rows may not carry it).
+ * The one the playbook keeps (`chat_id`, obj-lb-playbook.save-chat-id), else the one this
+ * browser remembers, each read first so a deleted one is passed over; otherwise the newest few
+ * conversations are read for the playbook their runtime context names (the list rows may not
+ * carry it). `stored` is `undefined` until the playbook row has been read, and the look waits
+ * for it.
  */
-function useLatestCase(playbookKey: string, skip: boolean): string | null | undefined {
+function useLatestCase(playbookKey: string, skip: boolean, stored: string | null | undefined): string | null | undefined {
   // a playbook's chat is never New Chat's: only the untagged conversations can be it
   const { cases, isLoading } = useRecentCases(20, { newChat: false })
   const readConversation = useReadConversation()
@@ -103,15 +106,16 @@ function useLatestCase(playbookKey: string, skip: boolean): string | null | unde
     }
   }, [])
   useEffect(() => {
-    if (looked.current || isLoading || configLoading) return
+    if (looked.current || isLoading || configLoading || stored === undefined) return
     looked.current = true
     const tagged = cases.find((c) => c.additional?.runtimeContext?.playbookId === playbookKey)
-    // remembered from the last visit: read itself, as the cached list can trail a conversation
-    // made moments ago, and a deleted one reads back as nothing
+    // kept on the playbook, or remembered from the last visit: each read itself, as the cached
+    // list can trail a conversation made moments ago, and a deleted one reads back as nothing
     const known = knownCase(playbookKey)
-    const newest = cases.filter((c) => c.caseId !== known).slice(0, 12)
-    const ids = [...(known ? [known] : []), ...(tagged ? [] : newest.map((c) => c.caseId))]
-    if (tagged && !known) return setFound(tagged.caseId)
+    const first = chatsToTry(stored ?? undefined, known)
+    const newest = cases.filter((c) => !first.includes(c.caseId)).slice(0, 12)
+    const ids = [...first, ...(tagged ? [] : newest.map((c) => c.caseId))]
+    if (tagged && !first.length) return setFound(tagged.caseId)
     void Promise.all(ids.map((id) => readConversation(id).catch(() => undefined))).then((read) => {
       const i = read.findIndex((got) => got?.runtimeContext?.playbookId === playbookKey && got.messages.length > 0)
       if (!alive.current) return
@@ -119,7 +123,7 @@ function useLatestCase(playbookKey: string, skip: boolean): string | null | unde
       if (known) forgetCase(playbookKey)
       setFound(tagged?.caseId ?? null)
     })
-  }, [cases, isLoading, configLoading, playbookKey, readConversation])
+  }, [cases, isLoading, configLoading, playbookKey, readConversation, stored])
   return found
 }
 
@@ -133,7 +137,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // the files the Create Playbook box sent with it
   const briefFiles = (state as { extra?: ComposerExtra } | null)?.extra?.attachments
   const asked = params.get('case') ?? undefined
-  const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief)
+  // the playbook's own chat id, read from its row (null once read with none)
+  const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
+  const stored = isNew ? null : rowLoading ? undefined : (row?.chat_id?.trim() || null)
+  const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief, stored)
 
   // The conversation the copilot is mounted on. The copilot reads `chatId` once, when it
   // mounts, so another conversation is a fresh mount. The id a new conversation gets is
@@ -160,14 +167,36 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   }, [latest])
   const chatId = mounted ?? found ?? undefined
 
+  // the conversation the copilot reports it is on: its first message has made it, or it was
+  // opened on one. Kept on the playbook once, by its owner, while the playbook keeps none
+  // (obj-lb-playbook.save-chat-id), so Edit with chat opens it on any device.
+  const [reported, setReported] = useState<string>()
   const onChat = useCallback(
     (id: string) => {
       live.current = id
+      setReported(id)
       if (!isNew) rememberCase(playbookKey, id)
       if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })
     },
     [isNew, playbookKey, params, pathname, navigate],
   )
+  const session = useSignedInUser()
+  const me = session.userId != null ? String(session.userId) : undefined
+  const { saveChatId } = useSavePlaybookChatId()
+  const refresh = useRefresh()
+  const savedChat = useRef('')
+  useEffect(() => {
+    if (isNew || rowLoading) return
+    const id = chatIdToSave(reported, row, !!row && isOwner(row, me))
+    const once = `${playbookKey}|${id}`
+    if (!id || savedChat.current === once) return
+    savedChat.current = once
+    saveChatId({ playbookKey, chatId: id })
+      .then(() => refresh(ENTITY.playbook))
+      // not shown: the chat itself is fine, and this browser still remembers it
+      // (lb.playbookCase); the next open of the chat tries again
+      .catch(() => undefined)
+  }, [isNew, rowLoading, reported, row, me, playbookKey, saveChatId, refresh])
 
   return (
     <PlaybookCopilot
@@ -364,7 +393,10 @@ function ImportAgentPlaybook({
   const { playbook, reread } = usePlaybook(isNew ? undefined : playbookKey)
   const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
   const refresh = useRefresh()
-  const updatePlaybook = useUpdatePlaybook()
+  // only the link to the agent's playbook is still written straight onto the row: the edit
+  // automation has no op for it (source_eb_playbook_id)
+  const editPlaybook = useEditPlaybook(isNew ? undefined : playbookKey)
+  const { edit } = usePlaybookEdit()
   const { importFromEb } = useImportPlaybooksFromEb()
   const readConversation = useReadConversation()
 
@@ -399,19 +431,16 @@ function ImportAgentPlaybook({
         done.current = once
       }
       try {
-        // the cached row can trail a save the sheet just made, so its name and description
-        // come from the editor's draft, once written
+        // the sheet's edits go first, so the row read again below holds them
         const editor = isNew ? null : livePlaybookEditor(playbookKey)
         if (editor) await editor.flush()
         const draft = editor?.get()
         // the description before the turn: the import writes the agent's own over it (PB-01)
         const before = isNew ? undefined : (draft?.description ?? pb?.description)
         if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {
-          await updatePlaybook(pb.id, {
-            ...toPayload(pb),
-            ...(draft ? { name: draft.name, description: draft.description } : {}),
-            source_eb_playbook_id: agent.entityId,
-          })
+          // only the link to the agent's playbook is this write's own; the rest is the row
+          // as stored now (obj-lb-playbook.r.a-write-changes-only-what-was-edited)
+          await editPlaybook({ source_eb_playbook_id: agent.entityId })
         }
         const result = await importFromEb({ artifactIds: [agent.artifactId] })
         const landed = result?.imported?.[0]
@@ -420,10 +449,10 @@ function ImportAgentPlaybook({
           return
         }
         if (!isNew && landed.playbook_key === playbookKey) {
-          // the row as the import left it, read again: the whole record is written back
+          // the description as the import left it, read again; only the description is written
           const fresh = await reread()
           const keep = fresh ? descriptionToKeep(before, fresh.description, ask) : null
-          if (fresh && keep != null) await updatePlaybook(fresh.id, { ...toPayload(fresh), description: keep })
+          if (keep != null) await edit({ playbook_key: playbookKey, op: 'set_description', description: keep })
         }
         await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
         // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
@@ -435,7 +464,7 @@ function ImportAgentPlaybook({
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, updatePlaybook, importFromEb, refresh, openArtifact, pathname, reread],
+    [isNew, playbookKey, into, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A

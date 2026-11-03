@@ -93,13 +93,13 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [obj-lb-playbook.set-audience.x.the-publish-is-refused](../part-2-playbooks/obj-lb-playbook/set-audience.md). Given Ana's draft "Vendor MSA" has a clause the publish refuses. When Ana picks Restricted with Ben and presses Publish. Then the publish is refused, and the dialog says why; the audience goes back to none, so Ben does not see the draft; read back: Ben's Playbooks list, read again, has no "Vendor MSA".
-- **changed-while-open**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
+- **changed-while-open**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
 - **copy**: n/a, a copy never takes the audience (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries).
 - **deleted-link**: [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
 - **empty-input**: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Restricted keeps the chosen people; the workspace drops them (unknown; open: q.playbook-sharing-view-choices).
 - **outside**: n/a, nobody is told by message that they were given access; nothing leaves Legal Brain.
 - **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails takes the audience back (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
-- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
+- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
 - **time**: n/a, the audience takes effect when the publish lands.
 - **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
 
@@ -110,7 +110,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser writes the playbook row itself, with no check on the server (today).
+- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
 - [obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The copy carries the name, the description, what it applies to and the clauses, and nothing about who sees it (today).
 - [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
 

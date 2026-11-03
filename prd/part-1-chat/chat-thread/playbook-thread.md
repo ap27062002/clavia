@@ -6,7 +6,7 @@ verb: create
 title: Open the conversation a playbook is changed in
 feature: feat.chat-flows.scope.three-flows
 who_may: [actor.lawyer]
-started_from: [screen.canvas.edit-with-chat, screen.playbooks-list-screen.edit-with-chat]
+started_from: [screen.canvas.edit-with-chat]
 started_by: []
 touches: [chat-thread.l.playbook, obj-lb-playbook.l.chat]
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
@@ -58,7 +58,7 @@ examples: [chat-thread.playbook-thread.x.the-address-names-the-playbook]
 proofs: []
 sources:
   - fe:clavia/playbooks/playbookChat.ts "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "(key: string) => navigate(`/chat/${pbThreadId(key)}"
   - fe:clavia/chat/ThreadScreen.tsx "<PlaybookAgentThread key={pbId} playbookKey={pbId} />"
   - fe:clavia/chat/ThreadScreen.tsx "if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })"
 ```
@@ -108,8 +108,9 @@ sources:
   - pm:answers.md "a hand-over clears the playbook's chat id, the old chat no longer edits the playbook, and the new owner's first Edit with chat starts a new one"
 ```
 
-Not built yet: the playbook has no `chat_id` field today (obj-lb-playbook.f.chat-id). Until it is
-built, chat-thread.playbook-thread.r.today-each-browser-finds-the-chat is what runs.
+Not built yet: the playbook has its `chat_id` field and an automation that stores it
+(obj-lb-playbook.f.chat-id, obj-lb-playbook.save-chat-id), but no screen sends or reads it. Until one
+does, chat-thread.playbook-thread.r.today-each-browser-finds-the-chat is what runs.
 
 #### chat-thread.playbook-thread.r.one-conversation-for-each-playbook · A playbook had one conversation, and asking again returned it
 **When** a playbook is asked to be changed in conversation, **the system shall** use the prefix `pb-ses-` followed by that playbook's id as the handle, and **shall** return the conversation already in the list under that handle, unchanged, rather than build a second one. (This is the superseded behaviour; see below.)
@@ -322,5 +323,5 @@ proof: none
 ## 8. Open questions
 None. The PM answered which chat a playbook opens (q.obj-lb-playbook-chat-id-stored,
 q.obj-lb-playbook-chat-id-when-copied-or-gone, q.obj-lb-playbook-hand-over-and-the-chat). What is
-left is code: the `chat_id` field is not built, so
+left is code: no screen sends or reads the `chat_id` field yet, so
 chat-thread.playbook-thread.r.today-each-browser-finds-the-chat still runs.

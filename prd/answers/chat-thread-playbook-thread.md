@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all); "Edit with Chat; greyed, with the reason, on a playbook someone else owns" on Playbooks list (a row's menu).
-- **Where the code starts it:** `screen.canvas.edit-with-chat`, `screen.playbooks-list-screen.edit-with-chat`.
+- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all).
+- **Where the code starts it:** `screen.canvas.edit-with-chat`.
 - **Its own rules:** 6 (1 decided, 2 removed, 3 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-thread.l.playbook → new-for-all; obj-lb-playbook.l.chat → keep; people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -97,7 +97,7 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - **deleted-link**: [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - **empty-input**: n/a, Edit with chat takes no typed input; the first message is typed in the chat's own composer, which is chat-thread.ask.
 - **outside**: n/a, nothing leaves the app. The chat is the platform's own record in the same tenant.
@@ -111,7 +111,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; open: q.obj-lb-playbook-two-first-chats).
 - [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).

@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.description, obj-lb-playbook.f.updated-at]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -29,11 +28,9 @@ An editor types in the description box under the playbook's title on its sheet. 
 playbook should be used, and the agent reads it to pick a playbook for a contract. The sheet saves
 it shortly after typing stops, with the playbook's last change.
 
-**Today the browser writes the row itself**
-(fe:clavia/playbooks/usePlaybookEditor.ts "await updatePlaybook(current.id, {"; the today
-rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
-automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor). So this page is
-the target.
+The sheet sends it to `LB | playbook.edit` (op `set_description`), which refuses anyone but the owner
+and an archived playbook
+(fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }"; obj-lb-playbook.r.every-write-checks-the-editor).
 
 ## 2. Rules
 
@@ -46,14 +43,14 @@ ears: event
 uses: [obj-lb-playbook.f.description, obj-lb-playbook.c.may-edit]
 cases: [empty-input]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.edit-description.x.ana-writes-when-to-use-it, obj-lb-playbook.edit-description.x.the-agent-wrote-it-meanwhile]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "description: next.description !== base.description ? next.description : current.description,"
+  - fe:data/playbooks.ts "...(now.description !== was.description ? { description: now.description } : {}),"
   - fe:clavia/playbooks/PlaybookView.tsx "Clavia reads this to pick it for a contract."
 ```
 

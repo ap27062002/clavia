@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.name, obj-lb-p
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -30,12 +29,9 @@ with one empty clause under General, and it opens with the cursor in its title. 
 this action: it opens a chat, and the playbook it makes is made by
 obj-lb-playbook.lb-playbook-import-from-eb.
 
-**Today the browser makes the playbook row and its clause row on its own**, and nothing checks the Legal role
-(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await createPlaybook({"; the
-today rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided every write goes
-through an automation that checks the person (obj-lb-playbook.r.every-write-checks-the-editor), and
-that only the Legal team creates. So this page is the target; the gap is
-f.playbook-writes-skip-the-editor-check. The owner is whoever made it
+Build manually asks `LB | playbook.create` for the draft, which makes the playbook row and its clause
+row and refuses a person who holds no Legal role or Admin
+(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
 ## 2. Rules
@@ -49,14 +45,14 @@ ears: event
 uses: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.status]
 cases: [create]
 states: [obj-lb-playbook.s.draft]
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.create.x.ana-builds-by-hand]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/NewPlaybookDialog.tsx "blankClause(newClauseKey(pbKey), 'General')"
+  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"
   - fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`"
 ```
 

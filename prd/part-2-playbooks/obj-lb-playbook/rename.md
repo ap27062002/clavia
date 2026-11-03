@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.name, obj-lb-playbook.f.updated-at]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -29,10 +28,9 @@ A playbook is renamed in the Rename dialog from the list's row menu, in the name
 header (Rename in the title menu puts the cursor there), or in the title on the sheet. Each writes
 the name and the last change.
 
-Today the name goes straight from the browser into the row
-(obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
-automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor), and today's
-browser checks move into it. So this page is the target.
+Each of them sends the name to `LB | playbook.edit` (op `rename`), which writes the name alone and
+refuses anyone but the owner, an archived playbook and a blank name, writing nothing
+(obj-lb-playbook.r.every-write-checks-the-editor).
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one
 (obj-lb-playbook.rename.r.a-blank-name). The agent finds a published playbook by its current name,
@@ -50,15 +48,15 @@ ears: event
 uses: [obj-lb-playbook.f.name, obj-lb-playbook.c.may-edit]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.rename.x.ana-renames-from-the-list, obj-lb-playbook.rename.x.the-agent-renamed-it-meanwhile]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/playbookRowDialogs.tsx "name: to, updated_at: Date.now() })"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,"
+  - fe:clavia/playbooks/playbookRowDialogs.tsx "await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })"
+  - fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),"
 ```
 
 The header's name field also folds runs of spaces into one

@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook-clause.f.section-order, obj-lb-playbook-clause.f
 writes_history: []
 edits_kinds: []
 reads: [obj-lb-playbook]
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -101,7 +100,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((c) => c.section !== name)))"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "await removeClause(have.id)"
+  - fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }"
   - fe:clavia/playbooks/PlaybookView.tsx "toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) } })"
 ```
 
@@ -243,8 +242,8 @@ part-7-contracts' records, and its answer is the ripple row above.
 | obj-lb-playbook-clause.remove.k.empty-input | empty-input | obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share |
 | obj-lb-playbook-clause.remove.k.deleted-link | deleted-link | obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
 
-The clause may already be gone: another editor deleted it first. The save skips a clause it holds no
-row for (fe:clavia/playbooks/usePlaybookEditor.ts "if (!have) continue"), so nothing fails.
+The clause may already be gone: another editor deleted it first. The save sends nothing for a clause
+the last read no longer lists (fe:clavia/playbooks/usePlaybookEditor.ts "a clause deleted here that another editor deleted first, and the last read no longer"), so nothing fails.
 
 Nothing is deleted from an archived playbook (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only).
 

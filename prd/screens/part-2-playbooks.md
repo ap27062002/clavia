@@ -91,12 +91,8 @@ conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person who is gone re
 | screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
 | screen.playbook-view.title | the title, typed into; Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.playbook-view.undo-delete | Undo | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
-| screen.playbooks-list-screen.delete | Delete; greyed for anyone but the owner | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
-| screen.playbooks-list-screen.duplicate | Duplicate | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
-| screen.playbooks-list-screen.edit-with-chat | Edit with Chat; greyed, with the reason, on a playbook someone else owns | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
-| screen.playbooks-list-screen.view | View | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
@@ -167,8 +163,8 @@ conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person who is gone re
 | screen.playbook-chat-gate | This chat is the owner's | in place of the playbook chat, for someone who may see the playbook but not edit it | fe:clavia/playbooks/PlaybookChatGate.tsx "This chat is the owner's" |
 | screen.playbook-details-page | Playbook link page | route /playbooks/<link name>/details, a page of its own with no rail | fe:clavia/playbooks/PlaybookDetailsPage.tsx "export default function PlaybookDetailsPage() {" |
 | screen.artifact-blocked | No access, or broken link | in place of a playbook, on its address, its chat or its link page | fe:clavia/playbooks/ArtifactBlocked.tsx "export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; onBack?: () => void }) {" |
-| screen.rename-playbook-dialog | Rename Playbook | a dialog over the list, from a row's Rename | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
-| screen.share-playbook-dialog | Share “<name>” | a dialog over the list, from a row's Share | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
+| screen.rename-playbook-dialog | Rename Playbook | unreachable since LB-309: it opened from a row's Rename, which the list's row menu no longer has; its code stays | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
+| screen.share-playbook-dialog | Share “<name>” | unreachable since LB-309: it opened from a row's Share, which the list's row menu no longer has; its code stays | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
 | screen.publish-playbook-dialog | Publish Playbook | a dialog over the playbook, from Publish in its header, or from Publish in the Share dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const TITLE = 'Publish Playbook'" |
 | screen.url-field | Playbook URL | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" |
 | screen.confirm-delete-playbook | Delete Playbook | a question over the list or the playbook, before a playbook is deleted | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "title=" |
@@ -190,8 +186,11 @@ kept), and 8 **not built**.
 - **Empty:** with no status chosen, "Create a Playbook" and New Playbook; under a status, "Nothing
   published", "No drafts" or "Nothing archived"; a search that finds nothing says "No playbook
   matches that search." (fe:clavia/playbooks/PlaybooksListScreen.tsx "noMatchLine=").
-- **Error:** "These playbooks could not be loaded. Check your connection and try again."
-  (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time).
+- **Error:** a refused read shows "These playbooks could not be loaded." and its own reason; any
+  other failure "These playbooks could not be loaded. Check your connection and try again." A
+  failed or cut clause count shows a dash in every Clauses cell, never 0, and a line under the
+  table says so; a read cut at 200 playbooks says "Showing the first 200 playbooks."
+  (obj-lb-playbook.r.the-list-says-what-went-wrong).
 - **Deleted linked item:** a playbook waiting out its Undo, or really deleted, is gone from the table
   and the counts; an owner who is gone reads as conv.deleted-link.r.a-gone-person-reads-deleted-user.
 
@@ -205,19 +204,19 @@ kept), and 8 **not built**.
 | screen.playbooks-list-screen.search | Search | the search box above the table | no action: narrows the table by name, owner and description, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}" |
 | screen.playbooks-list-screen.sort | a column heading: Name, Status, Clauses, Version, Owner, Last updated | the table's head | no action: sorts the table in the browser; it starts on Last updated, newest first | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "aria-sort={on ?" |
 | screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | each row of the table | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}" |
-| screen.playbooks-list-screen.view | View | a row's menu | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'View', icon: 'look', onSelect: view }," |
-| screen.playbooks-list-screen.edit-with-chat | Edit with Chat; greyed, with the reason, on a playbook someone else owns | a row's menu | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Edit with Chat', icon: 'rename', onSelect: editWithChat, ...notMine(OWNER_ONLY_CHAT) }," |
-| screen.playbooks-list-screen.rename | Rename; greyed for anyone but the owner | a row's menu | no action: opens screen.rename-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Rename', icon: 'retitle', onSelect: setRenaming, ...notMine('Only the owner can rename this playbook.') }," |
-| screen.playbooks-list-screen.share | Share; greyed for anyone but the owner, and while sharing is off | a row's menu | no action: opens screen.share-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "label: 'Share'," |
-| screen.playbooks-list-screen.duplicate | Duplicate | a row's menu; **today's code, to be removed** (Clone in the title menu stays) | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Duplicate', icon: 'copy', onSelect: (r) => void duplicateRow(r) }," |
-| screen.playbooks-list-screen.delete | Delete; greyed for anyone but the owner | a row's menu, below a rule; **today's code, to be removed** (Delete in the title menu stays) | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'Delete', icon: 'trash', danger: true, separator: true, onSelect: deleteRow, ...notMine('Only the owner can delete this playbook.') }," |
+| screen.playbooks-list-screen.view | View | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; the row itself opens the playbook (screen.playbooks-list-screen.row) | no action: nothing to press | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Edit with chat is screen.canvas.edit-with-chat | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.rename | Rename | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Rename is screen.playbook-artifact.rename | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.share | Share | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; who can view it is chosen in screen.publish-playbook-dialog | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.duplicate | Duplicate | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Clone in the title menu stays | no action: nothing to press | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.delete | Delete | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Delete in the title menu stays | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
 | screen.playbooks-list-screen.empty-new-playbook | New Playbook | the empty table, with no status chosen or under Draft | no action: opens screen.new-playbook-menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }" |
-| screen.playbooks-list-screen.copy-link | Copy Link | **not built**: a row's menu, as the PM decided it | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin, actor.requester | pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only" |
-| screen.playbooks-list-screen.download | Download | **not built**: a row's menu, as the PM decided it. The code for it exists and nothing mounts it | no action: builds a Word file of the playbook in the browser and writes nothing | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/downloadPlaybook.tsx "export function PlaybookDownload({ row, mine, onDone }: { row: PlaybookRow; mine: boolean; onDone: () => void }) {" |
+| screen.playbooks-list-screen.copy-link | Copy Link | a row's menu, first, on every row | no action: puts the playbook's link on the clipboard, says Link copied., and writes nothing (obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "{ label: 'Copy Link', icon: 'copy', onSelect: (r) => void actions.copyLink(r) }," |
+| screen.playbooks-list-screen.download | Download | a row's menu, second, on every row | no action: builds a Word file of the playbook in the browser and writes nothing; the owner gets it as it reads now, anyone else the version published (obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "{ label: 'Download', icon: 'download', onSelect: (r) => void actions.download(r) }," |
 
-Today's row menu has six items; the PM decided Copy Link and Download only
-(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). So View, Edit with Chat,
-Rename, Share, Duplicate and Delete on a list row are **today's code, to be removed**. A copy and a
+The row menu holds Copy Link and Download only, as the PM decided
+(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). View, Edit with Chat, Rename,
+Share, Duplicate and Delete left it in LB-309; their rows above stay as the record. A copy and a
 delete stay where the playbook itself offers them: Clone is screen.playbook-artifact.clone (the title
 menu) and screen.playbook-details-page.clone (the link page); Delete is screen.playbook-artifact.delete
 (the title menu), which opens screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete
@@ -475,8 +474,8 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.playbooks-list-screen.k.loads-in-pieces | loads-in-pieces | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time |
 | screen.playbooks-list-screen.k.direct-link | direct-link | obj-lb-playbook.r.a-link-opens-one-playbook |
 | screen.playbooks-list-screen.k.filter-cleared | filter-cleared | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time |
-| screen.playbooks-list-screen.k.partly-loaded | partly-loaded | obj-lb-playbook.r.the-list-figures |
-| screen.playbooks-list-screen.k.piece-fails | piece-fails | n/a: the list has three reads and none has a piece-level rule of its own yet: when the playbooks read fails, the table says These playbooks could not be loaded; when the clause-count read fails, the Clauses column keeps its dash; when the names read fails, the Owner column says Unknown user |
+| screen.playbooks-list-screen.k.partly-loaded | partly-loaded | obj-lb-playbook.r.the-list-says-what-went-wrong |
+| screen.playbooks-list-screen.k.piece-fails | piece-fails | obj-lb-playbook.r.the-list-says-what-went-wrong |
 | screen.new-playbook-menu.k.figures | figures | n/a: the menu shows no number |
 | screen.new-playbook-menu.k.before-first-answer | before-first-answer | n/a: the menu reads nothing and draws at once |
 | screen.new-playbook-menu.k.loads-in-pieces | loads-in-pieces | n/a: the menu reads nothing |
