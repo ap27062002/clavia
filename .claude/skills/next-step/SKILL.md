@@ -32,7 +32,8 @@ agent may do: answer questions, review and merge pull requests, and read the pro
 | step | starts when | what runs | needs the person |
 |---|---|---|---|
 | tracker | the tracker could not be read | `/atlas:login`, or fix the `atlas.*` key the problem names | yes |
-| questions | `pm.ready_to_answer` is not 0 | pm-loop `session`: the one queue of questions | yes |
+| questions | `pm.ready_to_answer` is not 0 (with `--groups`: the questions of the person's groups, `pm.ready_by_group`) | pm-loop `session`: the one queue of questions | yes |
+| edge | `pm.features_ready_for_edge` is not empty: a feature at depth small has every main gap fixed and no open main question | for each, ask once "open edge for <feature>?"; on yes, write-prd `book/scripts/open_edge.py <book> --feature <id>` moves it to depth full, so its edge questions and tickets come next. Anyone running `/next-step` may say yes | yes |
 | book | no book, or `book.check_block` is not 0 | write-prd, from its "Pick your start" table | no |
 | gaps | gaps never scanned, book commits since the scan, or tickets out of step | lead-loop `--mode now` (scan-gaps, sync, reconcile, close-done) | no |
 | design | tickets in Design Todo | design-loop `start`, `spec`, `review` for each | no (Design Review waits on a designer; done lists it) |
@@ -67,15 +68,21 @@ never calls them, and never calls the loops by name.
      (a feature), then pm-loop `add-feature`'s gate. lead-loop's sync files its tickets later;
    - something broken: write it as a ticket through `sync_atlas.py ticket`
      (`<plugin>/skills/dev-loop/scripts/`), in Dev Todo. The build step picks it up, and check-today
-     (S1) classes it as a code bug or a book bug (LINE.md, "One way in for bugs and features").
+     (S1) classes it as a code bug or a book bug. Either way it says which step let it through and
+     hunts similar bugs in the book and the code (LINE.md, "One way in for bugs and features").
 4. **Health.** Do doctor-prd's steps 1 to 5 (settings, fresh main, tracker, book check, count).
    They write `<work>/doctor/<date>/health.json`.
-5. **Pick.** `python3 <plugin>/skills/next-step/scripts/next_step.py pick --health <work>/doctor/<date>/health.json --log <work>/next-step/log.jsonl --run <run>`,
-   with `--skip questions` once the person said "not now" in this run.
+5. **Pick.** `python3 <plugin>/skills/next-step/scripts/next_step.py pick --health <work>/doctor/<date>/health.json --log <work>/next-step/log.jsonl --run <run> --groups <their groups>`,
+   with `--skip questions` once the person said "not now" in this run. Their groups come from
+   `python3 <plugin>/skills/pm-loop/scripts/groups.py --book <book> --who "<their name>"` (the name
+   from `git config user.name`; ask once only when it is in no group). With no groups, every
+   group's questions count. With them, an engineer whose group has no question goes on to build.
 6. **Run** the stage it names, as that skill's own SKILL.md says. Only the steps marked "needs the
    person" wait for them. Run every other step without asking.
    - `questions`: one card at a time. When the person says "not now" or leaves, stop the session and
      add `questions` to `--skip`. The carry-in runs keep going in the background.
+   - `edge`: one line per feature, "Open edge for <name>? Its main part is built and its main
+     questions are answered." On yes, run `open_edge.py`. On no, add `edge` to `--skip`.
    - `build` and `check`: one batch per module. dev-loop decides short path or full line by script.
 7. **Log.** `next_step.py log ... --step <step> --count <the count pick printed>`, with `--person`
    when the step needed the person. Then go back to step 4.
@@ -93,6 +100,8 @@ never calls them, and never calls the loops by name.
 - **A team chat app, a bug report.** `/next-step a deleted label still filters saved views`. It
   becomes a Dev Todo ticket. `build` picks it up; S1 finds the book has no link row for it, so it
   is a book bug, and the slice waits until the book is fixed and the similar misses are hunted.
+  Had the book been right, it would be a code bug a person found: S1 names the step that let it
+  through, and the hunt still runs.
 - **A game, a new app with no code.** `/next-step a word game for two players`. The book step runs
   write-prd Way 2, and `questions` asks the PM. Then `gaps` comes up: scan-gaps says a new app has
   nothing to compare, so the step's number does not move. `pick` marks it stuck and done names it.

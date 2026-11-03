@@ -100,14 +100,22 @@ def main_problem(root, folders, main_commit):
 
 
 def ready_to_answer(root, folders):
-    """(questions a person can answer now, problem). Uses pm-loop's own picker, so the number is
-    the one the session cards will show: returned answers plus ready questions."""
+    """(questions a person can answer now, how many each group answers, problem). Uses pm-loop's own
+    picker, so the number is the one the session cards will show: returned answers plus ready questions."""
     nq = common.load("doctor_prd_next_questions", os.path.join(common.SKILLS, "pm-loop", "scripts", "next_questions.py"))
     try:
         p = nq.pick(os.path.join(root, folders["book"]), os.path.join(root, folders["work"], "pm"))
     except (OSError, ValueError, KeyError) as e:
-        return common.NOT_CHECKED, f"pm-loop next_questions.py could not read the book: {e}"
-    return p["ready_count"], None
+        return common.NOT_CHECKED, {}, {}, f"pm-loop next_questions.py could not read the book: {e}"
+    return p["ready_count"], p.get("by_group", {}), p.get("open_main_by_feature", {}), None
+
+
+def features_ready_for_edge(root, folders, open_main_by_feature):
+    """Features at depth small whose main part is done (write-prd levels.py), for /next-step's edge card."""
+    levels = common.load("doctor_prd_levels", os.path.join(common.SKILLS, "write-prd", "book", "scripts", "levels.py"))
+    rows = gap_rows(os.path.join(root, folders["work"])) or []
+    return levels.features_ready_for_edge(levels.feature_depths(os.path.join(root, folders["book"])), rows,
+                                          open_main_by_feature)
 
 
 def make_health(root, folders, today, tracker_path, check_output, skill_version):
@@ -126,8 +134,10 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
         "tracker_drift": sync["total"],
         "days_since_gap_scan": common.days_since(work["gaps"]["made_at"], today),
     }
-    ready, ready_problem = ready_to_answer(root, folders)
-    pm = {"questions_open": b["questions_open"], "ready_to_answer": ready, "ready_problem": ready_problem,
+    ready, ready_by_group, open_main, ready_problem = ready_to_answer(root, folders)
+    pm = {"questions_open": b["questions_open"], "ready_to_answer": ready, "ready_by_group": ready_by_group,
+          "ready_problem": ready_problem,
+          "features_ready_for_edge": [] if ready_problem else features_ready_for_edge(root, folders, open_main),
           "one_way_open": b["one_way_open"],
           "two_way_open": b["two_way_open"], "answers_7_days": work["pm_answers_7_days"],
           "awaiting_pm": sync["awaiting_pm"], "awaiting_pm_oldest_days": sync["awaiting_pm_oldest_days"]}

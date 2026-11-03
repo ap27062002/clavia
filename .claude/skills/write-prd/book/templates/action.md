@@ -150,6 +150,7 @@ proof: none
 
 <!-- EXAMPLE question below. Mark your best guess as recommended (a one-way door must: check K49).
      Default: the guess for a two-way door; "wait" for a one-way door.
+     Level: main for the happy path, what the person sees first, law or privacy; edge for the rest (CONTRACT.md K79).
      When the PM answers: status answered, and answer quotes the row, like
      answer: yes, one email may still go (pm:answers.md "yes, one email may still go") -->
 ```question
@@ -159,6 +160,7 @@ ask: If the reminder job is sending for a task at the moment its project is arch
 options: [yes, one email may still go (recommended); no, the job checks the project again just before it sends]
 default_if_no_answer: yes, one email may still go
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none

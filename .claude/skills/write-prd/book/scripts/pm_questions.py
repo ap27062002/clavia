@@ -17,6 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import levels  # noqa: E402
 import md  # noqa: E402
 from ids import thing_of  # noqa: E402
 from parse import parse  # noqa: E402
@@ -119,9 +120,18 @@ def decides_text(q, titles):
     return "; ".join(names) + " (" + ", ".join(blocks) + ")"
 
 
-def collect(book, pm_dir):
-    """Open questions in their order, and the answer rows that wait for them."""
-    B = parse(book)
+def level_keys(B, q, pages):
+    """The level keys of one item: its level, its home feature (or None), and whether that level is open."""
+    feature = levels.question_feature(B, q, pages)
+    level = levels.question_level(q)
+    return {"level": level, "feature": feature, "open": level in levels.open_levels(B, feature, pages)}
+
+
+def collect(book, pm_dir, B=None):
+    """Open questions in their order, and the answer rows that wait for them.
+    B is the parsed book, when the caller already has it (parsing a big book takes seconds)."""
+    B = B if B is not None else parse(book)
+    pages = levels.feature_pages(B)
     titles = rule_titles(B)
     rows = {}
     for r in answer_rows(os.path.join(pm_dir, "answers.md")):
@@ -133,7 +143,7 @@ def collect(book, pm_dir):
         pkey, pname = part_of(q["_file"])
         items.append({"id": qid, "q": q, "part_key": pkey, "part": pname, "thing": thing_name(q),
                       "door": "one-way" if q.get("door", "").strip() == "one-way" else "two-way",
-                      "row": rows.get(qid)})
+                      "row": rows.get(qid), **level_keys(B, q, pages)})
     items.sort(key=lambda i: (i["part_key"], i["thing"], i["id"]))
     return items, titles
 

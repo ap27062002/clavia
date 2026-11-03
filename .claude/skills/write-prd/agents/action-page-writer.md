@@ -131,7 +131,7 @@ Do not start without these.
 - Which example shows each rule.
 
 ## 8. Must ask
-Write a question block with options, a recommended option and a default. Do not ask the person directly.
+Write a question block with options, a recommended option, a default and a level (`main` or `edge`, CONTRACT.md K79). Do not ask the person directly. Give a rule `level: edge` by the same test when it is edge; a rule with no level is main.
 - Behaviour the code does not settle (a race with no lock, a branch that cannot be reached).
 - Every behaviour a frame or the request does not settle. Your guess is the recommended option.
 - A conflict between the screen and the backend, or between code and docs.

@@ -55,6 +55,7 @@ ears: event
 uses: [task.f.reminder-state]
 cases: [in-progress, outside]
 states: [task.s.reminder-due]
+level: edge
 status: decided
 decision: dec.2026-01-20.pm-is-the-reference
 questions: [q.archive-while-sending]
@@ -135,6 +136,7 @@ ask: If the reminder job is sending for a task at the moment its project is arch
 options: [yes, one email may still go (today, as far as the code shows); no, the job checks the project again just before it sends]
 default_if_no_answer: yes, one email may still go (today, as far as the code shows)
 door: two-way
+level: edge
 who: product owner
 status: answered
 answer: yes, one email may still go (pm:answers.md "yes, one email may still go")

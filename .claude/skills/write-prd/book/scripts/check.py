@@ -40,6 +40,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import journeys  # noqa: E402
+import levels  # noqa: E402
 import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
@@ -52,7 +53,8 @@ INV_CHECKS = [("INV1", "every action page names a started_from that the inventor
               ("INV2", "every inventory action has an action page or a not-written row"),
               ("INV3", "every inventory json id path has a link row on its holder's thing page"),
               ("INV4", "every inventory thing has a folder or a not-written row")]
-DONE_CHECKS = [("D1", "every one-way door is answered by a person: a decision by a person, or a pm: answer row"),
+DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is answered by a person: a decision by a person, "
+                       "or a pm: answer row (levels.py: a feature at depth small opens main only)"),
                ("D2", "every decision changes at least one row (a floor decision with 'reference:' is carried by its rules)"),
                ("D3", "every PM answer row names a question of the book, and that question is answered"),
                ("D4", "the book has at least one thing page and one action page, so an empty book is never done")]
@@ -973,6 +975,15 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K78", "every live action names its one home feature: 'feature: feat.<page>.scope.<row>', a row "
                "marked in, in the In and out table of a live feature page", k78)
+
+    def k79():
+        bad = [(qid, q) for qid, q in questions.items()
+               if q.get("status", "").strip() == "open" and q.get("level", "").strip() not in levels.LEVELS]
+        bad += [(rid, d) for rid, d in rules.items() if d.get("level", "").strip() not in ("",) + levels.LEVELS]
+        return sorted(f"{i}: level '{b.get('level', '').strip()}', not one of {', '.join(levels.LEVELS)} (in {b['_file']})"
+                      for i, b in bad)
+    add("K79", "every open question names its level: 'level: main' (the happy path, what the person sees, law or "
+               "privacy) or 'level: edge' (everything else); a rule may name one too, and a rule with none is main", k79)
 
     def k27():
         bad = []
@@ -2106,8 +2117,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     # ---- done: only with --done. During writing, open one-way doors are normal; at the end they block.
     def d1():
         bad = []
+        pages = levels.feature_pages(B)
         for q, d in sorted(questions.items()):
-            if d.get("door") != "one-way":
+            if d.get("door") != "one-way" or not levels.is_open(B, d, pages):
                 continue
             ans = d.get("answer", "")
             decs = [i for i in ids_in(ans) if i in decisions]

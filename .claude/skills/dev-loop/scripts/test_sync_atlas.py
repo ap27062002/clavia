@@ -136,6 +136,43 @@ def main():
     check("an unmapped book part leaves Area unset, never a guessed default",
           field(item_for(creates, slice_book_id), "ATLAS_AREA_FIELD") is None)
 
+    # ---- levels: a slice's main rows build while its edge rows wait (write-prd levels.py) ----
+    clone_row = next(r for r in common.gaps_rows(FIXTURE_WORK) if r["slice"] == "slice.widget-clone")
+    move_main = dict(clone_row, id="rule-differs:widget.move.r.keeps-name", slice="slice.widget-move",
+                     book_id="widget.move.r.keeps-name", feature="feat.widgets.scope.move")
+    move_edge = dict(clone_row, id="ripple-differs:widget.move~holder.l.widget", slice="slice.widget-move",
+                     book_id="widget.move~holder.l.widget", kind="ripple-differs", severity="one-way-door",
+                     feature="feat.widgets.scope.move")
+    move_grouped = common.levels.ticket_slices([move_main, move_edge])
+    check("a slice with a main row and an edge row becomes two tickets, the edge one '<slice>-edge'",
+          {k: [r["id"] for r in v] for k, v in move_grouped.items()}
+          == {"slice.widget-move": [move_main["id"]], "slice.widget-move-edge": [move_edge["id"]]})
+    move_plan = sync_atlas.plan_calls("widget", slices_for.to_result("widget", move_grouped), [], "proj-1", "test",
+                                      {r["id"]: r for r in (move_main, move_edge)})
+    move_main_create = item_for(move_plan["creates"], "slice.widget-move")
+    move_edge_create = item_for(move_plan["creates"], "slice.widget-move-edge")
+    check("the main ticket goes to Dev Todo at high priority while the edge door waits for its answer",
+          move_main_create["status"] == common.ATLAS_STATUS["dev-todo"] and move_main_create["priority"] == "high")
+    check("the edge ticket waits for the PM, below every main ticket",
+          move_edge_create["status"] == common.ATLAS_STATUS["awaiting-pm"] and move_edge_create["priority"] == "medium")
+    check("a main door ticket comes before a main ticket with no door",
+          common.ticket_priority("main", "law") == "urgent" and common.ticket_priority("edge", "normal") == "low")
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "part-1-widgets"))
+        with open(os.path.join(td, "part-1-widgets", "feature-widgets.md"), "w") as fh:
+            fh.write("---\nid: feat.widgets\nkind: feature\ntitle: Widgets\ndepth: small\nstatus: draft\n---\n")
+        small = slices_for.to_result("widget", move_grouped, book=td)
+        check("with the feature at depth small, the edge ticket waits in later and is not filed",
+              [s["slice"] for s in small["slices"]] == ["slice.widget-move"] and small["later"] == ["slice.widget-move-edge"])
+    check("a slice whose rows are all one level keeps its own id, so no old ticket is left behind",
+          set(common.levels.ticket_slices([move_edge])) == {"slice.widget-move"})
+    rule_edge = dict(move_main, id="rule-differs:widget.move.r.limit", book_id="widget.move.r.limit", level="edge")
+    check("a plain rule row that scan-gaps gave its rule's level edge goes to the edge ticket",
+          {k: [r["id"] for r in v] for k, v in common.levels.ticket_slices([move_main, rule_edge]).items()}
+          == {"slice.widget-move": [move_main["id"]], "slice.widget-move-edge": [rule_edge["id"]]})
+    check("a privacy row stays main even when its rule says edge",
+          common.levels.gap_level(dict(rule_edge, severity="privacy")) == "main")
+
     # ---- #70: an unchanged ticket gets no update; a parent gets only its slice list -------
     clone_book_id = common.book_id_of("slice", "slice.widget-clone")
     as_read = [dict(ticket(c.get("key", f"TB-{n}"), field(c, "ATLAS_BOOK_ID_FIELD"), status=c.get("status", "In Dev")),

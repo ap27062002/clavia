@@ -2,7 +2,7 @@
 slice: slice.task-reopen
 bug: bug.reopen-missing
 finder: similar-finder-c
-angle: by step kind
+angle: by code
 kind_of_miss: a final state the book gives no way out of
 ---
 
@@ -10,4 +10,4 @@ kind_of_miss: a final state the book gives no way out of
 
 | place | why it may be the same miss |
 |---|---|
-| task.s.reminder-due | a cleared reminder has no way to come back |
+| task.s.reminder-due | server/tasks.py sets reminder_at to None when a task is done, and no code sets it back |

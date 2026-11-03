@@ -1,6 +1,6 @@
 ---
 name: check-today
-description: "Use when a bug fix or feature on an app with a product book starts, from a request (\"let people edit an archived project\") or from the gap rows of one slice made by scan-gaps, and you need to know what the code does now before anyone decides what to change. Writes today.md (what the code does, every claim with a code quote) and chg.md (a change note draft of the book rows to add, change or remove), step S1 of the line. It is the one way in for bugs and features: it refuses a feature whose rows are not in the book yet, makes every bug say if the book or the code was wrong, and for a book bug asks why the book missed it and starts a similar-misses hunt."
+description: "Use when a bug fix or feature on an app with a product book starts, from a request (\"let people edit an archived project\") or from the gap rows of one slice made by scan-gaps, and you need to know what the code does now before anyone decides what to change. Writes today.md (what the code does, every claim with a code quote) and chg.md (a change note draft of the book rows to add, change or remove), step S1 of the line. It is the one way in for bugs and features: it refuses a feature whose rows are not in the book yet, makes every bug say if the book or the code was wrong, and for a book bug or a bug a person reported asks why we missed it and starts a hunt for similar bugs in the book and the code."
 user-invocable: false
 ---
 
@@ -12,7 +12,8 @@ It answers one question: **what does the code do today, for every row this chang
 Before it reads any code, it applies the owner's rules (LINE.md, "One way in for bugs and features"):
 - the slice says if it is a **bug** or a **feature**;
 - a feature's rows are in the book already (write-prd's way for a feature ran first);
-- every bug has a class, and a **book bug** fixes the book first, says why the book missed it, and starts a similar-misses hunt;
+- every bug has a class, and a **book bug** fixes the book first, says why the book missed it, and starts a hunt for similar bugs;
+- a **code bug a person reported** says which step let it through, and starts the same hunt;
 - no skill-todo line from an earlier run is still open.
 
 In three sentences:
@@ -51,7 +52,7 @@ New here: the **claim** (one thing the code does, with a quote and a book id) an
 | `templates/` | `today.md`, `chg.md`, `today-check.md` |
 | `agents/today-reader.md` | card for the agent that writes `today.md` and `chg.md` |
 | `agents/today-checker.md` | card for the fresh agent that re-opens the sample |
-| `agents/similar-finder.md` | card for each of the 3+ fresh agents that list places with the same kind of miss |
+| `agents/similar-finder.md` | card for each of the 3+ fresh agents that list places with the same kind of miss, in the book or the code |
 | `agents/similar-judge.md` | card for the fresh agent that confirms or rejects each place |
 
 ## Inputs
@@ -80,7 +81,7 @@ All in `<work>/slices/<slice-id>/`:
 | `today.md` | the reader | the ask, rows touched with a role, code read, claims, hidden links, disagreements, "already true?", open points |
 | `chg.md` | the reader | change note draft: rows added, changed, removed, each with `why:`. When the target book already has the rows (a gap-driven slice), each row the slice builds is `changed`, its text copied unchanged, `what` says `target text kept; the code must follow it; why: <gap id>` |
 | `today-check.md` | the checker | one row per sampled claim: opened, found, holds |
-| `bugs.md` | the reader (bug slice) | one row per bug of the ask: class, why missed, book change, stop repeat |
+| `bugs.md` | the reader (bug slice) | one row per bug of the ask: class, why missed (and, for a reported code bug, the step that let it through), book change, stop repeat |
 | `similar/<bug id>/` | finders, `bugs.py merge`, the judge | `finder-<x>.md` per finder, `similar-misses.md` (merged, judged) |
 | `went-wrong.md` | every line skill's last step | one row per skill: what went wrong (a todo id) or `none` |
 
@@ -131,19 +132,21 @@ The reader runs `check.py` (no `--final`) until every blocking count is 0.
 python3 <plugin>/skills/check-today/scripts/check.py <slice-dir> --book <book> --inventory <work>/inventory.json [--as-built <dir>] [--gaps <gaps.json>]
 ```
 
-## Step 2b. Book bugs: fix the book first, then hunt similar misses
+## Step 2b. Book bugs and reported bugs: say why we missed it, then hunt similar bugs
 
 The reader classes every bug in `bugs.md` (card, method step 0):
 - `code`: the book is right, the code is wrong. `book is right: <book id>`. Normal line.
+  - **A person reported it** (source `request`): every step let it through. Add `; missed by <skill> [card or check]: <why>`, the line step that should have caught it (for example `write-proofs`, `agent-test`, `prove`). Add a skill-todo line or a book proof as `stop repeat` (B8). Then do steps 4 to 8 below.
+  - The line caught it itself (a failed proof, a step that saw a wrong build): no hunt. write-back (S9) turns it into a check, a proof or a rule.
 - `book`: the book is wrong or says nothing. Do these in order, before S2:
   1. Fix the book through write-prd (a change note in `<book>/changes/`). Name it in `book change`.
   2. Say which write-prd card, way step or check should have caught it: `write-prd <name>: <why>`.
   3. Stop a repeat: add a skill-todo line (`skills_todo.py add`, or a line in write-prd's notes file for write-prd), or a book proof. Name it in `stop repeat`.
   4. Name the **kind of miss** in one plain line. Example: "a link kept as an id inside JSON, with no link row".
-  5. Start **at least 3 fresh finders** with `agents/similar-finder.md`, at the same time, each from its own angle: by thing, by link kind, by step kind (or by screen, by history row). Each writes `similar/<bug id>/finder-<x>.md`.
+  5. Start **at least 3 fresh finders** with `agents/similar-finder.md`, at the same time, each from its own angle: by thing, by link kind, by step kind, by code (or by screen, by history row). One angle is always `by code`: that finder walks the code roots, not the book (M6). Each writes `similar/<bug id>/finder-<x>.md`.
   6. Merge: `python3 <plugin>/skills/check-today/scripts/bugs.py merge <slice-dir> --bug <bug id>`. It writes `similar-misses.md` with every place once, and keeps judged cells if you merge again.
   7. Start **one fresh judge** with `agents/similar-judge.md`. It confirms or rejects every place, with evidence.
-  8. Each confirmed place becomes a book change (or a question), a gap row in `<work>/gaps/gaps.json`, and a proof or skill-todo line. Fill `becomes` and `status`. This may run beside S2 to S8; the slice is not done until every row is `fixed`, `question` or `rejected` (M4, checked by write-back and review-pack).
+  8. Each confirmed place becomes a gap row in `<work>/gaps/gaps.json` and a proof or skill-todo line. Where the book is wrong or silent there, it also becomes a book change (or a question); a book bug's places always do. Fill `becomes` and `status`. This may run beside S2 to S8; the slice is not done until every row is `fixed`, `question` or `rejected` (M4, checked by write-back and review-pack).
 
 `python3 <plugin>/skills/check-today/scripts/bugs.py check <slice-dir> --book <book>` must exit 0 before decide-cases runs. decide-cases checks it again (its C13).
 

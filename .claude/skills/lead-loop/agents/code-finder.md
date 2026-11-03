@@ -24,6 +24,14 @@ type, field type, step type). A kind in one file and not the other is a finding.
 `MIRROR_SOURCE` (or similar) constant that names a version lower than the highest saved version
 of that item is a finding.
 
+### Job: not-in-book
+Walk every code file the part names. List what a person can see, or what changes data, that no
+book row says: a write, a refusal, a limit or number, a message, an email or notification, a
+delete, who may do what. Search the part's pages for it first (its words, its number, its field).
+Skip logs, styling and inner helpers. Write what the code does, not what it should do: the code
+may be wrong. Each finding: `route: book-error`, `kind: not-in-book`, `book_id` (the action page
+it belongs to), `code_does`, `source`, `missed_by` and `severity`.
+
 ### Job: repeated-code
 The same logic written in 2 or more files, or a change that needs edits in 3 or more files to
 add one kind of thing. Name every copy. A finding here changes no behaviour.
@@ -51,3 +59,10 @@ add one kind of thing. Name every copy. A finding here changes no behaviour.
 - **Noticed:** line 5, in `ProjectRow`, calls `deleteTask(project.id)`.
 - **Checked:** no book rule says what a project row's Delete does.
 - **Wrote:** route `book-error`, missed_by `write-prd reviewer pass 1 (invented or absent actions)`.
+
+Job not-in-book:
+- **Read:** `deleteTask` in `pages/tasks.tsx` ends with `sendEmail(task.ownerEmail, ...)`.
+- **Checked:** `task-delete.md` has one rule, about confirming. No page says an email goes out.
+- **Wrote:** kind `not-in-book`, book_id `task.task-delete`, severity `privacy` (an email address
+  leaves the app), code_does "Deleting a task emails its owner", missed_by `write-prd reviewer pass
+  5 (cases the rules do not answer)`.

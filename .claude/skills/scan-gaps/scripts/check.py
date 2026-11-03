@@ -16,7 +16,7 @@ import argparse
 import os
 import sys
 
-from common import (SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
+from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
                     quote_found, row_problems)
 
 BLANK = ("", "-", "n/a", "unknown")
@@ -125,6 +125,10 @@ def run(gaps_path, draft=False):
          [f"{r['id']}: skips {', '.join(not_ok_skipped(r))}" for r in rows if not_ok_skipped(r)]),
         ("G12", True, "every confirmed row names its home feature: a row marked in, in the In and out table of a "
                       "live feature page; every row of one slice names the same one", g12),
+        ("G13", True, "every row's level is main, edge or blank (find.py copies it from the row's rule; "
+                      "blank lets the row's kind decide)",
+         [f"{r.get('id')}: level '{r.get('level')}'" for r in rows
+          if (r.get("level") or "").strip() not in ("",) + LEVELS]),
         ("R2", False, r2_name, r2_items),
         ("R3", False, "confirmed rows with no feature key, from before rows named a feature: confirm them again to "
                       "give each one", [r["id"] for r in conf if "feature" not in r]),

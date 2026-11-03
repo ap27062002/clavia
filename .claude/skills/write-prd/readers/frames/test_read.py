@@ -60,11 +60,48 @@ def by_id(rows):
     return {r["id"]: r for r in rows}
 
 
+# A screen a PM wrote in words, read by eye: a playbook with sections and clauses, and a delete pop-up.
+PLAYBOOK = {"read_by": "eye", "file": "playbook", "frames": [
+    {"id": "img-01", "name": "Playbook", "nodes": [
+        {"id": "img-01.1", "type": "button", "text": "Add clause"},
+        {"id": "img-01.2", "type": "button", "text": "Add section"},
+        {"id": "img-01.3", "type": "button", "text": "Reorder sections"},
+        {"id": "img-01.4", "type": "button", "text": "Delete section", "goes_to": "img-02"},
+        {"id": "img-01.5", "type": "button", "text": "Save changes"}]},
+    {"id": "img-02", "name": "Delete section pop-up", "nodes": [
+        {"id": "img-02.1", "type": "button", "text": "Delete"},
+        {"id": "img-02.2", "type": "button", "text": "Cancel"}]}]}
+
+
+def words_screens(tmp):
+    """Each Add control makes its own action on the thing it names, and a pop-up is a screen about
+    a thing, not a thing of its own."""
+    src = os.path.join(tmp, "words")
+    os.makedirs(src)
+    with open(os.path.join(src, "playbook.json"), "w") as fh:
+        json.dump(PLAYBOOK, fh)
+    done = subprocess.run([sys.executable, READ, src, "--out", os.path.join(tmp, "words-out")], capture_output=True, text=True)
+    check(done.returncode == 0, f"reader failed on screens written in words: {done.stderr}")
+    with open(os.path.join(tmp, "words-out", "inventory.json")) as fh:
+        inv = json.load(fh)
+    actions, controls = by_id(inv["actions"]), by_id(inv["screen_controls"])
+    check(set(actions) == {"clause.create", "section.create", "section.reorder", "section.delete", "playbook.update"},
+          f"actions from screens in words: {sorted(actions)}")
+    check(controls["screen.delete-section-pop-up.delete"]["calls"] == "section.delete",
+          "the pop-up's Delete button is the same action as Delete section")
+    check(by_id(inv["screens"])["screen.delete-section-pop-up"]["thing"] == "section", "the pop-up is about a section")
+    check(sorted(t["id"] for t in inv["things"]) == ["clause", "playbook", "section"]
+          and inv["gaps"]["things_guessed"] == ["clause", "playbook", "section"],
+          f"things from screens in words, each guessed so the planner asks: {inv['things']}")
+    print("ok screens written in words: one action per Add control, and a pop-up is a screen, not a thing")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="frames-test-")
     try:
         inv, text, stdout = run(os.path.join(tmp, "a"))
         tests(inv, text, stdout, tmp)
+        words_screens(tmp)
     finally:
         shutil.rmtree(tmp)
     print("all ok")
@@ -177,8 +214,8 @@ def tests(inv, text, stdout, tmp):
 
     inv3, _, _ = run(os.path.join(tmp, "c"), config=None)
     things3 = by_id(inv3["things"])
-    check("delete-campaign" in things3 and things3["delete-campaign"]["guessed"] is True,
-          f"without config the dialog thing is guessed: {sorted(things3)}")
+    check("delete-campaign" not in things3 and things3["campaign"]["guessed"] is True,
+          f"without config the dialog frame is about a guessed campaign, not a 'delete-campaign' thing: {sorted(things3)}")
     print("ok without a config every thing is guessed")
 
     check("screens 4" in stdout and "gaps:" in stdout, f"printed counts: {stdout}")

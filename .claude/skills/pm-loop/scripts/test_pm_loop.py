@@ -485,10 +485,14 @@ def test_is_ready():
 
     out_delete = run_capturing(is_ready.cmd_run, Args(work=work, book=book, slice="slice.widget-delete",
                                                         check_blocking=None))
-    check("widget-delete: no is yes only once its open ripple row is fixed (planted: it is still open)",
-          out_delete.startswith("slice.widget-delete: no"))
+    check("widget-delete's main ticket is not held back by its edge ripple row",
+          "3. no open ripple rows" in out_delete)
+    out_edge = run_capturing(is_ready.cmd_run, Args(work=work, book=book, slice="slice.widget-delete-edge",
+                                                      check_blocking=None))
+    check("widget-delete-edge: no is yes only once its open ripple row is fixed (planted: it is still open)",
+          out_edge.startswith("slice.widget-delete-edge: no"))
     check("the open ripple row is named by book id, not just a count",
-          "widget.delete~holder.l.widget" in out_delete)
+          "widget.delete~holder.l.widget" in out_edge)
 
     out_privacy = run_capturing(is_ready.cmd_run, Args(work=work, book=book, slice="slice.widget-privacy",
                                                          check_blocking=None))
@@ -547,13 +551,16 @@ def test_sync_atlas_pm_question():
 
     result = slices_for.to_result("widget", grouped)
     delete_slice = next(s for s in result["slices"] if s["slice"] == "slice.widget-delete")
+    edge_slice = next(s for s in result["slices"] if s["slice"] == "slice.widget-delete-edge")
     clone_slice = next(s for s in result["slices"] if s["slice"] == "slice.widget-clone")
 
     pmqs_delete = sync_atlas.pm_question_for(delete_slice, gaps_by_id)
-    check("a slice with two door rows and one normal row gets one question per door row, never "
-          "one question over both (#920), and never none",
-          [q["book_id"] for q in pmqs_delete]
-          == ["widget.delete.r.in-use-locks", "widget.delete~holder.l.widget"])
+    pmqs_edge = sync_atlas.pm_question_for(edge_slice, gaps_by_id)
+    check("a slice with a main door row, an edge door row and a normal row becomes 2 tickets, "
+          "each asking one question per door row it holds (#920), never none",
+          [q["book_id"] for q in pmqs_delete] == ["widget.delete.r.in-use-locks"]
+          and [q["book_id"] for q in pmqs_edge] == ["widget.delete~holder.l.widget"]
+          and delete_slice["level"] == "main" and edge_slice["level"] == "edge")
     pmq_delete = pmqs_delete[0]
     check("option A is always the book's answer, first",
           pmq_delete["options"][0]["letter"] == "A" and "(book's answer)" in pmq_delete["options"][0]["text"])
@@ -574,11 +581,12 @@ def test_sync_atlas_pm_question():
 
     # The round-trip: what sync_atlas.py writes, pm_question.py must be able to read back.
     read_back = pm_question.find_pm_questions(desc)
+    read_back_edge = pm_question.find_pm_questions(sync_atlas.slice_description("widget", edge_slice, gaps_by_id))
     check("pm_question.py reads back every question sync_atlas.py just wrote, each about its "
           "own row",
-          [q["about"] for q in read_back]
-          == ["widget.delete.r.in-use-locks", "widget.delete~holder.l.widget"]
-          and all(q["book_answer_letter"] == "A" for q in read_back))
+          [q["about"] for q in read_back] == ["widget.delete.r.in-use-locks"]
+          and [q["about"] for q in read_back_edge] == ["widget.delete~holder.l.widget"]
+          and all(q["book_answer_letter"] == "A" for q in read_back + read_back_edge))
 
 
 def test_one_question_one_decision():
@@ -638,7 +646,86 @@ def test_one_question_one_decision():
               and second["still_open"] == [])
 
 
+SAMPLE_BOOK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts", "fixtures", "sample-book")
+
+
+def test_ask_order():
+    """The queue asks main before edge, one-way doors first, and takes turns across features.
+    The sample book's labels feature is at depth small, so its edge questions wait in `later`."""
+    import next_questions
+    with tempfile.TemporaryDirectory() as pm:
+        out = next_questions.pick(SAMPLE_BOOK, pm)
+    ids = [r["id"] for r in out["ready"]]
+    check("main questions come before edge ones, the main one-way door first",
+          ids == ["q.project-history-personal", "q.erase-law", "q.project-restore",
+                  "q.done-while-sending", "q.remind-retry"])
+    check("the edge questions of a feature at depth small wait in later, not in ready",
+          out["later"] == ["q.label-scope-archived", "q.label-source"])
+    a = {"level": "edge", "door": "two-way"}
+    turns = next_questions.ask_order([dict(a, id="e1", feature="feat.emails"), dict(a, id="e2", feature="feat.emails"),
+                                      dict(a, id="e3", feature="feat.emails"), dict(a, id="p1", feature="feat.pages"),
+                                      dict(a, id="p2", feature="feat.pages")])
+    check("inside one level and door, features take turns, each in its own order",
+          [i["id"] for i in turns] == ["e1", "p1", "e2", "p2", "e3"])
+
+
+def test_groups():
+    """Each question goes to one answering group; an engineer answers engineering questions, and a
+    person outside a question's groups is refused once product-book.json names people."""
+    import shutil
+    import groups
+    import next_questions
+    import save_answer
+    built_in = list(groups.BUILT_IN)
+    check("an old free-text who counts by its first word",
+          groups.question_groups({"who": "product owner with legal"}, built_in + ["legal"]) == ["product"])
+    check("a who list keeps its order, the answering group first",
+          groups.question_groups({"who": "[engineering, legal]"}, built_in + ["legal"]) == ["engineering", "legal"])
+    check("tech lead is an engineer in any app",
+          groups.question_groups({"who": "tech lead"}, built_in) == ["engineering"])
+    check("a group the app does not have sends the question to product, never to nobody",
+          groups.question_groups({"who": "[legal]"}, built_in) == ["product"]
+          and groups.question_groups({"who": "privacy owner"}, built_in) == ["product"])
+    saved_env = os.environ["PRODUCT_BOOK_SETTINGS"]
+    with tempfile.TemporaryDirectory() as tmp:
+        book = os.path.join(tmp, "sample-book")
+        shutil.copytree(SAMPLE_BOOK, book)
+        remind = os.path.join(book, "part-1-work", "task", "remind.md")
+        with open(remind) as f:
+            text = f.read()
+        with open(remind, "w") as f:
+            f.write(text.replace("level: edge\nwho: product owner", "level: edge\nwho: [engineering]", 1))
+        pm = os.path.join(tmp, "pm")
+        out = next_questions.pick(book, pm, only=["engineering"])
+        check("with --group engineering, only the engineering question is ready",
+              [r["id"] for r in out["ready"]] == ["q.remind-retry"] and out["by_group"].get("engineering") == 1)
+        check("the product queue no longer holds the engineering question",
+              "q.remind-retry" not in [r["id"] for r in next_questions.pick(book, pm, only=["product"])["ready"]])
+        try:
+            with open(os.path.join(tmp, "product-book.json"), "w") as f:
+                json.dump({"people": {"product": ["Ana Lima"], "engineering": ["Sam Okoro"]}}, f)
+            os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(tmp, "product-book.json")
+            refused = False
+            try:
+                save_answer.save(book, pm, "q.remind-retry", "Ana Lima", "2026-11-02", own_words="try again")
+            except save_answer.Refused:
+                refused = True
+            check("planted: a PM answering an engineering question is refused once people are named", refused)
+            with open(os.path.join(tmp, "product-book.json"), "w") as f:
+                json.dump({"people": {"product": [], "engineering": []}}, f)
+            check("groups with no names yet refuse nobody",
+                  groups.may_answer(groups.load(book), {"who": "[engineering]"}, "Ana Lima") is None)
+            with open(os.path.join(tmp, "product-book.json"), "w") as f:
+                json.dump({"people": {"product": ["Ana Lima"], "engineering": ["Sam Okoro"]}}, f)
+            check("the engineer may answer it",
+                  save_answer.save(book, pm, "q.remind-retry", "Sam Okoro", "2026-11-02", own_words="try again") == "try again")
+        finally:
+            os.environ["PRODUCT_BOOK_SETTINGS"] = saved_env
+
+
 def main():
+    test_ask_order()
+    test_groups()
     test_pm_question()
     test_tiptap_text()
     test_answer_record()

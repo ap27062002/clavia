@@ -66,13 +66,18 @@ CORE_VERBS = {
 DOMAIN_VERBS = {
     "send", "approve", "reject", "publish", "unpublish", "schedule", "export", "import", "invite", "activate",
     "deactivate", "pause", "resume", "cancel", "submit", "assign", "share", "test", "preview", "upload",
-    "download", "sync", "run",
+    "download", "sync", "run", "reorder",
 }
+# Verbs whose label names the thing they act on: "Add clause" on a Playbook frame adds a clause, not a
+# playbook. When the rest of such a label names no known thing, it becomes a guessed thing of its own,
+# listed in gaps.things_guessed, so the planner asks about it instead of folding it into the frame.
+OBJECT_VERBS = {"create", "delete", "archive", "restore", "copy", "move", "merge", "reorder"}
 # A label that is only one of these closes or leaves the screen. It starts no action.
 CLOSE_WORDS = {"cancel", "close", "back", "done", "ok", "dismiss"}
 # Words cut from a frame name to guess its thing.
 FRAME_WORDS = {"list", "detail", "details", "editor", "edit", "new", "create", "page", "view", "settings",
-               "overview", "dialog", "modal", "screen"}
+               "overview", "dialog", "modal", "screen", "pop", "up", "popup", "confirm", "confirmation",
+               "drawer", "sheet", "panel"}
 # Words skipped after the verb before the rest of a label is matched to a thing.
 SKIP_AFTER_VERB = {"a", "an", "the", "this", "all", "selected", "new"}
 
@@ -255,7 +260,12 @@ class Reader:
     # ---- inventory ----
 
     def guess_thing(self, name):
-        words = [w for w in slug(name).split("-") if w not in FRAME_WORDS]
+        """'Campaign list' -> campaign. A verb at the front is cut too: the 'Delete section pop-up'
+        frame is about a section."""
+        words = slug(name).split("-")
+        while words and (words[0] in CORE_VERBS or words[0] in DOMAIN_VERBS):
+            words = words[1:]
+        words = [w for w in words if w not in FRAME_WORDS]
         if words:
             words[-1] = singular(words[-1])
         return "-".join(words)
@@ -305,7 +315,7 @@ class Reader:
                 seen[base] = seen.get(base, 0) + 1
                 cid = base if seen[base] == 1 else f"{base}-{seen[base]}"
                 target = by_node.get((s["file"], c["goes_to"])) if c["goes_to"] else None
-                aid = self.action_of(c["label"], s["thing"], things)
+                aid = self.action_of(c["label"], s["thing"], things, c["source"])
                 if aid:
                     calls = aid
                 elif re.sub(r"[^a-z]", "", c["label"].lower()) in CLOSE_WORDS:
@@ -358,11 +368,13 @@ class Reader:
             },
         }
 
-    def action_of(self, label, frame_thing, things):
+    def action_of(self, label, frame_thing, things, source=None):
         """The action id a control label starts, or None.
 
         The first word must be a verb word. The thing is the rest of the label
         when that names a known thing ("Archive campaign"), else the frame's thing.
+        For a verb in OBJECT_VERBS, a rest that names no known thing is added to `things` as a guessed
+        thing ("Add clause" -> clause.create).
         """
         words = re.findall(r"[a-z0-9]+", label.lower())
         if not words:
@@ -383,10 +395,12 @@ class Reader:
         if rest:
             whole = "-".join(rest)
             one = "-".join(rest[:-1] + [singular(rest[-1])])
-            for cand in (whole, one):
-                if cand in things:
-                    thing = cand
-                    break
+            known = next((cand for cand in (whole, one) if cand in things), None)
+            if known:
+                thing = known
+            elif word in OBJECT_VERBS and len(rest) <= 2 and is_thing(one) and one.split("-")[0] not in RESERVED:
+                things[one] = {"id": one, "table": None, "source": source, "guessed": True}
+                thing = one
         if not thing:
             return None
         aid = f"{thing}.{word}"

@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Bugs and features at the start of a slice, and similar misses for a book bug.
+"""Bugs and features at the start of a slice, and the hunt for similar bugs.
 
 The owner's rules (LINE.md, "One way in for bugs and features"):
 - No bug is fixed before we know its class. code: the book is right and the code is wrong.
   book: the book is wrong or says nothing. A book bug first fixes the book through write-prd
   (a change note), says which write-prd step or check should have caught it, and adds a
   skill-todo line or a proof so the miss cannot come back.
-- A book bug also starts a hunt for similar misses: at least 3 fresh finders, each from its own
-  angle, list places in the book where the same kind of miss can hide. This script merges their
-  lists. A fresh judge confirms or rejects each place. Each confirmed place becomes a book change
-  (or a question), a gap row, and a proof or skill-todo line. The slice is not done until the list is closed.
+- A code bug a person reported (source "request") got past every step of the line. It names the
+  step that let it through ("missed by <skill>: <why>") and what stops a repeat, like a book bug.
+- A book bug, and a code bug a person reported, start a hunt for similar bugs: at least 3 fresh
+  finders, each from its own angle, list places where the same kind of miss can hide. At least one
+  finder walks the code, not the book. This script merges their lists. A fresh judge confirms or
+  rejects each place. Each confirmed place becomes a gap row and a proof or skill-todo line, and,
+  where the book is wrong there, a book change (or a question). The slice is not done until the list is closed.
+- A bug the line caught itself (a failed proof, a gap row, a step that saw a wrong build) starts
+  no hunt: the line already worked, and write-back (S9) turns it into a check, a proof or a rule.
 - A feature slice starts only after its rows are in the book (write-prd's way for a feature).
 
     python3 scripts/bugs.py merge <slice-dir> --bug <bug id>
@@ -46,7 +51,10 @@ SIMILAR_HEADER = ["id", "place", "found by", "why", "result", "evidence", "becom
 SIMILAR_STATUSES = ("open", "fixed", "question", "rejected")
 MIN_FINDERS = 3
 CHECK_ID = re.compile(r"^[A-Z]{1,4}\d{1,3}[a-z]?$")
-BOOK_IS_RIGHT = re.compile(r"^book is right: (\S+)$")
+BOOK_IS_RIGHT = re.compile(r"^book is right: (\S+?)(?:; missed by (.+))?$")
+MISSED_BY = re.compile(r"^([a-z0-9-]+)(?: [^:]+)?: (.+)$")
+REPORTED = "request"
+CODE_ANGLE = "by code"
 WHY_MISSED = re.compile(r"^write-prd (.+?): (.+)$")
 
 
@@ -129,6 +137,21 @@ def gap_ids(work):
         return None
     with open(p) as fh:
         return {r.get("id") for r in json.load(fh).get("rows", [])}
+
+
+def line_skill_names():
+    """Skill folders a 'missed by' cell may name."""
+    return {os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(SKILLS, "*", "SKILL.md"))}
+
+
+def missed_by_ok(cell):
+    m = MISSED_BY.match(cell or "")
+    return bool(m) and m.group(1) in line_skill_names() and len(m.group(2).split()) >= 4
+
+
+def needs_hunt(r):
+    """A book bug, or a code bug a person reported: both got past the line."""
+    return r["class"] == "book" or (r["class"] == "code" and r["source"].strip() == REPORTED)
 
 
 def split_parts(cell):
@@ -244,6 +267,7 @@ def run(slice_dir, book, work=None, stage="start"):
             b4.append(f"{r['id']}: {m.group(1)} is not in the book")
     add("B4", "a code bug names the book row that is right: 'book is right: <book id>'", b4)
     book_rows = [r for r in rows if r["class"] == "book"]
+    reported_code = [r for r in rows if r["class"] == "code" and needs_hunt(r)]
     add("B5", "a book bug says which write-prd step, card or check should have caught it, and why "
               "('write-prd <card | Way n step m | check id>: <why, 4+ words>')",
         [f"{r['id']}: '{r['why missed']}'" for r in book_rows if not why_missed_ok(r["why missed"])])
@@ -255,11 +279,21 @@ def run(slice_dir, book, work=None, stage="start"):
               "skills-todo, or a proof.<id> in the book's proofs.md",
         [f"{r['id']}: '{r['stop repeat']}'" for r in book_rows
          if r["stop repeat"] not in todos and r["stop repeat"] not in proofs])
+    b8 = []
+    for r in reported_code:
+        m = BOOK_IS_RIGHT.match(r["why missed"])
+        if m and not missed_by_ok(m.group(2)):
+            b8.append(f"{r['id']}: no 'missed by <skill> [card or check]: <why, 4+ words>' after the book row")
+        if r["stop repeat"] not in todos and r["stop repeat"] not in proofs:
+            b8.append(f"{r['id']}: stop repeat '{r['stop repeat']}' is no todo.<n> or proof.<id>")
+    add("B8", "a code bug a person reported says which line step let it through "
+              "('book is right: <book id>; missed by <skill>: <why>') and names what stops a repeat "
+              "(a todo.<n> or a proof.<id>)", b8)
 
-    # similar misses, one folder per book bug
-    m1, m2, m3, m4, m5 = [], [], [], [], []
+    # similar bugs, one folder per book bug and per code bug a person reported
+    m1, m2, m3, m4, m5, m6 = [], [], [], [], [], []
     gaps = gap_ids(work)
-    for r in book_rows:
+    for r in [r for r in rows if needs_hunt(r)]:
         bug = r["id"]
         folder = os.path.join(slice_dir, SIMILAR_DIR, bug)
         files = finder_files(folder)
@@ -277,6 +311,8 @@ def run(slice_dir, book, work=None, stage="start"):
                         m5.append(f"{bug}: {os.path.basename(p)} names {fr['place']}, not a book id")
         names.discard("")
         angles.discard("")
+        if files and CODE_ANGLE not in angles:
+            m6.append(f"{bug}: no finder with angle '{CODE_ANGLE}'")
         if len(names) < MIN_FINDERS:
             m1.append(f"{bug}: {len(names)} finders (need {MIN_FINDERS}, each a fresh agent)")
         if len(angles) < MIN_FINDERS:
@@ -323,7 +359,7 @@ def run(slice_dir, book, work=None, stage="start"):
                     m4.append(f"{bug} {s['id']}: status question names no q.<id> in the book")
             elif status == "fixed":
                 parts = split_parts(s["becomes"])
-                if not any(p in changes for p in parts):
+                if r["class"] == "book" and not any(p in changes for p in parts):
                     m4.append(f"{bug} {s['id']}: names no change note that exists")
                 gp = [p[4:].strip() for p in parts if p.startswith("gap:")]
                 if not gp:
@@ -332,14 +368,15 @@ def run(slice_dir, book, work=None, stage="start"):
                     m4.append(f"{bug} {s['id']}: gap {gp[0]} is not in {work}/gaps/gaps.json")
                 if not any(p in todos or p in proofs for p in parts):
                     m4.append(f"{bug} {s['id']}: names no proof in the book or todo in skills-todo")
-    add("M1", f"every book bug has at least {MIN_FINDERS} fresh finders, each from its own angle, "
-              "with one plain line for the kind of miss", m1)
+    add("M1", f"every book bug, and every code bug a person reported, has at least {MIN_FINDERS} fresh "
+              "finders, each from its own angle, with one plain line for the kind of miss", m1)
     add("M2", "similar-misses.md holds every place the finders listed, once, and nothing else", m2)
     add("M3", "a fresh judge (not a finder, not the reader) confirmed or rejected every place, with evidence", m3)
     if stage == "closed":
-        add("M4", "every similar miss is closed: fixed (change note, gap row, proof or todo), "
-                  "a question in the book, or rejected with a reason", m4)
+        add("M4", "every similar miss is closed: fixed (gap row, proof or todo, and for a book bug a "
+                  "change note), a question in the book, or rejected with a reason", m4)
     add("M5", "every place a finder lists is a book id", m5)
+    add("M6", f"every hunt has a finder with angle '{CODE_ANGLE}': it walks the code roots, not the book", m6)
     return out
 
 

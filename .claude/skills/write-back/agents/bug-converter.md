@@ -9,7 +9,7 @@ Time: about 5 minutes per bug. Write your part file after each bug, so a restart
 Do not start without these.
 - `<slice>/write-back.md`, section 2: your list. One row per row of `bugs.md`, one per proof that failed in any round (`fail:<proof id>`), and one per rule prove found reached with no proof (`no-proof:<rule id>`).
 - `<slice>/bugs.md` and `<slice>/proof-results.md`: what went wrong, with evidence. Each bug's `class`, `why missed`, `book change` and `stop repeat` cells (shape: `templates/bugs.md`).
-- `<slice>/similar/<bug id>/similar-misses.md` for each book bug: the places where the same miss can hide.
+- `<slice>/similar/<bug id>/similar-misses.md` for each book bug and each code bug a person reported: the places where the same miss can hide.
 - The book pages the bug touches, and `<book>/proofs.md`.
 - The skill whose step should have caught it: its `SKILL.md`, `scripts/check.py` and its test.
 - `<work>/findings/`: the bug may be written there already.
@@ -17,7 +17,7 @@ Do not start without these.
 ## 3. Method
 **First, read the bug's class.** No bug is turned into anything before we know why the book missed it.
 - **No row in `bugs.md`?** A failed proof names its bug in its fail row: `bug: bug.<slug>: <what>`. If prove did not add that bug to `bugs.md`, add it now, with step `S8`, a class and the other cells (WB12).
-- **Class `code`:** the book is right and the code is wrong. The `why missed` cell says `book is right: <book id>`. That book row is the rule your proof must prove. Do not change that row.
+- **Class `code`:** the book is right and the code is wrong. The `why missed` cell says `book is right: <book id>`. That book row is the rule your proof must prove. Do not change that row. A code bug a person reported also names `missed by <skill>`: its new check or proof goes to that skill, and its similar-misses list must be closed.
 - **Class `book`:** the book was wrong or said nothing. Before you turn it into anything, these must all be true:
   - the change note in `book change` is merged through write-prd;
   - `why missed` names the write-prd card, step or check that should have caught it;

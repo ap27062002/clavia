@@ -19,6 +19,9 @@ FIX = os.path.join(HERE, "fixtures")
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(FIX, "product-book.json")  # the Taskboard sample
 SIM = os.path.join("similar", "bug.reopen-missing")
 SM = os.path.join(SIM, "similar-misses.md")
+CODE_ROW = "| t.03 | code | book is right: task.complete.r.cancel-reminder | n/a | n/a |"
+REPORTED = ("| request | code | book is right: task.complete.r.cancel-reminder; "
+            "missed by write-proofs: no proof reads the reminder after done | n/a | todo.1 |")
 
 CLOSE = [  # what closes the fixture's similar misses
     (SM, "section 3 lists no states | todo | open |", "section 3 lists no states | n/a | rejected |"),
@@ -49,8 +52,17 @@ FAULTS = {
     "a feature slice says first-book-pass with no why": (
         "start", [("today.md", "slice_kind: bug\n", "slice_kind: feature\nbook_change: first-book-pass: rows\n")],
         "F1"),
+    "a code bug a person reported says no line step let it through": (
+        "start", [("bugs.md", CODE_ROW, CODE_ROW.replace("| t.03 |", "| request |"))], "B8"),
+    "a reported code bug names a step that is not a skill": (
+        "start", [("bugs.md", CODE_ROW, REPORTED.replace("write-proofs", "proof-maker"))], "B8"),
+    "a reported code bug names no todo or proof that stops a repeat": (
+        "start", [("bugs.md", CODE_ROW, REPORTED.replace("| todo.1 |", "| n/a |"))], "B8"),
+    "a reported code bug starts no hunt for similar bugs": ("start", [("bugs.md", CODE_ROW, REPORTED)], "M1"),
     "two finders work from the same angle": (
-        "start", [(os.path.join(SIM, "finder-c.md"), "angle: by step kind", "angle: by thing")], "M1"),
+        "start", [(os.path.join(SIM, "finder-c.md"), "angle: by code", "angle: by thing")], "M1"),
+    "no finder walks the code": (
+        "start", [(os.path.join(SIM, "finder-c.md"), "angle: by code", "angle: by step kind")], "M6"),
     "finders name the kind of miss in different words": (
         "start", [(os.path.join(SIM, "finder-c.md"), "kind_of_miss: a final state the book gives no way out of",
                    "kind_of_miss: something else entirely here")], "M1"),
@@ -153,6 +165,16 @@ def main():
         print(f"feature slice, rows from the first book pass: F1 {'fired' if 'F1' in got else 'silent'}")
         if "F1" in got:
             bad.append(f"first-book-pass feature slice should pass F1\n{out}")
+
+        # 1c. a reported code bug with a closed hunt passes, and its fixed places need no change note
+        d = fresh([("bugs.md", CODE_ROW, REPORTED)] + CLOSE)
+        shutil.copytree(os.path.join(d, SIM), os.path.join(d, "similar", "bug.reminder-after-done"))
+        sub(os.path.join(d, "similar", "bug.reminder-after-done", "similar-misses.md"),
+            "chg.2026-01-20.task-reopen-book; gap:", "gap:")
+        code, got, out = fired(bugs_cmd(d, work, "closed"))
+        print(f"reported code bug, hunt closed with no change note: exit {code}")
+        if code != 0:
+            bad.append(f"a reported code bug with a closed hunt should pass stage closed\n{out}")
 
         # 2. merge keeps judged cells
         d = fresh([])

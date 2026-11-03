@@ -78,6 +78,10 @@ def body(report, after_merge=None):
             lines += [f"**{c['candidates_left']}** new gap candidates left unchecked — run scan-gaps to confirm.", ""]
     elif c.get("new_candidates"):
         lines += [f"**{c['new_candidates']}** new gap candidates — run scan-gaps to confirm.", ""]
+    if c.get("not_in_book") or c.get("not_in_book_waiting"):
+        lines += [f"Not in the book: **{c.get('not_in_book', 0)}** things the code does that the book never named, "
+                  f"now in the book as `today` rows or questions. **{c.get('not_in_book_waiting', 0)}** more wait for "
+                  "the next pass.", ""]
     kept = report.get("kept") or []
     if kept:
         lines += [f"**Kept, as expected**: {c.get('notes_kept', 0)} root notes, {c.get('slice_files_kept', 0)} slice files. "

@@ -35,6 +35,7 @@ ask: Which law asks Taskboard to erase a person's email, so the book can link to
 options: [the privacy law of the customer's country; the customer's own contract; none, it is a good habit only]
 default_if_no_answer: the customer's own contract
 door: two-way
+level: main
 who: product owner
 status: open
 answer: none

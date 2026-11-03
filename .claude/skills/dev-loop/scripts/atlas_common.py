@@ -20,6 +20,7 @@ try:
     from ids import shape as _id_shape  # noqa: E402  (write-prd's id grammar)
 except ImportError:  # pragma: no cover -- write-prd not beside this skill
     _id_shape = None
+import levels  # noqa: E402  (write-prd's levels.py: a gap's level and the ticket each row goes to)
 
 DOOR_SEVERITIES = {"law", "one-way-door", "privacy", "part-way"}
 NORMAL_SEVERITY = "normal"
@@ -259,11 +260,15 @@ def slices_in_module(work, module, statuses=("confirmed",)):
     """
     rows = gaps_rows(work, statuses)
     mine = {r["slice"] for r in rows if module_of(r.get("book_id", "")) == module}
-    out = {}
-    for r in rows:
-        if r["slice"] in mine:
-            out.setdefault(r["slice"], []).append(r)
-    return out
+    return levels.ticket_slices([r for r in rows if r["slice"] in mine])
+
+
+def ticket_priority(level, severity):
+    """Atlas priority: the level first, then the harm. A main ticket comes before any edge one."""
+    door = severity in DOOR_SEVERITIES
+    if level == "main":
+        return "urgent" if door else "high"
+    return "medium" if door else "low"
 
 
 def slice_needs_pm(gap_rows):

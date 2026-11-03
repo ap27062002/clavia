@@ -121,6 +121,7 @@ ask: When the email service refuses a reminder, should the job try again?
 options: [try again at the next run, a few times; give up and mark the reminder failed; keep it due forever (today, by accident)]
 default_if_no_answer: give up and mark the reminder failed
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none

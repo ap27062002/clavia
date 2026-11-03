@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 import md  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
-from parse import shape_of_page, ids_in  # noqa: E402
+from parse import parse, shape_of_page, ids_in  # noqa: E402
 
 FIX = os.path.join(HERE, "fixtures")
 BOOK = os.path.join(FIX, "sample-book")
@@ -167,6 +167,7 @@ ask: The project list loads 50 projects at a time, and has a status filter. In w
 options: [newest first (recommended); by name]
 default_if_no_answer: newest first
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none
@@ -204,6 +205,7 @@ ask: The board loads 50 cards at a time. In what order do the pages come, and wh
 options: [newest first, and the count waits for the last page (recommended); newest first, and the count shows the cards loaded so far]
 default_if_no_answer: newest first, and the count waits for the last page
 door: two-way
+level: edge
 who: product owner
 status: open
 answer: none
@@ -261,6 +263,8 @@ FAULTS = {
             (L + "delete.md", "| label.delete.k.deleted-link | deleted-link | n/a: a task deleted before the label has no tag left to remove |\n", "")],
     # every live action names its one home feature: a scope row marked in, on a live feature page
     "K78": [(L + "delete.md", "feature: feat.labels.scope.delete\n", "")],
+    # every question names its level, main or edge (levels.py)
+    "K79": [(T + "remind.md", "door: two-way\nlevel: edge\n", "door: two-way\nlevel: edgee\n")],
     "K27": [(P + "00-about.md", "case: who-may\nstates: []\ngiven:\n  - Sam's", "case: link\nstates: []\ngiven:\n  - Sam's")],
     "K28": [(T + "remind.md", "options: [try again at the next run, a few times; give up and mark the reminder failed; keep it due forever (today, by accident)]",
              "options: [try again]")],
@@ -338,7 +342,7 @@ ANSWERS_FILE = "../sample-src/pm/answers.md"
 REQUEST_FILE = "../sample-src/pm/request-2026-01-10.md"
 PM_SOURCES = ('  - pm:request-2026-01-10.md "Archiving a project must stop its reminders."\n'
               '  - pm:answers.md "yes, one email may still go"\n')
-ARCHIVE_Q = "door: two-way\nwho: product owner\nstatus: answered"
+ARCHIVE_Q = "door: two-way\nlevel: edge\nwho: product owner\nstatus: answered"
 UNTAG_SOURCES = '  - app:server/labels.py "tags.label_id"\n  - app:server/labels.py "db.delete("'
 ARCHIVE_RIPPLE = "| keep | each task keeps its project; the board shows the project as archived | project.archive.r.tasks-stay | today |"
 FAULTS.update({
@@ -347,12 +351,12 @@ FAULTS.update({
     "K48": [(L + "delete.md", UNTAG_SOURCES, '  - pm:request-2026-01-10.md "Archiving a project"')],
     "K49": [(P + "00-about.md", "keep only the owner's id (recommended)]", "keep only the owner's id]")],
     "K50": [(T + "remind.md", "status: open\nanswer: none", "status: answered\nanswer: give up and mark the reminder failed")],
-    "K51": [(P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: open")],
+    "K51": [(P + "archive.md", ARCHIVE_Q, "door: one-way\nlevel: edge\nwho: product owner\nstatus: open")],
     "K52": [(DEC_PATH, "reason: daily emails were seen as noise in the first trial", "reason: the reference is silent on reminders")],
     "K67": [(P + "archive.md", '  - app:server/projects.py "cancelled"\n' + PM_SOURCES,
              '  - proto:src/projects.js "Archive project"\n')],
     "K53": [(P + "archive.md", "| task.l.project | keep |", "| task.l.project | block |")],
-    "D1": [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: answered"),
+    "D1": [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nlevel: edge\nwho: product owner\nstatus: answered"),
            (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
             "answer: yes, one email may still go")],
     "D4": [DONE, ("EMPTY-BOOK", None, None)],
@@ -476,6 +480,8 @@ IB_TASK = "| task.complete.k.input-while-busy | input-while-busy | n/a: Mark don
 IB_ARCHIVE = "| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |\n"
 
 EXTRA_FAULTS = [
+    ("K79", "a rule names a level that is not main or edge",
+     [(P + "archive.md", "states: [task.s.reminder-due]\nlevel: edge\n", "states: [task.s.reminder-due]\nlevel: later\n")]),
     ("K78", "an action names a scope row no feature page has",
      [(L + "delete.md", "feature: feat.labels.scope.delete", "feature: feat.labels.scope.gone")]),
     ("K78", "an action names a scope row marked out",
@@ -576,7 +582,7 @@ EXTRA_FAULTS = [
     ("K05", "a change note's bug key is not a bug id",
      [(CHANGE_NOTE, "removed: []\n", "removed: []\nbug: the reminder bug\n")]),
     ("D1", "a one-way door answered by a decision an agent made alone",
-     [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nwho: product owner\nstatus: answered"),
+     [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nlevel: edge\nwho: product owner\nstatus: answered"),
       (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
        "answer: yes, one email may still go (decided in dec.2026-01-15.reminder-once)"),
       (DEC_PATH, "decided_by: product owner\n", "decided_by: agent (write-prd)\n")]),
@@ -1164,6 +1170,80 @@ def test_known_faults():
         shutil.rmtree(tmp)
 
 
+LABEL_Q = "default_if_no_answer: they stay as they are\ndoor: two-way\nlevel: edge\n"
+
+
+def test_levels():
+    """D1 counts a one-way door only at a level open for its feature (levels.py). The labels feature
+    is at depth small, so its edge questions wait: an open edge door there does not block --done,
+    and the same door blocks once labels opens edge (depth full) or the door is main."""
+    errs = []
+    door = [(L + "00-about.md", LABEL_Q, LABEL_Q.replace("two-way", "one-way")),
+            (L + "00-about.md", "options: [they stay as they are; they are deleted with the project's work]",
+             "options: [they stay as they are (recommended); they are deleted with the project's work]")]
+    cases = [("edge door, labels at small: waits", door, False),
+             ("edge door, labels at full: blocks", door + [("part-2-labels/feature-labels.md", "depth: small", "depth: full")], True),
+             ("main door, labels at small: blocks", door + [(L + "00-about.md", "door: one-way\nlevel: edge\n", "door: one-way\nlevel: main\n")], True)]
+    for name, faults, want in cases:
+        tmp, book, inv = copy_book()
+        try:
+            err = apply("levels", book, inv, faults)
+            if err:
+                errs.append(err)
+                continue
+            d1 = check.run(book, inv, build_check=False, done=True)["D1"]["items"]
+            got = any(i.startswith("q.label-scope-archived ") for i in d1)
+            print(f"levels {'ok' if got == want else 'FAILED'}   {name}")
+            if got != want:
+                errs.append(f"levels: {name}: D1 = {d1}")
+        finally:
+            shutil.rmtree(tmp)
+    return errs
+
+
+def test_open_edge():
+    """open_edge.py moves a feature from small to full in both places that hold its depth; the book
+    still passes, and its edge questions are then open. levels.py says when to ask."""
+    import open_edge
+    import levels
+    errs = []
+    tmp, book, inv = copy_book()
+    try:
+        try:
+            open_edge.open_edge(book, "feat.tasks")
+            errs.append("open_edge: a feature already at depth full was not refused")
+        except open_edge.Refused:
+            pass
+        written = open_edge.open_edge(book, "feat.labels")
+        B = parse(book)
+        if len(written) != 2 or B["pages"]["part-2-labels/feature-labels.md"].get("depth") != "full":
+            errs.append(f"open_edge: did not write the page and features.md: {written}")
+        with open(os.path.join(book, "part-0-front", "features.md")) as f:
+            if "| feat.labels | Labels | part-2-labels | full |" not in f.read():
+                errs.append("open_edge: the features.md row still says small")
+        if not levels.is_open(B, B["questions"]["q.label-source"]):
+            errs.append("open_edge: the labels edge question is still closed")
+        res = check.run(book, inv, build_check=False)
+        fired = [k for k, r in res.items() if r["blocking"] and r["items"]]
+        if fired:
+            errs.append(f"open_edge: the book no longer passes: {fired}")
+    finally:
+        shutil.rmtree(tmp)
+    rows = [{"feature": "feat.labels.scope.tag", "book_id": "label.tag.r.one", "status": "fixed"},
+            {"feature": "feat.labels.scope.tag", "book_id": "label.tag~task.l.label", "status": "confirmed"}]
+    cases = [("main fixed, only an edge row open", rows, {}, ["feat.labels"]),
+             ("a main question still open", rows, {"feat.labels": 1}, []),
+             ("a main row still confirmed", rows + [dict(rows[0], status="confirmed")], {}, []),
+             ("nothing built yet", rows[1:], {}, [])]
+    for name, r, open_main, want in cases:
+        got = levels.features_ready_for_edge({"feat.labels": "small", "feat.tasks": "full"}, r, open_main)
+        print(f"edge  {'ok' if got == want else 'FAILED'}   {name}")
+        if got != want:
+            errs.append(f"features_ready_for_edge: {name}: {got}")
+    print(f"open_edge {'ok' if not errs else 'FAILED'}   small to full in both places, the book still passes")
+    return errs
+
+
 def test_only():
     """--only runs the check asked for, plus (DEPENDS) the check that fills the shared list it reads,
     so the result is the same as a full run, not an empty "no fault" because its other half never ran."""
@@ -1279,6 +1359,8 @@ def main():
     errs += test_narrow_page_with_no_id()
     errs += test_narrow_code_change()
     errs += test_only()
+    errs += test_levels()
+    errs += test_open_edge()
     errs += test_ids_in_cache_safe()
     print()
     if errs:

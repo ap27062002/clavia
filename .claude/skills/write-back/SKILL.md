@@ -164,7 +164,7 @@ python3 <plugin>/skills/write-back/scripts/finish.py <book> <work>/slices/<slice
 | WB08 | yes | the book's own check (`<plugin>/skills/write-prd/book/scripts/check.py`) has every blocking count at 0 |
 | WB09 | yes | with an as-built book: each moved rule is there, `today`, and cites the same code file; each changed folder has a section 5 row |
 | WB10 | yes | every passed proof of the slice is in `<book>/proofs.md`, so the book keeps it |
-| WB11 | yes | `<plugin>/skills/check-today/scripts/bugs.py check --stage closed` passes on the slice: every bug has a class (B3); a code bug names the book row that is right (B4); a book bug names why missed (B5), its change note (B6) and stop repeat (B7); 3 fresh finders, a fresh judge, and no similar miss left `open` (M1 to M5). Each item starts with the bugs.py check id |
+| WB11 | yes | `<plugin>/skills/check-today/scripts/bugs.py check --stage closed` passes on the slice: every bug has a class (B3); a code bug names the book row that is right (B4); a book bug names why missed (B5), its change note (B6) and stop repeat (B7); a code bug a person reported names the step that let it through and its stop repeat (B8); 3 fresh finders, one of them by code, a fresh judge, and no similar miss left `open` (M1 to M6). Each item starts with the bugs.py check id |
 | WB12 | yes | every failed proof's bug (`bug: bug.<slug>` in its fail row) has a row in `bugs.md`, so it has a class; a fail row with no bug cell fails too |
 | WB13 | yes | every rule sentence and table row in `chg.md` section 3 is in the book pages (status and source cells may differ); `apply_rules.py` writes them |
 | R1 | report | proofs that did not pass their last round (their rules stay as they are) |

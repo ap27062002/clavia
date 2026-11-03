@@ -8,6 +8,7 @@ line, and keep it only if the code there proves it.
 - Every `<work>/nightly/<date>/found-*.json`.
 - For each finding: its source file, 20 lines above and below the quoted line.
 - For `route: gap`: the book rule it names.
+- For `kind: not-in-book`: the book, to search for a row that already says it.
 
 ## 3. Method
 For each finding:
@@ -15,8 +16,12 @@ For each finding:
 2. Read the 40 lines around it. A guard, an early return or a caller that already handles the case: dropped.
 3. `route: gap`: does the rule really say what the finding says? If not, change the route to
    `book-error`, or drop it.
-4. Two findings about the same line and the same problem: keep one.
-5. Kept: copy the finding and add `"verdict": "kept"`. Dropped: `{"id": ..., "verdict": "dropped", "why": ...}`.
+4. `kind: not-in-book`: do the 40 lines really do what `code_does` says, for a person or for
+   stored data? Then search the whole book (not only the part) for its words, its number and its
+   field. A row that already says it: dropped, "the book has <id>". A row that says something
+   else: dropped, "a gap on <id>, for N1". Keep `route: book-error`.
+5. Two findings about the same line and the same problem: keep one.
+6. Kept: copy the finding and add `"verdict": "kept"`. Dropped: `{"id": ..., "verdict": "dropped", "why": ...}`.
 
 ## 4. Write
 `<work>/nightly/<date>/judged.json`: one object per finding, the same keys the finders used, plus
@@ -24,8 +29,9 @@ For each finding:
 - Every kept finding needs `route`, `code_does` and `source`. A kept `route: gap` also needs
   `kind`, `book_id`, `slice` and `target_says`, and passes scan-gaps' own row checks (kind and
   severity from its lists, `slice` like `slice.<thing>-<slug>`, a one-way-door `reason` that
-  starts `cannot undo:`). The script refuses a finding with a missing or bad key, lists it in
-  `report.json` with the reason, and writes the rest.
+  starts `cannot undo:`). A kept `kind: not-in-book` also needs `missed_by`. The script refuses
+  a finding with a missing or bad key, lists it in `report.json` with the reason, and writes the
+  rest.
 - The script skips a bullet whose `code_does` and `source` are already in the target file
   ("already written"). Running the judge again for the same night is safe.
 

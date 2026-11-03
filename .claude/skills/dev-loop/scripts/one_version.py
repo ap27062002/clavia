@@ -11,7 +11,7 @@ old code. So every item keeps exactly one file: its highest version.
     python3 one_version.py [--root <backend>/entities] --fix    delete every older file, keep the highest
 
 A file that does not end in `_<number>.json` is left alone. Each file that does must be valid JSON
-and must not hold a git conflict marker line (`<<<<<<<`, `=======`, `>>>>>>>`). A merge can leave
+and must not hold a git conflict marker line (7 or more `<`, `=` or `>`). A merge can leave
 markers in an export, and every other check passes it. Such a file fails both modes with exit 1 and
 its name; `--fix` deletes nothing until it is repaired. `--fix` only deletes files; it prints
 each one, so the change shows up in `git status` for a person to read before committing.
@@ -53,7 +53,8 @@ import settings  # noqa: E402
 NAME = re.compile(r"^(?P<item>.+)_(?P<version>\d+)\.json$")
 
 
-MARKER = re.compile(r"^(<<<<<<<|=======|>>>>>>>)(\s|$)", re.MULTILINE)
+# 7 or more: git writes longer markers for a conflict inside a rename.
+MARKER = re.compile(r"^(<{7,}|={7,}|>{7,})(\s|$)", re.MULTILINE)
 
 
 def find_bad_files(root):

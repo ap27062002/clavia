@@ -138,6 +138,7 @@ BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
 if BOOK_SCRIPTS not in sys.path:
     sys.path.insert(0, BOOK_SCRIPTS)
 from ids import action_of, shape  # noqa: E402  (write-prd)
+import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 
 gaps_rows = fix_group_common.gaps_rows
@@ -457,7 +458,7 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
             ungrouped.append({"ticket": key or "(unknown)", "reason": problem})
             continue
 
-        rows = [r for r in gaps_rows(work, statuses) if r.get("slice") == slice_id]
+        rows = levels.slice_rows(gaps_rows(work, statuses), slice_id)
         if not rows:
             ungrouped.append({"ticket": key, "reason": f"no {'/'.join(statuses)} gap rows found for slice {slice_id}"})
             continue

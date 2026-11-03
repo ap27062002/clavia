@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "make-decisions", "scripts"))
 from common import door_hits, md, shape  # noqa: E402  (make-decisions, which re-exports write-prd's readers)
+import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 STORED_SHAPES = ("field", "thing")
 
@@ -67,8 +68,7 @@ def gap_rows_for_slice(gaps_path, slice_id):
                 rows.append(v)
             elif isinstance(v, list):
                 rows.extend(v)
-    return [r for r in rows if isinstance(r, dict) and r.get("slice") == slice_id
-            and r.get("status") == "confirmed"]
+    return levels.slice_rows([r for r in rows if isinstance(r, dict) and r.get("status") == "confirmed"], slice_id)
 
 
 def chg_text(chg_path):

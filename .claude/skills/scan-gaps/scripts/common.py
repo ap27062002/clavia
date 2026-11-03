@@ -24,6 +24,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
+from levels import LEVELS  # noqa: E402,F401  (write-prd: main and edge)
 from parse import SRC, live_features, parse, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
@@ -71,8 +72,10 @@ SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
 STATUSES = ["candidate", "confirmed", "dropped"]
 # feature: the row's home feature, a scope row id (feat.<page>.scope.<row>). Every row of one
 # slice names the same one (check.py G12).
+# level: main, edge or blank, copied from the rule the row's book id names (write-prd K79).
+# Blank, or no key on an old row: write-prd's levels.gap_level decides from the row's kind and id.
 ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
-            "slice", "feature", "status", "reason", "found_by", "hint", "keep_near"]
+            "slice", "feature", "level", "status", "reason", "found_by", "hint", "keep_near"]
 UNPLACED = "unplaced"
 
 
@@ -87,10 +90,10 @@ def work_dir(book):
 
 
 def row(kind, book_id, part, target_says, code_does, source="", severity="normal", slice_="", feature="",
-        status="candidate", reason="", found_by="find.py", hint="", rid=None):
+        level="", status="candidate", reason="", found_by="find.py", hint="", rid=None):
     return {"id": rid or f"{kind}:{book_id}", "kind": kind, "book_id": book_id, "part": part,
             "target_says": target_says, "code_does": code_does, "source": source, "severity": severity,
-            "slice": slice_, "feature": feature, "status": status, "reason": reason, "found_by": found_by,
+            "slice": slice_, "feature": feature, "level": level, "status": status, "reason": reason, "found_by": found_by,
             "hint": hint}
 
 

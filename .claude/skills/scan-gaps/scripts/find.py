@@ -280,7 +280,12 @@ class Finder:
     def new(self, kind, bid, target_says, code_does, source="", rid=None, promised=""):
         self.add(row(kind, bid, self.part_of(bid), target_says, code_does, source=source,
                      severity=self.guess_severity(kind, bid, promised), slice_=self.slice_of(bid, kind),
-                     feature=self.feature_of(bid), rid=rid))
+                     feature=self.feature_of(bid), level=self.level_of(bid), rid=rid))
+
+    def level_of(self, bid):
+        """The level a rule names (write-prd K79), copied onto the row that sits on that rule.
+        Blank when the row is not on a rule, or its rule names none."""
+        return ((self.T["rules"].get(bid) or {}).get("level") or "").strip()
 
     def promised(self, r):
         """What a screen-text row tells a person happens: its own words and the rule it cites."""
