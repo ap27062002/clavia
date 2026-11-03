@@ -28,7 +28,9 @@ An editor adds a blank clause to the playbook sheet: after a clause, at the end 
 the first clause of a new section. The Undo after a delete also comes here, because it writes the
 deleted clauses again. The new row is made by `LB | playbook.edit` (op `add_clause`), which first checks the
 person owns the playbook and that it is not archived (obj-lb-playbook.r.every-write-checks-the-editor;
-obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
+obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). It refuses a key already on the
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "is already on this playbook. Nothing was written."). Where the new clause
+lands and what it holds stay as written here.
 
 A section is not a record (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so
 adding a section is adding one clause under a new section name. Each add starts
@@ -56,6 +58,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "const section = secName && names.includes(secName) ? secName : (names[names.length - 1] ?? 'General')"
   - fe:data/playbooks.ts "export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`"
   - fe:clavia/playbooks/playbookEdits.ts "return { op: 'add_clause', clauseKey: c.id, section, afterKey, fields: clauseWords(c) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "at = list.findIndexOf { it.key == after } + 1"
 ```
 
 The new clause has no title, so it shows as "Untitled clause", and the cursor goes into its title
@@ -104,7 +107,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "deletedRef.current.delete(op.clauseKey)"
-  - live:playbook.restore_version.v2.ts "def pc = txt(p['playbook_clause'])"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def pc = txt(p['playbook_clause'])"
 ```
 
 The row it writes gets a new record id; only the clause key is the same. Undo puts back the whole

@@ -1,0 +1,56 @@
+{
+  "automation": "6ae185a8dd4a2e2af451e16b",
+  "name": "LB | playbook.restore_version",
+  "note": "Inputs copy the app's own call (app/src/data/playbookActions.ts useRestorePlaybookVersion: playbook_key, number as an integer, never String(n)). Slice slice.obj-lb-playbook-lb-playbook-restore-version (LB-307). Two rows use a new shared setup, qa-archived-draft-playbook (tests/automations/_setups.json): a fresh duplicate, archived, which LB | playbook.archive allows on a plain draft with no status or published_version check. Not written as rows, proved by code read instead: (1) the D1 editor gate (owner only) -- today.md t.01/t.02 and the automation's own 'caller.isEmpty() || ... ownerUserId) != caller' check (n_q7fo7) show the gate is strictly RUN.userId == ownerUserId; draft-mode runs (run_tests.py --mode draft) always go through one single UnifyApps Headless identity, so there is no second signed-in person to drive as a distinct 'editor, not owner' -- and the app counts the owner alone as an editor today anyway (canEdit is isOwner, playbookAccess.ts), since the playbook keeps no chat id yet (slice.obj-lb-playbook-save-chat-id). Picking a playbook we do not own (one of the 15 live seeds, owned by Clavia) only proves the existing, already-correct owner-only refusal, not the book's editor-widening gap, so it is not written as a row either. (2) An anonymous caller: not drivable -- trigger_workflow_run in draft mode always carries the one signed-in UnifyApps Headless identity as RUN.userId; there is no way to send an empty caller.",
+  "rows": [
+    {
+      "id": "lb307-restore-archived-is-refused",
+      "rule": "obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored",
+      "ticket": "LB-307",
+      "why": "GAP: n_q7fo7 (the restore's groovy) never reads the playbook's status before writing -- it only checks the owner and the version/snapshot. Today, restoring a version into an archived playbook answers success true instead of being refused with 'Restore it to a draft first.'",
+      "steps": [
+        {"setup": "qa-archived-draft-playbook"},
+        {
+          "input": {"playbook_key": "${key}", "number": 1},
+          "expect": {"success": false, "message": {"contains": "draft first"}}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb307-restore-never-sets-status",
+      "rule": "obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored",
+      "ticket": "LB-307",
+      "why": "GAP: n_q7fo7's setDraft branch ('Stamp the playbook and mark it a draft', n_6kthv) fires whenever published_version is missing, with no regard to the playbook's current status. Today, restoring version 1 into an archived, never-published playbook flips its stored status back to draft (and takes it out of the archive) instead of leaving status untouched -- on top of not being refused at all (see lb307-restore-archived-is-refused).",
+      "steps": [
+        {"setup": "qa-archived-draft-playbook"},
+        {"input": {"playbook_key": "${key}", "number": 1}},
+        {"read": {"object": "OBJ_lb_playbook", "id": "${key}"}, "expect": {"status": "archived"}}
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb307-still-works-restore-writes-old-clauses",
+      "rule": "obj-lb-playbook.lb-playbook-restore-version.r.restore-writes-the-old-clauses-into-the-draft",
+      "ticket": "LB-307",
+      "why": "still works: restoring version 1 (the '1 snapshot' LB | playbook.duplicate always writes) onto the same owned draft succeeds, touches no new clause (clauses_created 0, since every clause already exists under the same key) and leaves no clause cited by a review (kept_cited empty), and the clause row's wording survives the round trip.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["${key}"]}]},
+          "expect": {"title": {"exists": true}},
+          "save": {"clauseKey": "clause_key", "clauseTitle": "title"}
+        },
+        {
+          "input": {"playbook_key": "${key}", "number": 1},
+          "expect": {"success": true, "clauses_created": 0, "kept_cited": {"length": 0}}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "filters": [{"field": "clause_key", "op": "EQUAL", "values": ["${clauseKey}"]}]},
+          "expect": {"title": "${clauseTitle}"}
+        }
+      ],
+      "cleanup": []
+    }
+  ]
+}

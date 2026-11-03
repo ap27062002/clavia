@@ -24,8 +24,8 @@ A playbook is renamed in the Rename dialog from the list's row menu, in the name
 header (Rename in the title menu puts the cursor there), or in the title on the sheet. Each writes
 the name and the last change.
 
-Each of them sends the name to `LB | playbook.edit` (op `rename`), which writes the name alone and
-refuses anyone but the owner, an archived playbook and a blank name, writing nothing
+Each of them sends the name to `LB | playbook.edit` (op `rename`), which trims the name, writes it alone
+with the last change, and refuses anyone but the owner, an archived playbook and a blank name, writing nothing
 (obj-lb-playbook.r.every-write-checks-the-editor).
 
 The controls treat an emptied name in different ways today, and the PM has not chosen one

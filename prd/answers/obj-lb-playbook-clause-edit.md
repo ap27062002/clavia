@@ -25,6 +25,8 @@ acceptable, and up to four fallbacks. They can also add an empty fallback card o
 words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_clause`), which
 refuses anyone but the owner and an archived playbook
 (obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
+It also refuses a field it does not know
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "Unknown clause field: "). Which fields an edit writes stays as written here.
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.

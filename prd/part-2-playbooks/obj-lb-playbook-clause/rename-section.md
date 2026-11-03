@@ -31,6 +31,8 @@ the new name onto every clause of the section. Marked `ours:
 no-code-yet`: the new name is to reach the clause rows through an editor-checked automation
 (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser renames them with no check
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
+Op `rename_section` of the edit automation now does the rename on the server, refusing a blank or
+taken name (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "No section named "). The app has not moved onto it, so `ours: no-code-yet` stays here.
 
 Each clause write starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's
 last updated time.
@@ -57,6 +59,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => p.clauses.forEach((c) => c.section === from && (c.section = next)))"
   - fe:clavia/playbooks/PlaybookView.tsx "rename(name, e.target.value, true)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const SAVE_AFTER_MS = 700"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (c.section == from) updates << [recordId: c.id, clause_key: c.key, updateFields: [set('section', to)]]"
 ```
 
 Two names are the same only when every letter matches, upper and lower case too: "payment" may stand
@@ -82,6 +85,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "if (!quiet) toast('A section with that name already exists.')"
   - fe:clavia/playbooks/PlaybookView.tsx "if (focused.current && text.trim() && text.trim() !== name) rename(name, text)"
   - fe:clavia/playbooks/PlaybookView.tsx "setText(name)"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A section with that name already exists. Nothing was written."
 ```
 
 The code's own note says a refused name is "put back on leaving"

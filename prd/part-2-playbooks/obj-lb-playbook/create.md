@@ -34,6 +34,14 @@ row and refuses a person who holds no Legal role or Admin
 (fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
+On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
+anyone who holds neither the Legal role nor an Admin role, and writes nothing
+(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
+be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
+already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
+It makes a draft at version 1 with one empty clause under General. Which stored roles count as Admin, Senior and Junior
+is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team-creates).
+
 ## 2. Rules
 
 #### obj-lb-playbook.create.r.build-manually-makes-a-blank-draft · Build manually makes a blank draft with one empty clause under General
@@ -54,6 +62,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"
   - fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`"
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "('playbook-' + token())"
 ```
 
 A playbook with no name shows as "Untitled playbook" (obj-lb-playbook.f.name).
@@ -74,6 +83,7 @@ examples: [obj-lb-playbook.create.x.a-requester-is-refused]
 proofs: []
 sources:
   - pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook; Non-Legal people may only view the playbooks shared with them"
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."
 ```
 
 The roles are not yet mapped onto stored roles (dec.2026-11-01.teams-and-roles-decide-visibility),
@@ -136,6 +146,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:clavia/playbooks/NewPlaybookDialog.tsx "This playbook could not be created."
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "This playbook could not be created."
 ```
 
 ## 3. Examples
