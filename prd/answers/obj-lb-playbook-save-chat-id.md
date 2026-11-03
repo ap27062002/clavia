@@ -28,8 +28,18 @@ id is cleared, and the next Edit with chat starts a new one.
 **Today the id is kept only in one browser's local storage**
 (fe:clavia/playbooks/PlaybookAgentThread.tsx "function rememberCase(playbookKey: string, caseId: string) {"),
 so another device, or another editor, finds the chat again only by reading the newest conversations.
-The field `chat_id` does not exist yet (obj-lb-playbook.f.chat-id). The start
-`screen.playbook-chat.first-turn` is not built.
+The server half is built (LB-311): the field `chat_id` exists (obj-lb-playbook.f.chat-id), and
+`LB | playbook.save_chat_id` stores a sent id on a playbook that keeps none
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
+signed in, a blank key or id, and a playbook that does not exist. The start
+`screen.playbook-chat.first-turn` is not built, so nothing calls it yet, and the rules below stay
+decided until it is.
+
+**Who may store it differs from the book.** The automation lets only the owner store the id
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Only the owner of this playbook can save its chat. Nothing was written."). The book lets anyone
+who may edit the playbook store it (obj-lb-playbook.c.may-edit), and that includes a person who may
+open its chat. So an editor who is not the owner, and who sends the first message, would have the
+id refused. That is the gap f.playbook-save-chat-id-owner-only.
 
 (from [part-2-playbooks/obj-lb-playbook/save-chat-id.md](../part-2-playbooks/obj-lb-playbook/save-chat-id.md))
 
@@ -80,7 +90,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **changed-while-open**: [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; open: q.obj-lb-playbook-two-first-chats).
-- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - **deleted-link**: [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - **empty-input**: n/a, the id comes from the chat the first message makes; with no message there is no chat and nothing to store.
 - **outside**: n/a, the chat is the platform's own record in the same tenant; nothing is sent anywhere.
@@ -94,7 +104,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 10. Open questions on the way
