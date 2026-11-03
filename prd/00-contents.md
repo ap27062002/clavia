@@ -156,7 +156,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 49 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
-| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 14 | 0 | 3 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
@@ -282,6 +282,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Playbooks list says what went wrong, and a row's Copy Link and Download follow the playbook's state and owner](decisions/dec.2026-11-03.playbooks-list-honest-and-row-menu.md) | dec.2026-11-03.playbooks-list-honest-and-row-menu | decision | agreed | 0 | 0 | 0 |
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place that a save can never take are lost, and the page says so](decisions/dec.2026-11-03.words-a-save-cannot-take-are-lost.md) | dec.2026-11-03.words-a-save-cannot-take-are-lost | decision | agreed | 0 | 0 | 0 |
+| [An NDA, a Drafting request and a Privacy request ask whose paper the work starts from](decisions/dec.2026-11-04.intake-asks-whose-paper.md) | dec.2026-11-04.intake-asks-whose-paper | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
