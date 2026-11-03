@@ -365,7 +365,7 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | open in an editor | legal-document.open-in-editor | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 | reclaim an editor session as a version | legal-document.reclaim-as-version | pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says" |
 | reconnect after a token expires | legal-document.reconnect-editor | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
-| download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_24.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
+| download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
 
 ## 11. History rule
 Every automation that writes a document writes one row on the request's activity thread beside it, which is the `legal_activity` record and its own page. The automation is named in words below, because none of the seven has a page yet.

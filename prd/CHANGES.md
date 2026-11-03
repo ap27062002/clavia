@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: chg.2026-11-04.download-gives-a-non-legal-assignee-only-their-threads — a Word download gives a
+  non-Legal assignee or delegate only the threads that name them (LB-330).
 - 2026-11-03: chg.2026-11-03.a-document-delete-is-permanent — a document's delete is permanent and a Legal role's
   only; a request's delete is a legal admin's only on the server (LB-329).
 - 2026-11-03: chg.2026-11-03.doc-row-pill-shows-the-version-on-screen — a document row's version pill
