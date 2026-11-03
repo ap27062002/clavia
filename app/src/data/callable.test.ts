@@ -55,6 +55,14 @@ describe('failureResult', () => {
     expect(failureResult(new Error('network died'))).toBeUndefined()
     expect(failureResult(null)).toBeUndefined()
   })
+  it("reads the SDK's own refusal, which carries the outcome on .envelope.response", () => {
+    // what the SDK throws for a reported success:false, before `unwrap` ever runs
+    const sdkFailure = Object.assign(new Error('Finish these 2 clauses before you publish: Audit, Notices.'), {
+      name: 'AutomationFailedError',
+      envelope: { response: { success: false, problems: [{ clause_key: 'k', clause_title: 'Audit' }] } },
+    })
+    expect(failureResult<Outcome>(sdkFailure)?.problems).toEqual([{ clause_key: 'k', clause_title: 'Audit' }])
+  })
 })
 
 describe('failureMessage', () => {

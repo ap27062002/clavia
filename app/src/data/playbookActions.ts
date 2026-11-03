@@ -35,6 +35,8 @@ import {
 /** A clause the publish validation refused, and which of its wordings are empty. */
 export type PublishProblem = {
   clause_key: string
+  /** the clause's title as stored; empty when it has none */
+  clause_title?: string
   missing: string[]
 }
 

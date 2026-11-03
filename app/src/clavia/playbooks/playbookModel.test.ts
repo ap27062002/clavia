@@ -10,6 +10,7 @@ import {
   editedSince,
   parseSnapshot,
   positionCards,
+  refusedClauseNames,
   snapshotClauseKeys,
   toClause,
   toPlaybook,
@@ -238,5 +239,23 @@ describe('the clause list in a narrow playbook', () => {
     expect(commentsBeside(640)).toBe('over')
     expect(commentsBeside(300)).toBe('over')
     expect(commentsBeside(0)).toBe('beside')
+  })
+})
+
+describe('refusedClauseNames', () => {
+  it('names each refused clause by its title, never its key', () => {
+    expect(
+      refusedClauseNames([
+        { clause_key: 'pb-1-a', clause_title: 'Audit', missing: ['starting_position'] },
+        { clause_key: 'pb-1-b', clause_title: '  Notices ', missing: ['starting_position'] },
+      ]),
+    ).toEqual(['Audit', 'Notices'])
+  })
+  it('says Untitled clause for a clause with no title, or a title of only spaces', () => {
+    expect(refusedClauseNames([{ clause_title: '' }, { clause_title: '   ' }, {}])).toEqual([
+      'Untitled clause',
+      'Untitled clause',
+      'Untitled clause',
+    ])
   })
 })

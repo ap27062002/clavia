@@ -1,0 +1,1308 @@
+{
+  "automation": "6ae185a10b29da15b96fce87",
+  "name": "LB | playbook.publish",
+  "note": "LB-314 publish refusals: playbooks are made through playbook.create (blank draft, one empty clause under General) and playbook.edit, as the test user (the owner). Drafts are deleted in cleanup; published playbooks cannot be deleted, so rows that publish one archive it and declare a leak.",
+  "rows": [
+    {
+      "id": "a-playbook-with-no-clauses-is-refused",
+      "rule": "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+      "ticket": "LB-314",
+      "why": "A draft with 0 clauses is refused: the message tells the owner to add at least one clause first, the playbook stays draft, no version row is written.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} empty"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "remove_clauses",
+            "clause_keys": "[\"${clauseA}\"]"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": false,
+            "message": {
+              "contains": "at least one clause"
+            },
+            "version_number": 0
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "clauses-with-no-starting-position-are-refused-and-named",
+      "rule": "obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused",
+      "ticket": "LB-314",
+      "why": "Audit (empty) and Notices (spaces only) are refused and named by title in problems; Term (filled) is not named. Nothing written, stays draft. Also covers obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} positions"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"Audit\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "add_clause",
+            "clause_key": "${keyA}-n",
+            "section": "General",
+            "after_key": "${clauseA}",
+            "fields": "{\"title\": \"Notices\", \"starting_position\": \"   \"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "add_clause",
+            "clause_key": "${keyA}-t",
+            "section": "General",
+            "after_key": "${keyA}-n",
+            "fields": "{\"title\": \"Term\", \"starting_position\": \"Two years.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": false,
+            "message": {
+              "contains": "Audit"
+            },
+            "problems": {
+              "length": 2
+            },
+            "problems.0.clause_title": "Audit",
+            "problems.1.clause_title": "Notices",
+            "version_number": 0
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "message": {
+              "contains": "Notices"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-clause-with-no-title-is-named-untitled-clause",
+      "rule": "obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title",
+      "ticket": "LB-314",
+      "why": "A clause with no title and no starting position is named 'Untitled clause' in problems and in the message.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} untitled"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": false,
+            "problems": {
+              "length": 1
+            },
+            "problems.0.clause_title": "Untitled clause",
+            "message": {
+              "contains": "Untitled clause"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-second-playbook-with-a-live-name-is-refused",
+      "rule": "obj-lb-playbook.r.live-names-are-unique",
+      "ticket": "LB-314",
+      "why": "Playbook A is live as 'QA run Same Name'. Draft B, named in other case with outer spaces, is refused on publish with a message saying the name is taken; B stays draft. Also covers obj-lb-playbook.rename.r.how-a-live-name-is-compared.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} Same Name"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": true,
+            "version_number": 1
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "live"
+          }
+        },
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyB": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseB": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "rename",
+            "name": "  qa ${run} ${row} same name "
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "edit_clause",
+            "clause_key": "${clauseB}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "success": false,
+            "message": {
+              "contains": "name"
+            },
+            "version_number": 0
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "message": {
+              "contains": "taken"
+            }
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "message": {
+              "contains": "QA ${run}"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyB}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "archive"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "archived"
+          }
+        }
+      ],
+      "leaks": [
+        "Playbook A is published once and a published playbook cannot be deleted, so cleanup archives it (read back as archived). Playbook B stays a draft once the fix is in and is deleted."
+      ]
+    },
+    {
+      "id": "a-live-name-is-compared-ignoring-case-and-outer-spaces",
+      "rule": "obj-lb-playbook.rename.r.how-a-live-name-is-compared",
+      "ticket": "LB-314",
+      "why": "Playbook A is live as 'QA run Same Name'. Draft B with the same name in other case and outer spaces counts as the same name: refused on publish, naming A; B stays draft. Same steps as the live-names-are-unique row, tagged for the compare rule.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} Same Name"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": true,
+            "version_number": 1
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "live"
+          }
+        },
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyB": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseB": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "rename",
+            "name": "  qa ${run} ${row} same name "
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "edit_clause",
+            "clause_key": "${clauseB}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "success": false,
+            "message": {
+              "contains": "name"
+            },
+            "version_number": 0
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "message": {
+              "contains": "taken"
+            }
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "message": {
+              "contains": "QA ${run}"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyB}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "archive"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "archived"
+          }
+        }
+      ],
+      "leaks": [
+        "Playbook A is published once and a published playbook cannot be deleted, so cleanup archives it (read back as archived). Playbook B stays a draft once the fix is in and is deleted."
+      ]
+    },
+    {
+      "id": "publishing-changes-on-the-same-live-playbook-is-not-refused",
+      "rule": "obj-lb-playbook.r.live-names-are-unique",
+      "ticket": "LB-314",
+      "why": "Republishing the already-live playbook with its own name is not a name clash: version 2, still live.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} Own Name"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": true,
+            "version_number": 1
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}",
+            "change_note": "again"
+          },
+          "expect": {
+            "success": true,
+            "version_number": 2,
+            "message": {
+              "contains": "version 2"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "live"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "archive"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "archived"
+          }
+        }
+      ],
+      "leaks": [
+        "Playbook A is published twice and cannot be deleted; cleanup archives it (read back as archived)."
+      ]
+    },
+    {
+      "id": "still-works-two-filled-clauses-publish-as-version-1",
+      "rule": "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+      "ticket": "LB-314",
+      "why": "A draft with 2 filled clauses publishes: success, version 1, live.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "QA ${run} ${row} fine"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"One\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "add_clause",
+            "clause_key": "${keyA}-two",
+            "section": "General",
+            "after_key": "${clauseA}",
+            "fields": "{\"title\": \"Two\", \"starting_position\": \"Second.\", \"not_acceptable\": \"No.\", \"fallback_1\": \"Maybe.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          },
+          "expect": {
+            "success": true,
+            "version_number": 1,
+            "message": {
+              "contains": "version 1"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "live",
+            "published_version": 1
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "archive"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyA}"
+          },
+          "expect": {
+            "status": "archived"
+          }
+        }
+      ],
+      "leaks": [
+        "Playbook A is published and cannot be deleted; cleanup archives it (read back as archived)."
+      ]
+    },
+    {
+      "id": "two-blank-named-live-playbooks-count-as-the-same-name",
+      "rule": "obj-lb-playbook.r.live-names-are-unique",
+      "ticket": "LB-314",
+      "why": "The book has no blank-name exemption: a draft whose name is empty after trim is refused when another live playbook also has an empty name. A is made blank-named and published (its own publish may be refused if blank live playbooks already exist; not asserted). B, blank-named with a filled clause, must be refused naming 'taken' and 'Untitled playbook', and stay draft. Whether the rename accepts a blank name is not asserted; B keeps the default empty name if it refuses.",
+      "steps": [
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyA": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyA}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseA": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "rename",
+            "name": "   "
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyA}",
+            "op": "edit_clause",
+            "clause_key": "${clauseA}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyA}"
+          }
+        },
+        {
+          "call": "6ae9156156566c7449e7fec5",
+          "input": {},
+          "expect": {
+            "success": true
+          },
+          "save": {
+            "keyB": "playbook_key"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_clause",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "section": "General"
+          },
+          "save": {
+            "clauseB": "clause_key"
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "rename",
+            "name": "   "
+          }
+        },
+        {
+          "call": "6ae9162c9be7ac5b0797fb4b",
+          "input": {
+            "playbook_key": "${keyB}",
+            "op": "edit_clause",
+            "clause_key": "${clauseB}",
+            "fields": "{\"title\": \"Clause one\", \"starting_position\": \"We accept this wording.\", \"not_acceptable\": \"No cap on liability.\", \"fallback_1\": \"Cap at twelve months of fees.\"}"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "success": false,
+            "message": {
+              "contains": "taken"
+            },
+            "version_number": 0
+          }
+        },
+        {
+          "call": "6ae185a10b29da15b96fce87",
+          "input": {
+            "playbook_key": "${keyB}"
+          },
+          "expect": {
+            "message": {
+              "contains": "Untitled playbook"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "status": "draft",
+            "published_version": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook_version",
+            "filters": [
+              {
+                "field": "playbook",
+                "op": "EQUAL",
+                "values": [
+                  "${keyB}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "delete"
+          }
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyA}",
+            "action": "archive"
+          }
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {
+            "playbook_key": "${keyB}",
+            "action": "delete"
+          }
+        },
+        {
+          "read": {
+            "object": "OBJ_lb_playbook",
+            "id": "${keyB}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "Playbook A may end up published (if its publish was accepted): it cannot be deleted, so cleanup tries delete, then archive; its end state is not asserted because it depends on blank playbooks already on the tenant."
+      ]
+    }
+  ]
+}
