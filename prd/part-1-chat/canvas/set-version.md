@@ -204,7 +204,7 @@ sources:
   - fe:clavia/chat/chatStore.ts "editor.change(spec.change)"
   - fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setFlash(spec.clauseId)"
   - fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "written back to OBJ_lb_playbook_clause"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through"
   - fe:clavia/playbooks/playbookChat.ts "Reviews keep using the published version until you press Publish."
   - pm:answers.md "a change asked for in the chat is the change the panel shows"
 ```

@@ -287,11 +287,12 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
 ```
 
-Today such a save makes a new clause row that names a playbook that is gone
-(f.playbook-save-after-delete-writes-an-orphan-clause). It is the twin of
+Today `LB | playbook.edit` finds no playbook with that key and writes nothing, and the sheet keeps the
+typing and shows the automation's words (fe:clavia/playbooks/usePlaybookEditor.ts "noteSaveError(failureMessage(failure, 'This change could not be saved.'))");
+it used to make a new clause row naming a playbook that is gone (f.playbook-save-after-delete-writes-an-orphan-clause). It is the twin of
 obj-lb-playbook.lb-playbook-restore-version.r.an-edit-to-a-removed-clause-is-refused.
 
 ## 3. Examples

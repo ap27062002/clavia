@@ -3,6 +3,11 @@
 // "BUILD WITH AI" opens /playbooks/new: a fresh conversation with the Clavia agent, headed
 // "Create a new Playbook", as New Playbook does in the enterprise chat.
 //
+// "BUILD MANUALLY" asks `LB | playbook.create` for a blank draft: the automation makes the
+// row and its one empty clause, and refuses anyone not on the Legal team (a Legal role or
+// Admin), writing nothing (obj-lb-playbook.create.r.only-the-legal-team-creates). The browser
+// writes no playbook row itself.
+//
 // No owner is written. The owner is whoever is signed in when the playbook is created:
 // the platform stamps that user on the row as `ownerUserId`, and every screen reads it
 // from there. No member record is involved, and nothing falls back to anybody else.
@@ -10,15 +15,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import {
-  failureMessage,
-  newClauseKey,
-  newPlaybookKey,
-  useCreateClause,
-  useCreatePlaybook,
-  type PlaybookRow,
-} from '@/data'
-import { blankClause, desiredClauseRows } from '@/clavia/playbooks/playbookModel'
+import { failureMessage, failureResult, newPlaybookKey, useCreatePlaybookDraft, type CreatePlaybookResult } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { WaysMenu } from '@/clavia/shared/Menus'
 
@@ -43,8 +40,7 @@ function focusTitle() {
 /** New Playbook's ways in, as the prototype's menu under the button (playbooks.js newPlaybookMenu). */
 export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
   const navigate = useNavigate()
-  const createPlaybook = useCreatePlaybook()
-  const createClause = useCreateClause()
+  const { create } = useCreatePlaybookDraft()
   const [busy, setBusy] = useState(false)
 
   const makeBlank = async () => {
@@ -53,24 +49,20 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
     try {
       // The prototype's blank playbook (playbooks.js startBlankPlaybook): no name yet, so the
       // title is its placeholder and the cursor waits in it, and one empty clause under
-      // General to write into.
+      // General to write into — both made by the automation.
       const key = newPlaybookKey()
-      const created = await createPlaybook({
-        playbook_key: key,
-        name: '',
-        description: '',
-        status: 'draft',
-        version: 1,
-        updated_at: Date.now(),
-      } satisfies Partial<PlaybookRow> as Record<string, unknown>)
+      const created = await create({ playbookKey: key })
       // the route is keyed by playbook_key, not by the record id the create
       // handed back — see the note at the top of @/data/playbooks
-      const pbKey = created?.playbook_key ?? key
-      await createClause(desiredClauseRows(pbKey, [blankClause(newClauseKey(pbKey), 'General')])[0]! as Record<string, unknown>)
-      navigate(`/playbooks/${pbKey}`)
+      navigate(`/playbooks/${created.playbook_key || key}`)
       focusTitle()
     } catch (failure) {
+      // the automation's own words: not on the Legal team, or the create stopped half way
       toast(failureMessage(failure, 'This playbook could not be created.'))
+      // stopped after the playbook row: the draft is there with no clause, and its sheet
+      // offers Add Clause (obj-lb-playbook.create.r.a-create-that-stops-half-way)
+      const half = failureResult<CreatePlaybookResult>(failure)?.playbook_key
+      if (half) navigate(`/playbooks/${half}`)
     } finally {
       setBusy(false)
     }
