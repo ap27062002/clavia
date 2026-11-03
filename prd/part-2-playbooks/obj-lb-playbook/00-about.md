@@ -169,7 +169,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 9. Always-true rules
 
 #### obj-lb-playbook.r.the-browser-writes-the-row-itself · Today the browser writes the playbook row itself, with no check on the server
-**The system shall**, today, let the browser create a playbook row and change its name, description, audience, people and link name by writing the row itself, with no automation in between and no check on the server; each write replaces the whole row; Rename and the Publish and Share dialogs read the row again first, while the sheet's save and the import's tag write start from the row as the screen last read it; and when two people write at once the last write wins.
+**The system shall**, today, let the browser create a playbook row and change its name, description, audience, people and link name by writing the row itself, with no automation in between and no check on the server; each write replaces the whole row, so every write first reads the row again: Rename and the Publish and Share dialogs lay their change on that fresh row, and the sheet's save and the import's tag write lay on it only the fields edited (obj-lb-playbook.r.a-write-changes-only-what-was-edited); and when two people write at once the last write wins.
 
 ```rule
 id: obj-lb-playbook.r.the-browser-writes-the-row-itself
@@ -180,11 +180,11 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [obj-lb-playbook.x.a-direct-call-renames-a-playbook, obj-lb-playbook.x.two-renames-the-last-one-stands, obj-lb-playbook.x.a-stale-tab-puts-back-the-draft]
+examples: [obj-lb-playbook.x.a-direct-call-renames-a-playbook, obj-lb-playbook.x.two-renames-the-last-one-stands]
 proofs: []
 sources:
-  - fe:clavia/playbooks/usePlaybookEditor.ts "const current = rowRef.current"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "...toPayload(pb),"
+  - fe:data/playbooks.ts "const stored = await reread()"
+  - fe:data/playbooks.ts "return update(stored.id, playbookWriteOf(stored, edits))"
   - fe:data/playbooks.ts "export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)"
   - fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."
   - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
@@ -193,28 +193,8 @@ sources:
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {"
 ```
 
-**A stale tab can undo a publish.** The sheet's save writes the whole row from the row it last read.
-So a second tab, open since before a publish, puts back the old status, version, audience and link
-name the next time someone types in it (obj-lb-playbook.x.a-stale-tab-puts-back-the-draft). That is a
-code gap, f.playbook-stale-tab-undoes-a-publish. The target is obj-lb-playbook.r.a-write-changes-only-what-was-edited.
-
-```example
-id: obj-lb-playbook.x.a-stale-tab-puts-back-the-draft
-rules: [obj-lb-playbook.r.the-browser-writes-the-row-itself]
-case: same-time
-states: [obj-lb-playbook.s.live]
-given:
-  - Ana has the draft "NDA" open in two tabs
-when: Ana publishes it as v1 in the first tab, then types a word in a clause in the second tab
-then:
-  - today the second tab's save writes the row it read before the publish
-  - "NDA" is a draft again, with no published version number, no audience and no link name
-  - read back: the Playbooks list, read again, shows "NDA" as a Draft at v1
-proof: none
-```
-
 #### obj-lb-playbook.r.a-write-changes-only-what-was-edited · A playbook write changes only the fields the person edited, on the row as stored now
-**When** an automation writes a playbook for a person, **the system shall** change only the fields that person edited, on top of the row as it is stored at that moment, so a stale screen never puts back a status, a version, an audience or a link name.
+**When** a playbook is written for a person, **the system shall** change only the fields that person edited, on top of the row as it is stored at that moment, so a stale screen never puts back a status, a version, an audience or a link name.
 
 ```rule
 id: obj-lb-playbook.r.a-write-changes-only-what-was-edited
@@ -222,13 +202,17 @@ ears: event
 uses: [obj-lb-playbook.f.status, obj-lb-playbook.f.published-version, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
 cases: [same-time, changed-while-open]
 states: [obj-lb-playbook.s.live]
-status: decided
+status: today
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-stale-write]
 examples: [obj-lb-playbook.x.the-stale-tab-keeps-the-publish]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+  - fe:data/playbooks.ts "const stored = await reread()"
+  - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
+  - fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
 ```
 
 ```example
@@ -248,8 +232,8 @@ proof: none
 These are the checks the browser makes today, before it writes. They are not lost: under
 obj-lb-playbook.r.every-write-checks-the-editor they move into the automations.
 - Rename is held back while the name is blank or unchanged (fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy").
-- The sheet writes only the fields edited since its last save, on top of the stored row, so an
-  agent's edit to another field is kept (fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,").
+- The sheet writes only the fields edited since its last save, on top of the row read again just
+  before the write, so an agent's edit to another field is kept (fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),").
 - The link name is checked for playbooks only, before and again after it is written.
 
 ```example
@@ -988,7 +972,7 @@ proof: none
 | copy | obj-lb-playbook.lb-playbook-duplicate | live:playbook.duplicate.v2.ts "LB \| playbook.duplicate" |
 | merge | n/a: playbooks are never merged; no automation folds two into one | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "A negotiation playbook: the positions Clavia checks a contract against." |
 | rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, { ...toPayload(now), name: to, updated_at: Date.now() })" |
-| edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/usePlaybookEditor.ts "await updatePlaybook(current.id, {" |
+| edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })" |
 | choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, {" |
 | set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {" |
 | hand to a new owner | obj-lb-playbook.change-owner | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |

@@ -25,7 +25,7 @@ playbook should be used, and the agent reads it to pick a playbook for a contrac
 it shortly after typing stops, with the playbook's last change.
 
 **Today the browser writes the row itself**
-(fe:clavia/playbooks/usePlaybookEditor.ts "await updatePlaybook(current.id, {"; the today
+(fe:clavia/playbooks/usePlaybookEditor.ts "await editPlaybook({ ...playbookTextEdits(base, next), updated_at: Date.now() })"; the today
 rule is obj-lb-playbook.r.the-browser-writes-the-row-itself). The PM decided the write goes through an
 automation that checks the editor (obj-lb-playbook.r.every-write-checks-the-editor). So this page is
 the target.
