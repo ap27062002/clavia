@@ -23,7 +23,7 @@
        are the playbook's own.
 
    Loaded before app.js; runs at call time.
-================================================================== */
+   ================================================================== */
 
 function reviewPage(req, onStatus) {
   const A = JV_REVIEWS[req.review];
@@ -208,7 +208,8 @@ function reviewPage(req, onStatus) {
     const keep = KEEP.map((q) => pane.querySelector(q)?.scrollTop || 0);
     pane.innerHTML = '';
     const ws = el('div', 'ws');
-    ws.append(renderDoc(), renderPanel());
+    /* the add-in signs in first (word-signin.js), once per session; the document stays beside it */
+    ws.append(renderDoc(), wordSignedIn() ? renderPanel() : wordSigninPane(renderWorkspace));
     pane.append(ws);
     KEEP.forEach((q, i) => { const n = pane.querySelector(q); if (n) n.scrollTop = keep[i]; });
     markIssues();
