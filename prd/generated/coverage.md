@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 70. Rules: 602 (decided 243, removed 86, today 247, unknown 26). Ripple rows: 103. Part-way rows: 18. Questions: 289.
+Things: 19. Actions: 70. Rules: 603 (decided 244, removed 86, today 247, unknown 26). Ripple rows: 103. Part-way rows: 18. Questions: 290.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 19. Actions: 70. Rules: 602 (decided 243, removed 86, today 247, unknown
 | part-1-chat | 113 | 1 | 14 |
 | part-2-playbooks | 177 | 11 | 77 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 250 | 1 | 158 |
+| part-4-requests | 251 | 1 | 159 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -95,7 +95,7 @@ Things: 19. Actions: 70. Rules: 602 (decided 243, removed 86, today 247, unknown
 | part-4-requests/legal-email/create.md | 7 | 0 | 2 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 15 | 0 | 16 |
+| part-4-requests/legal-request/00-about.md | 16 | 0 | 17 |
 | part-4-requests/legal-request/delete.md | 3 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 13 | 0 | 2 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |

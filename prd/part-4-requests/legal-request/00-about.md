@@ -1072,3 +1072,57 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, in her own words — pm:answers.md "the artifact for signing flow". Given on 2026-11-02 after the artifact was walked end to end (prd-work/notes/artifact-walkthrough-2026-11-02.md); the same day she settled the two corrections that ride on it, "for now there is no rule to be followed docusign is default", so the Part-1 send shows the default signer with no rule matching and sends with DocuSign, not the artifact's Clavia e-sign footer. The envelope management of spec §10.4–10.5 is not dropped by this: it exists today only in her prototype and stays owed under pm:answers.md:189
 ```
+
+```question
+id: q.legal-request-counterparty-signer-is-remembered
+blocks: [legal-request.r.the-counterparty-signer-is-remembered-per-counterparty]
+ask: The Send dialog's counterparty signer is a name and an email behind an Edit button. The spec remembers only "the signer from the last envelope" on the same request, so every new request for the same counterparty starts the signer from nothing. Should the signer be remembered across requests, and keyed by what?
+options: [per counterparty — first entry stores the name and email against the counterparty, the next send for the same counterparty opens with that signer selected, and a counterparty with none stored gets the empty free form; per request only, as the spec has it; no memory — the free form every time]
+recommended: per counterparty — first entry stores the name and email against the counterparty, the next send for the same counterparty opens with that signer selected, and a counterparty with none stored gets the empty free form
+default_if_no_answer: per counterparty — first entry stores the name and email against the counterparty, the next send for the same counterparty opens with that signer selected, and a counterparty with none stored gets the empty free form
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in her own words — pm:answers.md "per counterparty store that name and email, and then fetch it against the counterparty next time and show that selected state; if not present show a free form for the user to enter". Given 2026-11-03 with the UAT signing answers; the same message reaffirms that Settings and routing behaviour stay in the later phase. Where the stored signer lives is the developers' call — the request's counterparty is embedded with no key, and the register's record (OBJ_lb_counterparty, a not-written row) is the natural home — and matching two spellings of one counterparty is the register's problem, not this rule's. Carried by legal-request.r.the-counterparty-signer-is-remembered-per-counterparty
+```
+
+#### legal-request.r.the-counterparty-signer-is-remembered-per-counterparty · The counterparty's signer is remembered, per counterparty, across requests
+**When** the Send dialog opens for a request whose counterparty has a stored signer, **the system shall** show that signer's name and email already selected on the counterparty's level; **when** the counterparty has none, **the system shall** show the empty free form the Edit button opens; and **when** a person enters or edits a signer there, **the system shall** store that name and email against the counterparty, so the next request for the same counterparty opens with it. A signer is a person's name and email and nothing else here — who signs for our own side is the admin-set Settings value and is not this rule's subject.
+
+```rule
+id: legal-request.r.the-counterparty-signer-is-remembered-per-counterparty
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-remembered-signer-comes-back]
+proofs: []
+sources:
+  - pm:answers.md "per counterparty store that name and email"
+  - pm:answers.md "fetch it against the counterparty next time and show that selected state"
+  - pm:answers.md "if not present show a free form for the user to enter"
+```
+
+**None of it exists in either build.** The artifact's Edit opens the free form and remembers nothing
+across requests; the repo app has no Send dialog at all (`f.the-app-has-no-signing-surface`). This
+refines spec §10.1, which remembers only the signer from the last envelope on the same request —
+the PM's memory is across requests, keyed by the counterparty. Where it is stored is deliberately
+not said: the request's embedded counterparty has no key to hang it on, so the natural home is the
+register's own record, which this book holds only as a not-written row.
+
+```example
+id: legal-request.x.the-remembered-signer-comes-back
+rules: [legal-request.r.the-counterparty-signer-is-remembered-per-counterparty]
+case: n/a: the rule's own three whens, walked in order
+states: []
+given:
+  - RQ-1056 is Acme Corp's first request, and nobody has ever named a signer for Acme Corp
+when: Grace opens the Send dialog, finds the counterparty level empty, and enters Laura Chen, laura.chen@acmecorp.com through the free form
+then:
+  - the envelope goes to Laura Chen, and her name and email are stored against Acme Corp
+  - a week later, the Send dialog on RQ-1071 — a different request, same counterparty — opens with Laura Chen already selected on Acme Corp's level
+  - read back: a send for a counterparty nobody has signed for before, say Northwind Ltd, still opens on the empty free form
+```
