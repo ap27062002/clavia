@@ -25,9 +25,9 @@ import { useParams } from 'react-router-dom'
 import EmptyState from '@/clavia/shared/EmptyState'
 import {
   PAPER_LABEL,
-  REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
   labelOf,
+  statusLabel,
   useLegalRequestById,
 } from '@/data'
 
@@ -84,7 +84,7 @@ export default function DraftCanvas() {
         <span className="rqa-status-dot" />
         {draft
           ? 'Draft · not sent to legal yet'
-          : `${labelOf(REQUEST_STATUS_LABEL, r.status) || 'Stored'}${r.request_key === r.id ? '' : ` · ${r.request_key}`}`}
+          : `${statusLabel(r.status, r.pipeline) || 'Stored'}${r.request_key === r.id ? '' : ` · ${r.request_key}`}`}
       </div>
       {/* the agent names a draft as soon as it knows the type; until then it has none */}
       <h2 className="rqb-title">{r.title ?? 'Untitled request'}</h2>

@@ -14,6 +14,9 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  doneLabel,
+  statusLabel,
+  statusRefusalInWords,
   toIso,
   adaptActivity,
   REQUEST_STATUS_LABEL,
@@ -793,5 +796,52 @@ describe('adaptActivity carries the mentions (LB-96)', () => {
 
   it('leaves an empty list on a line that names nobody', () => {
     expect(adaptActivity({ id: 'a5', ev: 'note', what: 'nobody named', at: 0 }).mentions).toEqual([])
+  })
+})
+
+// LB-324: Mark as Completed names the finished status in the request's own ladder's word, and the
+// refusal over unsigned documents is said in plain words with the way forward
+// (legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused).
+describe("the finished status, in the word of the request's own ladder (LB-324)", () => {
+  it('reads Answered on an advice ask, Sent on a notice and Signed on everything else', () => {
+    expect(statusLabel('done', 'advice')).toBe('Answered')
+    expect(statusLabel('done', 'notice')).toBe('Sent')
+    expect(statusLabel('done', 'draft')).toBe('Signed')
+    expect(statusLabel('done', 'review')).toBe('Signed')
+    expect(statusLabel('done', 'sign')).toBe('Signed')
+    expect(statusLabel('done', undefined)).toBe('Signed')
+  })
+
+  it('leaves every other status as the status map names it', () => {
+    expect(statusLabel('signature', 'advice')).toBe('Out for signature')
+    expect(statusLabel('new', 'notice')).toBe('New')
+    expect(statusLabel(undefined, 'advice')).toBe('')
+  })
+
+  it('never names an advice ask Signed', () => {
+    expect(doneLabel('advice')).not.toBe('Signed')
+  })
+})
+
+describe('a refusal over unsigned documents, in plain words (LB-324)', () => {
+  const raw = 'unsigned documents; pass force=true to mark it signed anyway'
+
+  it('says the papers are not all signed and what to do, with no programmer words', () => {
+    const said = statusRefusalInWords(raw, { request_key: 'RQ-1052', pipeline: 'draft' })
+    expect(said).toBe(
+      'RQ-1052 cannot be marked signed yet: fewer of its documents are signed than are needed. Get the rest signed, then mark it signed.',
+    )
+    expect(said).not.toMatch(/force|=true/)
+  })
+
+  it("names the ladder's own word on a notice", () => {
+    expect(
+      statusRefusalInWords('unsigned documents; pass force=true to mark it sent anyway', { request_key: 'RQ-7', pipeline: 'notice' }),
+    ).toContain('cannot be marked sent yet')
+  })
+
+  it('keeps any other refusal word for word', () => {
+    const other = 'the status moved under you: it is now Waiting. Nothing was changed; look again before you move it'
+    expect(statusRefusalInWords(other, { request_key: 'RQ-1', pipeline: 'draft' })).toBe(other)
   })
 })

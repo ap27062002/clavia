@@ -106,6 +106,7 @@ import {
   SOURCE_LABEL,
   isManualSource,
   sourceLabel,
+  statusLabel,
   TEAM_LABEL,
   WAITING_ON_LABEL,
   failureMessage,
@@ -458,7 +459,15 @@ function Event({
   const ch = channelByKey(e.via)
   // a status move draws the status's own glyph before its name, as the badge does (the
   // prototype's stage ring); a label the screen does not know is said without one
-  const moved = mv ? (Object.keys(STATUS_STYLE) as (keyof typeof STATUS_STYLE)[]).find((k) => labelOf(REQUEST_STATUS_LABEL, k) === mv[1]) : undefined
+  // the finished status is recorded in its ladder's word, Answered, Sent or Signed (LB-324), and
+  // each of the three draws the finished glyph; a stage move onto a notice's last rung is recorded
+  // as the rung's own name, Notice Sent, and draws it too
+  const moved = mv
+    ? (Object.keys(STATUS_STYLE) as (keyof typeof STATUS_STYLE)[]).find(
+        (k) =>
+          labelOf(REQUEST_STATUS_LABEL, k) === mv[1] || (k === 'done' && ['Answered', 'Sent', 'Notice Sent'].includes(mv[1] ?? '')),
+      )
+    : undefined
   const refTitle = e.ref ? ctx.docTitle?.(e.ref.docId) : undefined
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
@@ -3432,7 +3441,7 @@ export default function RequestPage() {
           {/* LIVE, because the question mark changes what pressing the button does. */}
           <p className="rqp-empty">
             {!isOpen(r)
-              ? `${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}, so its status is left alone either way.`
+              ? `${r.request_key} is ${statusLabel(status, r.pipeline).toLowerCase()}, so its status is left alone either way.`
               : !canWorkRequest(signedIn, r.assignee_user_id)
                 ? `Only the assignee or a legal admin can move its status, so it is left alone either way.`
                 : msg.includes('?')
