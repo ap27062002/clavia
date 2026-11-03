@@ -32,8 +32,18 @@ id is cleared, and the next Edit with chat starts a new one.
 **Today the id is kept only in one browser's local storage**
 (fe:clavia/playbooks/PlaybookAgentThread.tsx "function rememberCase(playbookKey: string, caseId: string) {"),
 so another device, or another editor, finds the chat again only by reading the newest conversations.
-The field `chat_id` does not exist yet (obj-lb-playbook.f.chat-id). The start
-`screen.playbook-chat.first-turn` is not built.
+The server half is built (LB-311): the field `chat_id` exists (obj-lb-playbook.f.chat-id), and
+`LB | playbook.save_chat_id` stores a sent id on a playbook that keeps none
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
+signed in, a blank key or id, and a playbook that does not exist. The start
+`screen.playbook-chat.first-turn` is not built, so nothing calls it yet, and the rules below stay
+decided until it is.
+
+**Who may store it differs from the book.** The automation lets only the owner store the id
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Only the owner of this playbook can save its chat. Nothing was written."). The book lets anyone
+who may edit the playbook store it (obj-lb-playbook.c.may-edit), and that includes a person who may
+open its chat. So an editor who is not the owner, and who sends the first message, would have the
+id refused. That is the gap f.playbook-save-chat-id-owner-only.
 
 ## 2. Rules
 
@@ -50,9 +60,10 @@ status: decided
 decision: dec.2026-11-02.playbook-stored-shape
 questions: [q.obj-lb-playbook-chat-id-stored]
 examples: [obj-lb-playbook.save-chat-id.x.ana-opens-it-on-her-laptop]
-proofs: []
+proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-save-stores-the-id, tests/automations/6ae914b59be7ac5b0797cd3c.json#blank-inputs-refused, tests/automations/6ae914b59be7ac5b0797cd3c.json#unknown-playbook-refused]
 sources:
   - pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat"
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"
 ```
 
 #### obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat · A playbook made by Build with AI keeps the chat that made it
@@ -106,9 +117,11 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-two-first-chats]
 examples: [obj-lb-playbook.save-chat-id.x.two-at-once]
-proofs: []
+proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-stored-id-stays]
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "The first stored id stays: a chat id is already stored?"
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "This playbook already keeps a chat, so its stored chat id was kept."
 ```
 
 ## 3. Examples

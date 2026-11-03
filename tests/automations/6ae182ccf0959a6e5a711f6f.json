@@ -1,0 +1,156 @@
+{
+  "automation": "6ae182ccf0959a6e5a711f6f",
+  "name": "LB | playbook.archive",
+  "note": "App call shape (app/src/data/callables.ts ARCHIVE_PLAYBOOK, playbookActions.ts useArchivePlaybook): {playbook_key, action: 'archive'|'delete'|'unarchive'} -> {success, message, playbook_key, action_taken, open_contracts, downgraded_to}, read straight off the STOP node (n_d8a1c), no 'result.' prefix -- same convention as the other callable automations' test files in this folder. Code read (6ae182ccf0959a6e5a711f6f_1.json, deployed per its own deploy notes as version 2): the owner gate (n_wci0k, 'Only the owner of this playbook can archive, unarchive or delete it. Nothing was written.') applies to all three actions but this harness has exactly one legal test user (same constraint noted in tests/automations/6ae5dd923687116aedc93336.json, point D), so a not-owner refusal cannot be driven from outside; PROVED BY CODE READ, not by a row. The delete paging gap (LB-301) -- n_yde2w and n_lk35z each delete with page.limit 500, page.offset 0, a single page -- cannot be driven by a row either: making a QA playbook with 501+ clause or version rows is impractical here; PROVED BY CODE READ: a playbook with more than 500 clause rows, or more than 500 version rows, keeps the rows past the 500th after a delete that answers success:true. Setups: qa-draft-playbook (never-published, fully deletable) and qa-archived-published-playbook (published once, then archived -- never deletable again by this automation, so every row using it declares a `leaks` entry; cleanup only re-archives it).",
+  "rows": [
+    {
+      "id": "lb303-archive-already-archived-is-refused",
+      "rule": "obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook",
+      "ticket": "LB-303",
+      "why": "GAP: n_nzwga (Archive the playbook) sets status archived unconditionally, with no check of the playbook's current status, so archiving an already-archived playbook today answers success:true and re-archives it instead of being refused.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "archive"},
+          "expect": {"success": true, "action_taken": "archive", "message": {"contains": "archived"}}
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "archive"},
+          "expect": {"success": false, "action_taken": "none", "message": {"contains": "already archived"}}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb303-still-works-archiving-a-live-or-draft-playbook",
+      "rule": "obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu",
+      "ticket": "LB-303",
+      "why": "still works: archiving a draft playbook (not yet archived) succeeds and the stored status becomes archived.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "archive"},
+          "expect": {"success": true, "action_taken": "archive", "downgraded_to": "", "message": {"contains": "archived"}}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"status": "archived"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb304-unarchiving-a-playbook-that-is-not-archived-is-refused",
+      "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored",
+      "ticket": "LB-304",
+      "why": "GAP: n_7bxxa (Unarchiving?) runs straight into n_k3830/n_hu0qf/n_7jjbl with no check that the playbook is currently archived, so unarchiving a draft (never-archived) playbook today answers success:true and writes draft/live instead of being refused.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "unarchive"},
+          "expect": {"success": false, "action_taken": "none", "message": {"contains": "not archived"}}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb304-restoring-a-published-playbook-sets-status-draft-never-live",
+      "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft",
+      "ticket": "LB-304",
+      "why": "GAP: n_k3830 (Never published?) branches to n_hu0qf (Put the playbook back to live) whenever published_version is present, so restoring an archived playbook that was published before sets status live today, never draft.",
+      "steps": [
+        {"setup": "qa-archived-published-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "unarchive"},
+          "expect": {"success": true, "action_taken": "unarchive"}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"status": "draft"}
+        }
+      ],
+      "cleanup": [],
+      "leaks": ["qa-archived-published-playbook's record (named 'QA ${run} lb304-restoring-a-published-playbook-sets-status-draft-never-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."]
+    },
+    {
+      "id": "lb304-the-answer-no-longer-says-it-went-live",
+      "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.t.toast",
+      "ticket": "LB-304",
+      "why": "GAP: the UI's restoredWords/restore() (PlaybookArtifact.tsx) must say 'Restored to drafts.' every time action_taken is unarchive; today's message for a previously-published playbook is 'Playbook ... was unarchived to live, at published version N.', which holds the word 'live', not 'draft'. Note: the row id is deliberately kept free of the word 'draft' because it is folded into the QA playbook's own name/key (see the setup) -- a row id containing 'draft' would make this check pass for the wrong reason (the key itself, not the automation's answer, holding the word).",
+      "steps": [
+        {"setup": "qa-archived-published-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "unarchive"},
+          "expect": {"success": true, "action_taken": "unarchive", "message": {"contains": "draft"}}
+        }
+      ],
+      "cleanup": [],
+      "leaks": ["qa-archived-published-playbook's record (named 'QA ${run} lb304-the-answer-no-longer-says-it-went-live playbook') was published once, so LB | playbook.archive's own delete gate (n_uztzd) refuses to ever delete it; the setup's cleanup re-archives it and it stays on the tenant, archived, permanently."]
+    },
+    {
+      "id": "lb304-still-works-restoring-a-never-published-playbook-sets-draft",
+      "rule": "obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft",
+      "ticket": "LB-304",
+      "why": "still works: n_k3830 already takes the 'never published' branch (n_7jjbl, Put the playbook back to draft) when published_version is missing, so restoring a playbook that was archived without ever being published already sets status draft and the message already says 'unarchived to draft'.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "archive"},
+          "expect": {"success": true, "action_taken": "archive"}
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "unarchive"},
+          "expect": {"success": true, "action_taken": "unarchive", "message": {"contains": "draft"}}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"status": "draft"}
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "lb301-still-works-delete-removes-the-playbook-its-clause-rows-and-its-version-rows",
+      "rule": "obj-lb-playbook.delete-erases.r.delete-removes-the-playbook-and-every-linked-row",
+      "ticket": "LB-301",
+      "why": "still works (today's single-page delete, under the 500-row page limit): a playbook with no published version and no referencing contract is actually deleted (n_uztzd's gate is met), and n_yde2w/n_lk35z remove its clause rows and version rows before n_jr4bp removes the playbook row itself. Pre-checks prove there was something to delete, so the post-checks prove it was really removed, not merely absent to start with.",
+      "steps": [
+        {"setup": "qa-draft-playbook"},
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["${key}"]}]},
+          "expect": {"id": {"exists": true}}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_version", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["${key}"]}]},
+          "expect": {"id": {"exists": true}}
+        },
+        {
+          "call": "6ae182ccf0959a6e5a711f6f",
+          "input": {"playbook_key": "${key}", "action": "delete"},
+          "expect": {"success": true, "action_taken": "delete", "downgraded_to": "", "message": {"contains": "deleted"}}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook", "id": "${key}"},
+          "expect": {"missing": true}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_clause", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["${key}"]}]},
+          "expect": {"missing": true}
+        },
+        {
+          "read": {"object": "OBJ_lb_playbook_version", "filters": [{"field": "playbook", "op": "EQUAL", "values": ["${key}"]}]},
+          "expect": {"missing": true}
+        }
+      ],
+      "cleanup": []
+    }
+  ]
+}

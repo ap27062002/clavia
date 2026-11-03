@@ -26,7 +26,7 @@ nothing else on it changes. Reviews stop using it, and it can be restored to a d
 (obj-lb-playbook.lb-playbook-archive-unarchive).
 
 **Nothing starts this today.** `LB | playbook.archive` has the job `archive`, and no screen calls it
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Archive the playbook"). Today a
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archive the playbook"). Today a
 playbook becomes archived only when a delete may not be real
 (obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead). The
 PM asked for the plain Archive item. Its control, `screen.playbook-artifact.archive`, is not built.
@@ -63,7 +63,7 @@ PM asked for the plain Archive item. Its control, `screen.playbook-artifact.arch
 #### obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook · Archiving an archived playbook is refused
 **If** a call asks to archive a playbook that is already archived, **then the system shall** refuse it, write nothing, and say it is already archived.
 - Status: decided; open: q.obj-lb-playbook-archive-an-archived-one.
-- Example obj-lb-playbook.lb-playbook-archive-archive.x.archive-twice: Given "Vendor MSA" was archived yesterday. When a direct call archives it again. Then the call is refused with words that say it is already archived, and nothing is written; today the automation archives it again and moves its last change to now.
+- Example obj-lb-playbook.lb-playbook-archive-archive.x.archive-twice: Given "Vendor MSA" was archived yesterday. When a direct call archives it again. Then the call is refused with words that say it is already archived, and nothing is written; read back: "Vendor MSA" is still archived, and its last change is still yesterday.
 
 ## 3. What happens to linked things
 

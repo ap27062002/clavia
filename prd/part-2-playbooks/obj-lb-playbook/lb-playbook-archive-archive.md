@@ -30,7 +30,7 @@ nothing else on it changes. Reviews stop using it, and it can be restored to a d
 (obj-lb-playbook.lb-playbook-archive-unarchive).
 
 **Nothing starts this today.** `LB | playbook.archive` has the job `archive`, and no screen calls it
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Archive the playbook"). Today a
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archive the playbook"). Today a
 playbook becomes archived only when a delete may not be real
 (obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead). The
 PM asked for the plain Archive item. Its control, `screen.playbook-artifact.archive`, is not built.
@@ -53,7 +53,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa
 proofs: []
 sources:
   - pm:answers.md "an owner archives a playbook on purpose, reviews stop using it, and it can be restored to a draft"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "archived"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "archived"
   - be:docs/automations/lb-playbook-archive.md "Writes name only `status` and `updated_at`"
 ```
 
@@ -117,7 +117,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive]
 proofs: []
 sources:
   - pm:answers.md "an owner archives a playbook on purpose"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Only the owner of this playbook can archive, unarchive or delete it."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu · Archive is an item in the playbook's title menu
@@ -156,13 +156,17 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-archive-an-archived-one]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.archive-twice]
-proofs: []
+proofs: [tests/automations/6ae182ccf0959a6e5a711f6f.json#lb303-archive-already-archived-is-refused]
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archiving a playbook that is already archived?"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "is already archived. Nothing was written."
 ```
 
-The automation does not look at the status today, so it archives the playbook again and moves only
-its last change (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Archive the playbook"). That is a small gap.
+Since version 4 of the automation (LB-303), an archive of a playbook that is already archived is
+refused before the write (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Refuse to archive it again"), and its last change stays as it was. The test row proves it on the
+server. The rule stays decided because no screen starts an archive yet (this page is
+`ours: no-code-yet`).
 
 ## 3. Examples
 
@@ -234,7 +238,7 @@ given:
 when: a direct call archives it again
 then:
   - the call is refused with words that say it is already archived, and nothing is written
-  - today the automation archives it again and moves its last change to now
+  - read back: "Vendor MSA" is still archived, and its last change is still yesterday
 proof: none
 ```
 
