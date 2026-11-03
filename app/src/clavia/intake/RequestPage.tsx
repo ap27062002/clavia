@@ -20,6 +20,7 @@
 //     unknown, not the default.
 import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
+import { docsView } from '@/clavia/intake/docsView'
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -695,7 +696,10 @@ export default function RequestPage() {
   const { data: found, loading, error } = useRequest(requestKey)
   const r = found?.[0]
 
-  const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)
+  // LB-342: the read's error is read too. A refused or failed documents read is not "No
+  // documents yet" — see `docsView`.
+  const { data: docRows, loading: docsLoading, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
+  const docsShown = docsView({ loading: docsLoading, error: docsError, rows: docRows })
   const { data: versionRows } = useDocumentVersions(docRows)
   // How far back the thread has been asked for. 1 is the most recent page; each press of
   // "Show earlier" asks the server for one more page of history. See `useRequestActivity` —
@@ -1070,19 +1074,24 @@ export default function RequestPage() {
 
   /** Upload the files and add each as the next version of `d` (Legal Document | Add); a
    *  comment from the Upload a New Version dialog goes on that version in Activity. */
-  const uploadVersion = async (d: IntakeDocument, docx: File[], v: { whose: 'ours' | 'theirs'; name?: string; comment?: string }) => {
-    if (!r) return
+  const uploadVersion = async (d: IntakeDocument, docx: File[], v: { whose: 'ours' | 'theirs'; name?: string; comment?: string }): Promise<boolean> => {
+    if (!r) return false
     const { whose } = v
+    // LB-342: whether every file went in. A failed upload or a refused Add keeps the Upload a
+    // New Version dialog open with the typed name and comment, so it can be tried again.
+    let done = true
     let results
     try {
       results = await upload.addFiles(docx)
     } catch (failure) {
       toast.error(failureMessage(failure, 'That file could not be uploaded.'))
-      return
+      return false
     }
     for (const f of results) {
       if (f.status !== 'success' || !f.url) {
         toast.error(`${f.name} could not be uploaded`, { description: f.error })
+        upload.removeFile(f.id)
+        done = false
         continue
       }
       try {
@@ -1101,12 +1110,14 @@ export default function RequestPage() {
           description: failureMessage(failure, 'Legal Document | Add did not finish.'),
           duration: 12000,
         })
+        done = false
       }
       upload.removeFile(f.id)
     }
     // An uploaded .docx's own comments are stored before Add Document answers, so they are
     // read again too — or the pane says "No comments yet" until a reload.
     refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+    return done
   }
 
   const reroute = () => routeGate.run(rerouteOnce)
@@ -2578,7 +2589,9 @@ export default function RequestPage() {
         )}
         {/* NOTHING YET (LB-185): with no documents and no activity both sections step out,
             and the tab would end at the summary with no word on why */}
-        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && shownEvents.length === 0 && (
+        {/* a documents read that failed is not "nothing" (LB-342): it says why */}
+        {docsShown.kind === 'error' && <EmptyState size="inline" tone="error" line={docsShown.reason} />}
+        {!activityError && !activityLoading && docsShown.kind === 'empty' && recentDocs.length === 0 && shownEvents.length === 0 && (
           <EmptyState size="box" icon="inbox" title="Nothing here yet" line="Documents and activity on this request will show here as they come in." />
         )}
         {/* the thread already drawn stays when a later read fails, as on the Activity tab */}
@@ -2608,12 +2621,17 @@ export default function RequestPage() {
     ),
     docs: (
       <>
-        {docsLoading ? (
+        {docsShown.kind === 'loading' ? (
           <p className="rqp-empty">Loading the documents…</p>
-        ) : docs.length === 0 ? (
+        ) : docsShown.kind === 'error' ? (
+          <EmptyState size="box" tone="error" line={docsShown.reason} actions={[{ label: 'Try again', onClick: () => refetchDocs() }]} />
+        ) : docsShown.kind === 'empty' ? (
           <EmptyState size="box" icon="doc" title="No documents yet" line="Upload the first one below. Drafts, their paper and every version will be kept here." />
         ) : (
-          docList(docs)
+          <>
+            {docsShown.reason && <EmptyState size="inline" tone="error" line={docsShown.reason} />}
+            {docList(docs)}
+          </>
         )}
         <label className="rqp-addsh rqp-addsh--drop" aria-disabled={upload.isUploading || addingDoc}>
           <span className="rqp-addsh-ic">
@@ -3183,11 +3201,9 @@ export default function RequestPage() {
           title={shortTitle(versionUp.d, cpName)}
           counterparty={cpName}
           onClose={() => setVersionUp(null)}
-          onUpload={(v) => {
-            const { d, file } = versionUp
-            setVersionUp(null)
-            void uploadVersion(d, [file], v)
-          }}
+          // LB-342: the dialog closes only once the version is in; a failure keeps it open
+          // with the typed version name and comment
+          onUpload={(v) => uploadVersion(versionUp.d, [versionUp.file], v)}
         />
       )}
       {menu?.kind === 'team' && menu.row && (

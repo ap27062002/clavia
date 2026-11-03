@@ -3,7 +3,10 @@
 // the file name and not asked — the counterparty's first name, "markup", "comments" or
 // "redline" in it reads as theirs — and that guess only fills the version name, which can be
 // changed. A comment, optional, is kept on the version in Activity.
-import { useState } from 'react'
+//
+// LB-342: the dialog stays open while the upload runs and closes only once the version is in.
+// A failed upload or a refused Add leaves it open with the typed name and comment.
+import { useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile } from '@/clavia/shared/cells'
@@ -23,6 +26,24 @@ export function guessTheirs(fileName: string, counterparty: string | null): bool
   return new RegExp(`\\b${word}\\b|comments|markup|redline`, 'i').test(fileName)
 }
 
+/**
+ * Run the upload with the dialog marked busy, and close it only when the version went in
+ * (LB-342). A false answer or a throw leaves it open, so what was typed is still there.
+ */
+export async function uploadThenClose(upload: () => Promise<boolean>, close: () => void, setBusy: (busy: boolean) => void): Promise<boolean> {
+  setBusy(true)
+  let done = false
+  try {
+    done = await upload()
+  } catch {
+    done = false
+  } finally {
+    setBusy(false)
+  }
+  if (done) close()
+  return done
+}
+
 export default function UploadVersionDialog({
   file,
   d,
@@ -36,7 +57,8 @@ export default function UploadVersionDialog({
   /** the document's name as the screens say it */
   title: string
   counterparty: string | null
-  onUpload: (v: { whose: 'ours' | 'theirs'; name: string; comment: string }) => void
+  /** resolves true once the version is in; false keeps the dialog open with what was typed */
+  onUpload: (v: { whose: 'ours' | 'theirs'; name: string; comment: string }) => Promise<boolean>
   onClose: () => void
 }) {
   const side = sideOf(counterparty, '')
@@ -44,15 +66,25 @@ export default function UploadVersionDialog({
   const nextV = d.versions.length + 1
   const [name, setName] = useState(theirs ? `${side}’s markup` : 'Our revision')
   const [comment, setComment] = useState('')
+  const [busy, setBusy] = useState(false)
+  // set the moment Upload is pressed, before `busy` re-renders, so a double click uploads once
+  const running = useRef(false)
   const kb = file.size > 1e6 ? `${(file.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1e3))} KB`
   const ext = file.name.split('.').pop()?.toLowerCase()
 
   return (
-    <ClaviaDialog label="Upload a new version" className="mx-rqf mx-upn" onClose={onClose}>
+    <ClaviaDialog label="Upload a new version" className="mx-rqf mx-upn" onClose={onClose} busy={busy}>
       {(close) => {
-        const go = () => {
-          close()
-          onUpload({ whose: theirs ? 'theirs' : 'ours', name: name.trim(), comment: comment.trim() })
+        const go = async () => {
+          if (running.current) return
+          running.current = true
+          // once the version is in, the dialog is fading out: it stays spent, so a click in the
+          // fade cannot add the version twice
+          running.current = await uploadThenClose(
+            () => onUpload({ whose: theirs ? 'theirs' : 'ours', name: name.trim(), comment: comment.trim() }),
+            close,
+            setBusy,
+          )
         }
         return (
           <>
@@ -100,18 +132,18 @@ export default function UploadVersionDialog({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                       e.preventDefault()
-                      go()
+                      void go()
                     }
                   }}
                 />
               </label>
             </div>
             <footer className="mx-rqf-foot">
-              <button className="pb-btn" type="button" onClick={close}>
+              <button className="pb-btn" type="button" disabled={busy} onClick={close}>
                 Cancel
               </button>
-              <button className="pb-btn pb-btn--primary" type="button" onClick={go}>
-                Upload
+              <button className="pb-btn pb-btn--primary" type="button" disabled={busy} onClick={() => void go()}>
+                {busy ? 'Uploading…' : 'Upload'}
               </button>
             </footer>
           </>

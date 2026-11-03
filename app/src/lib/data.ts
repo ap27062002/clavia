@@ -117,17 +117,7 @@ function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T
   // response hands back the same array on every render. A fresh array each render reads as
   // new data to every effect downstream, and the request page then renders without end.
   const out = (query.data as { response?: GatedPage<T> } | null | undefined)?.response
-  const { rows, refused } = useMemo(() => {
-    if (!out) return { rows: undefined, refused: undefined }
-    const notFound = out.success === false && /not found/i.test(out.message ?? '')
-    if (out.success === false && !notFound) {
-      return { rows: undefined, refused: new Error(out.message || 'This could not be read.') }
-    }
-    const raw = notFound ? [] : (out.rows ?? (out.row ? [out.row] : undefined))
-    // the same flat row the generic FETCH hands back (`properties` lifted to the top), so the
-    // adapters read a gated row and a fetched one alike
-    return { rows: raw ? extractPage<unknown>(raw).records : undefined, refused: undefined }
-  }, [out])
+  const { rows, refused } = useMemo(() => gatedRowsOf(out as GatedPage<unknown[]> | undefined), [out])
   const total = typeof out?.total === 'number' ? out.total : undefined
   return {
     data: rows as T | undefined,
@@ -201,6 +191,26 @@ export function useCallableReadChunks<T>(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
+}
+
+/**
+ * The rows of one gated read's answer, or why it was refused (LB-342).
+ *
+ * `success: true` with no `rows` key is an EMPTY page, not a missing one: the gated reads
+ * answer `rows` through a mapped array, and a mapped array over an empty collection may leave
+ * the key out of the reply. Only an answer with no status at all and no rows stays `undefined`
+ * (nothing was read), so a screen does not take it as "none".
+ */
+export function gatedRowsOf(out: GatedPage<unknown[]> | undefined): { rows: unknown[] | undefined; refused: Error | undefined } {
+  if (!out) return { rows: undefined, refused: undefined }
+  const notFound = out.success === false && /not found/i.test(out.message ?? '')
+  if (out.success === false && !notFound) {
+    return { rows: undefined, refused: new Error(out.message || 'This could not be read.') }
+  }
+  const raw = notFound ? [] : (out.rows ?? (out.row ? [out.row] : out.success === true ? [] : undefined))
+  // the same flat row the generic FETCH hands back (`properties` lifted to the top), so the
+  // adapters read a gated row and a fetched one alike
+  return { rows: raw ? extractPage<unknown>(raw).records : undefined, refused: undefined }
 }
 
 /** What every gated read returns: a page, or one row, or a refusal. */
