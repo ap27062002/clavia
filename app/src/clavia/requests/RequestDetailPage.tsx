@@ -2,7 +2,7 @@
 // the playbook it is reviewed against (the lawyer chooses when several apply), its
 // documents, and its activity — the contract's own plus, when it was opened from an
 // intake request, that request's activity and documents.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -28,14 +28,17 @@ import {
   usePlaybook,
   usePlaybooks,
   useRefresh,
+  useForgetFailed,
   useRequestActivity,
   useRequestDocuments,
   type ClauseStatus,
   type ContractRow,
   type ContractStatus,
   type PlaybookCandidate,
+  type RequestActivityRow,
   type ReviewCounts,
 } from '@/data'
+import { earlierControl, earlierPressFailed, shownRequestLines } from './contractThread'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { NavIcon } from '@/clavia/icons'
@@ -80,7 +83,8 @@ export default function RequestDetailPage() {
       </PageNote>
     )
   }
-  return <ContractPage contract={contract} />
+  // keyed, so paging back through one contract's thread does not carry over to the next
+  return <ContractPage key={contract.contract_key} contract={contract} />
 }
 
 function PageNote({ children }: { children: React.ReactNode }) {
@@ -100,7 +104,10 @@ function ContractPage({ contract }: { contract: ContractRow }) {
 
   // the linked intake request, and what it holds
   const linked = useLinkedRequest(linkedId)
-  const requestActivity = useRequestActivity(linkedId)
+  // How far back the request's thread has been asked for (LB-328): the newest page first,
+  // and each press of "Show earlier activity" one page more, as on the request page.
+  const [activityPages, setActivityPages] = useState(1)
+  const requestActivity = useRequestActivity(linkedId, activityPages)
   const requestDocs = useRequestDocuments(linkedId)
   const { data: requestVersions } = useDocumentVersions(requestDocs.data)
 
@@ -110,12 +117,44 @@ function ContractPage({ contract }: { contract: ContractRow }) {
   const docKeys = useMemo(() => docs.documents.map((d) => d.document_key), [docs.documents])
   const versions = useContractDocumentVersions(docKeys)
 
-  const activity = useMemo(
-    () => mergeActivity(requestActivity.data ?? [], own.activity),
-    [requestActivity.data, own.activity],
-  )
+  // The request lines last drawn stay on screen while a bigger page loads or after it fails,
+  // so the thread is not swapped for a loader or an error box (see contractThread.ts).
+  const [kept, setKept] = useState<{ id: string | undefined; rows: RequestActivityRow[]; pages: number }>({
+    id: undefined,
+    rows: [],
+    pages: 1,
+  })
+  if (requestActivity.data && (kept.rows !== requestActivity.data || kept.id !== linkedId || kept.pages !== activityPages)) {
+    setKept({ id: linkedId, rows: requestActivity.data, pages: activityPages })
+  }
+  const held = !!linkedId && kept.id === linkedId && kept.rows.length > 0
+  const requestLines = shownRequestLines({
+    fresh: requestActivity.data,
+    kept: kept.rows,
+    held,
+    loading: requestActivity.loading,
+    error: requestActivity.error,
+  })
+  const activity = useMemo(() => mergeActivity(requestLines, own.activity), [requestLines, own.activity])
   const activityLoading = own.loading || requestActivity.loading
-  const activityError = own.error ?? requestActivity.error
+  const activityError = own.error ?? (held ? undefined : requestActivity.error)
+  // A failed press goes back to the page count that loaded; the button then reads Try again.
+  const forgetFailed = useForgetFailed()
+  const [earlierFailed, setEarlierFailed] = useState(false)
+  useEffect(() => {
+    if (earlierPressFailed({ error: requestActivity.error, held, pages: activityPages, keptPages: kept.pages })) {
+      setEarlierFailed(true)
+      setActivityPages(kept.pages)
+    }
+  }, [requestActivity.error, held, activityPages, kept.pages])
+  const newestFailed = !!requestActivity.error && held && !earlierFailed && activityPages <= kept.pages
+  const earlier = earlierControl({
+    hasMore: requestActivity.hasMore,
+    loading: requestActivity.loading,
+    pages: activityPages,
+    failed: earlierFailed,
+    held,
+  })
 
   const refresh = useRefresh()
   const { addNote, isPending: posting } = useAddRequestNote()
@@ -254,6 +293,33 @@ function ContractPage({ contract }: { contract: ContractRow }) {
             <p className="text-sm text-[var(--cv-text-soft)]">Nothing has happened on this contract yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
+              {newestFailed && (
+                <p className="flex items-center gap-2 text-sm text-[var(--cv-text-soft)]">
+                  The newest activity could not be loaded.
+                  <Button size="sm" variant="outline" disabled={requestActivity.loading} onClick={() => requestActivity.refetch()}>
+                    Try again
+                  </Button>
+                </p>
+              )}
+              {earlierFailed && !requestActivity.loading && (
+                <p className="text-sm text-[var(--cv-text-soft)]">Earlier activity could not be loaded.</p>
+              )}
+              {earlier && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="self-start"
+                  disabled={earlier.disabled}
+                  onClick={() => {
+                    // a page that failed is cached as a failure: forget it so Try again reads it
+                    if (earlierFailed) forgetFailed(ENTITY.legalActivity)
+                    setEarlierFailed(false)
+                    setActivityPages((p) => p + 1)
+                  }}
+                >
+                  {earlier.label}
+                </Button>
+              )}
               {activity.map((a) => (
                 <div key={a.id} className="flex gap-2 text-sm">
                   <span className="w-32 flex-none text-xs text-[var(--cv-text-soft)]">{day(a.at)}</span>
