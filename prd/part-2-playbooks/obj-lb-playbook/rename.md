@@ -61,7 +61,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "name: to, updated_at: Date.now() })"
-  - fe:clavia/playbooks/usePlaybookEditor.ts "name: next.name !== base.name ? next.name : current.name,"
+  - fe:data/playbooks.ts "...(now.name !== was.name ? { name: now.name } : {}),"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "pbUpdates << set('name', str(v('name')))"
 ```
 

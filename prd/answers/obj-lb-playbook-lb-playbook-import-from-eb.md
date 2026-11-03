@@ -49,7 +49,7 @@ writes our row itself to tag it, with no server check
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left: Given the agent's last canvas for "Vendor MSA" is from 10:00; Ana edited a clause on the sheet at 10:05. When Ana opens the chat again at 10:10. Then nothing is brought in, and Ana's edit of 10:05 stays.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Before the first import into a playbook, the browser tags our row itself
-**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser write our row itself with that id and the sheet's name and description, and only then call the import.
+**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser read our row again and write it itself with only that id changed, and only then call the import.
 - Status: today.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause: Given Ana's draft "Vendor MSA" has 12 clauses and was built by hand, so it holds no agent id. When in its chat Ana asks the agent to add a clause on audit rights, and the reply ends. Then the browser writes "Vendor MSA" with the agent playbook's id, then calls the import; "Vendor MSA" now has 13 clauses, the new one on audit rights, and is still a draft at version 1; no warning is shown; read back: the sheet beside the chat, read again, shows the audit rights clause.
 

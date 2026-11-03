@@ -25,7 +25,7 @@ import { useCallback, useMemo } from 'react'
 
 import { useCreateRecord, useData, useDeleteRecord, useUpdateRecord } from '@/lib/data'
 
-import { ENTITY, extractPage, type LeafFilter } from './bindings'
+import { ENTITY, extractPage, toPayload, type LeafFilter } from './bindings'
 
 export type PlaybookStatus = 'live' | 'draft' | 'archived'
 
@@ -321,6 +321,52 @@ export function usePlaybookVersions(playbookKey: string | undefined) {
 
 export const useCreatePlaybook = () => useCreateRecord<PlaybookRow>(ENTITY.playbook)
 export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)
+
+/** The fields of a playbook a person can change in one write. The record id is never one. */
+export type PlaybookEdits = Partial<Omit<PlaybookRow, 'id' | 'playbook_key'>>
+
+/**
+ * A playbook write's payload: the row AS STORED NOW, with only the edited fields laid on it
+ * (obj-lb-playbook.r.a-write-changes-only-what-was-edited). An update replaces the whole
+ * properties map, so every field the person did not touch has to ride along from `stored` —
+ * and `stored` must be a fresh read, or a status, version, audience or link name written
+ * since (a publish in another tab) is put back.
+ */
+export function playbookWriteOf(stored: PlaybookRow, edits: PlaybookEdits): Record<string, unknown> {
+  return { ...toPayload(stored), ...edits }
+}
+
+/**
+ * The name and the description as edited since `was`: a field left alone is not in the
+ * answer, so a write built from it keeps whatever the row holds for it now.
+ */
+export function playbookTextEdits(
+  was: { name?: string; description?: string },
+  now: { name?: string; description?: string },
+): PlaybookEdits {
+  return {
+    ...(now.name !== was.name ? { name: now.name } : {}),
+    ...(now.description !== was.description ? { description: now.description } : {}),
+  }
+}
+
+/**
+ * The one way to write a person's edits to a playbook: read the row again, lay only the
+ * edited fields on it, write. A row that cannot be read now (gone, or the read failed) is
+ * not written from an older copy; the write is refused with an error.
+ */
+export function useEditPlaybook(playbookKey: string | undefined) {
+  const { reread } = usePlaybook(playbookKey)
+  const update = useUpdatePlaybook()
+  return useCallback(
+    async (edits: PlaybookEdits): Promise<PlaybookRow | undefined> => {
+      const stored = await reread()
+      if (!stored) throw new Error('This playbook could not be read again before saving.')
+      return update(stored.id, playbookWriteOf(stored, edits))
+    },
+    [reread, update],
+  )
+}
 
 export const useCreateClause = () =>
   useCreateRecord<PlaybookClauseRow>(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })

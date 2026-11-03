@@ -67,7 +67,7 @@ than our last change (the `askedHere` path), so there the older copy wins. That 
 f.playbook-import-older-copy-when-asked.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Before the first import into a playbook, the browser tags our row itself
-**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser write our row itself with that id and the sheet's name and description, and only then call the import.
+**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser read our row again and write it itself with only that id changed, and only then call the import.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first
@@ -82,7 +82,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
 proofs: []
 sources:
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "source_eb_playbook_id: agent.entityId,"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
 ```
 
 This write goes round the editor check the PM asked for
