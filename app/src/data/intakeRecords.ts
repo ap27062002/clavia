@@ -723,9 +723,10 @@ export const REQUEST_TYPE_LABEL = {
  * has never held, and this map is now the book's own list
  * (legal-request.s.draft, .new, .drafting, .negotiation, .waiting, .signature, .done, .cancelled).
  *
- * `done` reads **Signed**, which is what the store calls it (legal-request.s.done). The request
- * page says Answered for advice and Sent for a notice; that is the page's own wording over the
- * same value, not a different status.
+ * `done` reads **Signed** here, the word for the agreement ladders. On ONE request the finished
+ * status is named by that request's own ladder: Answered on an advice ask, Sent on a notice,
+ * Signed on everything else (`statusLabel`, LB-324) — so wherever a screen names the status of a
+ * request it has in hand, it goes through `statusLabel`, never this map's `done` alone.
  *
  * `draft` is last because it is never offered: only the assistant's draft run writes it, and a
  * request that has gone to legal can never be put back to it
@@ -876,6 +877,36 @@ const RULE_VALUE_LABELS: Record<string, Record<string, string>> = {
 export function labelOf(map: Record<string, string>, code: string | undefined | null) {
   if (!code) return ''
   return map[code] ?? code
+}
+
+/**
+ * The finished status's word on a request's own ladder (LB-324): "the word the thread records for
+ * the finished status is the ladder's: answered on an advice ask, sent on a notice, and signed on
+ * everything else" (legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused).
+ * Update Field names it the same way in its thread line and its refusals.
+ */
+export function doneLabel(pipeline: string | undefined): string {
+  return pipeline === 'advice' ? 'Answered' : pipeline === 'notice' ? 'Sent' : REQUEST_STATUS_LABEL.done
+}
+
+/** A request's status in words, the finished one in its own ladder's word (LB-324). */
+export function statusLabel(status: string | undefined | null, pipeline: string | undefined): string {
+  return status === 'done' ? doneLabel(pipeline) : labelOf(REQUEST_STATUS_LABEL, status)
+}
+
+/**
+ * Update Field's refusal of a move into the finished status while fewer of the request's documents
+ * are signed than are needed, in plain words with the way forward (LB-324). The run's own words
+ * ("unsigned documents; pass force=true to mark it signed anyway") speak to a programmer; a person
+ * reads that the papers are not all signed yet and what to do. Any other refusal is kept as it is.
+ */
+export function statusRefusalInWords(
+  message: string,
+  r: { request_key: string; pipeline?: string },
+): string {
+  if (!/^unsigned documents\b/i.test(message.trim())) return message
+  const word = doneLabel(r.pipeline).toLowerCase()
+  return `${r.request_key} cannot be marked ${word} yet: fewer of its documents are signed than are needed. Get the rest signed, then mark it ${word}.`
 }
 
 /** A rule condition in words: "Type is NDA or Contract review". */

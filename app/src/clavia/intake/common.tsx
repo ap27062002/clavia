@@ -14,12 +14,12 @@
 import { toast } from 'sonner'
 import {
   ENTITY,
-  REQUEST_STATUS_LABEL,
   failureMessage,
   followerId,
-  labelOf,
   movesBack,
   personName,
+  statusLabel,
+  statusRefusalInWords,
   toLegalStatus,
   useRefresh,
   useRoutingRules,
@@ -256,12 +256,14 @@ export function useStatusMove() {
           expected: r.legal_status,
         })
         refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-        toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
+        // the finished status in this request's own ladder's word: Answered, Sent or Signed (LB-324)
+        toast.success(`${r.request_key} is ${statusLabel(status, r.pipeline).toLowerCase()}`)
         return true
       } catch (failure) {
         // a refusal may mean the screen is stale; read it again either way
         refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-        toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
+        // a refusal over unsigned documents is said in plain words, with the way forward (LB-324)
+        toast.error(statusRefusalInWords(failureMessage(failure, `${r.request_key} could not be moved.`), r))
         return false
       }
     })) ?? false
@@ -597,7 +599,7 @@ export function StatusButton({
         <CellPick disabled={isPending || done || !may} title={title} onClick={toggle}>
           <span className="rqv-who" style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}>
             <StatusIc k={st} />
-            {labelOf(REQUEST_STATUS_LABEL, st)}
+            {statusLabel(st, r.pipeline)}
           </span>
         </CellPick>
       ) : (
@@ -611,7 +613,7 @@ export function StatusButton({
         onClick={toggle}
       >
         <StatusIc k={st} />
-        {labelOf(REQUEST_STATUS_LABEL, st)}
+        {statusLabel(st, r.pipeline)}
         {chev && (
           <span className="rqp-stage-chev">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -629,7 +631,7 @@ export function StatusButton({
           onClose={close}
           ways={REQUEST_STATUSES.map((k) => ({
             key: k,
-            name: labelOf(REQUEST_STATUS_LABEL, k),
+            name: statusLabel(k, r.pipeline),
             on: k === st,
             icon: <span className="mx-st-mi" style={{ color: STATUS_STYLE[k].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }} />,
           }))}
@@ -640,10 +642,10 @@ export function StatusButton({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Move {r.request_key} back to {back ? labelOf(REQUEST_STATUS_LABEL, back) : ''}?
+              Move {r.request_key} back to {back ? statusLabel(back, r.pipeline) : ''}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              It is {labelOf(REQUEST_STATUS_LABEL, st)}{r.stage ? `, at ${r.stage}` : ''}. This moves it back
+              It is {statusLabel(st, r.pipeline)}{r.stage ? `, at ${r.stage}` : ''}. This moves it back
               {back === 'new' ? ' to the start' : ' to an earlier stage'}.
             </AlertDialogDescription>
           </AlertDialogHeader>
