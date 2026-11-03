@@ -26,10 +26,10 @@ old_ids: []
 ## 1. What it does
 An editor deletes one clause, or a whole section with every clause in it, from the playbook sheet.
 The rows are deleted for real, and a message offers Undo. Marked `ours:
-no-code-yet`, for two gaps. First, the delete is to run in an automation that checks the editor
+no-code-yet`, for one gap: the delete is to run in an automation that checks the editor
 (obj-lb-playbook.r.every-write-checks-the-editor); today the browser deletes the row unchecked
-(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Second, a clause delete is to ask
-first, as a section delete does; today the bin on a clause deletes at once.
+(obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). A clause delete asks first, as a
+section delete does.
 For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
 playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
 so this page keeps `ours: no-code-yet`.
@@ -60,11 +60,35 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "const deleteClause = (c: Clause) => {"
 ```
 
-**Today it does not ask**: the trash button deletes the clause at once and offers Undo
-(fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((x) => x.id !== c.id)))").
-The question it should open, screen.confirm-delete-clause, is not built. This is
-f.playbook-clause-delete-has-no-confirm. The question's words are not decided; the section's
-question is the pattern to follow.
+The trash button opens screen.confirm-delete-clause
+(fe:clavia/playbooks/PlaybookView.tsx "onClick={() => setConfirmCl(c)}>"); only its Delete takes the
+clause off (fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((x) => x.id !== c.id)))").
+It used to delete at once (f.playbook-clause-delete-has-no-confirm). This rule decides that a
+clause delete asks first; the words the question uses are not decided yet. They are
+obj-lb-playbook-clause.remove.r.the-clause-question-words.
+
+#### obj-lb-playbook-clause.remove.r.the-clause-question-words · The words of the clause delete question
+**The system shall** word the clause delete question as q.obj-lb-playbook-clause-delete-question-words decides. Today it is built with words copied from the section's question, which is the pattern to follow: the title Delete Clause and the line This will delete “<clause>”., with Untitled clause for a clause with no title. When the clause is its section's last, the section goes with it, and today's words do not say so.
+
+```rule
+id: obj-lb-playbook-clause.remove.r.the-clause-question-words
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-playbook-clause-delete-question-words]
+examples: [obj-lb-playbook-clause.remove.x.the-last-clause-takes-its-section]
+proofs: []
+sources:
+  - fe:clavia/playbooks/playbookModel.ts "return { title: 'Delete Clause', lead: `This will delete “${topic || 'Untitled clause'}”.` }"
+  - fe:clavia/playbooks/PlaybookView.tsx ": `This will delete “${confirmSec}” and the ${confirmN} clauses in it.`"
+```
+
+The words were copied, not decided: no PM answer and no decision names them. A section left with no
+clause is gone (obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share), so pressing Delete
+on a section's only clause takes the section too, with no word of it in the question.
 
 #### obj-lb-playbook-clause.remove.r.a-section-delete-asks-first · Deleting a section asks first and says how many clauses go
 **When** an editor presses Delete Section, **the system shall** ask first, saying the section's name and how many clauses go with it, and delete nothing until the person presses Delete; Cancel, Escape or a click outside the question leaves the section as it is.
@@ -164,6 +188,21 @@ change that follows from the PM's answer, not a new choice. It is finding
 ## 3. Examples
 
 ```example
+id: obj-lb-playbook-clause.remove.x.the-last-clause-takes-its-section
+rules: [obj-lb-playbook-clause.remove.r.the-clause-question-words]
+case: happy path
+states: []
+given:
+  - "Vendor MSA" has the sections "Risk" (2 clauses) and "Notices", whose only clause is "Addresses"
+when: Ana presses Delete Clause on "Addresses"
+then:
+  - the question is worded as q.obj-lb-playbook-clause-delete-question-words decides; today it says This will delete “Addresses”. and nothing of "Notices"
+  - after Delete, "Addresses" and the section "Notices" are both gone from the sheet
+  - read back: Ana reopens "Vendor MSA"; only the section "Risk" is there
+proof: none
+```
+
+```example
 id: obj-lb-playbook-clause.remove.x.a-cited-clause-goes
 rules: [obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too]
 case: link
@@ -254,7 +293,8 @@ Nothing is deleted from an archived playbook (obj-lb-playbook-clause.r.an-archiv
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook-clause.remove.t.trash-deletes-at-once | screen.playbook-view.delete-clause | Delete Clause (the tooltip) | today the clause is deleted at once with no question; the PM decided it asks first | obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | no |
+| obj-lb-playbook-clause.remove.t.trash-deletes-at-once | screen.playbook-view.delete-clause | Delete Clause (the tooltip) | it asks first, and deletes nothing until Delete is pressed | obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | yes |
+| obj-lb-playbook-clause.remove.t.clause-question-words | screen.confirm-delete-clause.delete | Delete Clause; This will delete “<clause>”. | the clause is deleted, and when it is its section's last, the section goes too, which the words do not say; the words were copied from the section's question and are not decided | obj-lb-playbook-clause.remove.r.the-clause-question-words | no |
 | obj-lb-playbook-clause.remove.t.section-question | screen.confirm-delete-section.delete | This will delete “Payment” and the 3 clauses in it. | every clause of the section is deleted | obj-lb-playbook-clause.remove.r.a-section-delete-asks-first | yes |
 | obj-lb-playbook-clause.remove.t.deleted-message | screen.confirm-delete-section.delete | Deleted “Payment” and its 3 clauses, with Undo | the rows are deleted for real; Undo writes them again as new rows | obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows | yes |
 
@@ -272,6 +312,23 @@ who: the PM, Saumya Pandey
 status: answered
 answer: the first option — pm:answers.md "both confirm: deleting a clause asks first, as deleting a section already does". dec.2026-10-27.pm-is-the-reference carries it
 ```
+
+```question
+id: q.obj-lb-playbook-clause-delete-question-words
+blocks: [obj-lb-playbook-clause.remove.r.the-clause-question-words]
+ask: Deleting a clause now asks first. Its words were copied from the section's question - the title "Delete Clause" and the line This will delete “<clause>”. - and no one decided them. When the clause is the last one in its section, the section goes with it and the words do not say so. Which words should the question use?
+options: [the title Delete Clause and the line This will delete “<clause>”.; when it is the section's last clause, the line says so: This will delete “<clause>” and the section “<section>”, which has no other clause. (recommended); other words, which the PM writes]
+recommended: the title Delete Clause and the line This will delete “<clause>”.; when it is the section's last clause, the line says so: This will delete “<clause>” and the section “<section>”, which has no other clause. (recommended)
+default_if_no_answer: the title Delete Clause and the line This will delete “<clause>”.; when it is the section's last clause, the line says so: This will delete “<clause>” and the section “<section>”, which has no other clause. (recommended)
+door: two-way
+who: the PM, Saumya Pandey
+status: open
+answer: none
+```
+
+It is recommended because the section's question already names everything a delete takes
+(fe:clavia/playbooks/PlaybookView.tsx ": `This will delete “${confirmSec}” and the ${confirmN} clauses in it.`"),
+and a section that goes unnamed with its last clause is a loss the person was not told about.
 
 ```question
 id: q.obj-lb-playbook-clause-remove-a-cited-clause

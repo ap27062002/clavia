@@ -91,7 +91,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 11 | 1 | 3 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
 | [Change a clause's title, positions and fallbacks](part-2-playbooks/obj-lb-playbook-clause/edit.md) | obj-lb-playbook-clause.edit | action | draft | 5 | 1 | 0 |
-| [Delete a clause or a whole section](part-2-playbooks/obj-lb-playbook-clause/remove.md) | obj-lb-playbook-clause.remove | action | draft | 5 | 0 | 2 |
+| [Delete a clause or a whole section](part-2-playbooks/obj-lb-playbook-clause/remove.md) | obj-lb-playbook-clause.remove | action | draft | 6 | 1 | 3 |
 | [Rename a section of a playbook](part-2-playbooks/obj-lb-playbook-clause/rename-section.md) | obj-lb-playbook-clause.rename-section | action | draft | 3 | 0 | 1 |
 | [Move a clause or a section to a new place](part-2-playbooks/obj-lb-playbook-clause/reorder.md) | obj-lb-playbook-clause.reorder | action | draft | 4 | 0 | 0 |
 | [Playbook version](part-2-playbooks/obj-lb-playbook-version/00-about.md) | obj-lb-playbook-version | thing | draft | 7 | 0 | 2 |

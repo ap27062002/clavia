@@ -399,3 +399,51 @@ export const COMMENTS_BESIDE_MIN_PX = 700
  * chat, a small window). `width` 0 is not measured yet.
  */
 export const commentsBeside = (width: number): 'beside' | 'over' => (width > 0 && width < COMMENTS_BESIDE_MIN_PX ? 'over' : 'beside')
+
+/**
+ * The name the playbook carries while the sheet's title reads `typed`: the typed name with the
+ * spaces at its ends taken off (obj-lb-playbook.rename.r.rename-writes-the-name), or, when it is
+ * emptied, the name it had when the field was entered, so nothing is written
+ * (obj-lb-playbook.rename.r.a-blank-name).
+ */
+export function titleToKeep(typed: string, was: string): string {
+  return typed.trim() || was
+}
+
+/**
+ * The name an emptied title goes back to, after the playbook's name moved to `name` while the
+ * field was in use. A name this field carried itself (`sent`, since it was entered) leaves `was`
+ * as it is; any other name came from elsewhere (the agent, or a re-read after another tab's
+ * rename) and is the newest saved name, so it becomes `was`: an emptied title never writes back
+ * the name from before it (obj-lb-playbook.rename.r.a-blank-name).
+ */
+export function titleWasAfter(was: string, name: string, sent: ReadonlySet<string>): string {
+  return sent.has(name) ? was : name
+}
+
+/**
+ * The name a section's clauses carry while its name field reads `typed`
+ * (obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved). `was` is the name
+ * the section had when the field was entered, `current` the name its clauses carry now, and
+ * `sections` every section name of the playbook. A blank name, or another section's, is never
+ * carried, not even for a moment: the clauses go back to `was`, so the save that follows typing
+ * cannot write a part of the refused name (f.playbook-section-rename-keeps-a-part-name).
+ * `taken` says the field must say so on leaving.
+ */
+export function sectionNameToKeep(
+  typed: string,
+  was: string,
+  current: string,
+  sections: readonly string[],
+): { name: string; taken: boolean } {
+  const next = typed.trim()
+  if (!next) return { name: was, taken: false }
+  if (next !== current && sections.includes(next)) return { name: was, taken: true }
+  return { name: next, taken: false }
+}
+
+/** The question before a clause is deleted (obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first):
+ *  the section's question is the pattern, naming the clause. */
+export function clauseDeleteQuestion(topic: string): { title: string; lead: string } {
+  return { title: 'Delete Clause', lead: `This will delete “${topic || 'Untitled clause'}”.` }
+}

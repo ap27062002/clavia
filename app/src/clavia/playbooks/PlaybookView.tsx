@@ -15,7 +15,7 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
-import { isNarrowPlaybook, positionCards } from '@/clavia/playbooks/playbookModel'
+import { clauseDeleteQuestion, isNarrowPlaybook, positionCards, sectionNameToKeep, titleToKeep, titleWasAfter } from '@/clavia/playbooks/playbookModel'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
@@ -120,13 +120,64 @@ function Field({
 const secKey = (g: { name: string; clauses: Clause[] }) => g.clauses[0]?.id ?? g.name
 
 /**
+ * The playbook's title on the sheet, renamed as it is typed and saved shortly after typing stops.
+ * The name carried has no spaces at its ends, and an emptied title carries the name it had when
+ * the field was entered, so nothing is written (obj-lb-playbook.rename.r.a-blank-name); the
+ * field shows that name again on leaving. A rename made elsewhere while the field is in use (the
+ * agent, another tab) becomes that name, so emptying the field never writes back an older one.
+ */
+function SheetTitle({ name, rename }: { name: string; rename: (to: string) => void }) {
+  const [text, setText] = useState(name)
+  const focused = useRef(false)
+  const was = useRef(name)
+  // the names this field carried since it was entered, to tell them from a rename made elsewhere
+  const sent = useRef(new Set<string>())
+  useEffect(() => {
+    if (!focused.current) {
+      setText(name)
+      return
+    }
+    const next = titleWasAfter(was.current, name, sent.current)
+    // a rename from elsewhere before anything was typed: the field shows it too
+    if (next !== was.current && sent.current.size === 0) setText(name)
+    was.current = next
+  }, [name])
+  return (
+    <input
+      className="pbv-title"
+      value={text}
+      placeholder="Untitled playbook"
+      onFocus={() => {
+        focused.current = true
+        was.current = name
+        sent.current = new Set()
+      }}
+      onChange={(e) => {
+        setText(e.target.value)
+        const keep = titleToKeep(e.target.value, was.current)
+        if (keep !== name) {
+          sent.current.add(keep)
+          rename(keep)
+        }
+      }}
+      onBlur={() => {
+        focused.current = false
+        setText(name)
+      }}
+    />
+  )
+}
+
+/**
  * A section name renamed as it is typed, like every other field on the sheet: each keystroke
  * renames the section's clauses and the editor saves them shortly after typing stops. A name
- * that cannot stand (empty, or another section's) is left unsaved while typing and put back
- * on leaving; Escape puts back the name the field had when it was entered.
+ * that cannot stand (empty, or another section's) puts the clauses straight back on the name the
+ * field had when it was entered, so no save writes part of it, and the field shows that name on
+ * leaving; Escape puts it back too.
  */
 function SectionName({
   name,
+  sections,
   rename,
   className,
   placeholder,
@@ -134,6 +185,8 @@ function SectionName({
   onDone,
 }: {
   name: string
+  /** every section name of the playbook, this one's too */
+  sections: readonly string[]
   /** false when the name was refused; `quiet` while typing, so a half-typed clash says nothing */
   rename: (from: string, to: string, quiet?: boolean) => boolean
   className: string
@@ -161,7 +214,8 @@ function SectionName({
       }}
       onChange={(e) => {
         setText(e.target.value)
-        rename(name, e.target.value, true)
+        const keep = sectionNameToKeep(e.target.value, was.current, name, sections).name
+        if (keep !== name) rename(name, keep, true)
       }}
       onKeyDown={(e) => {
         e.stopPropagation()
@@ -174,7 +228,12 @@ function SectionName({
         }
       }}
       onBlur={() => {
-        if (focused.current && text.trim() && text.trim() !== name) rename(name, text)
+        if (focused.current) {
+          const keep = sectionNameToKeep(text, was.current, name, sections)
+          // a taken name says so: the refused rename is what says it
+          if (keep.taken) rename(name, text)
+          if (keep.name !== name) rename(name, keep.name, true)
+        }
         focused.current = false
         setText(name)
         onDone?.()
@@ -224,6 +283,7 @@ export default function PlaybookView({
   const setFlash = useArtifactStore((s) => s.setFlash)
 
   const groups = useMemo(() => groupsOf(src.clauses), [src.clauses])
+  const sectionNames = useMemo(() => groups.map((g) => g.name), [groups])
   const onClause = (id: string, fn: (c: Clause) => void) =>
     change((p) => {
       const c = p.clauses.find((x) => x.id === id)
@@ -245,6 +305,7 @@ export default function PlaybookView({
   const [focusFb, setFocusFb] = useState<string | null>(null)
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const [confirmSec, setConfirmSec] = useState<string | null>(null)
+  const [confirmCl, setConfirmCl] = useState<Clause | null>(null)
   const held = useRef(false)
 
   const scroll = useRef<HTMLDivElement>(null)
@@ -836,7 +897,7 @@ export default function PlaybookView({
                 )}
                 <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
                 {renamingSec === secKey(g) ? (
-                  <SectionName name={g.name} rename={renameSection} className="pbv-idx-sec-in" autoFocus onDone={() => setRenamingSec(null)} />
+                  <SectionName name={g.name} sections={sectionNames} rename={renameSection} className="pbv-idx-sec-in" autoFocus onDone={() => setRenamingSec(null)} />
                 ) : (
                   <button className="pbv-idx-sec-t" type="button" onClick={() => goSec(g.name)} onDoubleClick={editable ? () => setRenamingSec(secKey(g)) : undefined}>
                     <span className="pbv-idx-sec-name">{g.name}</span>
@@ -939,7 +1000,7 @@ export default function PlaybookView({
             <h3 className="pbv-cl-t">{c.topic || 'Untitled clause'}</h3>
           )}
           {editable && (
-            <button className="pbv-icon pbv-cl-del" type="button" aria-label="Delete clause" title="Delete Clause" onClick={() => deleteClause(c)}>
+            <button className="pbv-icon pbv-cl-del" type="button" aria-label="Delete clause" title="Delete Clause" onClick={() => setConfirmCl(c)}>
               {G.trash}
             </button>
           )}
@@ -1101,7 +1162,7 @@ export default function PlaybookView({
       </div>
       <div className="pbv-body">
         {editable ? (
-          <Field tag="input" className="pbv-title" value={pb.name} onChange={(v) => change((p) => void (p.name = v))} placeholder="Untitled playbook" />
+          <SheetTitle name={pb.name} rename={(to) => change((p) => void (p.name = to))} />
         ) : (
           <h1 className="pbv-title">{src.name || 'Untitled playbook'}</h1>
         )}
@@ -1140,7 +1201,7 @@ export default function PlaybookView({
                   )}
                   <span className="pbv-sec-n">{si + 1}.</span>
                   {editable ? (
-                    <SectionName name={g.name} rename={renameSection} className="pbv-sec-t" placeholder="Untitled section" />
+                    <SectionName name={g.name} sections={sectionNames} rename={renameSection} className="pbv-sec-t" placeholder="Untitled section" />
                   ) : (
                     <h2 className="pbv-sec-t">{g.name}</h2>
                   )}
@@ -1258,6 +1319,15 @@ export default function PlaybookView({
           app,
         )}
 
+      {confirmCl && (
+        <ClaviaConfirm
+          title={clauseDeleteQuestion(confirmCl.topic).title}
+          lead={clauseDeleteQuestion(confirmCl.topic).lead}
+          action="Delete"
+          onConfirm={() => deleteClause(confirmCl)}
+          onClose={() => setConfirmCl(null)}
+        />
+      )}
       {confirmSec && (
         <ClaviaConfirm
           title="Delete Section"

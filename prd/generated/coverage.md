@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 70. Rules: 601 (decided 243, removed 86, today 247, unknown 25). Ripple rows: 103. Part-way rows: 18. Questions: 288.
+Things: 19. Actions: 70. Rules: 602 (decided 243, removed 86, today 247, unknown 26). Ripple rows: 103. Part-way rows: 18. Questions: 289.
 
 ## Per part
 
@@ -17,7 +17,7 @@ Things: 19. Actions: 70. Rules: 601 (decided 243, removed 86, today 247, unknown
 |---|---|---|---|
 | part-0-front | 0 | 0 | 13 |
 | part-1-chat | 113 | 1 | 14 |
-| part-2-playbooks | 176 | 10 | 76 |
+| part-2-playbooks | 177 | 11 | 77 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 250 | 1 | 158 |
 | part-7-contracts | 18 | 14 | 7 |
@@ -65,7 +65,7 @@ Things: 19. Actions: 70. Rules: 601 (decided 243, removed 86, today 247, unknown
 | part-2-playbooks/obj-lb-playbook-clause/00-about.md | 11 | 1 | 3 |
 | part-2-playbooks/obj-lb-playbook-clause/add.md | 3 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook-clause/edit.md | 5 | 1 | 0 |
-| part-2-playbooks/obj-lb-playbook-clause/remove.md | 5 | 0 | 2 |
+| part-2-playbooks/obj-lb-playbook-clause/remove.md | 6 | 1 | 3 |
 | part-2-playbooks/obj-lb-playbook-clause/rename-section.md | 3 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook-clause/reorder.md | 4 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook-version/00-about.md | 7 | 0 | 2 |

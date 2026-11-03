@@ -104,9 +104,11 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A playbook needs a name; the old name was kept. Nothing was written."
 ```
 
-Today the dialog and the header already keep the old name, and the sheet's title saves the empty
-name (fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.name = v))}"). The
-sheet is the gap. A new playbook may still start with no name (obj-lb-playbook.create).
+The dialog and the header keep the old name. The sheet's title used to save the empty name
+(f.playbook-sheet-saves-an-empty-title); it now carries the name it had when the field was
+entered while it is empty, so nothing is written
+(fe:clavia/playbooks/playbookModel.ts "return typed.trim() || was"). A new playbook may still start
+with no name (obj-lb-playbook.create).
 
 #### obj-lb-playbook.rename.r.how-a-live-name-is-compared · Two published names are the same when they match with case and outer spaces ignored
 **If** a published playbook is renamed to a name another published playbook has, comparing the two with case and spaces at the ends ignored, **then the system shall** refuse it, as obj-lb-playbook.r.live-names-are-unique says, keep the old name, and say "Another live playbook already has this name."
