@@ -434,7 +434,7 @@ page's memory and in the network tab. The read now carries a second clause, and 
 never sent. The documents read went the other way: for a while it too carried a clause, on `shared`,
 and once the PM dropped sharing (`pm:answers.md "everyone on a request sees every document on it"`)
 LB-85 took the clause and the browser filter out together, so every document on the request is read
-(`fe:clavia/intake/RequesterPortal.tsx "const { data: allDocRows } = useRequestDocuments(r?.id)"`).
+(`fe:clavia/intake/RequesterPortal.tsx "= useRequestDocuments(r?.id)"`).
 
 **The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
 matches how the row the screens read is built, where the requester's mark *is* the stored mark being

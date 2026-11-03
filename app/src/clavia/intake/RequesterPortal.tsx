@@ -28,13 +28,11 @@ import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
 import {
   ENTITY,
-  SOURCE_LABEL,
   isManualSource,
   sourceLabel,
   failureMessage,
   followerId,
   isLegalUser,
-  labelOf,
   maySeeRequesterView,
   samePerson,
   stagePath,
@@ -57,6 +55,7 @@ import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { documentsState, sentAnswer } from './requesterAnswers'
 
 /** How many older pages the requester view reads on its own, looking for a first message. */
 const AUTO_READS = 4
@@ -126,8 +125,16 @@ export default function RequesterPortal() {
   // took sharing out (pm:answers.md:81 "everyone on a request sees every document on it"),
   // so `legal_document.shared` is a column nothing sets, and filtering on it showed the
   // requester no documents at all. Reaching this screen is the whole protection.
-  const { data: allDocRows } = useRequestDocuments(r?.id)
+  // A REFUSED OR FAILED READ IS SAID (LB-344), never shown as "No documents yet": the
+  // requester would read that as legal having shared nothing.
+  const { data: allDocRows, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
   const docRows = useMemo(() => allDocRows ?? [], [allDocRows])
+  const docsShow = documentsState({ data: allDocRows, error: docsError })
+  // a refused read is cached, and asking again would hand it straight back
+  const retryDocs = () => {
+    forgetFailed(ENTITY.legalDocument)
+    refetchDocs()
+  }
   const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
   const { addNote, isPending: posting } = useAddRequestNote()
@@ -271,7 +278,8 @@ export default function RequesterPortal() {
     const body = answer.trim()
     if (!body || posting) return
     try {
-      await addNote({ id: r.id, kind: 'reply', text: body })
+      // an answer with no status is not a success (LB-344): the text stays, and it says so
+      sentAnswer(await addNote({ id: r.id, kind: 'reply', text: body }))
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setAnswer('')
       toast.success(`Sent to ${assignee ? assignee.split(' ')[0] : 'legal'}`)
@@ -353,7 +361,17 @@ export default function RequesterPortal() {
         <section>
           <h2 className="rqo-h">Documents</h2>
           <div className="rqo-docs">
-            {docRows.length ? (
+            {docsShow === 'failed' ? (
+              <EmptyState
+                size="box"
+                tone="error"
+                title="The documents could not be loaded"
+                line={failureMessage(docsError, 'Try again in a moment.')}
+                actions={[{ label: 'Try again', onClick: retryDocs }]}
+              />
+            ) : docsShow === 'loading' ? (
+              <p className="rqo-none">Loading the documents…</p>
+            ) : docsShow === 'list' ? (
               docRows.map((d) => {
                 const versions = (versionRows ?? []).filter((v) => v.document === d.id)
                 const latest = versions[versions.length - 1]
