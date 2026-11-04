@@ -1452,13 +1452,6 @@ body:has(.word-rv-sheet) [data-slot='sheet-overlay'] {
   line-height: 22px;
   color: #201f1e;
 }
-.word-rv-wording-error {
-  margin: 0;
-  padding-inline-start: 28px;
-  font-size: 12px;
-  line-height: 18px;
-  color: #d92d20;
-}
 
 /* the playbook rows. In the sheet (SHEET_ROW_CLASS): items-center gap-lg border-b border-tertiary
    px-sm py-[10px]. On the first screen (PLAYBOOK_ROW_CLASS): min-h-[44px] gap-lg rounded-md
@@ -1518,7 +1511,8 @@ body:has(.word-rv-sheet) [data-slot='sheet-overlay'] {
   font-family: inherit;
   color: inherit;
   text-align: start;
-  cursor: pointer;
+  /* text, not a button (LB-477) */
+  cursor: default;
 }
 .word-rv-pb-name-row {
   display: flex;

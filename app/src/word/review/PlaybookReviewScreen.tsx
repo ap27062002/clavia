@@ -41,7 +41,6 @@ function ReviewScreen() {
   const { review, playbooks } = session
 
   const sheetClause = sheetClauseId ? session.getPlaybookClause(sheetClauseId) : undefined
-  const sheetClauseText = review?.clauses.find((clause) => clause.id === sheetClauseId)?.clauseText
 
   return (
     <div className="cv-app word-review relative flex h-full min-h-0 flex-col overflow-hidden bg-[var(--cv-bg)] text-[var(--cv-text)]">
@@ -77,9 +76,6 @@ function ReviewScreen() {
       <PlaybookClauseSheet
         clause={sheetClause}
         onClose={() => { setSheetClauseId(undefined) }}
-        onPutOnSelection={
-          session.canWrite ? (text) => session.word.putWordingOnSelection(text, sheetClauseText) : undefined
-        }
       />
     </div>
   )
