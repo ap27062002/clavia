@@ -261,12 +261,12 @@ export function previewKindOf(f: SentFile): PreviewKind | undefined {
 /**
  * How a person's sent files are laid out. Pictures alone are 88px tiles in a row that wraps,
  * five at most with "+N" on the fifth, and four as a 2x2. Anything else is file cards, two to a
- * row, an odd last card under the right column, ten at most with "+N more" on the tenth.
+ * row while the chat column has room (the CSS wraps them), ten at most with "+N more" on the tenth.
  */
-export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; cols: number; upfront: number } {
+export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; upfront: number } {
   const tiles = files.length > 0 && files.every(isShownImage)
-  if (tiles) return { tiles, cols: 0, upfront: 5 }
-  return { tiles, cols: Math.min(2, files.length), upfront: files.length === 4 ? 4 : 10 }
+  if (tiles) return { tiles, upfront: 5 }
+  return { tiles, upfront: files.length === 4 ? 4 : 10 }
 }
 
 // ─── tools ────────────────────────────────────────────────────────────────
