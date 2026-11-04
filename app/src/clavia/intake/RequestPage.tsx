@@ -219,6 +219,8 @@ const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const BACK_D = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
 /** " · 2 open comments" after a version's date in its menu; nothing when it has none (proto verBtn) */
 const commentCount = (n: number) => (n ? ` · ${n} open ${n === 1 ? 'comment' : 'comments'}` : '')
+/** a document row's open-comment count: the prototype's own bubble (MX_TAB_ICONS.comments) */
+const ROW_CMT_D = '<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5z"/>'
 const CMT_D =
   '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'
 const X_D = '<path d="M6 6l12 12M18 6 6 18"/>'
@@ -630,16 +632,22 @@ function DocRow({
   cpName,
   on,
   shown,
+  openComments,
   onOpen,
+  onComments,
   onVersions,
   onMore,
 }: {
   d: IntakeDocument
   cpName: string | null
   on: boolean
+  /** its threads that are not resolved, counted as the pane's badge counts them (`unresolvedComments`) */
+  openComments: number
   /** the version on screen for the open document, its latest for any other (the reference's docRow): the pill says it */
   shown: number
   onOpen: () => void
+  /** opens the document with its comments beside it */
+  onComments: () => void
   onVersions: (anchor: HTMLElement) => void
   onMore: (anchor: HTMLElement) => void
 }) {
@@ -653,6 +661,9 @@ function DocRow({
       data-doc={d.id}
       onClick={onOpen}
       onKeyDown={(e) => {
+        // the row's own key only: Enter on a button inside it (comments, version, ⋯) is that
+        // button's press, which preventDefault here would swallow
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onOpen()
@@ -673,6 +684,26 @@ function DocRow({
               : 'No version yet'}
         </span>
       </span>
+      {/* its open comments, left of the version, as the prototype's docRow draws them (LB-439);
+          a click opens the document with them beside it */}
+      {openComments > 0 && (
+        <Tip label={plural(openComments, 'open comment')}>
+          <button
+            className="rqp-dc-cmt is-ic"
+            type="button"
+            aria-label={`${plural(openComments, 'open comment')} on ${d.title}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onComments()
+            }}
+          >
+            <span className="rqp-dc-cmt-ic">
+              <S d={ROW_CMT_D} vb="0 0 24 24" w={1.6} size={16} />
+            </span>
+            {openComments}
+          </button>
+        </Tip>
+      )}
       {d.versions.length > 0 && (
         <button
           className="rqp-dc-ver"
@@ -2328,7 +2359,12 @@ export default function RequestPage() {
           d={d}
           cpName={cpName}
           on={doc?.id === d.id && !docHidden}
+          openComments={unresolvedComments(threadsOn(d.id))}
           onOpen={() => openDoc(d.id)}
+          onComments={() => {
+            openDoc(d.id)
+            setCmtPane(true)
+          }}
           shown={doc?.id === d.id ? at : d.versions.length - 1}
           onVersions={(anchor) => setMenu({ anchor, kind: 'ver', d })}
           onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
