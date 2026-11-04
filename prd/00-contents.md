@@ -146,7 +146,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 11 | 3 | 8 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
-| [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 6 |
+| [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 4 | 0 | 6 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |

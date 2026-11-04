@@ -5,9 +5,9 @@ name: "Legal Document | SharePoint"
 summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
 entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
-updatedAt: "2026-11-03T16:45:00.000Z"
+updatedAt: "2026-11-04T16:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 15, deployed as version 9 on orbit UAT (2026-11-03, LB-422). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_15.json` (draft v15, the deployed one).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 17, deployed as version 11 on orbit UAT (2026-11-04, LB-331). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_17.json` (draft v17, the deployed one).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -35,6 +35,17 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 ## op sync (not called by the app)
 
 Editor Sync calls it every minute. When a live session's file changed in SharePoint, its Word comments are read back at that sync (new comments become threads, replies and resolves carry over); its new text, if any, waits until nobody has touched the file for `idleMinutes` (default 10) and then becomes a new version "Edited in Word", which also closes the session. Clavia's comment changes are written into the file when Word has not changed it since the last read. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v17 (2026-11-04, deployed as v11): LB-331, a Word edit names who made it
+
+- **The version from Word knows where it came from**: `n_newv`, the call to `Legal Document | Add` that saves "Edited in Word", also passes `fromEditor: true` and `editedAt: {{ n_e37o5.outputs.result.modified }}` (SharePoint's last-modified time of the file). Add then credits the version to the person who opened the file in Clavia, lists the session's openers as its `editors`, names that person on the Activity line and sets the document's `lastEdited` (see `legal-document-add.md`). Before, Editor Sync and every call it makes run as the system user (`-1`), and Add took the version's author from the run, so a Word version was credited to the system and `lastEdited` was never set.
+- Tested on orbit (2026-11-04, a throwaway document on RQ-1391, deleted after with its Activity lines and its SharePoint file): opened in Word as Naman (86073), a sentence typed in Word for the web, saved at 14:51:59 UTC. The timer's run (Editor Sync `6aeb491cc4a4c168f97d75b1`, user -1) made v2 "Edited in Word" at 15:02:56 through Add (also user -1). v2's file holds the typed sentence; `by` and `editors` are Naman; `lastEdited` is `{86073, Naman, at: 14:51:59 UTC, n: 1}`; the Activity line names Naman; the session closed.
+
+## Draft v16 (2026-11-04, deployed as v10): LB-433 part 1, Clavia's comment changes catch up with the file
+
+- **A closed session still gets Clavia's comment changes**: `n_e37o5` answers `push` for a closed session (not locked) when Word has not changed the file and Clavia has a comment change the file has not had. Before, a closed session answered `none`, so a resolve in Clavia after the idle close waited for the next comment change.
+- **A second Open in Word writes the comments in**: new step `n_opush` ("Bring the file's comments up to date") calls this automation with `op: push` after an open that reuses the file (`have: true`), so the file holds Clavia's current threads.
+- While the file is open in Word for the web, SharePoint refuses the upload (423, locked for shared use); only the Word add-in can reach an open Word window.
 
 ## Draft v15 (2026-11-03, deployed as v9): LB-422, Word comments within a minute or two
 
