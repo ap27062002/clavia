@@ -31,3 +31,15 @@ describe('Send Answer', () => {
     expect(() => sentAnswer({ ok: false, error: 'This request is closed' })).toThrow('This request is closed')
   })
 })
+
+// LB-318: a reply to a message that names them
+describe('Send Reply', () => {
+  it('carries the run refusal word for word', () => {
+    expect(() => sentAnswer({ ok: false, error: 'you can reply only to a line that names you' }, 'Your reply could not be posted.')).toThrow(
+      'you can reply only to a line that names you',
+    )
+  })
+  it('says the reply was not posted when the run gives no reason', () => {
+    expect(() => sentAnswer({ ok: false }, 'Your reply could not be posted.')).toThrow('Your reply could not be posted.')
+  })
+})

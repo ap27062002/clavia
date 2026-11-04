@@ -111,7 +111,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"
-  - fe:data/intakeActions.ts "kind: 'reply' | 'note'"
+  - fe:data/intakeActions.ts "kind?: 'reply' | 'note'"
 ```
 
 Those are the only two of the eleven values of kind.legal-activity-ev that a person can put on a
@@ -426,11 +426,33 @@ proofs: []
 sources:
   - pm:answers.md "A note that @mentions the requester or a non-legal stakeholder is shown to that person in the requester view under Messages"
   - pm:answers.md "Anyone not mentioned never sees it"
+  - fe:data/intakeRecords.ts "export function reachesViewer("
+  - fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"
 ```
 
-**Not built.** The requester view's read asks for the rows marked for the requester only, so a
-note never reaches it today, named or not. Showing a named note to the person it names is a change
-to that read on the backend, owned by Naman Kumar (LB-318).
+**Built (LB-318, on the backend of LB-326).** The read is `Legal Intake | List Activity (gated)`
+v5: to the person who asked or a member of the deal team it sends every line that names them,
+internal notes included, and the lines they wrote, and no other internal line; legal still gets
+every line. The requester view keeps, under Messages, only the lines that reach the person reading
+(`fe:data/intakeRecords.ts "export function reachesViewer("`): a reply marked for the requester, a
+note or reply whose mentions hold their user id, and their own answer to one of those. That test
+runs twice, in the read's own filter and in the Messages list, so a line that does not name them is
+not drawn even if a read ever sent it. Legal previewing the requester view sees what the person who
+asked would see, the way the Comments section above it already does.
+
+A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v6 with
+the request, the words and `replyTo`, the id of the line being answered
+(`fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"`). The run
+refuses it unless that line names the caller and is on the same request; the reply keeps the line's
+visibility, so a reply to an internal note stays inside legal and the person who wrote it, and it
+moves nothing else on the request (legal-activity.r.a-tagged-reply-moves-nothing). The answer is
+drawn under the line it answers. Send Reply stays dead while the box is empty, and an empty reply is
+never sent; a refused or failed reply keeps its words and shows the run's own reason, or Your reply
+could not be posted. when it gives none. Only the person a line names gets the Reply: legal previewing
+the view does not, because the run would refuse them.
+
+The read without the gate (the direct store read, used only when the gated reads are switched off)
+still asks for `internal: false` alone, so there a named note does not reach the requester view.
 
 #### legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them · Naming a colleague offers the two teams, keeps the name, and tells the person
 **When** somebody writes a line and names a colleague in it, **the system shall** offer the legal team and the deal team to choose from, keep the name that was chosen, and tell the person who was named.
@@ -578,8 +600,10 @@ given:
   - Roger asked for RQ-1052; Priya is a stakeholder on it with no Legal role, and so is Tom
 when: Ana posts "@Roger can you send the signed copy?"
 then:
-  - Roger sees the note in his requester view under Messages and can reply to it there
+  - Ana's toast reads Posted. Roger can see this.
+  - Roger sees the note in his requester view under Messages, with a Reply under it; his reply is drawn under the note and stays inside legal and him
   - Priya and Tom, who are not named, never see it
+  - Send Reply does nothing while Roger's reply box is empty; a refused reply keeps his words and shows why
   - read back: Roger's requester view of RQ-1052, opened next, shows the note under Messages; Tom's shows no new message
 proof: none
 ```
@@ -838,7 +862,7 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. <names> can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written: the screen asks the answer whether the new line is held inside legal (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false"). A note that names the person who asked or a stakeholder on the deal team reaches them under Messages (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names), so since LB-318 the toast names them, as Posted. Roger Lee can see this. or Posted. Roger Lee and Priya Shah can see this.; a note that names nobody on the request stays inside legal (fe:clavia/intake/noteReach.ts "can see this.") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | nothing: the line The requester sees this in their own view of the request. is gone from under the box (LB-318) | legal's post is a note, so no line under the box promises the requester anything | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | nothing: the line Only people in legal see this. The requester is never shown a note. is gone from under the box (LB-318); the toast Posted. This stays inside legal. is what says it now | true today. Once a note that names the requester reaches them (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names) the old line would have been false, which is part of why it went | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |

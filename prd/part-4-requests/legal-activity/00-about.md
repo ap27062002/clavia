@@ -500,9 +500,12 @@ request tells them. The messages column is the tagged layer on top: every Non-Le
 requester included, also gets the lines and document comments somebody named them in, and nothing
 else of what legal said to itself. The comment half of the same split lives on
 legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, where the Senior Legal
-inference is marked. **None of it runs today:** the one visibility test this object has is
-`internal === false` (legal-activity.c.requester-may-see), nothing reads `mentions` back at all, and
-no store holds a team, a role or a tag-scoped read — decided, no code.
+inference is marked. **The tag half of the activity messages runs since LB-318:** List Activity
+(gated) v5 sends a requester or a stakeholder the lines that name them, and the requester view shows
+them under Messages with a Reply
+(legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names). **The rest does not
+run:** no store holds a team or a role, so there is no Junior or Senior Non-Legal split, and every
+Non-Legal reader gets every line that names them.
 
 #### legal-activity.r.a-tagged-reply-moves-nothing · A tagged person's reply is just a reply, and the waiting board stays the requester's
 **When** a tagged Non-Legal reader replies to an item their messages column shows them, **the system shall** land the reply on that item's thread and move nothing of the request — not its status and not whose side the wait is on; the "Legal needs something from you" board stays the requester's own answer, the one reply that speaks to who is waited on, and is never the tagged person's reply path.

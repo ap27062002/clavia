@@ -435,7 +435,8 @@ export function useAddRequestNote() {
     async (input: {
       /** the legal_request row id */
       id: string
-      kind: 'reply' | 'note'
+      /** left off for an answer to a line (`replyTo`): the reply takes that line's visibility */
+      kind?: 'reply' | 'note'
       text: string
       to?: string
       via?: string
@@ -448,6 +449,11 @@ export function useAddRequestNote() {
       mentions?: { userId?: string; name?: string }[]
       /** the document version the note is on: a comment on an uploaded version */
       ref?: { docId: string; v: number }
+      /**
+       * The line this answers (LB-318, Add Note v6): a person a note named replying to it from
+       * their requester view. The run refuses it unless that line names them.
+       */
+      replyTo?: string
     }) => {
       // The automation's own parameters, typed, then spread — `__internals__` is added
       // below and so is deliberately not part of this type.
@@ -461,6 +467,7 @@ export function useAddRequestNote() {
         // nothing to the field.
         mentions: input.mentions?.length ? input.mentions : undefined,
         ref: input.ref,
+        replyTo: input.replyTo,
       }
       const envelope = await mutateAsync({
         data: {

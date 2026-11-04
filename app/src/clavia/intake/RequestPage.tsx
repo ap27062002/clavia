@@ -75,6 +75,7 @@ import {
   type MentionScan,
 } from './mentions'
 import { gistToShow } from './summary'
+import { notePostedToast, noteReaches } from './noteReach'
 import { tidyLine } from './activityLine'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
@@ -1914,10 +1915,13 @@ export default function RequestPage() {
       setNote('')
       setPicked([])
       setMentionAt(null)
+      // A note that names the person who asked or a stakeholder reaches them under Messages
+      // (LB-318, legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names), so
+      // the toast names them; a note that names nobody on the request stays inside legal.
       toast.success(
         result.activity?.internal === false
           ? 'Posted. The requester can see this.'
-          : 'Posted. This stays inside legal.',
+          : notePostedToast(noteReaches(mentions, r)),
       )
     } catch (failure) {
       toast.error(failureMessage(failure, 'This could not be posted.'))

@@ -54,6 +54,9 @@ import {
   proposedInEdit,
   DEAL_STAGE_LABEL,
   readMentions,
+  namesUser,
+  reachesViewer,
+  type LegalActivityRow,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -851,5 +854,45 @@ describe('a refusal over unsigned documents, in plain words (LB-324)', () => {
     const said = statusRefusalInWords(raw, { request_key: 'RQ-9', pipeline: 'draft' })
     expect(said).toBe('RQ-9 has a signature request out, so it was not cancelled. Pick Cancelled again to void it and cancel.')
     expect(said).not.toMatch(/confirmed=true/)
+  })
+})
+
+// legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names (LB-318): what reaches
+// Messages in the requester view
+describe('the requester view messages a person is shown', () => {
+  const ROGER = '101'
+  const TOM = '303'
+  const note = (over: Partial<LegalActivityRow> = {}) =>
+    adaptActivity({ id: 'n1', requestId: 'r1', ev: 'note', internal: true, what: 'can you send the signed copy?', who: { userId: '900', name: 'Ana' }, at: 1, ...over })
+
+  it('shows a note that names them, in either stored shape of a mention', () => {
+    expect(reachesViewer(note({ mentions: [{ userId: ROGER, name: 'Roger' }] }), ROGER)).toBe(true)
+    expect(reachesViewer(note({ mentions: [JSON.stringify({ userId: ROGER, name: 'Roger' })] }), ROGER)).toBe(true)
+  })
+  it('never shows a note that does not name them', () => {
+    expect(reachesViewer(note({ mentions: [{ userId: ROGER, name: 'Roger' }] }), TOM)).toBe(false)
+    expect(reachesViewer(note(), ROGER)).toBe(false)
+  })
+  it('shows nothing internal when nobody is signed in', () => {
+    expect(reachesViewer(note({ mentions: [{ userId: ROGER, name: 'Roger' }] }), undefined)).toBe(false)
+  })
+  it('still shows a reply marked for the requester', () => {
+    expect(reachesViewer(adaptActivity({ id: 'p1', ev: 'reply', internal: false, what: 'thanks', at: 1 }), TOM)).toBe(true)
+  })
+  it('shows their own answer to a note that named them, which stays internal', () => {
+    const answer = adaptActivity({ id: 'a1', ev: 'reply', internal: true, replyTo: 'n1', what: 'attached', who: { userId: ROGER }, at: 2 })
+    expect(answer.reply_to).toBe('n1')
+    expect(reachesViewer(answer, ROGER)).toBe(true)
+    expect(reachesViewer(answer, TOM)).toBe(false)
+  })
+  it('does not show their own internal line that answers nothing', () => {
+    expect(reachesViewer(note({ who: { userId: ROGER } }), ROGER)).toBe(false)
+  })
+  it('never shows an internal line of another kind, even one that names them', () => {
+    expect(reachesViewer(adaptActivity({ id: 'e1', ev: 'event', internal: true, mentions: [{ userId: ROGER }], at: 1 }), ROGER)).toBe(false)
+  })
+  it('matches a person by their user id, and nobody without one', () => {
+    expect(namesUser({ mentions: [{ user_id: ROGER }] }, ROGER)).toBe(true)
+    expect(namesUser({ mentions: [{ user_id: ROGER }] }, undefined)).toBe(false)
   })
 })

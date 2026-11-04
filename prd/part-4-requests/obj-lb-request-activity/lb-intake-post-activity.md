@@ -110,7 +110,7 @@ sources:
 **Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The
 composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
 gone, and the wrapper takes `reply` or `note` only
-(`fe:data/intakeActions.ts "kind: 'reply' | 'note'"`, and the composer offers just those two,
+(`fe:data/intakeActions.ts "kind?: 'reply' | 'note'"`, and the composer offers just those two,
 `fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
@@ -330,7 +330,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "portal = (kind == 'reply')"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "n_pb8ew.outputs.result.portal"
-  - fe:clavia/intake/RequesterPortal.tsx "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx "filter((a) => reachesViewer(a, viewerId))"
 ```
 
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
@@ -421,10 +421,14 @@ questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx "useRequestActivity(r?.id, activityPages, true)"
+  - fe:clavia/intake/RequesterPortal.tsx "useRequestActivity(r?.id, activityPages, true, viewerId)"
   - fe:data/intakeRecords.ts "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
-  - fe:clavia/intake/RequesterPortal.tsx "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx "filter((a) => reachesViewer(a, viewerId))"
 ```
+
+**Since LB-318 the gated read also sends a note that names the person reading**, and the browser's
+filter keeps it, under legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names
+(`pm:answers.md "A note that @mentions the requester or a non-legal stakeholder is shown to that person in the requester view under Messages"`).
 
 **This is the rule LB-72 left behind and LB-85 changed; it used to say the opposite.** Under its old
 id, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, this read
