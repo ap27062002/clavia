@@ -1588,6 +1588,18 @@ function parsePerson(text: string): LegalPerson | null {
   }
 }
 
+/**
+ * The line the routing step writes at submit: "routed this request" or "could not route this
+ * request" (`ev: 'assign'`, `Legal Intake | Route Request`). Part 1 ships with the routing rules
+ * switched off (pm:answers.md q.intake-part-1-ships-with-the-rules-switched-off), so the line
+ * only ever said no rule fits. It is kept on the record and left off the timeline (LB-440). A
+ * person's own Assign writes different words and is still shown.
+ */
+const ROUTING_TRACE = new Set(['routed this request', 'could not route this request'])
+export function isRoutingTrace(row: Pick<LegalActivityRow, 'ev' | 'what'>): boolean {
+  return row.ev === 'assign' && ROUTING_TRACE.has((row.what ?? '').trim())
+}
+
 export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
   const ev = row.ev ?? 'event'
   const said = ev === 'reply' || ev === 'note'
@@ -2357,6 +2369,7 @@ export function useRequestActivity(
     (rows) =>
       rows
         .filter((r) => !portalOnly || !GATED_READS.activity || r.internal === false)
+        .filter((r) => !isRoutingTrace(r))
         .map(adaptActivity)
         .reverse(),
     [portalOnly],
