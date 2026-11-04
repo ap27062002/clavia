@@ -127,7 +127,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.a-read-only-document-says-why · A document that cannot be typed into says why
-**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "A comparison is not edited. Edit one of the documents it compares."; "This is an older version. Go back to the latest to edit."; "Out for signature or signed, so it is read only."; "Open in Word by <names>. Edit it there, or wait until it comes back."; "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
+**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit."; "Out for signature or signed, so it is read only."; "Open in Word by <names>. Edit it there, or wait until it comes back."; "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
 
 ```rule
 id: legal-document.edit-in-place.r.a-read-only-document-says-why
@@ -144,6 +144,12 @@ sources:
   - pm:answers.md "requesters and the business side see it read only, with a line that says why"
   - fe:data/liveDoc.ts "if (g.locked) return 'Out for signature or signed, so it is read only.'"
 ```
+
+A comparison earned a line here until 2026-11-04, when the PM ruled comparisons editable like any
+document (legal-document.add.r.a-comparison-takes-new-versions, answering
+q.legal-document-comparisons-stay-editable). The code still shows that line today (`fe:data/liveDoc.ts
+"A comparison is not edited. Edit one of the documents it compares."`), which is part of the same
+developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`.
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
 **The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.

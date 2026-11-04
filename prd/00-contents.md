@@ -140,9 +140,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 14 | 0 | 23 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 10 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
-| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 4 |
+| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 4 | 0 | 5 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 16 | 6 | 14 |

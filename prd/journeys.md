@@ -216,7 +216,7 @@ goal: rename, edit and comment on the other side's draft in Word, and keep every
 | 15 | legal-document.delete | actor.lawyer (Ana) | change: the delete is kept | Ana deletes Initech MSA again and lets the 10 seconds pass. It stays gone, and nothing on the screen brings it back | 10 seconds after Delete; look again at 15 seconds |
 | 16 | legal-document.delete | actor.lawyer (Ana) | twice | a second delete call on Initech MSA is refused with "already deleted" (legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete) | none |
 | 17 | legal-document.download | actor.lawyer (Ben) | seen: a download of a deleted document | Ben's page still shows the old pane, and he presses Download. Nothing is saved, the server's reason is shown, and Download can be pressed again (legal-document.download.r.a-refusal-is-shown-as-it-comes) | none |
-| 18 | legal-document.add | actor.lawyer (Ben) | refusal: a version on a deleted document | a call to put `initech-v2.docx` on Initech MSA as its next version is refused and writes nothing (legal-document.add.r.refuses-a-deleted-document-or-a-comparison) | none |
+| 18 | legal-document.add | actor.lawyer (Ben) | refusal: a version on a deleted document | a call to put `initech-v2.docx` on Initech MSA as its next version is refused and writes nothing (legal-document.add.r.refuses-a-deleted-document) | none |
 
 also check: legal-document.open-in-editor~kind.legal-document-editor.sharepoint (step 7), legal-comment.sync-comment~kind.legal-comment-origin.in-word (step 8)
 
