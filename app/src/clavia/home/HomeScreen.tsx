@@ -7,10 +7,17 @@
 // it opens as Submit with AI does, with the request beside it, the button that brings the
 // request back, the cost and "Write a message…" (LB-345, LB-350). It is known by the draft
 // it built, which carries its id.
-import { lazy, Suspense } from 'react'
-import { useParams } from 'react-router-dom'
+//
+// A conversation New Chat starts moves to its own address, /chat/c/<caseId>, as soon as its
+// first message has made it, on the same copilot. So New Chat, pressed there or anywhere,
+// opens an empty chat again instead of leaving the first message on screen (LB-485).
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { homeChatKey, useNewChat } from '@/clavia/home/newChat'
 import { useDraftForChat } from '@/data'
+import { caseChatPath } from '@/data/chatCase'
 
 // Lazy for the same reason as /assistant: `<Copilot>` is large, and only this screen
 // needs it on first load.
@@ -19,11 +26,39 @@ const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
 
 export default function HomeScreen() {
   const { caseId } = useParams()
-  const { data: drafts, loading } = useDraftForChat(caseId)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const presses = useNewChat((s) => s.presses)
+  // the conversation the copilot mounted at / has started: at its own address it keeps that
+  // mount, because a remount would drop the reply streaming in
+  const [born, setBorn] = useState<string>()
+  // moves on every arrival at / from a conversation, so the copilot there is a fresh one
+  const [arrivals, setArrivals] = useState(0)
+  const [seen, setSeen] = useState(caseId)
+  if (seen !== caseId) {
+    setSeen(caseId)
+    if (!caseId) setArrivals((n) => n + 1)
+    if (caseId !== born) setBorn(undefined)
+  }
+  const own = !!caseId && caseId === born
+  const at = useRef(caseId)
+  at.current = caseId
+  const onStart = useCallback(
+    (id: string) => {
+      setBorn(id)
+      if (at.current === id) return
+      const to = caseChatPath(id)
+      // a panel opened from the first reply belongs to the conversation, not to the address it had
+      useArtifactStore.setState((s) => (s.open && s.open.route === pathname ? { open: { ...s.open, route: to } } : s))
+      navigate(to, { replace: true })
+    },
+    [navigate, pathname],
+  )
+  const { data: drafts, loading } = useDraftForChat(own ? undefined : caseId)
   // nothing until the draft read answers: drawing the plain chat first would flash the
   // wrong header and placeholder, then remount the copilot
-  if (caseId && loading) return <div className="h-full" />
-  if (caseId && drafts?.length) {
+  if (caseId && !own && loading) return <div className="h-full" />
+  if (caseId && !own && drafts?.length) {
     return (
       <Suspense fallback={<div className="h-full" />}>
         <AssistantScreen key={caseId} chatId={caseId} />
@@ -33,13 +68,15 @@ export default function HomeScreen() {
   return (
     <Suspense fallback={<div className="h-full" />}>
       {/* keyed by the conversation: the copilot reads `chatId` when it mounts, so another
-          conversation, or New Chat after one, is a fresh mount */}
+          conversation, or New Chat after one, is a fresh mount. The one this mount started
+          keeps its key and its `chatId` left out, at its own address too. */}
       <ClaviaCopilot
-        key={caseId ?? 'new'}
-        chatId={caseId}
+        key={homeChatKey({ caseId, born, fresh: `${presses}.${arrivals}` })}
+        chatId={own ? undefined : caseId}
         placeholder="Ask anything, or hand over a piece of work…"
         chatSource={NEW_CHAT_SOURCE}
         header
+        onStart={onStart}
       />
     </Suspense>
   )
