@@ -10,6 +10,14 @@
 // SAFETY. The markdown is tenant data. `mdToHtml` escapes every character it does not turn into
 // one of the few tags below, and a link keeps only an http(s) or mailto address, so nothing in a
 // document can put script or markup of its own on the page.
+//
+// TRACKED CHANGES, HIGHLIGHT, ALIGNMENT AND INDENT (LB-76, step 1). These live in the block's
+// markdown as a few exact pieces of raw HTML this file writes and reads back, nothing looser:
+//   <ins data-by="<digits>" data-name="<escaped>" data-at="<digits>" data-kind="person|clavia">…</ins>
+//   <del …the same…>…</del>, <mark>…</mark>,
+//   <p style="text-align:center;margin-left:36px">…</p> (paragraphs only: a heading stays
+//   `## words`, so the Doc API's outline still reads it as a heading).
+// Any other attribute, tag or style value is not one of these, so it is escaped as words.
 
 // ── markdown → page ───────────────────────────────────────────────────────
 
@@ -31,6 +39,103 @@ export function cleanStyle(css: string): string {
     .join(';')
 }
 
+/**
+ * A block's own look, from its style: an alignment (centre, right or justified; left is the
+ * default and is dropped) and an indent in whole px. Anything else is dropped, so the order and
+ * spelling are always the same and an untouched block never reads as changed.
+ */
+export function blockStyle(css: string): string {
+  let align = ''
+  let indent = 0
+  for (const d of css.split(';')) {
+    const i = d.indexOf(':')
+    if (i < 0) continue
+    const k = d.slice(0, i).trim().toLowerCase()
+    const v = d
+      .slice(i + 1)
+      .trim()
+      .toLowerCase()
+    if (k === 'text-align' && /^(center|right|justify)$/.test(v)) align = v
+    if (k === 'text-align' && /^(left|start)$/.test(v)) align = ''
+    // the browser's indent is a margin; a pasted one can be a padding, or in points
+    const px = /^(\d+(?:\.\d+)?)(px|pt)$/.exec(v)
+    if ((k === 'margin-left' || k === 'padding-left') && px) indent = Math.min(480, Math.round(parseFloat(px[1]) * (px[2] === 'pt' ? 4 / 3 : 1)))
+  }
+  return [align && `text-align:${align}`, indent > 0 && `margin-left:${indent}px`].filter(Boolean).join(';')
+}
+
+/** Who made a tracked change and when, as kept on its mark: only these four, each checked. */
+export interface TcAuthor {
+  /** the platform user id (digits) */
+  by?: string
+  name?: string
+  /** epoch ms */
+  at?: string
+  /** a person's edit, or Clavia's (the agent) */
+  kind?: 'person' | 'clavia'
+  /**
+   * A person's deletion of words inside one of Clavia's insertions: that insertion's `at`
+   * (digits). Rejecting Clavia's change takes these words with it.
+   */
+  in?: string
+}
+
+const unEsc = (s: string) =>
+  s
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#92;/g, '\\')
+    .replace(/&#96;/g, '`')
+    .replace(/&amp;/g, '&')
+
+/** A change's author as read off its attributes; a value that is not the right shape is dropped. */
+export function tcAuthor(get: (name: string) => string | null | undefined): TcAuthor {
+  const out: TcAuthor = {}
+  const by = (get('data-by') ?? '').trim()
+  const at = (get('data-at') ?? '').trim()
+  const kind = (get('data-kind') ?? '').trim()
+  // no control characters, and a name is a name: kept short
+  const name = (get('data-name') ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .trim()
+    .slice(0, 120)
+  if (/^\d{1,20}$/.test(by)) out.by = by
+  if (name) out.name = name
+  if (/^\d{1,15}$/.test(at)) out.at = at
+  if (kind === 'person' || kind === 'clavia') out.kind = kind
+  const inside = (get('data-in') ?? '').trim()
+  if (/^\d{1,15}$/.test(inside)) out.in = inside
+  return out
+}
+
+/**
+ * The author as attributes, escaped. In markdown a backslash is written `&#92;` too, so the
+ * markdown reader never takes one in a name for an escape.
+ */
+export function tcAttrs(a: TcAuthor): string {
+  // and a backtick as `&#96;`, as code spans are read before marks
+  const v = (x: string) => esc(x).replace(/\\/g, '&#92;').replace(/`/g, '&#96;')
+  return [
+    a.by && ` data-by="${a.by}"`,
+    a.name && ` data-name="${v(a.name)}"`,
+    a.at && ` data-at="${a.at}"`,
+    a.kind && ` data-kind="${a.kind}"`,
+    a.in && ` data-in="${a.in}"`,
+  ]
+    .filter(Boolean)
+    .join('')
+}
+
+/** The opening tag of a tracked change as markdown writes it (`attrs` as written, still escaped). */
+const TC_OPEN = /<(ins|del)((?:\s+data-(?:by|name|at|kind|in)="[^"<>]*")*)\s*>/gi
+
+const tcOpenHtml = (tag: string, attrs: string) => {
+  const found = new Map<string, string>()
+  for (const m of attrs.matchAll(/data-(by|name|at|kind|in)="([^"]*)"/g)) found.set(`data-${m[1]}`, unEsc(m[2]))
+  return `<${tag.toLowerCase()} class="tc"${tcAttrs(tcAuthor((k) => found.get(k)))}>`
+}
+
 const safeHref = (url: string) => (/^(https?:|mailto:)/i.test(url.trim()) ? url.trim() : '')
 
 /** One line of inline markdown as escaped HTML: bold, italic, strike, code, links, line breaks. */
@@ -38,10 +143,16 @@ export function inlineToHtml(md: string): string {
   // pull links and code out first, so their text is not read as bold or italic markers
   const held: string[] = []
   const hold = (html: string) => `\u0000${held.push(html) - 1}\u0000`
-  // an escaped character is a character: held first, before any mark or tag is read
+  // an escaped character is a character: held first, before any mark or tag is read.
+  // The held markup is marked with NUL, so a NUL in the document itself is dropped first.
+  // Code is held next, so nothing inside a code span is read as a mark.
   let s = md
+    .replace(/\u0000/g, '')
     .replace(/\\([\\`*_{}[\]()#+\-.!~<>|])/g, (_, c: string) => hold(esc(c)))
     .replace(/`([^`]+)`/g, (_, c: string) => hold(`<code>${esc(c)}</code>`))
+    // a tracked change, before anything else reads its attributes as words or marks
+    .replace(TC_OPEN, (_, tag: string, attrs: string) => hold(tcOpenHtml(tag, attrs)))
+    .replace(/<\/(ins|del)>/gi, (_, tag: string) => hold(`</${tag.toLowerCase()}>`))
     // the link's words stay in the line, so bold or code inside them is read with the rest
     .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (_, t: string, u: string) => {
       const href = safeHref(u)
@@ -55,13 +166,52 @@ export function inlineToHtml(md: string): string {
     })
     .replace(/<\/span>/gi, () => hold('</span>'))
     .replace(/<(\/?)u>/gi, (_, close: string) => hold(`<${close}u>`))
+    .replace(/<(\/?)mark>/gi, (_, close: string) => hold(`<${close}mark>`))
   s = esc(s)
     .replace(/\*\*(.+?)\*\*|__(.+?)__/g, (_, a?: string, b?: string) => `<strong>${a ?? b}</strong>`)
     .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)|(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g, (_, p1?: string, a?: string, p2?: string, b?: string) =>
       `${p1 ?? p2 ?? ''}<em>${a ?? b}</em>`,
     )
     .replace(/~~(.+?)~~/g, '<s>$1</s>')
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => held[Number(i)])
+  return balance(s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => held[Number(i)] ?? ''))
+}
+
+/**
+ * Every tag opened in a block is closed in it, and a close with no open is dropped. Stored
+ * markdown can hold a `<u>` or `<mark>` with no end (typed elsewhere, cut short); drawn as it
+ * is, the browser would carry it on into every block after. A close that crosses another
+ * (`<u><em></u></em>`) closes the inner one and opens it again after.
+ */
+export function balance(html: string): string {
+  const open: { name: string; tag: string }[] = []
+  const out = html.replace(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi, (tag: string, close: string, raw: string) => {
+    const name = raw.toLowerCase()
+    if (name === 'br') return tag
+    if (!close) {
+      open.push({ name, tag })
+      return tag
+    }
+    const at = open.map((o) => o.name).lastIndexOf(name)
+    if (at < 0) return ''
+    const above = open.splice(at).slice(1)
+    // the tags opened inside the one closing are opened again after it
+    open.push(...above)
+    return (
+      [...above]
+        .reverse()
+        .map((o) => `</${o.name}>`)
+        .join('') +
+      `</${name}>` +
+      above.map((o) => o.tag).join('')
+    )
+  })
+  return (
+    out +
+    [...open]
+      .reverse()
+      .map((o) => `</${o.name}>`)
+      .join('')
+  )
 }
 
 const LIST_LINE = /^\s*([-*+]|\d+[.)])\s+/
@@ -74,10 +224,19 @@ export function blockToHtml(id: string, md: string): string {
   const attr = `data-id="${esc(id)}"`
   // a trailing `\` is markdown's line break at the end of a block: nothing to draw
   const text = md.replace(/\r\n/g, '\n').trim().replace(/\\+$/, '').trimEnd()
+  // a blank line saved by this editor (`BLANK_PARAGRAPH`) is an empty paragraph again
+  if (text === BLANK_PARAGRAPH) return `<p ${attr}><br></p>`
   // what the page cannot hold without changing it — an image, a list inside a list — is shown,
   // not edited, so opening and typing elsewhere never rewrites it
   if (/!\[[^\]]*\]\(/.test(text) || text.split('\n').some((l) => /^\s{2,}([-*+]|\d+[.)])\s/.test(l))) {
     return `<div ${attr} contenteditable="false" class="rqp-live-fixed" title="Shown as it is; open it in Word to change it.">${esc(text)}</div>`
+  }
+  // a paragraph with its own alignment or indent (`elementToMd` writes these)
+  const wrapped = /^<p style="([^"<>]*)">([\s\S]*)<\/p>$/i.exec(text)
+  if (wrapped) {
+    const style = blockStyle(unEsc(wrapped[1]))
+    const inner = inlineToHtml(lineBreaks(wrapped[2]).replace(/\n/g, ' '))
+    return `<p ${attr}${style ? ` style="${esc(style)}"` : ''}>${inner || '<br>'}</p>`
   }
   const h = /^(#{1,6})\s+([\s\S]*)$/.exec(text)
   if (h) {
@@ -101,7 +260,9 @@ export function blockToHtml(id: string, md: string): string {
   if (lines.every((l) => l.startsWith('>'))) {
     return `<blockquote ${attr}>${inlineToHtml(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>`
   }
-  return `<p ${attr}>${inlineToHtml(lineBreaks(lines.join('\n')).replace(/\n/g, ' ')) || '<br>'}</p>`
+  // `\1. Term` was how a paragraph starting "1. " used to be written: the backslash is not a word
+  const para = lines.join('\n').replace(/^\\(?=\d+[.)]\s)/, '')
+  return `<p ${attr}>${inlineToHtml(lineBreaks(para).replace(/\n/g, ' ')) || '<br>'}</p>`
 }
 
 // ── page → markdown ───────────────────────────────────────────────────────
@@ -136,58 +297,88 @@ export function inlineToMd(n: MiniNode): string {
     .map((c) => {
       if (c.nodeType === TEXT) return escMd(c.textContent ?? '')
       if (c.nodeType !== ELEMENT) return ''
-      const inner = inlineToMd(c)
-      // markers hug the words: `* italic*` is not italic in markdown, so spaces go outside them
-      const wrap = (m: string) => {
-        const core = inner.trim()
-        if (!core) return inner
-        const lead = /^\s*/.exec(inner)?.[0] ?? ''
-        const trail = /\s*$/.exec(inner)?.[0] ?? ''
-        return `${lead}${m}${core}${m}${trail}`
-      }
-      switch (c.nodeName) {
-        case 'B':
-        case 'STRONG':
-          return wrap('**')
-        case 'I':
-        case 'EM':
-          // `_` for italic: `*a***b**` (italic then bold) cannot be read back, `_a_**b**` can
-          return wrap('_')
-        case 'S':
-        case 'STRIKE':
-        case 'DEL':
-          return wrap('~~')
-        case 'CODE':
-          return (c.textContent ?? '') ? `\`${c.textContent}\`` : ''
-        case 'A': {
-          const href = safeHref(c.getAttribute?.('href') ?? '')
-          return href ? `[${inner}](${href})` : inner
-        }
-        case 'U':
-          return inner.trim() ? `<u>${inner}</u>` : inner
-        case 'SPAN':
-        case 'FONT': {
-          // a run's own size (from the Word file, or kept from an earlier save) goes back as a span;
-          // the browser's bold or italic spans become markdown
-          const css = (c.getAttribute?.('style') ?? '').toLowerCase()
-          // the browser writes a size in px (select all, then type): kept as pt, as Word has it
-          const pt = /font-size:\s*(\d+(?:\.\d+)?)pt/.exec(css)?.[1]
-          const px = /font-size:\s*(\d+(?:\.\d+)?)px/.exec(css)?.[1]
-          const size = pt ?? (px ? String(Math.round(Number(px) * 0.75 * 2) / 2) : undefined)
-          let out = inner
-          if (/font-weight:\s*(bold|[6-9]00)/.test(css) && out.trim()) out = wrapKeep(out, '**')
-          if (/font-style:\s*italic/.test(css) && out.trim()) out = wrapKeep(out, '_')
-          return size && out.trim() ? `<span style="font-size:${size}pt">${out}</span>` : out
-        }
-        case 'BR':
-          return '<br>'
-        default:
-          // a span the browser added, an underline the toolbar does not offer: keep the words
-          return inner
-      }
+      const out = inlineElementToMd(c)
+      // a highlight set on bold, italic, underline or strike (not a span: it keeps its own size outside)
+      return c.nodeName !== 'SPAN' && c.nodeName !== 'FONT' && c.nodeName !== 'MARK' && hasHighlight(c) && out.trim() ? `<mark>${out}</mark>` : out
     })
     .join('')
     .replace(/(<br>)+$/, '')
+}
+
+/** A background colour on an element's own style, other than none or transparent: a highlight. */
+function hasHighlight(c: MiniNode): boolean {
+  const bg = /background(?:-color)?:\s*([^;]+)/i
+    .exec(c.getAttribute?.('style') ?? '')?.[1]
+    ?.trim()
+    .toLowerCase()
+  return !!bg && !/^(transparent|none|initial|inherit|unset|rgba\(\s*0,\s*0,\s*0,\s*0\s*\))$/.test(bg)
+}
+
+/** One inline element of a block as markdown. */
+function inlineElementToMd(c: MiniNode): string {
+  const inner = inlineToMd(c)
+  // markers hug the words: `* italic*` is not italic in markdown, so spaces go outside them
+  const wrap = (m: string) => {
+    const core = inner.trim()
+    if (!core) return inner
+    const lead = /^\s*/.exec(inner)?.[0] ?? ''
+    const trail = /\s*$/.exec(inner)?.[0] ?? ''
+    return `${lead}${m}${core}${m}${trail}`
+  }
+  switch (c.nodeName) {
+    case 'B':
+    case 'STRONG':
+      return wrap('**')
+    case 'I':
+    case 'EM':
+      // `_` for italic: `*a***b**` (italic then bold) cannot be read back, `_a_**b**` can
+      return wrap('_')
+    case 'INS':
+    case 'DEL': {
+      // a tracked change keeps its author; an empty one is gone
+      const cls = ` ${c.getAttribute?.('class') ?? ''} `
+      if (cls.includes(' tc ')) {
+        if (!inner) return ''
+        const tag = c.nodeName.toLowerCase()
+        return `<${tag}${tcAttrs(tcAuthor((k) => c.getAttribute?.(k)))}>${inner}</${tag}>`
+      }
+      return c.nodeName === 'DEL' ? wrap('~~') : inner
+    }
+    case 'MARK':
+      return inner.trim() ? `<mark>${inner}</mark>` : inner
+    case 'S':
+    case 'STRIKE':
+      return wrap('~~')
+    case 'CODE':
+      return (c.textContent ?? '') ? `\`${c.textContent}\`` : ''
+    case 'A': {
+      const href = safeHref(c.getAttribute?.('href') ?? '')
+      return href ? `[${inner}](${href})` : inner
+    }
+    case 'U':
+      return inner.trim() ? `<u>${inner}</u>` : inner
+    case 'SPAN':
+    case 'FONT': {
+      // a run's own size (from the Word file, or kept from an earlier save) goes back as a span;
+      // the browser's bold or italic spans become markdown
+      const css = (c.getAttribute?.('style') ?? '').toLowerCase()
+      // the browser writes a size in px (select all, then type): kept as pt, as Word has it
+      const pt = /font-size:\s*(\d+(?:\.\d+)?)pt/.exec(css)?.[1]
+      const px = /font-size:\s*(\d+(?:\.\d+)?)px/.exec(css)?.[1]
+      const size = pt ?? (px ? String(Math.round(Number(px) * 0.75 * 2) / 2) : undefined)
+      let out = inner
+      if (/font-weight:\s*(bold|[6-9]00)/.test(css) && out.trim()) out = wrapKeep(out, '**')
+      if (/font-style:\s*italic/.test(css) && out.trim()) out = wrapKeep(out, '_')
+      // a highlight the browser wrote as a background colour; a cleared one is transparent
+      if (hasHighlight(c) && out.trim()) out = `<mark>${out}</mark>`
+      return size && out.trim() ? `<span style="font-size:${size}pt">${out}</span>` : out
+    }
+    case 'BR':
+      return '<br>'
+    default:
+      // a span the browser added, an underline the toolbar does not offer: keep the words
+      return inner
+  }
 }
 
 const BLOCK = /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE)$/
@@ -196,6 +387,13 @@ const BLOCK = /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE)$/
 export function elementToMd(n: MiniNode): string {
   if (n.nodeType === TEXT) return escMd(n.textContent ?? '').trim()
   const name = n.nodeName
+  // An inline element straight on the page (a mark left between blocks by an edit) is a
+  // paragraph holding it, read as words with their marks: never its words with the mark lost,
+  // which would turn Clavia's struck words into real ones.
+  if (!BLOCK.test(name) && name !== 'LI' && name !== 'TABLE') {
+    const words = inlineToMd({ ...n, childNodes: [n] }).trim()
+    return words.replace(/^(\d+)([.)]\s)/, '$1\\$2').replace(/^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/, '\\$1')
+  }
   // The browser's list and style commands can leave a block inside a paragraph (`<p><ul>…`).
   // Each block inside is read as its own paragraph, and the words between them as another.
   if (name !== 'UL' && name !== 'OL' && kids(n).some((c) => c.nodeType === ELEMENT && BLOCK.test(c.nodeName))) {
@@ -214,6 +412,10 @@ export function elementToMd(n: MiniNode): string {
     flush()
     return parts.filter(Boolean).join('\n\n')
   }
+  // An alignment or indent set on a paragraph is kept with it. A heading stays `## words` (its
+  // alignment is not kept): a heading written as raw HTML may no longer read as a heading in
+  // the Doc API's outline, and the page's look is drawn from that outline.
+  const look = /^(P|DIV)$/.test(name) ? blockStyle(n.getAttribute?.('style') ?? '') : ''
   const h = /^H([1-6])$/.exec(name)
   if (h) {
     const words = inlineToMd(n).trim()
@@ -232,8 +434,10 @@ export function elementToMd(n: MiniNode): string {
     return words ? `> ${words}` : ''
   }
   const words = inlineToMd(n).trim()
-  // a paragraph whose first characters would read as a heading, a list or a quote stays a paragraph
-  return words.replace(/^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/, '\\$1')
+  if (look && words) return `<p style="${look}">${words}</p>`
+  // a paragraph whose first characters would read as a heading, a list or a quote stays a
+  // paragraph: "1. Term" as `1\. Term`, the escape on the dot, which markdown reads as a dot
+  return words.replace(/^(\d+)([.)]\s)/, '$1\\$2').replace(/^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/, '\\$1')
 }
 
 // ── what to save ──────────────────────────────────────────────────────────
@@ -292,9 +496,17 @@ export interface SavePlan {
 }
 
 /**
+ * An empty paragraph as it is saved. Markdown has no empty paragraph (blank lines between
+ * blocks fold into one), so a blank line the reader made is a paragraph holding only a
+ * non-breaking space, which Word shows as an empty line and the page draws as one.
+ */
+export const BLANK_PARAGRAPH = '&nbsp;'
+
+/**
  * Every changed block as one guarded op: a block whose run now reads differently is replaced
- * with the run (several paragraphs when Enter split it), a block with nothing left is deleted,
- * and a page that started empty has its words added at the end.
+ * with the run (several paragraphs when Enter split it, an empty one among them saved as a
+ * blank line), a block with nothing left is deleted, and a page that started empty has its
+ * words added at the end.
  */
 export function planSave(revision: number, base: BaseBlock[], page: PageEl[]): SavePlan {
   const byId = new Map(base.map((b) => [b.id, b]))
@@ -306,15 +518,19 @@ export function planSave(revision: number, base: BaseBlock[], page: PageEl[]): S
   const runOf = new Map(runs.map((r) => [r.id, r]))
   const ops: DocOp[] = []
   const sent: SavePlan['sent'] = []
+  // A run with words keeps its empty paragraphs too (Enter twice is a blank line); a run with
+  // none has nothing to save. `mds` stay what the page reads ('' for a blank one), as the base.
+  const kept = (els: number[]) => (els.some((i) => page[i].md.trim()) ? els : [])
+  const content = (mds: string[]) => mds.map((m) => (m.trim() ? m : BLANK_PARAGRAPH)).join('\n\n')
   for (const b of base) {
     const run = runOf.get(b.id)
-    const els = (run?.els ?? []).filter((i) => page[i].md.trim())
+    const els = kept(run?.els ?? [])
     const mds = els.map((i) => page[i].md)
-    const md = mds.join('\n\n')
+    const md = els.length ? content(mds) : ''
     if (!md) {
-      // a block that was already empty on the page (a spacer line from Word) is left alone:
-      // only a block whose words the reader removed is deleted
-      if (!b.md) continue
+      // a block that is still on the page empty (a spacer line from Word) is left alone: only a
+      // block whose words the reader removed, or whose empty line was taken off the page, is deleted
+      if (!b.md && run) continue
       ops.push({ op: 'delete', target: { kind: 'blocks', ids: [b.id] }, ifRev: revision, ifHash: b.hash })
       sent.push({ id: b.id, els: [], mds: [] })
     } else if (md !== b.md) {
@@ -323,10 +539,10 @@ export function planSave(revision: number, base: BaseBlock[], page: PageEl[]): S
     }
   }
   if (!base.length) {
-    const els = page.map((_, i) => i).filter((i) => page[i].md.trim())
+    const els = kept(page.map((_, i) => i))
     if (els.length) {
       const mds = els.map((i) => page[i].md)
-      ops.push({ op: 'insert', at: 'end', with: { kind: 'markdown', content: mds.join('\n\n') }, ifRev: revision })
+      ops.push({ op: 'insert', at: 'end', with: { kind: 'markdown', content: content(mds) }, ifRev: revision })
       sent.push({ els, mds })
     }
   }

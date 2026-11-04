@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 155. Full grid (every action x every link of its thing, in or out): 477 pairs, 388 not answered anywhere. The full grid is only counted.
+Required pairs: 158. Full grid (every action x every link of its thing, in or out): 507 pairs, 415 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -65,6 +65,7 @@ Required pairs: 155. Full grid (every action x every link of its thing, in or ou
 | legal-activity.legal-intake-update-field | legal-request.l.main-document | touches | keep n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
 | legal-comment.sync-comment | legal-comment.l.document | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-comment.sync-comment | legal-comment.l.request | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
+| legal-document.accept-reject-change | legal-document.l.artifact | touches | keep legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change |
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.delete | legal-comment.l.document | touches | cascade legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
@@ -75,11 +76,13 @@ Required pairs: 155. Full grid (every action x every link of its thing, in or ou
 | legal-document.edit-in-place | legal-activity.l.request | touches | keep legal-document.edit-in-place.r.each-save-records-its-editor |
 | legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |
 | legal-document.open-in-editor | legal-document.l.request | touches | keep legal-document.open-in-editor.r.a-requests-folder-is-made-once |
+| legal-document.propose-edits-by-chat | legal-document.l.artifact | touches | keep legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats |
 | legal-document.reclaim-as-version | legal-document.l.last-edited-by | touches | keep legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it |
 | legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
 | legal-document.save-version | legal-activity.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-document.save-version | legal-document.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
+| legal-document.track-changes | legal-document.l.artifact | touches | keep legal-document.track-changes.r.marks-are-saved-with-the-document |
 | legal-email.create | legal-email.l.attachment-document | touches | keep legal-email.create.r.any-version-may-be-attached |
 | legal-email.create | legal-email.l.created-by | touches | keep legal-email.create.r.writes-the-draft-created-line |
 | legal-email.create | legal-email.l.document | touches | keep legal-email.create.r.any-version-may-be-attached |

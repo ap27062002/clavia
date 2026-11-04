@@ -25,7 +25,41 @@ describe('pendingApproval: the approval waiting on a version, as Legal Document 
   it('reads who it asked, level by level', () => {
     expect(
       pendingApproval({ ap: { state: 'pending', days: 2, levels: [{ rule: 'all', who: [{ who: 'Asha' }, { who: 'Ravi' }] }, { rule: 'any', who: ['Any lawyer'] }] } }),
-    ).toEqual({ days: 2, levels: [{ rule: 'all', who: ['Asha', 'Ravi'] }, { rule: 'any', who: ['Any lawyer'] }] })
+    ).toEqual({
+      days: 2,
+      levels: [
+        { rule: 'all', who: ['Asha', 'Ravi'] },
+        { rule: 'any', who: ['Any lawyer'] },
+      ],
+      waiting: ['Asha', 'Ravi'],
+    })
+  })
+  it('reads who it is waiting on now: the first level not done, and the rules it was asked under (LB-460)', () => {
+    expect(
+      pendingApproval({
+        ap: {
+          state: 'pending',
+          rules: ['value-over-1m', 3],
+          levels: [
+            { rule: 'all', who: [{ who: 'Asha', state: 'approved' }] },
+            {
+              rule: 'all',
+              who: [
+                { who: 'Roger', state: 'waiting' },
+                { who: 'Priya', state: 'approved' },
+              ],
+            },
+          ],
+        },
+      }),
+    ).toEqual({
+      levels: [
+        { rule: 'all', who: ['Asha'] },
+        { rule: 'all', who: ['Roger', 'Priya'] },
+      ],
+      waiting: ['Roger'],
+      rules: ['value-over-1m', '3'],
+    })
   })
   it('is nothing when no approval is waiting', () => {
     expect(pendingApproval({ ap: { state: 'approved', levels: [{ rule: 'all', who: ['Asha'] }] } })).toBeUndefined()

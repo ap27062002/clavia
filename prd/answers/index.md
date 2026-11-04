@@ -96,14 +96,17 @@ Thing page: [part-4-requests/legal-comment/00-about.md](../part-4-requests/legal
 
 Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/legal-document/00-about.md)
 
+- [Accept or reject the tracked changes in a request's document](legal-document-accept-reject-change.md) (`legal-document.accept-reject-change`)
 - [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
 - [Delete a document](legal-document-delete.md) (`legal-document.delete`)
 - [Download a version as a Word file with the comments the person may read](legal-document-download.md) (`legal-document.download`)
 - [Type into a request's document on the request page](legal-document-edit-in-place.md) (`legal-document.edit-in-place`)
 - [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
+- [Clavia proposes edits to a request's document from a chat](legal-document-propose-edits-by-chat.md) (`legal-document.propose-edits-by-chat`)
 - [Reclaim an editor session as a new version](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
 - [Save a document's live doc as its next version](legal-document-save-version.md) (`legal-document.save-version`)
+- [Track the changes typed into a request's document](legal-document-track-changes.md) (`legal-document.track-changes`)
 - [Rename a document or one of its versions](legal-document-update.md) (`legal-document.update`)
 
 ## legal-email

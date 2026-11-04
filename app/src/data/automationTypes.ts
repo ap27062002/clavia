@@ -520,10 +520,11 @@ export type LegalDocumentSaveVersionResult = {
  */
 export type LegalDocumentApprovalInput = {
   documentId: string
-  op: 'ask' | 'replace'
+  /** `withdraw` stops a waiting ask and tells the approvers; `ask` asks on a version with none waiting */
+  op: 'ask' | 'replace' | 'withdraw'
   /** 1-based: the version the op is about */
   version: number
-  plan?: { levels: { rule: 'any' | 'all'; who: string[] }[]; days?: number }
+  plan?: { levels: { rule: 'any' | 'all'; who: string[] }[]; days?: number; rules?: string[] }
   /** `replace`: what replaced it, said in the Activity line */
   by?: string
 }

@@ -36,8 +36,45 @@ import {
 } from '@/data/liveDocMd'
 import { failureMessage } from '@/data/callable'
 import { toast } from 'sonner'
+import { createPortal } from 'react-dom'
+import { ClaviaQuill } from '@/clavia/Quill'
 import { LoaderCircle } from 'lucide-react'
 import { readDocxParas, type DocxPara } from '@/clavia/intake/docxRuns'
+import { authorLabel, whenShort } from '@/data/trackChanges'
+import {
+  caretOf,
+  highlightAt,
+  crossesBlocks,
+  deletePlain,
+  holdsChars,
+  inListItem,
+  insertPlain,
+  insertPlainLines,
+  lookAt,
+  nearMark,
+  outdentListItem,
+  inOwnInsertion,
+  insertTracked,
+  insertTrackedLines,
+  keepTracking,
+  markDeleted,
+  pageChanges,
+  peopleChanges,
+  resolveOnPage,
+  type Me,
+  placeCaret,
+  readTracking,
+  selectedBlocks,
+  setCaret,
+  touchesMark,
+  type PageChange,
+  clearHighlight,
+  dedupeIds,
+  dropEmptyMarks,
+  dropNewEmptyBlocks,
+  joinAtEdge,
+  wrapHighlight,
+} from '@/clavia/intake/trackedTyping'
 
 /**
  * The leave-save of an editor that just closed, per live doc: an editor opened on the same doc
@@ -77,8 +114,25 @@ type Status =
   /** `gone`: a clashing paragraph was removed by someone else, so only their version can stand */
   | { k: 'conflict'; ids: string[]; gone?: boolean }
 
+/** The page's own blocks; anything else straight on the page is words that belong in one. */
+const BLOCKISH = /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE|TABLE|PRE|HR|FIGURE)$/
+
 const pageEls = (root: HTMLElement): HTMLElement[] =>
   Array.from(root.childNodes).flatMap((n) => {
+    // An inline element straight on the page (a mark an edit left between blocks): it goes onto
+    // the end of the paragraph before it, or into a paragraph of its own, so it is saved as
+    // what it is (a mark inside a block), never as a block of its own words.
+    if (n.nodeType === Node.ELEMENT_NODE && !BLOCKISH.test(n.nodeName)) {
+      const prev = (n as HTMLElement).previousElementSibling
+      if (prev && /^(P|H[1-6])$/.test(prev.nodeName)) {
+        prev.appendChild(n)
+        return []
+      }
+      const p = document.createElement('p')
+      root.replaceChild(p, n)
+      p.appendChild(n)
+      return [p]
+    }
     if (n.nodeType === Node.ELEMENT_NODE) return [n as HTMLElement]
     // stray words typed straight into the page: wrap them, so every block is an element
     if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
@@ -113,7 +167,8 @@ function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { typ
       const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
       if (!typed || /font-size:/i.test(b.md)) return blockToHtml(b.id, b.md)
       // links, code and underline live only in the doc's markdown: keep them, in the file's size
-      const ownMarks = /\]\(|`|<u>|~~/.test(b.md)
+      // so do tracked changes, highlights, and a block's own alignment or indent
+      const ownMarks = /\]\(|`|<u>|~~|<ins|<del|<mark>|^<(p|h[2-6]) style=/i.test(b.md)
       let best = -1
       let score = 0
       for (let i = at; i < Math.min(lines.length, at + 12); i++) {
@@ -144,6 +199,15 @@ export default function LiveDocEditor({
   handle,
   onActivity,
   onSaveLine,
+  userId,
+  userName,
+  canResolve = false,
+  readOnly = false,
+  onUnavailable,
+  onWrote,
+  showChanges: showChangesProp,
+  onShowChanges,
+  changesSlot,
 }: {
   artifactId: string
   /** the legal_document row: who last edited it, and its Activity line, are recorded on it */
@@ -157,11 +221,36 @@ export default function LiveDocEditor({
   onActivity?: () => void
   /** the quiet save line ("Saving…", "Saved" or nothing), for the page to show in its header */
   onSaveLine?: (line: string) => void
+  /** the signed-in person: their tracked edits name them */
+  userId?: string
+  userName?: string
+  /** the legal side: Accept and Reject are theirs; everyone else reads the changes */
+  canResolve?: boolean
+  /** shown, not typed into: no toolbar but Show changes and the clean copy, nothing saved */
+  readOnly?: boolean
+  /** read only, and the document could not be read: the page shows the Word file instead */
+  onUnavailable?: () => void
+  /** a save wrote words into the document (LB-460: leaving then asks to restart a waiting approval) */
+  onWrote?: () => void
+  /**
+   * Show changes, held by the page around the editor: the request page folds its request
+   * column while the changes are open, as it does for the comments (leave unset to keep it here)
+   */
+  showChanges?: boolean
+  onShowChanges?: (on: boolean) => void
+  /**
+   * Where the list of changes goes: the page's comments column, beside the document (the
+   * reference's change cards sit there). `null` while that column is not there yet; leave unset
+   * to draw the list beside the page inside the editor.
+   */
+  changesSlot?: HTMLElement | null
 }) {
   const { callDoc } = useDocApi()
   const { recordEdit } = useRecordEdit()
   const activity = useRef(onActivity)
   activity.current = onActivity
+  const wrote = useRef(onWrote)
+  wrote.current = onWrote
   // after a save that wrote words: Activity and the last editor; once the document is gone, the words are lost
   const onRecorded = useRef<(why: string) => void>(() => undefined)
   const [load, setLoad] = useState<{ k: 'loading' } | { k: 'ready' } | { k: 'failed'; why: string }>({ k: 'loading' })
@@ -196,6 +285,46 @@ export default function LiveDocEditor({
   const stale = useRef(false)
   const docx = useRef(docxUrl)
   docx.current = docxUrl
+  // the ids of the blocks that were empty when the page was drawn
+  const emptyAtDraw = useRef<Set<string>>(new Set())
+  const unavailable = useRef(readOnly ? onUnavailable : undefined)
+  unavailable.current = readOnly ? onUnavailable : undefined
+
+  // the toolbar's state (LB-76 step 1)
+  const [tracking, setTracking] = useState(readTracking)
+  const [ownShowChanges, setOwnShowChanges] = useState(false)
+  const showChanges = showChangesProp ?? ownShowChanges
+  const setShowChanges = (on: boolean) => (onShowChanges ? onShowChanges(on) : setOwnShowChanges(on))
+  const [clean, setClean] = useState(false)
+  const [changes, setChanges] = useState<PageChange[]>([])
+  const [active, setActive] = useState<HTMLElement | null>(null)
+  const [fmt, setFmt] = useState({ bold: false, italic: false, underline: false, strike: false, hilite: false, align: 'left' })
+  // read in the page's own event handlers, which are set up once
+  const me = useRef<Me>({})
+  me.current = { by: userId, name: userName }
+  const trackingNow = useRef(tracking)
+  trackingNow.current = tracking
+  const listing = useRef(showChanges)
+  listing.current = showChanges
+  /**
+   * The page's own undo history: tracked typing is done by this page, not the browser, so the
+   * browser's undo does not know it. A snapshot of the page goes in before each edit (typing in
+   * one run is one step), and Undo puts the last one back.
+   */
+  // Decrease indent in a list item; Shift+Tab calls it from the page's own key handler
+  const outdentList = useRef<() => void>(() => undefined)
+  // whether there is a step to undo or redo, for the toolbar's buttons
+  const [canStep, setCanStep] = useState({ undo: false, redo: false })
+  const syncSteps = useCallback(() => {
+    const next = { undo: hist.current.undo.length > 0, redo: hist.current.redo.length > 0 }
+    setCanStep((c) => (c.undo === next.undo && c.redo === next.redo ? c : next))
+  }, [])
+  const hist = useRef<{ undo: { html: string; caret: number }[]; redo: { html: string; caret: number }[]; at: number; kind: string }>({
+    undo: [],
+    redo: [],
+    at: 0,
+    kind: '',
+  })
 
   const setRoot = useCallback(
     (el: HTMLDivElement | null) => {
@@ -247,10 +376,14 @@ export default function LiveDocEditor({
       gone.current = new Set()
       dirty.current = false
       stale.current = false
+      hist.current = { undo: [], redo: [], at: 0, kind: '' }
+      syncSteps()
       setEpoch((n) => n + 1)
       setLoad({ k: 'ready' })
     } catch (failure) {
       setLoad({ k: 'failed', why: failureMessage(failure, 'The document could not be read.') })
+      // a reader who only reads it is shown the Word file instead of a failure
+      unavailable.current?.()
     }
   }, [artifactId, callDoc])
 
@@ -268,6 +401,9 @@ export default function LiveDocEditor({
     const { page } = readPage(el)
     const mdOf = new Map(page.flatMap((p) => (p.id ? [[p.id, p.md] as const] : [])))
     base.current = base.current.map((b) => ({ ...b, md: mdOf.get(b.id) ?? b.md }))
+    // the blocks drawn empty (spacer lines in the Word file): Accept all and Reject all keep these
+    emptyAtDraw.current = new Set(page.flatMap((p) => (p.id && !p.md ? [p.id] : [])))
+    setChanges(pageChanges(el))
   }, [epoch, load.k])
 
   const saveNow = useRef<() => Promise<boolean>>(async () => true)
@@ -298,6 +434,9 @@ export default function LiveDocEditor({
       }
     }
     dirty.current = false
+    // a copy Enter made keeps no id, and a mark with no words is no change
+    dedupeIds(el)
+    dropEmptyMarks(el)
     const { els, page } = readPage(el)
     const plan = planSave(revision.current, base.current, page)
     // a block in a clash waits for the reader's choice
@@ -322,6 +461,9 @@ export default function LiveDocEditor({
         const written = new Set<string>()
         let hashesRead = true
         let realign = false
+        // how the blocks' ids changed, so the undo history never puts back an id that is gone
+        const renamed = new Map<string, string>()
+        let reshaped = false
         sent.forEach((s, i) => {
           const r = results[i] ?? {}
           if (r.ok !== true) {
@@ -336,9 +478,15 @@ export default function LiveDocEditor({
           }
           // what was written is now the block's own words: new ids onto the page, new markdown into base
           base.current = base.current.filter((b) => b.id !== s.id)
-          if (!s.els.length) return
+          if (!s.els.length) {
+            reshaped = true
+            return
+          }
           const ids = idsWritten(r, s.id)
           ids.forEach((id) => written.add(id))
+          if (s.id && ids.length === 1 && s.els.length === 1) {
+            if (ids[0] !== s.id) renamed.set(s.id, ids[0])
+          } else reshaped = true
           if (ids.length === s.els.length) {
             ids.forEach((id, k) => {
               const pageEl = els[s.els[k]]
@@ -359,6 +507,21 @@ export default function LiveDocEditor({
           ids.forEach((id) => base.current.push({ id, hash: '', md: '\u0000changed' }))
           realign = true
         })
+        // An undo step from before this save holds the old ids. One block that only got a new id
+        // is renamed in every step; blocks that were split, added or removed cannot be, so the
+        // history starts again here rather than put back blocks the service no longer has.
+        if (reshaped) {
+          hist.current = { undo: [], redo: [], at: 0, kind: '' }
+          syncSteps()
+        } else if (renamed.size) {
+          const swap = (h: { html: string; caret: number }) => {
+            let html = h.html
+            renamed.forEach((to, from) => (html = html.split(`data-id="${esc(from)}"`).join(`data-id="${esc(to)}"`)))
+            return { ...h, html }
+          }
+          hist.current.undo = hist.current.undo.map(swap)
+          hist.current.redo = hist.current.redo.map(swap)
+        }
         try {
           await readHashes(written)
         } catch {
@@ -366,6 +529,7 @@ export default function LiveDocEditor({
           stale.current = true
           hashesRead = false
         }
+        if (written.size) wrote.current?.()
         // recorded with the revision after the save, so not when that could not be read
         if (written.size && hashesRead) {
           recordEdit({ documentId, revision: revision.current }).then(
@@ -446,11 +610,480 @@ export default function LiveDocEditor({
     }
   }, [])
 
+  // the Show changes list, read again once per frame while it is open
+  const listFrame = useRef(0)
+  const relist = useCallback(() => {
+    if (!listing.current) return
+    window.cancelAnimationFrame(listFrame.current)
+    listFrame.current = window.requestAnimationFrame(() => {
+      if (root.current) setChanges(pageChanges(root.current))
+    })
+  }, [])
+
   const changed = () => {
+    if (readOnly) return
     dirty.current = true
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => void save(), SAVE_AFTER_MS)
     setStatus((s) => (s.k === 'conflict' ? s : { k: 'idle' }))
+    relist()
+  }
+  const changedNow = useRef(changed)
+  changedNow.current = changed
+
+  // typed into only when it is ready, the reader may edit, the marks are shown, and nothing is lost
+  // ...and the signed-in person is known, so every tracked edit names them
+  const editable = load.k === 'ready' && !readOnly && !clean && status.k !== 'lost' && !!userId
+  const editableNow = useRef(editable)
+  editableNow.current = editable
+
+  /**
+   * A snapshot before an edit (`snap`, when it was taken before the edit was known to happen).
+   * Typing, or deleting, in one run within a second is one step. At most 50 steps and about
+   * 8 MB of page are kept: the oldest go first.
+   */
+  const remember = useCallback(
+    (kind: string, snap?: { html: string; caret: number }) => {
+      const el = root.current
+      if (!el) return
+      const h = hist.current
+      const now = Date.now()
+      if ((kind === 'type' || kind === 'delete') && kind === h.kind && now - h.at < 1000) {
+        h.at = now
+        return
+      }
+      h.undo.push(snap ?? { html: el.innerHTML, caret: caretOf(el) })
+      let size = h.undo.reduce((n, x) => n + x.html.length, 0)
+      while (h.undo.length > 50 || (h.undo.length > 1 && size > 8_000_000)) size -= h.undo.shift()?.html.length ?? 0
+      h.redo = []
+      h.at = now
+      h.kind = kind
+      syncSteps()
+    },
+    [syncSteps],
+  )
+
+  // The snapshot is this page's own markup, read back from the page: what the browser built
+  // from the escaped doc and the typing, never tenant text put in as markup.
+  const step = useCallback(
+    (back: boolean) => {
+      const el = root.current
+      if (!el || !editableNow.current) return
+      const h = hist.current
+      const from = back ? h.undo : h.redo
+      const to = back ? h.redo : h.undo
+      const s = from.pop()
+      if (!s) return
+      to.push({ html: el.innerHTML, caret: caretOf(el) })
+      el.innerHTML = s.html
+      placeCaret(el, s.caret)
+      h.kind = ''
+      syncSteps()
+      changedNow.current()
+    },
+    [syncSteps],
+  )
+
+  /** The toolbar's state follows the caret: bold where the caret is shows Bold pressed. */
+  useEffect(() => {
+    const read = () => {
+      const el = root.current
+      const sel = window.getSelection()
+      if (!el || !sel?.rangeCount || !el.contains(sel.anchorNode)) return
+      const q = (c: string) => {
+        try {
+          return document.queryCommandState(c)
+        } catch {
+          return false
+        }
+      }
+      const block = selectedBlocks(el)[0]
+      const a = block?.style.textAlign
+      const next = {
+        bold: q('bold'),
+        italic: q('italic'),
+        // a tracked insertion is underlined and a deletion struck: those are marks, not formatting
+        ...lookAt(sel.anchorNode, el),
+        hilite: !!highlightAt(sel.anchorNode, el),
+        align: a === 'center' || a === 'right' ? a : 'left',
+      }
+      setFmt((f) => (Object.entries(next).every(([k, v]) => f[k as keyof typeof f] === v) ? f : next))
+    }
+    document.addEventListener('selectionchange', read)
+    return () => document.removeEventListener('selectionchange', read)
+  }, [])
+
+  /**
+   * Typing on the page. With Track changes on (the reference's `beforeinput` handler), words
+   * typed, pasted, dropped or finished by an input method go in as the person's insertion, and
+   * Backspace, Delete or cut strike words through instead of removing them (`insertTracked`,
+   * `markDeleted`). With it off, typing goes straight into the words and the browser does most
+   * of it; this page steps in only next to a tracked mark, so typed words stay plain and outside
+   * any insertion (`insertPlain`) and struck words, shown or hidden, are passed over, never
+   * removed (`deletePlain`). Always: Backspace or Delete joining two paragraphs is done here so
+   * every run keeps its look, a drop brings plain words only, and undo and redo are this page's own.
+   */
+  useEffect(() => {
+    const el = root.current
+    if (!el || load.k !== 'ready' || readOnly) return
+    const snapNow = () => ({ html: el.innerHTML, caret: caretOf(el) })
+    const caretRange = () => window.getSelection()?.getRangeAt(0).cloneRange() ?? null
+    const onBefore = (e: InputEvent) => {
+      if (!editableNow.current) return
+      const t = e.inputType
+      if (t === 'historyUndo' || t === 'historyRedo') {
+        e.preventDefault()
+        step(t === 'historyUndo')
+        return
+      }
+      const sel = window.getSelection()
+      if (!sel?.rangeCount) return
+      const tracked = trackingNow.current
+      // where the words go: the browser's own target (the drop point, the misspelt word), else the selection
+      const target = (): Range => {
+        const tr = e.getTargetRanges?.()[0]
+        if (!tr) return sel.getRangeAt(0).cloneRange()
+        const r = document.createRange()
+        r.setStart(tr.startContainer, tr.startOffset)
+        r.setEnd(tr.endContainer, tr.endOffset)
+        return r
+      }
+      if (t === 'insertFromDrop') {
+        // a drop brings plain words only, never the markup dragged from elsewhere
+        e.preventDefault()
+        const text = e.dataTransfer?.getData('text/plain') ?? ''
+        if (!text) return
+        remember('drop')
+        let r = target()
+        if (tracked) {
+          insertTrackedLines(r.collapsed ? r : markDeleted(r, false, me.current, el), text, me.current, el)
+          changedNow.current()
+          return
+        }
+        if (!r.collapsed) {
+          deletePlain(r, false, el)
+          r = caretRange() ?? r
+        }
+        if (nearMark(r)) insertPlainLines(r, text, el)
+        else {
+          sel.removeAllRanges()
+          sel.addRange(r)
+          document.execCommand('insertText', false, text)
+        }
+        changedNow.current()
+        return
+      }
+      if (t.startsWith('delete')) {
+        const back = t.includes('Backward')
+        const before = snapNow()
+        if ((t === 'deleteContentBackward' || t === 'deleteContentForward') && sel.isCollapsed && joinAtEdge(el, back)) {
+          e.preventDefault()
+          remember('join', before)
+          changedNow.current()
+          return
+        }
+        const by = /Word/.test(t) ? 'word' : /Line/.test(t) ? 'lineboundary' : 'character'
+        const extend = () => {
+          try {
+            sel.modify('extend', back ? 'backward' : 'forward', by)
+          } catch {
+            // no modify: the browser deletes as it would
+          }
+        }
+        const wasCollapsed = sel.isCollapsed
+        if (wasCollapsed) extend()
+        let r = sel.getRangeAt(0).cloneRange()
+        // at the very start or end of the page: nothing to delete, nothing changed
+        if (r.collapsed) {
+          e.preventDefault()
+          return
+        }
+        // A block's edge alone (Backspace at the start of a list item, or of a paragraph after a
+        // list or a table): the browser joins the two, as it always does. Nothing of Clavia's
+        // is in reach there, so nothing of it can be taken.
+        if (!holdsChars(r)) {
+          remember('delete', before)
+          return
+        }
+        // When only struck words were in reach, the caret goes past them and the next character
+        // (or word) beyond is tried instead — within this block: never across its edge. Returns
+        // false when there was nothing more to try.
+        const pastStruck = () => {
+          const at = sel.anchorNode
+          const del = (at?.nodeType === Node.TEXT_NODE ? at.parentElement : (at as Element | null))?.closest('del.tc')
+          if (del) setCaret(del.parentNode as Node, Array.from((del.parentNode as Node).childNodes).indexOf(del) + (back ? 0 : 1))
+          const from = sel.getRangeAt(0).cloneRange()
+          extend()
+          r = sel.getRangeAt(0).cloneRange()
+          if (!r.collapsed && holdsChars(r) && !crossesBlocks(r, el)) return true
+          sel.removeAllRanges()
+          sel.addRange(from)
+          return false
+        }
+        if (tracked) {
+          // struck through, not removed (struck words already there are passed over)
+          e.preventDefault()
+          const out = { struck: false }
+          markDeleted(r, back, me.current, el, out)
+          for (let tries = 0; tries < 4 && !out.struck && wasCollapsed; tries++) {
+            if (!pastStruck()) break
+            markDeleted(r, back, me.current, el, out)
+          }
+          // nothing struck: no undo step, nothing to save
+          if (out.struck) {
+            remember('delete', before)
+            changedNow.current()
+          }
+          return
+        }
+        remember('delete', before)
+        // no mark in the way: the browser deletes it (the selection, as extended)
+        if (!touchesMark(r, el)) return
+        e.preventDefault()
+        // Clavia's struck words are passed over: when only they were in reach, the caret goes past
+        // them and the next character (or word) beyond is deleted instead — within this block:
+        // never across its edge into the block before or after
+        let did = deletePlain(r, back, el)
+        for (let tries = 0; tries < 4 && !did && wasCollapsed; tries++) {
+          if (!pastStruck()) break
+          did = deletePlain(r, back, el)
+        }
+        if (did) changedNow.current()
+        return
+      }
+      if (t === 'insertText' || t === 'insertReplacementText' || t === 'insertFromPaste') {
+        const text = e.data ?? e.dataTransfer?.getData('text/plain') ?? ''
+        let r = t === 'insertText' ? sel.getRangeAt(0).cloneRange() : target()
+        if (tracked && text) {
+          // the person's insertion (inside Clavia's, theirs is split around it)
+          e.preventDefault()
+          remember(t === 'insertText' ? 'type' : t)
+          if (!r.collapsed) r = markDeleted(r, false, me.current, el)
+          insertTrackedLines(r, text, me.current, el)
+          changedNow.current()
+          return
+        }
+        // away from Clavia's marks the browser types as it always does
+        if (!text || (r.collapsed ? !nearMark(r) : !touchesMark(r, el))) {
+          remember(t === 'insertText' ? 'type' : t)
+          return
+        }
+        e.preventDefault()
+        remember(t === 'insertText' ? 'type' : t)
+        if (!r.collapsed) {
+          deletePlain(r, false, el)
+          r = caretRange() ?? r
+        }
+        insertPlainLines(r, text, el)
+        changedNow.current()
+        return
+      }
+      // anything else goes through as the browser does it: one undo step first
+      remember(t === 'insertCompositionText' ? 'type' : t)
+    }
+    // An input method's words cannot be stopped as they are composed. A selection it replaces is
+    // struck through (tracking on) or cleared keeping struck words (off) when composing starts;
+    // when it ends, the words chosen become the person's insertion (on), or are moved out of any
+    // mark to stand as plain words (off).
+    const onCompStart = () => {
+      const sel = window.getSelection()
+      if (!editableNow.current || !sel?.rangeCount || sel.isCollapsed) return
+      const r = sel.getRangeAt(0).cloneRange()
+      if (trackingNow.current) {
+        remember('type')
+        markDeleted(r, false, me.current, el)
+        return
+      }
+      if (!touchesMark(r, el)) return
+      remember('type')
+      deletePlain(r, false, el)
+    }
+    const onCompEnd = (e: CompositionEvent) => {
+      const sel = window.getSelection()
+      const text = e.data
+      if (!editableNow.current || !text || !sel?.rangeCount) return
+      const c = sel.getRangeAt(0).startContainer
+      const o = sel.getRangeAt(0).startOffset
+      if (c.nodeType !== Node.TEXT_NODE || o < text.length || c.textContent?.slice(o - text.length, o) !== text) return
+      const tracked = trackingNow.current
+      // composed straight into the person's own insertion (on), or outside every mark (off): done
+      if (tracked ? inOwnInsertion(c, me.current) : !c.parentElement?.closest('ins.tc, del.tc')) return
+      const r = document.createRange()
+      r.setStart(c, o - text.length)
+      r.setEnd(c, o)
+      r.deleteContents()
+      if (tracked) insertTracked(r, text, me.current, el)
+      else insertPlain(r, text, el)
+      changedNow.current()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      // Shift+Tab in a list item takes it out a level, as Decrease indent does
+      if (e.key === 'Tab' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && inListItem(el)) {
+        e.preventDefault()
+        outdentList.current()
+        return
+      }
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' || k === 'y') {
+        e.preventDefault()
+        step(k === 'z' && !e.shiftKey)
+      }
+    }
+    el.addEventListener('beforeinput', onBefore)
+    el.addEventListener('compositionstart', onCompStart)
+    el.addEventListener('compositionend', onCompEnd)
+    el.addEventListener('keydown', onKey)
+    return () => {
+      el.removeEventListener('beforeinput', onBefore)
+      el.removeEventListener('compositionstart', onCompStart)
+      el.removeEventListener('compositionend', onCompEnd)
+      el.removeEventListener('keydown', onKey)
+    }
+  }, [load.k, readOnly, remember, step])
+
+  // the list is read again whenever it opens
+  useEffect(() => {
+    if (showChanges && root.current) setChanges(pageChanges(root.current))
+  }, [showChanges])
+
+  const inPage = () => {
+    const el = root.current
+    const sel = window.getSelection()
+    return !!el && !!sel?.rangeCount && el.contains(sel.getRangeAt(0).commonAncestorContainer)
+  }
+
+  /** A formatting button: the browser's own command, on the words selected. */
+  const run = (cmd: string, value?: string) => {
+    if (!editable || !inPage()) return
+    remember('format')
+    try {
+      document.execCommand(cmd, false, value)
+    } catch {
+      // a command the browser does not have does nothing
+    }
+    changed()
+  }
+
+  const undoRedo = (back: boolean) => step(back)
+
+  /**
+   * Highlight on, or off where the selection is already highlighted. The page wraps the words
+   * itself (`wrapHighlight`), so a highlight over bold or italic lands on the words, not on the
+   * bold, and is kept.
+   */
+  const highlight = () => {
+    const el = root.current
+    const sel = window.getSelection()
+    if (!el || !editable || !inPage() || !sel || sel.isCollapsed) return
+    remember('format')
+    const r = sel.getRangeAt(0)
+    if (highlightAt(sel.anchorNode, el) || highlightAt(sel.focusNode, el)) clearHighlight(r, el)
+    else wrapHighlight(r, el)
+    changed()
+    setFmt((x) => ({ ...x, hilite: !!highlightAt(window.getSelection()?.anchorNode ?? null, el) }))
+  }
+
+  /**
+   * Alignment and indent belong to whole paragraphs. A heading keeps neither (it is saved as a
+   * markdown heading, which has no alignment), and lists keep their own.
+   */
+  const blocks = (f: (b: HTMLElement) => void) => {
+    const el = root.current
+    if (!el || !editable) return
+    const touched = selectedBlocks(el).filter((b) => b.nodeName === 'P')
+    if (!touched.length) return
+    remember('block')
+    touched.forEach(f)
+    changed()
+    setFmt((x) => ({ ...x, align: touched[0].style.textAlign === 'center' || touched[0].style.textAlign === 'right' ? touched[0].style.textAlign : 'left' }))
+  }
+  const align = (a: 'left' | 'center' | 'right') =>
+    blocks((b) => {
+      b.style.textAlign = a === 'left' ? '' : a
+    })
+  /**
+   * A list item out of its list, into a paragraph after it (`outdentListItem`), its words and
+   * tracked marks kept as they are; the browser's own outdent would turn the marks into
+   * loose coloured spans.
+   */
+  outdentList.current = () => {
+    const el = root.current
+    if (!el || !editable || !inListItem(el)) return
+    const before = { html: el.innerHTML, caret: caretOf(el) }
+    if (!outdentListItem(el)) return
+    remember('block', before)
+    changed()
+  }
+  const indent = (by: number) => {
+    const el = root.current
+    if (by < 0 && el && inListItem(el)) {
+      outdentList.current()
+      return
+    }
+    blocks((b) => {
+      const now = parseInt(b.style.marginLeft || '0', 10) || 0
+      const next = Math.max(0, Math.min(360, now + by))
+      b.style.marginLeft = next ? `${next}px` : ''
+    })
+  }
+
+  const toggleTracking = () => {
+    const on = !tracking
+    setTracking(on)
+    keepTracking(on)
+    hist.current.kind = ''
+    toast(
+      on ? 'Track changes is on. Your edits are marked.' : "Track changes is off. Edits go straight into the document, and people's tracked edits are hidden.",
+    )
+  }
+
+  /**
+   * Accept or reject changes: an insertion's words stay or go, a deletion's go or stay. With
+   * `tidy` (Accept all, Reject all), paragraphs and list items left with no words go too:
+   * splitting and joining paragraphs is not tracked, so this is what clears up after it.
+   */
+  const resolve = (list: PageChange[], how: 'accept' | 'reject', tidy = false) => {
+    const el = root.current
+    if (!el || !canResolve || readOnly || load.k !== 'ready' || status.k === 'lost') return 0
+    const marks = list.flatMap((c) => [...c.els, ...c.within]).filter((m) => el.contains(m))
+    // nothing on the page to accept or reject: no undo step, nothing to save
+    if (!marks.length) return 0
+    remember('resolve')
+    const n = resolveOnPage(list, how, el)
+    if (tidy) dropNewEmptyBlocks(el, emptyAtDraw.current)
+    // saved like any typing
+    changed()
+    setChanges(pageChanges(el))
+    return n
+  }
+  /** Every one of Clavia's changes, or every person's tracked edit (all people's, not only the reader's). */
+  const resolveAll = (how: 'accept' | 'reject', who: 'clavia' | 'people') => {
+    const el = root.current
+    if (!el) return
+    const all = who === 'clavia' ? pageChanges(el) : peopleChanges(el)
+    resolve(all, how, true)
+    const what = who === 'clavia' ? 'Clavia change' : 'tracked edit'
+    toast(all.length ? `${how === 'accept' ? 'Accepted' : 'Rejected'} ${all.length} ${what}${all.length > 1 ? 's' : ''}` : `No ${what}s to accept or reject`)
+  }
+
+  // the picked change is lit in the page while it is picked (`.tc.is-active`)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    el.querySelectorAll('.tc.is-active').forEach((m) => m.classList.remove('is-active'))
+    const on = showChanges && active ? changes.find((c) => c.els.includes(active as PageChange['els'][number])) : undefined
+    on?.els.forEach((m) => m.classList.add('is-active'))
+  }, [active, changes, showChanges])
+
+  /** A change in the list was picked: the page goes to it and it is lit for a moment. */
+  const goTo = (c: PageChange) => {
+    const m = c.els[0]
+    if (!m?.isConnected) return
+    setActive(m)
+    m.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    c.els.forEach((x) => x.classList.add('is-flash'))
+    window.setTimeout(() => c.els.forEach((x) => x.classList.remove('is-flash')), 1200)
   }
 
   /** "Use theirs": what this reader typed in the clashing blocks goes, and the doc is drawn as it is. */
@@ -479,11 +1112,47 @@ export default function LiveDocEditor({
     void flush()
   }
 
+  const ready = load.k === 'ready'
+  const panel = (
+    <ChangesPanel
+      changes={changes}
+      active={active}
+      myId={userId}
+      canResolve={canResolve && !readOnly && status.k !== 'lost'}
+      onPick={goTo}
+      onResolve={(c, how) => void resolve([c], how)}
+      onClose={() => setShowChanges(false)}
+    />
+  )
   return (
     <div className="rqp-live-wrap">
+      {ready && (
+        <DocToolbar
+          readOnly={readOnly}
+          editable={editable}
+          fmt={fmt}
+          tracking={tracking}
+          showChanges={showChanges}
+          clean={clean}
+          canResolve={canResolve && !readOnly && status.k !== 'lost'}
+          onCmd={run}
+          onUndo={undoRedo}
+          canUndo={canStep.undo}
+          canRedo={canStep.redo}
+          onHighlight={highlight}
+          onAlign={align}
+          onIndent={indent}
+          onShowChanges={() => setShowChanges(!showChanges)}
+          onTracking={toggleTracking}
+          onClean={() => setClean((v) => !v)}
+          onAll={resolveAll}
+        />
+      )}
       {load.k === 'failed' ? (
         <div className="rqp-live-bar is-failed" role="alert">
-          <span>The document could not be opened for editing: {load.why}</span>
+          <span>
+            The document could not be opened{readOnly ? '' : ' for editing'}: {load.why}
+          </span>
           <button className="mx-link" type="button" onClick={() => void reload()}>
             Try again
           </button>
@@ -491,33 +1160,526 @@ export default function LiveDocEditor({
       ) : (
         <LiveStatus status={status} onRetry={() => void flush()} onTheirs={() => void takeTheirs()} onMine={() => void keepMine()} />
       )}
+      {ready && clean && !readOnly && (
+        <div className="rqp-live-bar is-ro" role="note">
+          <span>A clean copy: the words as if every change were accepted. It is not typed into.</span>
+          <button className="mx-link" type="button" onClick={() => setClean(false)}>
+            Show all markup
+          </button>
+        </div>
+      )}
       {load.k === 'loading' && (
         <div className="rqp-live-loading" role="status">
           <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
           <span>Opening the document…</span>
         </div>
       )}
-      <div
-        className="doc-page rqp-page rqp-live"
-        ref={setRoot}
-        contentEditable={load.k === 'ready'}
-        suppressContentEditableWarning
-        spellCheck
-        role="textbox"
-        aria-multiline="true"
-        aria-label="Document"
-        hidden={load.k !== 'ready'}
-        onInput={(e) => {
-          // an input method still composing a character: wait for it
-          if (!(e.nativeEvent as InputEvent).isComposing) changed()
-        }}
-        onCompositionEnd={changed}
-        onPaste={(e) => {
-          // pasted words take the formatting where they land; pasted markup from elsewhere does not come in
-          e.preventDefault()
-          document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
-        }}
-      />
+      <div className={`rqp-live-body${showChanges && ready && changesSlot === undefined ? ' has-chg' : ''}`}>
+        <div
+          // Track changes off, and every reader who only reads it: people's tracked edits are not
+          // drawn (their words plain, their struck words hidden); nothing is removed. Clavia's
+          // changes are always drawn.
+          className={`doc-page rqp-page rqp-live${clean ? ' is-clean' : ''}${readOnly || !tracking ? ' is-people-plain' : ''}`}
+          ref={setRoot}
+          contentEditable={editable}
+          suppressContentEditableWarning
+          spellCheck
+          role="textbox"
+          aria-multiline="true"
+          aria-readonly={!editable}
+          aria-label="Document"
+          hidden={!ready}
+          // a change clicked in the page is the one lit in the list
+          onClick={(e) => {
+            if (!showChanges) return
+            const m = (e.target as Element).closest?.('ins.tc, del.tc')
+            const hit = m && changes.find((c) => c.els.includes(m as PageChange['els'][number]))
+            if (hit) setActive(hit.els[0])
+          }}
+          onInput={(e) => {
+            const ev = e.nativeEvent as InputEvent
+            // Enter copies the paragraph it splits, its id and the mark the caret was in: the
+            // copy is a new block, and an empty mark is no change
+            if (root.current && /^insert(Paragraph|LineBreak)$/.test(ev.inputType)) {
+              dedupeIds(root.current)
+              dropEmptyMarks(root.current)
+            }
+            // an input method still composing a character: wait for it
+            if (!ev.isComposing) changed()
+          }}
+          onCompositionEnd={changed}
+          onPaste={(e) => {
+            // pasted words take the formatting where they land; pasted markup from elsewhere does not come in
+            e.preventDefault()
+            const text = e.clipboardData.getData('text/plain')
+            const el = root.current
+            const sel = window.getSelection()
+            if (!editable || !text) return
+            // the browser does not tell its own beforeinput about a command, so a tracked paste, or
+            // one next to a mark, is put in here: one paragraph per line
+            const r = el && sel?.rangeCount ? sel.getRangeAt(0).cloneRange() : null
+            if (tracking && el && r) {
+              remember('paste')
+              insertTrackedLines(r.collapsed ? r : markDeleted(r, false, me.current, el), text, me.current, el)
+              changed()
+              return
+            }
+            if (el && r && (r.collapsed ? nearMark(r) : touchesMark(r, el))) {
+              remember('paste')
+              let at = r
+              if (!r.collapsed) {
+                deletePlain(r, false, el)
+                at = window.getSelection()?.getRangeAt(0).cloneRange() ?? r
+              }
+              insertPlainLines(at, text, el)
+              changed()
+              return
+            }
+            remember('paste')
+            document.execCommand('insertText', false, text)
+          }}
+        />
+        {showChanges && ready && changesSlot === undefined && (
+          <aside className="rqp-chg" aria-label="Changes">
+            {panel}
+          </aside>
+        )}
+        {showChanges && ready && changesSlot && createPortal(panel, changesSlot)}
+      </div>
+    </div>
+  )
+}
+
+// ── the toolbar and the changes list ───────────────────────────────────────
+
+/** A 16px line icon, drawn like the reference's toolbar icons. */
+const Ico = ({ d, children }: { d?: string; children?: React.ReactNode }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width="16"
+    height="16"
+    overflow="visible"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.25}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {d ? <path d={d} /> : children}
+  </svg>
+)
+
+const ICON = {
+  undo: 'M5 4 2.5 6.5 5 9M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7',
+  redo: 'M11 4l2.5 2.5L11 9M13.5 6.5H6a3.5 3.5 0 0 0 0 7h3',
+  outdent: 'M2.5 3.5h11M7.5 6.5h6M7.5 9.5h6M2.5 12.5h11M4.8 6.2 2.5 8l2.3 1.8',
+  indent: 'M2.5 3.5h11M7.5 6.5h6M7.5 9.5h6M2.5 12.5h11M2.5 6.2 4.8 8l-2.3 1.8',
+  left: 'M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7',
+  center: 'M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7',
+  right: 'M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7',
+  // the reference's two paths (lines, then the pen), the pen's start an absolute point: as one
+  // relative move it landed 3 units right and the pen was cut off
+  track: 'M2.5 3.5h3M2.5 6.5h5M2.5 9.5h3M8.5 12.8l.5-2.3 4.3-4.3a1.2 1.2 0 0 1 1.7 1.7l-4.3 4.3z',
+}
+
+function Tool({
+  label,
+  pressed,
+  disabled,
+  onPress,
+  children,
+  wide,
+  title,
+}: {
+  label: string
+  /** the tooltip, when it says more than the label */
+  title?: string
+  pressed?: boolean
+  disabled?: boolean
+  onPress: () => void
+  children: React.ReactNode
+  wide?: boolean
+}) {
+  return (
+    <button
+      className={`rqp-tb-btn${wide ? ' is-wide' : ''}`}
+      type="button"
+      aria-label={wide ? undefined : label}
+      title={title ?? label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      // the selection stays in the page: the command works on the words selected
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onPress}
+    >
+      {children}
+    </button>
+  )
+}
+
+function DocToolbar({
+  readOnly,
+  editable,
+  fmt,
+  tracking,
+  showChanges,
+  clean,
+  canResolve,
+  onCmd,
+  onUndo,
+  canUndo,
+  canRedo,
+  onHighlight,
+  onAlign,
+  onIndent,
+  onShowChanges,
+  onTracking,
+  onClean,
+  onAll,
+}: {
+  readOnly: boolean
+  editable: boolean
+  fmt: { bold: boolean; italic: boolean; underline: boolean; strike: boolean; hilite: boolean; align: string }
+  tracking: boolean
+  showChanges: boolean
+  clean: boolean
+  canResolve: boolean
+  onCmd: (cmd: string) => void
+  onUndo: (back: boolean) => void
+  canUndo: boolean
+  canRedo: boolean
+  onHighlight: () => void
+  onAlign: (a: 'left' | 'center' | 'right') => void
+  onIndent: (by: number) => void
+  onShowChanges: () => void
+  onTracking: () => void
+  onClean: () => void
+  onAll: (how: 'accept' | 'reject', who: 'clavia' | 'people') => void
+}) {
+  // the ⋯ menu, placed under its button; the toolbar scrolls sideways, so the menu is not inside its box
+  const [more, setMore] = useState<{ top: number; left: number } | null>(null)
+  const moreRef = useRef<HTMLDivElement | null>(null)
+  const barRef = useRef<HTMLDivElement | null>(null)
+  // the menu is drawn on the body, so the pane around the toolbar can never clip or shift it
+  const menuRef = useRef<HTMLDivElement | null>(null)
+  // the toolbar's height, for what is held under it as the page scrolls (it is two rows when narrow)
+  useEffect(() => {
+    const bar = barRef.current
+    const wrap = bar?.parentElement
+    if (!bar || !wrap || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => wrap.style.setProperty('--rqp-tb-h', `${bar.offsetHeight}px`))
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!more) return
+    const away = (e: Event) => {
+      const n = e.target as Node
+      if (!moreRef.current?.contains(n) && !menuRef.current?.contains(n)) setMore(null)
+    }
+    // a scroll inside the toolbar (it can wrap or scroll when narrow) does not move the menu's button away
+    const scrolled = (e: Event) => {
+      if (!(e.target instanceof Node && barRef.current?.contains(e.target))) setMore(null)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMore(null)
+    document.addEventListener('mousedown', away)
+    document.addEventListener('keydown', esc)
+    // the page scrolling would leave it behind: it closes instead
+    window.addEventListener('scroll', scrolled, true)
+    return () => {
+      document.removeEventListener('mousedown', away)
+      document.removeEventListener('keydown', esc)
+      window.removeEventListener('scroll', scrolled, true)
+    }
+  }, [more])
+  const off = !editable
+  const pick = (f: () => void) => () => {
+    setMore(null)
+    f()
+  }
+  return (
+    <div className="rqp-tb" role="toolbar" aria-label="Document formatting" ref={barRef}>
+      {!readOnly && (
+        <div className="rqp-tb-edit">
+          <Tool label="Undo" disabled={off || !canUndo} onPress={() => onUndo(true)}>
+            <Ico d={ICON.undo} />
+          </Tool>
+          <Tool label="Redo" disabled={off || !canRedo} onPress={() => onUndo(false)}>
+            <Ico d={ICON.redo} />
+          </Tool>
+          <span className="rqp-tb-sep" />
+          <Tool label="Bold" pressed={fmt.bold} disabled={off} onPress={() => onCmd('bold')}>
+            <span className="rqp-tb-l" style={{ fontWeight: 700 }}>
+              B
+            </span>
+          </Tool>
+          <Tool label="Italic" pressed={fmt.italic} disabled={off} onPress={() => onCmd('italic')}>
+            <span className="rqp-tb-l" style={{ fontStyle: 'italic' }}>
+              I
+            </span>
+          </Tool>
+          <Tool label="Underline" pressed={fmt.underline} disabled={off} onPress={() => onCmd('underline')}>
+            <span className="rqp-tb-l" style={{ textDecoration: 'underline' }}>
+              U
+            </span>
+          </Tool>
+          <Tool label="Strikethrough" pressed={fmt.strike} disabled={off} onPress={() => onCmd('strikeThrough')}>
+            <span className="rqp-tb-l" style={{ textDecoration: 'line-through' }}>
+              S
+            </span>
+          </Tool>
+          <Tool label="Highlight" pressed={fmt.hilite} disabled={off} onPress={onHighlight}>
+            <span className="rqp-tb-l rqp-tb-hl">ab</span>
+          </Tool>
+          <span className="rqp-tb-sep" />
+          <Tool label="Decrease indent" disabled={off} onPress={() => onIndent(-36)}>
+            <Ico d={ICON.outdent} />
+          </Tool>
+          <Tool label="Increase indent" disabled={off} onPress={() => onIndent(36)}>
+            <Ico d={ICON.indent} />
+          </Tool>
+          <span className="rqp-tb-sep" />
+          <Tool label="Align left" pressed={fmt.align === 'left'} disabled={off} onPress={() => onAlign('left')}>
+            <Ico d={ICON.left} />
+          </Tool>
+          <Tool label="Align centre" pressed={fmt.align === 'center'} disabled={off} onPress={() => onAlign('center')}>
+            <Ico d={ICON.center} />
+          </Tool>
+          <Tool label="Align right" pressed={fmt.align === 'right'} disabled={off} onPress={() => onAlign('right')}>
+            <Ico d={ICON.right} />
+          </Tool>
+        </div>
+      )}
+      <span className="rqp-tb-grow" />
+      <div className="rqp-tb-side">
+        <Tool label="Show changes" pressed={showChanges} onPress={onShowChanges} wide>
+          <Ico>
+            <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+            <path d="M5 6h6M5 8.5h6M5 11h3.5" />
+          </Ico>
+          <span className="rqp-tb-t">Show changes</span>
+        </Tool>
+        {!readOnly && (
+          <Tool label="Track changes" title="Mark your edits as tracked changes; off hides people's tracked edits" pressed={tracking} onPress={onTracking} wide>
+            <Ico d={ICON.track} />
+            <span className="rqp-tb-t">Track changes</span>
+          </Tool>
+        )}
+        <div className="rqp-tb-more" ref={moreRef}>
+          <button
+            className="rqp-tb-btn"
+            type="button"
+            aria-label="More"
+            title="More"
+            aria-haspopup="menu"
+            aria-expanded={!!more}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              setMore((v) => (v ? null : { top: r.bottom + 4, left: Math.max(8, r.right - 260) }))
+            }}
+          >
+            <Ico>
+              <circle cx="3.5" cy="8" r=".6" />
+              <circle cx="8" cy="8" r=".6" />
+              <circle cx="12.5" cy="8" r=".6" />
+            </Ico>
+          </button>
+          {more &&
+            createPortal(
+              <div className="rqp-tb-menu" role="menu" style={{ top: more.top, left: more.left }} ref={menuRef}>
+                {canResolve && (
+                  <>
+                    <button
+                      className="rqp-tb-mi"
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={pick(() => onAll('accept', 'people'))}
+                    >
+                      <b>Accept all tracked edits</b>
+                      <span>Keep every person's tracked edit. Paragraphs left empty are removed.</span>
+                    </button>
+                    <button
+                      className="rqp-tb-mi"
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={pick(() => onAll('reject', 'people'))}
+                    >
+                      <b>Reject all tracked edits</b>
+                      <span>Put back the words people changed. Paragraphs left empty are removed.</span>
+                    </button>
+                    <button
+                      className="rqp-tb-mi"
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={pick(() => onAll('accept', 'clavia'))}
+                    >
+                      <b>Accept all Clavia changes</b>
+                      <span>Keep every edit Clavia made. Paragraphs left empty are removed.</span>
+                    </button>
+                    <button
+                      className="rqp-tb-mi"
+                      type="button"
+                      role="menuitem"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={pick(() => onAll('reject', 'clavia'))}
+                    >
+                      <b>Reject all Clavia changes</b>
+                      <span>Put back the words Clavia changed. Paragraphs left empty are removed.</span>
+                    </button>
+                  </>
+                )}
+                <button className="rqp-tb-mi" type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()} onClick={pick(onClean)}>
+                  <b>{clean ? 'Show all markup' : 'Show clean copy'}</b>
+                  <span>{clean ? 'Show every insertion and deletion again' : 'Hide the marks and read it as if accepted'}</span>
+                </button>
+              </div>,
+              document.body,
+            )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The words of a change, short enough for a card. Spaces are folded but never trimmed: an
+ * insertion of " alpha" after "hello" must read "hello alpha", not "helloalpha".
+ */
+const clip = (s: string) => {
+  const w = s.replace(/\s+/g, ' ')
+  return w.length > 140 ? `${w.slice(0, 139)}…` : w
+}
+
+/**
+ * A few words either side of a change, from its paragraph, so a card reads as the reference's
+ * do ("… pay within <del>30</del><ins>45</ins> days of …"). Read off the page as text.
+ */
+function around(c: PageChange): { before: string; after: string } {
+  const first = c.els[0]
+  const last = c.els[c.els.length - 1]
+  if (!first?.isConnected || !last?.isConnected) return { before: '', after: '' }
+  let block: Node = first
+  while (block.parentElement && !block.parentElement.classList.contains('rqp-live')) block = block.parentElement
+  const r = document.createRange()
+  r.setStart(block, 0)
+  r.setEndBefore(first)
+  const b = r.toString().replace(/\s+/g, ' ')
+  r.setStartAfter(last)
+  r.setEnd(block, block.childNodes.length)
+  const a = r.toString().replace(/\s+/g, ' ')
+  const CTX = 48
+  const before = b.length > CTX ? `… ${b.slice(b.indexOf(' ', b.length - CTX) + 1 || b.length - CTX)}` : b
+  const cutAt = a.lastIndexOf(' ', CTX)
+  const after = a.length > CTX ? `${a.slice(0, cutAt > 0 ? cutAt : CTX)} …` : a
+  return { before, after }
+}
+
+/**
+ * The list of changes, as the reference's change cards: who and when on top, the words with
+ * the change marked in them (struck and underlined), and Reject and Accept at the foot of the
+ * card that is picked or pointed at (legal only). Only Clavia's changes are listed (the edits
+ * the AI chat made), each with its quill, in green; in page order.
+ */
+function ChangesPanel({
+  changes,
+  active,
+  myId,
+  canResolve,
+  onPick,
+  onResolve,
+  onClose,
+}: {
+  changes: PageChange[]
+  active: HTMLElement | null
+  myId?: string
+  canResolve: boolean
+  onPick: (c: PageChange) => void
+  onResolve: (c: PageChange, how: 'accept' | 'reject') => void
+  onClose: () => void
+}) {
+  const listRef = useRef<HTMLOListElement | null>(null)
+  // the picked change's card is brought into view (picked in the page, say)
+  useEffect(() => {
+    listRef.current?.querySelector('.rqp-tc.is-active')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [active])
+  return (
+    <div className="rqp-tc-pane-in">
+      <div className="rqp-cp-head rqp-tc-head">
+        <span className="rqp-tc-title">Changes</span>
+        <span className="rqp-cp-count">{changes.length || ''}</span>
+        <button className="rqp-tb-btn rqp-tc-close" type="button" aria-label="Hide the changes" title="Hide the changes" onClick={onClose}>
+          <Ico d="M4 4l8 8M12 4l-8 8" />
+        </button>
+      </div>
+      {!changes.length && <p className="rqp-chg-empty">No changes to review.</p>}
+      <ol className="rqp-cp-list rqp-tc-list" ref={listRef}>
+        {changes.map((c, i) => {
+          const isClavia = c.author.kind === 'clavia'
+          const who = authorLabel(c.author, myId)
+          const when = whenShort(c.author.at)
+          const isOn = !!active && c.els.includes(active as PageChange['els'][number])
+          const { before, after } = around(c)
+          return (
+            <li
+              key={i}
+              className={`rqp-tc${isClavia ? ' is-clavia' : ''}${isOn ? ' is-active' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`${who}: ${c.type === 'ins' ? 'added' : c.type === 'del' ? 'deleted' : 'replaced'} ${clip(c.removed || c.added)}`}
+              onClick={() => onPick(c)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
+                  onPick(c)
+                }
+              }}
+            >
+              <div className="rqp-tc-h">
+                <ClaviaQuill tone="paper" size={14} className="rqp-tc-logo" />
+                <span className="rqp-tc-who">{who}</span>
+                {when && <span className="rqp-tc-when">{when}</span>}
+              </div>
+              <div className="rqp-tc-body">
+                <p className="rqp-tc-text">
+                  {before}
+                  {c.removed && <del>{clip(c.removed)}</del>}
+                  {c.added && <ins>{clip(c.added)}</ins>}
+                  {after}
+                </p>
+              </div>
+              {canResolve && (
+                <div className="rqp-tc-f">
+                  <button
+                    className="rqp-tc-rej"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onResolve(c, 'reject')
+                    }}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    className="rqp-tc-acc"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onResolve(c, 'accept')
+                    }}
+                  >
+                    Accept
+                  </button>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

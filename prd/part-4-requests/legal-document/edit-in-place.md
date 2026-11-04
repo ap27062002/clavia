@@ -33,6 +33,17 @@ edited last on the document, and editing adds one line to the request's Activity
 document per 10 minutes, through `Legal Document | Record Edit`. Words a save can never take (over
 4 MB, or the document was deleted) are lost, and the page says so.
 
+A toolbar sits over the page (asked for on 2026-11-04): Undo, Redo, Bold, Italic, Underline,
+Strikethrough, Highlight, Decrease and Increase indent, Align left, centre and right, then Show
+changes and Track changes, and a More menu with Accept all, Reject all and Show clean copy. Track
+changes is legal-document.track-changes: on, people's edits are marked in blue; off, typing goes in
+plain and people's marks are not drawn. Show changes lists Clavia's changes, and it and the ⋯ menu,
+which also settles people's tracked edits, are legal-document.accept-reject-change. Two things are decided and not built yet: words typed into a
+version stay on it when an upload replaces the text
+(legal-document.edit-in-place.r.typed-text-stays-on-its-version), and leaving a document after
+editing a version that waits for approval asks whether to restart the approval
+(legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval).
+
 ## 2. Rules
 
 #### legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place · The newest version is typed into where it stands
@@ -134,8 +145,8 @@ sources:
   - fe:data/liveDoc.ts "if (g.locked) return 'Out for signature or signed, so it is read only.'"
 ```
 
-#### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor; tables and images are shown, not edited
-**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; there **shall** be no formatting toolbar: the words take their style only from the words around them (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words), and nothing **shall** sit over the page; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
+#### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
+**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
 
 ```rule
 id: legal-document.edit-in-place.r.paragraphs-and-headings-only
@@ -144,14 +155,15 @@ uses: []
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-11-03.a-document-is-typed-into-in-place
-questions: [q.legal-document-edit-in-place-what-is-editable]
+decision: dec.2026-11-04.tracked-changes-are-saved-with-the-document
+questions: [q.legal-document-edit-in-place-what-is-editable, q.legal-document-toolbar]
 examples: [legal-document.edit-in-place.x.a-table-stays-as-it-is]
 proofs: []
 sources:
   - pm:answers.md "it should behave like a doc editor with all the functionalities"
   - pm:answers.md "images are not important"
   - pm:answers.md "surrounding font styles bleeding inside the inline edit"
+  - pm:answers.md "we need this edit options in the up toolbar"
   - fe:data/liveDocMd.ts "Tables are not edited here yet."
 ```
 
@@ -190,7 +202,7 @@ questions: [q.legal-document-edit-in-place-clash]
 examples: [legal-document.edit-in-place.x.the-service-does-not-answer]
 proofs: []
 sources:
-  - fe:clavia/intake/LiveDocEditor.tsx "The document could not be opened for editing:"
+  - fe:clavia/intake/LiveDocEditor.tsx "The document could not be opened{readOnly ? '' : ' for editing'}"
   - fe:clavia/intake/LiveDocEditor.tsx "Not saved:"
 ```
 
@@ -251,6 +263,63 @@ examples: [legal-document.edit-in-place.x.open-in-word-elsewhere]
 proofs: []
 sources:
   - fe:data/liveDoc.ts "Edit it there, or wait until it comes back."
+```
+
+#### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
+**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them; that version **shall** then show "Edited in place by <name>" and **shall** open and compare as "v<n> with edits". Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.typed-text-stays-on-its-version
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id, legal-document.f.last-edited]
+cases: [changed-while-open]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-04.typed-text-stays-on-its-version
+questions: [q.legal-document-typed-text-before-upload]
+examples: [legal-document.edit-in-place.x.an-upload-after-typing]
+proofs: []
+sources:
+  - pm:answers.md "no new version for the edit but it should save it for that edit"
+  - pm:answers.md "the typed text is stored on the version it was typed into, no new version"
+```
+
+#### legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval · Leaving after editing a version that waits for approval asks whether to restart it
+**When** a person who typed into a version leaves the document (closes the pane, switches to another document or version, or leaves the page) and that version has an approval waiting, **the system shall** ask "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it; Restart approval **shall** withdraw the waiting ask, which tells the approvers it was withdrawn, and then ask the same people again on the same version, both through `Legal Document | Approval`, and Keep it **shall** change nothing. A person who leaves without typing **shall not** be asked. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval
+ears: event
+uses: [legal-document.f.versions]
+cases: [time]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-04.leaving-after-edits-asks-to-restart-an-approval
+questions: [q.legal-document-restart-approval-on-leave]
+examples: [legal-document.edit-in-place.x.leaving-asks-to-restart-the-approval]
+proofs: []
+sources:
+  - pm:answers.md "when user is done editing and that version is waiting for approval, then ask the user to restart the approval"
+  - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
+  - be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "withdrew the approval asked for"
+```
+
+#### legal-document.edit-in-place.r.restart-approval-after-a-closed-tab · A person who closes the tab or reloads after editing a version waiting for approval
+**When** a person who typed into a version that has an approval waiting closes the browser tab or reloads the page, so the page's own question cannot show, **the system shall** do what q.legal-document-restart-approval-on-tab-close decides. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.restart-approval-after-a-closed-tab
+ears: event
+uses: [legal-document.f.versions]
+cases: [time]
+states: [legal-document.s.live]
+status: unknown
+decision: none
+questions: [q.legal-document-restart-approval-on-tab-close]
+examples: [legal-document.edit-in-place.x.closing-the-tab-after-edits]
+proofs: []
+sources:
+  - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
 ```
 
 ## 3. Examples
@@ -403,6 +472,52 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.edit-in-place.x.an-upload-after-typing
+rules: [legal-document.edit-in-place.r.typed-text-stays-on-its-version]
+case: changed-while-open
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA's newest version is v4, and Ana changed "two years" to "three years" in it in place
+when: Roger uploads v5 from the counterparty
+then:
+  - the version menu ends at v5; no other version was added
+  - v4 shows "Edited in place by Ana"
+  - read back: opening v4 shows "three years", and Compare offers "v4 with edits"
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.leaving-asks-to-restart-the-approval
+rules: [legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval]
+case: time
+states: [legal-document.s.live]
+given:
+  - v4 of the Northwind NDA is waiting for approval from Priya
+  - Ana types into v4 and it saves
+when: Ana closes the document pane
+then:
+  - she is asked "v4 is waiting for approval from Priya. You edited it. Restart the approval?"
+  - Restart approval stops the old ask and asks Priya again on v4; Keep it leaves it waiting
+  - read back: after Restart approval, v4's approval shows a new ask to Priya
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.closing-the-tab-after-edits
+rules: [legal-document.edit-in-place.r.restart-approval-after-a-closed-tab]
+case: time
+states: [legal-document.s.live]
+given:
+  - v4 of the Northwind NDA is waiting for approval from Priya
+  - Ana types into v4 and it saves
+when: Ana closes the browser tab
+then:
+  - what Ana is asked, and when, waits on q.legal-document-restart-approval-on-tab-close
+  - Priya's ask on v4 is unchanged until Ana answers
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -410,9 +525,11 @@ proof: none
 | legal-document.edit-in-place~legal-activity.l.request | legal-activity.l.request | keep | the request keeps its thread and gains at most one "edited <title> in place" line per person per document per 10 minutes | legal-document.edit-in-place.r.each-save-records-its-editor | decided | see legal-document.edit-in-place.r.each-save-records-its-editor |
 
 ## 5. People part way through
-None: typing puts nobody into a wait and takes nobody out of one. A document out for signature is
-read only (legal-document.edit-in-place.r.a-read-only-document-says-why), so its signers are never
-sent words that changed under them.
+None: typing does not touch an approval waiting on the version, and puts nobody into a wait. Leaving
+after edits asks the person whether to ask the approvers again
+(legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval). A document out for
+signature is read only (legal-document.edit-in-place.r.a-read-only-document-says-why), so its signers
+are never sent words that changed under them.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -435,6 +552,7 @@ sent words that changed under them.
 | legal-document.edit-in-place.t.save-line | screen.request-page.live-doc | Saving… while words are sent and Saved once written, quietly in the page's corner; nothing at rest | the words go to the live doc only; no version is made until Save as Version | legal-document.edit-in-place.r.typing-makes-no-version | yes |
 | legal-document.edit-in-place.t.clash | screen.request-page.live-doc-clash | "Someone else changed a paragraph you were editing. Your words are still on the page." with Use theirs and Keep mine | Keep mine writes over the other person's words; Use theirs drops this person's | legal-document.edit-in-place.r.a-clash-asks-whose-words-stay | yes |
 | legal-document.edit-in-place.t.lost | screen.request-page.live-doc | "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost." or "This document was deleted while you were editing, so the words typed since the last save are lost." | the page stops taking typing; the words are not kept | legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost | yes |
+| legal-document.edit-in-place.t.restart-approval | screen.request-page.restart-approval-prompt | "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it | Restart approval withdraws the waiting ask, telling the approvers, then asks the same people again on the same version; Keep it changes nothing | legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval | no |
 | legal-document.edit-in-place.t.read-only | screen.request-page.read-only-reason | the reason line, such as "Only the legal team edits this document." | nothing can be typed into the version on show | legal-document.edit-in-place.r.a-read-only-document-says-why | yes |
 
 ## 8. Open questions
@@ -544,5 +662,60 @@ door: one-way
 who: the PM, relayed by Vinay Khatri
 status: answered
 answer: the first option — pm:answers.md "Is the text kept, offered for copying, or lost? >>> lost". Carried by dec.2026-11-03.words-a-save-cannot-take-are-lost
+level: edge
+```
+
+```question
+id: q.legal-document-toolbar
+blocks: [legal-document.edit-in-place.r.paragraphs-and-headings-only]
+ask: Should the document have a formatting toolbar over it, as the reference artifact shows?
+options: [yes: Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, indent, alignment, Show changes and Track changes (recommended); no toolbar: style only from the words around]
+recommended: yes: Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, indent, alignment, Show changes and Track changes
+default_if_no_answer: yes: Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, indent, alignment, Show changes and Track changes
+door: two-way
+who: Vinay Khatri, who owns Intake
+status: answered
+answer: the first option — pm:answers.md "we need this edit options in the up toolbar". Carried by dec.2026-11-04.tracked-changes-are-saved-with-the-document
+level: main
+```
+
+```question
+id: q.legal-document-typed-text-before-upload
+blocks: [legal-document.edit-in-place.r.typed-text-stays-on-its-version]
+ask: Words typed in place make no version. When a new version is uploaded, what becomes of the words typed into the version before?
+options: [keep it on that version, with no new version (recommended); make a version of its own first; lose it]
+recommended: keep it on that version, with no new version
+default_if_no_answer: wait
+door: one-way
+who: the PM, relayed by Vinay Khatri
+status: answered
+answer: the first option — pm:answers.md "no new version for the edit but it should save it for that edit". Carried by dec.2026-11-04.typed-text-stays-on-its-version
+level: main
+```
+
+```question
+id: q.legal-document-restart-approval-on-leave
+blocks: [legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval]
+ask: Save as Version is gone. When is in-place editing done, so the person is asked whether to restart an approval waiting on the version they edited?
+options: [when they leave the document after edits (recommended); after each pause in typing; never]
+recommended: when they leave the document after edits
+default_if_no_answer: wait
+door: one-way
+who: the PM, relayed by Vinay Khatri
+status: answered
+answer: the first option — pm:answers.md "when user is done editing and that version is waiting for approval, then ask the user to restart the approval". Carried by dec.2026-11-04.leaving-after-edits-asks-to-restart-an-approval
+level: main
+```
+
+```question
+id: q.legal-document-restart-approval-on-tab-close
+blocks: [legal-document.edit-in-place.r.restart-approval-after-a-closed-tab]
+ask: When a person closes the browser tab (or reloads) after editing a version waiting for approval, our own question cannot show. What then?
+options: [ask it the next time they open that request (recommended); don't ask; show the browser's own "leave page?" warning]
+recommended: ask it the next time they open that request
+default_if_no_answer: wait
+door: one-way
+who: the PM, relayed by Vinay Khatri
+status: open
 level: edge
 ```

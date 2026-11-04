@@ -77,7 +77,7 @@ The request row's own answer is a cascade, which the PM closed again in as many 
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Download a version as a Word file with the comments the person may read](../../answers/legal-document-download.md), [Type into a request's document on the request page](../../answers/legal-document-edit-in-place.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Reclaim an editor session as a new version](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Save a document's live doc as its next version](../../answers/legal-document-save-version.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
+**What happens when someone acts on it:** [Accept or reject the tracked changes in a request's document](../../answers/legal-document-accept-reject-change.md), [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Download a version as a Word file with the comments the person may read](../../answers/legal-document-download.md), [Type into a request's document on the request page](../../answers/legal-document-edit-in-place.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Clavia proposes edits to a request's document from a chat](../../answers/legal-document-propose-edits-by-chat.md), [Reclaim an editor session as a new version](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Save a document's live doc as its next version](../../answers/legal-document-save-version.md), [Track the changes typed into a request's document](../../answers/legal-document-track-changes.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -106,6 +106,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | started by | runs | full answer |
 |---|---|---|
+| Clavia (agent) (`actor.clavia`) | legal-document.propose-edits-by-chat | [open](../../answers/legal-document-propose-edits-by-chat.md) |
 | Editor connector (outside) (`actor.editor-connector`) | legal-document.reclaim-as-version | [open](../../answers/legal-document-reclaim-as-version.md) |
 
 <!-- made by build.py: end -->
@@ -358,6 +359,9 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | merge | n/a: two documents are never merged; a comparison of two of them is a third row of its own kind | be:entities/ENTITY_TYPE/legal_document_5.json "comparison" |
 | save a version | legal-document.save-version | pm:answers.md "Save as Version in the version menu freezes it as the next version" |
 | type into it in place | legal-document.edit-in-place | pm:answers.md "the document is typed into directly, as in the reference, with no Edit, Save or Cancel button" |
+| track the changes typed | legal-document.track-changes | pm:answers.md "track changes will track our manual changes when on" |
+| accept or reject a tracked change | legal-document.accept-reject-change | pm:answers.md "the show changes will show the changes done by agent with a prompt to accept and reject those changes" |
+| Clavia proposes edits from a chat | legal-document.propose-edits-by-chat | pm:answers.md "Both: Clavia may propose edits to a request's document from the request page's Ask chat and from the main New Chat" |
 | compare | n/a: `Legal Document \| Compare` writes a comparison row. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_7.json "Legal Document \| Compare" |
 | approve | n/a: `Legal Document \| Approval` writes the approval onto a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "Legal Document \| Approval" |
 | send for signature | n/a: `Legal Intake \| Signing` sets the signing state and the lock. Its page is owed and not written yet; it also writes the request, so the request's own page names the fields it sets there | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_12.json "Legal Intake \| Signing" |

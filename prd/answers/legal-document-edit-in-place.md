@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "the newest version's paragraphs and headings, typed into where they stand in the Word file's own look, with a small toolbar over selected words and a quiet Saving… / Saved in the corner, then Saving… and Saved" on Request page (the document pane, in place of the version's preview, for a lawyer or a legal admin on the newest version of a document with a live doc that is not locked, not a comparison and not open in Word); "Someone else changed a paragraph you were editing., with Use theirs and Keep mine" on Request page (the line above the live doc, when a save is refused because someone else changed the same paragraph first).
+- **Started from:** "the newest version's paragraphs and headings, typed into where they stand in the Word file's own look, with Saving… / Saved in the pane's header" on Request page (the document pane, in place of the version's preview, for a lawyer or a legal admin on the newest version of a document with a live doc that is not locked, not a comparison and not open in Word); "Someone else changed a paragraph you were editing., with Use theirs and Keep mine" on Request page (the line above the live doc, when a save is refused because someone else changed the same paragraph first); "Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre, Align right" on Request page (target, no code yet: a toolbar above the live doc, drawn for a lawyer or a legal admin while the document can be typed into); "v<n> is waiting for approval from <names>. You edited it. Restart the approval?, with Restart approval and Keep it" on Request page (target, no code yet: a dialog when a person who typed into a version waiting for approval leaves the document).
 - **Where the code starts it:** `screen.request-page.live-doc`.
-- **Its own rules:** 11 (8 decided, 3 unknown).
+- **Its own rules:** 14 (10 decided, 4 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep; legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -29,6 +29,17 @@ an upload or Word does (legal-document.add, legal-document.reclaim-as-version); 
 edited last on the document, and editing adds one line to the request's Activity per person per
 document per 10 minutes, through `Legal Document | Record Edit`. Words a save can never take (over
 4 MB, or the document was deleted) are lost, and the page says so.
+
+A toolbar sits over the page (asked for on 2026-11-04): Undo, Redo, Bold, Italic, Underline,
+Strikethrough, Highlight, Decrease and Increase indent, Align left, centre and right, then Show
+changes and Track changes, and a More menu with Accept all, Reject all and Show clean copy. Track
+changes is legal-document.track-changes: on, people's edits are marked in blue; off, typing goes in
+plain and people's marks are not drawn. Show changes lists Clavia's changes, and it and the ⋯ menu,
+which also settles people's tracked edits, are legal-document.accept-reject-change. Two things are decided and not built yet: words typed into a
+version stay on it when an upload replaces the text
+(legal-document.edit-in-place.r.typed-text-stays-on-its-version), and leaving a document after
+editing a version that waits for approval asks whether to restart the approval
+(legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval).
 
 (from [part-4-requests/legal-document/edit-in-place.md](../part-4-requests/legal-document/edit-in-place.md))
 
@@ -61,9 +72,9 @@ document per 10 minutes, through `Legal Document | Record Edit`. Words a save ca
 - Example legal-document.edit-in-place.x.a-requester-reads-why: Given Priya is on RQ-1750's deal team on the business side, with no Legal or Admin app role. When Priya opens the Northwind NDA on the request page. Then the document shows as before, not editable; one line above it reads "Only the legal team edits this document.".
 - Example legal-document.edit-in-place.x.a-signed-document-is-read-only: Given the Northwind NDA is signed. When Ana opens its newest version. Then nothing on it is editable; the line above it reads "Out for signature or signed, so it is read only.".
 
-#### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor; tables and images are shown, not edited
-**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; there **shall** be no formatting toolbar: the words take their style only from the words around them (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words), and nothing **shall** sit over the page; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
-- Status: decided; open: q.legal-document-edit-in-place-what-is-editable.
+#### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
+**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
+- Status: decided; open: q.legal-document-edit-in-place-what-is-editable, q.legal-document-toolbar.
 - Example legal-document.edit-in-place.x.a-table-stays-as-it-is: Given the Northwind NDA's newest version has a fee table under its payment clause. When Ana clicks into the table, then presses Enter at the end of the bold words "Payment terms:" above it and types "Late fees". Then the table cannot be typed into; Enter starts a new paragraph under "Payment terms:", and "Late fees" is bold, as the words it was typed next to; read back: after the page is opened again, the new paragraph is there, bold, between "Payment terms:" and the table.
 
 #### legal-document.edit-in-place.r.a-clash-asks-whose-words-stay · Two people changing one paragraph are asked whose words stay
@@ -91,6 +102,21 @@ document per 10 minutes, through `Legal Document | Record Edit`. Words a save ca
 **While** someone has the document open in Word, **the system shall** keep it read only on the request page, with the line "Open in Word by <names>. Edit it there, or wait until it comes back."
 - Status: unknown; open: q.legal-document-edit-in-place-while-in-word.
 - Example legal-document.edit-in-place.x.open-in-word-elsewhere: Given Roger has the Northwind NDA open in Word. When Ana opens it on the request page. Then it is read only, under the line "Open in Word by Roger. Edit it there, or wait until it comes back."; read back: once Roger's Word copy comes back as a version, Ana reloads the request page and can type into it.
+
+#### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
+**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them; that version **shall** then show "Edited in place by <name>" and **shall** open and compare as "v<n> with edits". Not built yet.
+- Status: decided; open: q.legal-document-typed-text-before-upload.
+- Example legal-document.edit-in-place.x.an-upload-after-typing: Given the Northwind NDA's newest version is v4, and Ana changed "two years" to "three years" in it in place. When Roger uploads v5 from the counterparty. Then the version menu ends at v5; no other version was added; v4 shows "Edited in place by Ana"; read back: opening v4 shows "three years", and Compare offers "v4 with edits".
+
+#### legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval · Leaving after editing a version that waits for approval asks whether to restart it
+**When** a person who typed into a version leaves the document (closes the pane, switches to another document or version, or leaves the page) and that version has an approval waiting, **the system shall** ask "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it; Restart approval **shall** withdraw the waiting ask, which tells the approvers it was withdrawn, and then ask the same people again on the same version, both through `Legal Document | Approval`, and Keep it **shall** change nothing. A person who leaves without typing **shall not** be asked. Not built yet.
+- Status: decided; open: q.legal-document-restart-approval-on-leave.
+- Example legal-document.edit-in-place.x.leaving-asks-to-restart-the-approval: Given v4 of the Northwind NDA is waiting for approval from Priya; Ana types into v4 and it saves. When Ana closes the document pane. Then she is asked "v4 is waiting for approval from Priya. You edited it. Restart the approval?"; Restart approval stops the old ask and asks Priya again on v4; Keep it leaves it waiting; read back: after Restart approval, v4's approval shows a new ask to Priya.
+
+#### legal-document.edit-in-place.r.restart-approval-after-a-closed-tab · A person who closes the tab or reloads after editing a version waiting for approval
+**When** a person who typed into a version that has an approval waiting closes the browser tab or reloads the page, so the page's own question cannot show, **the system shall** do what q.legal-document-restart-approval-on-tab-close decides. Not built yet.
+- Status: unknown; open: q.legal-document-restart-approval-on-tab-close.
+- Example legal-document.edit-in-place.x.closing-the-tab-after-edits: Given v4 of the Northwind NDA is waiting for approval from Priya; Ana types into v4 and it saves. When Ana closes the browser tab. Then what Ana is asked, and when, waits on q.legal-document-restart-approval-on-tab-close; Priya's ask on v4 is unchanged until Ana answers.
 
 ## 3. What happens to linked things
 
@@ -122,7 +148,7 @@ History types it writes, and the triggers that listen to them:
 - **changed-while-open**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
 - **copy**: n/a, typing copies nothing; the live doc keeps its id.
 - **deleted-link**: [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
-- **empty-input**: [legal-document.edit-in-place.r.paragraphs-and-headings-only](../part-4-requests/legal-document/edit-in-place.md) · The page edits like a word processor; tables and images are shown, not edited (decided; open: q.legal-document-edit-in-place-what-is-editable).
+- **empty-input**: [legal-document.edit-in-place.r.paragraphs-and-headings-only](../part-4-requests/legal-document/edit-in-place.md) · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited (decided; open: q.legal-document-edit-in-place-what-is-editable, q.legal-document-toolbar).
 - **input-while-busy**: [legal-document.edit-in-place.x.typing-while-it-saves](../part-4-requests/legal-document/edit-in-place.md). Given Ana's change to the term clause is being saved. When Ana keeps typing in the next paragraph before Saved shows. Then nothing she typed is lost; the next paragraph is sent by the following save; read back: after a reload both paragraphs show her words.
 - **outside**: [legal-document.edit-in-place.x.a-signed-document-is-read-only](../part-4-requests/legal-document/edit-in-place.md). Given the Northwind NDA is signed. When Ana opens its newest version. Then nothing on it is editable; the line above it reads "Out for signature or signed, so it is read only.".
 - **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
@@ -132,7 +158,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 8. Where the screen says something else
 
-None: no row on its page says the screen and the system disagree.
+- screen.request-page.restart-approval-prompt shows: "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it. What really happens: Restart approval withdraws the waiting ask, telling the approvers, then asks the same people again on the same version; Keep it changes nothing (rule [legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval](../part-4-requests/legal-document/edit-in-place.md)).
 
 ## 9. Rules on other pages that decide part of this
 
@@ -146,8 +172,12 @@ None.
 - [q.legal-document-edit-saving](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): When someone types into the newest version of a request's document on the request page, when do the words reach the stored document, and how does it become a version? If no answer: wait.
 - [q.legal-document-edit-who-may](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Who may type into a request's document in place, and save it as a version? If no answer: wait.
 - [q.legal-document-edit-who-may-team](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Who may edit a document inline? The artifact suggests the legal team and admin. If no answer: wait.
+- [q.legal-document-restart-approval-on-leave](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Save as Version is gone. When is in-place editing done, so the person is asked whether to restart an approval waiting on the version they edited? If no answer: wait.
+- [q.legal-document-restart-approval-on-tab-close](../part-4-requests/legal-document/edit-in-place.md) (one-way door, open): When a person closes the browser tab (or reloads) after editing a version waiting for approval, our own question cannot show. What then? If no answer: wait.
+- [q.legal-document-typed-text-before-upload](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Words typed in place make no version. When a new version is uploaded, what becomes of the words typed into the version before? If no answer: wait.
 - [q.legal-document-edit-in-place-clash](../part-4-requests/legal-document/edit-in-place.md) (two-way door, open): When two people change the same paragraph, the service refuses the second save. What should the second person see, and what when a save fails for any other reason? If no answer: keep their words on the page, mark the paragraph, and offer Use theirs or Keep mine, while any other failure says Not saved with the reason and a Try again.
 - [q.legal-document-edit-in-place-what-is-editable](../part-4-requests/legal-document/edit-in-place.md) (two-way door, answered): Typing in place works on the live doc's blocks. Which blocks may be typed into, and what happens to a paragraph's bold or links once it is changed (a changed paragraph is written back as plain words), or to a paragraph that is emptied? If no answer: paragraphs and headings only, as plain words, where a changed paragraph loses its own bold and links, Enter does not split one, an emptied paragraph is written empty, and tables are changed in Word.
 - [q.legal-document-edit-in-place-while-in-word](../part-4-requests/legal-document/edit-in-place.md) (two-way door, open): While someone has the document open in Word, should it also be typed into on the request page, so both work at once? If no answer: no: read only on the request page while it is open in Word, as the reference does.
+- [q.legal-document-toolbar](../part-4-requests/legal-document/edit-in-place.md) (two-way door, answered): Should the document have a formatting toolbar over it, as the reference artifact shows? If no answer: yes: Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, indent, alignment, Show changes and Track changes.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -23,8 +23,10 @@ import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
 import { compareInput, compareWork, type CompareWork } from '@/clavia/intake/compareRun'
 import { ComparePendingRow, CompareWorkCard } from '@/clavia/intake/CompareWork'
-import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
+import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
+import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import { keptRestarts, restartKey, restartQuestion, shouldAskRestart, sortKept, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
@@ -167,6 +169,7 @@ import {
   useDeleteRequest,
   useChangeDocument,
   useCompareDocuments,
+  useRestartApproval,
   editBlockedBy,
   unresolvedComments,
   counterpartyEdit,
@@ -1196,8 +1199,20 @@ export default function RequestPage() {
   const tab = at0.tab
   const docId = at0.doc ?? null
   const vi = at0.v != null ? at0.v - 1 : null
-  const moveTo = (patch: Partial<RequestUrlState<Tab>>, replace = false) =>
+  // LB-460: the version this person typed into during this visit, and what leaving it does
+  // (`leaveRef`, set below once the documents are read): ask to restart its waiting approval
+  const editedRef = useRef<EditedVersion | null>(null)
+  const leaveRef = useRef<(proceed: () => void) => void>((proceed) => proceed())
+  const go = (patch: Partial<RequestUrlState<Tab>>, replace = false) =>
     setParams((p) => writeRequestUrl(p, { ...readRequestUrl(p, TAB_KEYS, 'summary'), ...patch }, 'summary'), { replace })
+  // switching to another document or version leaves the one typed into: that may ask first
+  const moveTo = (patch: Partial<RequestUrlState<Tab>>, replace = false) => {
+    // against what is on screen: no doc in the address is the first one, and no version the latest
+    const shown = shownRef.current
+    const leaving = (patch.doc != null && patch.doc !== shown.docId) || ('v' in patch && (patch.v ?? shown.latest) !== shown.index)
+    if (leaving && editedRef.current) leaveRef.current(() => go(patch, replace))
+    else go(patch, replace)
+  }
   const setTab = (t: Tab) => moveTo({ tab: t })
   const setVi = (i: number | null) => moveTo({ v: i == null ? undefined : i + 1 }, true)
   const [docHidden, setDocHidden] = useState(false)
@@ -1223,6 +1238,12 @@ export default function RequestPage() {
   // `draft` lives HERE rather than inside the pane because the selection gesture that starts
   // one happens in the document, which is the pane's sibling, not its child.
   const [cmtPane, setCmtPane] = useState(false)
+  // Show changes in the live doc (LB-76): its list sits where the comments do, one at a time
+  const [chgPane, setChgPane] = useState(false)
+  useEffect(() => {
+    if (cmtPane) setChgPane(false)
+  }, [cmtPane])
+  const [chgSlot, setChgSlot] = useState<HTMLElement | null>(null)
   const [draft, setDraft] = useState<CommentDraft | null>(null)
   // The page element the quote is searched in, and the box it scrolls inside. Two refs because
   // the highlight is measured in one and scrolled in the other.
@@ -1418,6 +1439,161 @@ export default function RequestPage() {
         })
       : null
   const typesHere = !!doc?.artifactId && !!ver && editWhy === null
+  // EVERYONE SEES THE TRACKED CHANGES (LB-76 step 1). The marks live in the live doc, not in
+  // the Word file, so a reader outside legal on the newest version is shown the live doc, read
+  // only, instead of the Word preview. A live doc that cannot be read falls back to the preview.
+  const [liveUnreadable, setLiveUnreadable] = useState<Set<string>>(() => new Set())
+  const readsLive =
+    !legal &&
+    !signedIn.loading &&
+    !!doc?.artifactId &&
+    !!ver &&
+    at === latestI &&
+    !isComparisonDoc(doc) &&
+    !isRedlineVersion(ver) &&
+    !liveUnreadable.has(doc.artifactId)
+
+  // ASK TO RESTART AN APPROVAL AFTER EDITING (LB-460, legal-document.edit-in-place.r.leaving-after-
+  // edits-asks-to-restart-an-approval). A save that wrote words marks the version typed into, by
+  // its stored place in the document's list, and when. Leaving it (closing the pane, switching
+  // document or version) first saves what is typed, and when that version has an approval that
+  // was asked before those words were saved, asks "v<n> is waiting for approval from <names>. You
+  // edited it. Restart the approval?". One question at a time: while one is open (or being
+  // decided) nothing starts another. The question is also kept in this browser (`restartKey`,
+  // its value the time of the save): when the page cannot ask (the tab closed, or the reader went
+  // to another page of the app, which this router cannot hold back), it is asked the next time
+  // this person opens the request (`sortKept`). Answering forgets it.
+  const liveHandle = useRef<LiveDocHandle>(null)
+  const { restartApproval } = useRestartApproval()
+  type RestartQuestion = { e: EditedVersion; pending: PendingAsk; label: string; then?: () => void; busy?: boolean; error?: string }
+  const [restart, setRestartShown] = useState<RestartQuestion | null>(null)
+  // read at once by leaving and by a late save, which run between renders
+  const restartRef = useRef<RestartQuestion | null>(null)
+  const setRestart = (q: RestartQuestion | null) => {
+    restartRef.current = q
+    setRestartShown(q)
+  }
+  const deciding = useRef(false)
+  const storeKey = (e: Pick<EditedVersion, 'docId' | 'version'>) => (signedIn.userId ? restartKey(signedIn.userId, e) : null)
+  const forget = (e: EditedVersion) => {
+    const cur = editedRef.current
+    if (cur && cur.docId === e.docId && cur.version === e.version) editedRef.current = null
+    const k = storeKey(e)
+    try {
+      if (k) window.localStorage.removeItem(k)
+    } catch {
+      // storage refused: nothing kept to forget
+    }
+  }
+  /** A version by its stored place in its document's list, and how the page names it ("v3"). */
+  const versionAt = (e: Pick<EditedVersion, 'docId' | 'version'>) => {
+    const d = docs.find((x) => x.id === e.docId)
+    const i = d ? d.versions.findIndex((v, j) => ((v as LiveVersion).position ?? j + 1) === e.version) : -1
+    return d && i >= 0 ? { v: d.versions[i] as LiveVersion, label: `v${i + 1}` } : null
+  }
+  // what is on screen now, for leaving and for a save that lands after the version was left
+  const shownRef = useRef({ docId: '', index: 0, position: 0, latest: 0, hidden: false })
+  shownRef.current = { docId: doc?.id ?? '', index: at + 1, position: ver ? (ver.position ?? at + 1) : 0, latest: doc?.versions.length ?? 0, hidden: docHidden }
+  leaveRef.current = (proceed) => {
+    // a question open, or one being decided: that is the one (a late save does not start another)
+    if (restartRef.current || deciding.current) return
+    deciding.current = true
+    void (async () => {
+      // what is typed and not saved yet is saved first: it may be the first edit
+      try {
+        await liveHandle.current?.flush()
+      } catch {
+        // a failed save says so on the page; leaving goes on
+      }
+      deciding.current = false
+      const e = editedRef.current
+      const found = e ? versionAt(e) : null
+      const pending = found?.v.pending
+      if (!e || !found || !pending || !shouldAskRestart({ legal, edited: e, docId: e.docId, version: e.version, pending })) {
+        if (e) forget(e)
+        proceed()
+        return
+      }
+      setRestart({ e, pending, label: found.label, then: proceed })
+    })()
+  }
+  const wroteInto = (e: EditedVersion) => {
+    editedRef.current = e
+    const k = storeKey(e)
+    try {
+      if (k) window.localStorage.setItem(k, String(e.editedAt))
+    } catch {
+      // not kept: the page still asks when the reader leaves it here
+    }
+    // the save landed after the reader had already left that version (Back, say): ask now
+    const s = shownRef.current
+    if (s.hidden || s.docId !== e.docId || s.position !== e.version) leaveRef.current(() => undefined)
+  }
+  // Back or Forward to another document or version goes past `moveTo`: asked once it has happened
+  useEffect(() => {
+    const e = editedRef.current
+    if (!e) return
+    const s = shownRef.current
+    if (s.hidden || s.docId !== e.docId || s.position !== e.version) leaveRef.current(() => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc?.id, at, docHidden])
+  // questions kept from an earlier visit (the tab was closed after editing): decided once the
+  // documents and their versions are read, and asked on opening
+  const keptDone = useRef(false)
+  useEffect(() => {
+    if (keptDone.current || !legal || !signedIn.userId || docsLoading || !docRows || restartRef.current) return
+    let entries: [string, string | null][] = []
+    try {
+      entries = Object.keys(window.localStorage).map((k) => [k, window.localStorage.getItem(k)])
+    } catch {
+      keptDone.current = true
+      return
+    }
+    const kept = sortKept(
+      keptRestarts(entries, signedIn.userId),
+      Date.now(),
+      (e) => {
+        if (!docs.some((d) => d.id === e.docId)) return 'other'
+        const found = versionAt(e)
+        return found ? (found.v.pending ?? null) : 'unknown'
+      },
+      legal,
+    )
+    kept.forget.forEach(forget)
+    if (kept.ask) {
+      const found = versionAt(kept.ask.e)
+      if (found) setRestart({ ...kept.ask, label: found.label })
+    }
+    if (kept.ask || !kept.wait) keptDone.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docs, docsLoading, docRows, legal, signedIn.userId])
+  /** The answer: Restart approval withdraws the waiting ask and asks the same people again; Keep it changes nothing. */
+  const answerRestart = async (again: boolean) => {
+    const q = restartRef.current
+    if (!q || q.busy) return
+    if (again) {
+      setRestart({ ...q, busy: true, error: undefined })
+      try {
+        await restartApproval(q.e.docId, q.e.version, q.pending, q.label)
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`The approval of ${q.label} was asked again`)
+      } catch (failure) {
+        setRestart({ ...q, busy: false, error: failureMessage(failure, 'The approval could not be restarted.') })
+        return
+      }
+    }
+    forget(q.e)
+    setRestart(null)
+    q.then?.()
+  }
+  /** After a failed restart: leave (or close) without it, the failure already said. */
+  const leaveWithoutRestart = () => {
+    const q = restartRef.current
+    if (!q) return
+    forget(q.e)
+    setRestart(null)
+    q.then?.()
+  }
 
   const comments = useMemo(() => commentRows ?? [], [commentRows])
   // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
@@ -1440,7 +1616,7 @@ export default function RequestPage() {
   // A VERSION WITH NO TEXT TAKES COMMENTS, BUT NOT ANCHORED ONES. One document on this tenant
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
-  const anchorable = typesHere || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length)
+  const anchorable = typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length)
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
@@ -1539,7 +1715,9 @@ export default function RequestPage() {
    * press, and the comments live inside the pane it hides. `docs.length > 0` is `!paperless`,
    * written out because this runs above the early returns, before `paperless` is declared.
    */
-  const cmtFocus = cmtPane && !docHidden && docs.length > 0
+  // Show changes folds the request away the same way, so the document has the room
+  const chgOpen = chgPane && (typesHere || readsLive)
+  const cmtFocus = (cmtPane || chgOpen) && !docHidden && docs.length > 0
   // The fold, as motion (clavia.css "the comments fold, as one motion"). The pane stays mounted
   // until its close has played, and the request keeps the width it had while it slides out and
   // back, so its text never re-wraps on the way. The width is read in a layout effect because
@@ -1547,6 +1725,7 @@ export default function RequestPage() {
   // the grid's transition, and a transition starts at its FROM value, the width before the fold.
   // A resize while folded makes that width wrong, so the pin is dropped and read again next time.
   const cmtShown = useTrailing(cmtPane, FOLD_MS)
+  const chgShown = useTrailing(chgOpen, FOLD_MS)
   const leftPinned = useTrailing(cmtFocus, FOLD_MS)
   const [leftWidth, setLeftWidth] = useState<number | null>(null)
   useLayoutEffect(() => {
@@ -3012,7 +3191,7 @@ export default function RequestPage() {
         </div>
 
         {doc && ver && (
-          <section className={`rqp-right${cmtPane ? ' has-cmts' : ''}`}>
+          <section className={`rqp-right${cmtPane || chgOpen ? ' has-cmts' : ''}`}>
             <header className="rqp-bar">
               <div className="rqp-bar-l">
                 {/* shown only on a narrow page, where the document lies over the details */}
@@ -3098,10 +3277,14 @@ export default function RequestPage() {
                     className="rqp-fold"
                     type="button"
                     aria-label="Close the document"
-                    onClick={() => {
-                      setCmtPane(false)
-                      setDocHidden(true)
-                    }}
+                    onClick={() =>
+                      // closing the pane leaves the version typed into: that may ask first (LB-460)
+                      leaveRef.current(() => {
+                        setCmtPane(false)
+                        setChgPane(false)
+                        setDocHidden(true)
+                      })
+                    }
                   >
                     <I d={X_D} />
                   </button>
@@ -3142,6 +3325,37 @@ export default function RequestPage() {
                     pageRef={pageRef}
                     onActivity={() => refresh(ENTITY.legalActivity)}
                     onSaveLine={setSaveLine}
+                    handle={liveHandle}
+                    onWrote={() => wroteInto({ docId: doc.id, version: ver.position ?? at + 1, editedAt: Date.now() })}
+                    userId={signedIn.userId}
+                    userName={signedIn.name}
+                    canResolve={legal}
+                    showChanges={chgOpen}
+                    onShowChanges={(on) => {
+                      setChgPane(on)
+                      if (on) setCmtPane(false)
+                    }}
+                    changesSlot={chgSlot}
+                  />
+                ) : readsLive && doc.artifactId ? (
+                  <LiveDocEditor
+                    key={`ro:${doc.id}:${doc.versions.length}`}
+                    readOnly
+                    artifactId={doc.artifactId}
+                    documentId={doc.id}
+                    docxUrl={docxUrl}
+                    pageRef={pageRef}
+                    userId={signedIn.userId}
+                    showChanges={chgOpen}
+                    onShowChanges={(on) => {
+                      setChgPane(on)
+                      if (on) setCmtPane(false)
+                    }}
+                    changesSlot={chgSlot}
+                    onUnavailable={() => {
+                      const id = doc.artifactId
+                      if (id) setLiveUnreadable((s) => new Set(s).add(id))
+                    }}
                   />
                 ) : showDocx && docxUrl ? (
                   <div className="rqp-docx" ref={pageRef}>
@@ -3172,7 +3386,9 @@ export default function RequestPage() {
                 </>
                 )}
               </div>
-              {cmtShown && (
+              {/* the changes column, filled by the editor (its change cards); in the comments' place */}
+              {chgShown && !cmtPane && <aside className="rqp-cpanel rqp-tc-pane" aria-label="Changes" ref={setChgSlot} />}
+              {cmtShown && !chgOpen && (
                 <CommentsPane
                   documentId={doc.id}
                   version={at + 1}
@@ -3655,6 +3871,46 @@ export default function RequestPage() {
           onConfirm={() => void addThenPost(addFirst)}
           onClose={() => setAddFirst(null)}
         />
+      )}
+
+      {restart && (
+        <ClaviaDialog
+          label="Restart the approval?"
+          className="pb-confirm"
+          role="alertdialog"
+          busy={restart.busy}
+          backdrop={false}
+          onClose={() => void answerRestart(false)}
+        >
+          {() => {
+            const words = restartQuestion(restart.label, restart.pending)
+            return (
+              <>
+                <h2 className="pb-dlg-t">{words.ask}</h2>
+                <p className="pb-confirm-lead">{words.line}</p>
+                {restart.error && (
+                  <p className="pb-confirm-lead" role="alert">
+                    {restart.error}
+                  </p>
+                )}
+                <footer className="pb-confirm-foot">
+                  {restart.error ? (
+                    <button className="pb-btn" type="button" onClick={leaveWithoutRestart}>
+                      {restart.then ? 'Leave without restarting' : 'Close'}
+                    </button>
+                  ) : (
+                    <button className="pb-btn" type="button" autoFocus disabled={restart.busy} onClick={() => void answerRestart(false)}>
+                      Keep it
+                    </button>
+                  )}
+                  <button className="pb-btn pb-btn--primary" type="button" disabled={restart.busy} onClick={() => void answerRestart(true)}>
+                    {restart.busy ? 'Restarting…' : restart.error ? 'Try again' : 'Restart approval'}
+                  </button>
+                </footer>
+              </>
+            )
+          }}
+        </ClaviaDialog>
       )}
 
       {confirmDelete && (
