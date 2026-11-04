@@ -80,7 +80,7 @@ None: no history rule names this action.
 - **deleted-link**: [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
 - **empty-input**: [legal-document.track-changes.r.every-edit-is-marked](../part-4-requests/legal-document/track-changes.md) · While Track changes is on, every edit is marked with who made it and when (decided; open: q.legal-document-track-changes-marks-manual-edits).
 - **outside**: n/a, the marks are saved by the same saves as the words, legal-document.edit-in-place.
-- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a mark is made as the person types and saved with the words a moment later.
 - **who-may**: [legal-document.track-changes.x.a-requester-sees-the-marks](../part-4-requests/legal-document/track-changes.md). Given Ana's change of "two years" to "three years" is saved as tracked, and Clavia proposed a liability cap. When Priya, who asked for the request and has no Legal role, opens the document. Then Priya reads "three years" as plain text, with "two years" hidden; Clavia's liability cap is drawn as Clavia's marked change; Priya can neither type nor accept or reject.
 
@@ -91,7 +91,7 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
-- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 
 ## 10. Open questions on the way
 
@@ -99,7 +99,6 @@ None: no history rule names this action.
 - [q.legal-document-track-changes](../part-4-requests/legal-document/track-changes.md) (one-way door, answered): What does Track changes do on a request's document? If no answer: wait.
 - [q.legal-document-track-changes-marks-manual-edits](../part-4-requests/legal-document/track-changes.md) (one-way door, answered): What does Track changes do with people's own edits, and what happens to the blue marks when it is turned off? If no answer: wait.
 - [q.legal-document-track-changes-who-sees](../part-4-requests/legal-document/track-changes.md) (one-way door, answered): Who sees tracked changes, who may accept or reject them, and is Track changes on by default? If no answer: wait.
-- [q.legal-document-edit-in-place-clash](../part-4-requests/legal-document/edit-in-place.md) (two-way door, open): When two people change the same paragraph, the service refuses the second save. What should the second person see, and what when a save fails for any other reason? If no answer: keep their words on the page, mark the paragraph, and offer Use theirs or Keep mine, while any other failure says Not saved with the reason and a Try again.
 - [q.legal-document-track-changes-off-hides-marks](../part-4-requests/legal-document/track-changes.md) (two-way door, answered): With Track changes off, are people's marks still drawn on the page? If no answer: no: people's marks are not drawn, inserted words read as plain text and deleted words are hidden, but they stay kept; Clavia's are always drawn.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 158. Full grid (every action x every link of its thing, in or out): 507 pairs, 415 not answered anywhere. The full grid is only counted.
+Required pairs: 157. Full grid (every action x every link of its thing, in or out): 507 pairs, 416 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -77,8 +77,7 @@ Required pairs: 158. Full grid (every action x every link of its thing, in or ou
 | legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |
 | legal-document.open-in-editor | legal-document.l.request | touches | keep legal-document.open-in-editor.r.a-requests-folder-is-made-once |
 | legal-document.propose-edits-by-chat | legal-document.l.artifact | touches | keep legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats |
-| legal-document.reclaim-as-version | legal-document.l.last-edited-by | touches | keep legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it |
-| legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
+| legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-session-close-makes-no-version |
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
 | legal-document.save-version | legal-activity.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-document.save-version | legal-document.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |

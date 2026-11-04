@@ -22,8 +22,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## 1. What it does
 
 **Removed on 2026-11-03** (dec.2026-11-03.save-as-version-is-removed): the editor saves as you type, so
-Save as Version is no longer in the version menu. Versions come from an upload (legal-document.add) and
-from Word (legal-document.reclaim-as-version). Versions saved before stay. What follows is the action as it was.
+Save as Version is no longer in the version menu. Versions come from an upload alone
+(legal-document.add); since 2026-11-05 a Word session makes none either
+(legal-document.reclaim-as-version.r.a-session-close-makes-no-version). Versions saved before stay. What follows is the action as it was.
 
 A lawyer or a legal admin picks Save as Version in a document's version menu. What they have typed in
 place and not yet saved is saved first (legal-document.edit-in-place). Then `Legal Document | Save

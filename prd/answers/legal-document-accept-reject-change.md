@@ -84,7 +84,7 @@ None: no history rule names this action.
 - **deleted-link**: [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
 - **empty-input**: [legal-document.accept-reject-change.x.nothing-to-review](../part-4-requests/legal-document/accept-reject-change.md). Given the Northwind NDA has Ana's own tracked edit and no change from Clavia. When Ana presses Show changes. Then the list says "No changes to review.".
 - **outside**: n/a, the result is saved by the same saves as typed words, legal-document.edit-in-place.
-- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a change waits for legal with no limit; nothing settles it by itself.
 - **who-may**: [legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change](../part-4-requests/legal-document/accept-reject-change.md) · Show changes lists Clavia's proposed changes; legal accepts or rejects each one (decided; open: q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only).
 
@@ -96,12 +96,11 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
-- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-document-manual-marks-settled-from-the-menu](../part-4-requests/legal-document/accept-reject-change.md) (one-way door, answered): How should manual tracked edits finally be kept or thrown away? If no answer: wait.
-- [q.legal-document-edit-in-place-clash](../part-4-requests/legal-document/edit-in-place.md) (two-way door, open): When two people change the same paragraph, the service refuses the second save. What should the second person see, and what when a save fails for any other reason? If no answer: keep their words on the page, mark the paragraph, and offer Use theirs or Keep mine, while any other failure says Not saved with the reason and a Try again.
 - [q.legal-document-show-changes](../part-4-requests/legal-document/accept-reject-change.md) (two-way door, answered): What does Show changes show, and how are changes settled? If no answer: a list of every open change, people's and Clavia's, each with Accept and Reject, and a More menu with Accept all, Reject all and Show clean copy.
 - [q.legal-document-show-changes-lists-clavias-only](../part-4-requests/legal-document/accept-reject-change.md) (two-way door, answered): Which changes does Show changes list for Accept and Reject? If no answer: only Clavia's proposed changes; people's own tracked marks are not listed, and Accept all and Reject all act on Clavia's changes.
 

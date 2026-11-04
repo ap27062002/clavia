@@ -157,7 +157,7 @@ sources:
 ```
 
 #### legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file · While a document is open in Word, the request page re-reads it on its own
-**While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so a version or a thread that comes back from Word (legal-document.reclaim-as-version) shows without a reload.
+**While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so an edit or a thread that comes back from Word shows without a reload (a session's edits land on the newest version's live doc, never as a version, legal-document.reclaim-as-version.r.a-session-close-makes-no-version).
 
 ```rule
 id: legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file
@@ -270,11 +270,11 @@ case: changed-while-open
 states: []
 given:
   - Ana has the Northwind NDA open in Word, and RQ-1052's page open in another tab
-  - Ana stops typing in Word, and after 10 minutes her text comes back as v4, "Edited in Word"
+  - Ana stops typing in Word, and her text is pulled onto v3, the newest version's live doc; no version is made
 when: Ana goes back to the request page's tab
 then:
-  - the page re-reads the documents, and v4 shows on the Northwind NDA without a reload
-  - read back: the version menu lists v4, and the comments pane holds any thread made in Word
+  - the page re-reads the documents, and the Northwind NDA's v3 shows her text without a reload
+  - read back: the version menu still ends at v3, and the comments pane holds any thread made in Word
 proof: none
 ```
 

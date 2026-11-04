@@ -103,7 +103,7 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 - [Type into a request's document on the request page](legal-document-edit-in-place.md) (`legal-document.edit-in-place`)
 - [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
 - [Clavia proposes edits to a request's document from a chat](legal-document-propose-edits-by-chat.md) (`legal-document.propose-edits-by-chat`)
-- [Reclaim an editor session as a new version](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
+- [Close an idle editor session](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
 - [Save a document's live doc as its next version](legal-document-save-version.md) (`legal-document.save-version`)
 - [Track the changes typed into a request's document](legal-document-track-changes.md) (`legal-document.track-changes`)
