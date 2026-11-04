@@ -400,7 +400,7 @@ sources:
   - pm:answers.md "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "due = Math.max(neededBy, floorMs)"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "due = Math.max(neededBy, existingDue)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.neededBy = onWorkingDay(e)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_26.json "set.neededBy = onWorkingDay(e)"
 ```
 
 **One rule now, where the old layer had two.** The resolving half was decided on the submit page and
