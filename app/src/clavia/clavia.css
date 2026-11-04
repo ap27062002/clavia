@@ -6534,6 +6534,16 @@ body > .cc-panel {
 :is(.cv-copilot-chat, .lb-ask-chat) .user-message [class*="group/user-message"] :is(p, li) { color: #201F1E; }
 /* the person's own message: a warm #F2F0EE bubble, not the platform's #F7F7F7 */
 :is(.cv-copilot-chat, .lb-ask-chat) .user-message [class*="group/user-message"] { background: #F2F0EE; }
+/* a message of files alone: its files, and no empty bubble under them (CopilotDock marks it, LB-443).
+   The bubble keeps only its hover row, pinned under the files: hovering the files shows the time,
+   as hovering a text message's bubble does. Copy and edit would act on the hidden stand-in, so
+   they stay hidden. */
+[data-own-composer="true"] [data-message-type="user"] [data-lb-no-words] {
+  position: absolute; inset-block-end: 0; inset-inline-end: 0; padding: 0; background: none;
+}
+[data-own-composer="true"] [data-message-type="user"] [data-lb-no-words] > :first-child,
+[data-own-composer="true"] [data-message-type="user"] [data-lb-no-words] > [class*="group-hover/user-message"] button { display: none; }
+[data-own-composer="true"] [data-message-type="user"] :hover ~ [data-lb-no-words] > [class*="group-hover/user-message"] { opacity: 1; }
 /* copy, like, dislike: 24px buttons in #6A6662, 2px apart, right under the reply */
 :is(.cv-copilot-chat, .lb-ask-chat) [data-test-id="message-actions"] button { color: #6A6662; }
 :is(.cv-copilot-chat, .lb-ask-chat) [data-test-id="message-actions"] button:hover { color: #201F1E; }
