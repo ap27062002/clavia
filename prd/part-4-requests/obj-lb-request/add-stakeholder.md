@@ -86,8 +86,7 @@ examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
   - fe:clavia/intake/RequestPage.tsx "const teamNames: TeamRow[] = ["
-  - fe:clavia/intake/RequestPage.tsx "role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx "role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx "...(assignee ? [{ name: assignee, role: '', remove: 'assignee' as const }] : []),"
   - fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}"
   - fe:clavia/intake/RequestPage.tsx "They asked for this request, so they stay on it."
   - fe:clavia/intake/RequestPage.tsx "...(r.deal_team ?? [])"
@@ -169,7 +168,7 @@ given:
   - Mo is a user of the app and is not on the deal team
 when: Priya opens the Deal Team tab today
 then:
-  - the tab lists Priya as "Has this request" and Ana as "Asked for it", worked out from the two fields the request already carries, and Raj under them with Account Executive · Business beside his name
+  - the tab lists Priya and Ana by name alone, with no line under either (the "Has this request" and "Asked for it" lines went at the PM's ask, LB-429), worked out from the two fields the request already carries, and Raj under them with Account Executive · Business beside his name
   - Raj's row carries a Remove and the rows for Priya and Ana do not, because only Raj is a deal-team row with an id the automation can take
   - the picker under the list offers Mo and leaves out Raj, because Raj is on the team already
   - on an unrouted request, where nobody owns it and nobody is on the deal team, the same tab lists one person; with none of the three it says nobody is on the request yet
