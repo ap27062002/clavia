@@ -1609,10 +1609,14 @@ export function CommentsPane({
   const [only, setOnly] = useState<CommentStatus | null>(null)
   const [withWho, setWithWho] = useState<Set<string>>(() => new Set())
 
-  const { here, elsewhere } = useMemo(
-    () => splitCommentsByVersion(comments, documentId, version, text),
-    [comments, documentId, version, text],
-  )
+  // Beside a document the pane holds the version on screen and nothing else: no other
+  // version's threads and no "On other versions" line (LB-441). The Comments tab still lists
+  // the document's every version, as it did.
+  const inTab = !!tab
+  const { here, elsewhere } = useMemo(() => {
+    const split = splitCommentsByVersion(comments, documentId, version, text)
+    return inTab ? split : { here: split.here, elsewhere: [] }
+  }, [comments, documentId, version, text, inTab])
   const focused = comments.find((c) => c.id === focusId)
   // Marked only when the thread belongs to the version ON SCREEN — a comment is never
   // re-anchored to another version — and only when that version has text at all. On a
