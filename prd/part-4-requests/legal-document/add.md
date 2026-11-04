@@ -174,7 +174,7 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload a New Version says <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
-| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx "<span>Upload a Word .docx</span>") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
+| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx "<span>Upload a Word .docx</span>"). A PDF stays refused here too: LB-473 asked, and the answer kept .docx only (pm:answers.md "keep .docx only, as decided") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 
 ## 8. Open questions
 
@@ -189,6 +189,19 @@ door: two-way
 who: Sujal Aggarwal
 status: answered
 answer: only Word .docx, and nothing stored is changed (pm:answers.md "yes it is aligned with the docx we will only take that")
+```
+
+```question
+id: q.legal-document-their-paper-stays-docx-only
+blocks: [legal-document.add.r.refuses-a-file-that-is-not-a-docx]
+ask: Counterparty paper often arrives as a PDF, and the reference's Their paper tile on the New Request form says Word or PDF (LB-473). Ours says Upload a Word .docx and takes nothing else, under q.legal-document-only-docx. Should Their paper take a PDF?
+options: [keep .docx only, as decided: editing, version compare, Word comments and signing all work on a .docx (recommended); take a PDF for Their paper only, stored as a read-only document; take a PDF and convert it to .docx on upload]
+recommended: keep .docx only, as decided: editing, version compare, Word comments and signing all work on a .docx
+default_if_no_answer: keep .docx only, as decided: editing, version compare, Word comments and signing all work on a .docx
+door: two-way
+who: Aashima Chopra
+status: answered
+answer: keep .docx only (pm:answers.md "keep .docx only, as decided"); the tile and the server stay as they are
 ```
 
 ```question
