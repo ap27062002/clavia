@@ -31,6 +31,7 @@ import {
   failureMessage,
   followerId,
   isLegalUser,
+  onLegalTeam,
   maySeeRequesterView,
   samePerson,
   stagePath,
@@ -298,9 +299,13 @@ export default function RequesterPortal() {
           <span>Lumen Legal</span>
         </span>
         <span className="rqo-as">Signed in as {submitter ?? 'the requester'}</span>
-        <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`)}>
-          Exit requester view
-        </button>
+        {/* Only Legal has a legal view to go back to (LB-442): anyone else would be sent straight
+            back here, so they are not offered the way out */}
+        {onLegalTeam(me) && (
+          <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`)}>
+            Exit requester view
+          </button>
+        )}
       </header>
       <main className="rqo-page">
         <div className="rqo-head">

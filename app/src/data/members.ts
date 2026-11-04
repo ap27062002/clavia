@@ -52,6 +52,38 @@ export function canEmail(
 export const LEGAL_TEAM_ID = '6ae6e719bb03e47586493e1c'
 
 /**
+ * On the Legal team: the team picks what an open request looks like
+ * (legal-request.r.roles-widen-who-may-read, dec.2026-11-01.teams-and-roles-decide-visibility).
+ * Legal gets the legal view; anyone else, Non-Legal, gets the requester view. The TEAM, not the
+ * Legal role: the role is Open in Word's test (`isLegalUser`), and a user can hold it off the team.
+ */
+export function onLegalTeam(me: { teamIds?: readonly string[] }): boolean {
+  return (me.teamIds ?? []).includes(LEGAL_TEAM_ID)
+}
+
+/**
+ * Which view an open request draws for the signed-in person (LB-442): `wait` while the session
+ * is read, `legal` for the Legal team, `requester` for anyone else. `unknown` when the session
+ * read failed and nothing is known of the person: an error, never taken as Non-Legal. No person
+ * and no error is still `wait` (a paused read). A failed refetch beside a session already read
+ * keeps the teams it read.
+ */
+export function requestView(me: {
+  loading: boolean
+  error?: unknown
+  userId?: string
+  teamIds?: readonly string[]
+}): 'wait' | 'legal' | 'requester' | 'unknown' {
+  if (me.loading) return 'wait'
+  if (onLegalTeam(me)) return 'legal'
+  // No person read yet and no error: the read is still on its way, only paused (react-query
+  // pauses a retry in a hidden tab and any read while offline, and then reports not loading).
+  // Still waiting, never Non-Legal.
+  if (!me.userId) return me.error ? 'unknown' : 'wait'
+  return 'requester'
+}
+
+/**
  * The Admin role of the app's Teams by Roles model (Admin, Senior, Junior), on orbit. Not the
  * workspace Admin roles in `ADMIN_ROLE_IDS`, and not the chat-sharing Admin in `CHAT_ROLES`.
  */
@@ -64,7 +96,7 @@ export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'
  * The Legal ROLE is not the team: a user can hold it without being on the team.
  */
 export function isLegalAdmin(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {
-  return (me.teamIds ?? []).includes(LEGAL_TEAM_ID) && (me.roleIds ?? []).includes(TEAM_ADMIN_ROLE_ID)
+  return onLegalTeam(me) && (me.roleIds ?? []).includes(TEAM_ADMIN_ROLE_ID)
 }
 
 /**

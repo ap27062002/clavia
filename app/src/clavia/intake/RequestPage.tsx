@@ -148,6 +148,7 @@ import {
   isLegalAdmin,
   canEmail,
   canWorkRequest,
+  requestView,
   useIntakeSettings,
   useEmailWhatChanged,
   useEmailCreate,
@@ -788,6 +789,19 @@ export default function RequestPage() {
   }, [requestKey, requestId, navigate])
   const { data: found, loading, error } = useRequest(requestKey)
   const r = found?.[0]
+
+  // THE TEAM PICKS THE VIEW (LB-442, legal-request.r.roles-widen-who-may-read): Legal gets this
+  // legal view, Non-Legal the requester view. Anyone not on the Legal team is sent there, and
+  // nothing of this page is drawn for them meanwhile (see the loader below). The server's reads
+  // are the boundary; this only decides which view a person is shown.
+  // A failed session read is an error, not Non-Legal: nobody is sent away on it (`requestView`).
+  const view = requestView(signedIn)
+  const legalView = view === 'legal'
+  const whoUnknown = view === 'unknown'
+  const toRequesterView = view === 'requester' && !!requestKey
+  useEffect(() => {
+    if (toRequesterView) navigate(`/intake/${requestKey}/requester`, { replace: true })
+  }, [toRequesterView, requestKey, navigate])
 
   // LB-342: the read's error is read too. A refused or failed documents read is not "No
   // documents yet" — see `docsView`.
@@ -1519,14 +1533,14 @@ export default function RequestPage() {
 
   // A circular loader in the middle of the page until the request is read (asked 2026-11-02);
   // the words stay as its label, for a screen reader
-  if (loading) {
+  if (loading || (!legalView && !whoUnknown)) {
     return (
       <div className="rqp-host rqp-page-loading" role="status" aria-label="Loading this request…">
         <LoaderCircle className="size-6 animate-spin" aria-hidden />
       </div>
     )
   }
-  if (error) {
+  if (error || whoUnknown) {
     return (
       <div className="rqp-host">
         <EmptyState size="page" tone="error" title="This request could not be loaded" line="Try again in a moment." actions={[{ label: 'Back to Intake', onClick: () => navigate('/intake') }]} />
