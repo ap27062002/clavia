@@ -13,6 +13,7 @@ export default function ClaviaConfirm({
   onConfirm,
   onClose,
   disabled = false,
+  tone = 'danger',
 }: {
   title: string
   lead: ReactNode
@@ -22,6 +23,8 @@ export default function ClaviaConfirm({
   onClose: () => void
   /** the action waits, e.g. while the same delete is still being sent */
   disabled?: boolean
+  /** the action's colour: red for something lost, the house primary for an add (LB-430) */
+  tone?: 'danger' | 'primary'
 }) {
   // the dialog fades for a moment before it goes: a second click in that moment is not a second yes
   const fired = useRef(false)
@@ -36,7 +39,7 @@ export default function ClaviaConfirm({
               Cancel
             </button>
             <button
-              className="pb-btn pb-btn--danger"
+              className={`pb-btn pb-btn--${tone}`}
               type="button"
               disabled={disabled}
               onClick={() => {

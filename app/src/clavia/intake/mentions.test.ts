@@ -3,9 +3,12 @@ import {
   insertMention,
   keptMentions,
   mentionCaret,
+  mentionGate,
   mentionParts,
   mentionRows,
+  namesList,
   MENTION_MAX,
+  outsideDealTeam,
   scanMention,
 } from '@/clavia/intake/mentions'
 
@@ -210,5 +213,49 @@ describe('mentionCaret (LB-162)', () => {
     const at = scanMention(value, value.length)!
     // the characters the pick is about are exactly [from, mentionCaret)
     expect(value.slice(at.from, mentionCaret(at))).toBe('@an')
+  })
+})
+
+describe('mentionGate (LB-430)', () => {
+  const request = {
+    submitter_user_id: 'u-roger',
+    assignee_user_id: 'u-grace',
+    deal_team: [{ user_id: 'u-mei' }, { email: 'old@lumen.io' }],
+  }
+  const priya = { userId: 'u-priya', name: 'Priya', email: 'priya@lumen.io' }
+
+  it('lets a line naming only the deal team through, for anyone', () => {
+    const named = [
+      { userId: 'u-mei', name: 'Mei' },
+      { userId: 'u-roger', name: 'Roger' },
+      { userId: 'u-grace', name: 'Grace' },
+    ]
+    expect(mentionGate(named, request, { legal: true })).toEqual({ kind: 'post' })
+    expect(mentionGate(named, request, { legal: false })).toEqual({ kind: 'post' })
+  })
+
+  it('matches a stakeholder saved with only an email, in any case', () => {
+    expect(outsideDealTeam([{ userId: 'u-old', name: 'Old', email: 'OLD@lumen.io' }], request)).toEqual([])
+  })
+
+  it('offers a Legal writer the add for each person outside the deal team', () => {
+    const named = [{ userId: 'u-mei', name: 'Mei' }, priya]
+    expect(mentionGate(named, request, { legal: true })).toEqual({ kind: 'offer', outside: [priya] })
+  })
+
+  it('refuses a Non-Legal writer the tag', () => {
+    expect(mentionGate([priya], request, { legal: false })).toEqual({ kind: 'refuse', outside: [priya] })
+  })
+
+  it('treats a request with no deal team as everyone outside', () => {
+    expect(outsideDealTeam([priya], {})).toEqual([priya])
+  })
+})
+
+describe('namesList (LB-430)', () => {
+  it('names one, two and three people as a sentence does', () => {
+    expect(namesList([{ name: 'Priya' }])).toBe('Priya')
+    expect(namesList([{ name: 'Priya' }, { name: 'Dev' }])).toBe('Priya and Dev')
+    expect(namesList([{ name: 'Priya' }, { name: 'Dev' }, { name: 'Mei' }])).toBe('Priya, Dev and Mei')
   })
 })
