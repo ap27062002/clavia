@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae66c7b659a54485dfe7843",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae66c7b659a54485dfe7843",
+  "version": 9,
+  "cachedAt": "2026-11-04T05:36:26.129Z",
+  "source": "LB-338 agent tool",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae66c7b659a54485dfe7843",
+    "name": "Clavia | Read playbooks"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793485947918,
+    "deleted": false,
+    "deployedVersion": 11,
+    "deploymentState": {
+      "deployedAt": 1793617905650,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae86ff146920244f3d807b7",
+      "status": "DEPLOYED",
+      "version": 11,
+      "workflowVersion": 9
+    },
+    "description": "Our published negotiation playbooks for Clavia, read from the app's Playbooks (OBJ_lb_playbook, status live, visible to the running user as the app shows them): with no id, their names narrowed by find words, plus the file when the words fit one; with id, that playbook's file built from its published version (clauses inline if the upload fails).",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_live",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_live",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_live",
+        "id": "next@n_live@n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "id": "next@n_pick@n_want",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_want",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_want",
+        "id": "if@n_want@n_ver",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ver",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ver",
+        "id": "next@n_ver@n_build",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_build",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_build",
+        "id": "next@n_build@n_up",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_up",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_up",
+        "id": "next@n_up@n_out",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_out",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_want",
+        "id": "next@n_want@n_out",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_out",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_out",
+        "id": "next@n_out@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6ae66c7b659a54485dfe7843",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793617905651,
+    "lcName": "clavia | read playbooks",
+    "modifiedTime": 1793617905651,
+    "name": "Clavia | Read playbooks",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "playbooks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "count": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "find": {
+                "type": "string",
+                "title": "Words",
+                "description": "Words from the playbook's name or description (NDA, MSA, vendor). Empty lists them all. When the words fit one playbook, its file comes back too."
+              },
+              "id": {
+                "type": "string",
+                "title": "Playbook",
+                "description": "A playbook id from an earlier answer: returns that playbook's file, as last published."
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_live",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_status",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "live"
+                }
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_audience",
+                    "filter": {
+                      "operator": "NOT_EQUAL",
+                      "value": "restricted"
+                    }
+                  },
+                  {
+                    "property": "oUId",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ __RUN__.outputs.userId }}"
+                    }
+                  },
+                  {
+                    "property": "properties_shared_with",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ __RUN__.outputs.userId }}"
+                    }
+                  },
+                  {
+                    "property": "properties_shared_with",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "=CONCATENATE({{ __RUN__.outputs.userId }},\"\")"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Published playbooks the user may see",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fetch": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "one": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "find": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n\nList rows = asList(binding.hasVariable('rows') ? rows : null).collect { Map o = asMap(it); [id: str(o.id)] + asMap(o.properties) }\nString want = str(binding.hasVariable('id') ? id : null)\nString find = str(binding.hasVariable('find') ? find : null).toLowerCase()\nList all = rows.collect { Map r -> [id: r.id, key: str(r.playbook_key) ?: r.id, name: str(r.name) ?: 'Untitled playbook',\n    description: str(r.description), appliesTo: str(r.applies_to), version: r.published_version] }.sort { it.name.toLowerCase() }\nMap one = null\nString note = ''\nList hit = all\nif (want) {\n    one = all.find { it.id == want || it.key == want }\n    if (!one) note = 'That playbook is not published, or you cannot see it.'\n} else {\n    // every word in the name or description; a file only when exactly one playbook fits\n    List words = find.split(/[^a-z0-9]+/).findAll { it.length() > 1 } as List\n    // a playbook named exactly that wins, even when the words fit others too\n    one = find ? all.find { it.name.toLowerCase() == find } : null\n    if (one) hit = [one]\n    else if (words) {\n        hit = all.findAll { Map r -> String t = (r.name + ' ' + r.description).toLowerCase(); words.every { t.contains(it) } }\n        if (hit.size() == 1) one = hit[0]\n        if (!hit && all) { note = 'None matched those words; these are all the published playbooks.'; hit = all }\n    }\n}\nif (!all) note = 'No playbook is published yet.'\nreturn [fetch: one ? 'true' : 'false', key: one ? one.key : 'none', version: one ? str(one.version) : '0', one: one ?: [:],\n        list: hit.collect { [id: it.id, name: it.name, description: it.description.take(200), appliesTo: it.appliesTo] }.take(50),\n        note: note]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "rows": "{{ n_live.outputs.objects }}",
+            "id": "{{ n_start.outputs.id }}",
+            "find": "{{ n_start.outputs.find }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "Which playbook",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 920,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_want",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pick.outputs.result.fetch }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "One playbook asked?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_want@_rr-1@y",
+        "id": "n_ver",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pick.outputs.result.key }}"
+                }
+              },
+              {
+                "property": "properties_number",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pick.outputs.result.version }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Its published version",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_want@_rr-1@y",
+        "id": "n_build",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "type": "string"
+              },
+              "playbook": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "content": {
+                "type": "string"
+              },
+              "uploadName": {
+                "type": "string"
+              },
+              "shownName": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "one": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n\nMap one = asMap(binding.hasVariable('one') ? one : null)\nMap v = asMap(asMap(asList(binding.hasVariable('versions') ? versions : null)[0]).properties)\nObject raw = v.snapshot\nMap snap = (raw instanceof Map) ? (Map) raw : [:]\nif (raw instanceof String && str(raw)) { try { snap = asMap(new groovy.json.JsonSlurper().parseText((String) raw)) } catch (Exception e) { snap = [:] } }\ndef num = { Object x -> x instanceof Number ? ((Number) x).intValue() : (str(x).isInteger() ? str(x).toInteger() : 9999) }\nList cls = asList(snap.clauses).collect { asMap(it) }\n// the app's order: section, then clause; a snapshot without orders keeps its own order\nList ordered = cls.withIndex().sort { a, b -> num(a[0].section_order) <=> num(b[0].section_order) ?: num(a[0].clause_order) <=> num(b[0].clause_order) ?: a[1] <=> b[1] }.collect { it[0] }\nMap sections = [:]\nordered.each { Map c ->\n    String s = str(c.section) ?: 'General'\n    if (!sections.containsKey(s)) sections[s] = []\n    sections[s] << [title: str(c.title), covers: str(c.covers), startingPosition: str(c.starting_position),\n                    notAcceptable: str(c.not_acceptable).split('\\n').collect { it.trim() }.findAll { it },\n                    fallbacks: (1..4).collect { str(c['fallback_' + it]) }.findAll { it }]\n}\nMap pb = [name: str(one.name) ?: str(snap.name), description: str(one.description) ?: str(snap.description), appliesTo: str(one.appliesTo),\n          publishedVersion: str(one.version), sections: sections.collect { k, vv -> [title: k, clauses: vv] }]\n// readable text: a citation of this file opens it as it is. readDocument reads text/plain (not .md or .json on orbit\n// today) and drops line breaks, so every line carries its own label\nList lines = [pb.name + ' · version ' + pb.publishedVersion]\nif (pb.description) lines << pb.description\nString applies = str(pb.appliesTo)\nif (applies.startsWith('[')) { try { applies = new groovy.json.JsonSlurper().parseText(applies).collect { str(it) }.findAll { it }.join(', ') } catch (Exception e) {} }\nif (applies) lines << 'Applies to: ' + applies\npb.sections.eachWithIndex { Map s, int si ->\n    lines << ''\n    lines << 'Section ' + (si + 1) + ': ' + s.title + '.'\n    s.clauses.eachWithIndex { Map c, int ci ->\n        lines << ''\n        lines << 'Clause ' + (si + 1) + '.' + (ci + 1) + ': ' + (c.title ?: 'Untitled clause') + '.'\n        if (c.covers) lines << 'Covers: ' + c.covers\n        if (c.startingPosition) lines << 'Starting position: ' + c.startingPosition\n        if (c.notAcceptable) lines << 'Not acceptable: ' + c.notAcceptable.join('; ')\n        c.fallbacks.eachWithIndex { String f, int fi -> lines << 'Fallback ' + (fi + 1) + ': ' + f }\n    }\n}\nString body = lines.join('\\n') + '\\n'\nString safe = str(one.key).replaceAll(/[^A-Za-z0-9_-]/, '-') ?: 'playbook'\n// the agent names the file it reads after the stored path's last part, and a citation shows that name\nString fileName = ((pb.name ?: '').replaceAll(/[\\\\/:*?\"<>|\\r\\n\\t]/, ' ').replaceAll(/\\s+/, ' ').trim() ?: safe) + ' · v' + str(one.version) + '.txt'\nreturn [found: v ? 'true' : 'false', playbook: pb, content: body.getBytes('UTF-8').encodeBase64().toString(),\n        shownName: fileName,\n        uploadName: 'playbook_sources/lb/' + safe + '/v' + str(one.version) + '/' + UUID.randomUUID().toString() + '/' + fileName]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "one": "{{ n_pick.outputs.result.one }}",
+            "versions": "{{ n_ver.outputs.objects }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "The playbook as a file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceVersion": 33,
+          "resourceName": "utility_by_unifyapps_upload_base_64_content",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_want@_rr-1@y",
+        "id": "n_up",
+        "index": 7,
+        "inputs": {
+          "fileName": "{{ n_build.outputs.result.uploadName }}",
+          "mimeType": "text/plain",
+          "content": "{{ n_build.outputs.result.content }}"
+        },
+        "skip": false,
+        "subTitle": "Utility by UnifyApps",
+        "title": "Upload it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_out",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "playbooks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "count": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pick": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "built": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "file": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap one = asMap(pk.one)\nList list = asList(pk.list)\nMap built = asMap(binding.hasVariable('built') ? built : null)\nMap file = asMap(binding.hasVariable('file') ? file : null)\nfile = file.subMap(['name', 'source', 'sourceType', 'fileType', 'mimeType', 'size'].findAll { file.containsKey(it) })\n// the name a citation shows: the playbook and its version, not the stored file's name\nif (file.source && str(built.shownName)) file.name = str(built.shownName)\nif (str(pk.fetch) == 'true') {\n    Map head = [id: str(one.id), name: str(one.name), description: str(one.description), appliesTo: str(one.appliesTo)]\n    if (str(built.found) != 'true') return [playbooks: [head], count: 1, note: 'Its published version could not be read.']\n    if (file.source) return [playbooks: [head + [file: file]], count: 1, note: 'Read the file for its clauses.']\n    return [playbooks: [head + [sections: asMap(built.playbook).sections]], count: 1, note: '']\n}\nreturn [playbooks: list, count: list.size(), note: str(pk.note)]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_pick.outputs.result }}",
+            "built": "{{ n_build.outputs.result }}",
+            "file": "{{ n_up.outputs.fileDetails }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "The answer",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_out.outputs.result.playbooks }}",
+              "items": "{{ n_out.outputs.result.playbooks[0] }}"
+            },
+            "count": "{{ n_out.outputs.result.count }}",
+            "note": "{{ n_out.outputs.result.note }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [],
+    "version": 9,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
