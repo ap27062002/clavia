@@ -116,8 +116,9 @@ sources:
 
 Those are the only two of the eleven values of kind.legal-activity-ev that a person can put on a
 request. The composer offers exactly the same two
-(`fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
-beside the box is what chooses between them.
+(`fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`). Since LB-318 there is
+no kind picker beside the box: legal's post is a note and anyone else's is a reply
+(legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box).
 
 #### legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note · A kind the run does not know is stored as a note and is not refused
 **If** the kind asked for is anything other than the exact word reply — a mislabelled kind, a typo, a value of the old list, or no kind at all — **then the system shall** store the line as a note held inside legal and **shall not** refuse it or report that the kind was not understood.
@@ -385,6 +386,52 @@ the store and the app do not have yet: the channel a line should go out on, whic
 (legal-activity.legal-intake-add-note.r.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone),
 and a connector to send through, which belongs to part-9-settings.
 
+#### legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box · Legal's post from the Activity box is always an internal note
+**When** a lawyer or a legal admin posts from the Activity tab's box on the request page, **the system shall** store the post as an internal note held inside legal, offer no choice between a reply and a note above the box, and show no line under the box saying who will read it.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.internal]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-activity-the-box-posts-a-note-only]
+examples: [legal-activity.legal-intake-add-note.x.legal-posts-a-note-from-the-box]
+proofs: []
+sources:
+  - pm:answers.md "yes, remove the switch and the line, and every post from this box is an internal note"
+  - fe:clavia/intake/RequestPage.tsx "const sayAs: 'reply' | 'note' = legal ? 'note' : 'reply'"
+```
+
+Anyone else who can post on this page (somebody without a Legal role) still writes a reply, the one
+kind their own view can show them. The run is unchanged: it still stores what the page asks for,
+and the page now asks a legal author for a note every time.
+
+#### legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names · A note that names the requester or a non-legal stakeholder reaches that person
+**When** an internal note names the person who asked or a stakeholder who holds no Legal role, **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there; a person outside legal whom the note does not name **shall not** be shown it.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names
+ears: event
+uses: [legal-activity.f.mentions, legal-activity.f.internal, legal-activity.c.requester-may-see]
+cases: [not-allowed]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-activity-the-box-posts-a-note-only]
+examples: [legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names]
+proofs: []
+sources:
+  - pm:answers.md "A note that @mentions the requester or a non-legal stakeholder is shown to that person in the requester view under Messages"
+  - pm:answers.md "Anyone not mentioned never sees it"
+```
+
+**Not built.** The requester view's read asks for the rows marked for the requester only, so a
+note never reaches it today, named or not. Showing a named note to the person it names is a change
+to that read on the backend, owned by Naman Kumar (LB-318).
+
 #### legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them · Naming a colleague offers the two teams, keeps the name, and tells the person
 **When** somebody writes a line and names a colleague in it, **the system shall** offer the legal team and the deal team to choose from, keep the name that was chosen, and tell the person who was named.
 
@@ -491,6 +538,37 @@ run leaves behind is the line with a request whose last-active moment is behind 
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
 ## 3. Examples
+
+```example
+id: legal-activity.legal-intake-add-note.x.legal-posts-a-note-from-the-box
+rules: [legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box]
+case: n/a: the rule's own event, a post from legal
+states: []
+given:
+  - Ana, a lawyer, has RQ-1052 open on the Activity tab
+when: Ana types "chasing Northwind for the signatory" and presses the send button
+then:
+  - there is no Reply / Internal note switch above the box, and no line under it
+  - the line is stored as a note held inside legal, and the toast reads Posted. This stays inside legal.
+  - the person who asked does not see it in their own view
+  - read back: RQ-1052 reopened shows the note at the top of its Activity tab, marked as internal, and the box below it still has no switch
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names
+rules: [legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names]
+case: not-allowed
+states: []
+given:
+  - Roger asked for RQ-1052; Priya is a stakeholder on it with no Legal role, and so is Tom
+when: Ana posts "@Roger can you send the signed copy?"
+then:
+  - Roger sees the note in his requester view under Messages and can reply to it there
+  - Priya and Tom, who are not named, never see it
+  - read back: Roger's requester view of RQ-1052, opened next, shows the note under Messages; Tom's shows no new message
+proof: none
+```
 
 ```example
 id: legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active
@@ -747,8 +825,8 @@ and is answered on the request's own pages.
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
-| legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
-| legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
+| legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | nothing: the line The requester sees this in their own view of the request. is gone from under the box (LB-318) | legal's post is a note, so no line under the box promises the requester anything | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
+| legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | nothing: the line Only people in legal see this. The requester is never shown a note. is gone from under the box (LB-318); the toast Posted. This stays inside legal. is what says it now | true today. Once a note that names the requester reaches them (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names) the old line would have been false, which is part of why it went | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Your answer is saved on the request. (fe:clavia/intake/RequesterPortal.tsx "toast.success('Your answer is saved on the request.')") | exactly that: the line is written on the request and nobody is told. Until LB-320 the toast said Sent to <first name>, naming whoever had the request, when that person was told nothing; it now names no one, so the row's id names the old words | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | yes |
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | nothing about the channel: the box shows Your answer and Send Answer only (fe:clavia/intake/requesterAnswerText.test.ts "expect(source).not.toContain('lands here too')") | true: nothing reads a channel on this layer and nothing watches one, and the box no longer says otherwise. Until LB-320 it said Or reply to the <channel>; it lands here too, so the row's id names the old words | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | yes |
@@ -764,3 +842,16 @@ half-finished run leaves (`pm:answers.md:45`). What is left is not a question fo
 `f.the-deal-team-cannot-post-on-a-request-it-is-on`, which is work for the developers. The gate that
 `f.add-note-is-not-gated` asked for has been built, so that finding is closed and this page no longer
 names it.
+
+```question
+id: q.legal-activity-the-box-posts-a-note-only
+blocks: [legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box, legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names]
+ask: The Activity box on the request page had a Reply to <first name> / Internal note switch above it and the line Only people in legal see this. The requester is never shown a note. under it (LB-318 asks for both to go). Without the switch, should every post from legal be an internal note, and how does a requester or a non-legal stakeholder then hear from legal?
+options: [every post is an internal note; a note that names the requester or a non-legal stakeholder is shown to that person under Messages in the requester view and they may reply, anyone not named never sees it (recommended); every post is an internal note and legal reaches the requester some other way, by email or document comments]
+recommended: every post is an internal note; a note that names the requester or a non-legal stakeholder is shown to that person under Messages in the requester view and they may reply, anyone not named never sees it
+default_if_no_answer: every post is an internal note; a note that names the requester or a non-legal stakeholder is shown to that person under Messages in the requester view and they may reply, anyone not named never sees it
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "yes, remove the switch and the line, and every post from this box is an internal note"
+```

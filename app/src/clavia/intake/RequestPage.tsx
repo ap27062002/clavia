@@ -964,7 +964,7 @@ export default function RequestPage() {
   // would post to a different person under a different request. The draft goes with it.
   //
   // AND THE ACTIVITY BOX, for the same reason (LB-133): its words, the people picked for it
-  // and its Reply / Internal note choice belong to the request they were written on. Enter on
+  // belong to the request they were written on. Enter on
   // RQ-1052 must never post what was typed on RQ-1041. How far back the thread was opened
   // belongs to that request too, so the next one starts at its newest page.
   useEffect(() => {
@@ -975,7 +975,6 @@ export default function RequestPage() {
     setNote('')
     setPicked([])
     setMentionAt(null)
-    setSayKind('reply')
     setActivityPages(1)
     setEarlierFailed(false)
     anchorRef.current = null
@@ -1214,8 +1213,6 @@ export default function RequestPage() {
   const docScrollRef = useRef<HTMLDivElement>(null)
   const [aiFold, setAiFold] = useState(false)
   const [note, setNote] = useState('')
-  // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
-  const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   // Naming a colleague (LB-96). `picked` is everybody chosen from the list while this note has
   // been written; `keptMentions` cuts it back to the ones still named in the words at send time,
   // so picking somebody and then deleting them does not store a mention of them. `mentionAt` is
@@ -1343,7 +1340,7 @@ export default function RequestPage() {
     const ro = new ResizeObserver(measure)
     ro.observe(box)
     return () => ro.disconnect()
-  }, [note, sayKind])
+  }, [note])
   const inkRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
   useLayoutEffect(() => {
@@ -1626,9 +1623,11 @@ export default function RequestPage() {
   }
 
   const say = () => sayGate.run(sayOnce)
-  // An internal note is legal's (screen.request-page.say-note: lawyers and legal admins). Anyone
-  // else on this page writes a reply, which is the one kind their own view can show them (LB-133).
-  const sayAs: 'reply' | 'note' = legal ? sayKind : 'reply'
+  // Legal posts an internal note, always: there is no Reply / Internal note switch (LB-318,
+  // pm:answers.md "yes, remove the switch and the line, and every post from this box is an
+  // internal note"). Anyone else on this page writes a reply, which is the one kind their own
+  // view can show them (LB-133).
+  const sayAs: 'reply' | 'note' = legal ? 'note' : 'reply'
 
   const sayOnce = async () => {
     const text = note.trim()
@@ -2421,40 +2420,11 @@ export default function RequestPage() {
 
   const activityBody = (
     <>
-      {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
-          reference's own switch (mx-seg); then its one line: write, name somebody, send. The
-          at sign is the reference's own button in the same row (proto src/modules-work.js:2709)
-          and opens on a typed `@` as well. What a mention stores is settled by
-          dec.2026-10-31.a-mention-is-an-id-and-a-name; nobody is told yet (LB-42). */}
-      {/* Only legal chooses: anyone else on this page writes a reply (see `sayAs`) */}
-      {legal && (
-        <div className="rqx-say">
-          <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayAs}>
-            <span className="mx-seg-thumb" aria-hidden="true" />
-            {(
-              [
-                ['reply', `Reply to ${eventCtx.first}`],
-                ['note', 'Internal note'],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                className="mx-seg-b"
-                type="button"
-                role="radio"
-                aria-checked={sayAs === k}
-                disabled={posting || sayGate.busy}
-                onClick={() => {
-                  setSayKind(k)
-                  boxRef.current?.focus()
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* No Reply / Internal note switch above the box and no who-sees-it line under it
+          (LB-318): legal's post is always an internal note (see `sayAs`). The at sign is the
+          reference's own button in the same row (proto src/modules-work.js:2709) and opens on a
+          typed `@` as well. What a mention stores is settled by
+          dec.2026-10-31.a-mention-is-an-id-and-a-name. */}
       <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
@@ -2517,13 +2487,6 @@ export default function RequestPage() {
           </button>
         </div>
       </div>
-      {/* who will read it, in the book's words (legal-activity.legal-intake-add-note
-          t.the-requester-sees-this, t.never-shown-a-note) */}
-      <p className="rqx-say-who">
-        {sayAs === 'reply'
-          ? 'The requester sees this in their own view of the request.'
-          : 'Only people in legal see this. The requester is never shown a note.'}
-      </p>
       {/* The button is the ANCHOR and the caret is the PLACEMENT — see `mentionPoint` for why
           those are two different things. No `search` prop: what is typed in the note IS the
           search, and a second box inside the card would be a second place to type the same
