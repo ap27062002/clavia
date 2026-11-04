@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: LB-471 the counterparty's person keeps its label — legal-request.f.contact stays "Contact" on the request card and "Their contact" on Details, not "Signatory", as QA chose (q.legal-request-the-counterpartys-person-stays-contact, Aashima Chopra). No app change: both screens already read so.
 - 2026-11-04: LB-481 compare shows its work — while `Legal Document | Compare` runs, a pending row with a ring is first in the
   document lists and the pane shows Comparing v<a> with v<b> and its steps; a failure clears both (screen.request-page.compare-pending).
 - 2026-11-04: chg.2026-11-04.the-request-card-can-be-edited-by-hand — the person who started a Submit with AI chat can change its draft's
