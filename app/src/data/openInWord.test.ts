@@ -2,7 +2,7 @@
 // and when the document row says it is being edited in Word.
 import { describe, expect, it } from 'vitest'
 
-import { liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
+import { isLatestVersion, liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
 import { isLegalUser } from '@/data/members'
 
 describe('isLegalUser (r.who-may)', () => {
@@ -50,5 +50,19 @@ describe('liveEditorFile', () => {
     // an openedBy entry alone does not re-open a closed session: every open re-stamps openedAt
     expect(liveEditorFile({ ...up, openedAt: 1, openedBy: [{ at: now - 60_000 }], reclaimedAt: now - 3_600_000 })).toBe(false)
     expect(liveEditorFile({ ...up, openedAt: 1 })).toBe(true)
+  })
+})
+
+describe('isLatestVersion (r.an-older-version-opens-as-its-own-file, LB-491)', () => {
+  const v1 = { n: 1 }, v2 = { n: 2 }, v3 = { n: 3 }
+  it('is true for the last version only: the one the shared Word file holds', () => {
+    expect(isLatestVersion([v1, v2, v3], v3)).toBe(true)
+    expect(isLatestVersion([v1, v2, v3], v1)).toBe(false)
+    expect(isLatestVersion([v1, v2, v3], v2)).toBe(false)
+    expect(isLatestVersion([v1], v1)).toBe(true)
+  })
+  it('is false for a version that is not on the document, or a document with none', () => {
+    expect(isLatestVersion([v1, v2], { n: 2 })).toBe(false)
+    expect(isLatestVersion([], v1)).toBe(false)
   })
 })

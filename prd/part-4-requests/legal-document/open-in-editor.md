@@ -137,6 +137,25 @@ rather than literal: **this does not widen any other document control either.** 
 raised the question once, for every document action on the page at once; the answer settles it the
 same way everywhere, rather than leaving the other controls to ask it again one at a time.
 
+#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · An older version opens in Word as its own file
+**When** somebody presses Open in Word while an older version of a document is on screen, **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
+
+```rule
+id: legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file
+ears: event
+uses: [legal-document.f.versions, legal-document.f.editor-file]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file]
+proofs: []
+sources:
+  - pm:answers.md "Every version is showing the same document, when opened in MS Word"
+  - pm:answers.md "each version opens as itself in Word, not the latest one"
+```
+
 #### legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file · While a document is open in Word, the request page re-reads it on its own
 **While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so a version or a thread that comes back from Word (legal-document.reclaim-as-version) shows without a reload.
 
@@ -230,6 +249,21 @@ proof: none
 ```
 
 ```example
+id: legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file
+rules: [legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file]
+case: outside
+states: []
+given:
+  - the Northwind NDA has three versions, and v3 is the latest
+when: Ana picks v1 in the version menu and presses Open in Word
+then:
+  - "Northwind NDA v1.docx" is given to her, with v1's text, not v3's
+  - the shared SharePoint file is not opened, and still holds v3
+  - with v3 back on screen, Open in Word opens the shared file as before
+proof: none
+```
+
+```example
 id: legal-document.open-in-editor.x.words-from-word-show-without-a-reload
 rules: [legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file]
 case: changed-while-open
@@ -278,6 +312,19 @@ drive — so each gets its own row rather than a blanket "none".
 | legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | opens the document's one SharePoint file in a new tab, a view link when locked; with no SharePoint in the workspace, the Word copy (legal-document.download) | legal-document.open-in-editor.r.a-locked-document-opens-read-only | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-document-open-in-word-an-older-version
+blocks: [legal-document.open-in-editor.k.outside]
+ask: Open in Word opens the document's one shared SharePoint file, which holds the latest version. With an older version on screen, pressing Open in Word still opens that latest text, so every version looks the same in Word. Should an older version open as itself?
+options: [yes: an older version is given as its own Word file, as Download gives it, and the shared file stays the latest version only (recommended); no: Open in Word is offered on the latest version only, and is off with a reason on an older one]
+recommended: yes: an older version is given as its own Word file, as Download gives it, and the shared file stays the latest version only
+default_if_no_answer: yes: an older version is given as its own Word file
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes — pm:answers.md "Every version is showing the same document, when opened in MS Word", filed as a bug, and pm:answers.md "each version opens as itself in Word, not the latest one". Carried by legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file
+```
 
 ```question
 id: q.legal-document-open-in-editor-who-may

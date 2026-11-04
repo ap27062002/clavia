@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the document's one SharePoint file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download)).
 - **Where the code starts it:** `screen.request-page.open-in-word`.
-- **Its own rules:** 6 (5 decided, 1 unknown).
+- **Its own rules:** 7 (6 decided, 1 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.
 - **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -56,6 +56,11 @@ tab. A second person opening the same document reuses the same file.
 **The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, the same two roles every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
 - Status: decided.
 - Example legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control: Given Priya is on RQ-1052's deal team as a stakeholder, not a lawyer or a legal admin. When Priya opens the request page. Then she sees the document pane, but no Open in Word or Open in Google Docs control on it; the same is true of every other document control on the page — download, compare, email.
+
+#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · An older version opens in Word as its own file
+**When** somebody presses Open in Word while an older version of a document is on screen, **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
+- Status: decided.
+- Example legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file: Given the Northwind NDA has three versions, and v3 is the latest. When Ana picks v1 in the version menu and presses Open in Word. Then "Northwind NDA v1.docx" is given to her, with v1's text, not v3's; the shared SharePoint file is not opened, and still holds v3; with v3 back on screen, Open in Word opens the shared file as before.
 
 #### legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file · While a document is open in Word, the request page re-reads it on its own
 **While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so a version or a thread that comes back from Word (legal-document.reclaim-as-version) shows without a reload.
@@ -111,5 +116,6 @@ None.
 - [q.legal-document-open-in-editor-folder-made-then-file-fails](../part-4-requests/legal-document/open-in-editor.md) (one-way door, answered): Opening a document can write two things in one run: the request's editor-folder, when this is the request's first ever open, and the document's own editor-file. If the folder is made but creating the file inside it then fails (a connector error, a name clash), is the half-made folder kept for the next attempt to reuse, or rolled back? If no answer: wait.
 - [q.legal-document-open-in-editor-who-may](../part-4-requests/legal-document/open-in-editor.md) (one-way door, answered): screen.request-page.open-in-word is offered today to a lawyer or a legal admin, the same two roles every document control is offered to. The 2026-10-30 spec says who may open it is "The request's Deal Team and Legal". Is a stakeholder on the deal team meant to get this control too, which no document control offers them today? If no answer: wait.
 - [q.legal-document-open-in-editor-re-read-while-open](../part-4-requests/legal-document/open-in-editor.md) (two-way door, open): While a document is open in Word, Word's text and comments come back into Clavia on their own (every 5 minutes, once the file has been idle 10). Should the request page re-read the documents and comments by itself while that is so, so they show without a reload, and how often? If no answer: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks.
+- [q.legal-document-open-in-word-an-older-version](../part-4-requests/legal-document/open-in-editor.md) (two-way door, answered): Open in Word opens the document's one shared SharePoint file, which holds the latest version. With an older version on screen, pressing Open in Word still opens that latest text, so every version looks the same in Word. Should an older version open as itself? If no answer: yes: an older version is given as its own Word file.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

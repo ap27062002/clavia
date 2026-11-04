@@ -197,7 +197,7 @@ import SignaturesTab, { VoidDialog } from './SignaturesTab'
 import { liveEnvelopes, readyToComplete } from './envelopeCard'
 import { canSendOn, deleteBlock, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
-import type { LegalEnvelope } from '@/data/intakeRecords'
+import { isLatestVersion, type LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'sign' | 'details' | 'team' | 'activity'
@@ -248,13 +248,17 @@ const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
-/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). */
-const wordLabel = (d: IntakeDocument) => (d.locked ? 'Open in Word (read only)' : 'Open in Word')
+/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). An
+ *  older version is its own Word file, not the shared one, so it is never read only (LB-491). */
+const wordLabel = (d: IntakeDocument, v?: LiveVersion) =>
+  d.locked && (!v || isLatestVersion(d.versions, v)) ? 'Open in Word (read only)' : 'Open in Word'
+/** A comparison saved as a PDF, before comparisons were Word files (LB-194): no Word file behind it */
+const pdfComparison = (v: DocVersion) => isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
 /** Open in Word reads the document's working version. A comparison is saved as a Word file now
  *  (LB-194); one saved before that is a PDF, with no Word file behind it, so Word is not offered for it */
 const redlineLatest = (d: IntakeDocument) => {
   const v = d.versions[d.versions.length - 1]
-  return !!v && isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
+  return !!v && pdfComparison(v)
 }
 const NO_WORD_FOR_REDLINE = 'Saved as a PDF before comparisons were Word files. Compare again to open it in Word.'
 /** A menu's Open in Word, off for an old PDF comparison, says why on hover (LB-194). */
@@ -2160,10 +2164,16 @@ export default function RequestPage() {
    * With no SharePoint in this workspace it gives the Word file instead, through the same body
    * Download runs, inside this one gate
    * (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download); any other
-   * refusal is shown as it comes.
+   * refusal is shown as it comes. The shared file is the latest version: an older version on
+   * screen is given as its own Word file, as Download gives it
+   * (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, LB-491).
    */
   const openWord = (d: IntakeDocument, v: LiveVersion) =>
     void wordGate.run(async () => {
+      if (!isLatestVersion(d.versions, v)) {
+        toast.info(`v${d.versions.indexOf(v) + 1} is an older version, so here is its own Word file. Word for the web holds the latest version.`)
+        return await wordFile(d, v)
+      }
       const tab = window.open('', '_blank')
       const toastId = toast.loading(d.locked ? 'Opening it in Word, read only…' : 'Opening it in Word…')
       try {
@@ -3292,10 +3302,10 @@ export default function RequestPage() {
                 {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
                     to legal (Legal Document | SharePoint refuses the rest) */}
                 {legal && (
-                  <Tip label={redlineLatest(doc) ? NO_WORD_FOR_REDLINE : wordLabel(doc)}>
-                    <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc)} disabled={wordGate.busy || redlineLatest(doc)} onClick={() => openWord(doc, ver)}>
+                  <Tip label={pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
+                    <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc, ver)} disabled={wordGate.busy || pdfComparison(ver)} onClick={() => openWord(doc, ver)}>
                       <img src={word} alt="" />
-                      <span className="rqp-tool-t">{wordLabel(doc)}</span>
+                      <span className="rqp-tool-t">{wordLabel(doc, ver)}</span>
                     </button>
                   </Tip>
                 )}
