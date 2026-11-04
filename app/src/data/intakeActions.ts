@@ -350,6 +350,10 @@ export function useUpdateRequestField() {
        *  Sent, the automation refuses when the stored value moved meanwhile, instead of
        *  writing over it (LB-88 r.refuses-when-the-status-moved-under-it, LB-127). */
       expected?: unknown
+      /** A cancel with signature requests out: the person agreed that Update Field voids each
+       *  live one first (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope).
+       *  Without it, Update Field asks instead of cancelling. */
+      confirmed?: boolean
     }) => {
       const envelope = await mutateAsync({
         data: {
@@ -366,6 +370,7 @@ export function useUpdateRequestField() {
                 name: input.name,
                 force: input.force,
                 expected: input.expected,
+                confirmed: input.confirmed,
               }),
             },
           },

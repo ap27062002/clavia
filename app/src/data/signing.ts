@@ -45,7 +45,12 @@ export interface SendForSignatureInput {
   levels: { side: 'them' | 'us'; rule: 'all' | 'any' }[]
   /** sequential | parallel */
   order: string
+  /** legal's optional note, carried in DocuSign's email under the subject "Please sign: …" (S-41) */
+  note?: string
 }
+
+/** DocuSign carries a note of up to this many characters; longer is cut. */
+export const NOTE_MAX = 10000
 
 /** What both automations answer: `ok` and, on a refusal, an `error` written for a person. */
 interface SendResult {
@@ -59,6 +64,23 @@ export function sendBindingFor(provider: string): CallableBinding | null {
   return provider === 'docusign' ? LEGAL_INTAKE_DOCUSIGN_CALL : provider === 'clavia' ? LEGAL_INTAKE_SIGNING_CALL : null
 }
 
+/** What a send hands its automation, besides `__internals__`. */
+export function sendParameters(input: SendForSignatureInput): Record<string, unknown> {
+  const parameters: Record<string, unknown> = {
+    requestId: input.requestId,
+    op: 'send',
+    documents: input.documents,
+    signers: input.signers,
+    levels: input.levels,
+  }
+  // DocuSign takes no provider or order: it is the provider, and it sends in DocuSign's
+  // routing order, one level after the other
+  if (input.provider !== 'docusign') Object.assign(parameters, { provider: input.provider, order: input.order })
+  const note = input.note?.trim()
+  if (note) parameters.note = note.slice(0, NOTE_MAX)
+  return parameters
+}
+
 export function useSendForSignature() {
   const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
 
@@ -66,17 +88,7 @@ export function useSendForSignature() {
     async (input: SendForSignatureInput) => {
       const binding = sendBindingFor(input.provider)
       if (!binding) throw new Error('Sending for signature is not connected in this app yet.')
-      const parameters: Record<string, unknown> = {
-        __internals__: internals(),
-        requestId: input.requestId,
-        op: 'send',
-        documents: input.documents,
-        signers: input.signers,
-        levels: input.levels,
-      }
-      // DocuSign takes no provider or order: it is the provider, and it sends in DocuSign's
-      // routing order, one level after the other
-      if (input.provider !== 'docusign') Object.assign(parameters, { provider: input.provider, order: input.order })
+      const parameters = { __internals__: internals(), ...sendParameters(input) }
       const envelope = await mutateAsync({
         data: { context: binding.context, id: binding.id, inputs: { ...binding.storedInputs, parameters }, options: {} },
       })
@@ -95,10 +107,29 @@ export function useSendForSignature() {
 export type EnvelopeAction =
   | { op: 'remind'; requestId: string; envelopeId: string; provider?: string }
   | { op: 'void'; requestId: string; envelopeId: string; provider?: string; reason: string }
+  /** `signer` is the row's place in `envelope.signers`, from 0 */
+  | { op: 'change_signer'; requestId: string; envelopeId: string; provider?: string; signer: number; to: { name: string; email: string; title?: string } }
+
+const FAILED: Record<EnvelopeAction['op'], string> = {
+  remind: 'The reminder could not be sent.',
+  void: 'It could not be voided.',
+  change_signer: 'The signer could not be changed.',
+}
+
+/** What an envelope action hands its automation, besides `__internals__`. */
+export function envelopeParameters(input: EnvelopeAction): Record<string, unknown> {
+  const parameters: Record<string, unknown> = { requestId: input.requestId, op: input.op, envelopeId: input.envelopeId }
+  if (input.op === 'void') parameters.reason = input.reason
+  // a DocuSign signer is changed in DocuSign first, by Legal Intake | DocuSign, which then
+  // records it through Signing; Signing alone refuses a change DocuSign has not made
+  if (input.op === 'change_signer') Object.assign(parameters, { signer: input.signer, to: input.to })
+  return parameters
+}
 
 /**
- * Remind and Void (legal-request.r.the-assignee-and-legal-admins-send-and-manage), through the
- * same two automations as the send. A DocuSign envelope goes through `Legal Intake | DocuSign`,
+ * Remind, Void and Change signer (legal-request.r.the-assignee-and-legal-admins-send-and-manage),
+ * through the same two automations as the send. Neither checks who presses them, so the page
+ * offers them to the assignee and legal admins alone. A DocuSign envelope goes through `Legal Intake | DocuSign`,
  * which asks DocuSign first and then records it through Signing; DocuSign re-sends to everyone
  * still waiting, since its connector names no one signer. A Clavia e-sign envelope goes straight
  * to Signing. Either refusal comes back in the workflow's own words.
@@ -112,18 +143,12 @@ export function useEnvelopeAction() {
   const run = useCallback(
     async (input: EnvelopeAction) => {
       const binding = input.provider === 'docusign' || !input.provider ? LEGAL_INTAKE_DOCUSIGN_CALL : LEGAL_INTAKE_SIGNING_CALL
-      const parameters: Record<string, unknown> = {
-        __internals__: internals(),
-        requestId: input.requestId,
-        op: input.op,
-        envelopeId: input.envelopeId,
-      }
-      if (input.op === 'void') parameters.reason = input.reason
+      const parameters = { __internals__: internals(), ...envelopeParameters(input) }
       const envelope = await mutateAsync({
         data: { context: binding.context, id: binding.id, inputs: { ...binding.storedInputs, parameters }, options: {} },
       })
       const result = ((envelope as { response?: SendResult } | null)?.response ?? {}) as SendResult
-      if (!result.ok) throw new Error(result.error || (input.op === 'void' ? 'It could not be voided.' : 'The reminder could not be sent.'))
+      if (!result.ok) throw new Error(result.error || FAILED[input.op])
       return result
     },
     [mutateAsync],

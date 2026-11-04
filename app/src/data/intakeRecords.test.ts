@@ -844,4 +844,12 @@ describe('a refusal over unsigned documents, in plain words (LB-324)', () => {
     const other = 'the status moved under you: it is now Waiting. Nothing was changed; look again before you move it'
     expect(statusRefusalInWords(other, { request_key: 'RQ-1', pipeline: 'draft' })).toBe(other)
   })
+
+  it('turns the ask before cancelling over signature requests into the way forward', () => {
+    const raw =
+      'A signature request is out. Cancelling voids it with the reason “Request cancelled”, and the signers are told. Confirm to go ahead (confirmed=true).'
+    const said = statusRefusalInWords(raw, { request_key: 'RQ-9', pipeline: 'draft' })
+    expect(said).toBe('RQ-9 has a signature request out, so it was not cancelled. Pick Cancelled again to void it and cancel.')
+    expect(said).not.toMatch(/confirmed=true/)
+  })
 })

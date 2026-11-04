@@ -3465,7 +3465,7 @@ export default function RequestPage() {
           connected={sendBindingFor(providerOf(signing)) != null}
           short={(d) => shortTitle(d, cpName)}
           onClose={() => setSigOpen(null)}
-          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => {
+          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[], note: string) => {
             await sendForSignature({
               requestId: r.id,
               provider: providerOf(signing),
@@ -3482,6 +3482,7 @@ export default function RequestPage() {
                 { side: 'us', rule: 'all' },
               ],
               order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
+              note,
             })
             toast.success(sentSaid(picked.length))
             refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
