@@ -11,6 +11,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { isWordPane, signInWithDialog } from "@/word/office";
 import { resolveReturnTo } from "@/routes/returnTo";
+import WordSignIn from "@/word/WordSignIn";
 
 // Login route — a template translation of the UnifyApps "login" interface page.
 //
@@ -129,6 +130,10 @@ export default function Login() {
   const login = useIdentityProviderLogin();
   const returnTo = React.useMemo(loginReturnTo, []);
   const [dialogError, setDialogError] = React.useState<string>();
+  // The Word pane's own sign-in screen (LB-424) shows a "Welcome back" beat before it opens the
+  // pane; the web page goes straight on.
+  const wordScreen = isWordPane() && !wordDialogIdp();
+  const [wordSignedIn, setWordSignedIn] = React.useState<{ open: () => void }>();
 
   const submitLogin = React.useCallback(
     (flow: Parameters<typeof login.mutate>[0]) => {
@@ -138,7 +143,7 @@ export default function Login() {
         setDialogError(undefined);
         signInWithDialog(wordDialogUrl(flow.identityProviderId))
           .then((signedIn) => {
-            if (signedIn) window.location.replace(returnTo);
+            if (signedIn) setWordSignedIn({ open: () => window.location.replace(returnTo) });
           })
           .catch((error: Error) => setDialogError(error.message));
         return;
@@ -147,11 +152,14 @@ export default function Login() {
         // replace, not href: the login page must not stay in history, or Back after signing in
         // lands the user on it again. Matches what every matrix login page's onSuccess script does.
         onSuccess: ({ redirectUrl }) => {
-          if (redirectUrl) window.location.replace(redirectUrl);
+          if (!redirectUrl) return;
+          // an OTP sign-in goes on to its code page, so only a finished sign-in says "Welcome back"
+          if (wordScreen && flow.type !== "otp") setWordSignedIn({ open: () => window.location.replace(redirectUrl) });
+          else window.location.replace(redirectUrl);
         },
       });
     },
-    [login],
+    [login, returnTo, wordScreen],
   );
 
   const errorMessage = isError
@@ -166,6 +174,25 @@ export default function Login() {
     startedDialogLogin.current = true;
     submitLogin({ type: "sso", identityProviderId: idp, returnTo });
   }, [ssoIdps, submitLogin, returnTo]);
+
+  if (wordScreen && !isLoading) {
+    return (
+      <WordSignIn
+        passwordProvider={passwordIdp}
+        otpProvider={otpIdp}
+        ssoProviders={ssoIdps}
+        error={errorMessage}
+        pending={login.isPending}
+        signedIn={wordSignedIn}
+        onPassword={(username, password) =>
+          passwordIdp &&
+          submitLogin({ type: "password", identityProviderId: passwordIdp.id!, returnTo, username, password })
+        }
+        onOtp={(username) => otpIdp && submitLogin({ type: "otp", identityProviderId: otpIdp.id!, returnTo, username })}
+        onSso={(idp) => idp.id && submitLogin({ type: "sso", identityProviderId: idp.id, returnTo })}
+      />
+    );
+  }
 
   if (isLoading) {
     return (
