@@ -4563,7 +4563,9 @@ body[data-bare] .br-pane { display: none; }
  ================================================================ */
 /* ---- modules.css (intake, the rest) ---- */
 .mx-rqf-dim { padding-top: 6vh; }
-.mx-rqf { width: min(600px, calc(100vw - 32px)); max-height: 88vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+/* tall enough for what is left under .pb-dim's 14vh top gap, with 16px to spare: 88vh ran 2vh past
+   the bottom, and a long Send for signature cut its footer off (LB-489) */
+.mx-rqf { width: min(600px, calc(100vw - 32px)); max-height: calc(86vh - 16px); display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .mx-rqf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 22px 6px 26px; }
 .mx-rqf-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
 .mx-rqf-x { flex: none; width: 28px; height: 28px; margin: -2px -4px 0 0; }
