@@ -91,6 +91,7 @@ and the one rail entry for that route is fe:clavia/Shell.tsx "{ to: '/requests',
 | screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.rename-playbook-dialog.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | [answers/legal-request-legal-intake-update-draft.md](../answers/legal-request-legal-intake-update-draft.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
 | screen.request-page.add-stakeholder | Add a stakeholder, over a searchable picker of people | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
@@ -400,6 +401,7 @@ legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
 |---|---|---|---|---|---|
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | the bottom of the preview panel. It sends the literal words Submit the request into the conversation, and the chat turn that follows is what reaches the automation. The action belongs to part-1-chat | chat-thread.ask | actor.requester, actor.lawyer | fe:clavia/intake/RequestArtifact.tsx "{st.done ? `Open ${st.done}` : 'Submit Request'}" |
 | screen.request-artifact.open-request | Open <request key> | the same button, once the draft has been sent | no action: navigates to /intake/:requestKey | actor.requester, actor.lawyer | fe:clavia/intake/RequestArtifact.tsx "st.done ? navigate(`/intake/${st.done}`)" |
+| screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | a row of the card beside a Submit with AI chat that `Legal Intake \| Show Request` marks `edit` (Type, Needed by, Priority, Kind, Purpose, Starts from, and the Counterparty's Name), only while the request is a draft and only for the person who started it; every other row, a submitted request and anybody else see the value as text. While a change saves every input waits and its row fades; a refusal is said in a toast in the automation's own words. Drawn once the app has a data source for `Legal Intake \| Update Draft`, which it has none of yet (LB-425) | legal-request.legal-intake-update-draft | actor.requester | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "<EditValue row={row} edit={edit} busy={busy}" |
 
 ### No stub left, and two controls that now do their job
 
