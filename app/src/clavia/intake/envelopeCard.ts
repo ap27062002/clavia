@@ -17,6 +17,7 @@
 //     (legal-request.r.legal-closes-a-signed-request-by-hand).
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope, LegalEnvelopeSigner } from '@/data/intakeRecords'
+import { signerProblem } from './sendSignature'
 
 export type EnvelopeState = 'out' | 'partial' | 'signed' | 'declined' | 'voided' | 'expired'
 /** the dot and word on a row or the card's chip */
@@ -104,27 +105,54 @@ export function endedLine(e: LegalEnvelope): string | null {
   return null
 }
 
-/** The bounce lines, one per address DocuSign could not deliver to. */
-export const bounceLines = (e: LegalEnvelope): string[] =>
+/** The bounce lines, one per address DocuSign could not deliver to, with the signer's place in
+ *  `envelope.signers` so the line can offer Change signer for them (S-26). */
+export const bounceLines = (e: LegalEnvelope): { i: number; line: string }[] =>
   ['out', 'partial'].includes(envelopeState(e))
-    ? (e.signers ?? []).filter((s) => s.bounced && s.state !== 'signed').map((s) => `The email to ${s.email || s.who} bounced, so ${s.who || 'they'} cannot sign yet.`)
+    ? (e.signers ?? []).flatMap((s, i) =>
+        s.bounced && s.state !== 'signed' ? [{ i, line: `The email to ${s.email || s.who} bounced, so ${s.who || 'they'} cannot sign yet.` }] : [],
+      )
     : []
 
 /**
  * An envelope the sync found changed inside DocuSign while it is out: its signers there are no longer
- * the ones sent from here. The rule voids it; this environment's DocuSign connector cannot, so the
- * card says so and points to Void and Send again (legal-request.r.an-edit-inside-docusign-voids-the-envelope).
+ * the ones sent from here. The sync voids it by itself at its next look, at least 2 minutes after the
+ * first, and DocuSign tells every signer why; once voided, the card is the normal Voided card with
+ * that reason (legal-request.r.an-edit-inside-docusign-voids-the-envelope). When that void failed in
+ * DocuSign (`voidTriedAt`), the line asks a person to void it instead.
  */
-export const editedLine = (e: LegalEnvelope): string | null =>
-  e.docusign?.editedAt && ['out', 'partial'].includes(envelopeState(e))
-    ? 'This envelope was changed inside DocuSign, so its signers there are no longer the ones sent from here. Void it and send it again.'
-    : null
+export function editedLine(e: LegalEnvelope): string | null {
+  if (!e.docusign?.editedAt || !['out', 'partial'].includes(envelopeState(e))) return null
+  if (e.docusign.voidTriedAt) return 'This envelope was changed inside DocuSign, and Clavia could not cancel it there. Void it and send it again.'
+  return 'This envelope was changed inside DocuSign. Clavia cancels it at its next check, within about 15 minutes. Then send it again.'
+}
 
 /** What the card offers, for someone who may manage it (the assignee or a legal admin). */
 export function envelopeActions(e: LegalEnvelope, may: boolean): { remind: boolean; void: boolean; sendAgain: boolean } {
   const st = envelopeState(e)
   const live = st === 'out' || st === 'partial'
   return { remind: may && live, void: may && live, sendAgain: may && st === 'expired' }
+}
+
+/**
+ * Whether a signer's row offers Change signer: the assignee or a legal admin, on an envelope still
+ * out, for someone who has not signed or declined (S-21, S-26).
+ */
+export function canChangeSigner(e: LegalEnvelope, s: LegalEnvelopeSigner, may: boolean): boolean {
+  const st = envelopeState(e)
+  return may && (st === 'out' || st === 'partial') && !['signed', 'declined', 'skipped'].includes(s.state ?? 'sent')
+}
+
+/** DocuSign takes names of this many characters at most. */
+export const SIGNER_NAME_MAX = 100
+
+/** What stops a Change signer, or null: a name (100 characters at most) and an email, and not the same person. */
+export function changeSignerBlock(to: { name: string; email: string }, was?: LegalEnvelopeSigner): string | null {
+  const bad = signerProblem(to)
+  if (bad) return bad
+  if (to.name.trim().length > SIGNER_NAME_MAX) return `A name of ${SIGNER_NAME_MAX} characters at most`
+  if (was && to.name.trim() === (was.who ?? '').trim() && to.email.trim().toLowerCase() === (was.email ?? '').trim().toLowerCase()) return 'That is who signs already'
+  return null
 }
 
 /** Void's reason: required, and the signers see it (S-22). */
@@ -137,6 +165,11 @@ export const envelopesNewestFirst = (envelopes: LegalEnvelope[] | undefined): Le
 /** The envelopes still out, which a cancel voids (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope). */
 export const liveEnvelopes = (envelopes: LegalEnvelope[] | undefined): LegalEnvelope[] =>
   (envelopes ?? []).filter((e) => (e.state ?? 'out') === 'out' && !!e.id)
+
+/** The envelopes a cancel voids first: those out, and those expired but not yet closed, as
+ *  Update Field counts them (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope). */
+export const envelopesACancelVoids = (envelopes: LegalEnvelope[] | undefined): LegalEnvelope[] =>
+  (envelopes ?? []).filter((e) => ['out', 'expired'].includes(e.state ?? 'out') && !!e.id)
 
 /** A document that is a comparison, never sent for signature. */
 const isComparison = (d: Pick<IntakeDocument, 'versions'>) => d.versions.length > 0 && d.versions.every((v) => !!v.cmp)

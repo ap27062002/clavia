@@ -41,8 +41,7 @@ import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { ChoiceMenu, PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { useEnvelopeAction } from '@/data/signing'
-import { liveEnvelopes } from './envelopeCard'
+import { envelopesACancelVoids } from './envelopeCard'
 import { useState, type ReactNode } from 'react'
 import {
   AlertDialog,
@@ -245,7 +244,7 @@ export function useStatusMove() {
   const refresh = useRefresh()
   const { run, busy } = useOneAtATime()
 
-  const move = async (r: RequestRow, status: RequestStatus) =>
+  const move = async (r: RequestRow, status: RequestStatus, opts?: { confirmed?: boolean }) =>
     (await run(async () => {
       if (statusOf(r) === status) {
         refresh(ENTITY.legalRequest)
@@ -257,14 +256,16 @@ export function useStatusMove() {
           field: 'status',
           value: toLegalStatus(status),
           expected: r.legal_status,
+          confirmed: opts?.confirmed,
         })
-        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity, ...(opts?.confirmed ? [ENTITY.legalDocument] : []))
         // the finished status in this request's own ladder's word: Answered, Sent or Signed (LB-324)
         toast.success(`${r.request_key} is ${statusLabel(status, r.pipeline).toLowerCase()}`)
         return true
       } catch (failure) {
-        // a refusal may mean the screen is stale; read it again either way
-        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        // a refusal may mean the screen is stale; read it again either way. A confirmed cancel may
+        // have voided some envelopes before one failed, which unlocked their documents
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity, ...(opts?.confirmed ? [ENTITY.legalDocument] : []))
         // a refusal over unsigned documents is said in plain words, with the way forward (LB-324)
         toast.error(statusRefusalInWords(failureMessage(failure, `${r.request_key} could not be moved.`), r))
         return false
@@ -568,37 +569,20 @@ export function useDatePicker(value: number | undefined, onPick: (ms: number) =>
 
 /** Where it stands, as a button that moves it and says so in Activity. */
 /**
- * Cancelling a request with envelopes out: asks first, then voids every live one with the reason
- * "Request cancelled", which the signers are sent, and only then cancels
+ * Cancelling a request with envelopes out: asks first, then cancels in one call. Update Field,
+ * told the person agreed, voids every live envelope with the reason "Request cancelled", which
+ * the signers are sent, and only then cancels; if a void fails nothing is cancelled
  * (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope). Mounted only while it
  * asks, so a status cell in a list carries none of it.
  */
-function CancelWithEnvelopes({ r, onClose, onCancelled }: { r: RequestRow; onClose: () => void; onCancelled: () => void }) {
-  const live = liveEnvelopes(r.envelopes)
+function CancelWithEnvelopes({ r, onClose, onCancel }: { r: RequestRow; onClose: () => void; onCancel: () => Promise<boolean> }) {
+  const live = envelopesACancelVoids(r.envelopes)
   const [voiding, setVoiding] = useState(false)
-  const { run: envelopeAction } = useEnvelopeAction()
-  const refresh = useRefresh()
   const cancelAndVoid = async () => {
     setVoiding(true)
-    let voided = 0
-    try {
-      for (const e of live) {
-        await envelopeAction({ op: 'void', requestId: r.id, envelopeId: e.id!, provider: e.provider, reason: 'Request cancelled' })
-        voided++
-      }
-    } catch (failure) {
-      // a void that failed leaves the request where it is: nothing is cancelled with an envelope still out
-      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-      const already = voided ? ` ${voided} of ${live.length} signature requests were voided first, and their signers told why.` : ''
-      toast.error(`${failureMessage(failure, 'The signature request could not be voided.')} ${r.request_key} was not cancelled.${already}`)
-      setVoiding(false)
-      onClose()
-      return
-    }
+    await onCancel()
     setVoiding(false)
     onClose()
-    refresh(ENTITY.legalDocument)
-    onCancelled()
   }
   return (
     <AlertDialog open onOpenChange={(o) => !o && !voiding && onClose()}>
@@ -606,7 +590,7 @@ function CancelWithEnvelopes({ r, onClose, onCancelled }: { r: RequestRow; onClo
         <AlertDialogHeader>
           <AlertDialogTitle>Cancel {r.request_key}?</AlertDialogTitle>
           <AlertDialogDescription>
-            {live.length === 1 ? 'Its signature request is' : `Its ${live.length} signature requests are`} still out. Cancelling voids{' '}
+            {live.length === 1 ? 'Its signature request is' : `Its ${live.length} signature requests are`} still open. Cancelling voids{' '}
             {live.length === 1 ? 'it' : 'them'} with the reason “Request cancelled”, and the signers are sent that reason.
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -656,7 +640,7 @@ export function StatusButton({
   // (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope)
   const [cancelAsk, setCancelAsk] = useState(false)
   const pick = (k: RequestStatus) => {
-    if (k === 'cancelled' && liveEnvelopes(r.envelopes).length) setCancelAsk(true)
+    if (k === 'cancelled' && envelopesACancelVoids(r.envelopes).length) setCancelAsk(true)
     else if (movesBack(r, k)) setBack(k)
     else void move(r, k)
   }
@@ -717,7 +701,7 @@ export function StatusButton({
           onClose={() => setBack(null)}
         />
       )}
-      {cancelAsk && <CancelWithEnvelopes r={r} onClose={() => setCancelAsk(false)} onCancelled={() => void move(r, 'cancelled')} />}
+      {cancelAsk && <CancelWithEnvelopes r={r} onClose={() => setCancelAsk(false)} onCancel={() => move(r, 'cancelled', { confirmed: true })} />}
     </>
   )
 }

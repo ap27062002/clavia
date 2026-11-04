@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import { bounceLines, editedLine, endedLine, envelopeActions, envelopeChip, envelopeState, envelopesNewestFirst, liveEnvelopes, readyToComplete, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
+import { bounceLines, canChangeSigner, changeSignerBlock, editedLine, endedLine, envelopeActions, envelopeChip, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
 
 const NOW = Date.UTC(2026, 10, 4, 12)
 const env = (over: Partial<LegalEnvelope> = {}): LegalEnvelope => ({
@@ -52,7 +52,7 @@ describe('a row per signer', () => {
   it('a bounced email reads as bounced and gets its own line naming the address (S-41)', () => {
     const e = env({ signers: [{ who: 'Laura Chen', email: 'laura@acemcorp.com', side: 'them', state: 'sent', bounced: true }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
     expect(signerRow(e, e.signers![0], 0, 'Acme', NOW)).toMatchObject({ status: 'Email bounced', bounced: true })
-    expect(bounceLines(e)).toEqual(['The email to laura@acemcorp.com bounced, so Laura Chen cannot sign yet.'])
+    expect(bounceLines(e)).toEqual([{ i: 0, line: 'The email to laura@acemcorp.com bounced, so Laura Chen cannot sign yet.' }])
     expect(signerRow(e, e.signers![1], 1, 'Acme', NOW).bounced).toBe(false)
     expect(bounceLines(env({ ...e, state: 'voided' }))).toEqual([])
   })
@@ -77,6 +77,31 @@ describe('an envelope changed inside DocuSign (S-27)', () => {
     expect(editedLine(env())).toBeNull()
     expect(editedLine(env({ docusign, state: 'voided' }))).toBeNull()
   })
+  it('says the sync cancels it soon, or, once that void failed, asks a person to void it', () => {
+    expect(editedLine(env({ docusign: { envelopeId: 'ds1', editedAt: NOW } }))).toBe(
+      'This envelope was changed inside DocuSign. Clavia cancels it at its next check, within about 15 minutes. Then send it again.',
+    )
+    expect(editedLine(env({ docusign: { envelopeId: 'ds1', editedAt: NOW, voidTriedAt: NOW } }))).toBe(
+      'This envelope was changed inside DocuSign, and Clavia could not cancel it there. Void it and send it again.',
+    )
+  })
+})
+
+describe('Change signer (S-21, S-26)', () => {
+  it('is offered to the assignee or a legal admin, for someone still to sign on an envelope out', () => {
+    const e = env()
+    expect(canChangeSigner(e, e.signers![0], true)).toBe(true)
+    expect(canChangeSigner(e, e.signers![0], false)).toBe(false)
+    for (const state of ['signed', 'declined', 'skipped']) expect(canChangeSigner(e, { ...e.signers![0], state }, true)).toBe(false)
+    for (const state of ['signed', 'voided', 'declined', 'expired']) expect(canChangeSigner(env({ state }), e.signers![0], true)).toBe(false)
+  })
+  it('needs a name of 100 characters at most and a good email, and someone new', () => {
+    expect(changeSignerBlock({ name: '', email: 'a@b.com' })).toBe('Add a name')
+    expect(changeSignerBlock({ name: 'Ann', email: 'nope' })).toBe('That email address does not look right')
+    expect(changeSignerBlock({ name: 'x'.repeat(101), email: 'a@b.com' })).toBe('A name of 100 characters at most')
+    expect(changeSignerBlock({ name: 'Laura Chen', email: 'LAURA@acme.com ' }, env().signers![0])).toBe('That is who signs already')
+    expect(changeSignerBlock({ name: 'Laura Chen', email: 'laura.chen@acme.com' }, env().signers![0])).toBeNull()
+  })
 })
 
 describe('who may do what (S-15) and what each state offers', () => {
@@ -100,6 +125,8 @@ describe('the request as a whole', () => {
     const b = env({ id: 'b', sent: 2 })
     expect(envelopesNewestFirst([a, b]).map((e) => e.id)).toEqual(['b', 'a'])
     expect(liveEnvelopes([a, b, env({ id: 'c', state: 'expired' })]).map((e) => e.id)).toEqual(['b'])
+    // a cancel also voids an expired one, as Update Field does, so it asks first over it too
+    expect(envelopesACancelVoids([a, b, env({ id: 'c', state: 'expired' })]).map((e) => e.id)).toEqual(['b', 'c'])
   })
   it('everything signed prompts completion; Done is never reached by itself (S-30)', () => {
     expect(readyToComplete('signature', [doc('signed'), doc('signed')])).toBe(true)

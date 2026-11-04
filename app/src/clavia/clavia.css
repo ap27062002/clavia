@@ -6843,7 +6843,10 @@ body > .cc-panel {
 .rqg-act:disabled { cursor: default; opacity: .6; }
 .rqc { background: var(--surface, #fff); border: 1px solid #ECE9E3; border-radius: 14px; box-shadow: 0 1px 2px rgba(26,26,24,.04), 0 4px 14px -10px rgba(26,26,24,.10); overflow: hidden; }
 .rqg-tbl { padding: 4px 0; }
-.rqg-tr { position: relative; display: grid; grid-template-columns: 8px minmax(90px, 150px) minmax(0, 1fr) auto; align-items: center; column-gap: 14px; min-height: 44px; padding: 0 20px; }
+.rqg-tr { position: relative; display: grid; grid-template-columns: 8px minmax(90px, 150px) minmax(0, 1fr) auto 28px; align-items: center; column-gap: 14px; min-height: 44px; padding: 0 12px 0 20px; }
+.rqg-tr-more { width: 28px; height: 28px; }
+.rqg-warn-t { flex: 1; min-width: 0; }
+.rqg-warn-act { flex: none; color: var(--text); }
 .rqg-tr + .rqg-tr { border-top: 1px solid #F3F1ED; }
 .rqg-tr-dot { width: 7px; height: 7px; border-radius: 50%; background: #D6D1C8; }
 .rqg-tr.is-wait .rqg-tr-dot { background: #C28A1E; }
@@ -6866,7 +6869,7 @@ body > .cc-panel {
 .rqg-ready { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #EEF6F0; box-shadow: inset 0 0 0 1px #D5E9DB; font-size: 13px; color: #24563A; }
 .rqg-ready .pb-btn { flex: none; height: 30px; font-size: 12.5px; }
 @media (max-width: 560px) {
-  .rqg-tr { grid-template-columns: 8px minmax(0, 1fr) auto; padding: 8px 14px; }
+  .rqg-tr { grid-template-columns: 8px minmax(0, 1fr) auto 28px; padding: 8px 14px; }
   .rqg-tr-role { grid-column: 2; }
   .rqg-tr-who { grid-column: 2 / 4; }
 }

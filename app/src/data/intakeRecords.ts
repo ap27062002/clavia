@@ -417,9 +417,9 @@ export interface LegalEnvelope {
   docs?: { documentId?: string; v?: number }[]
   signers?: LegalEnvelopeSigner[]
   /** the DocuSign side, kept by Legal Intake | DocuSign: its envelope, its status, and when the
-   *  signed PDF and the certificate were kept (`keptAt`), and when the sync found it changed inside
-   *  DocuSign (`editedAt`) */
-  docusign?: { envelopeId?: string; status?: string; sentAt?: number; lastSyncAt?: number; keptAt?: number; editedAt?: number }
+   *  signed PDF and the certificate were kept (`keptAt`), when the sync found it changed inside
+   *  DocuSign (`editedAt`), and when its own void of that edit was refused by DocuSign (`voidTriedAt`) */
+  docusign?: { envelopeId?: string; status?: string; sentAt?: number; lastSyncAt?: number; keptAt?: number; editedAt?: number; voidTriedAt?: number }
 }
 
 export interface LegalIntakeSettingsRow {
@@ -1009,6 +1009,11 @@ export function statusRefusalInWords(
   message: string,
   r: { request_key: string; pipeline?: string },
 ): string {
+  // a cancel the screen did not know had signature requests out: Update Field asks first
+  // (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope); the screen re-reads,
+  // so picking Cancelled again shows the question
+  if (/confirm to go ahead \(confirmed=true\)/i.test(message))
+    return `${r.request_key} has a signature request out, so it was not cancelled. Pick Cancelled again to void it and cancel.`
   if (!/^unsigned documents\b/i.test(message.trim())) return message
   const word = doneLabel(r.pipeline).toLowerCase()
   return `${r.request_key} cannot be marked ${word} yet: fewer of its documents are signed than are needed. Get the rest signed, then mark it ${word}.`

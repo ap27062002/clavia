@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae5ad4f6db84f2d75f8c4c9",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5ad4f6db84f2d75f8c4c9",
-  "version": 8,
-  "cachedAt": "2026-11-04T07:36:00.688Z",
-  "source": "LB-286 signing",
+  "version": 9,
+  "cachedAt": "2026-11-04T16:01:49.566Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6ae5ad4f6db84f2d75f8c4c9"
@@ -16,14 +16,15 @@
     ],
     "createdTime": 1793437007883,
     "deleted": false,
-    "deployedVersion": 8,
+    "deployedVersion": 9,
     "deploymentState": {
-      "deployedAt": 1793777522892,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6aeadf72e14723584a615385",
+      "deployedAt": 1793802868576,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb4273a3092015b26bea09",
+      "deploymentNotes": "#59605 wired in: fields at each signer's block (S-12), legal's note (S-41), account expiry and admin reminders (S-23/24), void (S-22), change signer (S-21/26), an edit inside DocuSign voided on the second look (S-27)",
       "status": "DEPLOYED",
-      "version": 8,
-      "workflowVersion": 8
+      "version": 9,
+      "workflowVersion": 9
     },
     "description": "Send for signature through DocuSign (op send: what Signing would refuse refused first, one DocuSign envelope with each document at the version sent, then our signature request through Signing), read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version) and remind (op remind).",
     "edges": [
@@ -228,13 +229,6 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_act",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stop",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_dsErr",
         "priority": 0,
         "skip": false,
@@ -336,28 +330,6 @@
         "skip": false,
         "toNodeId": "n_xtigj",
         "type": "if"
-      },
-      {
-        "fromNodeId": "n_ap1f3",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_eachA",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_xtigj",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_tk18i",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_tk18i",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_eachA",
-        "type": "next"
       },
       {
         "fromNodeId": "n_eachA",
@@ -618,14 +590,6 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_wi1w1",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stopOp",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_gphp1",
         "priority": 0,
         "skip": false,
@@ -641,27 +605,297 @@
       },
       {
         "fromNodeId": "n_fnkl5",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pfkxk",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_fnkl5",
         "name": "no",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_z741s",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_act",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_remQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_remQ",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_remSet",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_remQ",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_remSet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_remChk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_remChk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_remAct",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_remAct",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fnkl5",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsVoid",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dsVoid",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_voidS",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsVoid",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_voidE",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_voidS",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopV",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_voidE",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopVE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wi1w1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isChg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isChg",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_reqC",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isChg",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopOp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_reqC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pickC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pickC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_anyC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_anyC",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rcpC",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_anyC",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopCP",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rcpC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_idC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_idC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_okC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_okC",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_updC",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_okC",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopCI",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_updC",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_resC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_updC",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_errC",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_resC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_resQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_resQ",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_chgS",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_resQ",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopCR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_chgS",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_errC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopCE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ap1f3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s27q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xtigj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s27q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s27q",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s27v",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_s27q",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eachA",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s27v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s27s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s27s",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s27c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s27c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tk18i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tk18i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eachA",
+        "type": "next"
       }
     ],
     "id": "6ae5ad4f6db84f2d75f8c4c9",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793777522893,
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793802868577,
     "lcName": "legal intake | docusign",
-    "modifiedTime": 1793777522893,
+    "modifiedTime": 1793802868577,
     "name": "Legal Intake | DocuSign",
     "nodes": [
       {
@@ -758,6 +992,22 @@
                 "type": "string",
                 "title": "Reason",
                 "description": "void: why it is voided (required; DocuSign shows it to the signers, 200 characters at most)"
+              },
+              "note": {
+                "type": "string",
+                "title": "Note to the signers",
+                "description": "S-41: legal's optional message in DocuSign's email"
+              },
+              "signer": {
+                "type": "integer",
+                "title": "Signer",
+                "description": "change_signer: their place in the list, from 0"
+              },
+              "to": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "New signer",
+                "description": "change_signer: {name, email, title}"
               }
             },
             "required": [
@@ -984,6 +1234,22 @@
               },
               "status": {
                 "type": "string"
+              },
+              "markSigners": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "reminderDays": {
+                "type": "integer"
+              },
+              "remind": {
+                "type": "string"
               }
             },
             "required": []
@@ -1006,12 +1272,16 @@
               "request": {
                 "type": "object",
                 "additionalProperties": true
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// S-14: a request that is done or cancelled sends nothing more, and DocuSign is never asked\nString reqStatus = str(asMap(asMap(binding.hasVariable('request') ? binding.getVariable('request') : null).properties).status)\nif (reqStatus in ['done', 'cancelled']) return [ok: false, error: 'This request is ' + (reqStatus == 'done' ? 'done' : 'cancelled') + ': nothing more goes out for signature.', items: [], signers: [], subject: '', status: '']\n// what goes to DocuSign: each document at the version sent (the latest when none is given), named as on the request,\n// and the people who sign, by name and email; refused here when Signing would refuse it, before DocuSign is asked\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap byId = asList(binding.hasVariable('docs') ? docs : null).collect { row(it) }.findAll { it.removed != true }.collectEntries { [(it.id): it] }\nList items = []\nfor (Object o : asList(p.documents)) {\n    Map it = asMap(o)\n    Map d = byId[str(it.documentId)]\n    if (!d) return [ok: false, error: 'document ' + str(it.documentId) + ' is not on this request', items: [], signers: [], subject: '', status: '']\n    String title = (str(d.title) ?: 'Document').replaceAll(/\\.\\w+$/, '')\n    // Signing's own refusals, asked here first: DocuSign is asked only for what Signing will then take\n    String st = str(asMap(d.signing).state)\n    if (d.locked == true && st in ['out', 'signed']) return [ok: false, error: title + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already', items: [], signers: [], subject: '', status: '']\n    int n = asList(d.versions).size()\n    int v = num(it.v) != null ? (num(it.v) as int) : n\n    if (v < 1 || v > n) return [ok: false, error: title + ' has no version ' + v, items: [], signers: [], subject: '', status: '']\n    items << [documentId: d.id, v: v, title: title]\n}\nif (!items) return [ok: false, error: 'which documents? give documents [{documentId, v}]', items: [], signers: [], subject: '', status: '']\nList people = asList(p.signers).collect { asMap(it) }\nif (!people) return [ok: false, error: 'who signs? give signers [{name, email, side, level}]', items: [], signers: [], subject: '', status: '']\nif (people.any { !str(it.name) || !(str(it.email) ==~ /[^@\\s]+@[^@\\s]+\\.[^@\\s]+/) }) return [ok: false, error: 'every signer needs a name and an email', items: [], signers: [], subject: '', status: '']\n// S-03/S-06: in Part 1 someone signs for us on every send\nif (!people.any { str(it.side) != 'them' }) return [ok: false, error: 'Nobody is set to sign for us. Set a signer in Settings › Signing before sending.', items: [], signers: [], subject: '', status: '']\nString subject = str(p.emailSubject) ?: ('Please sign: ' + items.collect { it.title }.join(', '))\nboolean draft = p.draft == true || str(p.draft) == 'true'\nreturn [ok: true, error: '', items: items, signers: people.collect { [signer_name: str(it.name), signer_email: str(it.email)] },\n        subject: subject.take(100), status: draft ? 'created' : 'sent']",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// S-14: a request that is done or cancelled sends nothing more, and DocuSign is never asked\nString reqStatus = str(asMap(asMap(binding.hasVariable('request') ? binding.getVariable('request') : null).properties).status)\nif (reqStatus in ['done', 'cancelled']) return [ok: false, error: 'This request is ' + (reqStatus == 'done' ? 'done' : 'cancelled') + ': nothing more goes out for signature.', items: [], signers: [], subject: '', status: '']\n// what goes to DocuSign: each document at the version sent (the latest when none is given), named as on the request,\n// and the people who sign, by name and email; refused here when Signing would refuse it, before DocuSign is asked\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap byId = asList(binding.hasVariable('docs') ? docs : null).collect { row(it) }.findAll { it.removed != true }.collectEntries { [(it.id): it] }\nList items = []\nfor (Object o : asList(p.documents)) {\n    Map it = asMap(o)\n    Map d = byId[str(it.documentId)]\n    if (!d) return [ok: false, error: 'document ' + str(it.documentId) + ' is not on this request', items: [], signers: [], subject: '', status: '']\n    String title = (str(d.title) ?: 'Document').replaceAll(/\\.\\w+$/, '')\n    // Signing's own refusals, asked here first: DocuSign is asked only for what Signing will then take\n    String st = str(asMap(d.signing).state)\n    if (d.locked == true && st in ['out', 'signed']) return [ok: false, error: title + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already', items: [], signers: [], subject: '', status: '']\n    int n = asList(d.versions).size()\n    int v = num(it.v) != null ? (num(it.v) as int) : n\n    if (v < 1 || v > n) return [ok: false, error: title + ' has no version ' + v, items: [], signers: [], subject: '', status: '']\n    items << [documentId: d.id, v: v, title: title]\n}\nif (!items) return [ok: false, error: 'which documents? give documents [{documentId, v}]', items: [], signers: [], subject: '', status: '']\nList people = asList(p.signers).collect { asMap(it) }\nif (!people) return [ok: false, error: 'who signs? give signers [{name, email, side, level}]', items: [], signers: [], subject: '', status: '']\nif (people.any { !str(it.name) || !(str(it.email) ==~ /[^@\\s]+@[^@\\s]+\\.[^@\\s]+/) }) return [ok: false, error: 'every signer needs a name and an email', items: [], signers: [], subject: '', status: '']\n// S-03/S-06: in Part 1 someone signs for us on every send\nif (!people.any { str(it.side) != 'them' }) return [ok: false, error: 'Nobody is set to sign for us. Set a signer in Settings › Signing before sending.', items: [], signers: [], subject: '', status: '']\nString subject = str(p.emailSubject) ?: ('Please sign: ' + items.collect { it.title }.join(', '))\nboolean draft = p.draft == true || str(p.draft) == 'true'\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nMap rq = asMap(asMap(binding.hasVariable('request') ? request : null).properties)\n// S-12: each signer's number is their place in the list, which is DocuSign's recipient id; the export marks the signature\n// block it can tell is theirs, by their name, else by their side's party name\nString usOrg = str(st.company), themOrg = str(rq.counterpartyName) ?: str(asMap(rq.counterparty).name)\nList marked = []\npeople.eachWithIndex { Map x, int i -> boolean them = str(x.side) == 'them'; marked << [n: i + 1, side: them ? 'them' : 'us', name: str(x.name), org: them ? themOrg : usOrg] }\n// S-23: reminders are off unless an admin set every N days (signing.reminders.everyDays); S-24: links follow the account's expiry\nMap sg = asMap(st.signing)\nDouble every = num(asMap(sg.reminders).everyDays) ?: num(sg.reminderDays)\nint remind = every != null && every >= 1 ? Math.min(every as int, 999) : 0\n// S-41: legal's optional note goes in DocuSign's email\nString note = str(p.note) ?: str(p.message)\nreturn [ok: true, error: '', items: items, signers: people.collect { [signer_name: str(it.name), signer_email: str(it.email)] },\n        subject: subject.take(100), status: draft ? 'created' : 'sent', markSigners: marked, note: note.take(10000),\n        reminderDays: remind, remind: remind > 0 ? 'true' : 'false']",
           "captureStdOutput": false,
           "parameters": {
             "params": "{{ n_start.outputs }}",
@@ -1020,7 +1290,8 @@
               "source": "{{ n_docs.outputs.objects }}",
               "items": "{{ n_docs.outputs.objects[0] }}"
             },
-            "request": "{{ n_0uwg1.outputs }}"
+            "request": "{{ n_0uwg1.outputs }}",
+            "settings": "{{ n_settings.outputs.objects[0].properties }}"
           }
         },
         "options": {
@@ -1375,7 +1646,8 @@
           "parameters": {
             "documentId": "{{ n_oelke.outputs.item.documentId }}",
             "version": "{{ n_oelke.outputs.item.v }}",
-            "format": "pdf"
+            "format": "pdf",
+            "signers": "{{ n_prep.outputs.result.markSigners }}"
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -1454,16 +1726,23 @@
               "file": {
                 "type": "object",
                 "additionalProperties": true
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the file's own type goes with it: a version that is their file (a Word upload) exports as that file\nString c = str(binding.hasVariable('content') ? content : null)\nMap f = asMap(binding.hasVariable('file') ? file : null)\nString ext = (str(f.fileType) ?: (str(f.name).contains('.') ? str(f.name).tokenize('.')[-1] : 'pdf')).toLowerCase()\nreturn [items: c ? [ext + ':' + c] : []]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the file's own type goes with it: a version that is their file (a Word upload) exports as that file\nString c = str(binding.hasVariable('content') ? content : null)\nMap f = asMap(binding.hasVariable('file') ? file : null)\nString ext = (str(f.fileType) ?: (str(f.name).contains('.') ? str(f.name).tokenize('.')[-1] : 'pdf')).toLowerCase()\n// the anchors the export placed travel with the file: \"<ext>:<marks>:<base64>\"; an uploaded file has none\nString markCsv = asList(binding.hasVariable('marks') ? binding.getVariable('marks') : null).collect { str(it) }.findAll { it ==~ /[sd]\\d+/ }.join('.')\nreturn [items: c ? [ext + ':' + markCsv + ':' + c] : []]",
           "captureStdOutput": false,
           "parameters": {
             "content": "{{ n_b64.outputs.fileContent }}",
-            "file": "{{ n_pdf.outputs.file }}"
+            "file": "{{ n_pdf.outputs.file }}",
+            "marks": "{{ n_pdf.outputs.marks }}"
           }
         },
         "options": {
@@ -1539,6 +1818,19 @@
                   "type": "object",
                   "additionalProperties": true
                 }
+              },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "addPage": {
+                "type": "boolean"
+              },
+              "placement": {
+                "type": "string"
               }
             },
             "required": []
@@ -1559,12 +1851,19 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// each document's file (\"<ext>:<base64>\"), in the order listed; one that could not be made stops the send before anything goes out\nList items = asList(binding.hasVariable('items') ? items : null).collect { asMap(it) }\nList b64 = asList(binding.hasVariable('pdfs') ? pdfs : null).collect { str(it) }.findAll { it }\nif (b64.size() != items.size()) return [ok: false, error: 'could not make a PDF of ' + (items.size() == 1 ? items[0].title : (items.size() - b64.size()) + ' of the documents'), documents: []]\nList docs = []\nitems.eachWithIndex { Map it, int i -> String e = b64[i]; int k = e.indexOf(':')\n    docs << [document: 'documentBase64', documentName: str(it.title), fileExtension: k > 0 ? e.substring(0, k) : 'pdf', documentBase64: k > 0 ? e.substring(k + 1) : e] }\nreturn [ok: true, error: '', documents: docs]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// each document's file (\"<ext>:<base64>\"), in the order listed; one that could not be made stops the send before anything goes out\nList items = asList(binding.hasVariable('items') ? items : null).collect { asMap(it) }\nList b64 = asList(binding.hasVariable('pdfs') ? pdfs : null).collect { str(it) }.findAll { it }\nif (b64.size() != items.size()) return [ok: false, error: 'could not make a PDF of ' + (items.size() == 1 ? items[0].title : (items.size() - b64.size()) + ' of the documents'), documents: []]\nList docs = [], marksByDoc = []\nitems.eachWithIndex { Map it, int i -> List parts = b64[i].split(':', 3) as List\n    marksByDoc << (parts.size() == 3 && parts[1] ? parts[1].tokenize('.') : [])\n    docs << [document: 'documentBase64', documentName: str(it.title), fileExtension: parts.size() > 1 ? (parts[0] ?: 'pdf') : 'pdf', documentBase64: parts[-1]] }\n// S-12: a field at each signer's own signature block where the export found one; a document without a block for every\n// signer gets the signature page at the end (Create/Send's \"Add signature page\"), and the block fields stay\nList people = asList(binding.hasVariable('signers') ? binding.getVariable('signers') : null).collect { asMap(it) }\nSet found = marksByDoc.flatten() as Set\ndef tab = { String a -> [[anchorString: a, anchorUnits: 'pixels', anchorXOffset: '0', anchorYOffset: '0', anchorMatchWholeWord: true]] }\nList out = []\npeople.eachWithIndex { Map x, int i -> int sn = i + 1\n    out << [signer_name: str(x.signer_name), signer_email: str(x.signer_email),\n            signHereTabs: found.contains('s' + sn) ? tab('/uabs' + sn + '/') : [], dateSignedTabs: found.contains('d' + sn) ? tab('/uabd' + sn + '/') : []] }\nboolean page = !people || !marksByDoc.every { List m -> (1..people.size()).every { m.contains('s' + it) } }\nString where = !page ? 'at each signer’s signature block' : (found ? 'at the signature blocks found, and on a signature page at the end' : 'on a signature page at the end')\nreturn [ok: true, error: '', documents: docs, signers: out, addPage: page, placement: where]",
           "captureStdOutput": false,
           "parameters": {
             "items": {
@@ -1576,6 +1875,11 @@
               "ua:type": "mappedArray",
               "source": "{{ n_list.outputs.items }}",
               "items": "{{ n_list.outputs.items[0] }}"
+            },
+            "signers": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_prep.outputs.result.signers }}",
+              "items": "{{ n_prep.outputs.result.signers[0] }}"
             }
           }
         },
@@ -1637,14 +1941,9 @@
         "id": "n_z7v0e",
         "index": 16,
         "inputs": {
-          "signers": {
-            "ua:type": "mappedArray",
-            "source": "{{ n_prep.outputs.result.signers }}",
-            "items": {
-              "signer_email": "{{ n_prep.outputs.result.signers[0].signer_email }}",
-              "signer_name": "{{ n_prep.outputs.result.signers[0].signer_name }}"
-            }
-          },
+          "signers": "{{ n_body.outputs.result.signers }}",
+          "emailBlurb": "{{ n_prep.outputs.result.note }}",
+          "addSignaturePage": "{{ n_body.outputs.result.addPage }}",
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "documents": {
             "ua:type": "mappedArray",
@@ -1659,7 +1958,8 @@
           },
           "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}",
           "emailSubject": "{{ n_prep.outputs.result.subject }}",
-          "status": "{{ n_prep.outputs.result.status }}"
+          "status": "{{ n_prep.outputs.result.status }}",
+          "notificationSettings": "accountDefaults"
         },
         "options": {
           "disableLogging": false,
@@ -1829,17 +2129,21 @@
               },
               "envelopeId": {
                 "type": "string"
+              },
+              "placement": {
+                "type": "string"
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// our envelope remembers its DocuSign envelope; Signing carries the key along on every later change\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap ds = asMap(binding.hasVariable('ds') ? ds : null)\nString envId = str(binding.hasVariable('envelopeId') ? envelopeId : null)\nString dsId = str(ds.envelopeId)\nlong now = nowMs()\nif (!dsId) {\n    // a refused step continues with empty outputs; its reason is on the run's DocuSign step\n    String why = str(ds.message) ?: str(ds.error) ?: str(asMap(ds.output).message)\n    return [ok: false, error: 'DocuSign did not take it' + (why ? ': ' + why.take(400) : '') + '. Check the signers\\' names (100 characters at most) and emails, and the DocuSign connection; DocuSign\\'s reason is on the run\\'s \"The DocuSign envelope\" step.', updates: [], activity: [:]]\n}\nList envs = asList(r.envelopes).collect { [:] + asMap(it) }\nMap e = envs.find { str(it.id) == envId }\nif (!e) return [ok: false, error: 'no signature request ' + envId, updates: [], activity: [:]]\ne.docusign = [envelopeId: dsId, status: str(ds.status), sentAt: now, lastSyncAt: now]\nreturn [ok: true, error: '', dsEnvelopeId: dsId, updates: [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]],\n        activity: [requestId: r.id, who: [name: 'Clavia'], ev: 'email', at: now,\n                   what: (str(ds.status) == 'created' ? 'made a DocuSign draft envelope ' : 'sent it through DocuSign, envelope ') + dsId]]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// our envelope remembers its DocuSign envelope; Signing carries the key along on every later change\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap ds = asMap(binding.hasVariable('ds') ? ds : null)\nString envId = str(binding.hasVariable('envelopeId') ? envelopeId : null)\nString dsId = str(ds.envelopeId)\nlong now = nowMs()\nif (!dsId) {\n    // a refused step continues with empty outputs; its reason is on the run's DocuSign step\n    String why = str(ds.message) ?: str(ds.error) ?: str(asMap(ds.output).message)\n    return [ok: false, error: 'DocuSign did not take it' + (why ? ': ' + why.take(400) : '') + '. Check the signers\\' names (100 characters at most) and emails, and the DocuSign connection; DocuSign\\'s reason is on the run\\'s \"The DocuSign envelope\" step.', updates: [], activity: [:]]\n}\nList envs = asList(r.envelopes).collect { [:] + asMap(it) }\nMap e = envs.find { str(it.id) == envId }\nif (!e) return [ok: false, error: 'no signature request ' + envId, updates: [], activity: [:]]\ne.docusign = [envelopeId: dsId, status: str(ds.status), sentAt: now, lastSyncAt: now]\nreturn [ok: true, error: '', dsEnvelopeId: dsId, updates: [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]],\n        activity: [requestId: r.id, who: [name: 'Clavia'], ev: 'email', at: now,\n                   what: (str(ds.status) == 'created' ? 'made a DocuSign draft envelope ' : 'sent it through DocuSign, envelope ') + dsId +\n                       (str(binding.hasVariable('placement') ? placement : null) ? '; the signature fields are ' + str(placement) : '')]]",
           "captureStdOutput": false,
           "parameters": {
             "request": "{{ n_i7n8m.outputs }}",
             "ds": "{{ n_z7v0e.outputs }}",
-            "envelopeId": "{{ n_send.outputs.envelopeId }}"
+            "envelopeId": "{{ n_send.outputs.envelopeId }}",
+            "placement": "{{ n_body.outputs.result.placement }}"
           }
         },
         "options": {
@@ -1927,6 +2231,166 @@
       },
       {
         "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@y",
+        "id": "n_remQ",
+        "index": 23,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_prep.outputs.result.remind }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Reminders set in Settings?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_update_envelope_notification",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_remQ@n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@y@y",
+        "id": "n_remSet",
+        "index": 24,
+        "inputs": {
+          "reminderEnabled": true,
+          "reminderFrequency": "{{ n_prep.outputs.result.reminderDays }}",
+          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
+          "envelopeId": "{{ n_link.outputs.result.dsEnvelopeId }}",
+          "reminderDelay": "{{ n_prep.outputs.result.reminderDays }}",
+          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}",
+          "notificationSettings": "custom"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "Reminders in DocuSign",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_remQ@n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@y@y",
+        "id": "n_remChk",
+        "index": 25,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "result": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "days": {
+                "type": "integer"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// S-23: DocuSign's own reminders, every N days as the admin set; the envelope went out with the account's settings (S-24)\nMap res = asMap(binding.hasVariable('result') ? result : null)\nint dd = (num(binding.hasVariable('days') ? binding.getVariable('days') : null) ?: 0) as int\nboolean ok = str(asMap(res.reminders).reminderEnabled).toLowerCase() == 'true'\nreturn [activity: [requestId: str(binding.hasVariable('requestId') ? requestId : null), who: [name: 'Clavia'], ev: 'email', at: nowMs(),\n    what: ok ? ('DocuSign reminds whoever has not signed every ' + (dd == 1 ? 'day' : dd + ' days')) :\n               'could not set DocuSign’s reminders, so the envelope went out without them; DocuSign’s reason is on the run’s \"Reminders in DocuSign\" step']]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "result": "{{ n_remSet.outputs }}",
+            "days": "{{ n_prep.outputs.result.reminderDays }}",
+            "requestId": "{{ n_start.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Did DocuSign take them?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_remQ@n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@y@y",
+        "id": "n_remAct",
+        "index": 26,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_remChk.outputs.result.activity }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "inlineRefresh": false,
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Activity (reminders)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
@@ -1937,7 +2401,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@y",
         "id": "n_stop",
-        "index": 23,
+        "index": 27,
         "inputs": {
           "result": {
             "ok": true,
@@ -1968,7 +2432,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5gn0q@n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@success@n",
         "id": "n_stopSign",
-        "index": 24,
+        "index": 28,
         "inputs": {
           "result": {
             "ok": false,
@@ -1998,7 +2462,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@error",
         "id": "n_dsErr",
-        "index": 25,
+        "index": 29,
         "inputs": {
           "output": {
             "type": "object",
@@ -2049,7 +2513,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_z7v0e@n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@y@error",
         "id": "n_t9enn",
-        "index": 26,
+        "index": 30,
         "inputs": {
           "result": {
             "ok": false,
@@ -2077,7 +2541,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_jqwty@n_n1pjs@n_z2cm5@_rr-1@y@y@n",
         "id": "n_3qnzz",
-        "index": 27,
+        "index": 31,
         "inputs": {
           "result": {
             "ok": false,
@@ -2105,7 +2569,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_n1pjs@n_z2cm5@_rr-1@y@n",
         "id": "n_zbzl1",
-        "index": 28,
+        "index": 32,
         "inputs": {
           "result": {
             "ok": false,
@@ -2133,7 +2597,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_z2cm5@_rr-1@n",
         "id": "n_u0k6e",
-        "index": 29,
+        "index": 33,
         "inputs": {
           "filters": [
             {
@@ -2167,7 +2631,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_u0k6e@n_z2cm5@_rr-1@n@y",
         "id": "n_0awsr",
-        "index": 30,
+        "index": 34,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -2197,7 +2661,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_u0k6e@n_z2cm5@_rr-1@n@y",
         "id": "n_ni6e2",
-        "index": 31,
+        "index": 35,
         "inputs": {
           "output": {
             "type": "object",
@@ -2268,7 +2732,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_u0k6e@n_z2cm5@_rr-1@n@y",
         "id": "n_5vrn0",
-        "index": 32,
+        "index": 36,
         "inputs": {
           "filters": [
             {
@@ -2302,7 +2766,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y",
         "id": "n_t27c1",
-        "index": 33,
+        "index": 37,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_ni6e2.outputs.result.items }}",
@@ -2330,7 +2794,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_tsj9v",
-        "index": 34,
+        "index": 38,
         "inputs": {
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "envelope_id": "{{ n_t27c1.outputs.item.dsId }}",
@@ -2358,7 +2822,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_to5sq",
-        "index": 35,
+        "index": 39,
         "inputs": {
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "envelope_id": "{{ n_t27c1.outputs.item.dsId }}",
@@ -2385,7 +2849,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_61pea",
-        "index": 36,
+        "index": 40,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -2415,7 +2879,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_dq5ww",
-        "index": 37,
+        "index": 41,
         "inputs": {
           "output": {
             "type": "object",
@@ -2472,6 +2936,13 @@
                   "type": "object",
                   "additionalProperties": true
                 }
+              },
+              "voidNow": {
+                "type": "string"
+              },
+              "alertVoided": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": []
@@ -2500,7 +2971,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// what DocuSign says, as Signing's own changes: a signer who completed is signed, a decline ends it, a voided envelope is\n// void. Signers are matched by email; one already signed or skipped is left alone\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap env = asMap(binding.hasVariable('dsEnvelope') ? dsEnvelope : null)\nList rcp = asList(asMap(binding.hasVariable('dsRecipients') ? dsRecipients : null).signers).collect { asMap(it) }\nMap req = row(binding.hasVariable('request') ? request : null)\nMap item = asMap(binding.hasVariable('item') ? item : null)\nMap e = asList(req.envelopes).collect { asMap(it) }.find { str(it.id) == str(item.envId) } ?: [:]\nList ours = asList(e.signers).collect { asMap(it) }\nString dsStatus = str(env.status)\n// email and name first: two of our signers may share one email address\ndef idx = { Map x -> int byName = ours.findIndexOf { str(it.email).equalsIgnoreCase(str(x.email)) && str(it.who) == str(x.name) }\n    byName >= 0 ? byName : ours.findIndexOf { str(it.email).equalsIgnoreCase(str(x.email)) } }\ndef when = { Object v -> try { return Instant.parse(str(v)).toEpochMilli() } catch (Exception ignored) { return nowMs() } }\nList actions = []\n// an envelope edited inside DocuSign while it is out (its signers no longer the ones sent from here) is voided,\n// and nothing DocuSign says about it is taken (legal-request.r.an-edit-inside-docusign-voids-the-envelope)\ndef mails = { List xs -> xs.collect { str(asMap(it).email).toLowerCase() }.sort() }\nboolean edited = str(e.state) == 'out' && !rcp.isEmpty() && !(dsStatus in ['voided', 'completed', 'declined']) && mails(rcp) != mails(ours)\nif (edited) {}\nelse if (str(e.state) == 'out' && dsStatus) {\n    Map dec = rcp.find { str(it.status) == 'declined' }\n    if (dec) actions << [op: 'decline', signer: Math.max(idx(dec), 0), reason: str(dec.declinedReason)]\n    // DocuSign voids an envelope that expires, and its void reason says so\n    else if (dsStatus == 'voided') { String why = str(env.voidedReason); actions << [op: (why =~ /(?i)expir/).find() ? 'expire' : 'void', signer: null, reason: why.take(200)] }\n    else rcp.findAll { str(it.status) in ['completed', 'signed'] }.each { Map x -> int i = idx(x)\n        if (i >= 0 && !(str(ours[i].state) in ['signed', 'skipped'])) actions << [op: 'sign', signer: i, reason: '', who: str(ours[i].who), at: when(x.signedDateTime)] }\n}\n// per signer: when they first opened it (delivered), and whether DocuSign could not deliver the email (autoresponded)\nList marks = rcp.collect { Map x -> int at = idx(x); at < 0 ? null : [signer: at, openedAt: str(x.deliveredDateTime) ? when(x.deliveredDateTime) : null, bounced: str(x.status) == 'autoresponded'] }.findAll { it != null }\nboolean keep = dsStatus == 'completed' && !asMap(e.docusign).keptAt && str(e.state) in ['out', 'signed']\n// told once: the envelope keeps when the edit was first seen; the Activity line is the alert the app can give\nboolean firstSeen = edited && !asMap(e.docusign).editedAt\nList envs = asList(req.envelopes).collect { [:] + asMap(it) }\nMap mine = envs.find { str(it.id) == str(item.envId) }\nif (firstSeen && mine) mine.docusign = asMap(mine.docusign) + [editedAt: nowMs()]\nMap alert = firstSeen ? [requestId: req.id, who: [name: 'Clavia'], ev: 'email', at: nowMs(),\n    what: 'found DocuSign envelope ' + str(item.dsId) + ' changed inside DocuSign: its signers are no longer the ones sent from here. DocuSign would not void it, so void it on the Signatures tab and send it again.'] : [:]\nList alertUpdates = firstSeen ? [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]] : []\nString editReason = 'This signature request was changed outside Legal Brain, so it is cancelled. Legal will send it again.'\nreturn [actions: actions, marks: marks, any: !actions.isEmpty(), completed: keep && !edited, edited: edited, editReason: editReason, alert: alert, alertAny: firstSeen, alertUpdates: alertUpdates, dsStatus: dsStatus, since: nowMs(),\n        docs: asList(e.docs).collect { str(asMap(it).documentId) }]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// what DocuSign says, as Signing's own changes: a signer who completed is signed, a decline ends it, a voided envelope is\n// void. Signers are matched by email; one already signed or skipped is left alone\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap env = asMap(binding.hasVariable('dsEnvelope') ? dsEnvelope : null)\nList rcp = asList(asMap(binding.hasVariable('dsRecipients') ? dsRecipients : null).signers).collect { asMap(it) }\nMap req = row(binding.hasVariable('request') ? request : null)\nMap item = asMap(binding.hasVariable('item') ? item : null)\nMap e = asList(req.envelopes).collect { asMap(it) }.find { str(it.id) == str(item.envId) } ?: [:]\nList ours = asList(e.signers).collect { asMap(it) }\nString dsStatus = str(env.status)\n// email and name first: two of our signers may share one email address\ndef idx = { Map x -> int byName = ours.findIndexOf { str(it.email).equalsIgnoreCase(str(x.email)) && str(it.who) == str(x.name) }\n    byName >= 0 ? byName : ours.findIndexOf { str(it.email).equalsIgnoreCase(str(x.email)) } }\ndef when = { Object v -> try { return Instant.parse(str(v)).toEpochMilli() } catch (Exception ignored) { return nowMs() } }\nList actions = []\n// an envelope edited inside DocuSign while it is out (its signers no longer the ones sent from here) is voided,\n// and nothing DocuSign says about it is taken (legal-request.r.an-edit-inside-docusign-voids-the-envelope)\ndef mails = { List xs -> xs.collect { str(asMap(it).email).toLowerCase() }.sort() }\nboolean edited = str(e.state) == 'out' && !rcp.isEmpty() && !(dsStatus in ['voided', 'completed', 'declined']) && mails(rcp) != mails(ours)\nif (edited) {}\nelse if (str(e.state) == 'out' && dsStatus) {\n    Map dec = rcp.find { str(it.status) == 'declined' }\n    if (dec) actions << [op: 'decline', signer: Math.max(idx(dec), 0), reason: str(dec.declinedReason)]\n    // DocuSign voids an envelope that expires, and its void reason says so\n    else if (dsStatus == 'voided') { String why = str(env.voidedReason); actions << [op: (why =~ /(?i)expir/).find() ? 'expire' : 'void', signer: null, reason: why.take(200)] }\n    else rcp.findAll { str(it.status) in ['completed', 'signed'] }.each { Map x -> int i = idx(x)\n        if (i >= 0 && !(str(ours[i].state) in ['signed', 'skipped'])) actions << [op: 'sign', signer: i, reason: '', who: str(ours[i].who), at: when(x.signedDateTime)] }\n}\n// per signer: when they first opened it (delivered), and whether DocuSign could not deliver the email (autoresponded)\nList marks = rcp.collect { Map x -> int at = idx(x); at < 0 ? null : [signer: at, openedAt: str(x.deliveredDateTime) ? when(x.deliveredDateTime) : null, bounced: str(x.status) == 'autoresponded'] }.findAll { it != null }\nboolean keep = dsStatus == 'completed' && !asMap(e.docusign).keptAt && str(e.state) in ['out', 'signed']\n// S-27: an edit is acted on at the second look, 2 minutes or more after the first (our own Change signer updates DocuSign a\n// moment before Signing records it, and a sync in between must not void it); the void is tried once, and its outcome\n// is the one Activity line, the alert the app can give\nMap dsk = asMap(e.docusign)\nDouble seen = num(dsk.editedAt)\nboolean firstSeen = edited && seen == null\nboolean voidNow = edited && seen != null && nowMs() - (seen as long) >= 120000L && !dsk.voidTriedAt\nboolean cleared = !edited && seen != null && !dsk.voidTriedAt\nList envs = asList(req.envelopes).collect { [:] + asMap(it) }\nMap mine = envs.find { str(it.id) == str(item.envId) }\nif (mine) { Map kd = [:] + asMap(mine.docusign); if (firstSeen) kd.editedAt = nowMs(); if (voidNow) kd.voidTriedAt = nowMs(); if (cleared) kd.remove('editedAt'); mine.docusign = kd }\nMap alertVoided = [requestId: req.id, who: [name: 'Clavia'], ev: 'email', at: nowMs(),\n    what: 'found DocuSign envelope ' + str(item.dsId) + ' changed inside DocuSign: its signers are no longer the ones sent from here. It is voided, and everyone on it was told why. Send it again from the Signatures tab.']\nMap alert = voidNow ? [requestId: req.id, who: [name: 'Clavia'], ev: 'email', at: nowMs(),\n    what: 'found DocuSign envelope ' + str(item.dsId) + ' changed inside DocuSign: its signers are no longer the ones sent from here. DocuSign would not void it, so void it on the Signatures tab and send it again.'] : [:]\nboolean stamp = firstSeen || voidNow || cleared\nList alertUpdates = stamp ? [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]] : []\nString editReason = 'This signature request was changed outside Legal Brain, so it is cancelled. Legal will send it again.'\nreturn [actions: actions, marks: marks, any: !actions.isEmpty(), completed: keep && !edited, edited: edited, editReason: editReason, alert: alert, alertVoided: alertVoided, alertAny: stamp, alertUpdates: alertUpdates, voidNow: voidNow ? 'true' : 'false', dsStatus: dsStatus, since: nowMs(),\n        docs: asList(e.docs).collect { str(asMap(it).documentId) }]",
           "captureStdOutput": false,
           "parameters": {
             "dsEnvelope": "{{ n_tsj9v.outputs }}",
@@ -2530,7 +3001,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_ap1f3",
-        "index": 38,
+        "index": 42,
         "inputs": {
           "filters": [
             {
@@ -2564,7 +3035,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ap1f3@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
         "id": "n_xtigj",
-        "index": 39,
+        "index": 43,
         "inputs": {
           "recordId": "{{ n_start.outputs.requestId }}",
           "writeThroughSessionVariables": false,
@@ -2595,6 +3066,170 @@
       },
       {
         "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
+        "id": "n_s27q",
+        "index": 44,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_dq5ww.outputs.result.voidNow }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Changed inside DocuSign? (second look)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_update_envelope",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_s27q@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
+        "id": "n_s27v",
+        "index": 45,
+        "inputs": {
+          "voidedReason": "{{ n_dq5ww.outputs.result.editReason }}",
+          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
+          "envelopeId": "{{ n_t27c1.outputs.item.dsId }}",
+          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}",
+          "status": "voided"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "Void it in DocuSign",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s27q@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
+        "id": "n_s27s",
+        "index": 46,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.sign }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "requestId": "{{ n_start.outputs.requestId }}",
+            "op": "void",
+            "envelopeId": "{{ n_t27c1.outputs.item.envId }}",
+            "reason": "{{ n_dq5ww.outputs.result.editReason }}",
+            "via": "docusign-sync"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Signing records the void",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s27q@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
+        "id": "n_s27c",
+        "index": 47,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "alert": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "signing": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "voided": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "notVoided": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the Activity line: voided (Signing took DocuSign's void), or DocuSign would not void it\nMap sg = asMap(binding.hasVariable('signing') ? signing : null)\nboolean ok = sg.ok == true || str(sg.ok).toLowerCase() == 'true'\nreturn [alert: ok ? asMap(binding.hasVariable('voided') ? voided : null) : asMap(binding.hasVariable('notVoided') ? notVoided : null)]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "signing": "{{ n_s27s.outputs }}",
+            "voided": "{{ n_dq5ww.outputs.result.alertVoided }}",
+            "notVoided": "{{ n_dq5ww.outputs.result.alert }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Which alert",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "storage_by_unifyapps",
           "resourceName": "storage_by_unifyapps_create_record",
           "type": "APPLICATION"
@@ -2602,12 +3237,12 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ap1f3@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
+        "groupId": "n_s27q@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
         "id": "n_tk18i",
-        "index": 40,
+        "index": 48,
         "inputs": {
           "useRawPayload": true,
-          "rawPayload": "{{ n_dq5ww.outputs.result.alert }}",
+          "rawPayload": "{{ n_s27c.outputs.result.alert }}",
           "writeThroughSessionVariables": false,
           "object_type": "legal_activity",
           "inlineRefresh": false,
@@ -2637,7 +3272,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_eachA",
-        "index": 41,
+        "index": 49,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_dq5ww.outputs.result.actions }}",
@@ -2665,7 +3300,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_eachA@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@l",
         "id": "n_signA",
-        "index": 42,
+        "index": 50,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.sign }}",
           "runtimeConnections": {},
@@ -2703,7 +3338,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_recent",
-        "index": 43,
+        "index": 51,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -2758,7 +3393,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_fixP",
-        "index": 44,
+        "index": 52,
         "inputs": {
           "output": {
             "type": "object",
@@ -2837,7 +3472,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_eachP",
-        "index": 45,
+        "index": 53,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_fixP.outputs.result.patches }}",
@@ -2865,7 +3500,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachP@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@l",
         "id": "n_fix",
-        "index": 46,
+        "index": 54,
         "inputs": {
           "recordId": "{{ n_eachP.outputs.item.id }}",
           "writeThroughSessionVariables": false,
@@ -2905,7 +3540,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_nb7q8",
-        "index": 47,
+        "index": 55,
         "inputs": {
           "filters": [
             {
@@ -2940,7 +3575,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
         "id": "n_ducs7",
-        "index": 48,
+        "index": 56,
         "inputs": {
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "envelopeId": "{{ n_t27c1.outputs.item.dsId }}",
@@ -2969,7 +3604,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
         "id": "n_di0lc",
-        "index": 49,
+        "index": 57,
         "inputs": {
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "envelopeId": "{{ n_t27c1.outputs.item.dsId }}",
@@ -2998,7 +3633,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y",
         "id": "n_eachK",
-        "index": 50,
+        "index": 58,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_dq5ww.outputs.result.docs }}",
@@ -3026,7 +3661,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l",
         "id": "n_kdoc",
-        "index": 51,
+        "index": 59,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -3075,7 +3710,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l",
         "id": "n_krec",
-        "index": 52,
+        "index": 60,
         "inputs": {
           "output": {
             "type": "object",
@@ -3183,7 +3818,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l",
         "id": "n_cpmaq",
-        "index": 53,
+        "index": 61,
         "inputs": {
           "filters": [
             {
@@ -3218,7 +3853,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_cpmaq@n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l@y",
         "id": "n_kupd",
-        "index": 54,
+        "index": 62,
         "inputs": {
           "recordId": "{{ n_krec.outputs.result.documentId }}",
           "writeThroughSessionVariables": false,
@@ -3259,7 +3894,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_cpmaq@n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l@n",
         "id": "n_knew",
-        "index": 55,
+        "index": 63,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_krec.outputs.result.create }}",
@@ -3292,7 +3927,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l",
         "id": "n_kact",
-        "index": 56,
+        "index": 64,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -3326,7 +3961,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachK@n_nb7q8@n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l@y@l",
         "id": "n_kid",
-        "index": 57,
+        "index": 65,
         "inputs": {
           "output": {
             "type": "object",
@@ -3380,7 +4015,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_skw15",
-        "index": 58,
+        "index": 66,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -3410,7 +4045,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_6whg4",
-        "index": 59,
+        "index": 67,
         "inputs": {
           "output": {
             "type": "object",
@@ -3509,7 +4144,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_zzt8a",
-        "index": 60,
+        "index": 68,
         "inputs": {
           "recordId": "{{ n_start.outputs.requestId }}",
           "writeThroughSessionVariables": false,
@@ -3549,7 +4184,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_t27c1@n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y@l",
         "id": "n_nu4pw",
-        "index": 61,
+        "index": 69,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -3583,7 +4218,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@y",
         "id": "n_stopS",
-        "index": 62,
+        "index": 70,
         "inputs": {
           "result": {
             "ok": true,
@@ -3613,7 +4248,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_5vrn0@n_u0k6e@n_z2cm5@_rr-1@n@y@n",
         "id": "n_stopNone",
-        "index": 63,
+        "index": 71,
         "inputs": {
           "result": {
             "ok": true,
@@ -3642,7 +4277,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_u0k6e@n_z2cm5@_rr-1@n@n",
         "id": "n_hjh7v",
-        "index": 64,
+        "index": 72,
         "inputs": {
           "filters": [
             {
@@ -3676,7 +4311,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y",
         "id": "n_ox8jq",
-        "index": 65,
+        "index": 73,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -3706,7 +4341,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y",
         "id": "n_4c6ly",
-        "index": 66,
+        "index": 74,
         "inputs": {
           "output": {
             "type": "object",
@@ -3777,7 +4412,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y",
         "id": "n_oapfs",
-        "index": 67,
+        "index": 75,
         "inputs": {
           "filters": [
             {
@@ -3812,7 +4447,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_oapfs@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y@y",
         "id": "n_577sx",
-        "index": 68,
+        "index": 76,
         "inputs": {
           "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
           "envelopeId": "{{ n_4c6ly.outputs.result.dsId }}",
@@ -3840,7 +4475,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oapfs@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y@y",
         "id": "n_remind",
-        "index": 69,
+        "index": 77,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.sign }}",
           "runtimeConnections": {},
@@ -3874,7 +4509,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oapfs@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y@y",
         "id": "n_qqgr7",
-        "index": 70,
+        "index": 78,
         "inputs": {
           "result": {
             "ok": "{{ n_remind.outputs.ok }}",
@@ -3905,7 +4540,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_oapfs@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@y@n",
         "id": "n_stopNoR",
-        "index": 71,
+        "index": 79,
         "inputs": {
           "result": {
             "ok": false,
@@ -3933,7 +4568,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n",
         "id": "n_wi1w1",
-        "index": 72,
+        "index": 80,
         "inputs": {
           "filters": [
             {
@@ -3967,7 +4602,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y",
         "id": "n_gphp1",
-        "index": 73,
+        "index": 81,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -3998,7 +4633,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y",
         "id": "n_pickV",
-        "index": 74,
+        "index": 82,
         "inputs": {
           "output": {
             "type": "object",
@@ -4069,7 +4704,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y",
         "id": "n_fnkl5",
-        "index": 75,
+        "index": 83,
         "inputs": {
           "filters": [
             {
@@ -4094,6 +4729,73 @@
       },
       {
         "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_update_envelope",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y",
+        "id": "n_dsVoid",
+        "index": 84,
+        "inputs": {
+          "voidedReason": "{{ n_pickV.outputs.result.reason }}",
+          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
+          "envelopeId": "{{ n_pickV.outputs.result.dsId }}",
+          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}",
+          "status": "voided"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "Void it in DocuSign",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dsVoid@n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y@success",
+        "id": "n_voidS",
+        "index": 85,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.sign }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "requestId": "{{ n_start.outputs.requestId }}",
+            "op": "void",
+            "envelopeId": "{{ n_pickV.outputs.result.envId }}",
+            "reason": "{{ n_pickV.outputs.result.reason }}",
+            "via": "docusign"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Our signature request (Signing)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
@@ -4101,13 +4803,13 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y",
-        "id": "n_pfkxk",
-        "index": 76,
+        "groupId": "n_dsVoid@n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y@success",
+        "id": "n_stopV",
+        "index": 86,
         "inputs": {
           "result": {
-            "ok": false,
-            "error": "Void is not available on this environment yet: its DocuSign connector has no void action. Nothing was changed in DocuSign or here.",
+            "ok": "{{ n_voidS.outputs.ok }}",
+            "error": "{{ n_voidS.outputs.error }}",
             "envelopeId": "{{ n_pickV.outputs.result.envId }}",
             "docusignEnvelopeId": "{{ n_pickV.outputs.result.dsId }}"
           }
@@ -4118,7 +4820,87 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "nothing is changed in DocuSign or here. See backend/docs/automations/legal-intake-signing.md.",
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dsVoid@n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y@error",
+        "id": "n_voidE",
+        "index": 87,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign refused the void: its own reason; an environment whose DocuSign connector has no void step says so\nMap e = asMap(binding.hasVariable('error') ? error : null)\nString raw = str(e.rootCauseMessage) ?: str(e.message) ?: str(e.errorMessage) ?: str(asMap(e.cause).errorMessage) ?: groovy.json.JsonOutput.toJson(e)\nif (raw.contains('No config found for resource docusign_update_envelope')) return [error: 'Void is not available on this environment yet: its DocuSign connector has no Void envelope step. Nothing was changed in DocuSign or here.']\nString code = (raw =~ /\"errorCode\"\\s*:\\s*\"([^\"]+)\"/) ? (raw =~ /\"errorCode\"\\s*:\\s*\"([^\"]+)\"/)[0][1] : ''\nString msg = (raw =~ /\"message\"\\s*:\\s*\"([^\"]+)\"/) ? (raw =~ /\"message\"\\s*:\\s*\"([^\"]+)\"/)[0][1] : raw\nreturn [error: 'DocuSign did not void it: ' + ((code ? code + ': ' : '') + msg).take(500) + '. Nothing was changed here.']\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "error": "{{ n_dsVoid.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Why DocuSign did not void it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dsVoid@n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@y@error",
+        "id": "n_stopVE",
+        "index": 88,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_voidE.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
       },
@@ -4133,11 +4915,676 @@
         "fallbackMode": "STOP",
         "groupId": "n_fnkl5@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@y@n",
         "id": "n_z741s",
-        "index": 77,
+        "index": 89,
         "inputs": {
           "result": {
             "ok": false,
             "error": "{{ n_pickV.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n",
+        "id": "n_isChg",
+        "index": 90,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "change_signer"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Change a signer?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y",
+        "id": "n_reqC",
+        "index": 91,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y",
+        "id": "n_pickC",
+        "index": 92,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "any": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "dsId": {
+                "type": "string"
+              },
+              "envId": {
+                "type": "string"
+              },
+              "signer": {
+                "type": "integer"
+              },
+              "fromEmail": {
+                "type": "string"
+              },
+              "fromName": {
+                "type": "string"
+              },
+              "to": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "request": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "envelopeId": {
+                "type": "string"
+              },
+              "signer": {
+                "type": "integer"
+              },
+              "to": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// S-21 / S-26: the signer to change on a signature request out with DocuSign (a bounced signer is changed here)\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nString only = str(binding.hasVariable('envelopeId') ? envelopeId : null)\nMap nw = asMap(binding.hasVariable('to') ? binding.getVariable('to') : null)\nint i = num(binding.hasVariable('signer') ? signer : null) != null ? (num(signer) as int) : -1\nList live = asList(r.envelopes).collect { asMap(it) }.findAll { str(asMap(it.docusign).envelopeId) && str(it.state) == 'out' && (!only || str(it.id) == only) }\nMap e = live ? live[0] : [:]\nList xs = asList(e.signers).collect { asMap(it) }\nMap x = (i >= 0 && i < xs.size()) ? xs[i] : [:]\nString err = !live ? ('no signature request out with DocuSign on this request' + (only ? ' with id ' + only : '')) :\n    (!only && live.size() > 1) ? 'more than one signature request is out: say which with envelopeId' :\n    !x ? 'which signer? give signer, their place in the list from 0' :\n    str(x.state) == 'signed' ? str(x.who) + ' has signed already' :\n    (!str(nw.name) || !(str(nw.email) ==~ /[^@\\s]+@[^@\\s]+\\.[^@\\s]+/)) ? 'the new signer needs a name and an email' :\n    str(nw.name).length() > 100 ? 'DocuSign takes names of 100 characters at most' :\n    (str(nw.email).equalsIgnoreCase(str(x.email)) && str(nw.name) == str(x.who)) ? str(x.who) + ' signs this already' : ''\nreturn [any: err ? 'false' : 'true', error: err, dsId: str(asMap(e.docusign).envelopeId), envId: str(e.id), signer: i,\n        fromEmail: str(x.email), fromName: str(x.who), to: [name: str(nw.name), email: str(nw.email), title: str(nw.title)]]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "request": "{{ n_reqC.outputs }}",
+            "envelopeId": "{{ n_start.outputs.envelopeId }}",
+            "signer": "{{ n_start.outputs.signer }}",
+            "to": "{{ n_start.outputs.to }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The signer to change",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y",
+        "id": "n_anyC",
+        "index": 93,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pickC.outputs.result.any }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Can it be changed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_list_recipients",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y",
+        "id": "n_rcpC",
+        "index": 94,
+        "inputs": {
+          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
+          "envelope_id": "{{ n_pickC.outputs.result.dsId }}",
+          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "Its signers in DocuSign",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y",
+        "id": "n_idC",
+        "index": 95,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pick": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "recipients": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign's recipient id for our signer: by email and name (two of ours may share an email), then by email; one already\n// changed in DocuSign (a retry after Signing did not record it) is found by the new name and email\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap nw = asMap(pk.to)\nList rcp = asList(asMap(binding.hasVariable('recipients') ? recipients : null).signers).collect { asMap(it) }\ndef by = { String em, String nm -> rcp.find { str(it.email).equalsIgnoreCase(em) && str(it.name) == nm } }\nMap x = by(str(pk.fromEmail), str(pk.fromName)) ?: rcp.find { str(it.email).equalsIgnoreCase(str(pk.fromEmail)) } ?: by(str(nw.email), str(nw.name)) ?: [:]\nString id = str(x.recipientId)\nString err = !rcp ? 'could not read the signers from DocuSign, so nothing was changed; try again shortly' :\n    !id ? ('DocuSign has no signer ' + str(pk.fromName) + ' <' + str(pk.fromEmail) + '> on this envelope') :\n    str(x.status) in ['completed', 'signed'] ? str(pk.fromName) + ' has signed in DocuSign already' : ''\nreturn [ok: err ? 'false' : 'true', error: err, signers: err ? [] : [[recipientId: id, email: str(nw.email), name: str(nw.name)]]]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_pickC.outputs.result }}",
+            "recipients": "{{ n_rcpC.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "DocuSign's id for that signer",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y",
+        "id": "n_okC",
+        "index": 96,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_idC.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Found in DocuSign?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_update_recipients",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y",
+        "id": "n_updC",
+        "index": 97,
+        "inputs": {
+          "signers": "{{ n_idC.outputs.result.signers }}",
+          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
+          "envelopeId": "{{ n_pickC.outputs.result.dsId }}",
+          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}",
+          "resendEnvelope": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "Change the signer in DocuSign",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@success",
+        "id": "n_resC",
+        "index": 98,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "result": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign answers 200 and reports a failed recipient inside it\nList rs = asList(asMap(binding.hasVariable('result') ? result : null).recipientUpdateResults).collect { asMap(it) }\nMap bad = rs.find { String c = str(asMap(it.errorDetails).errorCode); c && c != 'SUCCESS' }\nreturn [ok: bad ? 'false' : 'true', error: bad ? ('DocuSign did not change the signer: ' + str(asMap(bad.errorDetails).errorCode) + ': ' + str(asMap(bad.errorDetails).message)).take(500) : '']\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "result": "{{ n_updC.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Did DocuSign change it?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@success",
+        "id": "n_resQ",
+        "index": 99,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_resC.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Changed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_resQ@n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@success@y",
+        "id": "n_chgS",
+        "index": 100,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.sign }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "requestId": "{{ n_start.outputs.requestId }}",
+            "op": "change_signer",
+            "envelopeId": "{{ n_pickC.outputs.result.envId }}",
+            "signer": "{{ n_pickC.outputs.result.signer }}",
+            "to": "{{ n_pickC.outputs.result.to }}",
+            "via": "docusign"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Our signature request (Signing)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_resQ@n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@success@y",
+        "id": "n_stopC",
+        "index": 101,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_chgS.outputs.ok }}",
+            "error": "{{ n_chgS.outputs.error }}",
+            "envelopeId": "{{ n_pickC.outputs.result.envId }}",
+            "docusignEnvelopeId": "{{ n_pickC.outputs.result.dsId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_resQ@n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@success@n",
+        "id": "n_stopCR",
+        "index": 102,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_resC.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@error",
+        "id": "n_errC",
+        "index": 103,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign refused the change: its own reason; an environment whose DocuSign connector has no Update recipients step says so\nMap e = asMap(binding.hasVariable('error') ? error : null)\nString raw = str(e.rootCauseMessage) ?: str(e.message) ?: str(e.errorMessage) ?: str(asMap(e.cause).errorMessage) ?: groovy.json.JsonOutput.toJson(e)\nif (raw.contains('No config found for resource docusign_update_recipients')) return [error: 'Change signer is not available on this environment yet: its DocuSign connector has no Update recipients step. Nothing was changed in DocuSign or here.']\nString code = (raw =~ /\"errorCode\"\\s*:\\s*\"([^\"]+)\"/) ? (raw =~ /\"errorCode\"\\s*:\\s*\"([^\"]+)\"/)[0][1] : ''\nString msg = (raw =~ /\"message\"\\s*:\\s*\"([^\"]+)\"/) ? (raw =~ /\"message\"\\s*:\\s*\"([^\"]+)\"/)[0][1] : raw\nreturn [error: 'DocuSign did not change the signer: ' + ((code ? code + ': ' : '') + msg).take(500) + '. Nothing was changed here.']\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "error": "{{ n_updC.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Why DocuSign did not change it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_updC@n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@y@error",
+        "id": "n_stopCE",
+        "index": 104,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_errC.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okC@n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y@n",
+        "id": "n_stopCI",
+        "index": 105,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_idC.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@n",
+        "id": "n_stopCP",
+        "index": 106,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_pickC.outputs.result.error }}"
           }
         },
         "options": {
@@ -4160,13 +5607,13 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n",
+        "groupId": "n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@n",
         "id": "n_stopOp",
-        "index": 78,
+        "index": 107,
         "inputs": {
           "result": {
             "ok": false,
-            "error": "op must be send, sync, remind or void"
+            "error": "op must be send, sync, remind, void or change_signer"
           }
         },
         "options": {
@@ -4194,7 +5641,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 8,
+    "version": 9,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
