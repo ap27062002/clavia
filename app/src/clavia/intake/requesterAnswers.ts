@@ -23,7 +23,11 @@ export function documentsState(read: {
  * all (an envelope that could not be read comes back as `{}`), are failures, and the
  * requester keeps their text and is told it was not sent.
  */
-export function sentAnswer<T extends { ok?: boolean; error?: string }>(result: T | null | undefined): T {
+export function sentAnswer<T extends { ok?: boolean; error?: string }>(
+  result: T | null | undefined,
+  /** what to say when the run gives no reason: a reply to a message says so in its own words */
+  fallback = 'Your answer could not be sent.',
+): T {
   if (result?.ok === true) return result
-  throw new Error(result?.error || 'Your answer could not be sent.')
+  throw new Error(result?.error || fallback)
 }

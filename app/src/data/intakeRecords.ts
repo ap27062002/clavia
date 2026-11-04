@@ -227,6 +227,12 @@ export interface LegalActivityRow {
    * is fixed the string arm goes unused, and may then be dropped from this type.
    */
   mentions?: (LegalPerson | string)[]
+  /**
+   * The id of the line this one answers (LB-326, Add Note v6 `replyTo`): a reply from a person a
+   * note named, written from their requester view. It keeps that line's visibility, so a reply to
+   * an internal note is internal too.
+   */
+  replyTo?: string
   at?: number
 }
 
@@ -601,6 +607,10 @@ export interface RequestActivityRow {
   portal?: boolean
   /** the people the line names, so the thread can draw a mention apart from the words (LB-96) */
   mentions?: { user_id?: string; name?: string }[]
+  /** the id of the line this one answers (`replyTo`), so the reply is drawn under it (LB-318) */
+  reply_to?: string
+  /** the person Clavia wrote the line for (`who.onBehalfOf.userId`) */
+  who_for_user_id?: string
   /** someone outside the workspace wrote it: an email reply from the counterparty */
   who_external?: boolean
   /** an email line's ids: what "Add as new version" under a reply is sent */
@@ -1634,6 +1644,35 @@ export function isRoutingTrace(row: Pick<LegalActivityRow, 'ev' | 'what'>): bool
   return row.ev === 'assign' && ROUTING_TRACE.has((row.what ?? '').trim())
 }
 
+/** Whether the line names this person: a mention with their platform user id. */
+export function namesUser(a: Pick<RequestActivityRow, 'mentions'>, userId: string | undefined): boolean {
+  if (!userId) return false
+  return (a.mentions ?? []).some((m) => !!m.user_id && String(m.user_id) === String(userId))
+}
+
+/**
+ * Whether a line is a message for this person under Messages in the requester view (LB-318,
+ * legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, pm:answers.md "A note
+ * that @mentions the requester or a non-legal stakeholder is shown to that person in the requester
+ * view under Messages").
+ *
+ * Three kinds of line, and no other: a line marked for the requester (`internal: false`, a reply);
+ * a note or reply that names them; and their own reply to a line that named them (`replyTo`), which
+ * stays internal because the line it answers is. A note that names somebody else is never theirs,
+ * "Anyone not mentioned never sees it". List Activity (gated) v5 already leaves the rest out for
+ * anyone outside legal; this is the second line of defence, and what narrows legal's preview.
+ */
+export function reachesViewer(
+  a: Pick<RequestActivityRow, 'portal' | 'ev' | 'mentions' | 'reply_to' | 'who_user_id' | 'who_for_user_id'>,
+  viewerId: string | undefined,
+): boolean {
+  if (a.portal === true) return true
+  if (!viewerId || (a.ev !== 'note' && a.ev !== 'reply')) return false
+  if (namesUser(a, viewerId)) return true
+  const wrote = a.who_user_id === viewerId || a.who_for_user_id === viewerId
+  return wrote && !!a.reply_to
+}
+
 export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
   const ev = row.ev ?? 'event'
   const said = ev === 'reply' || ev === 'note'
@@ -1643,6 +1682,7 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     request: row.requestId,
     who_label: personLabel(row.who) ?? (ev === 'clavia' ? 'Clavia' : undefined),
     who_user_id: row.who?.userId,
+    who_for_user_id: row.who?.onBehalfOf?.userId,
     who_email: row.who?.email,
     // what was done; for a reply or note, Add Note keeps the TEXT in `what`. A status move is
     // kept word for word: Update Field writes "moved this to <its own label>", and the badge now
@@ -1664,6 +1704,7 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     portal: row.internal === false,
     // The people the line names, in whichever shape the store hands them over (LB-96).
     mentions: readMentions(row.mentions),
+    reply_to: row.replyTo || undefined,
     who_external: row.who?.external === true || undefined,
     doc_ref: row.ref?.docId && typeof row.ref.v === 'number' ? { doc_id: row.ref.docId, v: row.ref.v } : undefined,
     email: row.ref?.emailId
@@ -2386,6 +2427,14 @@ export function useRequestActivity(
    * is the bug this closes.
    */
   portalOnly = false,
+  /**
+   * WHOSE MESSAGES (LB-318). With `portalOnly`, the gated read also keeps the notes that name this
+   * person and their own replies to them (`reachesViewer`): List Activity (gated) v5 sends a
+   * requester or a stakeholder those lines, and nothing else that is internal. Legal previewing
+   * the requester view passes the person who asked. The direct store read is unchanged: it asks
+   * for `internal: false` alone.
+   */
+  viewerId?: string,
 ): UseDataResult<RequestActivityRow[]> {
   const want = ACTIVITY_PAGE_SIZE * Math.max(1, pages)
   // The gated read answers at most ACTIVITY_READ_MAX rows a call; past that the older rows
@@ -2449,18 +2498,19 @@ export function useRequestActivity(
   // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
   // read holds are never mutated.
   //
-  // Through the gated read the SERVER already holds back internal lines from anyone outside
-  // legal. `portalOnly` still narrows here for legal previewing the requester's view, who may
-  // read everything and is only choosing to see less.
+  // Through the gated read the SERVER already holds back from anyone outside legal every
+  // internal line that does not name them. `portalOnly` still narrows here, to the lines that
+  // reach `viewerId`: a second line of defence for them, and for legal previewing the
+  // requester's view, who may read everything and is only choosing to see less.
   return useMapped(
     combined,
     (rows) =>
       rows
-        .filter((r) => !portalOnly || !GATED_READS.activity || r.internal === false)
         .filter((r) => !isRoutingTrace(r))
         .map(adaptActivity)
+        .filter((a) => !portalOnly || !GATED_READS.activity || reachesViewer(a, viewerId))
         .reverse(),
-    [portalOnly],
+    [portalOnly, viewerId],
   )
 }
 

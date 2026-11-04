@@ -2,7 +2,7 @@
 // the person who asked sees when they follow the link in legal's
 // acknowledgement — where it stands, who has it, what legal is waiting on them
 // for, every document on the request, and the messages between them. No
-// internal notes, no playbook. Address: /intake/<id>/requester
+// internal note unless it names them (LB-318), no playbook. Address: /intake/<id>/requester
 //
 // TWO QUESTIONS THIS SCREEN NOW ANSWERS, where it used to answer neither (LB-85).
 //
@@ -33,6 +33,8 @@ import {
   isLegalUser,
   onLegalTeam,
   maySeeRequesterView,
+  namesUser,
+  reachesViewer,
   samePerson,
   stagePath,
   useAddRequestNote,
@@ -76,9 +78,17 @@ export default function RequesterPortal() {
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
+  const me = useSignedInUser()
+  // the real legal test (roles), not the stand-in `legal` further down
+  const isLegal = isLegalUser(me.roleIds)
+  const meId = followerId(me)
+  // WHOSE MESSAGES THESE ARE (LB-318): the signed-in person's, or, for legal previewing this view,
+  // the person who asked, the way the comments below are narrowed to the threads that reach them
+  const viewerId = isLegal ? r?.submitter_user_id : meId
   // THE ACTIVITY READ IS NARROWED AT THE SERVER (LB-85): the `true` argument means an
-  // internal note is not fetched at all, rather than fetched and hidden. `said` below keeps
-  // `a.portal === true` as a second line of defence, not as the boundary.
+  // internal note is not fetched at all, rather than fetched and hidden, unless it names the
+  // person reading (List Activity v5, LB-318). `said` below keeps `reachesViewer`
+  // as a second line of defence, not as the boundary.
   // How far back the messages reach (LB-133): the newest page first, and Show earlier
   // messages asks for one more, as legal's Activity tab does. Back to the newest page on
   // another request.
@@ -94,7 +104,7 @@ export default function RequesterPortal() {
     error: activityError,
     hasMore: moreActivity,
     refetch: refetchActivity,
-  } = useRequestActivity(r?.id, activityPages, true)
+  } = useRequestActivity(r?.id, activityPages, true, viewerId)
   const forgetFailed = useForgetFailed()
   // a bigger page is a new read, empty while it runs: the messages already shown stay
   const [lastRows, setLastRows] = useState<{ id: string | undefined; rows: typeof readRows }>({ id: undefined, rows: undefined })
@@ -113,7 +123,7 @@ export default function RequesterPortal() {
   // replies further back. While nothing on screen is a message and older lines exist, the next
   // page is read on its own — at most AUTO_READS times for one request, so a long thread with no
   // reply in it settles on "No messages yet" with Show earlier messages, never on a loader.
-  const messagesHere = (activityRows ?? []).some((a) => a.portal === true)
+  const messagesHere = (activityRows ?? []).some((a) => reachesViewer(a, viewerId))
   const [autoRead, setAutoRead] = useState<{ id: string | undefined; steps: number }>({ id: undefined, steps: 0 })
   const autoSteps = autoRead.id === r?.id ? autoRead.steps : 0
   const autoPending = !!readRows && !activityError && !messagesHere && !!moreActivity && autoSteps < AUTO_READS
@@ -136,7 +146,6 @@ export default function RequesterPortal() {
     forgetFailed(ENTITY.legalDocument)
     refetchDocs()
   }
-  const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
   const { addNote, isPending: posting } = useAddRequestNote()
   // one answer per press (dec.2026-10-29.one-call-at-a-time-per-control): the box goes dead
@@ -144,6 +153,11 @@ export default function RequesterPortal() {
   const gate = useOneAtATime()
   const isPending = posting || gate.busy
   const [answer, setAnswer] = useState('')
+  // An answer to one message that names them (LB-318): which line it is under, and its words.
+  // One reply per press, as the answer box above it.
+  const [replyingTo, setReplyingTo] = useState<string | null>(null)
+  const [replyText, setReplyText] = useState('')
+  const msgGate = useOneAtATime()
   const { data: commentRows, loading: commentsLoading, error: commentsError } = useRequestComments(r?.id)
   const people = usePeople()
   const { changeComment } = useChangeComment()
@@ -228,22 +242,61 @@ export default function RequesterPortal() {
   const submitter = r.submitter_name ?? null
   // who has it: the assignee, or Clavia when a rule handed it over (LB-343)
   const holder = whoHasIt(r)
-  // the entries meant for the requester, as the automations marked them
-  const said = (activityRows ?? []).filter((a) => a.portal === true)
+  // the entries meant for this person: the replies marked for the requester, the notes that name
+  // them, and their own answers to those (LB-318)
+  const said = (activityRows ?? []).filter((a) => reachesViewer(a, viewerId))
+  // An answer is drawn under the line it answers when that line is on screen; otherwise in its
+  // own place, so a reply to a line on an older page is never lost. An answer to an answer goes
+  // under the first line of that chain, so nothing is drawn only inside a line that is not.
+  const answers = new Map<string, typeof said>()
+  const byId = new Map(said.map((a) => [a.id, a]))
+  for (const a of said) {
+    let root = a
+    const seen = new Set([a.id])
+    while (root.reply_to && byId.has(root.reply_to) && !seen.has(root.reply_to)) {
+      root = byId.get(root.reply_to)!
+      seen.add(root.id)
+    }
+    if (root !== a) answers.set(root.id, [...(answers.get(root.id) ?? []), a])
+  }
+  const answered = new Set([...answers.values()].flat().map((a) => a.id))
   const isRequester = (a: (typeof said)[number]) =>
     samePerson(
       { userId: a.who_user_id, email: a.who_email },
       { userId: r.submitter_user_id, email: r.submitter_email },
     )
-  const lastFromLegal = [...said].reverse().find((a) => !isRequester(a))
+  // "You" is whoever this view is for, not always the person who asked: a stakeholder a note
+  // names reads it too (LB-318), and the submitter's lines are not theirs
+  const byViewer = (a: (typeof said)[number]) =>
+    viewerId === r.submitter_user_id
+      ? isRequester(a)
+      : !!viewerId && (a.who_user_id === viewerId || a.who_for_user_id === viewerId)
+  // an answer to a note (`reply_to`) is the named person's own words, never legal's ask
+  const lastFromLegal = [...said].reverse().find((a) => !isRequester(a) && !byViewer(a) && !a.reply_to)
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
   const signingSaid = requesterSigning(r.legal_status, r.envelopes)
 
   const send = () => gate.run(sendOnce)
 
-  // the real legal test, not the stand-in above: legal may act on any thread here too
-  const isLegal = isLegalUser(me.roleIds)
-  const meId = followerId(me)
+  // one line under Messages, or one answer under it
+  const message = (m: (typeof said)[number]) => {
+    const mine = byViewer(m)
+    return (
+      <div key={m.id} className={`rqo-msg${mine ? ' is-you' : ' is-legal'}`}>
+        <div className="rqo-msg-h">
+          <span className="rqo-msg-who">
+            {mine ? 'You' : (m.who_label ?? 'Legal')}
+          </span>
+          <span className="rqo-msg-at">{when(m.at)}</span>
+        </div>
+        <div className="rqo-msg-t">
+          {m.message_subject && <div className="rqo-msg-s">{m.message_subject}</div>}
+          {m.message_body || m.what}
+        </div>
+      </div>
+    )
+  }
+
   // This view is what the person who asked sees. Legal is let in to preview it, and the gated
   // read gives legal every thread — so legal is shown only the threads that would reach the
   // person who asked (the ones that mention them or that they wrote), not legal's own.
@@ -290,6 +343,25 @@ export default function RequesterPortal() {
       toast.error(failureMessage(failure, 'Your answer could not be sent.'))
     }
   }
+
+  // A REPLY TO A MESSAGE THAT NAMES THEM (LB-318, pm:answers.md "they may reply to it"). Add Note
+  // v6 with `replyTo`: the run refuses it unless that line names the person replying, and the
+  // reply keeps the line's visibility, so it stays inside legal and the person who replied. An
+  // empty reply is never sent; a refused or failed one keeps its words and says why.
+  const sendReply = (lineId: string) =>
+    void msgGate.run(async () => {
+      const body = replyText.trim()
+      if (!body) return
+      try {
+        sentAnswer(await addNote({ id: r.id, text: body, replyTo: lineId }), 'Your reply could not be posted.')
+        refresh(ENTITY.legalActivity, ENTITY.legalRequest)
+        setReplyText('')
+        setReplyingTo(null)
+        toast.success('Your reply is saved on the request.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'Your reply could not be posted.'))
+      }
+    })
 
   return (
     <div className="cv-app rqo" style={{ minHeight: '100vh', overflow: 'auto' }}>
@@ -460,22 +532,54 @@ export default function RequesterPortal() {
             ) : !activityRows || (said.length === 0 && (activityLoading || autoPending)) ? (
               <p className="rqp-empty">Loading the messages…</p>
             ) : (
-              said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you will show here." />
+              said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you, and notes that mention you, will show here." />
             )}
-            {[...said].reverse().map((a) => {
-              const mine = isRequester(a)
+            {[...said].reverse().filter((a) => !answered.has(a.id)).map((a) => {
+              // only the person a line names may answer it: Add Note refuses anyone else, legal
+              // previewing this view included
+              const mayAnswer = namesUser(a, meId)
+              const open = replyingTo === a.id
               return (
-                <div key={a.id} className={`rqo-msg${mine ? ' is-you' : ' is-legal'}`}>
-                  <div className="rqo-msg-h">
-                    <span className="rqo-msg-who">
-                      {mine ? 'You' : (a.who_label ?? 'Legal')}
-                    </span>
-                    <span className="rqo-msg-at">{when(a.at)}</span>
-                  </div>
-                  <div className="rqo-msg-t">
-                    {a.message_subject && <div className="rqo-msg-s">{a.message_subject}</div>}
-                    {a.message_body || a.what}
-                  </div>
+                <div key={a.id} className="rqo-msg-thread">
+                  {message(a)}
+                  {(answers.get(a.id) ?? []).length > 0 && (
+                    <div className="rqo-msg-replies">{(answers.get(a.id) ?? []).map(message)}</div>
+                  )}
+                  {mayAnswer && !open && (
+                    <button
+                      className="pb-btn rqo-msg-reply"
+                      type="button"
+                      disabled={msgGate.busy}
+                      onClick={() => {
+                        setReplyingTo(a.id)
+                        setReplyText('')
+                      }}
+                    >
+                      Reply
+                    </button>
+                  )}
+                  {mayAnswer && open && (
+                    <div className="rqo-msg-replybox">
+                      <textarea
+                        className="mx-rqf-in mx-rqf-ta rqo-box"
+                        rows={2}
+                        placeholder="Your reply"
+                        aria-label="Your reply"
+                        autoFocus
+                        value={replyText}
+                        readOnly={msgGate.busy}
+                        onChange={(e) => setReplyText(e.target.value)}
+                      />
+                      <div className="rqo-ask-foot">
+                        <button className="pb-btn" type="button" disabled={msgGate.busy} onClick={() => setReplyingTo(null)}>
+                          Cancel
+                        </button>
+                        <button className="pb-btn pb-btn--primary" type="button" disabled={!replyText.trim() || msgGate.busy} onClick={() => sendReply(a.id)}>
+                          {msgGate.busy ? 'Sending…' : 'Send Reply'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )
             })}

@@ -4927,6 +4927,11 @@ body[data-bare] .br-pane { display: none; }
 .rqo-msg-at { color: var(--text-faint); font-size: 12.5px; }
 .rqo-msg-t { margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-line; }
 .rqo-msg-s { font-weight: 500; margin-bottom: 4px; }
+/* a note that names them, its answers under it, and its Reply (LB-318) */
+.rqo-msg-thread { display: grid; gap: 10px; }
+.rqo-msg-replies { display: grid; gap: 10px; margin-left: 16px; padding-left: 12px; border-left: 2px solid #F0EDE7; }
+.rqo-msg-reply { justify-self: start; }
+.rqo-msg-replybox { display: grid; }
 @media (max-width: 640px) {
   .rqo-as { display: none; }
   .rqo-steps { overflow-x: auto; }

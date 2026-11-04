@@ -362,6 +362,10 @@ export type LegalAddNoteInput = {
   ref?: { docId?: string; v?: number }
   /** Items with no `name` are dropped. */
   attachments?: Record<string, unknown>[]
+  /** [v6, LB-326] The id of the activity line being answered. Refused unless that line names
+   *  the caller and is on the same request; the reply keeps that line's visibility (a reply to
+   *  an internal note stays internal) and the run changes nothing else on the request. */
+  replyTo?: string
   /** DO NOT SEND from the app. A non-empty `caseId` rewrites the author to
    *  `{name: 'Clavia', agent: true, onBehalfOf: <caller>}`, which would mis-attribute a
    *  person's note to the AI. */
