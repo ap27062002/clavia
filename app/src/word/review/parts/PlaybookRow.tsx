@@ -7,6 +7,9 @@ import ReviewDots from './ReviewDots'
  * One playbook: a drawn page, its name (and "Current" for the one behind the sheet), a line
  * under it, and Run, View or Re-run — www's PlaybookSheetRow in the sheet and PlaybookRow on the
  * first screen. Styles in review.css, `.word-rv-pb-*`.
+ *
+ * The name is text, not a button (LB-477): only the Run, View or Re-run beside it acts, so a
+ * click on the name never starts or opens anything the button does not say.
  */
 export default function PlaybookRow({
   playbook,
@@ -52,18 +55,7 @@ export default function PlaybookRow({
   return (
     <div className="word-rv-pb-row" data-variant={variant}>
       <span aria-hidden className="word-rv-doc" />
-      {onOpen ? (
-        <button
-          aria-label={`Open ${name}`}
-          className="word-rv-pb-open"
-          onClick={() => { onOpen(playbook.id) }}
-          type="button"
-        >
-          {lines}
-        </button>
-      ) : (
-        <span className="word-rv-pb-open" style={{ cursor: 'default' }}>{lines}</span>
-      )}
+      <span className="word-rv-pb-open">{lines}</span>
       {action.press ? (
         <button aria-label={action.aria} className="word-rv-pb-action" data-kind={action.kind} onClick={action.press} type="button">
           <action.Icon aria-hidden />
