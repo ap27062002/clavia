@@ -15,6 +15,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
 import { railHiddenFor, useRailStore } from '@/clavia/railStore'
+import { useNewChat } from '@/clavia/home/newChat'
 
 interface NavItem {
   to: string
@@ -60,6 +61,15 @@ function ConversationRow({ c, here, menuOpen, onMenu }: { c: RailConversation; h
       </button>
     </div>
   )
+}
+
+/**
+ * New Chat (the rail's entry, and the wordmark) is an empty chat every time, pressed on New Chat
+ * too: a fresh copilot, and the earlier chat's panel shut, as the reference's go('home') does (LB-485).
+ */
+const startNewChat = () => {
+  useNewChat.getState().press()
+  useArtifactStore.getState().close()
 }
 
 const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
@@ -118,7 +128,7 @@ export default function Shell() {
     <div className="cv-app app" data-rail={railHidden ? 'hidden' : collapsed ? 'collapsed' : undefined}>
       <nav className="rail" aria-label="Main">
         <div className="rail-head">
-          <Link className="brand" to="/" aria-label="Clavia home">
+          <Link className="brand" to="/" aria-label="Clavia home" onClick={startNewChat}>
             <ClaviaQuill tone="rail" className="brand-symbol" state="greet" then="static" />
             {/* the wordmark from the Clavia identity study: Cormorant Garamond, semibold */}
             <svg className="brand-word" viewBox="0 0 86 28" aria-hidden="true">
@@ -146,7 +156,10 @@ export default function Shell() {
                 type="button"
                 aria-current={String(isCurrent(item.to, pathname)) as 'true' | 'false'}
                 title={collapsed ? item.label : undefined}
-                onClick={() => navigate(item.to)}
+                onClick={() => {
+                  if (item.to === '/') startNewChat()
+                  navigate(item.to)
+                }}
               >
                 <NavIcon name={item.icon} />
                 <span className="rail-item-label">{item.label}</span>

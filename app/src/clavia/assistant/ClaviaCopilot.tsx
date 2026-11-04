@@ -3,11 +3,11 @@
 //
 // `<Copilot>` is `<CopilotProvider>` around `<CopilotChat>`; this mounts the two itself so a
 // conversation can carry the enterprise chat's header above it (CaseChatHeader).
-import { CopilotChat, CopilotProvider } from '@unifyapps/app-builder-sdk/copilot'
+import { CopilotChat, CopilotProvider, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
@@ -18,12 +18,25 @@ import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestCh
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
 
+/** Inside the provider: says once which conversation a new chat's first message has made. */
+function ReportStart({ onStart }: { onStart: (caseId: string) => void }) {
+  const { chatId } = useCopilotStatus()
+  const real = chatId && chatId !== 'new' ? chatId : undefined
+  const report = useRef(onStart)
+  report.current = onStart
+  useEffect(() => {
+    if (real) report.current(real)
+  }, [real])
+  return null
+}
+
 export default function ClaviaCopilot({
   chatId,
   placeholder,
   runtimeContext,
   chatSource,
   header = false,
+  onStart,
 }: {
   /** the conversation to resume; left out, the first message starts a new one */
   chatId?: string
@@ -34,6 +47,8 @@ export default function ClaviaCopilot({
   chatSource?: string
   /** the conversation's header (title menu, Share, Comment) once it is a saved chat */
   header?: boolean
+  /** a new chat (no `chatId`) only: the conversation its first message has made */
+  onStart?: (caseId: string) => void
 }) {
   // The copilot says when it starts and stops answering, not when it made a conversation.
   // When it stops the lists can have changed: a first message created one, and a reply moved
@@ -59,6 +74,7 @@ export default function ClaviaCopilot({
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <RequestChatBridge />
+        {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
