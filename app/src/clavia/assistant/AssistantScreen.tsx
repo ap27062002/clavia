@@ -16,7 +16,7 @@
 // alone. It learns what to do from its intake-drafting skill, and builds the draft with its
 // update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
@@ -138,6 +138,7 @@ function Head() {
   const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: () => navigate('/intake') })
   const draft = useChatDraft()
   const shut = useArtifactStore((s) => !s.open)
+  const openRequest = useOpenRequest()
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [commenting, setCommenting] = useState(false)
@@ -252,9 +253,18 @@ function Head() {
   )
 }
 
-const openRequest = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
+/** Opens the request beside the chat, for this screen's own address (/assistant, or /chat/c/<id>
+ * when History reopened the chat), so leaving the chat closes it. */
+function useOpenRequest() {
+  const { pathname } = useLocation()
+  return useCallback(() => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: pathname }), [pathname])
+}
 
-export default function AssistantScreen() {
+export default function AssistantScreen({ chatId }: {
+  /** the Submit with AI conversation to resume, when History reopens one (LB-345, LB-350);
+   * left out, the opening is shown and the first message starts a new one */
+  chatId?: string
+}) {
   const reread = useRereadCaseLists()
   const replied = useAssistantBridge((s) => s.replied)
   // once per reply, when it ends: the copilot calls this after every render (see generatingChange)
@@ -263,7 +273,9 @@ export default function AssistantScreen() {
     replied()
     void reread()
   })
-  const [started, setStarted] = useState(false)
+  // a resumed conversation has its thread already, so there is no opening to show
+  const [started, setStarted] = useState(!!chatId)
+  const openRequest = useOpenRequest()
   const chatBox = useRef<HTMLDivElement>(null)
   const begin = useCallback(() => setStarted(true), [])
   // the chat shares the width with the request, so the rail folds while it is open (LB-351)
@@ -275,12 +287,13 @@ export default function AssistantScreen() {
     return () => {
       useAssistantBridge.getState().set({ caseId: undefined, busy: false })
     }
-  }, [])
+  }, [openRequest])
 
   return (
     <div className="thread cv-assistant">
       <CopilotProvider
         agentId={CLAVIA_AGENT_ID}
+        chatId={chatId}
         {...CLAVIA_COPILOT}
         // copy, like and dislike under each reply (LB-274)
         showMessageActions
