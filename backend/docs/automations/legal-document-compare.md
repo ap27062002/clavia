@@ -41,7 +41,7 @@ Compare reads the old side from `/api/doc/<artifactId>/snapshot?entityVersion=<d
 
 `Legal Document | Add` (`6add049cf14ba609d4f92000`) does that write with a `replace` op. Up to its version 7 the op had no guard, so the Doc API answered 200 with `results: [{refused: "missing_guard"}]`, and the run counted that as success: the new version was saved pointing at the old text, and Compare said "0 changes" (QA run `6ae993476cb8f92fb642be18`).
 
-Version 8, deployed 2026-11-03 (export `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_8.json`):
+Version 8, deployed 2026-11-03 (export `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_10.json`):
 
 - the op is `{op: "replace", target: {kind: "blocks", ids}, with: {kind: "markdown", content}, ifRev: <outline revision>}`, plus `ifHash: <the block's hash>` when the doc has one block;
 - a `refused` result is an error ("the text could not be written: …"), so the version is kept without a stale `docVersion`.

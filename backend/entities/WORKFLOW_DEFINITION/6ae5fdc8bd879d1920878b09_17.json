@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae5fdc8bd879d1920878b09",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
-  "version": 15,
-  "cachedAt": "2026-11-03T16:33:51.000Z",
-  "source": "LB-422 deploy",
+  "version": 17,
+  "cachedAt": "2026-11-04T15:10:53.000Z",
+  "source": "LB-331 deploy",
   "ref": {
     "kind": "automation",
     "id": "6ae5fdc8bd879d1920878b09"
@@ -16,15 +16,15 @@
     ],
     "createdTime": 1793457608111,
     "deleted": false,
-    "deployedVersion": 9,
+    "deployedVersion": 11,
     "deploymentState": {
-      "deployedAt": 1793722901280,
+      "deployedAt": 1793803803070,
       "deployedBy": 86073,
-      "deployedDefinitionId": "6aea0a141c0b6c07bf4b6778",
-      "deploymentNotes": "LB-422: a live session's changed file has its Word comments read on every sync (action 'comments'), not only after 10 idle minutes; new text still waits for the idle sync to become 'Edited in Word'. The session stays open; spModified moves only when the text did not change.",
+      "deployedDefinitionId": "6aeb461903a4380110b10330",
+      "deploymentNotes": "LB-331: a version taken back from Word tells Document Add it came from the editor and when Word saved it",
       "status": "DEPLOYED",
-      "version": 9,
-      "workflowVersion": 15
+      "version": 11,
+      "workflowVersion": 17
     },
     "description": "Open in Word through the workspace's SharePoint library (settings.sharepoint). op open (legal only): one file per document in <library>/<RQ-number> <request title>/, made once from the current version with every comment thread and reused by everyone who opens it; read only while out for signature or signed. op sync: once the file has been idle (default 10 minutes) Word's changes come back (new text is a version 'Edited in Word', comments become threads), and Clavia's comment changes are written into the file when Word has not changed it since.",
     "edges": [
@@ -122,7 +122,7 @@
         "fromNodeId": "n_at81k",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_stopHave",
+        "toNodeId": "n_opush",
         "type": "next"
       },
       {
@@ -727,14 +727,21 @@
         "skip": false,
         "toNodeId": "n_h9zv8",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_opush",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopHave",
+        "type": "next"
       }
     ],
     "id": "6ae5fdc8bd879d1920878b09",
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793722901281,
+    "lastPlatformUpdateOn": 1793803803073,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1793722901281,
+    "modifiedTime": 1793803803073,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {
@@ -1236,6 +1243,38 @@
       {
         "context": {
           "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
+        "id": "n_opush",
+        "index": 11,
+        "inputs": {
+          "automationId": "6ae5fdc8bd879d1920878b09",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "op": "push",
+            "documentId": "{{ n_start.outputs.documentId }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Bring the file's comments up to date",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
@@ -1245,7 +1284,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_stopHave",
-        "index": 11,
+        "index": 12,
         "inputs": {
           "result": {
             "ok": true,
@@ -1278,7 +1317,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_wc",
-        "index": 12,
+        "index": 13,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}",
           "runtimeConnections": {},
@@ -1312,7 +1351,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_a4w9y",
-        "index": 13,
+        "index": 14,
         "inputs": {
           "file": "{{ n_wc.outputs.file }}",
           "encoding": "base64"
@@ -1338,7 +1377,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_jsnke",
-        "index": 14,
+        "index": 15,
         "inputs": {
           "output": {
             "type": "object",
@@ -1399,7 +1438,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_fold",
-        "index": 15,
+        "index": 16,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_opick.outputs.result.library }}",
@@ -1429,7 +1468,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_up",
-        "index": 16,
+        "index": 17,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "select": "CLOUD_STORAGE",
@@ -1462,7 +1501,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_orec",
-        "index": 17,
+        "index": 18,
         "inputs": {
           "output": {
             "type": "object",
@@ -1547,7 +1586,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_6grzg",
-        "index": 18,
+        "index": 19,
         "inputs": {
           "filters": [
             {
@@ -1581,7 +1620,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_l7zr0",
-        "index": 19,
+        "index": 20,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -1622,7 +1661,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_stopUp",
-        "index": 20,
+        "index": 21,
         "inputs": {
           "result": {
             "ok": true,
@@ -1654,7 +1693,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@n",
         "id": "n_c38bk",
-        "index": 21,
+        "index": 22,
         "inputs": {
           "result": {
             "ok": false,
@@ -1682,7 +1721,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c1pv9@n_6w0lx@_rr-1@y@n",
         "id": "n_uqfms",
-        "index": 22,
+        "index": 23,
         "inputs": {
           "result": {
             "ok": false,
@@ -1711,7 +1750,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_9oa6v",
-        "index": 23,
+        "index": 24,
         "inputs": {
           "applicationId": "=\"\"",
           "user": "{{ __RUN__.outputs.userId }}"
@@ -1738,7 +1777,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_spick",
-        "index": 24,
+        "index": 25,
         "inputs": {
           "output": {
             "type": "object",
@@ -1809,7 +1848,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_0xqw6",
-        "index": 25,
+        "index": 26,
         "inputs": {
           "filters": [
             {
@@ -1843,7 +1882,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@y",
         "id": "n_s8whz",
-        "index": 26,
+        "index": 27,
         "inputs": {
           "result": {
             "ok": false,
@@ -1872,7 +1911,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@n",
         "id": "n_39u4f",
-        "index": 27,
+        "index": 28,
         "inputs": {
           "output": {
             "type": "object",
@@ -1955,7 +1994,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@n",
         "id": "n_4c1qe",
-        "index": 28,
+        "index": 29,
         "inputs": {
           "filters": [
             {
@@ -1991,7 +2030,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_det",
-        "index": 29,
+        "index": 30,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "select": "file",
@@ -2021,7 +2060,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_list",
-        "index": 30,
+        "index": 31,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -2069,7 +2108,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_e37o5",
-        "index": 31,
+        "index": 32,
         "inputs": {
           "output": {
             "type": "object",
@@ -2159,7 +2198,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// what to do now: take Word's changes back once nobody has touched the file for a while, or write Clavia's comment\n// changes into it when Word has not changed it since it was last read or written\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap det = asMap(asMap(binding.hasVariable('details') ? details : null).d)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\nList cs = asList(binding.hasVariable('comments') ? comments : null).collect { asMap(it) }\nMap ef = asMap(pk.ef)\nlong now = nowMs()\nint idleMin = num(p.idleMinutes) != null ? (num(p.idleMinutes) as int) : (num(st.idleMinutes) != null ? (num(st.idleMinutes) as int) : 10)\nboolean exists = str(det.Name) != ''\n// the file read failed: a step that fails and continues hands on the connector's error ({status_code, body, headers}).\n// Only SharePoint's own not-found (HTTP 404 with \"... does not exist\", SPException -2130575338, or itemNotFound / FileNotFound)\n// means the file is gone. Anything else (a throttle, an outage, an expired token, a wrong site) is a failed read: nothing changes\nMap raw = asMap(binding.hasVariable('details') ? details : null)\nMap spErr = asMap(asMap(raw.body).error)\nString errText = str(asMap(spErr.message).value) ?: str(spErr.message)\nString errCode = str(spErr.code)\nint status = (num(raw.status_code) ?: 0) as int\nboolean notFound = !exists && status == 404 && (errText.toLowerCase().contains('does not exist') || errCode.contains('-2130575338') ||\n    errCode.toLowerCase().contains('itemnotfound') || errCode.toLowerCase().contains('filenotfound'))\nboolean readFailed = !exists && !notFound\nString reason = status > 0 ? ('HTTP ' + status + (errText ? ': ' + errText : (raw.body instanceof String ? ': ' + str(raw.body) : ''))) :\n    (str(raw.message) ?: str(raw.errorMessage) ?: str(raw.rootCauseMessage) ?: 'no answer from SharePoint')\nreason = reason.length() > 160 ? reason.take(157) + '...' : reason\nlong mod = isoMs(det.TimeLastModified), was = isoMs(ef.spModified)\nboolean changed = exists && mod > was\nboolean idle = now - mod >= idleMin * 60000L\nlong latest = (cs.collect { (num(it.modifiedTime) ?: num(it.createdTime) ?: 0) as long }.max() ?: 0L) as long\nboolean push = latest > ((num(ef.pushedAt) ?: 0) as long)\n// op push (right after a Clavia comment change): only write Clavia's comments into the live file; never pull, reclaim\n// or mark it gone. A file Word has changed since it was last read is left for sync to read first, so nothing of Word's is lost\nboolean pushOp = str(p.op) == 'push'\n// the one live test (dec.2026-11-02.an-editor-session-closes-on-idle), epoch ms: the file is up (uniqueId), not gone, and\n// reclaimedAt is empty or openedAt is later than it. An idle sync closes a live session, text changed or not\nlong rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\nboolean live = str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true' && (rcAt == 0 || opAt > rcAt)\nboolean reclaim = !pushOp && exists && idle && live\n// a closed session: only Word text typed after the close is taken back (pull; a new text reopens the session), and only\n// when the document is not locked; anything else does nothing. A file gone is marked gone as for a live one\nboolean reopen = !pushOp && !live && exists && changed && pk.locked != true\nString action = pushOp ? ((exists && !changed && push) ? 'push' : 'none') :\n    (readFailed ? 'failed' : !exists ? 'gone' : !live ? (reopen ? 'pull' : 'none') :\n    changed ? (pk.locked == true ? (reclaim ? 'close' : 'none') : (idle ? 'pull' : 'comments')) : (push ? 'push' : (reclaim ? 'close' : 'none')))\n// comments (LB-422): a live, unlocked session whose file changed but has not been idle long enough has its Word comments\n// read now, every sync; its new text, if any, still waits for the idle sync to become a version\n// latest: the newest comment change this round reads, so the stamp covers exactly what was written\n// rotation: a sync that read the file and does nothing else still stamps syncedAt (Editor Sync takes the least recently\n// synced first), and spModified only when the file did not change, so a change still waiting (wait, or a locked file) is\n// never forgotten. openedAt is never touched here; reclaimedAt only as below\nboolean stamp = !pushOp && exists && (action == 'none' || action == 'wait')\nList stampUpdates = [[actionType: 'SET', fieldName: 'properties.editorFile.syncedAt', setValue: now]] +\n    ((!changed && str(det.TimeLastModified)) ? [[actionType: 'SET', fieldName: 'properties.editorFile.spModified', setValue: str(det.TimeLastModified)]] : [])\n// a closed session whose last seen change (spModified, written only after a read found no new text) is later than its close\n// mark: the mark moves up to it, so a session Word touched without new text after the close can still go quiet\n// (dec.2026-11-02.an-editor-session-closes-on-idle section 11). Only when the file did not change since, and the row is closed\nlong seenMod = isoMs(ef.spModified)\nif (stamp && !live && !changed && rcAt > 0 && opAt <= rcAt && seenMod > rcAt && seenMod <= now)\n    stampUpdates += [[actionType: 'SET', fieldName: 'properties.editorFile.reclaimedAt', setValue: seenMod]]\n// a failed read stamps only when it was tried, so the next round tries again; nothing else on the document moves\nList failUpdates = [[actionType: 'SET', fieldName: 'properties.editorFile.syncTriedAt', setValue: now]]\nString failError = 'Could not read ' + (str(pk.fileName) ?: 'the file') + ' in SharePoint (' + reason + '); nothing was changed. The next sync tries again.'\nreturn [failUpdates: failUpdates, failError: failError, action: action, modified: str(det.TimeLastModified), changed: changed, idle: idle, push: push, idleMinutes: idleMin, latest: latest, reclaim: reclaim, live: live, reopen: reopen,\n        stamp: stamp, stampUpdates: stampUpdates]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef clean = { Object s -> str(s).replaceAll(/[\"*:<>?\\/\\\\|#%~&{}]/, ' ').replaceAll(/\\s+/, ' ').trim().replaceAll(/\\.+$/, '') }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// out for signature or signed: the file opens read only and Word's changes are not taken back\ndef lockedOf = { Map d -> List vs = asList(d.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n    d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true }\n\n// what to do now: take Word's changes back once nobody has touched the file for a while, or write Clavia's comment\n// changes into it when Word has not changed it since it was last read or written\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap det = asMap(asMap(binding.hasVariable('details') ? details : null).d)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).sharepoint)\nList cs = asList(binding.hasVariable('comments') ? comments : null).collect { asMap(it) }\nMap ef = asMap(pk.ef)\nlong now = nowMs()\nint idleMin = num(p.idleMinutes) != null ? (num(p.idleMinutes) as int) : (num(st.idleMinutes) != null ? (num(st.idleMinutes) as int) : 10)\nboolean exists = str(det.Name) != ''\n// the file read failed: a step that fails and continues hands on the connector's error ({status_code, body, headers}).\n// Only SharePoint's own not-found (HTTP 404 with \"... does not exist\", SPException -2130575338, or itemNotFound / FileNotFound)\n// means the file is gone. Anything else (a throttle, an outage, an expired token, a wrong site) is a failed read: nothing changes\nMap raw = asMap(binding.hasVariable('details') ? details : null)\nMap spErr = asMap(asMap(raw.body).error)\nString errText = str(asMap(spErr.message).value) ?: str(spErr.message)\nString errCode = str(spErr.code)\nint status = (num(raw.status_code) ?: 0) as int\nboolean notFound = !exists && status == 404 && (errText.toLowerCase().contains('does not exist') || errCode.contains('-2130575338') ||\n    errCode.toLowerCase().contains('itemnotfound') || errCode.toLowerCase().contains('filenotfound'))\nboolean readFailed = !exists && !notFound\nString reason = status > 0 ? ('HTTP ' + status + (errText ? ': ' + errText : (raw.body instanceof String ? ': ' + str(raw.body) : ''))) :\n    (str(raw.message) ?: str(raw.errorMessage) ?: str(raw.rootCauseMessage) ?: 'no answer from SharePoint')\nreason = reason.length() > 160 ? reason.take(157) + '...' : reason\nlong mod = isoMs(det.TimeLastModified), was = isoMs(ef.spModified)\nboolean changed = exists && mod > was\nboolean idle = now - mod >= idleMin * 60000L\nlong latest = (cs.collect { (num(it.modifiedTime) ?: num(it.createdTime) ?: 0) as long }.max() ?: 0L) as long\nboolean push = latest > ((num(ef.pushedAt) ?: 0) as long)\n// op push (right after a Clavia comment change): only write Clavia's comments into the live file; never pull, reclaim\n// or mark it gone. A file Word has changed since it was last read is left for sync to read first, so nothing of Word's is lost\nboolean pushOp = str(p.op) == 'push'\n// the one live test (dec.2026-11-02.an-editor-session-closes-on-idle), epoch ms: the file is up (uniqueId), not gone, and\n// reclaimedAt is empty or openedAt is later than it. An idle sync closes a live session, text changed or not\nlong rcAt = (num(ef.reclaimedAt) ?: 0) as long, opAt = (num(ef.openedAt) ?: 0) as long\nboolean live = str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true' && (rcAt == 0 || opAt > rcAt)\nboolean reclaim = !pushOp && exists && idle && live\n// a closed session: only Word text typed after the close is taken back (pull; a new text reopens the session), and only\n// when the document is not locked; a Clavia comment change the file has not had is written in once Word has not changed\n// the file (LB-433); anything else does nothing. A file gone is marked gone as for a live one\nboolean reopen = !pushOp && !live && exists && changed && pk.locked != true\nString action = pushOp ? ((exists && !changed && push) ? 'push' : 'none') :\n    (readFailed ? 'failed' : !exists ? 'gone' : !live ? (reopen ? 'pull' : (!changed && push ? 'push' : 'none')) :\n    changed ? (pk.locked == true ? (reclaim ? 'close' : 'none') : (idle ? 'pull' : 'comments')) : (push ? 'push' : (reclaim ? 'close' : 'none')))\n// comments (LB-422): a live, unlocked session whose file changed but has not been idle long enough has its Word comments\n// read now, every sync; its new text, if any, still waits for the idle sync to become a version\n// latest: the newest comment change this round reads, so the stamp covers exactly what was written\n// rotation: a sync that read the file and does nothing else still stamps syncedAt (Editor Sync takes the least recently\n// synced first), and spModified only when the file did not change, so a change still waiting (wait, or a locked file) is\n// never forgotten. openedAt is never touched here; reclaimedAt only as below\nboolean stamp = !pushOp && exists && (action == 'none' || action == 'wait')\nList stampUpdates = [[actionType: 'SET', fieldName: 'properties.editorFile.syncedAt', setValue: now]] +\n    ((!changed && str(det.TimeLastModified)) ? [[actionType: 'SET', fieldName: 'properties.editorFile.spModified', setValue: str(det.TimeLastModified)]] : [])\n// a closed session whose last seen change (spModified, written only after a read found no new text) is later than its close\n// mark: the mark moves up to it, so a session Word touched without new text after the close can still go quiet\n// (dec.2026-11-02.an-editor-session-closes-on-idle section 11). Only when the file did not change since, and the row is closed\nlong seenMod = isoMs(ef.spModified)\nif (stamp && !live && !changed && rcAt > 0 && opAt <= rcAt && seenMod > rcAt && seenMod <= now)\n    stampUpdates += [[actionType: 'SET', fieldName: 'properties.editorFile.reclaimedAt', setValue: seenMod]]\n// a failed read stamps only when it was tried, so the next round tries again; nothing else on the document moves\nList failUpdates = [[actionType: 'SET', fieldName: 'properties.editorFile.syncTriedAt', setValue: now]]\nString failError = 'Could not read ' + (str(pk.fileName) ?: 'the file') + ' in SharePoint (' + reason + '); nothing was changed. The next sync tries again.'\nreturn [failUpdates: failUpdates, failError: failError, action: action, modified: str(det.TimeLastModified), changed: changed, idle: idle, push: push, idleMinutes: idleMin, latest: latest, reclaim: reclaim, live: live, reopen: reopen,\n        stamp: stamp, stampUpdates: stampUpdates]",
           "captureStdOutput": false,
           "parameters": {
             "pick": "{{ n_39u4f.outputs.result }}",
@@ -2194,7 +2233,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_icw06",
-        "index": 32,
+        "index": 33,
         "inputs": {
           "filters": [
             {
@@ -2236,7 +2275,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_wn18b",
-        "index": 33,
+        "index": 34,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_39u4f.outputs.result.parent }}",
@@ -2264,7 +2303,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_3g51u",
-        "index": 34,
+        "index": 35,
         "inputs": {
           "file": "{{ n_wn18b.outputs.file }}",
           "encoding": "base64"
@@ -2290,7 +2329,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_mtxl3",
-        "index": 35,
+        "index": 36,
         "inputs": {
           "output": {
             "type": "object",
@@ -2350,7 +2389,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_pdec",
-        "index": 36,
+        "index": 37,
         "inputs": {
           "output": {
             "type": "object",
@@ -2412,7 +2451,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_b6u5l",
-        "index": 37,
+        "index": 38,
         "inputs": {
           "filters": [
             {
@@ -2454,7 +2493,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_newv",
-        "index": 38,
+        "index": 39,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}",
           "runtimeConnections": {},
@@ -2463,7 +2502,9 @@
             "documentId": "{{ n_start.outputs.documentId }}",
             "file": "{{ n_wn18b.outputs.file }}",
             "whose": "ours",
-            "name": "Edited in Word"
+            "name": "Edited in Word",
+            "fromEditor": true,
+            "editedAt": "{{ n_e37o5.outputs.result.modified }}"
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -2489,7 +2530,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_31596",
-        "index": 39,
+        "index": 40,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -2520,7 +2561,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_move",
-        "index": 40,
+        "index": 41,
         "inputs": {
           "output": {
             "type": "object",
@@ -2602,7 +2643,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_nv9e6",
-        "index": 41,
+        "index": 42,
         "inputs": {
           "filters": [
             {
@@ -2636,7 +2677,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@y",
         "id": "n_4nre4",
-        "index": 42,
+        "index": 43,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -2677,7 +2718,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@y",
         "id": "n_stopNew",
-        "index": 43,
+        "index": 44,
         "inputs": {
           "result": {
             "ok": true,
@@ -2707,7 +2748,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@n",
         "id": "n_stopNewE",
-        "index": 44,
+        "index": 45,
         "inputs": {
           "result": {
             "ok": false,
@@ -2736,7 +2777,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_cpdmq",
-        "index": 45,
+        "index": 46,
         "inputs": {
           "filters": [
             {
@@ -2770,7 +2811,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_cpdmq@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n@y",
         "id": "n_f26hl",
-        "index": 46,
+        "index": 47,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}",
           "runtimeConnections": {},
@@ -2806,7 +2847,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_rxuwb",
-        "index": 47,
+        "index": 48,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -2836,7 +2877,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_wgj6n",
-        "index": 48,
+        "index": 49,
         "inputs": {
           "output": {
             "type": "object",
@@ -2922,7 +2963,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_dpgny",
-        "index": 49,
+        "index": 50,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -2962,7 +3003,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_9yjzg",
-        "index": 50,
+        "index": 51,
         "inputs": {
           "result": {
             "ok": "{{ n_wgj6n.outputs.result.ok }}",
@@ -2991,7 +3032,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n",
         "id": "n_pyq17",
-        "index": 51,
+        "index": 52,
         "inputs": {
           "filters": [
             {
@@ -3026,7 +3067,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_mfts1",
-        "index": 52,
+        "index": 53,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_39u4f.outputs.result.parent }}",
@@ -3054,7 +3095,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xv7hx",
-        "index": 53,
+        "index": 54,
         "inputs": {
           "file": "{{ n_mfts1.outputs.file }}",
           "encoding": "base64"
@@ -3081,7 +3122,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xprep",
-        "index": 54,
+        "index": 55,
         "inputs": {
           "output": {
             "type": "object",
@@ -3159,7 +3200,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xwrite",
-        "index": 55,
+        "index": 56,
         "inputs": {
           "output": {
             "type": "object",
@@ -3256,7 +3297,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_ugsb7",
-        "index": 56,
+        "index": 57,
         "inputs": {
           "output": {
             "type": "object",
@@ -3319,7 +3360,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_w03wi",
-        "index": 57,
+        "index": 58,
         "inputs": {
           "filters": [
             {
@@ -3355,7 +3396,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_xup",
-        "index": 58,
+        "index": 59,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "select": "CLOUD_STORAGE",
@@ -3387,7 +3428,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_sbezh",
-        "index": 59,
+        "index": 60,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -3417,7 +3458,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_vnu4g",
-        "index": 60,
+        "index": 61,
         "inputs": {
           "output": {
             "type": "object",
@@ -3495,7 +3536,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_yiwhr",
-        "index": 61,
+        "index": 62,
         "inputs": {
           "filters": [
             {
@@ -3529,7 +3570,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y",
         "id": "n_lfd26",
-        "index": 62,
+        "index": 63,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -3569,7 +3610,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y",
         "id": "n_eoxsw",
-        "index": 63,
+        "index": 64,
         "inputs": {
           "filters": [
             {
@@ -3603,7 +3644,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eoxsw@n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y@y",
         "id": "n_imn1j",
-        "index": 64,
+        "index": 65,
         "inputs": {
           "result": {
             "ok": true,
@@ -3633,7 +3674,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eoxsw@n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y@n",
         "id": "n_stopPush",
-        "index": 65,
+        "index": 66,
         "inputs": {
           "result": {
             "ok": true,
@@ -3662,7 +3703,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_hc2wc",
-        "index": 66,
+        "index": 67,
         "inputs": {
           "filters": [
             {
@@ -3696,7 +3737,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hc2wc@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_b4hcz",
-        "index": 67,
+        "index": 68,
         "inputs": {
           "result": {
             "ok": false,
@@ -3725,7 +3766,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hc2wc@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@n",
         "id": "n_stopPushLater",
-        "index": 68,
+        "index": 69,
         "inputs": {
           "result": {
             "ok": true,
@@ -3754,7 +3795,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n",
         "id": "n_ypux1",
-        "index": 69,
+        "index": 70,
         "inputs": {
           "filters": [
             {
@@ -3788,7 +3829,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@y",
         "id": "n_dccae",
-        "index": 70,
+        "index": 71,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -3828,7 +3869,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@y",
         "id": "n_b203u",
-        "index": 71,
+        "index": 72,
         "inputs": {
           "result": {
             "ok": false,
@@ -3857,7 +3898,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n",
         "id": "n_g3mte",
-        "index": 72,
+        "index": 73,
         "inputs": {
           "filters": [
             {
@@ -3891,7 +3932,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_68d1t",
-        "index": 73,
+        "index": 74,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -3922,7 +3963,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_stG",
-        "index": 74,
+        "index": 75,
         "inputs": {
           "output": {
             "type": "object",
@@ -3984,7 +4025,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_586wm",
-        "index": 75,
+        "index": 76,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4025,7 +4066,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_stopGone",
-        "index": 76,
+        "index": 77,
         "inputs": {
           "result": {
             "ok": true,
@@ -4054,7 +4095,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n",
         "id": "n_tmpiv",
-        "index": 77,
+        "index": 78,
         "inputs": {
           "filters": [
             {
@@ -4088,7 +4129,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_d5z90",
-        "index": 78,
+        "index": 79,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -4118,7 +4159,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_ijlqp",
-        "index": 79,
+        "index": 80,
         "inputs": {
           "output": {
             "type": "object",
@@ -4176,7 +4217,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_gkxds",
-        "index": 80,
+        "index": 81,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4216,7 +4257,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_wmx68",
-        "index": 81,
+        "index": 82,
         "inputs": {
           "result": {
             "ok": true,
@@ -4245,7 +4286,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n",
         "id": "n_gs73j",
-        "index": 82,
+        "index": 83,
         "inputs": {
           "filters": [
             {
@@ -4279,7 +4320,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_gs73j@n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n@y",
         "id": "n_3oava",
-        "index": 83,
+        "index": 84,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4319,7 +4360,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n",
         "id": "n_9v0zi",
-        "index": 84,
+        "index": 85,
         "inputs": {
           "result": {
             "ok": true,
@@ -4348,7 +4389,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n",
         "id": "n_r3a1d",
-        "index": 85,
+        "index": 86,
         "inputs": {
           "filters": [
             {
@@ -4382,7 +4423,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@y",
         "id": "n_9rokh",
-        "index": 86,
+        "index": 87,
         "inputs": {
           "result": {
             "ok": true,
@@ -4411,7 +4452,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n",
         "id": "n_83jim",
-        "index": 87,
+        "index": 88,
         "inputs": {
           "filters": [
             {
@@ -4445,7 +4486,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_jn25b",
-        "index": 88,
+        "index": 89,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4485,7 +4526,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_h9zv8",
-        "index": 89,
+        "index": 90,
         "inputs": {
           "result": {
             "ok": true,
@@ -4514,7 +4555,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@n",
         "id": "n_mmjcp",
-        "index": 90,
+        "index": 91,
         "inputs": {
           "result": {
             "ok": true,
@@ -4547,7 +4588,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 15,
+    "version": 17,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

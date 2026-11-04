@@ -8,8 +8,8 @@ feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.editor-connector, timer.editor-idle]
 started_from: [timer.editor-idle]
 started_by: []
-touches: [legal-document.l.request]
-writes_fields: [legal-document.f.editor-file, legal-document.f.versions]
+touches: [legal-document.l.request, legal-document.l.last-edited-by]
+writes_fields: [legal-document.f.editor-file, legal-document.f.versions, legal-document.f.last-edited]
 writes_history: [kind.legal-activity-ev.version]
 edits_kinds: []
 reads: []
@@ -24,11 +24,17 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). When editing stops — the file is closed in SharePoint or
-Google Docs, or 10 minutes pass with no change reaching Clavia from it, the same for both editors —
-Clavia pulls the file's current contents in as a new version, named "Edited in Word" or "Edited in
-Google Docs", with the editors' names, and clears the live session off
-`legal-document.f.editor-file`.
+When editing stops — 10 minutes pass with no change reaching Clavia from the file, the same for both
+editors — Clavia pulls the file's current contents in as a new version, named "Edited in Word" or
+"Edited in Google Docs", with the editors' names, and closes the live session on
+`legal-document.f.editor-file`. The version is credited to the person who opened the file in Clavia,
+and the document's last editor (`legal-document.f.last-edited`) becomes that person, at the moment the
+editor last saved the file.
+
+Built for Word: `Legal Document | Editor Sync` runs every minute and calls `Legal Document |
+SharePoint` `sync`, which saves the version through `Legal Document | Add` with `fromEditor` set
+(LB-331). Google Docs has no open yet (legal-document.open-in-editor), so there is no Google session
+to bring back.
 
 ## 2. Rules
 
@@ -63,6 +69,30 @@ SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a secon
 timer also syncs a closed session's file while the document is not locked: text typed in Word after
 the close is saved as a version and re-stamps `openedAt`, so the session is live again until its next
 idle close. SharePoint's own file-closed signal is not read.
+
+#### legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it · The version from the editor names the person who opened the file, who becomes the document's last editor
+**When** an editor session's text is saved as a new version, **the system shall** credit the version to the person who last opened the file in Clavia during that session (when nobody opened it since the last close, the last person who ever did), list everyone who opened it during the session on the version, name that person on the request's Activity line, and set the document's last editor to that person, at the moment the editor last saved the file.
+
+```rule
+id: legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it
+ears: event
+uses: [legal-document.f.editor-file, legal-document.f.versions, legal-document.f.last-edited]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.reclaim-as-version.x.a-word-version-names-who-opened-it]
+proofs: []
+sources:
+  - pm:answers.md "the platform user, as the id already suggests, written by the save-version automation whenever a person saves one"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_10.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
+```
+
+**Who that is.** The timer that saves the version runs as no person, so the version cannot take its
+author from the run. Clavia knows who opened the file (`editorFile.openedBy`, written only by Open in
+Word); SharePoint's own "modified by" is not read. The latest opener is the developers' reading for a
+session two people shared (a two-way door); every opener is still listed on the version.
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
 **When** a reclaimed version is saved and the document's last version had an approval waiting on it, **the system shall not** replace, reset or otherwise touch that approval — an in-place Word edit is not treated as a fresh upload, on the ground that small wording changes should not restart a sign-off every time.
@@ -109,7 +139,7 @@ sources:
 
 **This rule's enforcement belongs to sending for signature, not to this page.** `Legal Intake |
 Signing` is itself a not-written row on [legal-document/00-about.md](00-about.md)'s own actions
-table; the refusal this rule states is owed there, under the same `ours: no-code-yet`, and that
+table; the refusal this rule states is owed there, under that row's `ours: no-code-yet`, and that
 page's row now names it so the gap is not lost between the two. So that no Word edit is
 lost to the send, Signing asks SharePoint to `sync` the document just before it decides, so any text
 typed since the last timer run is pulled in first, and then applies the live-session test above; if
@@ -150,6 +180,22 @@ proof: none
 ```
 
 ```example
+id: legal-document.reclaim-as-version.x.a-word-version-names-who-opened-it
+rules: [legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it]
+case: who-may
+states: []
+given:
+  - Ana opens the Northwind NDA in Word from Clavia and adds a sentence; Word saves it at 10:02
+  - nobody touches the file for the next 10 minutes
+when: the editor timer's sync finds the file idle
+then:
+  - v4 "Edited in Word" is saved, by Ana, with Ana as its only editor
+  - the request's Activity reads "added v4 of Northwind NDA: Edited in Word", by Ana
+  - read back: the document's last editor is Ana, at 10:02
+proof: none
+```
+
+```example
 id: legal-document.reclaim-as-version.x.reclaiming-does-not-disturb-a-pending-approval
 rules: [legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval]
 case: outside
@@ -185,6 +231,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-document.reclaim-as-version~legal-document.l.request | legal-document.l.request | keep | the request is unaffected; only the one document gains a version, or only its session closes | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version | decided | see legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
+| legal-document.reclaim-as-version~legal-document.l.last-edited-by | legal-document.l.last-edited-by | keep | the document's last editor now points at the person who opened the file; the platform user itself is not changed | legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it | decided | see legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it |
 
 ## 5. People part way through
 None: this action is itself what ends the only part-way state this feature has — an open editing
