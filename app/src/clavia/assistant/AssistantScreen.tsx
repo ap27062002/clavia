@@ -26,6 +26,7 @@ import { useFoldedRail } from '@/clavia/railStore'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import RequestGreeting from '@/clavia/assistant/RequestGreeting'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
@@ -38,7 +39,7 @@ import CopilotDock from '@/clavia/chat/CopilotDock'
 import CostButton from '@/clavia/chat/CostButton'
 import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
-import { ShareButton } from '@/clavia/chat/ShareChat'
+import { Ic, ShareButton } from '@/clavia/chat/ShareChat'
 import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
 import { STARTS } from '@/clavia/intake/requestDraft'
@@ -220,7 +221,20 @@ function Head() {
         <div className="thread-cost">
           <CostButton total={chatCase?.cost ?? 0} />
         </div>
-        <div className="thread-share">{chatCase ? <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} /> : null}</div>
+        <div className="thread-share">
+          {chatCase ? (
+            <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />
+          ) : (
+            // shown before the first message too, as the reference's empty request chat has it,
+            // and greyed with why, as the title menu's items are: there is no chat to share yet
+            <button className="xp-btn xp-share" type="button" data-scope="me" aria-disabled="true" title={UNSAVED} onClick={() => void toast(UNSAVED)}>
+              <span className="xp-lock" aria-hidden="true">
+                <Ic k="me" />
+              </span>
+              Share
+            </button>
+          )}
+        </div>
         {chatCase ? <CommentsButton open={commenting} onToggle={() => setCommenting((o) => !o)} /> : null}
         <div className="thread-actions">
           {/* the panel's close leaves the chat; this brings the request back */}
@@ -307,6 +321,8 @@ export default function AssistantScreen({ chatId }: {
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
+          {/* the greeting the opening showed stays first in the thread (LB-475) */}
+          <RequestGreeting root={chatBox} text={GREETING} />
           <PlaybookCards root={chatBox} />
           <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />

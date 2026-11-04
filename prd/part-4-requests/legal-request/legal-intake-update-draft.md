@@ -216,11 +216,12 @@ cases: []
 states: []
 status: today
 decision: none
-questions: []
+questions: [q.legal-request-a-chat-requests-title-stays-as-today]
 examples: [legal-request.legal-intake-update-draft.x.a-title-is-written-when-nobody-gave-one]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "src.title = 'auto'"
+  - pm:answers.md "keep it as it is today"
   - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "status: 'draft'"
 ```
 
@@ -801,6 +802,19 @@ legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat,
 where it belongs.
 
 ## 8. Open questions
+
+```question
+id: q.legal-request-a-chat-requests-title-stays-as-today
+blocks: [legal-request.legal-intake-update-draft.r.a-title-is-written-when-nobody-gave-one]
+ask: A request started in chat is titled by this run: New <type> request first, then <counterparty> — <type> once the counterparty is known (RQ-1950 went New NDA request, then Northwind Traders — NDA). The reference titles it from the person's own ask, for example An NDA with a new partner before we share the roadmap (LB-475). How should a request started in chat be titled?
+options: [from the person's own ask, in a few words, kept when the counterparty is known later (recommended); from the ask first, then <counterparty> — <type> once the counterparty is known; as today, New <type> request, then <counterparty> — <type>]
+recommended: from the person's own ask, in a few words, kept when the counterparty is known later
+default_if_no_answer: as today, New <type> request, then <counterparty> — <type>
+door: two-way
+who: Aashima Chopra
+status: answered
+answer: as today (pm:answers.md "keep it as it is today"); the run's own ladder stands and nothing changes on the backend
+```
 Two, and both are about this run. The gaps this page records besides them — the two undeclared
 columns, the check that could check nothing, and the stale comment on the assistant screen — are each
 a defect for the developers rather than a choice for the product owner. The questions about what a
