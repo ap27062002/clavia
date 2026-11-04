@@ -390,8 +390,8 @@ is today the sign-in alone. The run also still turns `skipPermissionCheck` off o
 itself (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "skipPermissionCheck"`),
 so whatever the store enforces on a `legal_request` row is enforced under the gate as well.
 
-#### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
-**When** work starts on a request the rules gave to Clavia, **the system shall** have Clavia carry the status forward of its own accord and with no click behind it, so that the top of the page and the thread beneath it never tell a reader two different things about whether anybody has begun. Where the work went to a lawyer, legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand is the rule that applies.
+#### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · When Clavia begins work the status stays at New
+**When** work starts on a request the rules gave to Clavia, and Clavia publishes its first draft, **the system shall** leave the status at New and **shall not** move it of its own accord; the thread says Clavia has begun, and whoever picks the request up moves the status from the status control. Where the work went to a lawyer, legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand is the rule that applies.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work
@@ -401,17 +401,18 @@ cases: []
 states: [legal-request.s.new]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-activity-a-request-clavia-starts-stays-new]
 examples: [legal-activity.legal-intake-update-field.x.clavia-moves-it]
 proofs: []
 sources:
-  - pm:answers.md "Clavia moves it itself when it starts work"
+  - pm:answers.md "The status would remain as 'New'"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "status: 'new',"
 ```
 
-Nothing does this. The automation can be called with a status, and the three values the handling
-column declares are exactly the three the answer speaks of, so the record is ready for it; what is
-missing is anything that calls the run when Clavia starts. So a request routed to Clavia end to end
-sits at New with a thread that says Clavia has it, which is the contradiction the PM was shown.
+This is what the code does today: `Legal Intake | Create Request` stores the request at New, adds
+Clavia's first draft, and nothing moves the status after. Until 2026-11-04 the rule said Clavia moves
+it itself (q.obj-lb-request-routed-status, "Clavia moves it itself when it starts work"); LB-463
+asked again and the newer answer, q.legal-activity-a-request-clavia-starts-stays-new, keeps it at New. The id is kept so the links to it hold.
 
 #### legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand · On a request a lawyer handles, the owner moves the status themselves
 **While** the work on a request belongs to a lawyer and not to Clavia, **the system shall** hold the status still until whoever has the request moves it themselves from the status control, so that a request of that kind is never stranded at its opening status waiting on something that is never going to come.
@@ -1061,10 +1062,9 @@ given:
   - RQ-1052 was routed to Clavia end to end by the NDAs on our paper rule
 when: Clavia starts drafting
 then:
-  - the status moves on by itself, with nobody clicking anything
-  - the header and the thread say the same thing about the request
-  - today the status stays at New while the thread says Clavia has taken it on, because nothing calls this run when Clavia starts
-  - read back: the Intake list, opened next, shows the request at its moved-on status, the same as its Activity tab
+  - Clavia publishes v1 of the NDA as its first draft, and the thread says so
+  - the status stays at New, in the header, on the list and in Details; nothing moves it by itself
+  - read back: the Intake list, opened next, shows the request at New, and its Activity tab shows Clavia's first draft
 proof: none
 ```
 
@@ -1334,6 +1334,19 @@ proof: none
 | legal-activity.legal-intake-update-field.t.follow | screen.request-page.follow | Follow, and Unfollow once it is on | nothing: the button is gone since LB-90 (PR #120), so there is no text to match and no list to write. Following is being on the deal team, and Add a stakeholder is the Follow control | legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-activity-a-request-clavia-starts-stays-new
+blocks: [legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work]
+ask: After a request routed to Clavia is submitted, Clavia publishes its first draft (v1) and the AI summary says Clavia is handling it, while the status stays New in the header, the list and Details (RQ-1950, RQ-1951, LB-463). The book had Clavia move the status itself when it starts work, and nothing does. Should the status move, and to what?
+options: [Clavia moves it to Drafting when it publishes its first draft (recommended); the status stays New until a person moves it]
+recommended: Clavia moves it to Drafting when it publishes its first draft
+default_if_no_answer: the status stays New until a person moves it
+door: two-way
+who: Aashima Chopra
+status: answered
+answer: the status stays New (pm:answers.md "The status would remain as 'New'"); nothing changes in the code or on the backend
+```
 
 ```question
 id: q.legal-activity-update-field-who-may-change-status-assignee-done
