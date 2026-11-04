@@ -1,5 +1,5 @@
 // Email with Outlook (legal-email.create): send one or more of the request's documents out, each
-// at an approved version you pick. Two steps, as the reference draws them
+// at any version you pick (legal-email.create.r.any-version-may-be-attached). Two steps, as the reference draws them
 // (proto:src/modules-work.js emailDoc): compose — the subject, what goes, what changed, the
 // message — then a review of exactly what will go, and "Open in Outlook". Who it goes to is
 // typed on the review step only, as plain addresses, for now; a picker comes later
@@ -11,13 +11,12 @@
 // its link. Clavia never sends (legal-email.r.never-sends-only-drafts). The server checks every
 // rule again, so nothing built here can get past it.
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { pbWhen } from '@/clavia/data/pbFormat'
-import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
+import type { IntakeDocument } from '@/clavia/data/intake'
 import type { EmailAttachment, EmailCreateResult, EmailRecipient, WhatChangedBlock, WhatChangedResult } from '@/data'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 
@@ -42,18 +41,15 @@ export function addressesOf(text: string): { to: string[]; bad: string[] } {
 
 /** A version's stored number (`n`), what the automations name it by; its place, from 1, when it has none. */
 export const numberOf = (doc: IntakeDocument, v: number) => doc.versions[v]?.n ?? v + 1
-const approved = (v: DocVersion | undefined) => v?.approved === true
-
-/** The places of a document's approved versions, oldest first. */
-export const approvedVersions = (d: IntakeDocument) => d.versions.flatMap((v, i) => (approved(v) ? [i] : []))
 
 /**
- * The version a document goes at before anyone picks one: `at` when it is approved, else its
- * latest approved one, else none (the document cannot be ticked).
+ * The version a document goes at before anyone picks one: `at` (the one on screen) when it is one
+ * of its versions, else its latest, else none (a document with no version has nothing to attach).
+ * Approval does not count (legal-email.create.r.any-version-may-be-attached).
  */
 export function defaultVersion(d: IntakeDocument, at?: number): number | undefined {
-  if (at !== undefined && approved(d.versions[at])) return at
-  return approvedVersions(d).at(-1)
+  if (at !== undefined && d.versions[at]) return at
+  return d.versions.length ? d.versions.length - 1 : undefined
 }
 
 /** The subject before anyone types one: "<first word of the counterparty>: <Doc> v<n>, …". */
@@ -156,7 +152,7 @@ export default function EmailWithOutlook({
   onClose,
 }: {
   docs: IntakeDocument[]
-  /** the document being read, and the version on screen: what goes, when approved */
+  /** the document being read, and the version on screen: what goes first */
   docId: string
   at: number
   /** the mailbox the draft goes to (legal_intake_settings.outlook) */
@@ -251,11 +247,8 @@ export default function EmailWithOutlook({
       return
     }
     const remembered = picked.current.get(d.id)
-    const v = remembered !== undefined && approved(d.versions[remembered]) ? remembered : defaultVersion(d)
-    if (v === undefined) {
-      toast.error(`${titleOf(d)} has no approved version yet`)
-      return
-    }
+    const v = remembered !== undefined && d.versions[remembered] ? remembered : defaultVersion(d)
+    if (v === undefined) return
     setSel((m) => new Map(m).set(d.id, v))
   }
   const pickVersion = (d: IntakeDocument, v: number) => {
@@ -362,7 +355,7 @@ export default function EmailWithOutlook({
                           <Tile kind="file" ext={extOf(v?.file || d.title)} />
                           <span className="mx-em-doc-t">
                             <span className="mx-em-doc-n">{titleOf(d)}</span>
-                            <span className="mx-em-doc-s">{v ? v.name : 'No approved version yet'}</span>
+                            <span className="mx-em-doc-s">{v?.name ?? ''}</span>
                           </span>
                           {k !== undefined && (
                             <button
@@ -468,20 +461,17 @@ export default function EmailWithOutlook({
               {menu && (
                 <ListFrom
                   anchor={menu.anchor}
-                  label="Approved versions"
+                  label="Versions"
                   onClose={() => setMenu(null)}
-                  rows={approvedVersions(menu.d)
-                    .map((i) => {
-                      const v = menu.d.versions[i]!
-                      return {
-                        key: String(i),
-                        on: sel.get(menu.d.id) === i,
-                        lead: <span className="rqp-ver-v">v{numberOf(menu.d, i)}</span>,
-                        name: v.name,
-                        sub: [v.by, v.when ? pbWhen(v.when) : ''].filter(Boolean).join(' · '),
-                        run: () => pickVersion(menu.d, i),
-                      }
-                    })
+                  rows={menu.d.versions
+                    .map((v, i) => ({
+                      key: String(i),
+                      on: sel.get(menu.d.id) === i,
+                      lead: <span className="rqp-ver-v">v{numberOf(menu.d, i)}</span>,
+                      name: v.name,
+                      sub: [v.by, v.when ? pbWhen(v.when) : ''].filter(Boolean).join(' · '),
+                      run: () => pickVersion(menu.d, i),
+                    }))
                     .reverse()}
                 />
               )}

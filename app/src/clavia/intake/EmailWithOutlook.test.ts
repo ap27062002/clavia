@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addressesOf, approvedVersions, defaultVersion, draftBody, draftSubject, numberOf, staleMentions } from './EmailWithOutlook'
+import { addressesOf, defaultVersion, draftBody, draftSubject, numberOf, staleMentions } from './EmailWithOutlook'
 import type { IntakeDocument } from '@/clavia/data/intake'
 
 const nda: IntakeDocument = {
@@ -20,11 +20,16 @@ const none: IntakeDocument = { id: 'd3', title: 'Comparison.docx', versions: [{ 
 const short = (d: IntakeDocument) => d.title.replace(/\.docx$/, '')
 
 describe('which version goes', () => {
-  it('only an approved version can go: the one on screen if approved, else the latest approved one', () => {
-    expect(approvedVersions(nda)).toEqual([1])
+  it('any version can go, approved or not: the one on screen, else the latest', () => {
     expect(defaultVersion(nda, 1)).toBe(1)
-    expect(defaultVersion(nda, 2)).toBe(1)
-    expect(defaultVersion(none, 0)).toBeUndefined()
+    expect(defaultVersion(nda, 2)).toBe(2)
+    expect(defaultVersion(nda, 0)).toBe(0)
+    expect(defaultVersion(nda)).toBe(2)
+    expect(defaultVersion(nda, 7)).toBe(2)
+    // an unapproved comparison ticks (legal-email.create.x.an-unapproved-comparison-is-attached)
+    expect(defaultVersion(none, 0)).toBe(0)
+    expect(defaultVersion(none)).toBe(0)
+    expect(defaultVersion({ ...none, versions: [] })).toBeUndefined()
   })
 
   it('names a version by its stored number', () => {

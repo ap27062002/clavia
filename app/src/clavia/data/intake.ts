@@ -21,7 +21,7 @@ export interface DocVersion {
   cmp?: unknown
   /** the version's stored number (`n`): what the email automations name a version by */
   n?: number
-  /** approved: the only versions Email with Outlook may attach */
+  /** approved: the version carries an approval. Email with Outlook attaches any version (legal-email.create.r.any-version-may-be-attached) */
   approved?: boolean
   /** an approval waiting on this version, and who it asked (LB-76: restart it after an edit) */
   pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
