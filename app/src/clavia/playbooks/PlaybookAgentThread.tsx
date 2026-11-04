@@ -39,6 +39,7 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -295,6 +296,7 @@ function PlaybookCopilot({
         />
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={host} />
+          <SkippedAnswers root={host} />
           <PlaybookCards root={host} onOpen={() => openCard.current?.()} version={version} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>

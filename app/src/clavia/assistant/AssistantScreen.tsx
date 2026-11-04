@@ -27,6 +27,7 @@ import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import RequestGreeting from '@/clavia/assistant/RequestGreeting'
+import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
@@ -323,6 +324,7 @@ export default function AssistantScreen({ chatId }: {
           <ClaviaAvatars root={chatBox} />
           {/* the greeting the opening showed stays first in the thread (LB-475) */}
           <RequestGreeting root={chatBox} text={GREETING} />
+          <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />

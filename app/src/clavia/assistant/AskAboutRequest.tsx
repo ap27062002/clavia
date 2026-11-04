@@ -26,6 +26,7 @@ import {
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -172,6 +173,7 @@ export default function AskAboutRequest() {
         {header}
         <div ref={chatBox} className="lb-ask-chat relative min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
+          <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           {/* While the copilot warms up (it reads its config before its composer exists),
               the question already sits where the copilot will show it, so the swap to the
@@ -226,6 +228,7 @@ export default function AskAboutRequest() {
         {header}
         <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
+          <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="flex h-full min-h-0 flex-col">
             <div className="relative min-h-0 flex-1" data-own-composer="true">

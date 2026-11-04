@@ -6794,3 +6794,6 @@ body > .cc-panel {
 /* Share before the first message: greyed, saying why on hover and on click */
 .thread-head .xp-share[aria-disabled="true"] { color: var(--text-faint); cursor: default; }
 .thread-head .xp-share[aria-disabled="true"]:hover { background: none; }
+/* A skipped question in a sent answer: the copilot's "[No preference]" is hidden and
+   SkippedAnswers draws "Skipped" after it, as the prototype's recap reads (LB-469). */
+p[data-lb-skipped] { display: none; }
