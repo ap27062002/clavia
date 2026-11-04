@@ -6,7 +6,7 @@ verb: delete
 title: Delete a playbook, or archive it when it was published or a contract uses it
 feature: feat.playbooks-archive-and-delete.scope.archive-delete
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.confirm-delete-playbook.delete]
+started_from: [screen.playbooks-list-screen.delete, screen.confirm-delete-playbook.delete]
 started_by: []
 touches: [obj-lb-playbook-clause.l.playbook, obj-lb-playbook-version.l.playbook, legal-request.l.playbook, canvas.l.playbook, chat-thread.l.playbook, obj-lb-contract-review-clause.l.playbook-clause]
 writes_fields: [obj-lb-playbook.f.status, obj-lb-playbook.f.updated-at]
@@ -33,10 +33,10 @@ closed, names it (obj-lb-playbook.c.delete-is-real). Then it removes every claus
 row and the playbook row. Otherwise it archives the playbook instead, and the screen says so.
 
 The PM kept today's rule and today's Undo, and asked for one history row of ids. The history row is
-the gap: today none is written (f.playbook-delete-writes-no-history). The PM also moved Delete off
-the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), and the
-list's Delete left the code in LB-309. The one start is the title menu's Delete,
-which opens the same dialog (screen.confirm-delete-playbook.delete).
+the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
+menu in LB-309 and came back in LB-212, for the owner only
+(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The list's Delete and the title
+menu's Delete open the same dialog (screen.confirm-delete-playbook.delete).
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
 delete and the version delete each take 500 rows a page and go round until none is left
@@ -110,6 +110,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.cancel-keeps-it]
 proofs: []
 sources:
   - fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "Delete Playbook"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "confirmDelete.ask(row.name, () =>"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "run: () => confirmDelete.ask(pb.name, onDelete)"
 ```
 
@@ -479,7 +480,7 @@ obj-lb-playbook.lb-playbook-archive-archive says what that does to reviews.
 | obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | a closed contract also stops the delete, and so does a version ever published; the versions are deleted too, and the dialog does not say so | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | nothing is deleted yet: the delete is sent after 6 seconds, and may then become an archive, so the words say a thing not yet done | obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo | no |
 | obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | “<name>” was archived, not deleted — <n> open contracts still use it. | a playbook published once and used by no contract is archived too, and the toast then says 0 open contracts | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead | no |
-| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | gone from the list's row menu in LB-309, which holds Copy Link and Download only; Delete stays in the title menu | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
+| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | asks first, then deletes with Undo as the title menu's Delete does; on the row for the owner only, as the PM decided on 2026-11-04 | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
 
 ## 8. Open questions
 

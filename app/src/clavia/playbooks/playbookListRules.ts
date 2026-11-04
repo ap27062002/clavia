@@ -2,7 +2,7 @@
 // testable without rendering the list.
 import type { ListMenuItem } from '@/clavia/shared/ListPage'
 import { failureMessage } from '@/data/callable'
-import { copyPlaybookListLink, copyPlaybookPageLink, isOwner } from '@/data/playbookAccess'
+import { canEdit, copyPlaybookListLink, copyPlaybookPageLink, isOwner, mayClonePlaybook, type Viewer } from '@/data/playbookAccess'
 import type { PlaybookRow } from '@/data/playbooks'
 
 /**
@@ -14,16 +14,105 @@ export const inStatusView = (view: string, status: string | undefined) => {
   return view === 'any' ? st !== 'archived' : st === view
 }
 
+/** The items a Playbooks list row's menu can hold, in the order it shows them. */
+export type RowMenuItem = 'view' | 'edit-with-chat' | 'rename' | 'share' | 'duplicate' | 'copy-link' | 'download' | 'delete'
+
+export interface RowMenuState {
+  row: Pick<PlaybookRow, 'ownerUserId' | 'published_version' | 'status'>
+  /** the signed-in person, as the role tests read them */
+  me: Viewer
+  /** the app's sharing setting (`sharingOn`) */
+  sharing: boolean
+}
+
 /**
- * A row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download): Copy Link
- * and Download, and nothing else, on every row and for everyone who sees it. The row itself
- * opens the playbook; Edit with chat, Rename, Clone and Delete are on the playbook's own page.
+ * Which items a row's menu holds (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download):
+ * the prototype's View, Edit with Chat, Rename, Share, Duplicate and Delete, with Copy Link and
+ * Download kept beside them. Each is shown to whoever the same action lets in where the playbook
+ * itself offers it, and to nobody else:
+ * - View, Copy Link and Download: everyone who sees the row.
+ * - Edit with Chat: an editor (`canEdit`), not on an archived playbook, which reads only (PB-10).
+ * - Rename and Share: the owner, not on an archived playbook; Share only while sharing is on
+ *   (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view).
+ * - Duplicate: where Clone can run (`mayClonePlaybook`): a Legal role, and another's playbook only
+ *   once it was published (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
+ * - Delete: the owner, archived or not, as in the title menu.
  */
-export function playbookRowMenu<T>(actions: { copyLink: (row: T) => unknown; download: (row: T) => unknown }): ListMenuItem<T>[] {
+export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
+  const mine = isOwner(s.row, s.me.userId)
+  const archived = s.row.status === 'archived'
   return [
-    { label: 'Copy Link', icon: 'copy', onSelect: (r) => void actions.copyLink(r) },
-    { label: 'Download', icon: 'download', onSelect: (r) => void actions.download(r) },
+    'view' as const,
+    ...(canEdit(s.row, s.me.userId) && !archived ? (['edit-with-chat'] as const) : []),
+    ...(mine && !archived ? (['rename'] as const) : []),
+    ...(mine && !archived && s.sharing ? (['share'] as const) : []),
+    ...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : []),
+    'copy-link' as const,
+    'download' as const,
+    ...(mine ? (['delete'] as const) : []),
   ]
+}
+
+const ITEM: Record<RowMenuItem, Omit<ListMenuItem<unknown>, 'onSelect'>> = {
+  view: { label: 'View', icon: 'look' },
+  'edit-with-chat': { label: 'Edit with Chat', icon: 'rename' },
+  rename: { label: 'Rename', icon: 'retitle' },
+  share: { label: 'Share', icon: 'share' },
+  duplicate: { label: 'Duplicate', icon: 'copy' },
+  'copy-link': { label: 'Copy Link', icon: 'copy' },
+  download: { label: 'Download', icon: 'download' },
+  // the destructive one last, below a rule, as the prototype's pbMenu has it
+  delete: { label: 'Delete', icon: 'trash', danger: true, separator: true },
+}
+
+/**
+ * A row's menu: the items `rowMenuItems` lets in, each running its own action with the row.
+ * An item named in `busy` is out already: it shows the words given ("Duplicating…") and
+ * cannot be picked again until its call comes back, as the title menu's Clone reads "Cloning…".
+ */
+export function playbookRowMenu<T>(
+  items: readonly RowMenuItem[],
+  actions: Record<RowMenuItem, (row: T) => unknown>,
+  busy: Partial<Record<RowMenuItem, string>> = {},
+): ListMenuItem<T>[] {
+  return items.map((k) => ({
+    ...ITEM[k],
+    ...(busy[k] ? { label: busy[k], disabled: true } : {}),
+    onSelect: (r: T) => void actions[k](r),
+  }))
+}
+
+/** What a row's Duplicate reads while its copy is being made. */
+export const DUPLICATING = 'Duplicating…'
+
+/**
+ * Runs `run` unless a call it started is still out, so a second click on Duplicate while the
+ * first copy is being made does nothing (one copy per click, never two). `flag` is the
+ * component's ref; `onBusy` mirrors it into what the menu shows. Returns false when it did not run.
+ */
+export async function runOnce(flag: { current: boolean }, run: () => Promise<unknown>, onBusy?: (busy: boolean) => void): Promise<boolean> {
+  if (flag.current) return false
+  flag.current = true
+  onBusy?.(true)
+  try {
+    await run()
+  } finally {
+    flag.current = false
+    onBusy?.(false)
+  }
+  return true
+}
+
+/**
+ * The words a row action's failure shows (obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so):
+ * a refusal's own words when the server answered with one, else the control's own sentence
+ * (`fallback`). A call that never landed (offline, a dropped connection) throws a plain
+ * error whose text is the browser's ("Failed to fetch") and is never shown to a person.
+ */
+export function rowFailureWords(failure: unknown, fallback: string): string {
+  const f = failure as { payload?: unknown; result?: unknown; envelope?: unknown } | null
+  if (!f?.payload && !f?.result && !f?.envelope) return fallback
+  return failureMessage(failure, fallback).trim() || fallback
 }
 
 /**

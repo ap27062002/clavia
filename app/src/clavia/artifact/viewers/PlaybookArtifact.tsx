@@ -495,7 +495,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         run: () => void onArchive(),
       },
     ],
-    // an archived playbook's way back, now the list's row menu is Copy Link and Download
+    // an archived playbook's way back; the list's row menu has no Restore
     restore: [{ label: running === 'restore' ? 'Restoring…' : RESTORE, icon: 'retry', disabled: running != null, run: () => void restore() }],
     delete: [{ rule: true }, { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) }],
   }

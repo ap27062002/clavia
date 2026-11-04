@@ -22,8 +22,9 @@ screen.playbooks-list-screen.open-playbook (the address /playbooks/:id), all on
 
 **Three kinds of row.** Most rows are controls the code has today. Rows marked **not built** are
 controls the PM asked for that the code does not draw yet; each cites its PM answer, so an `ours:
-no-code-yet` action page has a start. Rows of the Share dialog are today's controls of a dialog the
-PM decided to remove (pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish").
+no-code-yet` action page has a start. The Share dialog, which the PM first decided to remove
+(pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"), is kept as a
+second place to choose who can view, opened from a list row's Share (pm:answers.md "keep a separate Share dialog too").
 
 **A gone linked thing.** Every person, playbook, version and clause these screens show follows
 conv.deleted-link.r.a-deleted-link-reads-as-deleted, and a person the users lookup gives no name
@@ -93,8 +94,11 @@ repeated under each one (LB-291).
 | screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
 | screen.playbook-view.title | the title, typed into; Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.playbook-view.undo-delete | Undo | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbooks-list-screen.duplicate | Duplicate | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.view | View | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
@@ -167,8 +171,8 @@ repeated under each one (LB-291).
 | screen.playbook-chat-gate | This chat is the owner's | in place of the playbook chat, for someone who may see the playbook but not edit it | fe:clavia/playbooks/PlaybookChatGate.tsx "This chat is the owner's" |
 | screen.playbook-details-page | Playbook link page | route /playbooks/<link name>/details, a page of its own with no rail | fe:clavia/playbooks/PlaybookDetailsPage.tsx "export default function PlaybookDetailsPage() {" |
 | screen.artifact-blocked | No access, or broken link | in place of a playbook, on its address, its chat or its link page | fe:clavia/playbooks/ArtifactBlocked.tsx "export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; onBack?: () => void }) {" |
-| screen.rename-playbook-dialog | Rename Playbook | unreachable since LB-309: it opened from a row's Rename, which the list's row menu no longer has; its code stays | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
-| screen.share-playbook-dialog | Share “<name>” | unreachable since LB-309: it opened from a row's Share, which the list's row menu no longer has; its code stays | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
+| screen.rename-playbook-dialog | Rename Playbook | a dialog over the list, from a row's Rename | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
+| screen.share-playbook-dialog | Share “<name>” | a dialog over the list, from a row's Share | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
 | screen.publish-playbook-dialog | Publish Playbook | a dialog over the playbook, from Publish in its header, or from Publish in the Share dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const TITLE = 'Publish Playbook'" |
 | screen.url-field | Playbook URL | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" |
 | screen.confirm-delete-playbook | Delete Playbook | a question over the list or the playbook, before a playbook is deleted | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "title=" |
@@ -208,23 +212,24 @@ kept), and 8 **not built**.
 | screen.playbooks-list-screen.search | Search | the search box above the table | no action: narrows the table by name, owner and description, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}" |
 | screen.playbooks-list-screen.sort | a column heading: Name, Status, Clauses, Version, Owner, Last updated | the table's head | no action: sorts the table in the browser; it starts on Last updated, newest first | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "aria-sort={on ?" |
 | screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | each row of the table | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}" |
-| screen.playbooks-list-screen.view | View | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; the row itself opens the playbook (screen.playbooks-list-screen.row) | no action: nothing to press | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
-| screen.playbooks-list-screen.edit-with-chat | Edit with Chat | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Edit with chat is screen.canvas.edit-with-chat | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
-| screen.playbooks-list-screen.rename | Rename | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Rename is screen.playbook-artifact.rename | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
-| screen.playbooks-list-screen.share | Share | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; who can view it is chosen in screen.publish-playbook-dialog | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
-| screen.playbooks-list-screen.duplicate | Duplicate | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Clone in the title menu stays | no action: nothing to press | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
-| screen.playbooks-list-screen.delete | Delete | **gone from the code, and gone on purpose** (LB-309): the row menu holds Copy Link and Download only (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The row stays as the record of a control that was; Delete in the title menu stays | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "the row menu is Copy Link and Download only" |
+| screen.playbooks-list-screen.view | View | a row's menu, first, on every row | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "view: { label: 'View', icon: 'look' }," |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat | a row's menu; only for an editor of the playbook, and not on an archived one | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookListRules.ts "...(canEdit(s.row, s.me.userId) && !archived ? (['edit-with-chat'] as const) : [])," |
+| screen.playbooks-list-screen.rename | Rename | a row's menu; only for the owner, and not on an archived playbook | no action: opens screen.rename-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookListRules.ts "...(mine && !archived ? (['rename'] as const) : [])," |
+| screen.playbooks-list-screen.share | Share | a row's menu; only for the owner, not on an archived playbook, and only while sharing is on | no action: opens screen.share-playbook-dialog | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookListRules.ts "...(mine && !archived && s.sharing ? (['share'] as const) : [])," |
+| screen.playbooks-list-screen.duplicate | Duplicate | a row's menu; only where a copy can run: a Legal role, and another's playbook only once published | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookListRules.ts "...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : [])," |
+| screen.playbooks-list-screen.delete | Delete | a row's menu, last, below a rule; only for the owner | no action: opens screen.confirm-delete-playbook | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookListRules.ts "...(mine ? (['delete'] as const) : [])," |
 | screen.playbooks-list-screen.empty-new-playbook | New Playbook | the empty table, with no status chosen or under Draft; only for a person holding the Legal app role or a workspace Admin role | no action: opens screen.new-playbook-menu | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }" |
-| screen.playbooks-list-screen.copy-link | Copy Link | a row's menu, first, on every row | no action: puts the playbook's link on the clipboard, says Link copied., and writes nothing (obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "{ label: 'Copy Link', icon: 'copy', onSelect: (r) => void actions.copyLink(r) }," |
-| screen.playbooks-list-screen.download | Download | a row's menu, second, on every row | no action: builds a Word file of the playbook in the browser and writes nothing; the owner gets it as it reads now, anyone else the version published (obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "{ label: 'Download', icon: 'download', onSelect: (r) => void actions.download(r) }," |
+| screen.playbooks-list-screen.copy-link | Copy Link | a row's menu, after Duplicate, on every row | no action: puts the playbook's link on the clipboard, says Link copied., and writes nothing (obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "'copy-link': { label: 'Copy Link', icon: 'copy' }," |
+| screen.playbooks-list-screen.download | Download | a row's menu, after Copy Link, on every row | no action: builds a Word file of the playbook in the browser and writes nothing; the owner gets it as it reads now, anyone else the version published (obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/playbookListRules.ts "download: { label: 'Download', icon: 'download' }," |
 
-The row menu holds Copy Link and Download only, as the PM decided
-(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). View, Edit with Chat, Rename,
-Share, Duplicate and Delete left it in LB-309; their rows above stay as the record. A copy and a
-delete stay where the playbook itself offers them: Clone is screen.playbook-artifact.clone (the title
-menu) and screen.playbook-details-page.clone (the link page); Delete is screen.playbook-artifact.delete
-(the title menu), which opens screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete
-runs the delete.
+The row menu holds the prototype's six items and Copy Link and Download, as Vinay Khatri decided on
+2026-11-04, reversing LB-309's Copy Link and Download only
+(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download,
+dec.2026-11-04.playbook-row-menu-all-options); the rows above give each item's place and who sees
+it. An item a person may not run is not drawn, as in the title menu. A copy and a delete are also where the playbook itself offers them: Clone is
+screen.playbook-artifact.clone (the title menu) and screen.playbook-details-page.clone (the link page);
+Delete is screen.playbook-artifact.delete (the title menu). Both Deletes open
+screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete runs the delete.
 
 ### New Playbook menu and Build with AI
 
@@ -394,7 +399,7 @@ match where it goes.
 | screen.rename-playbook-dialog.cancel | Cancel | the foot of the dialog, on the left | no action: closes the dialog and saves nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "Cancel" |
 | screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | the message after a rename | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookRowDialogs.tsx "label: 'Undo'," |
 
-### Share dialog (today's; the PM decided to remove it)
+### Share dialog (from a list row's Share)
 
 - **Normal:** Invite people, the people with access (the owner, then each viewer), General access,
   and Copy Link; on a draft it says "Not published yet" with Publish.
@@ -507,8 +512,8 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.rename-playbook-dialog.k.figures | figures | n/a: the dialog shows no number |
 | screen.rename-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens filled with the name the list already holds |
 | screen.rename-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads the row again only when Rename is pressed |
-| screen.share-playbook-dialog.k.figures | figures | n/a: a dialog the PM decided to remove; its one number, People with access (n), counts the owner and each id the playbook is shared with, as the dialog read them |
-| screen.share-playbook-dialog.k.before-first-answer | before-first-answer | n/a: a dialog the PM decided to remove; it says it is loading who has access until the read answers |
+| screen.share-playbook-dialog.k.figures | figures | n/a: its one number, People with access (n), counts the owner and each id the playbook is shared with, as the dialog read them |
+| screen.share-playbook-dialog.k.before-first-answer | before-first-answer | n/a: it says it is loading who has access until the read answers |
 | screen.share-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: one read of the playbook fills it |
 | screen.publish-playbook-dialog.k.figures | figures | n/a: the dialog shows no total; the Visible to row shows the first two people picked and +n for the rest, counted from the dialog's own picks, not from a read |
 | screen.publish-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens on the playbook the canvas already read; only the link name's check waits, and it says Checking availability… meanwhile |

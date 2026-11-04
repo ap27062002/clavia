@@ -490,31 +490,35 @@ then:
 proof: none
 ```
 
-#### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds Copy Link and Download only
-**The system shall** give a row of the Playbooks list a menu of Copy Link and Download only, and shall offer Clone, Delete, Edit with chat and Restore to drafts on the playbook itself, not in the list.
+#### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds every option, with Copy Link and Download
+**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); and Delete to the owner.
 
 ```rule
 id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
 ears: ubiquitous
-uses: []
-cases: []
-states: []
+uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.f.status, obj-lb-playbook.c.sharing-is-on]
+cases: [menu, who-may]
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
 status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
+decision: dec.2026-11-04.playbook-row-menu-all-options
 questions: [q.playbook-list-row-menu]
-examples: [obj-lb-playbook.x.the-row-menu]
+examples: [obj-lb-playbook.x.the-row-menu, obj-lb-playbook.x.the-row-menu-on-anothers-playbook]
 proofs: []
 sources:
-  - pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only, so Clone, Delete, Edit with chat and Restore to drafts leave the list menu and stay where the playbook itself offers them"
-  - fe:clavia/playbooks/playbookListRules.ts "{ label: 'Copy Link', icon: 'copy', onSelect: (r) => void actions.copyLink(r) },"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenu={() => playbookRowMenu<Row>({ copyLink, download: setDownloading })}"
+  - pm:answers.md "view , edit with chat , rename , duplicate , share and delete"
+  - pm:request-2026-11-04-playbook-row-menu-all-options.md "we want all options"
+  - fe:clavia/playbooks/playbookListRules.ts "export function rowMenuItems(s: RowMenuState): RowMenuItem[] {"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenu={(row) => playbookRowMenu<Row>(rowMenuItems({ row, me, sharing }), rowActions, duplicating ? { duplicate: DUPLICATING } : {})}"
 ```
 
-Built for LB-309: the row menu holds Copy Link and Download, on every row and for everyone who sees
-it. View, Edit with Chat, Rename, Share, Duplicate and Delete left it; the row itself opens the
-playbook (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}"). What Copy Link copies
-is obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published; which version Download
-gives is obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.
+Built for LB-212, which reverses LB-309: the prototype's six items are back on the row
+(proto:src/playbooks.js "{ label: 'Edit with Chat', icon: 'rename', run: () => openPlaybook(pb.id, 'edit') },"),
+and Copy Link and Download, which LB-309 added, stay between Duplicate and the rule. An item a person
+may not run is not shown, as in the title menu, rather than shown greyed. The row itself still opens
+the playbook, as View does (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}"). What Copy
+Link copies is obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published; which version
+Download gives is obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version; what Share
+writes is obj-lb-playbook.set-audience.
 
 ```example
 id: obj-lb-playbook.x.the-row-menu
@@ -522,11 +526,25 @@ rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
 case: menu
 states: [obj-lb-playbook.s.live]
 given:
-  - Ana owns the published playbook "Vendor MSA"
+  - Ana holds the Legal role and owns the published playbook "Vendor MSA"; sharing is on
 when: Ana opens the menu on its row in the Playbooks list
 then:
-  - the menu shows Copy Link and Download, and nothing else
-  - Clone and Delete are in the playbook's own title menu
+  - the menu shows View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.the-row-menu-on-anothers-playbook
+rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+case: who-may
+states: [obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
+given:
+  - Ben holds the Legal role; Ana owns "Vendor MSA", published to the workspace
+  - Ana also owns "Old NDA", archived
+when: Ben opens the menu on the row of "Vendor MSA", and Ana opens the menu on the row of "Old NDA"
+then:
+  - Ben's menu shows View, Duplicate, Copy Link and Download, and nothing else
+  - Ana's menu on "Old NDA" has no Edit with Chat, Rename or Share; Delete is there
 proof: none
 ```
 
@@ -1200,9 +1218,9 @@ options: [as the enterprise chat: Copy Link and Download only; the prototype's s
 recommended: as the enterprise chat: Copy Link and Download only
 default_if_no_answer: as the enterprise chat: Copy Link and Download only
 door: two-way
-who: the PM, Harshal Kotti
+who: the PM, Harshal Kotti, then Vinay Khatri
 status: answered
-answer: the first option — pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only". dec.2026-10-31.playbook-publish-follows-chargepoint carries it. A commit cites a PM answer for today's six-item menu, but no such answer is in prd-work/pm/answers.md, so today's menu is a gap
+answer: the second option, with Copy Link and Download kept — pm:answers.md "view , edit with chat , rename , duplicate , share and delete" (Vinay Khatri, 2026-11-04). dec.2026-11-04.playbook-row-menu-all-options carries it. It reverses the first answer of 2026-10-31, pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only", carried by dec.2026-10-31.playbook-publish-follows-chargepoint
 ```
 
 ```question

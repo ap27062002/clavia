@@ -31,16 +31,18 @@ playbook, with the link name (obj-lb-playbook.set-link-name), and then publishes
 (obj-lb-playbook-version.lb-playbook-publish). Who may then see it is
 obj-lb-playbook.r.who-may-see-a-playbook.
 
-The PM decided this one dialog decides who can view, with no separate Share and no Unpublish.
-**Today a second way exists:** the list's Share dialog writes the audience and the people the moment
-they change, on a draft too. Both write the row from the browser, with no server check
-(obj-lb-playbook.r.the-browser-writes-the-row-itself). This page is the target; the Share dialog and
-the browser write are gaps (f.playbook-writes-skip-the-editor-check).
+The PM first decided this one dialog decides who can view, with no separate Share and no Unpublish
+(Harshal Kotti, 2026-10-31). On 2026-11-04 Vinay Khatri asked for Share back on a Playbooks list row
+(dec.2026-11-04.playbook-row-menu-all-options), so **there are two ways now**: the Publish dialog,
+and the list's Share dialog, which writes the audience and the people the moment they change, on a
+draft too. There is still no Unpublish. Both write the row from the browser, with no server check
+(obj-lb-playbook.r.the-browser-writes-the-row-itself); the browser write is a gap
+(f.playbook-writes-skip-the-editor-check).
 
 ## 2. Rules
 
-#### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog only
-**When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog, and shall offer no other place to change who can view a playbook and no way to unpublish it.
+#### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog, or in the list's Share dialog
+**When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog; **when** the owner changes General access, adds people or removes one in the Share dialog opened from a Playbooks list row's Share, it shall write that change at once, with no publish; it shall offer no other place to change who can view a playbook and no way to unpublish it.
 
 ```rule
 id: obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view
@@ -48,14 +50,16 @@ ears: event
 uses: [obj-lb-playbook.f.audience]
 cases: []
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-04.playbook-row-menu-all-options
 questions: [q.playbook-sharing-where-chosen]
-examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people]
+examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people, obj-lb-playbook.set-audience.x.ana-shares-from-the-list]
 proofs: []
 sources:
-  - pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"
+  - pm:answers.md "keep a separate Share dialog too"
+  - pm:answers.md "no Unpublish"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "audience,"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "share: (row: Row) => setSharingKey(row.playbook_key),"
 ```
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
@@ -177,6 +181,20 @@ proof: none
 ```
 
 ```example
+id: obj-lb-playbook.set-audience.x.ana-shares-from-the-list
+rules: [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view]
+case: edit
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns "Vendor MSA", published as v3 and Restricted to Ben; sharing is on
+when: Ana chooses Share on its row in the Playbooks list and sets General access to Everyone at the workspace
+then:
+  - the audience is workspace at once, with no publish and no v4
+  - read back: Sam's Playbooks list, read again, shows "Vendor MSA"
+proof: none
+```
+
+```example
 id: obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view
 rules: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view]
 case: who-may
@@ -247,7 +265,7 @@ playbook while it is open on their screen gets the no-access page on its next re
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.set-audience.t.share-dialog | screen.share-playbook-dialog.invite | Share “<name>” (the list's Share dialog) | a second place that writes who can view, the moment it changes; the PM decided there is none | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | no |
+| obj-lb-playbook.set-audience.t.share-dialog | screen.share-playbook-dialog.invite | Share “<name>” (the list's Share dialog) | a second place that writes who can view, the moment it changes, as decided on 2026-11-04 | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | yes |
 | obj-lb-playbook.set-audience.t.share-on-a-draft | screen.share-playbook-dialog.general-access | Only you can see a draft. The people here get it once it’s published. | true today: the people are written on the draft and see it once it is published | obj-lb-playbook.r.who-may-see-a-playbook | yes |
 | obj-lb-playbook.set-audience.t.share-failed | screen.share-playbook-dialog.remove-access | Something went wrong | the reason is dropped | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | no |
 
@@ -288,8 +306,8 @@ recommended: as decided: only in the Publish dialog (recommended)
 default_if_no_answer: wait
 door: one-way
 who: the PM team
-status: open
-answer: none
+status: answered
+answer: the second option — pm:answers.md "keep a separate Share dialog too" (Vinay Khatri, 2026-11-04). dec.2026-11-04.playbook-row-menu-all-options carries it
 ```
 
 
@@ -303,7 +321,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Harshal Kotti
 status: answered
-answer: the first option — pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+answer: the first option — pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish". dec.2026-10-31.playbook-publish-follows-chargepoint carries it. Its "one dialog" part was changed on 2026-11-04: the list's Share dialog is a second place (q.playbook-sharing-where-chosen, dec.2026-11-04.playbook-row-menu-all-options); there is still no Unpublish
 ```
 
 ```question

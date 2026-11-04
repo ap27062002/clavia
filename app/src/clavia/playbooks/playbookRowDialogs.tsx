@@ -8,7 +8,6 @@ import { toast } from 'sonner'
 import {
   ENTITY,
   detailsUrl,
-  failureMessage,
   playbookPageUrl,
   toPayload,
   usePlaybook,
@@ -28,6 +27,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { usePlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import { flash } from '@/clavia/playbooks/deleteWithUndo'
+import { rowFailureWords } from '@/clavia/playbooks/playbookListRules'
 
 const UNTITLED = 'Untitled playbook'
 
@@ -62,12 +62,13 @@ export function RenamePlaybookDialog({ row, onClose }: { row: PlaybookRow; onClo
       toast(`Renamed to “${typed}”`, {
         action: {
           label: 'Undo',
-          onClick: () => void write(was).catch((f) => toast(failureMessage(f, 'The old name could not be put back.'))),
+          onClick: () => void write(was).catch((f) => toast(rowFailureWords(f, 'The old name could not be put back.'))),
         },
       })
     } catch (failure) {
       setBusy(false)
-      toast(failureMessage(failure, "Couldn't rename this playbook. Try again."))
+      // a refusal's own words, else this sentence (never the browser's "Failed to fetch")
+      toast(rowFailureWords(failure, "Couldn't rename this playbook. Try again."))
     }
   }
 

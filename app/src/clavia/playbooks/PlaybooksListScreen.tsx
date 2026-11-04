@@ -7,10 +7,12 @@
 // of people they are not on. That is the app's rule, not the platform's (see
 // `@/data/playbookAccess`).
 //
-// The row menu is Copy Link and Download, on every row
-// (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). Edit with chat, Rename,
-// Clone and Delete are on the playbook's own page. A row opens the playbook: your own on its
-// page, someone else's where a row of it opens, read-only.
+// The row menu is the prototype's (playbooks.js pbMenu) with Copy Link and Download kept:
+// View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download, and Delete below a rule
+// (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). Each item is there only
+// for whoever the same action lets in on the playbook's own page (`rowMenuItems`). A row opens
+// the playbook, as View does: your own on its page, someone else's where a row of it opens,
+// read-only.
 //
 // New Playbook is drawn only for someone holding a Legal role, the server's own test
 // (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
@@ -22,11 +24,12 @@
 //
 // A playbook deleted from its own page waits out an Undo (deleteWithUndo.ts), and is gone
 // from this table meanwhile.
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
   CLAUSES_LIMIT,
+  ENTITY,
   PLAYBOOKS_LIMIT,
   canSee,
   isOwner,
@@ -35,7 +38,10 @@ import {
   rowOpensAt,
   sharingOn,
   useAllPlaybooks,
+  useArchivePlaybook,
+  useDuplicatePlaybook,
   usePlaybookClauseCounts,
+  useRefresh,
   useSignedInUser,
   useUserNames,
   personLabel,
@@ -47,7 +53,11 @@ import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPag
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
-import { useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
+import { deleteWithUndo, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
+import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
+import { pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
+import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/playbookRowDialogs'
 import {
   clauseCell,
   copyRowLink,
@@ -56,6 +66,10 @@ import {
   listErrorLine,
   listNotes,
   playbookRowMenu,
+  rowMenuItems,
+  rowFailureWords,
+  runOnce,
+  DUPLICATING,
 } from '@/clavia/playbooks/playbookListRules'
 import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
 import { toast } from 'sonner'
@@ -92,6 +106,15 @@ export default function PlaybooksListScreen() {
   const me = useSignedInUser()
   // one Download at a time: the row whose file is being made
   const [downloading, setDownloading] = useState<Row | null>(null)
+  const [renaming, setRenaming] = useState<Row | null>(null)
+  const [sharingKey, setSharingKey] = useState<string | null>(null)
+  const closeShare = useCallback(() => setSharingKey(null), [])
+  const { duplicate } = useDuplicatePlaybook()
+  const duplicatingRef = useRef(false)
+  const [duplicating, setDuplicating] = useState(false)
+  const { archive } = useArchivePlaybook()
+  const refresh = useRefresh()
+  const confirmDelete = useConfirmDeletePlaybook()
   // only someone holding a Legal role is offered New Playbook (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook)
   const mayCreate = !me.loading && mayCreatePlaybook(me)
   // after the list is drawn, so the warm-up never slows the list itself
@@ -210,14 +233,55 @@ export default function PlaybooksListScreen() {
   const ofStatus = (p: Row) => inStatusView(status, p.status)
   const allTabs = [{ key: 'all', match: () => true } as Pick<ListTab<Row>, 'key' | 'match'>, ...tabs]
 
-  // a row opens the playbook on its own page, never its chat — your own at its key, anyone
-  // else's where a row of it opens (its Details page once published). LB-221.
+  // View, and a row's own click: the playbook on its own page, never its chat — your own at its
+  // key, anyone else's where a row of it opens (its Details page once published). LB-221.
   const openRow = (row: Row) =>
     navigate(isOwner(row, me.userId) ? playbookPath(row.playbook_key) : rowOpensAt(row, me.userId).path, {
       state: { fromList: true },
     })
+  // Edit with Chat: straight into its chat, the playbook docked beside it (ThreadScreen opens it)
+  const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)
+  // Duplicate keeps the list on screen: "<name> copy" lands as the newest row and glows
+  // (obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows). Anyone but the owner copies the
+  // version published, the only one they were shown.
+  // one copy per click: a second click while the first copy is being made does nothing, and the
+  // item reads "Duplicating…" meanwhile, as the title menu's Clone reads "Cloning…"
+  const duplicateRow = (row: Row) =>
+    runOnce(
+      duplicatingRef,
+      async () => {
+        try {
+          const result = await duplicate({
+            sourcePlaybookKey: row.playbook_key,
+            name: clonedName(row.name),
+            fromVersion: isOwner(row, me.userId) ? undefined : (row.published_version ?? undefined),
+          })
+          await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+          if (result.playbook_key) flash(result.playbook_key)
+        } catch (failure) {
+          // a refusal's own words, else the list's sentence (never the browser's "Failed to fetch")
+          toast(rowFailureWords(failure, "Couldn't duplicate this playbook. Try again."))
+        }
+      },
+      setDuplicating,
+    )
+  // Delete asks first, then the row slides out with Undo, as on its page
+  const deleteRow = (row: Row) =>
+    confirmDelete.ask(row.name, () =>
+      deleteWithUndo({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
+    )
   // Copy Link: the row's link on the clipboard, and what happened
   const copyLink = (row: Row) => copyRowLink(row, (words) => toast(words))
+  const rowActions = {
+    view: openRow,
+    'edit-with-chat': editWithChat,
+    rename: setRenaming,
+    share: (row: Row) => setSharingKey(row.playbook_key),
+    duplicate: duplicateRow,
+    'copy-link': copyLink,
+    download: setDownloading,
+    delete: deleteRow,
+  }
 
   // a refused read says why, in its own words (listErrorLine)
   const statusLine = error ? (
@@ -321,10 +385,13 @@ export default function PlaybooksListScreen() {
           </div>
         ) : undefined
       }
-      // Copy Link and Download, on every row (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)
-      rowMenu={() => playbookRowMenu<Row>({ copyLink, download: setDownloading })}
+      // each item only for whoever may run it (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)
+      rowMenu={(row) => playbookRowMenu<Row>(rowMenuItems({ row, me, sharing }), rowActions, duplicating ? { duplicate: DUPLICATING } : {})}
     >
       {mayCreate && <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />}
+      {renaming && <RenamePlaybookDialog row={renaming} onClose={() => setRenaming(null)} />}
+      {sharingKey && <SharePlaybookDialog playbookKey={sharingKey} onClose={closeShare} />}
+      {confirmDelete.dialog}
       {downloading && (
         <PlaybookDownload
           key={downloading.playbook_key}
