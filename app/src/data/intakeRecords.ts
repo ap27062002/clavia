@@ -27,6 +27,7 @@
 
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { appHeaders } from './appHeaders'
 
 import type { LegalUpdateFieldName } from './automationTypes'
 import { ENTITY, gte, lt } from './bindings'
@@ -1039,7 +1040,9 @@ function useAppUsers() {
     queryFn: async () => {
       const response = await fetch(`${API_BASE}/api/lookup`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // the app's id goes with it: without it the platform answers for the whole tenant,
+        // and `Change Deal Team` refuses anyone who is not a user of this app (LB-479)
+        headers: { 'Content-Type': 'application/json', ...appHeaders() },
         credentials: FETCH_CREDENTIALS,
         body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', page: { limit: PEOPLE_LIMIT, offset: 0 } }),
       })
