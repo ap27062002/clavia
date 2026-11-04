@@ -70,7 +70,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, type ReplyWayKey, type ThreadWayKey } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, withoutPosition, type ReplyWayKey, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
@@ -405,9 +405,10 @@ const meOf = (people: People) => followerId(people.me)
 /** The signed-in person's own name, for their face. */
 const myName = (people: People) => people.me.name?.trim() || 'You'
 
-/** Who said it, in words: the name the legal row stored, else the app's user list. Never a raw id. */
+/** Who said it, in words: the name the legal row stored, else the app's user list. Never a raw id,
+ *  and never the position Word puts in brackets after a name (LB-423). */
 const nameOf = (people: People, userId: string | undefined, label: string | undefined) =>
-  personName(people, userId, label) ?? 'Someone'
+  personName(people, userId, withoutPosition(label)) ?? 'Someone'
 
 /** "You" when it is the reader, as the prototype's `youOr2`. */
 const youOr = (people: People, userId: string | undefined, label: string | undefined) =>
@@ -1018,8 +1019,7 @@ export function CommentCard({
       <Face name={nameOf(people, comment.who_user_id, comment.who_label)} className="pb-av wd-av" />
       <div className="wd-mh">
         <b>{who}</b>
-        {/* a thread that came from Word (`author.external`) */}
-        {comment.external && <span className="wd-ext">External</span>}
+        {/* no External tag: who wrote it is said by the name alone (LB-423); `author.external` is still read */}
         <span className="wd-when">
           {/* the same words as a reply under it: "Today, 16:39" (PB-18) */}
           {whenSaid(comment.at)}

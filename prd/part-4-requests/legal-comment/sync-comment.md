@@ -93,8 +93,8 @@ sources:
   - pm:answers.md "and push waits while Word has unsaved changes"
 ```
 
-#### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is shown by name and email, tagged External
-**When** a native comment syncs in from somebody who has no Clavia account, **the system shall** store their name and email on the thread and tag it External, and legal-comment.r.origin-does-not-change-who-may-read-it already settles that the tag changes nothing about who may read it.
+#### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is stored by name and email and marked external, and shown by name alone
+**When** a native comment syncs in from somebody who has no Clavia account, **the system shall** store their name and email on the thread and mark its author external on the record, and legal-comment.r.origin-does-not-change-who-may-read-it already settles that the mark changes nothing about who may read it. **The comments pane shall** show such a commenter by their name alone: no External tag, and no position or designation in brackets after the name, as Word often writes it ("Priya Nair (Customer Counsel)" reads "Priya Nair"). Changed 2026-11-03 at the PM's ask (LB-423); before that the pane drew an External tag.
 
 ```rule
 id: legal-comment.sync-comment.r.no-clavia-account-is-tagged-external
@@ -110,6 +110,7 @@ proofs: []
 sources:
   - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
   - pm:answers.md "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it"
+  - pm:request-2026-11-03-lb-423-comment-tags.md "Remove external tag as well as the position / designation of commentators"
 ```
 
 #### legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name · A Word author with no email match may still be matched by an exact, unambiguous full name
@@ -227,9 +228,9 @@ given:
   - the Northwind NDA is shared as a Google Doc with the counterparty's own lawyer, who has no Clavia seat
 when: that lawyer leaves a comment in the Google Doc
 then:
-  - the thread syncs into Clavia's panel with their name and email shown, tagged External
-  - who may read it is unchanged by the tag — legal-comment.r.origin-does-not-change-who-may-read-it still decides that on the mention list alone
-  - read back: reopening the comments panel afterward still shows the thread tagged External, with the counterparty lawyer's name and email on it
+  - the thread syncs into Clavia's panel under their name alone, with no External tag and no position after the name; their email is kept on the record
+  - who may read it is unchanged by the external mark — legal-comment.r.origin-does-not-change-who-may-read-it still decides that on the mention list alone
+  - read back: reopening the comments panel afterward still shows the thread under the counterparty lawyer's name, untagged, and the stored author still carries their email and the external mark
 proof: none
 ```
 
@@ -243,7 +244,7 @@ given:
 when: the file syncs in
 then:
   - the comment's author is stored as that app user, by name, not as External
-  - read back: reopening the thread in Clavia shows it authored by Ana Flores, not by an External name
+  - read back: reopening the thread in Clavia shows it authored by Ana Flores, the app user
 proof: none
 ```
 
@@ -257,7 +258,7 @@ given:
 when: the file syncs in
 then:
   - the comment's author is stored as External, by name alone, since the name does not pick out one app user
-  - read back: reopening the thread in Clavia shows it tagged External, naming nobody's account
+  - read back: reopening the thread in Clavia shows it under the name Sam Patel, untagged, and the stored author is marked external, naming nobody's account
 proof: none
 ```
 
@@ -318,8 +319,9 @@ so each gets its own row.
 
 ## 7. Screen text that must match
 None: this action is started by the editor connector, not a screen control. The comments panel's
-own "in Word" / "in Google Docs" / "External" tags are described on
-[kinds-legal-comment-origin.md](../kinds-legal-comment-origin.md), not here.
+own "in Word" / "in Google Docs" origin values are described on
+[kinds-legal-comment-origin.md](../kinds-legal-comment-origin.md), not here. The pane draws no External tag
+and no bracketed position after a commenter's name (LB-423, legal-comment.sync-comment.r.no-clavia-account-is-tagged-external).
 
 ## 8. Open questions
 The depth and the external-visibility questions this feature raised are both answered, on

@@ -93,7 +93,7 @@ describe('adaptComment', () => {
     expect(c.mentions).toEqual([{ user_id: '116065', name: 'Priya Nair' }])
   })
 
-  // A thread read back from Word carries `author.external`: the pane tags it External.
+  // A thread read back from Word carries `author.external`. The pane draws no tag for it (LB-423).
   it('marks a thread that came from Word, and no other', () => {
     expect(adaptComment(row).external).toBeUndefined()
     expect(adaptComment({ ...row, author: { name: 'Omar Haddad', external: true } }).external).toBe(true)

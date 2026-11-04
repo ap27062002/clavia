@@ -670,7 +670,7 @@ export interface CommentRow {
   owner_user_id?: string
   text: string
   mentions: { user_id?: string; name?: string }[]
-  /** the thread came from Word (`author.external`): drawn with an External tag */
+  /** the thread came from Word (`author.external`); no tag is drawn for it (LB-423) */
   external?: boolean
   /** a platform USER id */
   assignee?: string

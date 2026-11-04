@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, wroteIt } from './commentWays'
+import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, withoutPosition, wroteIt } from './commentWays'
 
 // legal-comment.r.only-its-author-may-edit-or-delete-it
 describe('who is the author', () => {
@@ -72,5 +72,20 @@ describe("a reply's ⋯", () => {
   })
   it('offers anyone else nothing — no Edit, no Delete', () => {
     expect(replyWays(false)).toEqual([])
+  })
+})
+
+// LB-423: a commenter is named without the position Word carries in brackets
+describe('a name without its position', () => {
+  it('drops a bracketed position at the end', () => {
+    expect(withoutPosition('Priya Nair (Customer Counsel)')).toBe('Priya Nair')
+    expect(withoutPosition('Daniel Ortiz (Vendor Legal) ')).toBe('Daniel Ortiz')
+    expect(withoutPosition('Ana Flores (Counsel) (Acme Corp)')).toBe('Ana Flores')
+  })
+  it('leaves a plain name, a bracket in the middle, and a name that is only brackets', () => {
+    expect(withoutPosition('Apoorva Ankit')).toBe('Apoorva Ankit')
+    expect(withoutPosition('Ana (Legal) Flores')).toBe('Ana (Legal) Flores')
+    expect(withoutPosition('(Customer Counsel)')).toBe('(Customer Counsel)')
+    expect(withoutPosition(undefined)).toBeUndefined()
   })
 })

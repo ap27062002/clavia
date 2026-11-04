@@ -63,3 +63,18 @@ export function threadWays(status: CommentStatus, mine: boolean, canChangeStatus
 export function replyWays(mine: boolean): ReplyWayKey[] {
   return mine ? ['edit', 'delete'] : []
 }
+
+/**
+ * A commenter's name without the position Word carries after it: "Priya Nair (Customer Counsel)"
+ * reads as "Priya Nair" (LB-423). A Word author is stored by the name the file gives, and a
+ * counterparty's file often puts the job in brackets after it; the pane shows the person only.
+ * Only bracketed parts at the END go ("Ana Flores (Counsel) (Acme)" too), and a name that is nothing but
+ * brackets is kept as it is.
+ */
+export function withoutPosition(name: string): string
+export function withoutPosition(name: string | undefined): string | undefined
+export function withoutPosition(name: string | undefined): string | undefined {
+  if (!name) return name
+  const bare = name.replace(/(\s*\([^()]*\))+\s*$/, '').trim()
+  return bare || name
+}
