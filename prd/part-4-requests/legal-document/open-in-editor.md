@@ -314,6 +314,18 @@ drive — so each gets its own row rather than a blanket "none".
 ## 8. Open questions
 
 ```question
+id: q.legal-document-open-in-word-an-older-version-how
+blocks: [legal-document.open-in-editor.k.outside]
+ask: An older version now opens as itself (LB-491), but it is given as a downloaded Word file, while the latest version opens in Word for the web. That was the developers' reading, not the PM's words. Is a download right for an older version, or should it open in Word for the web, read only, like the latest one does?
+options: [a download of that version's own Word file, as built, with a note saying the shared file holds the latest version (recommended); open it in Word for the web, read only, as its own file, which needs Legal Document | SharePoint to take a version]
+recommended: a download of that version's own Word file, as built, with a note saying the shared file holds the latest version
+default_if_no_answer: a download of that version's own Word file, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
 id: q.legal-document-open-in-word-an-older-version
 blocks: [legal-document.open-in-editor.k.outside]
 ask: Open in Word opens the document's one shared SharePoint file, which holds the latest version. With an older version on screen, pressing Open in Word still opens that latest text, so every version looks the same in Word. Should an older version open as itself?
