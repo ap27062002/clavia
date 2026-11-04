@@ -37,3 +37,45 @@ export function compareInput(
     saveAs: asVersion ? 'version' : 'document',
   }
 }
+
+/** What the page shows while one Compare runs (LB-481), in the reference's words
+ *  (modules-work.js compareInto): the row the redline will be, and the pane's card. */
+export interface CompareWork {
+  /** the pending row's name: the typed name of a new document, else the reference's own */
+  name: string
+  /** the card's head: Comparing v<a> with v<b> */
+  head: string
+  /** under it: the one document, or both */
+  sub: string
+  steps: string[]
+}
+
+export function compareWork(
+  docs: IntakeDocument[],
+  a: Side,
+  b: Side,
+  asVersion: boolean,
+  name: string,
+  short: (d: IntakeDocument) => string,
+): CompareWork | null {
+  const from = docs[a.di]
+  const to = docs[b.di]
+  const va = from?.versions[a.k]
+  const vb = to?.versions[b.k]
+  if (!from || !to || !va || !vb) return null
+  const two = from.id !== to.id
+  const auto = two ? `${short(from)} v${a.k + 1} vs ${short(to)} v${b.k + 1}` : `${short(to)} — v${a.k + 1} vs v${b.k + 1}`
+  return {
+    // a version's name is the version's, not the row's: the reference shows its own there too
+    name: (!asVersion && name.trim()) || auto,
+    head: `Comparing v${a.k + 1} with v${b.k + 1}`,
+    sub: two ? `${short(from)} and ${short(to)}` : short(to),
+    steps: [`Reading v${a.k + 1} · ${va.name}`, `Reading v${b.k + 1} · ${vb.name}`, 'Lining up the clauses', 'Marking every change'],
+  }
+}
+
+/** The reference moves one step every 1.6 s. `Legal Document | Compare` answers once, with no
+ *  word on how far it got, so the steps are paced by time and the last one stays the one
+ *  running until the answer comes: no tick says a step is done that may not be. */
+export const COMPARE_STEP_MS = 1600
+export const stepAt = (elapsedMs: number, count: number) => Math.max(0, Math.min(Math.floor(elapsedMs / COMPARE_STEP_MS), count - 1))
