@@ -174,12 +174,12 @@ const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => (
 /**
  * The files a message carried, above its bubble, as the enterprise chat's sent Media block
  * (generateMediaBlock): pictures alone are 88px tiles, five at most with "+N" on the fifth;
- * any other mix is 264px file cards two to a row, ten at most with "+N more" on the tenth.
+ * any other mix is 264px file cards, two to a row while there is room, ten at most with "+N more" on the tenth.
  * A click opens what the viewer can show, by itself, and downloads the rest.
  */
 function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
   const [open, setOpen] = useState<{ file: SentFile; kind: PreviewKind }>()
-  const { tiles, cols, upfront } = sentFilesLayout(files)
+  const { tiles, upfront } = sentFilesLayout(files)
   const shown = files.slice(0, upfront)
   const more = files.length - upfront
   const view = (f: SentFile) => {
@@ -189,7 +189,7 @@ function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
   }
   return (
     <>
-      <div className={tiles ? `msg-tiles${files.length === 4 ? ' is-four' : ''}` : `msg-files cols-${cols}`}>
+      <div className={tiles ? `msg-tiles${files.length === 4 ? ' is-four' : ''}` : 'msg-files'}>
         {shown.map((f, i) => {
           const last = more > 0 && i === upfront - 1
           if (tiles)

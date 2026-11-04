@@ -151,11 +151,11 @@ describe('how a file looks', () => {
 describe("a sent message's files", () => {
   const f = (name: string, mimeType?: string) => ({ name, ...(mimeType ? { mimeType } : {}) })
   it('draws pictures alone as tiles, five at most', () => {
-    expect(sentFilesLayout([f('a.png'), f('b.jpg')])).toEqual({ tiles: true, cols: 0, upfront: 5 })
+    expect(sentFilesLayout([f('a.png'), f('b.jpg')])).toEqual({ tiles: true, upfront: 5 })
   })
-  it('draws any mix as cards, two to a row, ten at most, four as 2x2', () => {
-    expect(sentFilesLayout([f('a.png'), f('b.pdf')])).toEqual({ tiles: false, cols: 2, upfront: 10 })
-    expect(sentFilesLayout([f('b.pdf')])).toEqual({ tiles: false, cols: 1, upfront: 10 })
+  it('draws any mix as cards, ten at most, four as 2x2', () => {
+    expect(sentFilesLayout([f('a.png'), f('b.pdf')])).toEqual({ tiles: false, upfront: 10 })
+    expect(sentFilesLayout([f('b.pdf')])).toEqual({ tiles: false, upfront: 10 })
     expect(sentFilesLayout([f('1.pdf'), f('2.pdf'), f('3.pdf'), f('4.pdf')]).upfront).toBe(4)
   })
   it('treats HEIC and TIFF as files, not pictures', () => {

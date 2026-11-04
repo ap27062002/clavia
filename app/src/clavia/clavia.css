@@ -6655,6 +6655,19 @@ body > .cc-panel {
 :is(.cv-copilot-chat, .lb-ask-chat) [data-test-id="message-actions"] button:hover { color: #201F1E; }
 /* a table in a reply */
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="brand"] table :is(th, td) { color: #32383E; }
+/* the files on a sent message: the copilot sets them in two grid columns while each card keeps a
+   264px minimum, so when the chat narrows (a document open beside it) the columns shrink under
+   the cards and they overlap and spill past the message (LB-488). They wrap instead, as the
+   thread's own .msg-files do: two to a row while they fit, one to a row after, a narrow card
+   shortening its name with an ellipsis.
+   Only file cards (the ones with the 264px minimum): pictures keep the copilot's 88px tiles. */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid:has(> [class*="min-w-[16.5rem]"]) {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: min(100%, 536px);
+}
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid > [class*="min-w-[16.5rem]"] {
+  flex: 0 1 264px; min-width: 0; max-width: 100%;
+}
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] { max-width: 100%; }
 /* the copilot's own artifact card (a playbook's): the enterprise chat's border and colours, and
    the thumbnail a soft sheet behind our mark (LB-233). The card draws its border from
    --border-tertiary in an inline style, so the token is what moves. */
