@@ -61,8 +61,11 @@ describe('isLatestVersion (r.an-older-version-opens-as-its-own-file, LB-491)', (
     expect(isLatestVersion([v1, v2, v3], v2)).toBe(false)
     expect(isLatestVersion([v1], v1)).toBe(true)
   })
-  it('is false for a version that is not on the document, or a document with none', () => {
-    expect(isLatestVersion([v1, v2], { n: 2 })).toBe(false)
+  it('goes by the stored number, so a copy of the latest version still counts', () => {
+    expect(isLatestVersion([v1, v2], { n: 2 })).toBe(true)
+    expect(isLatestVersion([v1, v2], { n: 1 })).toBe(false)
+  })
+  it('is false for a document with no versions', () => {
     expect(isLatestVersion([], v1)).toBe(false)
   })
 })
