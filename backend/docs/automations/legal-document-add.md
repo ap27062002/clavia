@@ -5,9 +5,9 @@ name: "Legal Document | Add"
 summary: "Callable automation that adds a document to a request (a template's first draft, or a Word file) or a new version to a document, writes its text into the document's editable doc, records the version with who made it, and adds one Activity line."
 entities: [{"kind":"automation","name":"Legal Document | Add"},{"kind":"object","name":"legal_document"},{"kind":"object","name":"legal_activity"},{"kind":"object","name":"legal_request"}]
 planIds: []
-updatedAt: "2026-11-04T18:00:00.000Z"
+updatedAt: "2026-11-05T21:00:00.000Z"
 ---
-Automation id `6add049cf14ba609d4f92000`, saved version 13, deployed as version 11 on orbit UAT (2026-11-04, LB-474). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back 2026-11-04). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json` (draft v13, the deployed one).
+Automation id `6add049cf14ba609d4f92000`, saved version 14, deployed as version 12 on orbit UAT (2026-11-05, LB-480). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back 2026-11-04). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json` (draft v14, the deployed one).
 
 Callers: the app's upload (a new document or a new version), Clavia's agent tools, and `Legal Document | SharePoint` when a Word edit comes back as "Edited in Word".
 
@@ -15,7 +15,7 @@ Callers: the app's upload (a new document or a new version), Clavia's agent tool
 
 1. Refuses a file that is not a Word .docx (LB-192): "Only Word .docx files can be added. <name> was not added."
 2. Reads the settings, the document (for a new version) or the template, and the request.
-3. Builds the text and the version (`n_build`). Refuses a deleted document, a comparison, a document that is signed ("<title> is signed. Add a new document instead.") or out for signature or expired ("Signers sign exactly v<n>. To change it, void the signature request first."), a call with no request, and a call with neither `templateKey` nor `file`.
+3. Builds the text and the version (`n_build`). Refuses a deleted document, a document that is signed ("<title> is signed. Add a new document instead.") or out for signature or expired ("Signers sign exactly v<n>. To change it, void the signature request first."), a call with no request, and a call with neither `templateKey` nor `file`.
 4. Writes the text into the document's editable doc and names that doc version.
 5. Records the version (`n_vrec`): `{n, name, whose, by, at}`, plus the file, their tracked changes, the doc version and revision. `by` is Clavia for `whose: clavia`, else the run's user (`RUN.userId`, `USER.name`). Updates `versions` and `currentVersion`, or creates the document. Adds one `legal_activity` row `ev: version`, "added v<n> of <title>: <name>", `who` = `by`.
 6. For a template's first draft on an NDA request whose kind is still empty, sets the request's `ndaKind` from the template and takes "Mutual or one-way" off its `missing` (LB-474, below).
@@ -35,6 +35,11 @@ Callers: the app's upload (a new document or a new version), Clavia's agent tool
 | in | `editedAt` | string | with `fromEditor`: when the file was last saved in Word (ISO) |
 | in | `caseId` | string | filled in by the platform for the agent |
 | out | `ok`, `error`, `documentId`, `artifactId`, `title`, `versionN` | | |
+
+## Draft v14 (2026-11-05, deployed as v12): LB-480, a comparison takes new versions
+
+- `n_build` no longer refuses a comparison ("a comparison is read-only: it takes no new version"): the PM ruled on 2026-11-04 that a comparison takes new versions like any document (legal-document.add.r.a-comparison-takes-new-versions). A comparison saved before LB-480 has no editable doc, so its first new version makes one (`needDoc`), like any document that has none.
+- Tested on orbit with `Legal Document | Compare` (see `legal-document-compare.md`, v8): a new version uploaded onto a comparison document was recorded as its v2 on the comparison's own doc.
 
 ## Draft v13 (2026-11-04, deployed as v11): LB-474, an NDA template answers the NDA's kind
 

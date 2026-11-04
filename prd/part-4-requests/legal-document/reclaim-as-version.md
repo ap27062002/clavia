@@ -136,7 +136,7 @@ proofs: []
 sources:
   - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
   - pm:answers.md "the platform user, as the id already suggests, written by the save-version automation whenever a person saves one"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
 ```
 
 Removed with the version it named: since the 2026-11-05 ruling a session close saves no version, so

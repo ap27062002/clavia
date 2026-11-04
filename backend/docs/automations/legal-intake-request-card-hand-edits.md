@@ -29,7 +29,7 @@ contact, the documents and the deal carry none. A submitted request carries none
 
 **`Legal Intake | Before Turn`** (6adcef0b3eb44e40e00be9a4, deployed as v6), step `n_note`: the hidden note
 names the fields the person changed "on the request card" since Clavia's last turn and ends "Treat these as
-their own answers." This automation is **not exported here**. This repo's `6adcef0b3eb44e40e00be9a4_2.json`
+their own answers." This automation is **not exported here**. This repo's `6adcef0b3eb44e40e00be9a4_6.json`
 (Backend mirror, 1 Nov) has playbook steps (`n_pb*`) that orbit does not, so exporting orbit would drop them.
 That divergence needs its owner.
 
