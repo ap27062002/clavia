@@ -62,8 +62,11 @@ import type {
   LegalDocumentDocApiResult,
   LegalDocumentRecordEditInput,
   LegalDocumentRecordEditResult,
+  LegalDocumentApprovalInput,
+  LegalDocumentApprovalResult,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
+import { restartCalls, restartHalfDone, type PendingAsk } from './restartApproval'
 import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
@@ -74,6 +77,7 @@ import {
   LEGAL_DOCUMENT_ADD,
   LEGAL_DOCUMENT_DOC_API,
   LEGAL_DOCUMENT_RECORD_EDIT,
+  LEGAL_DOCUMENT_APPROVAL,
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
   LEGAL_INTAKE_REQUEST_SUMMARY,
@@ -1429,6 +1433,59 @@ export function useDocApi() {
   )
 
   return { callDoc, isPending }
+}
+
+/**
+ * Starts an approval again after the version it waits on was edited (LB-460,
+ * legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval): the waiting
+ * ask is withdrawn (`Legal Document | Approval` op `withdraw`, which tells the approvers), then the
+ * same people are asked again on the same version (op `ask`, the same plan). No new version.
+ */
+export function useRestartApproval() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const call = useCallback(
+    async (input: LegalDocumentApprovalInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_APPROVAL.context,
+          id: LEGAL_DOCUMENT_APPROVAL.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_APPROVAL.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ documentId: input.documentId, op: input.op, version: input.version, plan: input.plan, by: input.by }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentApprovalResult>(envelope)
+      if (notOk(result)) throw new Error(result.error || 'The approval could not be changed.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  /**
+   * `version` is the version's stored place in the document's list (1-based); `label` is how the
+   * page names it ("v3"), for the message when only the withdraw went through.
+   */
+  const restartApproval = useCallback(
+    async (documentId: string, version: number, pending: PendingAsk, label: string) => {
+      const [withdraw, ask] = restartCalls(documentId, version, pending)
+      await call(withdraw)
+      try {
+        await call(ask)
+      } catch (failure) {
+        // the old ask is already withdrawn: say so, so nobody thinks it is still waiting
+        throw new Error(restartHalfDone(label, (failure as Error).message))
+      }
+    },
+    [call],
+  )
+
+  return { restartApproval, isPending }
 }
 
 /**

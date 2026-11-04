@@ -141,14 +141,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 14 | 0 | 23 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 10 |
+| [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 4 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 11 | 3 | 8 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 14 | 4 | 12 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
+| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 2 | 1 | 2 |
 | [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 4 | 0 | 6 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
+| [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 3 | 0 | 5 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 8 | 0 | 2 |
@@ -283,9 +286,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Save as Version comes out of the version menu; the editor saves as you type](decisions/dec.2026-11-03.save-as-version-is-removed.md) | dec.2026-11-03.save-as-version-is-removed | decision | agreed | 0 | 0 | 0 |
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place that a save can never take are lost, and the page says so](decisions/dec.2026-11-03.words-a-save-cannot-take-are-lost.md) | dec.2026-11-03.words-a-save-cannot-take-are-lost | decision | agreed | 0 | 0 | 0 |
+| [Clavia proposes edits to a request's document from both chats, as tracked changes legal settles](decisions/dec.2026-11-04.clavia-proposes-edits-from-both-chats.md) | dec.2026-11-04.clavia-proposes-edits-from-both-chats | decision | agreed | 0 | 0 | 0 |
 | [An NDA, a Drafting request and a Privacy request ask whose paper the work starts from](decisions/dec.2026-11-04.intake-asks-whose-paper.md) | dec.2026-11-04.intake-asks-whose-paper | decision | agreed | 0 | 0 | 0 |
+| [Leaving a document after editing a version that waits for approval asks whether to restart the approval](decisions/dec.2026-11-04.leaving-after-edits-asks-to-restart-an-approval.md) | dec.2026-11-04.leaving-after-edits-asks-to-restart-an-approval | decision | agreed | 0 | 0 | 0 |
+| [People's typing is never marked; only Clavia's edits are tracked changes, and Track changes shows or hides them](decisions/dec.2026-11-04.only-clavias-edits-are-tracked.md) | dec.2026-11-04.only-clavias-edits-are-tracked | decision | agreed | 0 | 0 | 0 |
 | [A Playbooks list row's menu holds every option again, Share included, beside Copy Link and Download](decisions/dec.2026-11-04.playbook-row-menu-all-options.md) | dec.2026-11-04.playbook-row-menu-all-options | decision | agreed | 0 | 0 | 0 |
+| [Show changes lists only Clavia's changes; with Track changes off, people's marks are not drawn](decisions/dec.2026-11-04.show-changes-is-clavias-and-off-hides-marks.md) | dec.2026-11-04.show-changes-is-clavias-and-off-hides-marks | decision | agreed | 0 | 0 | 0 |
 | [The person who started a Submit with AI chat may change its draft's card by hand](decisions/dec.2026-11-04.the-request-card-can-be-edited-by-hand.md) | dec.2026-11-04.the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
+| [Track changes marks people's own edits while on and hides them while off; Show changes is Clavia's; the menu settles people's marks](decisions/dec.2026-11-04.track-changes-marks-manual-edits.md) | dec.2026-11-04.track-changes-marks-manual-edits | decision | agreed | 0 | 0 | 0 |
+| [A document gets a toolbar and track changes; the marks are saved with it, everyone sees them, legal accepts or rejects them](decisions/dec.2026-11-04.tracked-changes-are-saved-with-the-document.md) | dec.2026-11-04.tracked-changes-are-saved-with-the-document | decision | agreed | 0 | 0 | 0 |
+| [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

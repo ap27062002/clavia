@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { blockToHtml, cleanStyle, elementToMd, idsWritten, inlineToHtml, planSave, readFullDoc, runsOf, runsToHtml, sameWords, likeness, mainSize, blockToHtmlSized, type MiniNode } from '@/data/liveDocMd'
+import {
+  balance,
+  blockToHtml,
+  blockStyle,
+  cleanStyle,
+  elementToMd,
+  idsWritten,
+  inlineToHtml,
+  planSave,
+  readFullDoc,
+  runsOf,
+  runsToHtml,
+  sameWords,
+  likeness,
+  mainSize,
+  blockToHtmlSized,
+  tcAuthor,
+  type MiniNode,
+} from '@/data/liveDocMd'
 
 // A tiny stand-in for the DOM: tests run in node, with no browser (vitest.config.ts).
 const t = (text: string): MiniNode => ({ nodeType: 3, nodeName: '#text', textContent: text, childNodes: [] })
@@ -56,7 +74,7 @@ describe('elementToMd: a page element back into the block’s markdown', () => {
   })
   it('keeps typed markdown characters as words', () => {
     expect(elementToMd(e('p', [t('2 * 3 = 6 and a_b')]))).toBe('2 \\* 3 = 6 and a\\_b')
-    expect(elementToMd(e('p', [t('1. Term')]))).toBe('\\1. Term')
+    expect(elementToMd(e('p', [t('1. Term')]))).toBe('1\\. Term')
   })
   it('keeps spaces outside the markers, so typed italics stay italic', () => {
     expect(elementToMd(e('p', [t('Rackham.'), e('i', [t('\u00a0italic tail')])]))).toBe('Rackham. _italic tail_')
@@ -179,7 +197,8 @@ describe('a Word run’s size and weight, kept through a save (diff.docx: bold "
   it('keeps only a size, a weight and a slant from a style', () => {
     expect(cleanStyle('font-size:28pt; color:red; background:url(x); font-weight:bold')).toBe('font-size:28pt;font-weight:700')
     expect(blockToHtml('x', '<span style="background:url(javascript:1)">a</span>')).toBe('<p data-id="x"><span>a</span></p>')
-    expect(blockToHtml('x', '<span onclick="x()">a</span>')).toBe('<p data-id="x">&lt;span onclick=&quot;x()&quot;&gt;a</span></p>')
+    // the close with no open is dropped (`balance`)
+    expect(blockToHtml('x', '<span onclick="x()">a</span>')).toBe('<p data-id="x">&lt;span onclick=&quot;x()&quot;&gt;a</p>')
   })
   it('matches a Word paragraph to a block by its words', () => {
     expect(sameWords('Empty  xdwedew', 'Empty xdwedew ')).toBe(true)
@@ -265,5 +284,294 @@ describe('QA fixes (LB-76, 2026-11-04)', () => {
   })
   it('draws a line break inside a paragraph as a break, not a backslash', () => {
     expect(blockToHtml('p', '**Empty**\\\nxdwedew')).toBe('<p data-id="p"><strong>Empty</strong><br>xdwedew</p>')
+  })
+})
+
+describe('tracked changes kept through a save (LB-76 step 1)', () => {
+  const ins = (kids: MiniNode[], a: Record<string, string> = {}) => e('ins', kids, { class: 'tc', ...a })
+  const del = (kids: MiniNode[], a: Record<string, string> = {}) => e('del', kids, { class: 'tc', ...a })
+  // Clavia's marks here; a person's draw the same way, without data-kind (below)
+  const who = { 'data-by': '106758', 'data-name': 'Roger Bennett', 'data-at': '1762250000000', 'data-kind': 'clavia' }
+
+  it('writes an insertion and a deletion with who and when, and draws them back the same', () => {
+    const p = e('p', [t('Pay in '), del([t('30')], who), ins([t('45')], who), t(' days')])
+    const md = elementToMd(p)
+    expect(md).toBe(
+      'Pay in <del data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">30</del><ins data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">45</ins> days',
+    )
+    expect(blockToHtml('b', md)).toBe(
+      '<p data-id="b">Pay in <del class="tc" data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">30</del><ins class="tc" data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">45</ins> days</p>',
+    )
+  })
+  it('keeps Clavia’s changes as Clavia’s', () => {
+    const md = elementToMd(e('p', [ins([t('mutual')], { 'data-kind': 'clavia', 'data-at': '5' })]))
+    expect(md).toBe('<ins data-at="5" data-kind="clavia">mutual</ins>')
+    expect(blockToHtml('c', md)).toBe('<p data-id="c"><ins class="tc" data-at="5" data-kind="clavia">mutual</ins></p>')
+  })
+  it('keeps bold inside an insertion, and an insertion inside bold', () => {
+    const md = elementToMd(e('p', [ins([e('b', [t('Net')]), t(' 45')], who), t(' and '), e('strong', [ins([t('firm')], who)])]))
+    expect(md).toBe(
+      '<ins data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">**Net** 45</ins> and **<ins data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">firm</ins>**',
+    )
+    expect(blockToHtml('b', md)).toBe(
+      '<p data-id="b"><ins class="tc" data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia"><strong>Net</strong> 45</ins> and <strong><ins class="tc" data-by="106758" data-name="Roger Bennett" data-at="1762250000000" data-kind="clavia">firm</ins></strong></p>',
+    )
+  })
+  it('drops a mark with no words, keeps a comparison’s plain del as strike, and drops a plain ins', () => {
+    expect(elementToMd(e('p', [t('a'), ins([], who), t('b')]))).toBe('ab')
+    expect(elementToMd(e('p', [e('del', [t('old')])]))).toBe('~~old~~')
+    expect(elementToMd(e('p', [e('ins', [t('new')])]))).toBe('new')
+  })
+  it('is stable: the page drawn from the markdown reads back as the same markdown', () => {
+    const md = 'A <del data-by="1" data-at="2" data-kind="clavia">b</del> c'
+    expect(blockToHtml('x', md)).toBe('<p data-id="x">A <del class="tc" data-by="1" data-at="2" data-kind="clavia">b</del> c</p>')
+    expect(elementToMd(e('p', [t('A '), del([t('b')], { 'data-by': '1', 'data-at': '2', 'data-kind': 'clavia' }), t(' c')]))).toBe(md)
+  })
+  it('escapes a name with quotes, markup or a backslash, on the page and in the markdown', () => {
+    const name = '"><script>alert(1)</script> O\'Neil \\ *x*'
+    const md = elementToMd(e('p', [ins([t('w')], { 'data-by': '7', 'data-name': name, 'data-kind': 'clavia' })]))
+    expect(md).toBe('<ins data-by="7" data-name="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; O\'Neil &#92; *x*" data-kind="clavia">w</ins>')
+    const html = blockToHtml('n', md)
+    expect(html).not.toContain('<script')
+    expect(html).toBe(
+      '<p data-id="n"><ins class="tc" data-by="7" data-name="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; O\'Neil &#92; *x*" data-kind="clavia">w</ins></p>',
+    )
+  })
+  it('turns anything else that looks like a mark into words', () => {
+    // the open tag is words, and its close, with nothing open, is dropped
+    expect(blockToHtml('x', '<ins onclick="x()">a</ins>')).toBe('<p data-id="x">&lt;ins onclick=&quot;x()&quot;&gt;a</p>')
+    expect(blockToHtml('x', '<ins data-name="a" onmouseover="x()">a</ins>')).toBe(
+      '<p data-id="x">&lt;ins data-name=&quot;a&quot; onmouseover=&quot;x()&quot;&gt;a</p>',
+    )
+    expect(blockToHtml('x', '<del style="color:red">a</del>')).toBe('<p data-id="x">&lt;del style=&quot;color:red&quot;&gt;a</p>')
+    expect(blockToHtml('x', '<mark class="x">a</mark>')).toBe('<p data-id="x">&lt;mark class=&quot;x&quot;&gt;a</p>')
+  })
+  it('keeps only author values of the right shape', () => {
+    const got = (a: Record<string, string>) => tcAuthor((k) => a[k])
+    expect(got({ 'data-by': '12 onclick=x', 'data-at': 'soon', 'data-kind': 'robot', 'data-name': '  ' })).toEqual({})
+    expect(got({ 'data-by': '12', 'data-at': '34', 'data-kind': 'person', 'data-name': 'A\u0000B' })).toEqual({
+      by: '12',
+      at: '34',
+      kind: 'person',
+      name: 'AB',
+    })
+    expect(blockToHtml('x', '<ins data-by="1x" data-at="9" data-kind="clavia">a</ins>')).toBe(
+      '<p data-id="x"><ins class="tc" data-at="9" data-kind="clavia">a</ins></p>',
+    )
+  })
+  it('keeps a typed <ins> as words', () => {
+    const md = elementToMd(e('p', [t('<ins data-by="1">x</ins>')]))
+    expect(md).toBe('\\<ins data-by="1">x\\</ins>')
+    expect(blockToHtml('x', md)).toBe('<p data-id="x">&lt;ins data-by=&quot;1&quot;&gt;x&lt;/ins&gt;</p>')
+  })
+})
+
+describe('highlight kept through a save (LB-76 step 1)', () => {
+  it('writes the browser’s highlight (a background colour) as <mark>, and draws it back', () => {
+    const md = elementToMd(e('p', [t('Key '), e('span', [t('term')], { style: 'background-color: rgb(244, 240, 138);' })]))
+    expect(md).toBe('Key <mark>term</mark>')
+    expect(blockToHtml('h', md)).toBe('<p data-id="h">Key <mark>term</mark></p>')
+    expect(elementToMd(e('p', [t('Key '), e('mark', [t('term')])]))).toBe(md)
+  })
+  it('drops a cleared highlight', () => {
+    expect(elementToMd(e('p', [e('span', [t('term')], { style: 'background-color: transparent;' })]))).toBe('term')
+  })
+  it('keeps a size and a highlight on one run', () => {
+    expect(elementToMd(e('p', [e('span', [t('big')], { style: 'font-size: 14pt; background-color: yellow' })]))).toBe(
+      '<span style="font-size:14pt"><mark>big</mark></span>',
+    )
+  })
+})
+
+describe('alignment and indent kept through a save (LB-76 step 1)', () => {
+  it('writes a centred, indented paragraph as a small wrapper, and draws it back', () => {
+    const md = elementToMd(e('p', [e('b', [t('Title')]), t(' line')], { style: 'text-align: center; margin-left: 72px;' }))
+    expect(md).toBe('<p style="text-align:center;margin-left:72px">**Title** line</p>')
+    expect(blockToHtml('a', md)).toBe('<p data-id="a" style="text-align:center;margin-left:72px"><strong>Title</strong> line</p>')
+    expect(elementToMd(e('p', [e('strong', [t('Title')]), t(' line')], { style: 'text-align:center;margin-left:72px' }))).toBe(md)
+  })
+  it('keeps a heading as a markdown heading, without its alignment (the Doc API outline reads it as a heading)', () => {
+    expect(elementToMd(e('h3', [t('Terms')], { style: 'text-align: right;' }))).toBe('## Terms')
+    // a raw heading wrapper is not one this editor writes: it is words
+    expect(blockToHtml('h', '<h3 style="text-align:right">Terms</h3>')).toBe('<p data-id="h">&lt;h3 style=&quot;text-align:right&quot;&gt;Terms&lt;/h3&gt;</p>')
+  })
+  it('writes a left-aligned, unindented block as before', () => {
+    expect(elementToMd(e('p', [t('- not a list')], { style: 'text-align: left; margin-left: 0px' }))).toBe('\\- not a list')
+  })
+  it('keeps only an alignment and an indent, in one spelling', () => {
+    expect(blockStyle('margin-left: 40px; text-align: CENTER; color: red; background: url(javascript:1)')).toBe('text-align:center;margin-left:40px')
+    expect(blockStyle('padding-left: 18pt')).toBe('margin-left:24px')
+    expect(blockStyle('margin-left: 99999px')).toBe('margin-left:480px')
+    expect(blockStyle('text-align: expression(alert(1))')).toBe('')
+    expect(blockToHtml('x', '<p style="text-align:center;background:url(javascript:1)">a</p>')).toBe('<p data-id="x" style="text-align:center">a</p>')
+    expect(blockToHtml('x', '<p style="color:red">a</p>')).toBe('<p data-id="x">a</p>')
+  })
+  it('turns any other wrapper into words', () => {
+    expect(blockToHtml('x', '<p style="text-align:center" onclick="x()">a</p>')).toBe(
+      '<p data-id="x">&lt;p style=&quot;text-align:center&quot; onclick=&quot;x()&quot;&gt;a&lt;/p&gt;</p>',
+    )
+    expect(blockToHtml('x', '<div style="text-align:center">a</div>')).toBe('<p data-id="x">&lt;div style=&quot;text-align:center&quot;&gt;a&lt;/div&gt;</p>')
+    expect(blockToHtml('x', '<p style="text-align:center">a</p><script>alert(1)</script></p>')).toBe(
+      '<p data-id="x" style="text-align:center">a&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;</p>',
+    )
+  })
+  it('sizes a wrapped block in its Word line’s size, keeping its alignment', () => {
+    expect(blockToHtmlSized('a', '<p style="text-align:center">Mid</p>', 11)).toBe(
+      '<p data-id="a" style="text-align:center"><span style="font-size:11pt">Mid</span></p>',
+    )
+  })
+  it('saves nothing for an aligned block nobody touched', () => {
+    const md = '<p style="text-align:center">Mid</p>'
+    const drawn = elementToMd(e('p', [t('Mid')], { style: 'text-align:center' }))
+    expect(planSave(2, [{ id: 'a', hash: 'h', md: drawn }], [{ id: 'a', md }]).body.ops).toEqual([])
+  })
+})
+
+describe('fix round (LB-76 step 1)', () => {
+  it('writes a highlight set on bold, italic, underline or strike as <mark>', () => {
+    const hl = { style: 'background-color: rgb(244, 240, 138)' }
+    expect(
+      elementToMd(e('p', [e('strong', [t('a')], hl), t(' '), e('em', [t('b')], hl), t(' '), e('u', [t('c')], hl), t(' '), e('strike', [t('d')], hl)])),
+    ).toBe('<mark>**a**</mark> <mark>_b_</mark> <mark><u>c</u></mark> <mark>~~d~~</mark>')
+    expect(blockToHtml('x', '<mark>**a**</mark>')).toBe('<p data-id="x"><mark><strong>a</strong></mark></p>')
+    expect(elementToMd(e('p', [e('em', [t('b')], { style: 'background-color: transparent' })]))).toBe('_b_')
+  })
+  it('drops a NUL in the document, so it cannot pick out held markup', () => {
+    expect(inlineToHtml('a\u00000\u0000b')).toBe('a0b')
+    expect(blockToHtml('x', '\u00009\u0000 <u>u</u>')).toBe('<p data-id="x">9 <u>u</u></p>')
+  })
+  it('closes every tag a block opens, so it never runs on into the next block', () => {
+    expect(blockToHtml('a', '<u>open underline')).toBe('<p data-id="a"><u>open underline</u></p>')
+    expect(blockToHtml('a', '<mark>x <span style="font-size:11pt">y')).toBe('<p data-id="a"><mark>x <span style="font-size:11pt">y</span></mark></p>')
+    expect(blockToHtml('a', 'x</u></mark></span> y')).toBe('<p data-id="a">x y</p>')
+    expect(blockToHtml('l', '- <u>one\n- two')).toBe('<ul data-id="l"><li><u>one</u></li><li>two</li></ul>')
+  })
+  it('keeps crossing tags well formed', () => {
+    expect(balance('<u>a<em>b</u>c</em>')).toBe('<u>a<em>b</em></u><em>c</em>')
+    expect(balance('a<br>b')).toBe('a<br>b')
+  })
+  it('writes a paragraph starting "1. " so it reads back with no backslash, and reads the old way too', () => {
+    const md = elementToMd(e('p', [t('1. Definitions')]))
+    expect(md).toBe('1\\. Definitions')
+    expect(blockToHtml('d', md)).toBe('<p data-id="d">1. Definitions</p>')
+    expect(blockToHtml('d', '\\1. Definitions')).toBe('<p data-id="d">1. Definitions</p>')
+    expect(elementToMd(e('p', [t('2) Term')]))).toBe('2\\) Term')
+  })
+  it('saves a paragraph split by Enter whose copy kept the same id, and loses no words when a copy lands elsewhere', () => {
+    const base = [
+      { id: 'l', hash: 'hl', md: '- one' },
+      { id: 'a', hash: 'ha', md: 'First' },
+      { id: 'b', hash: 'hb', md: 'Second' },
+    ]
+    // Enter copied `a` onto its second half
+    expect(
+      planSave(3, base, [
+        { id: 'l', md: '- one' },
+        { id: 'a', md: 'Fi' },
+        { id: 'a', md: 'rst' },
+        { id: 'b', md: 'Second' },
+      ]).body.ops,
+    ).toEqual([{ op: 'replace', target: { kind: 'blocks', ids: ['a'] }, with: { kind: 'markdown', content: 'Fi\n\nrst' }, ifRev: 3, ifHash: 'ha' }])
+    // a copy of `a` after `b`: it is read with `b`, and `a` is written once
+    const plan = planSave(3, base, [
+      { id: 'l', md: '- one' },
+      { id: 'a', md: 'First' },
+      { id: 'b', md: 'Second' },
+      { id: 'a', md: 'Third' },
+    ])
+    expect(plan.body.ops).toEqual([
+      { op: 'replace', target: { kind: 'blocks', ids: ['b'] }, with: { kind: 'markdown', content: 'Second\n\nThird' }, ifRev: 3, ifHash: 'hb' },
+    ])
+    expect(plan.body.ops.filter((o) => 'target' in o && o.target.ids[0] === 'a')).toEqual([])
+  })
+})
+
+describe('a blank line the reader adds is saved (LB-76 step 1, round 3)', () => {
+  const base = [
+    { id: 'a', hash: 'ha', md: 'First' },
+    { id: 'b', hash: 'hb', md: 'Second' },
+  ]
+  it('saves Enter at the end of a paragraph, then nothing typed, as a blank line after it', () => {
+    const plan = planSave(3, base, [{ id: 'a', md: 'First' }, { md: '' }, { id: 'b', md: 'Second' }])
+    expect(plan.body.ops).toEqual([
+      { op: 'replace', target: { kind: 'blocks', ids: ['a'] }, with: { kind: 'markdown', content: 'First\n\n&nbsp;' }, ifRev: 3, ifHash: 'ha' },
+    ])
+    // the base keeps what the page reads, so the blank line does not look changed next time
+    expect(plan.sent[0].mds).toEqual(['First', ''])
+  })
+  it('draws a saved blank line as an empty paragraph, which reads back as nothing changed', () => {
+    expect(blockToHtml('x', '&nbsp;')).toBe('<p data-id="x"><br></p>')
+    expect(planSave(4, [{ id: 'x', hash: 'hx', md: '' }], [{ id: 'x', md: '' }]).body.ops).toEqual([])
+  })
+  it('still deletes a block whose words were all removed', () => {
+    expect(planSave(3, base, [{ id: 'a', md: '' }, { md: '' }, { id: 'b', md: 'Second' }]).body.ops).toEqual([
+      { op: 'delete', target: { kind: 'blocks', ids: ['a'] }, ifRev: 3, ifHash: 'ha' },
+    ])
+  })
+  it('deletes an empty line taken off the page, and leaves one still on it alone', () => {
+    const withSpacer = [...base, { id: 's', hash: 'hs', md: '' }]
+    expect(
+      planSave(3, withSpacer, [
+        { id: 'a', md: 'First' },
+        { id: 'b', md: 'Second' },
+      ]).body.ops,
+    ).toEqual([{ op: 'delete', target: { kind: 'blocks', ids: ['s'] }, ifRev: 3, ifHash: 'hs' }])
+    expect(
+      planSave(3, withSpacer, [
+        { id: 'a', md: 'First' },
+        { id: 'b', md: 'Second' },
+        { id: 's', md: '' },
+      ]).body.ops,
+    ).toEqual([])
+  })
+  it('keeps a blank line between words in a document that had none', () => {
+    expect(planSave(1, [], [{ md: 'Hello' }, { md: '' }, { md: 'World' }]).body.ops).toEqual([
+      { op: 'insert', at: 'end', with: { kind: 'markdown', content: 'Hello\n\n&nbsp;\n\nWorld' }, ifRev: 1 },
+    ])
+  })
+})
+
+describe('stored tracked edits are drawn as marks, safely (LB-76)', () => {
+  it('draws a person’s insertion and deletion as their marks', () => {
+    expect(blockToHtml('b', 'Pay in <del data-by="1" data-at="2">30</del><ins data-by="1" data-at="2">45</ins> days')).toBe(
+      '<p data-id="b">Pay in <del class="tc" data-by="1" data-at="2">30</del><ins class="tc" data-by="1" data-at="2">45</ins> days</p>',
+    )
+  })
+  it('keeps the words of a deletion that is never closed, and closes it at the end of its block', () => {
+    expect(inlineToHtml('keep <del data-by="1">gone and the rest')).toBe('keep <del class="tc" data-by="1">gone and the rest</del>')
+  })
+  it('draws a bare <del> (no who or when) as it was drawn before', () => {
+    expect(blockToHtml('b', 'words <del>gone</del>')).toBe('<p data-id="b">words <del class="tc">gone</del></p>')
+  })
+  it('never reads a mark inside a code span', () => {
+    expect(inlineToHtml('`<del data-by="1">x</del>` y')).toBe('<code>&lt;del data-by=&quot;1&quot;&gt;x&lt;/del&gt;</code> y')
+  })
+  it('keeps a backtick in a name out of the code reader', () => {
+    const md = elementToMd(e('p', [t('a `b '), e('ins', [t('w')], { class: 'tc', 'data-kind': 'clavia', 'data-name': 'x`y' })]))
+    expect(md).toBe('a \\`b <ins data-name="x&#96;y" data-kind="clavia">w</ins>')
+    expect(blockToHtml('n', md)).toBe('<p data-id="n">a `b <ins class="tc" data-name="x&#96;y" data-kind="clavia">w</ins></p>')
+  })
+})
+
+describe('a mark left straight on the page keeps its mark (LB-76, QA 2026-11-04)', () => {
+  it('reads a loose Clavia deletion between blocks as a paragraph holding the deletion, not as real words', () => {
+    const del = e('del', [t('twx')], { class: 'tc', 'data-kind': 'clavia', 'data-at': '5' })
+    expect(elementToMd(del)).toBe('<del data-at="5" data-kind="clavia">twx</del>')
+    expect(elementToMd(e('strong', [t('loose')]))).toBe('**loose**')
+  })
+})
+
+describe('a person’s deletion inside Clavia’s insertion keeps where it came from (data-in)', () => {
+  it('writes and draws data-in, digits only', () => {
+    const md = elementToMd(e('p', [e('del', [t('el')], { class: 'tc', 'data-by': '7', 'data-at': '9', 'data-in': '5' })]))
+    expect(md).toBe('<del data-by="7" data-at="9" data-in="5">el</del>')
+    expect(blockToHtml('x', md)).toBe('<p data-id="x"><del class="tc" data-by="7" data-at="9" data-in="5">el</del></p>')
+  })
+  it('drops a data-in that is not digits, and never lets it carry markup', () => {
+    expect(tcAuthor((k) => ({ 'data-in': '5" onclick="x()' })[k])).toEqual({})
+    const html = blockToHtml('x', '<del data-by="7" data-in="&quot;&gt;&lt;script&gt;">el</del>')
+    expect(html).not.toContain('<script')
+    expect(html).toBe('<p data-id="x"><del class="tc" data-by="7">el</del></p>')
+    expect(blockToHtml('x', '<del data-in="5" onclick="x()">el</del>')).toBe('<p data-id="x">&lt;del data-in=&quot;5&quot; onclick=&quot;x()&quot;&gt;el</p>')
   })
 })

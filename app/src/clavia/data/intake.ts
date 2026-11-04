@@ -24,7 +24,7 @@ export interface DocVersion {
   /** approved: the version carries an approval. Email with Outlook attaches any version (legal-email.create.r.any-version-may-be-attached) */
   approved?: boolean
   /** an approval waiting on this version, and who it asked (LB-76: restart it after an edit) */
-  pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
+  pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[]; waiting?: string[]; rules?: string[]; asked?: number; by?: string }
   /** the live doc's revision this version froze */
   revision?: number
   /** has text Compare can read (an editable doc version behind it) */

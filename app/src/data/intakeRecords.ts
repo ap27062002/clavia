@@ -250,7 +250,14 @@ export interface LegalDocumentVersion {
   /** set when the version is approved; any version may be emailed (legal-email.create.r.any-version-may-be-attached) */
   approval?: { state?: string }
   /** the approval as `Legal Document | Approval` writes it: under `ap`, with who approves at each level */
-  ap?: { state?: string; days?: number; levels?: { rule?: string; who?: ({ who?: string } | string)[] }[] }
+  ap?: {
+    state?: string
+    days?: number
+    rules?: unknown[]
+    asked?: number
+    by?: string
+    levels?: { rule?: string; who?: ({ who?: string; state?: string } | string)[] }[]
+  }
   /** the live doc's revision this version froze (Save Version, Document Add) */
   revision?: number
   /** the editable doc's own version number for this version: none means it has no text to compare */
@@ -650,7 +657,18 @@ export interface DocumentVersionRow {
   /** `approval.state` is `approved`: the only versions Email with Outlook may attach */
   approved?: boolean
   /** an approval is waiting on this version, and who it asked, level by level (LB-76) */
-  approval_pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
+  approval_pending?: {
+    days?: number
+    levels: { rule: 'any' | 'all'; who: string[] }[]
+    /** who it is waiting on now: the people not yet answered at the first level not done */
+    waiting?: string[]
+    /** the rules the ask was made under, kept so asking again asks the same way */
+    rules?: string[]
+    /** when it was asked (epoch ms) */
+    asked?: number
+    /** who asked: the decision goes back to them */
+    by?: string
+  }
   /** the live doc's revision this version froze */
   revision?: number
   /** has an editable doc behind it (`docVersion`): a side Compare can read */
@@ -1709,13 +1727,29 @@ export function markdownAsPlainText(md: string): string {
 /** The approval waiting on a version, with who it asked at each level; undefined when none waits. */
 export function pendingApproval(v: LegalDocumentVersion): DocumentVersionRow['approval_pending'] {
   if (v.ap?.state !== 'pending') return undefined
-  const levels = (v.ap.levels ?? [])
-    .map((l) => ({
-      rule: (l.rule === 'any' ? 'any' : 'all') as 'any' | 'all',
-      who: (l.who ?? []).map((w) => (typeof w === 'string' ? w : (w.who ?? ''))).filter(Boolean),
-    }))
-    .filter((l) => l.who.length)
-  return levels.length ? { days: v.ap.days, levels } : undefined
+  const read = (v.ap.levels ?? []).map((l) => ({
+    rule: (l.rule === 'any' ? 'any' : 'all') as 'any' | 'all',
+    people: (l.who ?? [])
+      .map((w) => (typeof w === 'string' ? { who: w, state: 'waiting' } : { who: w.who ?? '', state: w.state ?? 'waiting' }))
+      .filter((w) => w.who),
+  }))
+  const levels = read.map((l) => ({ rule: l.rule, who: l.people.map((w) => w.who) })).filter((l) => l.who.length)
+  if (!levels.length) return undefined
+  // the level being asked now: the first not done, as `Legal Document | Approval` reads it
+  const done = (l: (typeof read)[number]) => (l.rule === 'any' ? l.people.some((w) => w.state === 'approved') : l.people.every((w) => w.state === 'approved'))
+  const now = read.find((l) => l.people.length && !done(l))
+  const waiting = now?.people.filter((w) => w.state === 'waiting').map((w) => w.who)
+  const rules = Array.isArray(v.ap.rules) ? v.ap.rules.filter((x) => x != null && x !== '').map(String) : []
+  const asked = typeof v.ap.asked === 'number' ? v.ap.asked : undefined
+  const by = typeof v.ap.by === 'string' && v.ap.by.trim() ? v.ap.by.trim() : undefined
+  return {
+    days: v.ap.days,
+    levels,
+    ...(waiting?.length ? { waiting } : {}),
+    ...(rules.length ? { rules } : {}),
+    ...(asked != null ? { asked } : {}),
+    ...(by ? { by } : {}),
+  }
 }
 
 export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionRow[] {
