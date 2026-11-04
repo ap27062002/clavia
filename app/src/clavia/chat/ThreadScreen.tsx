@@ -339,7 +339,6 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
             ...(chatCase && !chatCase.can.canEdit
               ? []
               : [{ label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }]),
-            { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
             ...(chatCase && !chatCase.can.canDelete
               ? []
               : [

@@ -67,7 +67,7 @@ sources:
   - fe:clavia/chat/Composer.tsx "File upload comes with the Vault, in a later phase."
 ```
 
-**Eight controls of the master chat are stubs of this shape, and they show seven different
+**Seven controls of the master chat are stubs of this shape, and they show six different
 sentences.** The exact words, because a reader checking the screen against the book needs them
 verbatim and because the repetitions are themselves a finding:
 
@@ -79,15 +79,15 @@ verbatim and because the repetitions are themselves a finding:
 | No files in this conversation yet. | screen.thread-screen.more-view-files, and only while the conversation has carded nothing | fe:clavia/chat/ThreadScreen.tsx "No files in this conversation yet." |
 | Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" |
 | Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." |
-| Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx "Adding chats to projects comes with the project page." |
 
-**Three of the eight are going.** Putting a chat in a project is dropped from every menu, in every
-wording, until the Projects part is written
-(pm:answers.md "drop it everywhere until the Projects part is written, so no menu offers it in any wording"),
-which takes screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project and
-screen.title.add-to-project with it, and with them two of the seven sentences above. The rows and the
-sentences stay in the book until the code catches up, because a person can still press all three
-today; each row on the screens index is marked as a control the PM has decided to take away.
+**Two of the seven are going, and a third has gone.** Putting a chat in a project is dropped from
+all menus and all wordings until the Projects part is written
+(pm:answers.md "drop it everywhere until the Projects part is written, so no menu offers it in any wording").
+Add to project left the name menu on 2026-11-04 (LB-354), with its sentence, Adding chats to
+projects comes with the project page. That leaves screen.thread-screen.more-move-to-project and
+screen.bot-turn.more-move-to-project, and the one sentence they share. Those rows and that sentence
+stay in the book until the code catches up, because a person can still press both today; each row
+on the screens index is marked as a control the PM has decided to take away.
 
 **Four controls left this table on 2026-10-31.** Share now opens a share dialog, which is the second
 shape and not this one (conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen). And the
@@ -100,8 +100,8 @@ In a conversation the agent answers, the same three items act on the platform ca
 true where it is shown.** A conversation of the chat store already has a message in it, and sending
 another does not save it or make the three items pickable, because nothing in this surface is kept
 (chat-thread.r.nothing-is-stored); the tooltip is written for a new agent conversation before its
-first reply. That leaves one behaviour still offered from three menus under two different wordings,
-Moving and Adding (q.chat-move-to-project-says-two-things), recorded as what it is and not written as
+first reply. That leaves one behaviour still offered from two menus, as Moving
+(q.chat-move-to-project-says-two-things), recorded as what it is and not written as
 if the control worked.
 
 #### conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen · A control whose choice reaches nothing still looks as if it landed
