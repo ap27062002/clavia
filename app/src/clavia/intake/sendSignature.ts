@@ -6,7 +6,12 @@
 //   * a document already out for signature or signed is not offered;
 //   * their side starts from the signers of the last envelope, else the request's contact,
 //     and every signer needs a name and an email ("Add a name" / "Add an email address");
-//   * our side is whoever Settings › Signing names, shown locked;
+//   * our side is whoever Settings › Signing names, locked for everyone but the request's
+//     assignee, who may change it from the workspace's members for this one send
+//     (legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee);
+//   * every signer must sign and no order is promised
+//     (legal-request.r.no-signing-order-and-all-signers-must-sign);
+//   * open comments warn and never block (legal-request.r.open-comments-warn-and-do-not-block);
 //   * the service is Settings › Signing's, DocuSign by default (pm:answers.md:85).
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope, LegalSigningSettings } from '@/data/intakeRecords'
@@ -54,8 +59,19 @@ const keyed = (p: { name?: string; title?: string; email?: string }): DraftSigne
 })
 
 /** Their signers: the last envelope's, else the request's contact, else one blank row to fill. */
-export function theirSigners(envelopes: LegalEnvelope[] | undefined, contact?: { name?: string; role?: string; email?: string }): DraftSigner[] {
-  const last = [...(envelopes ?? [])].sort((a, b) => (a.sent ?? 0) - (b.sent ?? 0)).at(-1)
+export function theirSigners(
+  envelopes: LegalEnvelope[] | undefined,
+  contact?: { name?: string; role?: string; email?: string },
+  /** the envelopes on the counterparty's other requests: their signer is remembered per counterparty (S-05) */
+  elsewhere?: LegalEnvelope[],
+): DraftSigner[] {
+  const newest = (xs: LegalEnvelope[] | undefined) =>
+    [...(xs ?? [])]
+      .filter((e) => (e.signers ?? []).some((s) => s.side === 'them' && (s.who || s.email)))
+      .sort((a, b) => (a.sent ?? 0) - (b.sent ?? 0))
+      .at(-1)
+  // this request's own last envelope first; else the newest for the same counterparty anywhere
+  const last = newest(envelopes) ?? newest(elsewhere)
   const prior = (last?.signers ?? []).filter((s) => s.side === 'them' && (s.who || s.email))
   if (prior.length) return prior.map((s) => keyed({ name: s.who, title: s.title, email: s.email }))
   if (contact?.name || contact?.email) return [keyed({ name: contact.name, title: contact.role, email: contact.email })]
@@ -79,9 +95,31 @@ export function ourSigners(settings: LegalSigningSettings | undefined): DraftSig
   })
 }
 
-/** Our level's join: `any` means one of them is enough. */
-export const ourRule = (settings: LegalSigningSettings | undefined): 'all' | 'any' =>
-  settings?.levels?.find((l) => l.side === 'us')?.rule === 'any' ? 'any' : 'all'
+/**
+ * A send starts on any open request (legal-request.r.a-send-starts-two-places-on-any-open-request):
+ * not on a requester's draft, and never once the request is Done or Cancelled, which are final.
+ */
+export const canSendOn = (status: string | undefined) => !!status && !['draft', 'done', 'cancelled'].includes(status)
+
+/** A workspace member as one of our signers: only members with an email can sign. */
+export const memberSigner = (u: { id: string; name: string; email?: string }): DraftSigner | null =>
+  u.email?.trim() ? { ...keyed({ name: u.name, email: u.email }), key: `m:${u.id}` } : null
+
+/** Our signers the members list can still add: anybody not already signing, by email. */
+export const membersToAdd = <M extends { id: string; name: string; email?: string }>(members: M[], us: DraftSigner[]) =>
+  members.filter((m) => m.email?.trim() && !us.some((s) => s.email.trim().toLowerCase() === m.email!.trim().toLowerCase()))
+
+/**
+ * The warning over picked documents that still have open comments, or null. It never blocks the
+ * send (legal-request.r.open-comments-warn-and-do-not-block).
+ */
+export function openCommentsWarning(picked: { name: string; open: number }[]): string | null {
+  const open = picked.filter((p) => p.open > 0)
+  if (!open.length) return null
+  const total = open.reduce((n, p) => n + p.open, 0)
+  const where = open.length === 1 ? ` on ${open[0].name}` : ''
+  return `${total} open ${total === 1 ? 'comment' : 'comments'}${where}. You can still send.`
+}
 
 export const PROVIDER_NAME: Record<string, string> = { clavia: 'Clavia e-sign', docusign: 'DocuSign', adobe: 'Adobe Acrobat Sign' }
 
@@ -125,3 +163,44 @@ export const sendLabel = (n: number) => (n > 1 ? `Send ${n} for signature` : 'Se
 
 /** The toast once it is sent. */
 export const sentSaid = (n: number) => (n > 1 ? `${n} documents sent for signature` : 'Sent for signature')
+
+/** What stops a document whose envelope expired: it stays locked, and Send again restarts it. */
+const EXPIRED = 'The signing link expired, so it stays locked. Send it again from the Signatures tab.'
+
+/** The version of a document the newest envelope carrying it sent, or null when none did. */
+export function sentVersion(envelopes: LegalEnvelope[] | undefined, docId: string): number | null {
+  const last = [...(envelopes ?? [])]
+    .filter((e) => e.docs?.some((x) => x.documentId === docId))
+    .sort((a, b) => (a.sent ?? 0) - (b.sent ?? 0))
+    .at(-1)
+  return last?.docs?.find((x) => x.documentId === docId)?.v ?? null
+}
+
+/**
+ * Why a document takes no new version, or null when it may: one out for signature waits for its
+ * envelope to be voided (legal-request.r.an-envelope-out-blocks-delete-and-new-versions), and a
+ * signed one stays as it was signed (legal-request.r.a-signed-document-stays-locked-for-good).
+ */
+export function newVersionBlock(d: Pick<IntakeDocument, 'id' | 'signing'>, envelopes: LegalEnvelope[] | undefined): string | null {
+  if (d.signing === 'out') {
+    const v = sentVersion(envelopes, d.id)
+    return `Signers sign exactly ${v ? `v${v}` : 'the version sent'}. To change it, void the signature request first.`
+  }
+  if (d.signing === 'signed') return 'A signed document stays as it was signed. Add a new document for any change.'
+  // an expired envelope keeps its documents locked and offers Send again (spec §10.4)
+  if (d.signing === 'expired') return EXPIRED
+  return null
+}
+
+/** Why a document may not be deleted, or null: not while an envelope carrying it is out (S-29),
+ *  nor while an expired one keeps it locked for Send again. */
+export const deleteBlock = (d: Pick<IntakeDocument, 'signing'>): string | null =>
+  d.signing === 'out' ? 'It is out for signature. Void the signature request first.' : d.signing === 'expired' ? EXPIRED : null
+
+/** Why Send for Signature in a document's menu is off, or null when the document may go. */
+export function sendMenuBlock(d: Pick<IntakeDocument, 'signing' | 'versions' | 'locked'>): string | null {
+  if (d.signing === 'out') return 'It is out for signature already.'
+  if (d.signing === 'signed') return 'It is signed already.'
+  if (d.signing === 'expired') return EXPIRED
+  return isSendable(d) ? null : 'It has no version that can be sent.'
+}

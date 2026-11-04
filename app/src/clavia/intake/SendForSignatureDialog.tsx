@@ -1,8 +1,11 @@
-// Send for signature (LB-286): the dialog "Select docs for signature" opens beside an Out for
-// signature status. Drawn after the PM's Clavia artifact as the ticket's recording shows it —
-// a Documents box (each document with its version, Add document under them), then the
-// Signers, level by level: the other side first, with + Signer and Edit, then our company,
-// locked, with "Signing settings" and the line under it naming the service.
+// Send for signature (LB-286): opened from "Select docs for signature" in the request header or
+// from Send for Signature in a document's ⋯ menu, on any open request. Drawn after the PM's
+// Clavia artifact as the ticket's recording shows it — a Documents box (each document at the
+// version that goes, Add document under them), then the Signers: the other side, with + Signer
+// and Edit, then our company, locked with "Signing settings" for everyone but the request's
+// assignee, who may change it from the members; and the line under it naming the service.
+// Nothing on screen says who signs first: the PM set no signing order
+// (legal-request.r.no-signing-order-and-all-signers-must-sign).
 //
 // The rules it keeps are in ./sendSignature.ts; the send itself is `useSendForSignature`.
 import { useMemo, useRef, useState } from 'react'
@@ -16,6 +19,9 @@ import {
   type SignatureDoc,
   PROVIDER_NAME,
   isSendable,
+  memberSigner,
+  membersToAdd,
+  openCommentsWarning,
   sendBlock,
   sendableVersion,
   sendLabel,
@@ -51,13 +57,16 @@ const LOCK = (
 
 const versionsSaid = (n: number) => (n === 1 ? '1 version' : `${n} versions`)
 
-type Menu = { kind: 'add' | 'doc' | 'ver'; at: number; anchor: HTMLElement } | null
+type Menu = { kind: 'add' | 'doc' | 'ver' | 'us'; at: number; anchor: HTMLElement } | null
 
 export default function SendForSignatureDialog({
   docs,
   start,
   them: theirStart,
-  us,
+  us: ourStart,
+  editUs,
+  members,
+  openComments,
   counterparty,
   company,
   provider,
@@ -72,8 +81,14 @@ export default function SendForSignatureDialog({
   start: SignatureDoc[]
   /** their signers to start from (`theirSigners`) */
   them: DraftSigner[]
-  /** our signers, as Settings › Signing names them (`ourSigners`) — not editable here */
+  /** our signers, as Settings › Signing names them (`ourSigners`) */
   us: DraftSigner[]
+  /** the request's assignee alone may change our signers here, for this send (S-04) */
+  editUs: boolean
+  /** the workspace's members, whom our signers are picked from */
+  members: { id: string; name: string; email?: string }[]
+  /** how many comments are still open on a document */
+  openComments: (docId: string) => number
   /** the other side's name, for their level's heading */
   counterparty: string
   /** our company's name, for our level's heading */
@@ -88,6 +103,7 @@ export default function SendForSignatureDialog({
 }) {
   const [chosen, setPicked] = useState<SignatureDoc[]>(start)
   const [them, setThem] = useState<DraftSigner[]>(theirStart)
+  const [us, setUs] = useState<DraftSigner[]>(ourStart)
   // the signer being edited: their key, with the words typed so far. A blank signer opens editing.
   const blank = theirStart.find((s) => signerProblem(s))
   const [editing, setEditing] = useState<DraftSigner | null>(blank ? { ...blank } : null)
@@ -107,6 +123,8 @@ export default function SendForSignatureDialog({
   const free = docs.filter((d) => isSendable(d) && !picked.some((p) => p.docId === d.id))
   const block = sendBlock({ docs: picked, them, us, editing: editing != null, company, connected })
   const service = PROVIDER_NAME[provider] ?? provider
+  const addable = editUs ? membersToAdd(members, us) : []
+  const warning = openCommentsWarning(picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', open: openComments(p.docId) })))
 
   const finishEdit = () => {
     if (!editing) return
@@ -217,7 +235,7 @@ export default function SendForSignatureDialog({
     )
   }
 
-  const personRow = (s: DraftSigner, edit?: () => void) => (
+  const personRow = (s: DraftSigner, edit?: () => void, remove?: () => void) => (
     <div className="sig-person" key={s.key}>
       <Face name={s.name || s.email} className="sig-av" />
       <span className="sig-who">
@@ -228,6 +246,11 @@ export default function SendForSignatureDialog({
       {edit && (
         <button className="pb-btn pb-btn--sm" type="button" onClick={edit} disabled={editing != null}>
           Edit
+        </button>
+      )}
+      {remove && (
+        <button className="sig-icon" type="button" aria-label={`Remove ${s.name || s.email}`} title="Remove" onClick={remove}>
+          {TRASH}
         </button>
       )}
     </div>
@@ -260,13 +283,13 @@ export default function SendForSignatureDialog({
                   !picked.length && <p className="sig-none">Every document on this request is out for signature or signed already.</p>
                 )}
               </div>
+              {warning && <p className="sig-warn">{warning}</p>}
             </section>
 
             <section className="sig-sec">
               <span className="sig-h">Signers</span>
               <div className="sig-level">
                 <div className="sig-level-h">
-                  <span className="sig-n">1</span>
                   <b>{counterparty}</b>
                   <button className="sig-link" type="button" onClick={addSigner} disabled={editing != null}>
                     + Signer
@@ -285,28 +308,41 @@ export default function SendForSignatureDialog({
               </div>
               <div className="sig-level">
                 <div className="sig-level-h">
-                  <span className="sig-n">2</span>
                   <b>{company}</b>
-                  <span className="sig-lock" title="Who signs for us comes from the rule in Settings › Signing">
-                    {LOCK}
-                    Signing settings
-                  </span>
+                  {editUs ? (
+                    <button
+                      className="sig-link"
+                      type="button"
+                      disabled={!addable.length}
+                      title={addable.length ? undefined : 'Every member with an email address is signing already'}
+                      onClick={(e) => setMenu({ kind: 'us', at: -1, anchor: e.currentTarget })}
+                    >
+                      + Signer
+                    </button>
+                  ) : (
+                    <span className="sig-lock" title="Who signs for us comes from Settings › Signing. Only the request's assignee can change it here.">
+                      {LOCK}
+                      Signing settings
+                    </span>
+                  )}
                 </div>
                 <div className="sig-card sig-card--ours">
                   {us.length ? (
-                    us.map((s, i) => (
-                      <div className="sig-then" key={s.key}>
-                        {i > 0 && <span className="sig-then-w">then</span>}
-                        {personRow(s)}
-                      </div>
-                    ))
+                    us.map((s) =>
+                      personRow(
+                        s,
+                        undefined,
+                        editUs ? () => setUs((xs) => xs.filter((x) => x.key !== s.key)) : undefined,
+                      ),
+                    )
                   ) : (
                     <p className="sig-none">Nobody is set to sign for {company} yet.</p>
                   )}
                 </div>
               </div>
               <p className="sig-note">
-                Sent with {service}. To change who signs for {company}, change the rule in Settings.
+                Sent with {service}. Everyone signs in {service} from its email.
+                {editUs ? ` Changes here are for this send only; Settings › Signing keeps who signs for ${company}.` : ` To change who signs for ${company}, change Settings › Signing.`}
               </p>
             </section>
           </div>
@@ -349,6 +385,25 @@ export default function SendForSignatureDialog({
               }))}
             />
           ) : null}
+          {menu?.kind === 'us' && (
+            <ListFrom
+              anchor={menu.anchor}
+              label="Members"
+              ruled={false}
+              onClose={() => setMenu(null)}
+              rows={addable.map((m) => ({
+                key: m.id,
+                on: false,
+                lead: <Face name={m.name} className="sig-av" />,
+                name: m.name,
+                sub: m.email,
+                run: () => {
+                  const s = memberSigner(m)
+                  if (s) setUs((xs) => [...xs, s])
+                },
+              }))}
+            />
+          )}
           {menu?.kind === 'ver' &&
             (() => {
               const p = picked[menu.at]

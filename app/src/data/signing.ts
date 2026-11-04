@@ -11,22 +11,20 @@
 //   * Clavia e-sign — `Legal Intake | Signing` (`6addd56ffabd1f57db884308`) `op: "send"` with
 //     `provider: "clavia"`, only when Settings › Signing names Clavia e-sign.
 //
-// NEITHER HAS AN APP DATA SOURCE YET, so both bindings are `null`, as Playbook Comments' was
-// until its data source was made (6ff420c9). While a binding is null the dialog still opens,
-// draws everything and checks everything, and its Send button is disabled with the reason —
-// no button here pretends to send. The work left is `create_datasource` for each automation
-// (inputs: requestId, op, documents, signers, levels, order, provider for Signing; requestId,
-// op, documents, signers, levels for DocuSign) and pointing these two constants at the
-// bindings it writes into ./callables.ts.
+// Both are called through their app data sources (./callables.ts). Whether DocuSign is
+// connected is the workflow's to find out: it runs, and its refusal is what the dialog shows
+// (legal-request.r.the-workflow-is-the-no-connection-guard) — the page never reads the
+// connection itself.
 
 import { useCallback } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { internals, type CallableBinding } from './callable'
+import { LEGAL_INTAKE_DOCUSIGN, LEGAL_INTAKE_SIGNING } from './callables'
 
-/** `Legal Intake | Signing` through its data source. `null` until that data source exists. */
-export const LEGAL_INTAKE_SIGNING_CALL: CallableBinding | null = null
-/** `Legal Intake | DocuSign` through its data source. `null` until that data source exists. */
-export const LEGAL_INTAKE_DOCUSIGN_CALL: CallableBinding | null = null
+/** `Legal Intake | Signing` through its data source. */
+export const LEGAL_INTAKE_SIGNING_CALL: CallableBinding = LEGAL_INTAKE_SIGNING
+/** `Legal Intake | DocuSign` through its data source. */
+export const LEGAL_INTAKE_DOCUSIGN_CALL: CallableBinding = LEGAL_INTAKE_DOCUSIGN
 
 /** One signer as both automations take them: level 0 signs first. */
 export interface SendSigner {
@@ -91,4 +89,45 @@ export function useSendForSignature() {
   )
 
   return { send, isPending }
+}
+
+/** What legal does to an envelope already out: remind the signers still waiting, or void it. */
+export type EnvelopeAction =
+  | { op: 'remind'; requestId: string; envelopeId: string; provider?: string }
+  | { op: 'void'; requestId: string; envelopeId: string; provider?: string; reason: string }
+
+/**
+ * Remind and Void (legal-request.r.the-assignee-and-legal-admins-send-and-manage), through the
+ * same two automations as the send. A DocuSign envelope goes through `Legal Intake | DocuSign`,
+ * which asks DocuSign first and then records it through Signing; DocuSign re-sends to everyone
+ * still waiting, since its connector names no one signer. A Clavia e-sign envelope goes straight
+ * to Signing. Either refusal comes back in the workflow's own words.
+ *
+ * `envelopeId` is OUR envelope's id (`env_…`), the one Signing keeps; the DocuSign automation
+ * finds DocuSign's own id from it.
+ */
+export function useEnvelopeAction() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const run = useCallback(
+    async (input: EnvelopeAction) => {
+      const binding = input.provider === 'docusign' || !input.provider ? LEGAL_INTAKE_DOCUSIGN_CALL : LEGAL_INTAKE_SIGNING_CALL
+      const parameters: Record<string, unknown> = {
+        __internals__: internals(),
+        requestId: input.requestId,
+        op: input.op,
+        envelopeId: input.envelopeId,
+      }
+      if (input.op === 'void') parameters.reason = input.reason
+      const envelope = await mutateAsync({
+        data: { context: binding.context, id: binding.id, inputs: { ...binding.storedInputs, parameters }, options: {} },
+      })
+      const result = ((envelope as { response?: SendResult } | null)?.response ?? {}) as SendResult
+      if (!result.ok) throw new Error(result.error || (input.op === 'void' ? 'It could not be voided.' : 'The reminder could not be sent.'))
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { run, isPending }
 }

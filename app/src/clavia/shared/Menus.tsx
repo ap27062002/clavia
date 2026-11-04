@@ -474,6 +474,9 @@ export interface ListAction {
   name: string
   /** a second line, as "Word (.docx)" under Add another document */
   sub?: string
+  /** shown but not pickable; `why` says what stops it, as its tooltip and second line */
+  disabled?: boolean
+  why?: string
   run: () => void
 }
 
@@ -534,7 +537,10 @@ export function ListFrom({
           key={a.key}
           className="mx-tpk-row"
           type="button"
+          disabled={a.disabled}
+          title={a.disabled ? a.why : undefined}
           onClick={() => {
+            if (a.disabled) return
             onClose()
             a.run()
           }}
@@ -542,7 +548,7 @@ export function ListFrom({
           {a.lead}
           <span className="mx-rqf-pick-t">
             <span className="mx-rqf-pick-n">{a.name}</span>
-            <span className="mx-rqf-pick-s">{a.sub ?? ''}</span>
+            <span className="mx-rqf-pick-s">{(a.disabled && a.why) || a.sub || ''}</span>
           </span>
           <span className="mx-tpk-tick" />
         </button>

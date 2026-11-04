@@ -988,3 +988,59 @@ export const LEGAL_DOCUMENT_RECORD_EDIT = {
   overridable: ["documentId", "revision"],
 } as const
 // <<< callable 6aea050cad938653b0dc1951
+
+// >>> callable 6addd56ffabd1f57db884308
+export const LEGAL_INTAKE_SIGNING = {
+  id: "e_6aeacc1300c509147d810491",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3212},
+  automationId: "6addd56ffabd1f57db884308",
+  storedInputs: {
+  "automationId": "6addd56ffabd1f57db884308",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "op": "{{op}}",
+    "documents": "{{documents}}",
+    "signers": "{{signers}}",
+    "levels": "{{levels}}",
+    "order": "{{order}}",
+    "provider": "{{provider}}",
+    "envelopeId": "{{envelopeId}}",
+    "reason": "{{reason}}",
+    "signer": "{{signer}}",
+    "self": "{{self}}",
+    "to": "{{to}}",
+    "via": "{{via}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "op", "documents", "signers", "levels", "order", "provider", "envelopeId", "reason", "signer", "self", "to", "via"],
+} as const
+// <<< callable 6addd56ffabd1f57db884308
+
+// >>> callable 6ae5ad4f6db84f2d75f8c4c9
+export const LEGAL_INTAKE_DOCUSIGN = {
+  id: "e_6aeacc13336f1b3fe2134443",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3212},
+  automationId: "6ae5ad4f6db84f2d75f8c4c9",
+  storedInputs: {
+  "automationId": "6ae5ad4f6db84f2d75f8c4c9",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "op": "{{op}}",
+    "documents": "{{documents}}",
+    "signers": "{{signers}}",
+    "levels": "{{levels}}",
+    "emailSubject": "{{emailSubject}}",
+    "draft": "{{draft}}",
+    "envelopeId": "{{envelopeId}}",
+    "reason": "{{reason}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "op", "documents", "signers", "levels", "emailSubject", "draft", "envelopeId", "reason"],
+} as const
+// <<< callable 6ae5ad4f6db84f2d75f8c4c9

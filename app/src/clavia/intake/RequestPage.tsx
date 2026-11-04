@@ -140,6 +140,7 @@ import {
   useRefreshSummary,
   useRequestSummary,
   useRequest,
+  useCounterpartyRequests,
   useWordFile,
   useOpenInWord,
   SHAREPOINT_NOT_SET_UP,
@@ -182,11 +183,14 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
 import SendForSignatureDialog from './SendForSignatureDialog'
-import { firstPick, isSendable, ourRule, ourSigners, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
-import { sendBindingFor, useSendForSignature } from '@/data/signing'
+import SignaturesTab, { VoidDialog } from './SignaturesTab'
+import { liveEnvelopes, readyToComplete } from './envelopeCard'
+import { canSendOn, deleteBlock, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
+import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
+import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
-type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
+type Tab = 'summary' | 'docs' | 'comments' | 'sign' | 'details' | 'team' | 'activity'
 
 /** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
 type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
@@ -195,6 +199,8 @@ const TABS: [Tab, string][] = [
   ['docs', 'Documents'],
   // only once some document has a thread (proto src/modules-work.js:1743)
   ['comments', 'Comments'],
+  // only once something has been sent for signature (proto src/modules-work.js:1743, "Signatures")
+  ['sign', 'Signatures'],
   ['details', 'Details'],
   ['team', 'Deal Team'],
   ['activity', 'Activity'],
@@ -309,7 +315,7 @@ interface Said {
 const SAID_KINDS = ['reply', 'note']
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
-type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[] }
+type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[]; certificate?: string }
 
 /** One paragraph of a saved comparison, as the reference paints it (`paintComparison`): a
  *  heading stays a heading, and `rqp-rl` gives the struck and new words their tint. */
@@ -382,6 +388,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
       url: v.file_url,
+      certificate: v.certificate_url,
       position: v.position,
       n: v.number,
       approved: v.approved,
@@ -1289,12 +1296,49 @@ export default function RequestPage() {
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
   const mailFrom = settingsRows?.[0]?.outlook
-  // Send for signature (LB-286): open from "Select docs for signature" beside an Out for
-  // signature status. Who signs for us and the service come from Settings › Signing.
+  // Send for signature (LB-286): open from "Select docs for signature" in the header, or from
+  // Send for Signature in a document's ⋯ menu with that document picked, on any open request
+  // (legal-request.r.a-send-starts-two-places-on-any-open-request). Who signs for us and the
+  // service come from Settings › Signing.
   const signing = settingsRows?.[0]?.signing
   const company = typeof settingsRows?.[0]?.company === 'string' && settingsRows[0].company ? settingsRows[0].company : 'your company'
-  const [sigOpen, setSigOpen] = useState(false)
+  // null: closed; otherwise the document it opens with, '' for the one on screen
+  const [sigOpen, setSigOpen] = useState<string | null>(null)
   const { send: sendForSignature } = useSendForSignature()
+  // the counterparty's other requests: the Send dialog starts from its last signer there (S-05)
+  // read on opening, and the dialog waits for it: it takes its first signers once, as it mounts
+  const { data: cpRequests, loading: cpLoading } = useCounterpartyRequests(sigOpen != null ? r?.counterparty_info?.name : undefined)
+  const { run: envelopeAction } = useEnvelopeAction()
+  // Void and edit (spec §10.5): the document whose envelope is being voided, then its new version
+  const [voidEdit, setVoidEdit] = useState<{ d: IntakeDocument; e: LegalEnvelope } | null>(null)
+  /** Send again, for an expired envelope (spec §10.4 "with Resend"): the same documents at the
+   *  same versions to the same signers, as a new envelope with a new link. */
+  const sendAgain = async (e: LegalEnvelope) => {
+    try {
+      await sendForSignature({
+        requestId: r!.id,
+        provider: e.provider || providerOf(signing),
+        documents: (e.docs ?? []).flatMap((x) => (x.documentId && x.v ? [{ documentId: x.documentId, v: x.v }] : [])),
+        signers: (e.signers ?? []).map((s) => ({
+          name: s.who ?? '',
+          title: s.title || undefined,
+          email: s.email ?? '',
+          side: s.side === 'them' ? ('them' as const) : ('us' as const),
+          level: s.side === 'them' ? 0 : 1,
+        })),
+        levels: [
+          { side: 'them', rule: 'all' },
+          { side: 'us', rule: 'all' },
+        ],
+        order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
+      })
+      toast.success('Sent for signature again')
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'It could not be sent again.'))
+    } finally {
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+    }
+  }
   // While an email this request handed to Outlook is still watched (a draft, or replies for 30
   // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
   // within about 2 minutes: read the thread again when the window comes back, and once a minute.
@@ -2631,9 +2675,24 @@ export default function RequestPage() {
     </>
   )
 
+  // EVERYTHING SIGNED (S-30): the assignee or a legal admin is prompted to mark it completed, and
+  // nothing moves it to Done by itself (legal-request.r.legal-closes-a-signed-request-by-hand)
+  const mayWork = canWorkRequest(signedIn, r.assignee_user_id)
+  const readyBanner = readyToComplete(r.legal_status, docs) ? (
+    <div className="rqg-ready" role="status">
+      <span>Everything on this request is signed. {mayWork ? 'Mark it completed when you are ready.' : 'Its assignee marks it completed.'}</span>
+      {mayWork && (
+        <button className="pb-btn pb-btn--primary" type="button" onClick={() => void move(r, 'done')}>
+          Mark as completed
+        </button>
+      )}
+    </div>
+  ) : null
+
   const body: Record<Tab, ReactNode> = {
     summary: (
       <>
+        {readyBanner}
         {summary?.intro && (
           <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
             <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
@@ -2801,6 +2860,21 @@ export default function RequestPage() {
       </aside>
     ),
     details,
+    sign: (
+      <>
+        {readyBanner}
+        <SignaturesTab
+          requestId={r.id}
+          envelopes={r.envelopes}
+          docs={docs}
+          counterparty={cpName ?? 'the other side'}
+          may={mayWork}
+          onChanged={() => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)}
+          onOpen={(docId, v) => openDoc(docId, v)}
+          onSendAgain={sendAgain}
+        />
+      </>
+    ),
     team: (
       <>
         <div className="rqp-people rqp-people--flat">
@@ -2884,11 +2958,12 @@ export default function RequestPage() {
               </button>
               <div className="br-top-r">
                 <StatusButton r={r} className="rqp-stage" chev />
-                {/* LB-286: beside an Out for signature status, as the PM's artifact has it — the way
-                    to pick what goes to the signers. The assignee or a legal admin only, as the
-                    status itself (canWorkRequest), and only while a document may still go. */}
-                {r.legal_status === 'signature' && canWorkRequest(signedIn, r.assignee_user_id) && docs.some(isSendable) && (
-                  <button className="rqp-sigsel" type="button" onClick={() => setSigOpen(true)}>
+                {/* LB-286: beside the status, as the PM's artifact has it — the way to pick what
+                    goes to the signers, on any open request (S-14). The assignee or a legal admin
+                    only (legal-request.r.the-assignee-and-legal-admins-send-and-manage), and only
+                    while a document may still go. */}
+                {canSendOn(r.legal_status) && canWorkRequest(signedIn, r.assignee_user_id) && docs.some(isSendable) && (
+                  <button className="rqp-sigsel" type="button" onClick={() => setSigOpen('')}>
                     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z" />
                     </svg>
@@ -2945,7 +3020,7 @@ export default function RequestPage() {
                   stakeholder on the Deal Team tab is the Follow control (pm:answers.md:89). */}
             </div>
             <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
-              {TABS.filter(([k]) => k !== 'comments' || comments.length > 0 || tab === 'comments').map(([k, label]) => (
+              {TABS.filter(([k]) => (k !== 'comments' || comments.length > 0 || tab === 'comments') && (k !== 'sign' || (r.envelopes?.length ?? 0) > 0 || tab === 'sign')).map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
                 </button>
@@ -3170,31 +3245,56 @@ export default function RequestPage() {
         />
       )}
 
-      {sigOpen && (
+      {voidEdit && (
+        <VoidDialog
+          envelope={voidEdit.e}
+          action="Void and edit"
+          lead="Nobody can sign what went out, and any signatures already given stop counting. The documents unlock, and you choose the new version's file next."
+          onClose={() => setVoidEdit(null)}
+          onVoid={async (reason) => {
+            await envelopeAction({ op: 'void', requestId: r.id, envelopeId: voidEdit.e.id!, provider: voidEdit.e.provider, reason })
+            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+            const pickFile = () => {
+              newVersionFor.current = { d: { ...voidEdit.d, signing: 'voided', locked: false } }
+              newVersionInput.current?.click()
+            }
+            // the browser may refuse a file picker opened this long after the click, so the toast
+            // carries the same step as a button of its own
+            toast.success('Voided. Choose the new version', { action: { label: 'Choose file', onClick: pickFile } })
+            pickFile()
+          }}
+        />
+      )}
+      {sigOpen != null && !cpLoading && (
         <SendForSignatureDialog
           docs={docs}
-          start={firstPick(docs, doc?.id)}
-          them={theirSigners(r.envelopes, r.contact)}
+          start={firstPick(docs, sigOpen || doc?.id)}
+          them={theirSigners(r.envelopes, r.contact, (cpRequests ?? []).filter((x) => x.id !== r.id).flatMap((x) => x.envelopes ?? []))}
           us={ourSigners(signing)}
+          editUs={!!signedIn.userId && signedIn.userId === r.assignee_user_id}
+          members={people.users}
+          openComments={(id) => unresolvedComments(threadsOn(id))}
           counterparty={cpName ?? 'The other side'}
           company={company}
           provider={providerOf(signing)}
           connected={sendBindingFor(providerOf(signing)) != null}
           short={(d) => shortTitle(d, cpName)}
-          onClose={() => setSigOpen(false)}
+          onClose={() => setSigOpen(null)}
           onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => {
             await sendForSignature({
               requestId: r.id,
               provider: providerOf(signing),
               documents: picked.map((p) => ({ documentId: p.docId, v: p.v })),
-              // their side signs first (level 0), then ours (spec 10: counterparty first, us after)
+              // their side on level 0 and ours on level 1 is how the automations group signers; it
+              // is no product rule (S-16) and nothing on screen promises an order
               signers: [
                 ...them.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'them' as const, level: 0 })),
                 ...us.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'us' as const, level: 1 })),
               ],
               levels: [
                 { side: 'them', rule: 'all' },
-                { side: 'us', rule: ourRule(signing) },
+                // every signer must sign (S-17): no "any one of them" in Part 1
+                { side: 'us', rule: 'all' },
               ],
               order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
             })
@@ -3352,6 +3452,9 @@ export default function RequestPage() {
                     key: 'upload',
                     lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
                     name: 'Upload a New Version',
+                    // the same stop as the ⋯ menu's: none while it is out, none once signed (S-27, S-29)
+                    disabled: !!newVersionBlock(md, r.envelopes),
+                    why: newVersionBlock(md, r.envelopes) ?? undefined,
                     run: () => {
                       newVersionFor.current = { d: md }
                       newVersionInput.current?.click()
@@ -3447,12 +3550,35 @@ export default function RequestPage() {
                     {
                       label: 'Upload a New Version',
                       icon: 'files' as const,
+                      disabled: !!newVersionBlock(d, r.envelopes),
+                      why: newVersionBlock(d, r.envelopes) ?? undefined,
                       run: () => {
                         newVersionFor.current = { d }
                         newVersionInput.current?.click()
                       },
                     },
+                    // VOID AND EDIT (spec §10.5, S-29's one way through): voids the envelope
+                    // carrying it, with a reason, then opens the new version's file picker
+                    ...(d.signing === 'out' && canWorkRequest(signedIn, r.assignee_user_id)
+                      ? (() => {
+                          const e = liveEnvelopes(r.envelopes).find((x) => x.docs?.some((y) => y.documentId === d.id))
+                          return e ? [{ label: 'Void and Edit', icon: 'rename' as const, run: () => setVoidEdit({ d, e }) }] : []
+                        })()
+                      : []),
                   ]),
+              // SEND FOR SIGNATURE (LB-286), the second place a send starts (S-13): the dialog
+              // opens with this document picked. Same people and statuses as the header button.
+              ...(canSendOn(r.legal_status) && canWorkRequest(signedIn, r.assignee_user_id)
+                ? [
+                    {
+                      label: 'Send for Signature',
+                      icon: 'sign' as const,
+                      disabled: !!sendMenuBlock(d),
+                      why: sendMenuBlock(d) ?? undefined,
+                      run: () => setSigOpen(d.id),
+                    },
+                  ]
+                : []),
               // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu
               ...(COMPARE_IN_VERSION_MENU && legal ? [{ label: 'Compare', icon: 'compare' as const, run: () => openCompare(d, d.versions.length - 1) }] : []),
               // RENAME takes the anchor the menu was pressed from, because the menu itself is
@@ -3472,10 +3598,11 @@ export default function RequestPage() {
                     run: () => setVerRenameMode({ d, anchor: menu.anchor }),
                   }] as MenuEntry[])
                 : []),
-              // asks first (LB-329); the dialog runs doDeleteDoc. A Legal role's only, as the
+              // asks first (LB-329); the dialog runs doDeleteDoc. Off while the document is out for
+              // signature or signed (legal-request.r.an-envelope-out-blocks-delete-and-new-versions). A Legal role's only, as the
               // server checks (legal-document.delete.r.only-legal-may-delete).
               ...(legal
-                ? ([{ rule: true }, { label: 'Delete', icon: 'trash' as const, danger: true, run: () => setConfirmDeleteDoc(d) }] as MenuEntry[])
+                ? ([{ rule: true }, { label: 'Delete', icon: 'trash' as const, danger: true, disabled: !!deleteBlock(d), why: deleteBlock(d) ?? undefined, run: () => setConfirmDeleteDoc(d) }] as MenuEntry[])
                 : []),
             ]
           })())}
@@ -3521,7 +3648,16 @@ export default function RequestPage() {
             // name the thread and the requester's replies, which a bare "Delete Request"
             // does not — that text is in the dialog, not here.
             ...(mayDelete
-              ? ([{ rule: true }, { label: 'Delete Request', icon: 'trash', danger: true, run: () => setConfirmDelete(true) }] as MenuEntry[])
+              ? ([{ rule: true },
+                  {
+                    label: 'Delete Request',
+                    icon: 'trash',
+                    danger: true,
+                    // S-29: not while a signature request is out; it is voided first
+                    disabled: liveEnvelopes(r.envelopes).length > 0,
+                    why: liveEnvelopes(r.envelopes).length > 0 ? 'A signature request is out. Void it on the Signatures tab first.' : undefined,
+                    run: () => setConfirmDelete(true),
+                  }] as MenuEntry[])
               : []),
           ]}
         />
