@@ -84,13 +84,13 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
-#### legal-document.add.r.refuses-a-deleted-document-or-a-comparison · No version goes on a deleted document or on a comparison
-**If** the document a new version is put on has been deleted, or is a comparison, **then the system shall** refuse and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
+#### legal-document.add.r.refuses-a-deleted-document · No version goes on a deleted document
+**If** the document a new version is put on has been deleted, **then the system shall** refuse and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
 
 ```rule
-id: legal-document.add.r.refuses-a-deleted-document-or-a-comparison
+id: legal-document.add.r.refuses-a-deleted-document
 ears: unwanted
-uses: [legal-document.f.removed, legal-document.f.kind, legal-document.f.request-id]
+uses: [legal-document.f.removed, legal-document.f.request-id]
 cases: [outside]
 states: [legal-document.s.removed]
 status: today
@@ -99,10 +99,43 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a comparison is read-only: it takes no new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "that document was deleted"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "which request? give requestId (or the documentId of one of its documents)"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "nothing to add: give templateKey or file"
 ```
+
+Until 2026-11-04 this rule also refused a comparison. That half was the code's own behaviour with no
+PM decision behind it, and the PM ruled the other way: see the next rule.
+
+#### legal-document.add.r.a-comparison-takes-new-versions · A comparison takes new versions like any document
+**The system shall** take a new version on a comparison document exactly as on any other document — the same upload, the same naming, the same Version line — and **shall not** refuse one for its kind.
+
+```rule
+id: legal-document.add.r.a-comparison-takes-new-versions
+ears: ubiquitous
+uses: [legal-document.f.kind, legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.add.x.a-docx-is-the-next-version]
+proofs: []
+sources:
+  - pm:request-2026-11-04-comparisons-stay-editable.md "keep comparisons editable"
+  - pm:answers.md "a comparison takes new versions and is edited like any document"
+```
+
+**Ruled against the code.** The deployed automation still refuses it — `Legal Document | Add`
+answers in its own words and writes nothing
+(`be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a comparison is read-only: it takes no new version"`)
+— and the PM ruled with that refusal in front of her, so the refusal is a
+gap for the developers to close, not the rule: the same shape as
+q.obj-lb-request-delete-code-soft-deletes. `f.2026-11-04-comparison-still-refused-a-new-version` in
+`prd-work/findings.md` is the row the developers work from. What the ruling did not settle is in
+q.legal-document-comparisons-stay-editable's answer: who may edit a comparison is the same as any
+document, and the generated redline does not regenerate — a comparison's later versions are
+whatever a person saves, the mechanics the developers'.
 
 ## 3. Examples
 
@@ -137,16 +170,17 @@ proof: none
 
 ```example
 id: legal-document.add.x.a-docx-is-the-next-version
-rules: [legal-document.add.r.a-file-becomes-a-document-or-the-next-version, legal-document.add.r.refuses-a-deleted-document-or-a-comparison]
+rules: [legal-document.add.r.a-file-becomes-a-document-or-the-next-version, legal-document.add.r.refuses-a-deleted-document, legal-document.add.r.a-comparison-takes-new-versions]
 case: outside
 states: [legal-document.s.live]
 given:
   - the Northwind NDA on RQ-1052 has two versions, and a comparison of them sits beside it
-when: Ana picks Upload a New Version on the NDA with Northwind-NDA-v3.docx and uploads it as Northwind's markup, then tries the same on the comparison
+when: Ana picks Upload a New Version on the NDA with Northwind-NDA-v3.docx and uploads it as Northwind's markup, then does the same on the comparison with Northwind-NDA-marked.docx
 then:
   - the NDA gets version 3, named as Northwind's markup, and one Version line goes on the thread
-  - the comparison refuses: it takes no new version, and nothing is written
-  - read back: the NDA's version badge on the Documents tab, opened next, reads v3, and the comparison still has no new version
+  - the comparison gets its next version the same way, with its own Version line
+  - today the deployed automation refuses the comparison and writes nothing, which is the gap and not the rule
+  - read back: the NDA's version badge on the Documents tab, opened next, reads v3
 proof: none
 ```
 
@@ -202,6 +236,19 @@ door: two-way
 who: Aashima Chopra
 status: answered
 answer: keep .docx only (pm:answers.md "keep .docx only, as decided"); the tile and the server stay as they are
+```
+
+```question
+id: q.legal-document-comparisons-stay-editable
+blocks: [legal-document.add.r.a-comparison-takes-new-versions]
+ask: The book carried "A comparison is read-only: it takes no new version" as a today rule, sourced from the backend alone — the code's own behaviour with no PM decision behind it. Is a comparison read-only, or does it take new versions like any document?
+options: [keep comparisons editable: a comparison takes new versions and is edited like any document, and the code's refusal becomes a gap for the developers; keep comparisons read-only, and the code's refusal becomes the decided rule]
+recommended: keep comparisons read-only, and the code's refusal becomes the decided rule
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: keep comparisons editable — pm:request-2026-11-04-comparisons-stay-editable.md "keep comparisons editable, make it my ruling" and pm:answers.md "a comparison takes new versions and is edited like any document". Not the recommended option, and ruled with the code's refusal in front of her, so the refusal is the developers' gap (f.2026-11-04-comparison-still-refused-a-new-version in prd-work/findings.md). She did not say who may edit one — the same people as any document, no special rule — or that the generated redline regenerates: it does not, a comparison's later versions are whatever a person saves, the mechanics the developers'. Carried by legal-document.add.r.a-comparison-takes-new-versions
 ```
 
 ```question

@@ -26,7 +26,7 @@ The store declares 13 fields, every one of them optional.
 |---|---|---|---|---|---|---|---|---|
 | legal-document.f.request-id | request | `requestId` | id | no | no | legal-document.l.request | the request this document hangs off. Declared a foreign key to the request object, and the constraint is switched off, so a key with no row behind it is stored without complaint | be:entities/ENTITY_TYPE/legal_document_5.json "requestId" · be:entities/ENTITY_TYPE/legal_document_5.json "foreignKeyConstraintEnforced" |
 | legal-document.f.title | title | `title` | text | no | no | n/a: not an id | what the document is called in the request's document list. For a template draft it is the template's own title; for an uploaded file it is the file name with its extension taken off | be:entities/ENTITY_TYPE/legal_document_5.json "title" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "title = doc.title ? str(doc.title) : fname.replaceAll" |
-| legal-document.f.kind | kind | `kind` | choice | no | no | n/a: not an id | whether the row is a document or a comparison of two of them; the closed list is on [kinds-legal-document-kind.md](../kinds-legal-document-kind.md). A comparison is read-only: it takes no new version | be:entities/ENTITY_TYPE/legal_document_5.json "kind" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a comparison is read-only: it takes no new version" |
+| legal-document.f.kind | kind | `kind` | choice | no | no | n/a: not an id | whether the row is a document or a comparison of two of them; the closed list is on [kinds-legal-document-kind.md](../kinds-legal-document-kind.md). A comparison takes new versions like any document (legal-document.add.r.a-comparison-takes-new-versions, the PM's 2026-11-04 ruling); the add automation still refuses one today, the developers' gap | be:entities/ENTITY_TYPE/legal_document_5.json "kind" · pm:request-2026-11-04-comparisons-stay-editable.md "keep comparisons editable" |
 | legal-document.f.source | whose it is | `source` | text | no | no | n/a: not an id | whose paper the document is, as one of three words the code writes: `ours`, `theirs` or `clavia`. The object titles the column Source and declares no list, so nothing stops a fourth word being stored. A template draft is Clavia's, an upload follows the request's own paper | be:entities/ENTITY_TYPE/legal_document_5.json "source" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "source: whose, shared: false, currentVersion: 1, locked: false, removed: false" · fe:data/intakeRecords.ts "whose it is: ours \| theirs \| clavia" |
 | legal-document.f.shared | shared with the requester | `shared` | bool | no | no | n/a: not an id | a column nothing uses. It was declared to mean that the person who asked may see this document on their own page, and the PM dropped the idea of sharing whole on 2026-10-30: everyone on a request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document). The column stays declared and stays among the columns a query may filter on, and no reader, no writer and no rule in this book turns on it. Every row is still created false | be:entities/ENTITY_TYPE/legal_document_5.json "Shared with the requester" · be:entities/ENTITY_TYPE/legal_document_5.json "shared" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "shared: false" · pm:answers.md "legal_document.shared becomes a column nothing uses" |
 | legal-document.f.current-version | current version | `currentVersion` | number | no | no | n/a: not an id | which numbered version in `versions` is the one being worked on; it is set to the new version's own number each time one is saved | be:entities/ENTITY_TYPE/legal_document_5.json "currentVersion" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "fieldName: 'properties.currentVersion', setValue: n" |
@@ -116,7 +116,7 @@ None: a condition is a test several rules share, and the six rules below share n
 
 ## 9. Always-true rules
 
-The first four rules here are the PM's answers of 2026-10-30 to four one-way doors on this record. When they were written not one of them was what the code does; since LB-85 the first one is, because the requester's page reads every document on the request, and the other three still each name the gap beneath them, kept as a row in `prd-work/findings.md`. The last two are the owner's answer of the same day on which files a document may be (LB-192, [dec.2026-10-30.documents-are-docx-only](../../decisions/dec.2026-10-30.documents-are-docx-only.md)), a two-way door; the server and the screen both do them today.
+The first four rules here are the PM's answers of 2026-10-30 to four one-way doors on this record. When they were written not one of them was what the code does; since LB-85 the first one is, because the requester's page reads every document on the request, and the other three still each name the gap beneath them, kept as a row in `prd-work/findings.md`. The next two are the owner's answer of the same day on which files a document may be (LB-192, [dec.2026-10-30.documents-are-docx-only](../../decisions/dec.2026-10-30.documents-are-docx-only.md)), a two-way door; the server and the screen both do them today. The last is the PM's ruling of 2026-11-05 on what a comparison is made of, which the code does not do yet.
 
 #### legal-document.r.everyone-on-the-request-sees-every-document · Everyone on a request sees every document on it, draft or not
 **The system shall** show every document on a request to everyone who is on that request, with no document ever marked or held back, so reaching the request is the whole of what decides who reads a draft.
@@ -251,6 +251,50 @@ proofs: []
 sources:
   - pm:answers.md "documents already stored that are not a .docx stay listed and downloadable as they are"
   - pm:answers.md "only new uploads and new versions are restricted, so nothing stored is changed or deleted"
+```
+
+#### legal-document.r.a-comparison-is-born-as-tracked-changes · A comparison's differences are Word tracked changes
+**When** a comparison is created, **the system shall** store it as a Word document whose differences are tracked changes, so Open in Word shows each difference as a change to accept or reject, and the person edits the document there like any document (legal-document.add.r.a-comparison-takes-new-versions).
+
+```rule
+id: legal-document.r.a-comparison-is-born-as-tracked-changes
+ears: event
+uses: [legal-document.f.kind, legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.x.a-comparison-opens-in-word-as-tracked-changes]
+proofs: []
+sources:
+  - pm:request-2026-11-05-comparison-redline-is-tracked-changes.md "should have tracked change which can be opened in word and edited"
+  - pm:answers.md "a comparison carries its differences as tracked changes in the stored Word file"
+```
+
+**Ruled against the code.** Since LB-194 a comparison is saved as a Word file, but the file carries
+its differences as coloured ink — strikethrough and underline on the marks — not as tracked changes
+(`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_7.json "a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep"`), so
+nothing in it can be accepted or rejected in Word. That is the developers' gap,
+`f.2026-11-05-comparison-redline-is-ink-not-tracked-changes` in `prd-work/findings.md`, beside the
+2026-11-04 editable ruling's row. What the ruling did not settle is in
+q.legal-document-a-comparison-is-tracked-changes's answer: how the tracked-changes .docx is
+produced is the developers', and what is done to it in Word comes back as a new version through the
+per-version sync like any edit.
+
+```example
+id: legal-document.x.a-comparison-opens-in-word-as-tracked-changes
+rules: [legal-document.r.a-comparison-is-born-as-tracked-changes]
+case: n/a: an always-true rule, not a case
+states: [legal-document.s.live]
+given:
+  - Ana compares v2 with v3 of the Northwind NDA and keeps the comparison as its own document
+when: she picks Open in Word on the comparison
+then:
+  - Word opens the stored file with every difference as a tracked change — v3's new words as insertions, v2's lost words as deletions
+  - she accepts some, rejects one and types a sentence, and what she did comes back as the comparison's next version, like any edit
+  - today the stored file carries the differences as coloured ink instead, with nothing to accept or reject, which is the gap and not the rule
+proof: none
 ```
 
 ```example
@@ -525,4 +569,17 @@ who: Vinay Khatri, for the PM
 status: answered
 answer: the first option — pm:answers.md "also show here compare take reference form clavia main"
 level: main
+```
+
+```question
+id: q.legal-document-a-comparison-is-tracked-changes
+blocks: [legal-document.r.a-comparison-is-born-as-tracked-changes]
+ask: A comparison is saved as a Word file whose differences are coloured ink — strikethrough and underline on the marks — so Word shows a picture of the redline and nothing in it can be accepted or rejected. Should a comparison's differences be real Word tracked changes instead?
+options: [yes: the stored file carries the differences as tracked changes, so Open in Word shows each as a change to accept or reject and the document is edited there like any document; no: the ink is enough, and the comparison is read in Word rather than worked in]
+recommended: no: the ink is enough, and the comparison is read in Word rather than worked in
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, tracked changes — pm:request-2026-11-05-comparison-redline-is-tracked-changes.md "should have tracked change which can be opened in word and edited" and pm:answers.md "a comparison carries its differences as tracked changes in the stored Word file". Not the recommended option. The ink the code writes today is the developers' gap (f.2026-11-05-comparison-redline-is-ink-not-tracked-changes in prd-work/findings.md). She did not say how the tracked-changes .docx is produced — the mechanics are the developers' — or that Word's accepts and rejects need a new path back: they come as a new version through the per-version sync like any edit. Carried by legal-document.r.a-comparison-is-born-as-tracked-changes
 ```

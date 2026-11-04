@@ -34,8 +34,10 @@ may_change_if: the PM team asks for a version on every save, or for edits to wai
 read from, and a version, once made, is kept. So a person decided it, not an agent.
 
 **Typed into, not opened for editing.** As in the reference's document artifact: the newest version's
-paragraphs are editable where they stand, with no Edit, Save or Cancel button. An older version, a
-comparison, and a document out for signature stay read only, and say why.
+paragraphs are editable where they stand, with no Edit, Save or Cancel button. An older version and
+a document out for signature stay read only, and say why. (A comparison did too when this was
+decided; on 2026-11-04 the PM ruled comparisons editable like any document —
+q.legal-document-comparisons-stay-editable.)
 
 **Saving is not a version.** What is typed changes the live doc only. Nothing is added to the
 document's versions and no Activity line is written until someone picks Save as Version, which is
