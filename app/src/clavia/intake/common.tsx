@@ -54,6 +54,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import teams from '@/clavia/icons/brand/teams.svg'
 import slack from '@/clavia/icons/brand/slack.svg'
@@ -705,31 +706,18 @@ export function StatusButton({
           onPick={(k) => pick(k as RequestStatus)}
         />
       )}
+      {/* the house confirm (ClaviaConfirm, the prototype's pbConfirm), as every other "are you
+          sure" in the app is drawn (LB-438) */}
+      {back && (
+        <ClaviaConfirm
+          title={`Move ${r.request_key} back to ${statusLabel(back, r.pipeline)}?`}
+          lead={`It is ${statusLabel(st, r.pipeline)}${r.stage ? `, at ${r.stage}` : ''}. This moves it back${back === 'new' ? ' to the start' : ' to an earlier stage'}.`}
+          action="Move it back"
+          onConfirm={() => void move(r, back)}
+          onClose={() => setBack(null)}
+        />
+      )}
       {cancelAsk && <CancelWithEnvelopes r={r} onClose={() => setCancelAsk(false)} onCancelled={() => void move(r, 'cancelled')} />}
-      <AlertDialog open={!!back} onOpenChange={(o) => !o && setBack(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Move {r.request_key} back to {back ? statusLabel(back, r.pipeline) : ''}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              It is {statusLabel(st, r.pipeline)}{r.stage ? `, at ${r.stage}` : ''}. This moves it back
-              {back === 'new' ? ' to the start' : ' to an earlier stage'}.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep it where it is</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (back) void move(r, back)
-                setBack(null)
-              }}
-            >
-              Move it back
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   )
 }

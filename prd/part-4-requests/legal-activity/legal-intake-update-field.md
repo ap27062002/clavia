@@ -521,7 +521,8 @@ sources:
 whether the item chosen would send the request back and asks first when it would
 (`fe:clavia/intake/common.tsx "if (movesBack(r, k)) setBack(k)"`,
 `fe:data/intakeRecords.ts "export function movesBack("`), so nothing is written until the person
-goes on. The run itself still allows a backwards move without comment, because it holds no order for
+goes on. The question is drawn in the app's own confirm, the one every other "are you sure" uses,
+with Cancel and Move it back (LB-438; `fe:clavia/intake/common.tsx "<ClaviaConfirm"`). The run itself still allows a backwards move without comment, because it holds no order for
 its statuses; that is the right division, since a warning is something a person sees and an
 automation called from the agent has nobody to warn. What the menu asks about is a move to New from
 any other status, whatever the stage, and otherwise a status whose rung on **this request's own
