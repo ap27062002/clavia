@@ -44,14 +44,16 @@ html:has(.word-pane) body {
   font-weight: 400;
   color: var(--word-pane-text);
 }
-/* 12px, as wide as the pane allows: in a 350px pane it breaks after "redrafted", as the UnifyApps
-   add-in's does; 14px in 300px broke after "flagged and" (LB-235). */
+/* 13/20 in a dark grey, measured off QA's screenshot of the UnifyApps add-in (LB-235, 2026-11-03):
+   its first line, "…flagged and redrafted", is 316px of ink and its lines are 20px apart; its ink
+   is #434343 where the title's is the same near-black as ours. 12/18 at 60% black read small and
+   faint, and a 320px cap pushed "redrafted" to the second line, which the reference never does. */
 .word-pane .word-greeting-subtitle {
-  max-width: 320px;
+  max-width: 340px;
   font-family: Spectral, serif;
-  font-size: 12px;
-  line-height: 18px;
-  color: rgb(0 0 0 / 0.6);
+  font-size: 13px;
+  line-height: 20px;
+  color: #434343;
 }
 
 /* The tab bar at the foot of the pane (LB-198, LB-245), as the UnifyApps add-in draws it: each tab
@@ -282,6 +284,14 @@ html:has(.word-pane) body {
   padding-inline: 16px;
   box-sizing: border-box;
   max-width: 100%;
+}
+
+/* The selection chip's tooltip (LB-353): near-black, as the UnifyApps add-in draws it. The SDK
+   gives it `bg-solid-primary` (#1c1c1c here, and its arrow already uses it with !important), but
+   that utility sits under :where(), so Joy's own Tooltip rule, injected later, wins with its
+   neutral solid fallback, the slate #636b74. Two classes under the pane beat Joy's one. */
+.word-pane .MuiTooltip-root.bg-solid-primary {
+  background-color: var(--bg-solid-primary, #1c1c1c);
 }
 
 /* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
