@@ -2,11 +2,11 @@
 // document, any version — and keep the redline as a new document beside the others, or, when
 // both sides are the same document, as its next version.
 //
-// WIRED, AND HIDDEN (LB-194). The version menu opens it behind `COMPARE_IN_VERSION_MENU` in
-// RequestPage, which is off: `onRun` reaches `Legal Document | Compare`
-// (`6add049d4c0e205463f2d4de`) through `useCompareDocuments`, and that automation reads both
-// sides' text through `/api/doc`, so its text mode is blocked by LB-76 — every run on orbit UAT
-// refuses until both sides have an editable doc. `compareRun.ts` turns the two sides into the automation's input.
+// ON SINCE 2026-11-03 (LB-194, LB-76). The version menu and a document's ⋯ menu open it, for the
+// legal side: `onRun` reaches `Legal Document | Compare` (`6add049d4c0e205463f2d4de`) through
+// `useCompareDocuments`, and that automation reads both sides' text through `/api/doc`, so a
+// version added before editing was ready (no editable doc) cannot be a side.
+// `compareRun.ts` turns the two sides into the automation's input.
 //
 // The reference's last picker row, "Upload a document", is not here yet: an upload from inside
 // the dialog needs the request page's add-document flow to hand back the new document.
@@ -40,7 +40,10 @@ export const isRedlineVersion = (v: DocVersion) => !!v.cmp || ((v as { redline?:
 export const isComparisonDoc = (d: IntakeDocument) => d.versions.length > 0 && d.versions.every(isRedlineVersion)
 
 /** The places in a document's list a compare can use: every version that is not a redline. */
-const usable = (d: IntakeDocument | undefined) => (d ? d.versions.flatMap((v, k) => (isRedlineVersion(v) ? [] : [k])) : [])
+// a side needs text Compare can read: not a comparison, and an editable doc behind it (a version
+// added before editing was ready, or a PDF, has none and would only be refused after the dialog closed)
+const usable = (d: IntakeDocument | undefined) =>
+  d ? d.versions.flatMap((v, k) => (isRedlineVersion(v) || !d.artifactId || v.hasText === false ? [] : [k])) : []
 
 /** Every version a compare can start from: one of these short of two, and there is nothing to compare. */
 export const comparableVersions = (docs: IntakeDocument[]): Side[] => docs.flatMap((d, di) => usable(d).map((k) => ({ di, k })))
@@ -202,8 +205,10 @@ export default function CompareDialog({
   const nextV = db.versions.length + 1
   const autoName = same ? `${short(db)} — v${a.k + 1} vs v${b.k + 1}` : `${short(da)} v${a.k + 1} vs ${short(db)} v${b.k + 1}`
   const autoVer = `Redline of v${a.k + 1} and v${b.k + 1}`
-  // a different document can't become this one's version
-  const as = !same && asVersion ? null : asVersion
+  // a different document can't become this one's version, and nor can one out for signature,
+  // signed, or open in Word right now: a redline would become its working version under them
+  const held = !!(db.locked || db.editor)
+  const as = (!same || held) && asVersion ? null : asVersion
   const can = as !== null && !samePick(a, b) && !!(as ? (ver ?? autoVer).trim() : (name ?? autoName).trim())
 
   const run = () => {
@@ -356,8 +361,12 @@ export default function CompareDialog({
             {radio(
               true,
               'New version',
-              same ? `Creates v${nextV} of ${short(db)}, with the changes tracked. It becomes the working version.` : 'Only when both sides are the same document.',
-              !same,
+              !same
+                ? 'Only when both sides are the same document.'
+                : held
+                  ? `${short(db)} is ${db.locked ? 'out for signature or signed' : 'open in Word'}, so a redline cannot become its version.`
+                  : `Creates v${nextV} of ${short(db)}, with the changes tracked. It becomes the working version.`,
+              !same || held,
             )}
             <div className="mx-cmp-more" hidden={as !== true}>
               <label className="mx-cmp-more">

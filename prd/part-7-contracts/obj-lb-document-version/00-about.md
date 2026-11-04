@@ -88,7 +88,7 @@ sources:
   - fe:data/contracts.ts "keeps no text on its versions, only the file"
 ```
 
-The screen draws the clauses one by one instead when the review clauses hold text of their own (obj-lb-contract-review-clause.r.the-version-text-is-one-block). Turning a .docx into text needs the Doc API, which answers 404 on this tenant (fe:clavia/intake/CompareDialog.tsx "is blocked by LB-76"). So a contract opened from a legal request can be redlined only once some version row here holds its text.
+The screen draws the clauses one by one instead when the review clauses hold text of their own (obj-lb-contract-review-clause.r.the-version-text-is-one-block). Turning a .docx into text needs the Doc API, which answers on this tenant since 2026-11-03 (fe:clavia/intake/CompareDialog.tsx "that automation reads both sides' text through `/api/doc`"). So a contract opened from a legal request can be redlined only once some version row here holds its text.
 
 ```example
 id: obj-lb-document-version.x.a-contract-from-a-legal-request

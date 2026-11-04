@@ -4,15 +4,15 @@
 // no Edit button, no Save, no Cancel, no bar over the page. The whole page is one editable
 // surface, drawn in the Word file's own look — a paragraph not yet edited is drawn from the
 // file's runs (`docxRuns.ts`), so its bold, italics and sizes are on the page, and words typed
-// next to them take them on. Enter starts a new paragraph and Backspace joins two. Selecting
-// words brings up the reference's small toolbar over them: bold, italic, underline,
-// strikethrough, a bulleted list and a link. Images are not edited (asked 2026-11-03: text only).
+// next to them take them on (asked 2026-11-04: the styles around the caret bleed into what is
+// typed). Enter starts a new paragraph and Backspace joins two. There is no formatting toolbar:
+// the reference's request page has none. Images are not edited (asked 2026-11-03: text only).
 //
 // The words save to the document's live doc a moment after the typing stops: each block whose
 // words changed is replaced, a block that was emptied is deleted, and a split block becomes
 // several (`planSave`). Every op carries the block's revision and hash as read, so when someone
 // else changed the same block first the service refuses it and the reader chooses whose words
-// stay. Freezing the words as a version is the version menu's Save as Version.
+// stay. Versions come from uploads and from Word; the live doc is always the newest words.
 //
 // The markdown is tenant data: `blockToHtml` escapes everything it does not turn into one of a
 // handful of tags, so a document cannot put script or markup of its own on the page.
@@ -36,7 +36,14 @@ import {
 } from '@/data/liveDocMd'
 import { failureMessage } from '@/data/callable'
 import { toast } from 'sonner'
+import { LoaderCircle } from 'lucide-react'
 import { readDocxParas, type DocxPara } from '@/clavia/intake/docxRuns'
+
+/**
+ * The leave-save of an editor that just closed, per live doc: an editor opened on the same doc
+ * (a new version arrived, the reader came back) waits for it before reading the words.
+ */
+const leaving = new Map<string, Promise<unknown>>()
 
 /** How long the typing has to stop before the words are saved. */
 const SAVE_AFTER_MS = 1200
@@ -44,7 +51,7 @@ const SAVE_AFTER_MS = 1200
 export interface LiveDocHandle {
   /** Saves what is typed and not saved yet; true when nothing is left unsaved. */
   flush: () => Promise<boolean>
-  /** The live doc's revision as last read or written: Save as Version skips one it already froze. */
+  /** The live doc's revision as last read or written. */
   revision: () => number
 }
 
@@ -67,7 +74,8 @@ type Status =
   | { k: 'failed'; why: string }
   /** the words are lost: nothing to try again */
   | { k: 'lost'; why: string }
-  | { k: 'conflict'; ids: string[] }
+  /** `gone`: a clashing paragraph was removed by someone else, so only their version can stand */
+  | { k: 'conflict'; ids: string[]; gone?: boolean }
 
 const pageEls = (root: HTMLElement): HTMLElement[] =>
   Array.from(root.childNodes).flatMap((n) => {
@@ -135,6 +143,7 @@ export default function LiveDocEditor({
   pageRef,
   handle,
   onActivity,
+  onSaveLine,
 }: {
   artifactId: string
   /** the legal_document row: who last edited it, and its Activity line, are recorded on it */
@@ -146,6 +155,8 @@ export default function LiveDocEditor({
   handle?: Ref<LiveDocHandle>
   /** an edit was recorded: the Activity tab is read again */
   onActivity?: () => void
+  /** the quiet save line ("Saving…", "Saved" or nothing), for the page to show in its header */
+  onSaveLine?: (line: string) => void
 }) {
   const { callDoc } = useDocApi()
   const { recordEdit } = useRecordEdit()
@@ -157,12 +168,23 @@ export default function LiveDocEditor({
   const [status, setStatus] = useState<Status>({ k: 'idle' })
   const [epoch, setEpoch] = useState(0)
 
+  // the save line lives in the page's header, beside the document's own controls
+  const saveLine = status.k === 'saving' ? 'Saving…' : status.k === 'saved' ? 'Saved' : ''
+  const reportLine = useRef(onSaveLine)
+  reportLine.current = onSaveLine
+  useEffect(() => {
+    reportLine.current?.(saveLine)
+  }, [saveLine])
+  useEffect(() => () => reportLine.current?.(''), [])
+
   const root = useRef<HTMLDivElement | null>(null)
   const html = useRef('')
   const base = useRef<BaseBlock[]>([])
   const revision = useRef(0)
   // blocks in a clash: left out of every save until the reader picks whose words stay
   const held = useRef<Set<string>>(new Set())
+  // the held paragraphs someone else removed: their words cannot be kept over a paragraph that is gone
+  const gone = useRef<Set<string>>(new Set())
   const dirty = useRef(false)
   const timer = useRef<number | undefined>(undefined)
   const saving = useRef<Promise<boolean> | null>(null)
@@ -205,6 +227,7 @@ export default function LiveDocEditor({
   const reload = useCallback(async () => {
     setLoad({ k: 'loading' })
     try {
+      await leaving.get(artifactId)?.catch(() => undefined)
       const [full, outlineBody, paras] = await Promise.all([
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}` }),
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }),
@@ -221,6 +244,7 @@ export default function LiveDocEditor({
       // the md each block reads back as is taken from the page once it is drawn (below)
       base.current = blocks.map((b) => ({ id: b.id, hash: hashes.get(b.id) ?? '', md: '' }))
       held.current = new Set()
+      gone.current = new Set()
       dirty.current = false
       stale.current = false
       setEpoch((n) => n + 1)
@@ -281,7 +305,7 @@ export default function LiveDocEditor({
     const ops = plan.body.ops.filter((_, i) => keep[i])
     const sent = plan.sent.filter((_, i) => keep[i])
     if (!ops.length) {
-      setStatus(held.current.size ? { k: 'conflict', ids: [...held.current] } : { k: 'saved' })
+      setStatus(held.current.size ? { k: 'conflict', ids: [...held.current], gone: [...held.current].some((id) => gone.current.has(id)) } : { k: 'saved' })
       return held.current.size === 0
     }
     const run = (async () => {
@@ -296,13 +320,17 @@ export default function LiveDocEditor({
         const clashes: string[] = []
         const refusals: string[] = []
         const written = new Set<string>()
+        let hashesRead = true
         let realign = false
         sent.forEach((s, i) => {
           const r = results[i] ?? {}
           if (r.ok !== true) {
             const reason = typeof r.refused === 'string' ? r.refused : 'no_answer'
             // a paragraph someone else changed or removed first is a clash for the reader to settle
-            if (s.id && (isConflict(reason) || /not.?found|missing|gone/i.test(reason))) clashes.push(s.id)
+            if (s.id && /not.?found|missing|gone/i.test(reason)) {
+              clashes.push(s.id)
+              gone.current.add(s.id)
+            } else if (s.id && isConflict(reason)) clashes.push(s.id)
             else refusals.push(reason)
             return
           }
@@ -331,7 +359,15 @@ export default function LiveDocEditor({
           ids.forEach((id) => base.current.push({ id, hash: '', md: '\u0000changed' }))
           realign = true
         })
-        if (written.size) {
+        try {
+          await readHashes(written)
+        } catch {
+          // the words are written; their guards are read again before the next save
+          stale.current = true
+          hashesRead = false
+        }
+        // recorded with the revision after the save, so not when that could not be read
+        if (written.size && hashesRead) {
           recordEdit({ documentId, revision: revision.current }).then(
             () => activity.current?.(),
             (failure) => {
@@ -340,12 +376,6 @@ export default function LiveDocEditor({
             },
           )
         }
-        try {
-          await readHashes(written)
-        } catch {
-          // the words are written; their guards are read again before the next save
-          stale.current = true
-        }
         if (realign) {
           dirty.current = true
           window.clearTimeout(timer.current)
@@ -353,7 +383,7 @@ export default function LiveDocEditor({
         }
         clashes.forEach((id) => held.current.add(id))
         if (held.current.size) {
-          setStatus({ k: 'conflict', ids: [...held.current] })
+          setStatus({ k: 'conflict', ids: [...held.current], gone: [...held.current].some((id) => gone.current.has(id)) })
           return false
         }
         if (refusals.length) {
@@ -396,17 +426,23 @@ export default function LiveDocEditor({
   saveNow.current = save
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty.current) e.preventDefault()
+      if (dirty.current || saving.current) e.preventDefault()
     }
     window.addEventListener('beforeunload', warn)
     return () => {
       window.removeEventListener('beforeunload', warn)
       window.clearTimeout(timer.current)
-      if (dirty.current)
-        void saveNow.current().then((ok) => {
+      if (dirty.current) {
+        const last = saveNow.current()
+        leaving.set(artifactId, last)
+        void last.then((ok) => {
           // the page is gone: the only place left to say the last words did not save
           if (!ok) toast.error('Your last edits to the document were not saved', { duration: 12000 })
         })
+          .finally(() => {
+            if (leaving.get(artifactId) === last) leaving.delete(artifactId)
+          })
+      }
     }
   }, [])
 
@@ -424,6 +460,7 @@ export default function LiveDocEditor({
     await flush()
     if (dirty.current) return
     held.current = new Set()
+    gone.current = new Set()
     setStatus({ k: 'idle' })
     await reload()
   }
@@ -437,6 +474,7 @@ export default function LiveDocEditor({
       return
     }
     held.current = new Set()
+    gone.current = new Set()
     dirty.current = true
     void flush()
   }
@@ -451,7 +489,13 @@ export default function LiveDocEditor({
           </button>
         </div>
       ) : (
-        <LiveStatus status={status} loading={load.k === 'loading'} onRetry={() => void flush()} onTheirs={() => void takeTheirs()} onMine={() => void keepMine()} />
+        <LiveStatus status={status} onRetry={() => void flush()} onTheirs={() => void takeTheirs()} onMine={() => void keepMine()} />
+      )}
+      {load.k === 'loading' && (
+        <div className="rqp-live-loading" role="status">
+          <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
+          <span>Opening the document…</span>
+        </div>
       )}
       <div
         className="doc-page rqp-page rqp-live"
@@ -474,112 +518,17 @@ export default function LiveDocEditor({
           document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
         }}
       />
-      {load.k === 'ready' && <SelectionToolbar root={root} onChange={changed} />}
-    </div>
-  )
-}
-
-const FORMATS = [
-  { cmd: 'bold', label: 'Bold', key: 'B', style: { fontWeight: 700 } },
-  { cmd: 'italic', label: 'Italic', key: 'I', style: { fontStyle: 'italic' } },
-  { cmd: 'underline', label: 'Underline', key: 'U', style: { textDecoration: 'underline' } },
-  { cmd: 'strikeThrough', label: 'Strikethrough', key: 'S', style: { textDecoration: 'line-through' } },
-] as const
-
-/**
- * The reference's `doc-tb`: a small bar over the words while some are selected — bold, italic,
- * underline, strikethrough, a bulleted list and a link. Nothing sits over the page otherwise.
- */
-function SelectionToolbar({ root, onChange }: { root: React.RefObject<HTMLDivElement | null>; onChange: () => void }) {
-  const [at, setAt] = useState<{ top: number; left: number } | null>(null)
-  const [on, setOn] = useState<Record<string, boolean>>({})
-
-  useEffect(() => {
-    const place = () => {
-      const s = window.getSelection()
-      const page = root.current
-      if (!s || s.isCollapsed || !s.rangeCount || !page || !page.contains(s.anchorNode) || !page.contains(s.focusNode)) return setAt(null)
-      const rect = s.getRangeAt(0).getBoundingClientRect()
-      if (!rect.width && !rect.height) return setAt(null)
-      // under the words: the comment chip takes the space above a selection
-      const w = 232
-      const below = rect.bottom + 10
-      setAt({
-        top: below + 40 < window.innerHeight ? below : Math.max(8, rect.top - 92),
-        left: Math.max(8, Math.min(rect.left + rect.width / 2 - w / 2, window.innerWidth - w - 8)),
-      })
-      const next: Record<string, boolean> = {}
-      for (const c of [...FORMATS.map((f) => f.cmd), 'insertUnorderedList']) {
-        try {
-          next[c] = document.queryCommandState(c)
-        } catch {
-          next[c] = false
-        }
-      }
-      setOn(next)
-    }
-    const hide = () => setAt(null)
-    document.addEventListener('selectionchange', place)
-    window.addEventListener('scroll', hide, true)
-    return () => {
-      document.removeEventListener('selectionchange', place)
-      window.removeEventListener('scroll', hide, true)
-    }
-  }, [root])
-
-  if (!at) return null
-  const run = (cmd: string, value?: string) => {
-    document.execCommand(cmd, false, value)
-    onChange()
-    setOn((o) => ({ ...o, [cmd]: !o[cmd] }))
-  }
-  // keep the page's selection when a button is pressed
-  const hold = (e: React.MouseEvent) => e.preventDefault()
-
-  return (
-    <div className="doc-tb rqp-live-tb" role="toolbar" aria-label="Formatting" style={{ top: at.top, left: at.left }} onMouseDown={hold}>
-      {FORMATS.map((f) => (
-        <button
-          key={f.cmd}
-          type="button"
-          className="doc-tb-b"
-          title={`${f.label} (${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+'}${f.key})`}
-          aria-label={f.label}
-          aria-pressed={!!on[f.cmd]}
-          onClick={() => run(f.cmd)}
-        >
-          <span style={f.style}>{f.key}</span>
-        </button>
-      ))}
-      <span className="doc-tb-sep" />
-      <button type="button" className="doc-tb-b" aria-label="Bulleted list" title="Bulleted list" aria-pressed={!!on.insertUnorderedList} onClick={() => run('insertUnorderedList')}>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" fill="currentColor" /><circle cx="4.5" cy="12" r="1" fill="currentColor" /><circle cx="4.5" cy="18" r="1" fill="currentColor" /></svg>
-      </button>
-      <button
-        type="button"
-        className="doc-tb-b"
-        aria-label="Link"
-        title="Link"
-        onClick={() => {
-          const url = window.prompt('Link to')
-          if (url && /^(https?:|mailto:)/i.test(url.trim())) run('createLink', url.trim())
-        }}
-      >
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
-      </button>
     </div>
   )
 }
 
 function LiveStatus({
   status,
-  loading,
   onRetry,
   onTheirs,
   onMine,
 }: {
   status: Status
-  loading: boolean
   onRetry: () => void
   onTheirs: () => void
   onMine: () => void
@@ -592,9 +541,11 @@ function LiveStatus({
         <button className="mx-link" type="button" onClick={onTheirs}>
           Use theirs
         </button>
-        <button className="mx-link" type="button" onClick={onMine}>
-          Keep mine
-        </button>
+        {!status.gone && (
+          <button className="mx-link" type="button" onClick={onMine}>
+            Keep mine
+          </button>
+        )}
       </div>
     )
   }
@@ -613,11 +564,6 @@ function LiveStatus({
         </button>
       </div>
     )
-  // nothing over the page while it is at rest: only the moment of saving is said, quietly
-  const line = loading ? 'Opening the document…' : status.k === 'saving' ? 'Saving…' : status.k === 'saved' ? 'Saved' : ''
-  return (
-    <div className="rqp-live-saved" aria-live="polite">
-      {line}
-    </div>
-  )
+  // the saving line is shown in the page's header (onSaveLine), not over the page
+  return null
 }

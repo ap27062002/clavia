@@ -41,7 +41,7 @@ describe('blockToHtml: a block of the doc as the page draws it', () => {
 describe('elementToMd: a page element back into the block’s markdown', () => {
   it('writes bold, italics, strike and links back', () => {
     const p = e('p', [e('strong', [t('Donate:')]), t(' a '), e('em', [t('small')]), t(' '), e('s', [t('big')]), t(' '), e('a', [t('here')], { href: 'https://x.test/d' })])
-    expect(elementToMd(p)).toBe('**Donate:** a *small* ~~big~~ [here](https://x.test/d)')
+    expect(elementToMd(p)).toBe('**Donate:** a _small_ ~~big~~ [here](https://x.test/d)')
   })
   it('writes words typed into bold as bold (the browser puts them inside the <b>)', () => {
     expect(elementToMd(e('p', [e('b', [t('Bold and typed next')]), t(' plain')]))).toBe('**Bold and typed next** plain')
@@ -59,7 +59,7 @@ describe('elementToMd: a page element back into the block’s markdown', () => {
     expect(elementToMd(e('p', [t('1. Term')]))).toBe('\\1. Term')
   })
   it('keeps spaces outside the markers, so typed italics stay italic', () => {
-    expect(elementToMd(e('p', [t('Rackham.'), e('i', [t('\u00a0italic tail')])]))).toBe('Rackham. *italic tail*')
+    expect(elementToMd(e('p', [t('Rackham.'), e('i', [t('\u00a0italic tail')])]))).toBe('Rackham. _italic tail_')
   })
   it('reads a list the browser left inside a paragraph as a list (Chrome: <p><ul>…)', () => {
     expect(elementToMd(e('p', [e('ul', [e('li', [e('strong', [t('Translations:')]), t(' Can you help')])])]))).toBe('- **Translations:** Can you help')
@@ -70,7 +70,7 @@ describe('elementToMd: a page element back into the block’s markdown', () => {
   })
   it('round-trips what blockToHtml drew (same words, same formatting)', () => {
     // drawn: <p><strong>Donate:</strong> give <em>now</em></p>
-    expect(elementToMd(e('p', [e('strong', [t('Donate:')]), t(' give '), e('em', [t('now')])]))).toBe('**Donate:** give *now*')
+    expect(elementToMd(e('p', [e('strong', [t('Donate:')]), t(' give '), e('em', [t('now')])]))).toBe('**Donate:** give _now_')
   })
 })
 
@@ -246,5 +246,24 @@ describe('final review fixes (LB-76)', () => {
   it('shows an image or a list inside a list without letting it be typed into', () => {
     expect(blockToHtml('i', '![logo](https://x.test/a.png)')).toContain('contenteditable="false"')
     expect(blockToHtml('l', '- one\n  - nested')).toContain('contenteditable="false"')
+  })
+})
+
+describe('QA fixes (LB-76, 2026-11-04)', () => {
+  it('writes italic next to bold so it reads back (no stray asterisks)', () => {
+    const p = e('p', [t('Adjacent test '), e('i', [t('abc')]), e('b', [t('def')]), t(' end')])
+    const md = elementToMd(p)
+    expect(md).toBe('Adjacent test _abc_**def** end')
+    expect(blockToHtml('x', md)).toBe('<p data-id="x">Adjacent test <em>abc</em><strong>def</strong> end</p>')
+  })
+  it('keeps a size the browser wrote in px, as pt', () => {
+    expect(elementToMd(e('p', [e('span', [t('big')], { style: 'font-size: 14.6667px;' })]))).toBe('<span style="font-size:11pt">big</span>')
+    expect(cleanStyle('font-size:14px')).toBe('font-size:10.5pt')
+  })
+  it('keeps a Word list item with a line break inside as a list', () => {
+    expect(blockToHtml('l', '1. Jxnsdhjbshj\\\n   Dzxak\n2. Q21')).toBe('<ol data-id="l"><li>Jxnsdhjbshj<br>Dzxak</li><li>Q21</li></ol>')
+  })
+  it('draws a line break inside a paragraph as a break, not a backslash', () => {
+    expect(blockToHtml('p', '**Empty**\\\nxdwedew')).toBe('<p data-id="p"><strong>Empty</strong><br>xdwedew</p>')
   })
 })

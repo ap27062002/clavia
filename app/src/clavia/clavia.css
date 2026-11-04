@@ -2988,12 +2988,11 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live .rqp-live-fixed { color: var(--text-soft); white-space: pre-wrap; cursor: default; }
 .rqp-live-note { color: var(--text-soft); }
 .rqp-live-wrap { position: relative; }
-.rqp-live-tb .doc-tb-b { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text); font-size: 13.5px; cursor: pointer; }
-.rqp-live-tb .doc-tb-b:hover, .rqp-live-tb .doc-tb-b[aria-pressed="true"] { background: var(--tint, rgba(132,115,71,.12)); }
-/* the moment of saving, said quietly in the page's corner; nothing over the page at rest */
-.rqp-live-saved { position: absolute; top: 10px; right: 16px; z-index: 2; font-size: 12px; color: var(--text-faint, #9a958c); pointer-events: none; }
-/* the reference's doc-tb, floating over the selected words (clavia-main artifacts.css .doc-pop) */
-.rqp-live-tb { position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(31,27,20,.12); }
+.rqp-save-line { align-self: center; margin-right: 6px; font-size: 12.5px; color: var(--text-faint, #9a958c); white-space: nowrap; }
+.rqp-live-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: max(240px, calc(100vh - 106px)); color: var(--text-soft); font-size: 13.5px; }
+.rqp-live-spin { animation: rqpLiveSpin 0.9s linear infinite; }
+@keyframes rqpLiveSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rqp-live-spin { display: none; } }
 .rqp-live[contenteditable="true"] { outline: 0; cursor: text; }
 .rqp-live h2 { font-size: 22px; font-weight: 600; margin: 18px 0 8px; }
 .rqp-live h3 { font-size: 18px; font-weight: 600; margin: 16px 0 6px; }

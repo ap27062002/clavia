@@ -508,3 +508,17 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the developers' call — pm:answers.md "developers' call". None of the three listed options is chosen; this book asserts neither a rename nor a leave-as-is. Whoever next touches this code should record which way it goes
 ```
+
+```question
+id: q.legal-document-compare-is-in
+blocks: [feat.intake-documents.scope.compare]
+ask: Compare is built and was hidden. Should the version menu show it?
+options: [yes: show Compare in the version menu and the document's menu, as the reference has it (recommended); no: keep it hidden]
+recommended: yes: show Compare in the version menu and the document's menu, as the reference has it
+default_if_no_answer: yes: show Compare in the version menu and the document's menu, as the reference has it
+door: two-way
+who: Vinay Khatri, for the PM
+status: answered
+answer: the first option — pm:answers.md "also show here compare take reference form clavia main"
+level: main
+```

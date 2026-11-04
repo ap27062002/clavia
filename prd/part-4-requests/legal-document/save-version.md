@@ -13,7 +13,7 @@ writes_fields: [legal-document.f.versions, legal-document.f.current-version]
 writes_history: [kind.legal-activity-ev.version, kind.legal-activity-ev.status, kind.legal-activity-ev.email]
 edits_kinds: []
 reads: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -24,6 +24,10 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Removed on 2026-11-03** (dec.2026-11-03.save-as-version-is-removed): the editor saves as you type, so
+Save as Version is no longer in the version menu. Versions come from an upload (legal-document.add) and
+from Word (legal-document.reclaim-as-version). Versions saved before stay. What follows is the action as it was.
+
 A lawyer or a legal admin picks Save as Version in a document's version menu. What they have typed in
 place and not yet saved is saved first (legal-document.edit-in-place). Then `Legal Document | Save
 Version` freezes the live doc as a new doc version (`POST /api/doc/<id>/versions`), adds it to the
@@ -43,16 +47,16 @@ ears: event
 uses: [legal-document.f.versions, legal-document.f.current-version, legal-document.f.artifact-id]
 cases: [empty-input]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-03.a-document-is-typed-into-in-place
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: []
 examples: [legal-document.save-version.x.ana-saves-v3, legal-document.save-version.x.two-saves-at-once]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - pm:answers.md "Save as Version in the version menu freezes it as the next version"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "/api/doc/{{ n_chk.outputs.result.artifactId }}/versions"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "(agent ? 'Clavia’s edit' : 'Our revision')"
-  - fe:clavia/intake/RequestPage.tsx "if (open && !(await open.flush())) {"
 ```
 
 #### legal-document.save-version.r.refuses-what-cannot-take-a-version · A document that cannot take a version is refused and nothing is written
@@ -64,15 +68,15 @@ ears: unwanted
 uses: [legal-document.f.removed, legal-document.f.artifact-id, legal-document.f.locked]
 cases: [outside, deleted-link]
 states: [legal-document.s.out-for-signature, legal-document.s.removed]
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: []
 examples: [legal-document.save-version.x.a-signed-document-is-not-offered]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "that document was deleted"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "is locked while it is out for signature"
-  - fe:clavia/intake/RequestPage.tsx "...(legal && md.artifactId && !md.locked && !isComparisonDoc(md)"
 ```
 
 #### legal-document.save-version.r.a-failed-freeze-writes-nothing · When the freeze fails, nothing is written
@@ -84,14 +88,14 @@ ears: unwanted
 uses: [legal-document.f.versions]
 cases: [call-fails]
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: []
 examples: [legal-document.save-version.x.the-freeze-fails]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "Named?"
-  - fe:clavia/intake/RequestPage.tsx "toast.error('Not saved as a version', { description: failureMessage(failure, 'Legal Document | Save Version did not finish.'), duration: 12000 })"
 ```
 
 #### legal-document.save-version.r.who-may · Only the legal side saves a version
@@ -103,14 +107,14 @@ ears: ubiquitous
 uses: []
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-03.only-legal-types-into-a-document
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: []
 examples: [legal-document.save-version.x.a-requester-has-no-save-as-version]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - pm:answers.md "legal side only: the assignee, the request owner and the legal deal team edit"
-  - fe:clavia/intake/RequestPage.tsx "name: 'Save as Version',"
 ```
 
 #### legal-document.save-version.r.the-saved-version-has-no-file · A saved version has no file of its own
@@ -122,12 +126,13 @@ ears: event
 uses: [legal-document.f.versions]
 cases: []
 states: []
-status: unknown
-decision: none
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: [q.legal-document-save-version-has-no-file]
 examples: [legal-document.save-version.x.ana-saves-v3]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "version.docVersion = num(named.entityVersion) as long"
 ```
 
@@ -140,14 +145,14 @@ ears: unwanted
 uses: [legal-document.f.versions]
 cases: [input-while-busy]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: [q.legal-document-save-version-skips-no-change]
 examples: [legal-document.save-version.x.saved-twice-with-no-change]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - pm:answers.md "If someone saves twice with no change in between >> save be skipped"
-  - fe:clavia/intake/RequestPage.tsx "so no new version was made."
 ```
 
 #### legal-document.save-version.r.asks-to-restart-a-waiting-approval · After the version is saved, the person is asked whether to ask for a waiting approval again
@@ -159,15 +164,15 @@ ears: event
 uses: [legal-document.f.versions]
 cases: []
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-03.an-edit-asks-before-restarting-an-approval
+status: removed
+decision: dec.2026-11-03.save-as-version-is-removed
 questions: [q.legal-document-edit-restarts-approval]
 examples: [legal-document.save-version.x.an-approval-is-asked-again]
 proofs: []
 sources:
+  - pm:answers.md "why is there a save as a version when it is autosaving"
   - pm:answers.md "yes but after the work is done ask the user that they have made a edit do they want to restart the pending approval"
   - be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "stopped asking for approval of"
-  - fe:clavia/intake/RequestPage.tsx "label: 'Restart approval',"
 ```
 
 ## 3. Examples
@@ -320,7 +325,8 @@ recommended: yes: store a Word file and the text with each saved version, so an 
 default_if_no_answer: leave it: an older saved version says it has no text to show
 door: two-way
 who: the PM, Vinay Khatri
-status: open
+status: answered
+answer: settled by the removal: no version is saved from the live doc any more — pm:answers.md "why is there a save as a version when it is autosaving". Carried by dec.2026-11-03.save-as-version-is-removed
 level: edge
 ```
 
@@ -334,7 +340,7 @@ default_if_no_answer: skipped: no version is made, and the person is told nothin
 door: two-way
 who: the PM, relayed by Vinay Khatri
 status: answered
-answer: the first option — pm:answers.md "If someone saves twice with no change in between >> save be skipped"
+answer: the first option — pm:answers.md "If someone saves twice with no change in between >> save be skipped". It has no trigger since Save as Version was removed (dec.2026-11-03.save-as-version-is-removed)
 level: edge
 ```
 
@@ -348,6 +354,20 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, relayed by Vinay Khatri
 status: answered
-answer: the first option — pm:answers.md "yes but after the work is done ask the user that they have made a edit do they want to restart the pending approval". Carried by dec.2026-11-03.an-edit-asks-before-restarting-an-approval
+answer: the first option — pm:answers.md "yes but after the work is done ask the user that they have made a edit do they want to restart the pending approval". Carried by dec.2026-11-03.an-edit-asks-before-restarting-an-approval. It has no trigger since Save as Version was removed (dec.2026-11-03.save-as-version-is-removed)
+level: main
+```
+
+```question
+id: q.legal-document-save-version-is-removed
+blocks: [legal-document.save-version.r.save-as-version-freezes-the-live-doc]
+ask: The editor saves as you type. Should the version menu still offer Save as Version?
+options: [no: take it out; versions come from uploads and from Word (recommended); yes: keep it beside autosave]
+recommended: no: take it out; versions come from uploads and from Word
+default_if_no_answer: no: take it out; versions come from uploads and from Word
+door: two-way
+who: Vinay Khatri, for the PM
+status: answered
+answer: the first option — pm:answers.md "why is there a save as a version when it is autosaving". Carried by dec.2026-11-03.save-as-version-is-removed
 level: main
 ```

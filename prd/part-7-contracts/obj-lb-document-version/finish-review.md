@@ -83,7 +83,7 @@ examples: [obj-lb-document-version.finish-review.x.docx-from-v4]
 proofs: []
 sources:
   - pm:request-2026-11-01-web-review-redline.md "so they can be built while the Doc API (POST /api/doc, LB-76) is down"
-  - fe:clavia/intake/CompareDialog.tsx "is blocked by LB-76"
+  - fe:clavia/intake/CompareDialog.tsx "that automation reads both sides' text through `/api/doc`"
 ```
 
 ## 3. Examples

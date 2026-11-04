@@ -25,7 +25,7 @@ A lawyer or a legal admin types into the newest version of a request's document,
 pane of the request page, where its words stand. There is no Edit, Save or Cancel button. A moment
 after the typing stops, each changed paragraph is written to the document's live doc (the platform
 doc `legal_document.artifactId` names) through `Legal Document | Doc API`. Typing makes no version:
-Save as Version does (legal-document.save-version). Each save that writes words also records who
+an upload or Word does (legal-document.add, legal-document.reclaim-as-version); Save as Version was removed (dec.2026-11-03.save-as-version-is-removed). Each save that writes words also records who
 edited last on the document, and editing adds one line to the request's Activity per person per
 document per 10 minutes, through `Legal Document | Record Edit`. Words a save can never take (over
 4 MB, or the document was deleted) are lost, and the page says so.
@@ -46,7 +46,7 @@ document per 10 minutes, through `Legal Document | Record Edit`. Words a save ca
 - Example legal-document.edit-in-place.x.typing-while-it-saves: Given Ana's change to the term clause is being saved. When Ana keeps typing in the next paragraph before Saved shows. Then nothing she typed is lost; the next paragraph is sent by the following save; read back: after a reload both paragraphs show her words.
 
 #### legal-document.edit-in-place.r.typing-makes-no-version · Typing makes no version
-**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from Save as Version; what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
+**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from an upload or from Word (Save as Version was removed, dec.2026-11-03.save-as-version-is-removed); what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
 - Status: decided.
 - Example legal-document.edit-in-place.x.a-lawyer-fixes-a-word: Given RQ-1750's Northwind NDA has v2, added after 2 Nov, so it has a live doc; Ana has the Legal app role. When Ana opens v2, clicks into the term clause and changes "two years" to "three years". Then the line above the page reads Saving…, then Saved, about a second after she stops; the version menu still ends at v2, and the request's Activity has one new line, "edited Northwind NDA in place", by Ana; read back: Ana reloads the request page and v2 shows "three years", and the document's last editor is Ana.
 
@@ -62,7 +62,7 @@ document per 10 minutes, through `Legal Document | Record Edit`. Words a save ca
 - Example legal-document.edit-in-place.x.a-signed-document-is-read-only: Given the Northwind NDA is signed. When Ana opens its newest version. Then nothing on it is editable; the line above it reads "Out for signature or signed, so it is read only.".
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor; tables and images are shown, not edited
-**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; selecting words **shall** bring up a small toolbar over them, as in the reference, with bold, italic, underline, strikethrough, a bulleted list and a link, and nothing **shall** sit over the page otherwise; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
+**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; there **shall** be no formatting toolbar: the words take their style only from the words around them (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words), and nothing **shall** sit over the page; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
 - Status: decided; open: q.legal-document-edit-in-place-what-is-editable.
 - Example legal-document.edit-in-place.x.a-table-stays-as-it-is: Given the Northwind NDA's newest version has a fee table under its payment clause. When Ana clicks into the table, then presses Enter at the end of the bold words "Payment terms:" above it and types "Late fees". Then the table cannot be typed into; Enter starts a new paragraph under "Payment terms:", and "Late fees" is bold, as the words it was typed next to; read back: after the page is opened again, the new paragraph is there, bold, between "Payment terms:" and the table.
 

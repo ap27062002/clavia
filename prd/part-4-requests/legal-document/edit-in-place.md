@@ -28,7 +28,7 @@ A lawyer or a legal admin types into the newest version of a request's document,
 pane of the request page, where its words stand. There is no Edit, Save or Cancel button. A moment
 after the typing stops, each changed paragraph is written to the document's live doc (the platform
 doc `legal_document.artifactId` names) through `Legal Document | Doc API`. Typing makes no version:
-Save as Version does (legal-document.save-version). Each save that writes words also records who
+an upload or Word does (legal-document.add, legal-document.reclaim-as-version); Save as Version was removed (dec.2026-11-03.save-as-version-is-removed). Each save that writes words also records who
 edited last on the document, and editing adds one line to the request's Activity per person per
 document per 10 minutes, through `Legal Document | Record Edit`. Words a save can never take (over
 4 MB, or the document was deleted) are lost, and the page says so.
@@ -76,7 +76,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.typing-makes-no-version · Typing makes no version
-**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from Save as Version; what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
+**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from an upload or from Word (Save as Version was removed, dec.2026-11-03.save-as-version-is-removed); what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
 
 ```rule
 id: legal-document.edit-in-place.r.typing-makes-no-version
@@ -135,7 +135,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor; tables and images are shown, not edited
-**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; selecting words **shall** bring up a small toolbar over them, as in the reference, with bold, italic, underline, strikethrough, a bulleted list and a link, and nothing **shall** sit over the page otherwise; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
+**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload; Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; there **shall** be no formatting toolbar: the words take their style only from the words around them (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words), and nothing **shall** sit over the page; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
 
 ```rule
 id: legal-document.edit-in-place.r.paragraphs-and-headings-only
@@ -151,6 +151,7 @@ proofs: []
 sources:
   - pm:answers.md "it should behave like a doc editor with all the functionalities"
   - pm:answers.md "images are not important"
+  - pm:answers.md "surrounding font styles bleeding inside the inline edit"
   - fe:data/liveDocMd.ts "Tables are not edited here yet."
 ```
 

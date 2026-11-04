@@ -31,9 +31,9 @@ On 2026-11-03 two signed-in test runs of Doc API answered as a served route woul
 
 ## In the app
 
-`useCompareDocuments` (`app/src/data/intakeActions.ts`) calls it; `compareInput` (`app/src/clavia/intake/compareRun.ts`) turns the dialog's two sides into the input. Compare in the version menu opens `CompareDialog` only when `COMPARE_IN_VERSION_MENU` (`app/src/clavia/intake/RequestPage.tsx`) is on. It is off until a real compare passes on orbit and the book has Compare in (`feat.intake-documents.scope.compare` is `out`).
+`useCompareDocuments` (`app/src/data/intakeActions.ts`) calls it; `compareInput` (`app/src/clavia/intake/compareRun.ts`) turns the dialog's two sides into the input. Compare in the version menu opens `CompareDialog` only when `COMPARE_IN_VERSION_MENU` (`app/src/clavia/intake/RequestPage.tsx`) is on. It is on since 2026-11-03: a real compare passed on orbit UAT (2Test v3 vs v4, 21 changes) and the book has Compare in (`feat.intake-documents.scope.compare` is `in`).
 
-Open for the PM before it is turned on: the automation checks nobody's role, so anyone who can call the app's data source can make a redline.
+Turned on 2026-11-03 for the legal side only (the screen shows Compare to the Legal or Admin role, as it does editing). The automation itself still checks nobody's role, so anyone who can call the app's data source can make a redline: a server-side guard is still owed.
 
 ## It needs each version's text saved (Legal Document | Add, fixed 2026-11-03)
 

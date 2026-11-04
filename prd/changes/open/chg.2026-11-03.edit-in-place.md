@@ -22,7 +22,6 @@ only. Two action pages are added; Save Version's page was owed.
 | feat.intake-documents.scope.edit-in-place | added | part-4-requests/feature-intake-documents.md | in |
 | feat.intake-documents.scope.save-version | added | part-4-requests/feature-intake-documents.md | in |
 | feat.intake-documents.step.edit-in-place | added | part-4-requests/feature-intake-documents.md | the step |
-| feat.intake-documents.step.save-version | added | part-4-requests/feature-intake-documents.md | the step |
 | screen.request-page.live-doc | added | screens/part-4-requests.md | the editable newest version |
 | screen.request-page.live-doc-clash | added | screens/part-4-requests.md | Use theirs, Keep mine |
 | screen.request-page.read-only-reason | added | screens/part-4-requests.md | why it cannot be typed into |
@@ -36,7 +35,7 @@ only. Two action pages are added; Save Version's page was owed.
 id: chg.2026-11-03.edit-in-place
 why: a request's document is typed into in place, and Save as Version freezes it
 decisions: [dec.2026-11-03.a-document-is-typed-into-in-place, dec.2026-11-03.only-legal-types-into-a-document]
-added: [legal-document.edit-in-place, legal-document.save-version, feat.intake-documents.scope.edit-in-place, feat.intake-documents.scope.save-version, feat.intake-documents.step.edit-in-place, feat.intake-documents.step.save-version, screen.request-page.live-doc, screen.request-page.live-doc-clash, screen.request-page.read-only-reason, screen.request-page.version-save]
+added: [legal-document.edit-in-place, legal-document.save-version, feat.intake-documents.scope.edit-in-place, feat.intake-documents.scope.save-version, feat.intake-documents.step.edit-in-place, screen.request-page.live-doc, screen.request-page.live-doc-clash, screen.request-page.read-only-reason, screen.request-page.version-save]
 changed: []
 removed: []
 ```

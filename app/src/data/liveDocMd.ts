@@ -23,6 +23,7 @@ export function cleanStyle(css: string): string {
     .flatMap(([k, v]) => {
       if (!v) return []
       if (k === 'font-size' && /^\d+(\.\d+)?pt$/.test(v)) return [`font-size:${v}`]
+      if (k === 'font-size' && /^\d+(\.\d+)?px$/.test(v)) return [`font-size:${Math.round(parseFloat(v) * 0.75 * 2) / 2}pt`]
       if (k === 'font-weight' && /^(bold|[5-9]00)$/.test(v)) return ['font-weight:700']
       if (k === 'font-style' && v === 'italic') return ['font-style:italic']
       return []
@@ -65,6 +66,9 @@ export function inlineToHtml(md: string): string {
 
 const LIST_LINE = /^\s*([-*+]|\d+[.)])\s+/
 
+/** Markdown's line break inside a block (a `\` or two spaces at a line's end) as a real one. */
+const lineBreaks = (s: string) => s.replace(/(\\|  )(?=<br>|$)/g, '').replace(/(\\|  )\n\s*/g, '<br>')
+
 /** One block's markdown as one page element, `data-id` on it. A table is shown, not edited. */
 export function blockToHtml(id: string, md: string): string {
   const attr = `data-id="${esc(id)}"`
@@ -81,9 +85,15 @@ export function blockToHtml(id: string, md: string): string {
     return `<h${level} ${attr}>${inlineToHtml(h[2].replace(/\n/g, ' '))}</h${level}>`
   }
   const lines = text.split('\n')
-  if (lines.length && lines.every((l) => LIST_LINE.test(l))) {
+  // a list whose item runs on to a further line (a line break inside a Word list item) is still a list
+  if (lines.length && LIST_LINE.test(lines[0]) && lines.every((l) => LIST_LINE.test(l) || /^\s+\S/.test(l))) {
+    const items: string[] = []
+    for (const l of lines) {
+      if (LIST_LINE.test(l)) items.push(l.replace(LIST_LINE, ''))
+      else items[items.length - 1] += `<br>${l.trim()}`
+    }
     const tag = /^\s*\d/.test(lines[0]) ? 'ol' : 'ul'
-    return `<${tag} ${attr}>${lines.map((l) => `<li>${inlineToHtml(l.replace(LIST_LINE, ''))}</li>`).join('')}</${tag}>`
+    return `<${tag} ${attr}>${items.map((i) => `<li>${inlineToHtml(lineBreaks(i))}</li>`).join('')}</${tag}>`
   }
   if (lines.length > 1 && lines.every((l) => l.trim().startsWith('|'))) {
     return `<div ${attr} contenteditable="false" class="rqp-live-fixed" title="Tables are not edited here yet.">${esc(text)}</div>`
@@ -91,7 +101,7 @@ export function blockToHtml(id: string, md: string): string {
   if (lines.every((l) => l.startsWith('>'))) {
     return `<blockquote ${attr}>${inlineToHtml(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>`
   }
-  return `<p ${attr}>${inlineToHtml(lines.join(' ')) || '<br>'}</p>`
+  return `<p ${attr}>${inlineToHtml(lineBreaks(lines.join('\n')).replace(/\n/g, ' ')) || '<br>'}</p>`
 }
 
 // ── page → markdown ───────────────────────────────────────────────────────
@@ -141,7 +151,8 @@ export function inlineToMd(n: MiniNode): string {
           return wrap('**')
         case 'I':
         case 'EM':
-          return wrap('*')
+          // `_` for italic: `*a***b**` (italic then bold) cannot be read back, `_a_**b**` can
+          return wrap('_')
         case 'S':
         case 'STRIKE':
         case 'DEL':
@@ -159,10 +170,13 @@ export function inlineToMd(n: MiniNode): string {
           // a run's own size (from the Word file, or kept from an earlier save) goes back as a span;
           // the browser's bold or italic spans become markdown
           const css = (c.getAttribute?.('style') ?? '').toLowerCase()
-          const size = /font-size:\s*(\d+(?:\.\d+)?)pt/.exec(css)?.[1]
+          // the browser writes a size in px (select all, then type): kept as pt, as Word has it
+          const pt = /font-size:\s*(\d+(?:\.\d+)?)pt/.exec(css)?.[1]
+          const px = /font-size:\s*(\d+(?:\.\d+)?)px/.exec(css)?.[1]
+          const size = pt ?? (px ? String(Math.round(Number(px) * 0.75 * 2) / 2) : undefined)
           let out = inner
           if (/font-weight:\s*(bold|[6-9]00)/.test(css) && out.trim()) out = wrapKeep(out, '**')
-          if (/font-style:\s*italic/.test(css) && out.trim()) out = wrapKeep(out, '*')
+          if (/font-style:\s*italic/.test(css) && out.trim()) out = wrapKeep(out, '_')
           return size && out.trim() ? `<span style="font-size:${size}pt">${out}</span>` : out
         }
         case 'BR':

@@ -60,10 +60,6 @@ import type {
   LegalUpdateFieldName,
   LegalDocumentDocApiInput,
   LegalDocumentDocApiResult,
-  LegalDocumentSaveVersionInput,
-  LegalDocumentSaveVersionResult,
-  LegalDocumentApprovalInput,
-  LegalDocumentApprovalResult,
   LegalDocumentRecordEditInput,
   LegalDocumentRecordEditResult,
 } from './automationTypes'
@@ -77,8 +73,6 @@ import {
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_DOCUMENT_DOC_API,
-  LEGAL_DOCUMENT_SAVE_VERSION,
-  LEGAL_DOCUMENT_APPROVAL,
   LEGAL_DOCUMENT_RECORD_EDIT,
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
@@ -1549,80 +1543,6 @@ export function useDocApi() {
   )
 
   return { callDoc, isPending }
-}
-
-/** Freezes the document's live doc as its next version through `Legal Document | Save Version`. */
-export function useSaveVersion() {
-  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
-
-  const saveVersion = useCallback(
-    async (input: LegalDocumentSaveVersionInput) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: LEGAL_DOCUMENT_SAVE_VERSION.context,
-          id: LEGAL_DOCUMENT_SAVE_VERSION.id,
-          inputs: {
-            ...LEGAL_DOCUMENT_SAVE_VERSION.storedInputs,
-            parameters: { __internals__: internals(), ...only({ documentId: input.documentId, name: input.name }) },
-          },
-          options: {},
-        },
-      })
-      const result = responseOf<LegalDocumentSaveVersionResult>(envelope)
-      if (notOk(result)) throw new Error(result.error || 'The version could not be saved.')
-      return result
-    },
-    [mutateAsync],
-  )
-
-  return { saveVersion, isPending }
-}
-
-/**
- * Restarts the approval waiting on a document's older version, after an edit made a new one
- * (LB-76, pm:answers.md "ask the user that they have made a edit do they want to restart the
- * pending approval"): the old one is replaced, then the same people are asked on the new one.
- */
-export function useRestartApproval() {
-  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
-
-  const call = useCallback(
-    async (input: LegalDocumentApprovalInput) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: LEGAL_DOCUMENT_APPROVAL.context,
-          id: LEGAL_DOCUMENT_APPROVAL.id,
-          inputs: {
-            ...LEGAL_DOCUMENT_APPROVAL.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              ...only({ documentId: input.documentId, op: input.op, version: input.version, plan: input.plan, by: input.by }),
-            },
-          },
-          options: {},
-        },
-      })
-      const result = responseOf<LegalDocumentApprovalResult>(envelope)
-      if (notOk(result)) throw new Error(result.error || 'The approval could not be changed.')
-      return result
-    },
-    [mutateAsync],
-  )
-
-  const restartApproval = useCallback(
-    async (documentId: string, from: number, to: number, plan: NonNullable<LegalDocumentApprovalInput['plan']>) => {
-      // ask on the new version first: if that fails, the old one is still waiting, untouched
-      await call({ documentId, op: 'ask', version: to, plan })
-      try {
-        await call({ documentId, op: 'replace', version: from, by: `v${to}` })
-      } catch (failure) {
-        throw Object.assign(new Error(`Approval was asked on v${to}, but the one on v${from} could not be closed: ${(failure as Error).message}`), { asked: true })
-      }
-    },
-    [call],
-  )
-
-  return { restartApproval, isPending }
 }
 
 /**
