@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6add049cf14ba609d4f92000",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049cf14ba609d4f92000",
-  "version": 10,
-  "cachedAt": "2026-11-04T15:10:53.000Z",
-  "source": "LB-331 deploy",
+  "version": 13,
+  "cachedAt": "2026-11-04T17:30:32.000Z",
+  "source": "LB-474 deploy",
   "ref": {
     "kind": "automation",
     "id": "6add049cf14ba609d4f92000"
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182454741,
     "deleted": false,
-    "deployedVersion": 9,
+    "deployedVersion": 11,
     "deploymentState": {
-      "deployedAt": 1793803770719,
+      "deployedAt": 1793812800984,
       "deployedBy": 86073,
-      "deployedDefinitionId": "6aeb45f9a3092015b26c4b88",
-      "deploymentNotes": "LB-331: a version taken back from Word (fromEditor) is credited to who opened the file, lists the editors, and sets lastEdited",
+      "deployedDefinitionId": "6aeb694003b6cd105eb4d5d9",
+      "deploymentNotes": "LB-474: a first draft from an NDA template sets the request's NDA kind when it is still empty (mutual-nda -> mutual, one-way-nda -> one_way_ours) and takes 'Mutual or one-way' off its missing list",
       "status": "DEPLOYED",
-      "version": 9,
-      "workflowVersion": 10
+      "version": 11,
+      "workflowVersion": 13
     },
     "description": "Add a document (a template's first draft filled from the request, or their file read as text with what they changed in Word kept beside it) or Upload a New Version: the text is written into the document's editable doc and named as the version.",
     "edges": [
@@ -240,7 +240,7 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_outline",
+        "toNodeId": "n_l07jz",
         "type": "next"
       },
       {
@@ -248,6 +248,36 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_ocwmc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l07jz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qmuwl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qmuwl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tlcei",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_qmuwl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_outline",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tlcei",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_outline",
         "type": "next"
       },
       {
@@ -346,13 +376,6 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_vid",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_l2y47",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_l2y47",
         "name": "yes",
         "priority": 0,
@@ -374,14 +397,51 @@
         "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_vid",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ndak",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ndak",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ndaIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ndaIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ndaW",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ndaIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l2y47",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ndaW",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l2y47",
+        "type": "next"
       }
     ],
     "id": "6add049cf14ba609d4f92000",
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793803770720,
+    "lastPlatformUpdateOn": 1793812800985,
     "lcName": "legal document | add",
-    "modifiedTime": 1793803770720,
+    "modifiedTime": 1793812800985,
     "name": "Legal Document | Add",
     "nodes": [
       {
@@ -1465,6 +1525,131 @@
       },
       {
         "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
+        "id": "n_l07jz",
+        "index": 24,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "edits": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "snap": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef ms = { Object v -> if (v instanceof Number) return ((Number) v).longValue(); String s = str(v); if (!s) return null\n    if (s ==~ /\\d+/) return s as long; try { return java.time.Instant.parse(s).toEpochMilli() } catch (Exception e) { return null } }\n// LB-459: someone typed in place since the newest version was made, so those words are named before an upload replaces the text\nMap d = asMap(binding.hasVariable('document') ? document : null)\nMap dp = asMap(d.properties)\nList vs = asList(dp.versions).collect { asMap(it) }\nMap le = asMap(dp.lastEdited)\nLong leAt = ms(le.at)\nMap last = vs ? (Map) vs[-1] : [:]\nLong vAt = ms(last.at)\nboolean snap = str(dp.artifactId) && vs && leAt != null && vAt != null && leAt > vAt\nreturn [snap: snap, edits: snap ? [n: ms(last.n), by: [userId: str(le.userId), name: str(le.name)], at: leAt] : [:]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs.objects[0] }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-459: typed in place since the newest version? Those words are kept on it before the upload replaces the text",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
+        "id": "n_qmuwl",
+        "index": 25,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_l07jz.outputs.result.snap }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only when someone typed in place since the newest version",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_qmuwl@n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
+        "id": "n_tlcei",
+        "index": 26,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {
+              "by": "person"
+            },
+            "method": "POST",
+            "path": "/api/doc/{{ n_build.outputs.result.artifactId }}/versions"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Doc API: name the typed-in text as a snapshot; a failure does not stop the upload",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceVersion": 524,
           "resourceName": "callables_call_automation",
@@ -1475,7 +1660,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_outline",
-        "index": 24,
+        "index": 27,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1510,7 +1695,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_op",
-        "index": 25,
+        "index": 28,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1574,7 +1759,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_apply",
-        "index": 26,
+        "index": 29,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1608,7 +1793,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
         "id": "n_ocwmc",
-        "index": 27,
+        "index": 30,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1674,7 +1859,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
         "id": "n_55oei",
-        "index": 28,
+        "index": 31,
         "inputs": {
           "filters": [
             {
@@ -1709,7 +1894,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_55oei@n_av9l5@n_hdhkg@_rr-1@y@y@y",
         "id": "n_name",
-        "index": 29,
+        "index": 32,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1746,7 +1931,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_vrec",
-        "index": 30,
+        "index": 33,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1792,6 +1977,14 @@
                 },
                 "type": "array"
               },
+              "edits": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "editsSnap": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "named": {
                 "additionalProperties": true,
                 "type": "object"
@@ -1810,7 +2003,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request's document gets this as its next version, or is created with it; one Activity line says so\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList found = asList(binding.hasVariable('docs') ? docs : null).collect { asMap(it) }\nMap named = asMap(asMap(binding.hasVariable('named') ? named : null).body)\nString userId = str(binding.hasVariable('userId') ? userId : null)\nString userName = str(binding.hasVariable('userName') ? userName : null)\nlong now = nowMs()\nString whose = str(p.whose) ?: 'clavia'\nString vname = str(p.name) ?: (whose == 'theirs' ? 'Their version' : whose == 'ours' ? 'Our version' : 'Clavia’s draft')\nMap by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]\nif (whose == 'clavia' && str(p.agentCase) && userId) by = [name: 'Clavia', agent: true, onBehalfOf: [userId: userId, name: userName]]\nMap doc = found ? found[0] : null\nMap dp = doc ? asMap(doc.properties) : [:]\nList vs = doc ? asList(dp.versions).collect { asMap(it) } : []\nint n = vs.size() + 1\n// a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia,\n// read from the document itself: the latest opener of this session (after the last close), else of any session\nboolean fromEditor = p.fromEditor == true || str(p.fromEditor) == 'true'\nMap edit = [:]\nif (fromEditor && doc) {\n    Map ef = asMap(dp.editorFile)\n    long closedAt = (num(ef.reclaimedAt) ?: 0) as long\n    List opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.userId) }.sort { (num(it.at) ?: 0) as long }\n    List people = opened.findAll { ((num(it.at) ?: 0) as long) > closedAt } ?: opened\n    if (people) {\n        by = [userId: str(people[-1].userId), name: str(people[-1].name)]\n        long editedAt = now\n        try { editedAt = Instant.parse(str(p.editedAt)).toEpochMilli() } catch (Exception e) {}\n        edit = [editors: people.collect { [userId: str(it.userId), name: str(it.name)] }, at: editedAt]\n    }\n}\nMap version = [n: n, name: vname, whose: whose, by: by, at: now]\nif (edit.editors) version.editors = edit.editors\nif (num(named.entityVersion) != null) { version.docVersion = num(named.entityVersion) as long; version.revision = num(named.revision) != null ? (num(named.revision) as long) : null }\n['file', 'changes', 'cmp', 'redline', 'note', 'signedCopy'].each { String k -> Object v = p[k]; if (v instanceof Map ? !((Map) v).isEmpty() : (v instanceof List ? !((List) v).isEmpty() : str(v))) version[k] = v }\nif (p.pdf == true || str(p.pdf) == 'true') version.pdf = true\n// no usable editable doc (the Doc API failed or answered nothing, or there is none): the text this run already has is kept on the new version, trimmed and capped\nboolean docOk = (p.docOk == true || str(p.docOk) == 'true') && str(p.artifactId)\nString txt = str(p.text)\nif (!docOk && txt) version.text = txt.take(200000)\nString title = str(p.title) ?: str(dp.title) ?: 'Document'\nString action = doc ? 'update' : (str(p.requestId) ? 'create' : 'none')\nList updates = doc ? [[actionType: 'SET', fieldName: 'properties.versions', setValue: vs + [version]],\n                      [actionType: 'SET', fieldName: 'properties.currentVersion', setValue: n]] : []\n// the document's last editor, the same shape an in-place save writes (Legal Document | Record Edit): n is the live doc's revision\nif (doc && edit.editors) updates << [actionType: 'SET', fieldName: 'properties.lastEdited', setValue: [userId: str(by.userId), name: str(by.name), at: edit.at, n: version.revision]]\nif (doc && str(p.artifactId) && str(p.artifactId) != str(dp.artifactId)) updates << [actionType: 'SET', fieldName: 'properties.artifactId', setValue: str(p.artifactId)]\nMap create = doc ? [:] : [requestId: str(p.requestId), title: title, kind: str(p.kind) == 'comparison' ? 'comparison' : 'document',\n                          source: whose, shared: false, currentVersion: 1, locked: false, removed: false, versions: [version]]\n// a comparison or a PDF has no doc\nif (create && str(p.artifactId)) create.artifactId = str(p.artifactId)\nString requestId = doc ? str(dp.requestId) : str(p.requestId)\nString what = (whose == 'clavia' ? 'published' : 'added') + ' v' + n + ' of ' + title + (vname ? (': ' + vname) : '') + (str(p.note) ? (' (' + str(p.note) + ')') : '')\nList acts = requestId ? [[requestId: requestId, who: by, ev: 'version', at: now, what: what, ref: [docId: doc ? str(doc.id) : null, v: n]]] : []\nreturn [action: action, updates: updates, create: create, activities: acts, documentId: doc ? str(doc.id) : '', versionN: n]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request's document gets this as its next version, or is created with it; one Activity line says so\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList found = asList(binding.hasVariable('docs') ? docs : null).collect { asMap(it) }\nMap named = asMap(binding.hasVariable('named') ? named : null)\nString userId = str(binding.hasVariable('userId') ? userId : null)\nString userName = str(binding.hasVariable('userName') ? userName : null)\nlong now = nowMs()\nString whose = str(p.whose) ?: 'clavia'\nString vname = str(p.name) ?: (whose == 'theirs' ? 'Their version' : whose == 'ours' ? 'Our version' : 'Clavia’s draft')\nMap by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]\nif (whose == 'clavia' && str(p.agentCase) && userId) by = [name: 'Clavia', agent: true, onBehalfOf: [userId: userId, name: userName]]\nMap doc = found ? found[0] : null\nMap dp = doc ? asMap(doc.properties) : [:]\nList vs = doc ? asList(dp.versions).collect { asMap(it) } : []\nint n = vs.size() + 1\n// a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia,\n// read from the document itself: the latest opener of this session (after the last close), else of any session\nboolean fromEditor = p.fromEditor == true || str(p.fromEditor) == 'true'\nMap edit = [:]\nif (fromEditor && doc) {\n    Map ef = asMap(dp.editorFile)\n    long closedAt = (num(ef.reclaimedAt) ?: 0) as long\n    List opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.userId) }.sort { (num(it.at) ?: 0) as long }\n    List people = opened.findAll { ((num(it.at) ?: 0) as long) > closedAt } ?: opened\n    if (people) {\n        by = [userId: str(people[-1].userId), name: str(people[-1].name)]\n        long editedAt = now\n        try { editedAt = Instant.parse(str(p.editedAt)).toEpochMilli() } catch (Exception e) {}\n        edit = [editors: people.collect { [userId: str(it.userId), name: str(it.name)] }, at: editedAt]\n    }\n}\nMap version = [n: n, name: vname, whose: whose, by: by, at: now]\nif (edit.editors) version.editors = edit.editors\nif (num(named.entityVersion) != null) { version.docVersion = num(named.entityVersion) as long; version.revision = num(named.revision) != null ? (num(named.revision) as long) : null }\n['file', 'changes', 'cmp', 'redline', 'note', 'signedCopy'].each { String k -> Object v = p[k]; if (v instanceof Map ? !((Map) v).isEmpty() : (v instanceof List ? !((List) v).isEmpty() : str(v))) version[k] = v }\nif (p.pdf == true || str(p.pdf) == 'true') version.pdf = true\n// LB-459: the words typed into the newest version since it was made, named as a snapshot before this upload replaced them, are kept on it (no new number)\nMap ke = asMap(binding.hasVariable('edits') ? edits : null)\nMap es = asMap(binding.hasVariable('editsSnap') ? editsSnap : null)\nif (doc && vs && ke && num(ke.n) != null && num(vs[-1].n) == num(ke.n)) {\n    Map esb = es\n    if (num(esb.entityVersion) != null) {\n        vs[-1].edits = [docVersion: num(esb.entityVersion) as long, revision: num(esb.revision) != null ? (num(esb.revision) as long) : null, by: asMap(ke.by), at: num(ke.at) as long]\n    } else {\n        version.note = (str(version.note) ? (str(version.note) + '; ') : '') + 'the words typed into v' + ((num(ke.n) as long) as String) + ' could not be kept'\n    }\n}\n// no usable editable doc (the Doc API failed or answered nothing, or there is none): the text this run already has is kept on the new version, trimmed and capped\nboolean docOk = (p.docOk == true || str(p.docOk) == 'true') && str(p.artifactId)\nString txt = str(p.text)\nif (!docOk && txt) version.text = txt.take(200000)\nString title = str(p.title) ?: str(dp.title) ?: 'Document'\nString action = doc ? 'update' : (str(p.requestId) ? 'create' : 'none')\nList updates = doc ? [[actionType: 'SET', fieldName: 'properties.versions', setValue: vs + [version]],\n                      [actionType: 'SET', fieldName: 'properties.currentVersion', setValue: n]] : []\n// the document's last editor, the same shape an in-place save writes (Legal Document | Record Edit): n is the live doc's revision\nif (doc && edit.editors) updates << [actionType: 'SET', fieldName: 'properties.lastEdited', setValue: [userId: str(by.userId), name: str(by.name), at: edit.at, n: version.revision]]\nif (doc && str(p.artifactId) && str(p.artifactId) != str(dp.artifactId)) updates << [actionType: 'SET', fieldName: 'properties.artifactId', setValue: str(p.artifactId)]\nMap create = doc ? [:] : [requestId: str(p.requestId), title: title, kind: str(p.kind) == 'comparison' ? 'comparison' : 'document',\n                          source: whose, shared: false, currentVersion: 1, locked: false, removed: false, versions: [version]]\n// a comparison or a PDF has no doc\nif (create && str(p.artifactId)) create.artifactId = str(p.artifactId)\nString requestId = doc ? str(dp.requestId) : str(p.requestId)\nString what = (whose == 'clavia' ? 'published' : 'added') + ' v' + n + ' of ' + title + (vname ? (': ' + vname) : '') + (str(p.note) ? (' (' + str(p.note) + ')') : '')\nList acts = requestId ? [[requestId: requestId, who: by, ev: 'version', at: now, what: what, ref: [docId: doc ? str(doc.id) : null, v: n]]] : []\nreturn [action: action, updates: updates, create: create, activities: acts, documentId: doc ? str(doc.id) : '', versionN: n]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1819,7 +2012,9 @@
               "source": "{{ n_doc.outputs.objects }}",
               "items": "{{ n_doc.outputs.objects[0] }}"
             },
-            "named": "{{ n_name.outputs }}",
+            "edits": "{{ n_l07jz.outputs.result.edits }}",
+            "editsSnap": "{{ n_tlcei.outputs.body }}",
+            "named": "{{ n_name.outputs.body }}",
             "params": {
               "agentCase": "{{ n_start.outputs.caseId }}",
               "artifactId": "{{ n_ocwmc.outputs.result.artifactId }}",
@@ -1861,7 +2056,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_8v0h9",
-        "index": 31,
+        "index": 34,
         "inputs": {
           "filters": [
             {
@@ -1896,7 +2091,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v0h9@n_hdhkg@_rr-1@y@y",
         "id": "n_vupd",
-        "index": 32,
+        "index": 35,
         "inputs": {
           "recordId": "{{ n_vrec.outputs.result.documentId }}",
           "writeThroughSessionVariables": false,
@@ -1937,7 +2132,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v0h9@n_hdhkg@_rr-1@y@n",
         "id": "n_vnew",
-        "index": 33,
+        "index": 36,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_vrec.outputs.result.create }}",
@@ -1969,7 +2164,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_y24zh",
-        "index": 34,
+        "index": 37,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -2003,7 +2198,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_vid",
-        "index": 35,
+        "index": 38,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2048,6 +2243,155 @@
       },
       {
         "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hdhkg@_rr-1@y",
+        "id": "n_ndak",
+        "index": 39,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "any": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "request": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "template": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "asked": {
+                "type": "string"
+              }
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// an NDA template picked before the NDA's kind was asked (the form, or a template added later) answers the kind: the same\n// table Update Draft and Create Request use to pick a template from a kind, read back, the first kind a template serves\nMap KIND_TEMPLATE = ['mutual': 'mutual-nda', 'one_way_ours': 'one-way-nda', 'one_way_theirs': 'one-way-nda']\nMap r = row(binding.hasVariable('request') ? request : null)\nMap t = row(binding.hasVariable('template') ? template : null)\nString asked = str(binding.hasVariable('asked') ? asked : null)\nString key = str(t.key)\nString kind = (asked && key == asked) ? (KIND_TEMPLATE.find { it.value == key }?.key ?: '') : ''\nif (!r.id || r.removed == true || str(r.type) != 'NDA' || str(r.ndaKind) || !kind) return [any: false, requestId: '', kind: '', updates: []]\n// \"Mutual or one-way\" is the label Create Request and Update Draft test against ndaKind\nList missing = asList(r.missing).collect { str(it) }\nList left = missing.findAll { it != 'Mutual or one-way' }\nList updates = [[actionType: 'SET', fieldName: 'properties.ndaKind', setValue: kind]]\nif (left.size() != missing.size()) updates << [actionType: 'SET', fieldName: 'properties.missing', setValue: left]\nreturn [any: true, requestId: r.id, kind: kind, updates: updates]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request": "{{ n_req.outputs.objects[0] }}",
+            "template": "{{ n_tpl.outputs.objects[0] }}",
+            "asked": "{{ n_keys.outputs.result.tpl }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The NDA's kind from its template",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hdhkg@_rr-1@y",
+        "id": "n_ndaIf",
+        "index": 40,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ndak.outputs.result.any }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "The template answers the kind?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ndaIf@n_hdhkg@_rr-1@y@y",
+        "id": "n_ndaW",
+        "index": 41,
+        "inputs": {
+          "recordId": "{{ n_ndak.outputs.result.requestId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_ndak.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_ndak.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_ndak.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_ndak.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Set the request's NDA kind",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
@@ -2057,7 +2401,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_l2y47",
-        "index": 36,
+        "index": 42,
         "inputs": {
           "filters": [
             {
@@ -2092,7 +2436,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_l2y47@n_hdhkg@_rr-1@y@y",
         "id": "n_wcR",
-        "index": 37,
+        "index": 43,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}",
           "runtimeConnections": {},
@@ -2127,7 +2471,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_stop",
-        "index": 38,
+        "index": 44,
         "inputs": {
           "result": {
             "artifactId": "{{ n_ocwmc.outputs.result.artifactId }}",
@@ -2159,7 +2503,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@n",
         "id": "n_pg0lg",
-        "index": 39,
+        "index": 45,
         "inputs": {
           "result": {
             "error": "{{ n_build.outputs.result.error }}",
@@ -2191,7 +2535,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 10,
+    "version": 13,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
