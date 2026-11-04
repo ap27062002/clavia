@@ -374,38 +374,37 @@ export default function EmailWithOutlook({
                     })}
                   </div>
                 </div>
-                {items.length > 0 && (
-                  <div className="mx-em-sum">
-                    <div className="mx-em-sum-h">
-                      <span className="mx-em-spark">{SPARK}</span>
-                      What changed, for them
-                    </div>
-                    {panel.status === 'loading' ? (
-                      <div className="mx-em-sum-wait">Reading what changed…</div>
-                    ) : (
-                      <div className="mx-em-sum-b">
-                        {panel.status === 'failed' && <div className="mx-em-sum-err">{panel.error}</div>}
-                        {items.map((p) => {
-                          const b = blockOf(p)
-                          return (
-                            <div className="mx-em-sum-doc" key={p.doc.id}>
-                              <b>{b?.heading || `${shortTitle(p.doc)} v${numberOf(p.doc, p.v)}`}</b>
-                              {b?.bullets?.length ? (
-                                <ul>
-                                  {b.bullets.map((t) => (
-                                    <li key={t}>{t}</li>
-                                  ))}
-                                </ul>
-                              ) : (
-                                <div className="mx-em-sum-none">{b?.from === 'failed' ? 'Could not be read.' : 'Nothing to compare it with.'}</div>
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
+                {/* always drawn, as the reference does; with nothing ticked, only its heading (PRD spec 4.8) */}
+                <div className="mx-em-sum">
+                  <div className="mx-em-sum-h">
+                    <span className="mx-em-spark">{SPARK}</span>
+                    What changed, for them
                   </div>
-                )}
+                  {items.length === 0 ? null : panel.status === 'loading' ? (
+                    <div className="mx-em-sum-wait">Reading what changed…</div>
+                  ) : (
+                    <div className="mx-em-sum-b">
+                      {panel.status === 'failed' && <div className="mx-em-sum-err">{panel.error}</div>}
+                      {items.map((p) => {
+                        const b = blockOf(p)
+                        return (
+                          <div className="mx-em-sum-doc" key={p.doc.id}>
+                            <b>{b?.heading || `${shortTitle(p.doc)} v${numberOf(p.doc, p.v)}`}</b>
+                            {b?.bullets?.length ? (
+                              <ul>
+                                {b.bullets.map((t) => (
+                                  <li key={t}>{t}</li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <div className="mx-em-sum-none">{b?.from === 'failed' ? 'Could not be read.' : 'Nothing to compare it with.'}</div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
                 <div className="mx-rqf-f">
                   <span className="mx-rqf-l">
                     Message
