@@ -679,6 +679,40 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen · The pane beside a document, and its counts, hold the version on screen only
+**While** a document is open in the request page's document pane, **the system shall** list in the comments pane beside it only the threads made on that document's version on screen, with no line for and no mention of any other version's threads, and **shall** count on the pane's toolbar button and on that document's row in the Documents tab only the unresolved threads of the version each one shows — the version on screen for the document that is open, the newest for any other — while the Comments tab keeps listing every version's threads as legal-comment.r.the-request-page-carries-a-comments-tab says. A thread made on no version is in none of these.
+
+```rule
+id: legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen
+ears: state
+uses: [legal-comment.f.document-id, legal-comment.f.status]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.x.an-older-versions-threads-stay-out-of-the-pane]
+proofs: []
+sources:
+  - pm:answers.md "in the comments third pane, the comments for only the document and the version opened in the left document pane should show"
+  - pm:answers.md "for now leave the comments tab as it is"
+```
+
+```example
+id: legal-comment.x.an-older-versions-threads-stay-out-of-the-pane
+rules: [legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen]
+case: n/a: the rule's own state, a document open in the pane
+states: []
+given:
+  - the One-way NDA on RQ-1709 has v1 and v2; v1 has three open threads and v2 has two
+when: Grace opens the Documents tab, then the NDA's comment count
+then:
+  - the NDA's row reads 2, and the pane opens on v2 with its comments pane listing the two v2 threads and nothing about v1
+  - the toolbar button reads 2; switching to v1 makes it read 3, and the pane then lists the three v1 threads only
+  - the Comments tab still lists all five threads
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -770,6 +804,19 @@ door: two-way
 who: whoever next touches this code — not the PM's, under pm:answers.md:128
 status: open
 answer: none
+```
+
+```question
+id: q.legal-comment-the-pane-shows-the-version-on-screen
+blocks: [legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen]
+ask: A comment stays on the version it was made on. The pane beside a document listed the version on screen first and then every other version's threads under an "On other versions" line, and the document row's count and the toolbar badge counted every unresolved thread on the document whatever its version (LB-441). Where should other versions' threads stop showing?
+options: [the pane and every count, the Comments tab keeping an All versions choice (recommended); everywhere, the Comments tab too; the pane only, every count over all versions; the pane beside the document and the counts on the document row and the toolbar, with the Comments tab left as it is]
+recommended: the pane and every count, the Comments tab keeping an All versions choice
+default_if_no_answer: the pane and every count, the Comments tab keeping an All versions choice
+door: two-way
+who: QA for the PM, Hitansh Chandra
+status: answered
+answer: the fourth option — pm:answers.md "for now leave the comments tab as it is". The document row's count and the pane toolbar's count hold the selected version only, and the comments pane beside the document holds that document's version on screen with no other version shown or hinted at
 ```
 
 ```question

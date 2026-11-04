@@ -741,7 +741,7 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "Loading the activity…"
   - fe:clavia/intake/RequestPage.tsx "'Show earlier activity'"
   - fe:clavia/intake/RequestPage.tsx "v{shown + 1}"
-  - fe:clavia/intake/RequestPage.tsx "shown={doc?.id === d.id ? at : d.versions.length - 1}"
+  - fe:clavia/intake/RequestPage.tsx "const shown = doc?.id === d.id ? at : d.versions.length - 1"
   - proto:src/modules-work.js "const on = i === di, shown = on ? vi : d.versions.length - 1;"
   - fe:clavia/intake/RequestPage.tsx "The badge counts the threads on THIS"
 ```

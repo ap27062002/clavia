@@ -1478,7 +1478,8 @@ export default function RequestPage() {
   useEffect(() => {
     setDraft(null)
   }, [docId, vi])
-  const openComments = unresolvedComments(comments.filter((c) => c.document === doc?.id))
+  // the bar's badge counts the version on screen only, as the pane beside it lists (LB-441)
+  const openComments = unresolvedComments(comments.filter((c) => c.document === doc?.id && c.version === at + 1))
   // THE COMMENTS TAB'S DOCUMENT. Picked with its switcher; until then the document in the
   // address when it has threads (a shared link), else the one with the most threads, as the
   // prototype opens it (src/modules-work.js:1917).
@@ -1489,6 +1490,8 @@ export default function RequestPage() {
     return m
   }, [comments])
   const threadsOn = (id: string) => threadsByDoc.get(id) ?? []
+  // a document row counts the version it shows, the one its comments button opens (LB-441)
+  const threadsOnVersion = (id: string, v: number) => threadsOn(id).filter((c) => c.version === v)
   // the open threads on each version of the document on show, for the version menu: counted
   // the way the bar's badge counts (`unresolvedComments`). A thread with no version belongs to
   // none of the rows, so it is in the badge and in no row
@@ -2362,23 +2365,27 @@ export default function RequestPage() {
   }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
-      {list.map((d) => (
+      {list.map((d) => {
+        const shown = doc?.id === d.id ? at : d.versions.length - 1
+        return (
         <DocRow
           key={d.id}
           d={d}
           cpName={cpName}
           on={doc?.id === d.id && !docHidden}
-          openComments={unresolvedComments(threadsOn(d.id))}
+          openComments={unresolvedComments(threadsOnVersion(d.id, shown + 1))}
           onOpen={() => openDoc(d.id)}
+          // the version the row counted is the one that opens, so the pane lists what the count said
           onComments={() => {
-            openDoc(d.id)
+            openDoc(d.id, shown + 1)
             setCmtPane(true)
           }}
-          shown={doc?.id === d.id ? at : d.versions.length - 1}
+          shown={shown}
           onVersions={(anchor) => setMenu({ anchor, kind: 'ver', d })}
           onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
         />
-      ))}
+        )
+      })}
     </div>
   )
 
