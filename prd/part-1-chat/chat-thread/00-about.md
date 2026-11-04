@@ -1241,3 +1241,16 @@ status: open
 A deleted conversation cannot be got back, which is why this is a person's call. What a lawyer types
 to the agent can be the firm's record of advice, so whether it may be erased by its writer alone is
 a question of law and of the firm's own keeping rules as much as of the screen.
+
+```question
+id: q.chat-thread-a-reopened-chats-name-menu-matches
+blocks: [chat-thread.r.pin-unread-and-archive-are-real]
+ask: A saved conversation reopened from History at /chat/c/<case> had a name menu of Pin, Rename and Delete with no key hints and no rule above Delete, while the same conversation's menu on its first opening shows P, R and D and a rule above Delete (LB-354). Should the reopened chat's name menu be drawn the same way?
+options: [the same as on its first opening, with the P, R and D key hints and a rule above Delete (recommended); as it is, with no key hints]
+recommended: the same as on its first opening, with the P, R and D key hints and a rule above Delete
+default_if_no_answer: the same as on its first opening, with the P, R and D key hints and a rule above Delete
+door: two-way
+who: QA for the PM, Hitansh Chandra
+status: answered
+answer: the recommended option — pm:answers.md "please make sure that this is consistent"
+```
