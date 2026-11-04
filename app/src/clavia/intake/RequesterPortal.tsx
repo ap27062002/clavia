@@ -55,6 +55,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { documentsState, sentAnswer } from './requesterAnswers'
+import { requesterSigning } from './envelopeCard'
 
 /** How many older pages the requester view reads on its own, looking for a first message. */
 const AUTO_READS = 4
@@ -235,6 +236,7 @@ export default function RequesterPortal() {
     )
   const lastFromLegal = [...said].reverse().find((a) => !isRequester(a))
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
+  const signingSaid = requesterSigning(r.legal_status, r.envelopes)
 
   const send = () => gate.run(sendOnce)
 
@@ -325,6 +327,13 @@ export default function RequesterPortal() {
             <span className="mt-sep">·</span>
             {waiting ? <b>Waiting on you</b> : <span>With legal</span>}
           </div>
+          {/* SIGNING, as the requester sees it: a chip and who it waits on, and no more (S-26) */}
+          {signingSaid && (
+            <div className="rqo-sign">
+              <span className={`rqg-chip ${signingSaid.chip === 'Signed' ? 'is-done' : 'is-wait'}`}>{signingSaid.chip}</span>
+              <span>{signingSaid.line}</span>
+            </div>
+          )}
           {/* The request's own path with where it is marked
               (feat.intake-requester-view.scope.progress-tracker). Drawn only while a stage is
               stored: with none, marking a step would be a guess about where the work is. */}

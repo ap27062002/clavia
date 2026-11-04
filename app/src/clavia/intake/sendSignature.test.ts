@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { firstPick, isSendable, sendableVersion, ourRule, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
+import { canSendOn, deleteBlock, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, sendableVersion, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -48,7 +48,6 @@ describe('who signs', () => {
   it('our side is whoever Settings names on its us level; nobody when it names nobody', () => {
     const st = { levels: [{ side: 'them', who: ['@contact'] }, { side: 'us', rule: 'any', who: [{ name: 'Grace Coleman', title: 'Senior Counsel', email: 'grace@clavia.app' }, 'tom@clavia.app', 'not a person'] }] }
     expect(ourSigners(st).map((s) => s.email)).toEqual(['grace@clavia.app', 'tom@clavia.app'])
-    expect(ourRule(st)).toBe('any')
     expect(ourSigners({ levels: [{ side: 'us', who: [] }] })).toEqual([])
   })
   it('a signer needs a name and an email, in the spec words', () => {
@@ -79,5 +78,81 @@ describe('the service and the Send button', () => {
     expect(sendLabel(2)).toBe('Send 2 for signature')
     expect(sentSaid(2)).toBe('2 documents sent for signature')
     expect(sentSaid(1)).toBe('Sent for signature')
+  })
+})
+
+describe('what the PM ruled on 3 Nov (LB-286)', () => {
+  // legal-request.r.a-send-starts-two-places-on-any-open-request (S-14)
+  it('a send starts on any open request, never on a draft, a done or a cancelled one', () => {
+    for (const s of ['new', 'drafting', 'negotiation', 'waiting', 'signature']) expect(canSendOn(s)).toBe(true)
+    for (const s of ['draft', 'done', 'cancelled', undefined]) expect(canSendOn(s)).toBe(false)
+  })
+
+  // legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee + S-01 (picked from members)
+  it("the assignee picks our signers from members with an email, and never one already signing", () => {
+    const members = [
+      { id: 'u1', name: 'Grace Coleman', email: 'Grace@clavia.app' },
+      { id: 'u2', name: 'No Mail' },
+      { id: 'u3', name: 'Tom', email: 'tom@clavia.app' },
+    ]
+    const us = [memberSigner(members[0])!]
+    expect(memberSigner(members[1])).toBeNull()
+    expect(membersToAdd(members, us).map((m) => m.id)).toEqual(['u3'])
+    expect(membersToAdd(members, [{ key: 'k', name: 'G', title: '', email: 'grace@clavia.app' }]).map((m) => m.id)).toEqual(['u3'])
+  })
+
+  // legal-request.r.open-comments-warn-and-do-not-block (S-18)
+  it('open comments on the picked documents warn, and say the send can still go', () => {
+    expect(openCommentsWarning([{ name: 'MSA', open: 0 }])).toBeNull()
+    expect(openCommentsWarning([{ name: 'MSA', open: 1 }])).toBe('1 open comment on MSA. You can still send.')
+    expect(openCommentsWarning([{ name: 'MSA', open: 2 }, { name: 'DPA', open: 1 }])).toBe('3 open comments. You can still send.')
+  })
+
+  // legal-request.r.an-envelope-out-blocks-delete-and-new-versions (S-29, S-44) and
+  // legal-request.r.a-signed-document-stays-locked-for-good (S-32)
+  it('a document out for signature takes no new version and no delete; a signed one takes no new version', () => {
+    const envs = [
+      { sent: 1, docs: [{ documentId: 'd1', v: 2 }] },
+      { sent: 5, docs: [{ documentId: 'd1', v: 3 }, { documentId: 'd2', v: 1 }] },
+    ]
+    expect(sentVersion(envs, 'd1')).toBe(3)
+    expect(sentVersion(envs, 'zz')).toBeNull()
+    expect(newVersionBlock({ id: 'd1', signing: 'out' }, envs)).toBe('Signers sign exactly v3. To change it, void the signature request first.')
+    expect(newVersionBlock({ id: 'd1', signing: 'signed' }, envs)).toMatch(/stays as it was signed/)
+    expect(newVersionBlock({ id: 'd1', signing: undefined }, envs)).toBeNull()
+    expect(deleteBlock({ signing: 'out' })).toMatch(/Void the signature request first/)
+    expect(deleteBlock({ signing: 'signed' })).toBeNull()
+  })
+
+  // legal-request.r.a-send-starts-two-places-on-any-open-request (S-13): the document menu's item
+  it("a document's Send for Signature says why it is off", () => {
+    const v = [{ name: 'v1' }] as never
+    expect(sendMenuBlock({ signing: 'out', versions: v })).toMatch(/out for signature/)
+    expect(sendMenuBlock({ signing: 'signed', versions: v })).toMatch(/signed already/)
+    expect(sendMenuBlock({ signing: undefined, versions: [] as never })).toMatch(/no version/)
+    expect(sendMenuBlock({ signing: undefined, versions: v })).toBeNull()
+  })
+})
+
+describe("the counterparty's signer is remembered per counterparty (S-05)", () => {
+  const theirs = (who: string, sent: number) => ({ sent, signers: [{ who, email: `${who.toLowerCase()}@acme.com`, side: 'them' }, { who: 'Mei', email: 'mei@us.com', side: 'us' }] })
+  it("a request's first send starts from the counterparty's last signer on another request", () => {
+    expect(theirSigners([], { name: 'Contact' }, [theirs('Laura', 1), theirs('Sam', 2)]).map((s) => s.name)).toEqual(['Sam'])
+  })
+  it("this request's own last envelope wins over another request's", () => {
+    expect(theirSigners([theirs('Laura', 1)], undefined, [theirs('Sam', 9)]).map((s) => s.name)).toEqual(['Laura'])
+  })
+  it('a counterparty nobody has signed for opens on the contact, else the empty form', () => {
+    expect(theirSigners([], { name: 'Contact', email: 'c@acme.com' }, []).map((s) => s.name)).toEqual(['Contact'])
+    expect(theirSigners([], undefined, []).map((s) => s.name)).toEqual([''])
+  })
+})
+
+describe('an expired envelope keeps its documents locked (spec §10.4)', () => {
+  it('offers no new version, no delete and no fresh send; Send again is on the Signatures tab', () => {
+    const d = { id: 'd1', signing: 'expired', locked: true, versions: [{ name: 'v1', by: '', when: '' }] }
+    expect(newVersionBlock(d, [])).toMatch(/Send it again from the Signatures tab/)
+    expect(deleteBlock(d)).toMatch(/Send it again/)
+    expect(sendMenuBlock(d)).toMatch(/Send it again/)
   })
 })

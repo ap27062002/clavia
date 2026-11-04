@@ -41,6 +41,8 @@ import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { ChoiceMenu, PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { useEnvelopeAction } from '@/data/signing'
+import { liveEnvelopes } from './envelopeCard'
 import { useState, type ReactNode } from 'react'
 import {
   AlertDialog,
@@ -564,6 +566,66 @@ export function useDatePicker(value: number | undefined, onPick: (ms: number) =>
 }
 
 /** Where it stands, as a button that moves it and says so in Activity. */
+/**
+ * Cancelling a request with envelopes out: asks first, then voids every live one with the reason
+ * "Request cancelled", which the signers are sent, and only then cancels
+ * (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope). Mounted only while it
+ * asks, so a status cell in a list carries none of it.
+ */
+function CancelWithEnvelopes({ r, onClose, onCancelled }: { r: RequestRow; onClose: () => void; onCancelled: () => void }) {
+  const live = liveEnvelopes(r.envelopes)
+  const [voiding, setVoiding] = useState(false)
+  const { run: envelopeAction } = useEnvelopeAction()
+  const refresh = useRefresh()
+  const cancelAndVoid = async () => {
+    setVoiding(true)
+    let voided = 0
+    try {
+      for (const e of live) {
+        await envelopeAction({ op: 'void', requestId: r.id, envelopeId: e.id!, provider: e.provider, reason: 'Request cancelled' })
+        voided++
+      }
+    } catch (failure) {
+      // a void that failed leaves the request where it is: nothing is cancelled with an envelope still out
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+      const already = voided ? ` ${voided} of ${live.length} signature requests were voided first, and their signers told why.` : ''
+      toast.error(`${failureMessage(failure, 'The signature request could not be voided.')} ${r.request_key} was not cancelled.${already}`)
+      setVoiding(false)
+      onClose()
+      return
+    }
+    setVoiding(false)
+    onClose()
+    refresh(ENTITY.legalDocument)
+    onCancelled()
+  }
+  return (
+    <AlertDialog open onOpenChange={(o) => !o && !voiding && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel {r.request_key}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {live.length === 1 ? 'Its signature request is' : `Its ${live.length} signature requests are`} still out. Cancelling voids{' '}
+            {live.length === 1 ? 'it' : 'them'} with the reason “Request cancelled”, and the signers are sent that reason.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={voiding}>Keep it open</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={voiding}
+            onClick={(ev) => {
+              ev.preventDefault()
+              void cancelAndVoid()
+            }}
+          >
+            {voiding ? 'Voiding…' : 'Void and cancel'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
 export function StatusButton({
   r,
   className = '',
@@ -588,8 +650,13 @@ export function StatusButton({
   // A move back warns first and stores nothing until the person goes on
   // (legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first).
   const [back, setBack] = useState<RequestStatus | null>(null)
+  // Cancelling with an envelope out asks first, then voids every live one with the reason
+  // "Request cancelled", which the signers are sent
+  // (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope)
+  const [cancelAsk, setCancelAsk] = useState(false)
   const pick = (k: RequestStatus) => {
-    if (movesBack(r, k)) setBack(k)
+    if (k === 'cancelled' && liveEnvelopes(r.envelopes).length) setCancelAsk(true)
+    else if (movesBack(r, k)) setBack(k)
     else void move(r, k)
   }
   const title = done ? 'Done is the end: this request cannot be moved' : may ? 'Change Status' : me.loading ? undefined : 'Only the assignee or a legal admin can change the status'
@@ -638,6 +705,7 @@ export function StatusButton({
           onPick={(k) => pick(k as RequestStatus)}
         />
       )}
+      {cancelAsk && <CancelWithEnvelopes r={r} onClose={() => setCancelAsk(false)} onCancelled={() => void move(r, 'cancelled')} />}
       <AlertDialog open={!!back} onOpenChange={(o) => !o && setBack(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

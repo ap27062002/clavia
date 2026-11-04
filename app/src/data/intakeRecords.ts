@@ -243,6 +243,9 @@ export interface LegalDocumentVersion {
   pdf?: boolean
   /** the signed copy, once the version is signed */
   signedCopy?: unknown
+  /** DocuSign's certificate of completion, kept beside the signed PDF it came with
+   *  (legal-request.r.the-certificate-stays-beside-the-signed-copy) */
+  certificate?: LegalFileRef
   /** set when the version is approved; any version may be emailed (legal-email.create.r.any-version-may-be-attached) */
   approval?: { state?: string }
   /** the approval as `Legal Document | Approval` writes it: under `ap`, with who approves at each level */
@@ -379,17 +382,36 @@ export interface LegalEnvelopeSigner {
   /** them | us */
   side?: string
   level?: number
+  /** sent | signed | declined | skipped */
   state?: string
+  /** epoch ms: when they signed or declined */
+  at?: number
+  /** epoch ms: when they first opened it in DocuSign (the sync's `deliveredDateTime`) */
+  openedAt?: number
+  /** epoch ms: the last reminder */
+  reminded?: number
+  /** DocuSign could not deliver their email (`autoresponded`) */
+  bounced?: boolean
 }
 
 /** One signature request as Legal Intake | Signing keeps it (legal-request.f.envelopes). */
 export interface LegalEnvelope {
   id?: string
+  /** out | signed | declined | voided | expired */
   state?: string
   sent?: number
+  /** epoch ms: when it stopped being out */
+  ended?: number
+  /** the decline's or the void's reason */
+  reason?: string
+  by?: { userId?: string; name?: string; email?: string }
   provider?: string
   docs?: { documentId?: string; v?: number }[]
   signers?: LegalEnvelopeSigner[]
+  /** the DocuSign side, kept by Legal Intake | DocuSign: its envelope, its status, and when the
+   *  signed PDF and the certificate were kept (`keptAt`), and when the sync found it changed inside
+   *  DocuSign (`editedAt`) */
+  docusign?: { envelopeId?: string; status?: string; sentAt?: number; lastSyncAt?: number; keptAt?: number; editedAt?: number }
 }
 
 export interface LegalIntakeSettingsRow {
@@ -617,6 +639,8 @@ export interface DocumentVersionRow {
   note?: string
   file_name?: string
   file_url?: string
+  /** DocuSign's certificate of completion, on the version that holds the signed PDF */
+  certificate_url?: string
   /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
@@ -1697,6 +1721,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           note: v.note,
           file_name: v.file?.name,
           file_url: v.file?.url ?? v.file?.link,
+          certificate_url: v.certificate?.url ?? v.certificate?.link,
           content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
           redline: Array.isArray(v.redline) ? v.redline : undefined,
@@ -2091,6 +2116,37 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
   )
   // undefined while it is read; null when the read failed, so a failure never reads as busy
   return result.loading ? undefined : result.error ? null : result.total
+}
+
+/**
+ * The other requests for one counterparty, newest first, for the signer the Send dialog starts
+ * from (legal-request.r.the-counterparty-signer-is-remembered-per-counterparty). The signer is
+ * remembered in the envelopes the requests already keep, matched on the counterparty's name, so
+ * nothing new is stored. Reads nothing while there is no name.
+ */
+export function useCounterpartyRequests(counterpartyName: string | undefined): UseDataResult<RequestRow[]> {
+  const name = counterpartyName?.trim() ?? ''
+  const where = useMemo<LeafFilter[]>(
+    () => [
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      { property: 'properties.counterpartyName', filter: { operator: 'EQUAL', value: name } },
+    ],
+    [name],
+  )
+  const sort = useMemo<{ field: string; order: 'ASC' | 'DESC' }[]>(
+    () => [
+      { field: 'createdTime', order: 'DESC' },
+      { field: 'id', order: 'DESC' },
+    ],
+    [],
+  )
+  const result = useLegalRead<LegalRequestRow[]>(
+    'intake-counterparty-requests',
+    GATED_READS.requests,
+    { object: name ? ENTITY.legalRequest : '', where, sort, limit: 20 },
+    { where, sort, search: '{}', offset: 0, limit: 20, count_only: false },
+  )
+  return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
 /** One request, by the number its page is routed on (`RQ-1107`). */
