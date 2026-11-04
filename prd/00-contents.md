@@ -86,7 +86,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
 | [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
-| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 4 | 5 |
+| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 5 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 11 | 1 | 3 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
@@ -284,6 +284,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place that a save can never take are lost, and the page says so](decisions/dec.2026-11-03.words-a-save-cannot-take-are-lost.md) | dec.2026-11-03.words-a-save-cannot-take-are-lost | decision | agreed | 0 | 0 | 0 |
 | [An NDA, a Drafting request and a Privacy request ask whose paper the work starts from](decisions/dec.2026-11-04.intake-asks-whose-paper.md) | dec.2026-11-04.intake-asks-whose-paper | decision | agreed | 0 | 0 | 0 |
+| [A Playbooks list row's menu holds every option again, Share included, beside Copy Link and Download](decisions/dec.2026-11-04.playbook-row-menu-all-options.md) | dec.2026-11-04.playbook-row-menu-all-options | decision | agreed | 0 | 0 | 0 |
 | [The person who started a Submit with AI chat may change its draft's card by hand](decisions/dec.2026-11-04.the-request-card-can-be-edited-by-hand.md) | dec.2026-11-04.the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

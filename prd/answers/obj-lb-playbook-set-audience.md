@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Publish, Publish Changes, Publishing… while it runs" on Publish Playbook (the foot of the dialog); "Restricted, or Everyone at the workspace" on Share “<name>” (General access); "Invite, after Invite people" on Share “<name>” (the foot of the invite step); "Remove access, under a person's Viewer" on Share “<name>” (the people with access).
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`, `screen.share-playbook-dialog.invite`, `screen.share-playbook-dialog.remove-access`, `screen.share-playbook-dialog.general-access`.
-- **Its own rules:** 6 (2 decided, 4 unknown).
+- **Its own rules:** 6 (3 decided, 3 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -27,20 +27,23 @@ playbook, with the link name (obj-lb-playbook.set-link-name), and then publishes
 (obj-lb-playbook-version.lb-playbook-publish). Who may then see it is
 obj-lb-playbook.r.who-may-see-a-playbook.
 
-The PM decided this one dialog decides who can view, with no separate Share and no Unpublish.
-**Today a second way exists:** the list's Share dialog writes the audience and the people the moment
-they change, on a draft too. Both write the row from the browser, with no server check
-(obj-lb-playbook.r.the-browser-writes-the-row-itself). This page is the target; the Share dialog and
-the browser write are gaps (f.playbook-writes-skip-the-editor-check).
+The PM first decided this one dialog decides who can view, with no separate Share and no Unpublish
+(Harshal Kotti, 2026-10-31). On 2026-11-04 Vinay Khatri asked for Share back on a Playbooks list row
+(dec.2026-11-04.playbook-row-menu-all-options), so **there are two ways now**: the Publish dialog,
+and the list's Share dialog, which writes the audience and the people the moment they change, on a
+draft too. There is still no Unpublish. Both write the row from the browser, with no server check
+(obj-lb-playbook.r.the-browser-writes-the-row-itself); the browser write is a gap
+(f.playbook-writes-skip-the-editor-check).
 
 (from [part-2-playbooks/obj-lb-playbook/set-audience.md](../part-2-playbooks/obj-lb-playbook/set-audience.md))
 
 ## 2. Rules it follows
 
-#### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog only
-**When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog, and shall offer no other place to change who can view a playbook and no way to unpublish it.
-- Status: unknown; open: q.playbook-sharing-where-chosen.
+#### obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view · Who can view is chosen in the Publish dialog, or in the list's Share dialog
+**When** the owner presses Publish or Publish Changes, **the system shall** write the audience chosen in the dialog; **when** the owner changes General access, adds people or removes one in the Share dialog opened from a Playbooks list row's Share, it shall write that change at once, with no publish; it shall offer no other place to change who can view a playbook and no way to unpublish it.
+- Status: decided; open: q.playbook-sharing-where-chosen.
 - Example obj-lb-playbook.set-audience.x.ana-publishes-to-two-people: Given Ana owns the draft "Vendor MSA"; sharing is on and the workspace is offered. When Ana opens Publish, picks Restricted, adds Ben and Chen, and presses Publish. Then the audience is restricted and the people are Ben and Chen; Ana is not in the list; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Shared with you; Sam's does not.
+- Example obj-lb-playbook.set-audience.x.ana-shares-from-the-list: Given Ana owns "Vendor MSA", published as v3 and Restricted to Ben; sharing is on. When Ana chooses Share on its row in the Playbooks list and sets General access to Everyone at the workspace. Then the audience is workspace at once, with no publish and no v4; read back: Sam's Playbooks list, read again, shows "Vendor MSA".
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
 **If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
@@ -105,7 +108,6 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.share-playbook-dialog.invite shows: Share “<name>” (the list's Share dialog). What really happens: a second place that writes who can view, the moment it changes; the PM decided there is none (rule [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md)).
 - screen.share-playbook-dialog.remove-access shows: Something went wrong. What really happens: the reason is dropped (rule [obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md)).
 
 ## 9. Rules on other pages that decide part of this
@@ -120,7 +122,7 @@ None: no history rule names this action.
 - [q.playbook-audience-options](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Which audiences does Publish offer, and which is the default? If no answer: wait.
 - [q.playbook-publish-and-share](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish? If no answer: wait.
 - [q.playbook-sharing-view-choices](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Which "who can view" choices should a playbook offer? Today's decision: Restricted (only the people the owner adds) or Everyone at the workspace, when the app has a workspace group. There is no public "anyone with the link". A first publish starts as Restricted. If no answer: wait.
-- [q.playbook-sharing-where-chosen](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Where is "who can view" chosen? Today's decision: only in the Publish dialog, so a change of viewers always goes through Publish. Today's code still has a separate Share dialog on the list that changes viewers with no publish. If no answer: wait.
+- [q.playbook-sharing-where-chosen](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Where is "who can view" chosen? Today's decision: only in the Publish dialog, so a change of viewers always goes through Publish. Today's code still has a separate Share dialog on the list that changes viewers with no publish. If no answer: wait.
 - [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 

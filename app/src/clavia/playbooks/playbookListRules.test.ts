@@ -9,7 +9,13 @@ import {
   listNotes,
   playbookRowMenu,
   refusalReason,
+  DUPLICATING,
+  rowFailureWords,
+  rowMenuItems,
+  runOnce,
+  type RowMenuState,
 } from './playbookListRules'
+import type { Viewer } from '@/data/playbookAccess'
 import { appBase } from '@/lib/appBase'
 
 describe('the status views of the Playbooks list', () => {
@@ -29,21 +35,59 @@ describe('the status views of the Playbooks list', () => {
 })
 
 describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)", () => {
-  it('holds Copy Link and Download, and nothing else', () => {
-    const menu = playbookRowMenu({ copyLink: () => {}, download: () => {} })
-    expect(menu.map((m) => m.label)).toEqual(['Copy Link', 'Download'])
-    for (const gone of ['View', 'Edit with Chat', 'Rename', 'Share', 'Duplicate', 'Delete']) {
-      expect(menu.map((m) => m.label)).not.toContain(gone)
-    }
+  const ME = '116306'
+  const OTHER = '116363'
+  // "Legal" is the server's create and copy test: the Legal app role (see playbookTitleMenu.test.ts)
+  const LEGAL: Viewer = { userId: ME, teamIds: [], roleIds: ['6ae6e7c2bb03e47586493e1f'] }
+  const NON_LEGAL: Viewer = { userId: ME, teamIds: ['some-other-team'], roleIds: [] }
+  const ALL = ['View', 'Edit with Chat', 'Rename', 'Share', 'Duplicate', 'Copy Link', 'Download', 'Delete']
+  type Row = RowMenuState['row']
+  const row = (r: Partial<Row>): Row => ({ ownerUserId: ME, status: 'draft', published_version: undefined, ...r })
+  const noop = () => {}
+  const actions = { view: noop, 'edit-with-chat': noop, rename: noop, share: noop, duplicate: noop, 'copy-link': noop, download: noop, delete: noop }
+  const labels = (s: Partial<RowMenuState> & { row: Row }) =>
+    playbookRowMenu(rowMenuItems({ me: LEGAL, sharing: true, ...s }), actions).map((m) => m.label)
+
+  it("gives the owner of a draft the prototype's six items, with Copy Link and Download, in order", () => {
+    expect(labels({ row: row({}) })).toEqual(ALL)
+  })
+  it('gives the owner of a published playbook every item too', () => {
+    expect(labels({ row: row({ status: 'live', published_version: 2 }) })).toEqual(ALL)
+  })
+  it('puts Delete last, below a rule, as the one destructive item', () => {
+    const menu = playbookRowMenu(rowMenuItems({ row: row({}), me: LEGAL, sharing: true }), actions)
+    expect(menu.at(-1)).toMatchObject({ label: 'Delete', danger: true, separator: true })
+    expect(menu.filter((m) => m.separator).length).toBe(1)
+  })
+  it("gives someone else's published playbook View, Duplicate, Copy Link and Download only", () => {
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 3 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
+  })
+  it("offers no Duplicate on someone else's never-published playbook, where the copy cannot run", () => {
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }) })).toEqual(['View', 'Copy Link', 'Download'])
+  })
+  it('offers no Duplicate to someone with no Legal role, on their own playbook or another', () => {
+    expect(labels({ row: row({}), me: NON_LEGAL })).toEqual(['View', 'Edit with Chat', 'Rename', 'Share', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: NON_LEGAL })).toEqual(['View', 'Copy Link', 'Download'])
+  })
+  it('leaves Edit with Chat, Rename and Share off an archived playbook, which reads only', () => {
+    expect(labels({ row: row({ status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
+  })
+  it('leaves Share off while the app turns sharing off', () => {
+    expect(labels({ row: row({}), sharing: false })).not.toContain('Share')
+  })
+  it('gives a signed-out or unknown viewer no owner item', () => {
+    expect(labels({ row: row({}), me: { roleIds: [] } })).toEqual(['View', 'Copy Link', 'Download'])
   })
   it('runs the action of the item picked, with its row', () => {
-    const copyLink = vi.fn()
-    const download = vi.fn()
-    const [copy, dl] = playbookRowMenu<{ id: string }>({ copyLink, download })
-    void copy!.onSelect({ id: 'a' })
-    void dl!.onSelect({ id: 'b' })
-    expect(copyLink).toHaveBeenCalledWith({ id: 'a' })
-    expect(download).toHaveBeenCalledWith({ id: 'b' })
+    const picked = Object.fromEntries(Object.keys(actions).map((k) => [k, vi.fn()])) as unknown as Record<keyof typeof actions, ReturnType<typeof vi.fn>>
+    const menu = playbookRowMenu<{ id: string }>(rowMenuItems({ row: row({}), me: LEGAL, sharing: true }), picked)
+    menu.forEach((m, i) => void m.onSelect({ id: String(i) }))
+    expect(picked.view).toHaveBeenCalledWith({ id: '0' })
+    expect(picked.rename).toHaveBeenCalledWith({ id: '2' })
+    expect(picked['copy-link']).toHaveBeenCalledWith({ id: '5' })
+    expect(picked.delete).toHaveBeenCalledWith({ id: '7' })
+    for (const fn of Object.values(picked)) expect(fn).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -136,5 +180,49 @@ describe('the lines under the table', () => {
   it('says both when both reads were cut, and nothing about counts while they load', () => {
     expect(notes({ playbooksCut: true, counts: { ...ok, complete: false } })).toHaveLength(2)
     expect(notes({ playbooksCut: true, counts: { ...ok, loading: true } })).toEqual(['Showing the first 200 playbooks.'])
+  })
+})
+
+describe("a row action that fails (obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so)", () => {
+  const DUP = "Couldn't duplicate this playbook. Try again."
+  it("shows the list's sentence when the call never landed, never the browser's words", () => {
+    expect(rowFailureWords(new TypeError('Failed to fetch'), DUP)).toBe(DUP)
+    expect(rowFailureWords(new Error('[UAFetchError] POST https://x/y : [req-1]'), DUP)).toBe(DUP)
+    expect(rowFailureWords(undefined, DUP)).toBe(DUP)
+  })
+  it("keeps a refusal's own words, from the automation or the network layer", () => {
+    const refused = Object.assign(new Error('Only Legal may copy a playbook.'), { result: { success: false, message: 'Only Legal may copy a playbook.' } })
+    expect(rowFailureWords(refused, DUP)).toBe('Only Legal may copy a playbook.')
+    expect(rowFailureWords(Object.assign(new Error('x'), { payload: { message: 'Not allowed.' } }), DUP)).toBe('Not allowed.')
+  })
+  it("uses the control's sentence when a refusal carries no words", () => {
+    expect(rowFailureWords(Object.assign(new Error(''), { payload: {} }), DUP)).toBe(DUP)
+  })
+})
+
+describe("a row's Duplicate while its copy is being made", () => {
+  it('runs once for two clicks while the first call is out', async () => {
+    const flag = { current: false }
+    let finish!: () => void
+    const run = vi.fn(() => new Promise<void>((r) => (finish = r)))
+    const busy: boolean[] = []
+    const first = runOnce(flag, run, (b) => busy.push(b))
+    expect(await runOnce(flag, run)).toBe(false)
+    finish()
+    expect(await first).toBe(true)
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(busy).toEqual([true, false])
+    // free again once the call came back, even after a failure
+    await expect(runOnce(flag, () => Promise.reject(new Error('no')))).rejects.toThrow('no')
+    expect(flag.current).toBe(false)
+  })
+  it('reads "Duplicating…" and cannot be picked while out', () => {
+    const noop = () => undefined
+    const actions = { view: noop, 'edit-with-chat': noop, rename: noop, share: noop, duplicate: noop, 'copy-link': noop, download: noop, delete: noop }
+    const [view, dup] = playbookRowMenu(['view', 'duplicate'], actions, { duplicate: DUPLICATING })
+    expect(dup).toMatchObject({ label: 'Duplicating…', disabled: true })
+    expect(view.disabled).toBeUndefined()
+    expect(playbookRowMenu(['duplicate'], actions)[0]).toMatchObject({ label: 'Duplicate' })
+    expect(playbookRowMenu(['duplicate'], actions)[0].disabled).toBeUndefined()
   })
 })

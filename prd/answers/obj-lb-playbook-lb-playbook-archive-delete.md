@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead." on Delete Playbook (the question's foot, on the right); the Deleted kind on Playbook history rows.
-- **Where the code starts it:** `screen.confirm-delete-playbook.delete`.
+- **Where the code starts it:** `screen.playbooks-list-screen.delete`, `screen.confirm-delete-playbook.delete`.
 - **Its own rules:** 11 (6 decided, 5 today).
 - **Linked things it reaches:** 13 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-contract-review-clause.l.playbook-clause → block; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook-version.l.playbook → cascade; canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-version.l.snapshot-clauses → keep; obj-lb-playbook-version.l.playbook → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -30,10 +30,10 @@ closed, names it (obj-lb-playbook.c.delete-is-real). Then it removes every claus
 row and the playbook row. Otherwise it archives the playbook instead, and the screen says so.
 
 The PM kept today's rule and today's Undo, and asked for one history row of ids. The history row is
-the gap: today none is written (f.playbook-delete-writes-no-history). The PM also moved Delete off
-the list's row menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), and the
-list's Delete left the code in LB-309. The one start is the title menu's Delete,
-which opens the same dialog (screen.confirm-delete-playbook.delete).
+the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
+menu in LB-309 and came back in LB-212, for the owner only
+(obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The list's Delete and the title
+menu's Delete open the same dialog (screen.confirm-delete-playbook.delete).
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
 delete and the version delete each take 500 rows a page and go round until none is left

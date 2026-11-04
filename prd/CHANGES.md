@@ -13,6 +13,7 @@ One line per merged change note, newest first.
   document lists and the pane shows Comparing v<a> with v<b> and its steps; a failure clears both (screen.request-page.compare-pending).
 - 2026-11-04: chg.2026-11-04.the-request-card-can-be-edited-by-hand — the person who started a Submit with AI chat can change its draft's
   card by hand; their change wins and Clavia asks first (LB-425).
+- 2026-11-04: chg.2026-11-04.playbook-row-menu-all-options — a Playbooks list row's menu holds View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and Delete again, each for whoever the same action lets in, and the list's Share dialog is a second place to choose who can view (dec.2026-11-04.playbook-row-menu-all-options, decided by Vinay Khatri, reversing Copy Link and Download only; LB-212).
 - 2026-11-04: LB-286 quotes moved — the request page gained a Signatures tab, and a document's Delete is off while it is
   out for signature or signed (legal-request.r.an-envelope-out-blocks-delete-and-new-versions); two code quotes follow. The Signing export is v12 only; the book cites v12, and says the auto-move to Done is off.
 - 2026-11-04: chg.2026-11-04.a-document-delete-asks-first — a document's Delete asks "Delete {title}?" first, warns when

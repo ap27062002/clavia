@@ -107,13 +107,11 @@ None: no history rule names this action.
 
 - screen.rename-playbook-dialog.rename shows: Another live playbook already has this name. (not built). What really happens: today no rename is refused for a taken name, so nothing is said (rule [obj-lb-playbook.rename.r.how-a-live-name-is-compared](../part-2-playbooks/obj-lb-playbook/rename.md)).
 - screen.playbook-artifact.name shows: Couldn't rename this artifact. Try again.. What really happens: the word is artifact, while the dialog says playbook for the same failure (rule [obj-lb-playbook.rename.r.a-failed-rename-says-so](../part-2-playbooks/obj-lb-playbook/rename.md)).
-- screen.rename-playbook-dialog.rename shows: Rename (the list's row menu). What really happens: the list's row menu should hold Copy Link and Download only; Rename stays in the title menu (rule [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
-- [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download](../part-2-playbooks/obj-lb-playbook/00-about.md) · A list row's menu holds Copy Link and Download only (decided; open: q.playbook-list-row-menu).
 
 ## 10. Open questions on the way
 
@@ -122,6 +120,5 @@ None: no history rule names this action.
 - [q.obj-lb-playbook-live-name-compare](../part-2-playbooks/obj-lb-playbook/rename.md) (two-way door, answered): Two published playbooks may not share a name. Do "NDA" and "nda", or "NDA" and "NDA " with a space, count as the same name? The agent's lookup matches the exact text. If no answer: the same when they match with case and spaces at the ends ignored (recommended).
 - [q.obj-lb-playbook-rename-blank](../part-2-playbooks/obj-lb-playbook/rename.md) (two-way door, answered): The three rename controls treat an emptied name three ways: the dialog holds it back, the header keeps the old name, and the sheet saves it empty. Which way for all three? If no answer: keep the old name when the new one is empty, everywhere (recommended).
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
-- [q.playbook-list-row-menu](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): What does the menu on a Playbooks list row hold? If no answer: as the enterprise chat: Copy Link and Download only.
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
