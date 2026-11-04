@@ -7,6 +7,15 @@ status: agreed
 
 # Delete hides a request and can be undone, overriding the hard delete until the PM rules again
 
+> **Replaced on 2026-11-03. The PM ruled again: both deletes are permanent.** Naman Kumar answered
+> q.legal-document-delete-and-request-delete-alike on 2026-11-03, `pm:answers.md "no, they must not differ: Both permanent"`,
+> and q.obj-lb-request-delete-who-may still stands, `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`.
+> So [dec.2026-10-28.delete-is-a-hard-delete](dec.2026-10-28.delete-is-a-hard-delete.md) holds again, and the page that
+> records the newer answer is [dec.2026-11-03.a-document-delete-is-permanent-and-legal-only](dec.2026-11-03.a-document-delete-is-permanent-and-legal-only.md).
+> Since 2026-11-04 (LB-336) both request Delete controls call `Legal Intake | Delete Request` again, for a legal admin
+> only, with no Undo, and nothing in the app sets the `removed` flag on a request. What follows is kept as the record
+> of why the screens were reversible between 2026-10-30 and 2026-11-04.
+
 ## 1. Question
 dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request, its thread, its documents and their versions away for good. That was built and shipped. Having seen it, the engineer directing the work asked for the reversible delete instead. Which one does the control call?
 

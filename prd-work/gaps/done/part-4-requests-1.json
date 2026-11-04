@@ -186,8 +186,8 @@
   "severity": "privacy",
   "slice": "slice.legal-document-delete",
   "feature": "feat.intake-work.scope.tabs",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed in PR (LB-329/LB-336 UI), not yet verified on the deployed version",
   "found_by": "find.py",
   "hint": "",
   "keep_near": [
@@ -669,8 +669,8 @@
   "severity": "normal",
   "slice": "slice.legal-request-delete",
   "feature": "feat.intake-work.scope.prototype-controls",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed in PR (LB-329/LB-336 UI), not yet verified on the deployed version",
   "found_by": "find.py",
   "hint": "",
   "keep_near": [

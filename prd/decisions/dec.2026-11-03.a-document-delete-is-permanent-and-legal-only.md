@@ -22,7 +22,7 @@ door: one-way
 decided_by: Naman Kumar, answering in chat on 2026-11-03 for LB-329
 date: 2026-11-03
 answers: [q.legal-document-delete-who-may, q.legal-document-delete-out-for-signature, q.legal-document-delete-already-hidden, q.legal-document-delete-comparison-documents, q.legal-document-delete-and-request-delete-alike]
-changes: [legal-document.delete.r.only-legal-may-delete, legal-document.delete.r.a-delete-takes-the-threads-and-the-row, legal-document.delete.r.nothing-brings-a-deleted-document-back, legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first, legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete, legal-document.delete~legal-comment.l.document, legal-document.delete~legal-request.l.main-document, legal-request.l.main-document]
+changes: [legal-document.delete.r.only-legal-may-delete, legal-document.delete.r.a-delete-takes-the-threads-and-the-row, legal-document.delete.r.nothing-brings-a-deleted-document-back, legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first, legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete, legal-document.delete~legal-comment.l.document, legal-document.delete~legal-request.l.main-document, legal-request.l.main-document, legal-document.delete.t.delete-question]
 may_change_if: the PM, Apoorva Ankit, keeps her 2026-11-03 answer that a carried document's delete is blocked until the envelope is voided
 ```
 
@@ -33,6 +33,6 @@ It narrows dec.2026-10-31.simple-request-accessibility for one operation: that d
 
 It also departs from the PM's answer of the same day, q.legal-request-signing-the-envelope-locks-the-documents, that "deleting the request or a carried document is blocked until the envelope is voided". Naman chose a warning instead, knowing it; `f.2026-11-03-document-delete-against-the-envelope-lock` carries it for her, and `may_change_if` above names it.
 
-Both deletes are meant to be permanent ("Both permanent"). The request's own delete already exists as `Legal Intake | Delete Request`, legal-admin only on the server since the same day; its screens still call the reversible hide of dec.2026-10-30.delete-is-reversible-for-now, and moving them is screen work.
+Both deletes are meant to be permanent ("Both permanent"). The request's own delete already exists as `Legal Intake | Delete Request`, legal-admin only on the server since the same day. Its screens called the reversible hide of dec.2026-10-30.delete-is-reversible-for-now until 2026-11-04, when LB-336 moved them to the hard delete; that answer supersedes dec.2026-10-30.delete-is-reversible-for-now. The document's own screen caught up the same day (LB-329): Delete is shown to a Legal role only, asks first, warns for a document out for signature or signed, and offers no Undo.
 
 The standing authority for an answer of this kind is [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).

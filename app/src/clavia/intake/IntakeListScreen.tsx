@@ -17,6 +17,7 @@ import {
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   canWorkRequest,
+  isLegalAdmin,
   useSignedInUser,
   type RequestSort,
   isManualSource,
@@ -28,7 +29,7 @@ import {
   usePeople,
   useRequestCount,
   useRequestsPage,
-  useSoftDeleteRequest,
+  useDeleteRequest,
   useRefresh,
   failureMessage,
   ENTITY,
@@ -39,6 +40,7 @@ import {
 } from '@/data'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { requestDeleteLead } from '@/clavia/intake/requestDelete'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
@@ -251,37 +253,22 @@ export default function IntakeListScreen() {
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
   // the time the dialog is answered, so the row has to be held somewhere that outlives it.
-  const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
+  const { deleteRequest, isPending: deleting } = useDeleteRequest()
   const deleteGate = useOneAtATime()
   const refresh = useRefresh()
   const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
-  // Any signed-in user until roles exist (dec.2026-10-31.intake-people-are-platform-users) —
-  // `Legal Intake | Delete Request` checks the same. See RequestPage.
-  const mayDelete = !!meId
+  // A legal admin only, and nobody else sees it (pm:answers.md "a legal admin only, and nobody
+  // else sees Delete at all"); `Legal Intake | Delete Request` refuses everyone else. See RequestPage.
+  const mayDelete = isLegalAdmin(signedIn)
 
   const removeRow = (row: RequestRow) =>
     deleteGate.run(async () => {
       if (deleting) return
       try {
-        await setRemoved({ id: row.id, removed: true })
+        await deleteRequest({ id: row.id })
         refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-        toast.success(`${row.request_key} is deleted.`, {
-          duration: 10000,
-          action: {
-            label: 'Undo',
-            onClick: () => {
-              void (async () => {
-                try {
-                  await setRemoved({ id: row.id, removed: false })
-                  refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-                  toast.success(`${row.request_key} is back`)
-                } catch (failure) {
-                  toast.error(failureMessage(failure, `${row.request_key} could not be restored.`))
-                }
-              })()
-            },
-          },
-        })
+        // no Undo: the delete is permanent
+        toast.success(`${row.request_key} is deleted.`)
       } catch (failure) {
         // The automation's sentence: it names the contract that blocks the delete, or says
         // what has already gone when a part-way failure leaves rows irrecoverable.
@@ -588,7 +575,7 @@ export default function IntakeListScreen() {
       {confirmRow && (
         <ClaviaConfirm
           title="Delete Request"
-          lead={`${confirmRow.request_key} stops showing on Intake, with its thread and its documents. It is not gone — Undo in the message, or ask an administrator to put it back.`}
+          lead={requestDeleteLead(personName(people, confirmRow.submitter_user_id, confirmRow.submitter_name))}
           action="Delete"
           disabled={deleting || deleteGate.busy}
           onConfirm={() => void removeRow(confirmRow)}

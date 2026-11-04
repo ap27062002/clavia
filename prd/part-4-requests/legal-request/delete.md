@@ -5,7 +5,7 @@ thing: legal-request
 verb: delete
 title: Delete a request for good
 feature: feat.intake-work.scope.prototype-controls
-who_may: [actor.lawyer, actor.legal-admin]
+who_may: [actor.legal-admin]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
 touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request, legal-email.l.request]
@@ -25,21 +25,20 @@ old_ids: []
 ## 1. What it does
 dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap.
 
-**That gap was closed and then stood down.** `Legal Intake | Delete Request`
-(`6ae43df83687116aedfd403d`) is the hard delete and is still deployed, but **no screen calls
-it**. dec.2026-10-30.delete-is-reversible-for-now overrides the decision above: Vinay chose the
-reversible delete on 2026-10-30, after seeing the permanent one, so the request menu and the
-list row now set the `removed` flag and offer an Undo. That decision is his and not the PM's,
-its door is two-way, and restoring the hard delete is repointing two call sites.
-
-So the rules on this page describe what Delete is DECIDED to do and what the automation does
-when it is called. They do not describe what the control currently does. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
+**The screens call it.** `Legal Intake | Delete Request` (`6ae43df83687116aedfd403d`) is the hard
+delete, and since 2026-11-04 (LB-336) both Delete controls — the request menu and a list row — call
+it through a confirming dialog, with no Undo afterwards. For a time they did not:
+dec.2026-10-30.delete-is-reversible-for-now had them set the `removed` flag and offer an Undo. That
+decision is superseded by the PM's answer that both deletes are permanent
+(`pm:answers.md "no, they must not differ: Both permanent"`), and nothing in the app sets the flag on
+a request any more. The flag still hides a request and keeps it when it is sent
+(legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps); no screen sends it.
 
 Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. Whether that is acceptable is q.legal-request-delete-is-not-atomic, which the developers now hold.
 
-**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admitted a lawyer as well. Since 2026-10-31 it admits any signed-in user, until roles exist (dec.2026-10-31.intake-people-are-platform-users): `fe:clavia/intake/RequestPage.tsx "const mayDelete = !!followerId(people.me)"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:200`. So anybody signed in can delete a request the answer puts out of their reach. **Since 2026-11-03 the server holds the answer:** `Legal Intake | Delete Request` reads the caller's teams and app roles, the way `Legal Intake | Update Field` v11 does, and refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything (`be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json "Only a legal admin can delete a request, so nothing was deleted."`). The screens still offer Delete to any signed-in user and still call the reversible hide of dec.2026-10-30.delete-is-reversible-for-now, so `f.delete-gate-admits-every-signed-in-user` is closed on the server and open on the screen. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it, and `f.delete-gate-admits-every-signed-in-user` carries the wider gate. The `who_may` line of this page and the who-may column of the screens page still name a lawyer and a legal admin, the last gate a person chose by role; they are not widened here, because who may delete is the PM's to decide.
+**Who may delete is a legal admin, at both ends.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. Since 2026-11-03 the server holds it: `Legal Intake | Delete Request` refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything. Since 2026-11-04 the screens hold it too: the request menu and the list row show Delete only to a legal admin, by the same test. legal-request.delete.r.only-a-legal-admin-may-delete is the rule. So `f.delete-gate-admits-a-lawyer` and `f.delete-gate-admits-every-signed-in-user` are closed in the code, not yet checked on the deployed version.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -101,7 +100,43 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "INCREMENT"
 ```
 
+#### legal-request.delete.r.only-a-legal-admin-may-delete · Only a legal admin may delete a request, and nobody else sees Delete
+**If** the caller is not both on the Legal team and holding its Teams by Roles Admin role, **the system shall** refuse the delete with "Only a legal admin can delete a request, so nothing was deleted." before it deletes anything, **and shall** show Delete, on the request menu and on a list row, to nobody but a legal admin.
+
+```rule
+id: legal-request.delete.r.only-a-legal-admin-may-delete
+ears: unwanted
+uses: []
+cases: [who-may]
+states: []
+status: today
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.delete.x.a-lawyer-sees-no-delete]
+proofs: []
+sources:
+  - pm:answers.md "a legal admin only, and nobody else sees Delete at all"
+  - be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json "Only a legal admin can delete a request, so nothing was deleted."
+  - fe:clavia/intake/RequestPage.tsx "const mayDelete = isLegalAdmin(signedIn)"
+  - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = isLegalAdmin(signedIn)"
+```
+
 ## 3. Examples
+
+```example
+id: legal-request.delete.x.a-lawyer-sees-no-delete
+rules: [legal-request.delete.r.only-a-legal-admin-may-delete]
+case: who-may
+states: []
+given:
+  - Tom is a lawyer on the Legal team, without the Teams by Roles Admin role, and RQ-1052 is assigned to him
+when: he opens the ⋯ menu of RQ-1052, on the request page and on its Intake list row, and then sends a delete for it by hand
+then:
+  - neither menu offers Delete
+  - the delete sent by hand is refused with "Only a legal admin can delete a request, so nothing was deleted."
+  - read back: RQ-1052, its thread and its documents are all still there
+proof: none
+```
 
 ```example
 id: legal-request.delete.x.everything-goes
@@ -150,7 +185,7 @@ None: a delete takes the request away, so nobody is left waiting on it.
 | legal-request.delete.k.same-time | same-time | legal-request.delete.x.the-number-stays-used |
 | legal-request.delete.k.copy | copy | n/a: no automation copies a request, so there is no copy to delete beside it |
 | legal-request.delete.k.outside | outside | legal-request.delete.x.everything-goes |
-| legal-request.delete.k.who-may | who-may | q.obj-lb-request-delete-who-may |
+| legal-request.delete.k.who-may | who-may | legal-request.delete.r.only-a-legal-admin-may-delete |
 | legal-request.delete.k.time | time | legal-request.delete.r.takes-the-thread |
 | legal-request.delete.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 | legal-request.delete.k.part-done | part-done | q.legal-request-delete-is-not-atomic |
@@ -158,11 +193,11 @@ None: a delete takes the request away, so nobody is left waiting on it.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The warning this rule asks for is in that dialog: "This takes the request away permanently, with its whole thread — including the messages and replies <the requester> can read — and every document on it with all its versions. It cannot be undone." The requester is named rather than described, because the person deleting is destroying someone else's correspondence | legal-request.delete.r.takes-the-thread | yes |
-| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page | legal-request.delete.r.takes-the-thread | yes |
+| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The dialog is titled "Delete Request" and says: "This takes the request away permanently, with its whole thread — including the messages and replies {requester} can read — and every document on it with all its versions. It cannot be undone.", then " {n} documents will go." when the request has documents. Only its Delete calls `Legal Intake \| Delete Request`; the message "{key} is deleted." offers no Undo. The requester is named rather than described, because the person deleting is destroying someone else's correspondence | legal-request.delete.r.takes-the-thread | yes |
+| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, without the count of documents, where a delete is cheaper to reach than it is on the request page; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread | yes |
 
 ## 8. Open questions
-Who may delete is answered; §1 says what the answer was and where the code departs from it. One question is left, and it is this page's own.
+Who may delete is answered; §1 says what the answer was, and legal-request.delete.r.only-a-legal-admin-may-delete carries it. One question is left, and it is this page's own.
 
 ```question
 id: q.legal-request-delete-is-not-atomic
