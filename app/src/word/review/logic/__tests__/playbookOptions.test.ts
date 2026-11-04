@@ -4,7 +4,7 @@ import type { Clause } from '@/clavia/data/playbooks';
 import type { ReviewClauseRow } from '@/data/contracts';
 
 import { withPlaybookOptions, withPlaybookOptionsAll } from '../playbookOptions';
-import { toReviewedClause } from '../reviewClauses';
+import { type ReviewClause, toReviewedClause } from '../reviewClauses';
 import { toReviewClausesFromRows } from '../reviewClauseRows';
 import { toPlaybookClause } from '../storedPlaybook';
 import review from './fixtures/wordReviewClauses.json';
@@ -108,5 +108,67 @@ describe("a clause with no wording of its own, given the playbook's", () => {
   it('gives back the same list when there is no playbook to read', () => {
     expect(withPlaybookOptionsAll(clauses, [])).toBe(clauses);
     expect(withPlaybookOptionsAll(undefined, [playbookClause()])).toBeUndefined();
+  });
+});
+
+// LB-263: the reference add-in's picker reads Starting Position, Fallback 1 … Fallback N. A
+// clause the analysis gave one wording of its own (55% of the yellow and red rows on UAT, 4 Nov)
+// had no picker; it now offers the playbook's places beside its own.
+describe("a clause with a wording of its own, given the playbook's beside it", () => {
+  const own = (over: Partial<ReviewClause> = {}): ReviewClause => ({
+    id: 'rc-1',
+    title: 'Payment terms',
+    position: 'fallback',
+    clauseText: 'Fees are payable within forty-five (45) days of the invoice date.',
+    playbookClauseKey: 'playbook-saas-payment',
+    options: [
+      {
+        id: 'suggested',
+        key: 'suggested',
+        position: 'preferred',
+        label: 'Preferred',
+        wording: 'Fees are payable within thirty (30) days of receipt of a correct invoice.',
+      },
+    ],
+    optionId: 'suggested',
+    hideSuggestion: false,
+    ...over,
+  });
+
+  it("keeps the analysis's wording shown, and adds the playbook's fallbacks in the picker's order", () => {
+    const filled = withPlaybookOptions(own(), [playbookClause()]);
+    expect(filled.optionId).toBe('suggested');
+    const labels = toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label);
+    // its own takes the starting place; the document already reads Fallback 1; Fallback 2 has no drafting
+    expect(labels).toEqual(['Starting Position', 'Fallback 3']);
+  });
+
+  it("adds the playbook's starting position when the analysis's own wording is a fallback", () => {
+    const filled = withPlaybookOptions(
+      own({ options: [{ id: 'f', key: 'fallback', position: 'fallback', label: 'Fallback', wording: 'Within fifty (50) days.' }], optionId: 'f' }),
+      [playbookClause()],
+    );
+    expect(filled.optionId).toBe('f');
+    expect(toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
+      'Starting Position',
+      'Fallback 1',
+      'Fallback 3',
+    ]);
+  });
+
+  it('never offers the same wording twice, and gives back the clause itself when it adds nothing', () => {
+    const same = own({
+      options: [
+        { id: 's', key: 'starting', position: 'preferred', label: 'Starting position', wording: 'Fees are payable within thirty (30) days of the invoice date.' },
+        { id: 'f3', key: 'fallback_3', position: 'fallback', label: 'Fallback 3', wording: 'Fees are payable within sixty (60) days of the invoice date.' },
+      ],
+      optionId: 's',
+    });
+    expect(withPlaybookOptions(same, [playbookClause()])).toBe(same);
+  });
+
+  it('leaves a green clause as it was', () => {
+    const green = own({ position: 'preferred' });
+    expect(withPlaybookOptions(green, [playbookClause()])).toBe(green);
   });
 });
