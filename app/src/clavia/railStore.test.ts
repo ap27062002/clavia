@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useRailStore } from './railStore'
+import { railHiddenFor, useRailStore } from './railStore'
+import { chatRequestArtifact, playbookArtifact } from '@/clavia/artifact/getArtifactState'
 
 const rail = () => useRailStore.getState()
 
@@ -41,5 +42,20 @@ describe('the rail fold (LB-351)', () => {
   it('a stray close changes nothing', () => {
     rail().unfold()
     expect(rail()).toMatchObject({ collapsed: false, before: null, folds: 0 })
+  })
+})
+
+describe('no rail over a playbook opened from a list (LB-279)', () => {
+  const open = (artifact = playbookArtifact('pb-1'), fromList = true) => ({ artifact, vi: null, route: '/playbooks/pb-1', fromList })
+
+  it('hides the rail while a playbook from the list fills the window', () => {
+    expect(railHiddenFor(open(), true)).toBe(true)
+  })
+
+  it('keeps it beside a chat, when nothing is open, and for other artifacts', () => {
+    expect(railHiddenFor(open(), false)).toBe(false)
+    expect(railHiddenFor(open(playbookArtifact('pb-1'), false), true)).toBe(false)
+    expect(railHiddenFor(open(chatRequestArtifact()), true)).toBe(false)
+    expect(railHiddenFor(null, true)).toBe(false)
   })
 })
