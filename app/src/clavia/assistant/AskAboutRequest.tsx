@@ -198,7 +198,8 @@ export default function AskAboutRequest() {
               agentId={CLAVIA_AGENT_ID}
               runtimeContext={{ legalRequestId: r.id }}
               {...CLAVIA_COPILOT}
-              className="flex h-full min-h-0 flex-col"
+              // cv-copilot: the ink brand, as every other Clavia chat has it (LB-349, LB-357)
+              className="cv-copilot flex h-full min-h-0 flex-col"
             >
               <AskOnce
                 question={asking}
@@ -230,7 +231,7 @@ export default function AskAboutRequest() {
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
-          <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="flex h-full min-h-0 flex-col">
+          <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="cv-copilot flex h-full min-h-0 flex-col">
             <div className="relative min-h-0 flex-1" data-own-composer="true">
               <CopilotChat />
             </div>
