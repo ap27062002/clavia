@@ -1746,6 +1746,12 @@ export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>
   return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
 }
 
+/**
+ * The version Open in Word's shared file holds: the latest one only. An older version on screen is
+ * given as its own Word file instead (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, LB-491).
+ */
+export const isLatestVersion = <V>(versions: readonly V[], v: V): boolean => versions.length > 0 && versions[versions.length - 1] === v
+
 /** When the file was last opened in Word: every open, a second person's too, re-stamps `openedAt`. */
 export const lastOpenedAt = (f: LegalEditorFile): number =>
   Math.max(f.openedAt ?? 0, ...(f.openedBy ?? []).map((p) => p.at ?? 0))
