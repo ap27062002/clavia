@@ -3,25 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6add009bf14ba609d4f885d9",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add009bf14ba609d4f885d9",
-  "version": 0,
-  "cachedAt": "2026-10-29T12:42:43.901Z",
-  "source": "read",
+  "version": 6,
+  "cachedAt": "2026-11-04T15:39:36.000Z",
+  "source": "lb-479",
   "ref": {
     "kind": "automation",
-    "id": "6add009bf14ba609d4f885d9"
+    "id": "6add009bf14ba609d4f885d9",
+    "name": "Legal Intake | Change Deal Team"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793182469987,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 5,
     "deploymentState": {
-      "deployedAt": 1793182470991,
+      "deployedAt": 1793806776105,
       "deployedBy": 86073,
-      "deployedDefinitionId": "6ae1cb06dd4a2e2af47effd4",
+      "deployedDefinitionId": "6aeb51b7a3092015b26e1b45",
+      "deploymentNotes": "LB-479: n_plan reads the USER lookup's rows through plain(): in a real run response is a Hits bean, not a map, so v2 found no rows and refused every add. Lookup scope unchanged (not pinned to the app).",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 5,
+      "workflowVersion": 6
     },
     "description": "Adds a UnifyApps user to a request's deal team or removes one.",
     "edges": [
@@ -95,9 +97,9 @@
     "id": "6add009bf14ba609d4f885d9",
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793182470993,
+    "lastPlatformUpdateOn": 1793806776106,
     "lcName": "legal intake | change deal team",
-    "modifiedTime": 1793182470993,
+    "modifiedTime": 1793806776106,
     "name": "Legal Intake | Change Deal Team",
     "nodes": [
       {
@@ -198,8 +200,7 @@
       {
         "context": {
           "appName": "standard_entities",
-          "resourceVersion": 9,
-          "resourceName": "standard_entities_fetch_user",
+          "resourceName": "standard_entities_lookup_entities",
           "type": "APPLICATION"
         },
         "debug": false,
@@ -209,12 +210,33 @@
         "id": "n_user",
         "index": 3,
         "inputs": {
-          "fetchBy": "id",
-          "applicationId": "",
-          "user": "{{ n_start.outputs.userId }}"
+          "filter": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.userId }}"
+                }
+              }
+            ]
+          },
+          "lookupType": "USER",
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "type": "ByQuery",
+          "fields": [
+            "id",
+            "name",
+            "username",
+            "deleted"
+          ]
         },
         "skip": false,
-        "subTitle": "Users",
+        "subTitle": "Lookup Request",
         "title": "The user",
         "type": "ACTION"
       },
@@ -284,7 +306,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\n// the deal team is our side's people working on it (the prototype's Deal Team), each a platform user; the other side's\n// people are the request's contact and its signers, not the deal team\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\n// the platform's Fetch User answers {name, username}; nothing when the tenant has no such user\nMap u = asMap(binding.hasVariable('user') ? user : null)\nString op = str(p.op)\nString uid = str(p.userId)\nlong now = nowMs()\nif (!r.id) return [ok: false, error: 'no such request']\nif (!uid) return [ok: false, error: 'userId: the deal team is made of UnifyApps users']\nList team = asList(r.dealTeam).collect { asMap(it) }\nMap was = team.find { str(it.userId) == uid }\nif (op == 'add') {\n    if (!str(u.name) && !str(u.username)) return [ok: false, error: 'no UnifyApps user ' + uid]\n    if (was) return [ok: false, error: str(was.name) + ' is already on the deal team']\n    String side = str(p.side) == 'legal' ? 'legal' : 'business'\n    String name = str(u.name) ?: str(u.username)\n    Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]\n    return [ok: true, error: '', updates: [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team + [person]]],\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'added ' + name + ' to the deal team', at: now]]\n}\nif (op == 'remove') {\n    if (!was) return [ok: false, error: 'that person is not on the deal team']\n    List ups = [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team.findAll { str(it.userId) != uid }]]\n    // removing the assignee also unassigns the request (the prototype's rule)\n    if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']\n    return [ok: true, error: '', updates: ups,\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'removed ' + str(was.name) + ' from the deal team', at: now]]\n}\nreturn [ok: false, error: 'op must be add or remove']",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\n// the deal team is our side's people working on it (the prototype's Deal Team), each a platform user; the other side's\n// people are the request's contact and its signers, not the deal team\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nString op = str(p.op)\nString uid = str(p.userId)\n// the USER lookup by query, as the app's people picker reads users: a by-key read, like Fetch User, answers only for\n// the caller when they lack VIEW on users. It answers {response: {objects: [{id, name, username}]}}, no row for no such user\n// in a real run the lookup's `response` is a Hits bean, not a map, so asMap saw no rows and every add was refused\n// (LB-479); a pill into it (response.objects) is null too. `plain` turns a bean, array or JSON node into maps and lists.\ndef plain\nplain = { Object v ->\n    if (v == null || v instanceof CharSequence || v instanceof Number || v instanceof Boolean) return v\n    if (v instanceof Map) return ((Map) v).collectEntries { k, x -> [(str(k)): plain(x)] }\n    if (v instanceof Collection) return ((Collection) v).collect { plain(it) }\n    if (v.getClass().isArray()) return (v as List).collect { plain(it) }\n    String t = v.toString().trim()\n    if (t.startsWith('{') || t.startsWith('[')) { try { return plain(new groovy.json.JsonSlurper().parseText(t)) } catch (Exception e) {} }\n    try { return plain(new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson(v))) } catch (Exception e) { return null }\n}\ndef rowsOf = { Object o -> def p2 = plain(o); (p2 instanceof Map) ? ((Map) p2).values().toList() : asList(p2) }\ndef rawUser = binding.hasVariable('user') ? user : null\nList found = rowsOf(asMap(asMap(plain(rawUser)).response).objects)\nMap u = asMap(found.find { str(asMap(it).id) == uid })\nif (u.deleted == true) u = [:]\nlong now = nowMs()\nif (!r.id) return [ok: false, error: 'no such request']\nif (!uid) return [ok: false, error: 'userId: the deal team is made of UnifyApps users']\nList team = asList(r.dealTeam).collect { asMap(it) }\nMap was = team.find { str(it.userId) == uid }\nif (op == 'add') {\n    if (!str(u.name) && !str(u.username)) return [ok: false, error: 'no UnifyApps user ' + uid]\n    if (was) return [ok: false, error: str(was.name) + ' is already on the deal team']\n    String side = str(p.side) == 'legal' ? 'legal' : 'business'\n    String name = str(u.name) ?: str(u.username)\n    Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]\n    return [ok: true, error: '', updates: [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team + [person]]],\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'added ' + name + ' to the deal team', at: now]]\n}\nif (op == 'remove') {\n    if (!was) return [ok: false, error: 'that person is not on the deal team']\n    List ups = [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team.findAll { str(it.userId) != uid }]]\n    // removing the assignee also unassigns the request (the prototype's rule)\n    if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']\n    return [ok: true, error: '', updates: ups,\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'removed ' + str(was.name) + ' from the deal team', at: now]]\n}\nreturn [ok: false, error: 'op must be add or remove']",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -437,7 +459,6 @@
       }
     ],
     "ownerUserId": 86073,
-    "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -448,7 +469,10 @@
       }
     },
     "standard": false,
-    "version": 0,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 6,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
