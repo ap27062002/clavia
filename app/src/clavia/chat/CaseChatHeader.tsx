@@ -52,10 +52,13 @@ export default function CaseChatHeader({
   if (!chatCase) return null
   const title = chatCase.title ?? 'New chat'
   const items: MenuEntry[] = [
-    // a reopened chat keeps Pin, as the request chat's header has it (LB-354)
-    { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', run: chatCase.togglePin },
-    ...(chatCase.can.canEdit ? [{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(true) }] : []),
-    ...(chatCase.can.canDelete ? [{ label: 'Delete', icon: 'trash' as const, danger: true, run: chatCase.askDelete }] : []),
+    // a reopened chat keeps Pin, as the request chat's header has it (LB-354), and its menu is
+    // drawn the same way: the P / R / D key hints, and a rule above Delete
+    { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin },
+    ...(chatCase.can.canEdit ? [{ label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }] : []),
+    ...(chatCase.can.canDelete
+      ? [{ rule: true as const }, { label: 'Delete', icon: 'trash' as const, keyHint: 'D', danger: true, run: chatCase.askDelete }]
+      : []),
   ]
 
   return (
