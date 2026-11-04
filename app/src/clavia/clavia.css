@@ -614,6 +614,23 @@
 .view > .pb.is-list > .lib-head { position: sticky; top: 0; z-index: 4; margin-bottom: 0; padding-top: 34px; padding-bottom: 22px; background: var(--surface, #FFF); }
 .view > .pb.is-list .pb-card > .pb-bar-list { position: sticky; top: var(--stk1, 0px); z-index: 3; background: var(--surface, #FFF); }
 .view > .pb.is-list .pb-table > .pb-thead { position: sticky; top: var(--stk2, 0px); z-index: 3; background: var(--surface, #FFF); }
+/* LB-358: columns that still do not fit scroll sideways inside the table, never the page, and
+   the ⋯ column stays pinned at the right edge, as the platform's lists do. The table reaches
+   12px past the card each side, as its rows already did, so nothing moves. No padding on its
+   right: a pinned cell stops at the scroll box's padding, and the column behind showed there.
+   Its own scroll box means the head no longer sticks to the page's top while this wide. */
+.pb-card .pb-table.is-wide { overflow-x: auto; overflow-y: hidden; margin: 0 -12px; padding: 0 0 0 12px; }
+.pb-card .pb-table.is-wide .pb-tr { width: max-content; min-width: calc(100% + 12px); margin-right: 0; box-sizing: border-box; }
+/* clip, not hidden: a row that scrolls would hold the pinned cell inside itself */
+.pb-card .pb-table.is-wide .pb-row { overflow: clip; }
+.view > .pb.is-list .pb-table.is-wide > .pb-thead { position: relative; top: auto; }
+.pb-card .pb-table.is-wide :is(.pb-th-act, .pb-td-act) {
+  position: sticky; right: 0; z-index: 1; align-self: stretch; align-items: center;
+  margin-right: -12px; padding-right: 12px; box-sizing: content-box;
+  background: var(--surface, #FFF); box-shadow: -1px 0 0 var(--line-soft);
+}
+.pb-card .pb-table.is-wide .pb-th-act { justify-self: stretch; margin-left: 0; padding-top: 0; padding-bottom: 0; padding-left: 0; border-radius: 0; }
+.pb-card .pb-table.is-wide .pb-row:hover .pb-td-act { background: linear-gradient(var(--pb-hover), var(--pb-hover)), var(--surface, #FFF); }
 
 /* ---- modules.css ---- */
 .mx-tile {
@@ -3883,6 +3900,10 @@ body[data-bare] .br-pane { display: none; }
 .mx-intake.mx-iv2 :is(.pb-th, .pb-td):is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: flex; }
 .mx-intake.mx-iv2 .pb-th:is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: inline-flex; }
 .mx-intake.mx-iv2 .pb-td:nth-child(3), .mx-intake.mx-iv2 .pb-td:nth-child(4) { overflow: visible; text-overflow: clip; }
+/* LB-358: the fit may narrow these (shrinkTo), so a long name or number ends in an ellipsis inside its column */
+.mx-intake.mx-iv2 .pb-td .mx-req-id, .mx-intake.mx-iv2 .mx-dlg-n { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-intake.mx-iv2 .pb-td .mx-dlg { min-width: 0; max-width: 100%; }
+.mx-intake.mx-iv2 .pb-td .pb-row-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-dlg-q { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #EEF3EC; flex: none; }
 .mx-dlg-qi, .mx-dlg-qi svg { width: 11px; height: 11px; display: block; }
 .mx-created { font-size: 13.5px; color: var(--text-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }

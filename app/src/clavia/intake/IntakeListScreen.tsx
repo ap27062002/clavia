@@ -308,7 +308,7 @@ export default function IntakeListScreen() {
         return name ? (
           <span className="mx-dlg">
             <Person name={name} />
-            {name}
+            <span className="mx-dlg-n">{name}</span>
           </span>
         ) : (
           <span className="rqv-none">—</span>
@@ -481,6 +481,10 @@ export default function IntakeListScreen() {
         getId={(r) => r.id}
         columns={columns}
         tabs={[]}
+        // a laptop's width with the rail open (1469px) ran the last columns past the card's edge:
+        // the number and people columns give way too, to an ellipsis, before the table scrolls; never
+        // below the widest status pill ("Out for signature"), which would run over Assigned to (LB-358)
+        shrinkTo={130}
         cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px"
         searchPlaceholder="Search intake"
         onQuery={setTyped}

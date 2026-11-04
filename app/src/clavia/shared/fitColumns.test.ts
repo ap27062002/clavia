@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEAD_FLOOR, MIN_GAP, TIGHT_GAP, fitColumns } from '@/clavia/shared/fitColumns'
+import { LEAD_FLOOR, MIN_GAP, TIGHT_GAP, fitColumns, tracksWidth } from '@/clavia/shared/fitColumns'
 
 const px = (t: string) => parseFloat(t.replace('minmax(0, ', ''))
 const total = (r: { tracks: string[]; gap: number }) => r.tracks.reduce((a, t) => a + px(t), 0) + r.gap * (r.tracks.length - 1)
@@ -66,3 +66,13 @@ describe('fitColumns (pbFit)', () => {
   })
 })
 
+
+describe('tracksWidth', () => {
+  it('adds the tracks and the gaps, so a fit wider than the room scrolls (LB-358)', () => {
+    const fits = fitColumns([100, 200, 28], 600)
+    expect(tracksWidth(fits.tracks, fits.gap)).toBeLessThanOrEqual(600)
+    // the lead at its floor and still too wide for 300px: wider than the room
+    const wide = fitColumns([300, 400, 300, 28], 300, 130)
+    expect(tracksWidth(wide.tracks, wide.gap)).toBeGreaterThan(300)
+  })
+})

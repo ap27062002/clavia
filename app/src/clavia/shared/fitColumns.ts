@@ -64,3 +64,9 @@ export function fitColumns(widths: readonly number[], avail: number, shrinkTo?: 
   const leadTrack = (x: number) => (tight ? `${x}px` : `minmax(0, ${x}px)`)
   return { tracks: w.map((x, i) => (i === lead ? leadTrack(x) : `${x}px`)), gap }
 }
+
+/** How wide the tracks and gaps are, all told: more than the room means the table scrolls. */
+export function tracksWidth(tracks: readonly string[], gap: number): number {
+  const px = tracks.map((t) => parseFloat(t.replace('minmax(0, ', '')))
+  return px.reduce((a, b) => a + b, 0) + gap * Math.max(0, tracks.length - 1)
+}

@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
 import { rowMenuEntries } from '@/clavia/shared/rowMenuEntries'
 import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
-import { fitColumns } from '@/clavia/shared/fitColumns'
+import { fitColumns, tracksWidth } from '@/clavia/shared/fitColumns'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
@@ -181,7 +181,8 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       if (n < 2) return
       table.style.setProperty('--pb-fit', `repeat(${n}, max-content)`)
       table.classList.add('is-measuring')
-      table.classList.remove('is-fit')
+      // measured as a table that fits: a wide one draws its head row as wide as its columns
+      table.classList.remove('is-fit', 'is-wide')
       const w = new Array<number>(n).fill(0)
       for (const line of lines) {
         drawn(line).forEach((c, i) => {
@@ -201,6 +202,10 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       table.style.setProperty('--pb-fit', tracks.join(' '))
       table.style.setProperty('--pb-gap', `${gap}px`)
       table.classList.add('is-fit')
+      // still wider than the card once every column has given way: the table scrolls sideways
+      // in its own box, with the ⋯ column pinned at its right edge, as the platform's lists do
+      // (LB-358). Never the whole page, which ran the ⋯ out of sight.
+      table.classList.toggle('is-wide', tracksWidth(tracks, gap) > avail + 0.5)
 
       const page = table.closest<HTMLElement>('.pb')
       const lh = page?.querySelector<HTMLElement>(':scope > .lib-head')
