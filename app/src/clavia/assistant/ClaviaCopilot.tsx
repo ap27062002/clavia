@@ -11,6 +11,7 @@ import { useRef, useState } from 'react'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
+import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
@@ -61,6 +62,7 @@ export default function ClaviaCopilot({
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
+          <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           {/* a Submit with AI conversation reopened from History opens here: its request card,
               read from the draft the conversation built (LB-287) */}
