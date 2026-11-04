@@ -12,10 +12,10 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 ## In short
 
-- **Who may:** Clavia (`actor.clavia`).
+- **Who may:** Clavia (`actor.clavia`), Requester (`actor.requester`).
 - **Started from:** Clavia (agent).
-- **Where the code starts it:** `actor.clavia`.
-- **Its own rules:** 14 (2 decided, 12 today).
+- **Where the code starts it:** `actor.clavia`, `actor.requester`.
+- **Its own rules:** 16 (2 decided, 14 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.contact-crm → keep; legal-request.l.deal-crm → keep; legal-request.l.draft-case → keep; legal-request.l.submitter → copy; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -24,8 +24,10 @@ Each line names where its words come from. The action's own page is [part-4-requ
 Clavia calls this on each turn of a Submit with AI conversation. On the first call it makes the
 request itself, as a draft with no number, and ties it to the chat; on every call after that it
 writes down what that turn learned, keeps a note of where each fact came from, measures the draft
-against the checklist for its type, and renames the chat after it. No screen calls it. The agent is
-its only starter, which is why it is listed on actor.clavia and nowhere else.
+against the checklist for its type, and renames the chat after it. Since LB-425 the person who started
+the chat can also change the draft from the card beside the chat, while it is a draft
+(legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand);
+everything else is Clavia's.
 
 (from [part-4-requests/legal-request/legal-intake-update-draft.md](../part-4-requests/legal-request/legal-intake-update-draft.md))
 
@@ -71,6 +73,16 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 **While** an NDA, a Drafting request or a Privacy request has no `paper`, **the system shall** list "Whose paper" in its `missing`, so intake asks whose paper the work starts from; **when** the answer is theirs, "Their document" blocks the draft until a file is noted, so intake asks for it. The label is read from the workspace settings when they name the type, and from the list written into the run otherwise; both carry it since 2026-11-04 (LB-427).
 - Status: today; open: q.legal-request-which-types-ask-whose-paper.
 - Example legal-request.legal-intake-update-draft.x.whose-paper-is-asked-for-an-msa: Given a person asks "create a msa for Globex Corporation", and the draft is a Drafting request with no paper. When update_draft answers. Then its missing list starts with "Whose paper", and intake asks "Whose paper will this MSA start from?" with Ours and Globex Corporation's; answering Globex Corporation's stores `paper` theirs, and intake asks them to attach Globex Corporation's MSA.
+
+#### legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand · While it is a draft, the person who started the chat may change the card by hand
+**While** a request is a draft, **the system shall** let the person who started its chat change its type, needed-by date, priority, NDA kind, purpose, whose paper it starts from and the other party's name on the card beside the chat, keeping each as set by them, and **shall** refuse the change from anybody else and on a request already submitted. A change made on the card writes no history row, as a draft keeps none, and posts nothing in the chat; Clavia is told at its next turn. The rows found in the public register, on the web or in Salesforce are not changed by hand: naming another company replaces them (LB-425).
+- Status: today; open: q.legal-request-the-card-edited-by-hand.
+- Example legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card: Given Ana started a Submit with AI chat for an NDA with Northwind, and its draft has no needed-by date. When she sets Needed by to 27 November on the card. Then the draft holds 27 November, kept as set by her, and the card shows it; nothing is posted in the chat, and at its next turn Clavia is told she changed it; Roger, who did not start the chat, is told "Only the person who started this request can change it.".
+
+#### legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first · What the person set on the card wins, and Clavia asks before changing it
+**When** Clavia sends a different value for a field the person set on the card, **the system shall not** save it, and **shall** hand it back to Clavia with a note that it was not saved, so Clavia asks them first; **the system shall** save it once Clavia sends it again naming the field as agreed, after the person said so. The same value sent again, or more facts about the same company, leave what the person set as theirs (LB-425).
+- Status: today; open: q.legal-request-the-card-edited-by-hand.
+- Example legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set: Given Ana set Needed by to 27 November on the card. When a document she attaches says the work is needed by 4 December, and Clavia sends that date. Then the draft keeps 27 November, and Clavia asks her which date she wants; when she says 4 December, Clavia sends it again as agreed and the draft holds 4 December.
 
 #### legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list · A check that could check nothing leaves the stored list alone
 **If** the request's type has no list of details, or the settings cannot be read, **then the system shall** leave the stored missing list as it found it and say that nothing was checked. Today a type with no list stores an empty missing list, which reads as nothing outstanding.
@@ -154,6 +166,7 @@ None.
 - [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, answered): `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, once resolved the acting member and refused a stranger, and since dec.2026-10-31.intake-people-are-platform-users read no member row either; this one never did, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? If no answer: wait.
 - [q.legal-request-which-types-ask-whose-paper](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, answered): No request type had whose paper on its checklist, so intake never asked it and the request went to legal as our paper by default (LB-427). Which types should ask whose paper the work starts from? If no answer: wait.
 - [q.legal-request-a-chat-requests-title-stays-as-today](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, answered): A request started in chat is titled by this run: New <type> request first, then <counterparty> — <type> once the counterparty is known (RQ-1950 went New NDA request, then Northwind Traders — NDA). The reference titles it from the person's own ask, for example An NDA with a new partner before we share the roadmap (LB-475). How should a request started in chat be titled? If no answer: as today, New <type> request, then <counterparty> — <type>.
+- [q.legal-request-the-card-edited-by-hand](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, answered): Only Clavia fills in the card beside a Submit with AI chat (LB-425). Should the person change it by hand, and if so which rows, who may, which value wins when Clavia later learns a different one, and does a hand change write a history row? If no answer: no, only Clavia fills in the card.
 - [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, answered): `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? If no answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -5,8 +5,8 @@ thing: legal-request
 verb: domain
 title: Make and fill the assistant's draft request in a chat
 feature: feat.intake-submit.scope.ai-path-writes-nothing-real
-who_may: [actor.clavia]
-started_from: [actor.clavia]
+who_may: [actor.clavia, actor.requester]
+started_from: [actor.clavia, actor.requester]
 started_by: []
 touches: [legal-request.l.submitter, legal-request.l.draft-case, legal-request.l.templates, legal-request.l.deal-crm, legal-request.l.contact-crm]
 writes_fields: [legal-request.f.title, legal-request.f.type, legal-request.f.status, legal-request.f.stage, legal-request.f.source, legal-request.f.received, legal-request.f.submitter, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.purpose, legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.urgent, legal-request.f.needed-by, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.contact, legal-request.f.template-ids, legal-request.f.governing-law, legal-request.f.fields, legal-request.f.sources, legal-request.f.missing, legal-request.f.ready, legal-request.f.last-activity-at, legal-request.f.draft-case-id, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token]
@@ -26,8 +26,10 @@ old_ids: [legal-request.legal-intake-update-draft.r.the-first-call-makes-the-dra
 Clavia calls this on each turn of a Submit with AI conversation. On the first call it makes the
 request itself, as a draft with no number, and ties it to the chat; on every call after that it
 writes down what that turn learned, keeps a note of where each fact came from, measures the draft
-against the checklist for its type, and renames the chat after it. No screen calls it. The agent is
-its only starter, which is why it is listed on actor.clavia and nowhere else.
+against the checklist for its type, and renames the chat after it. Since LB-425 the person who started
+the chat can also change the draft from the card beside the chat, while it is a draft
+(legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand);
+everything else is Clavia's.
 
 ## 2. Rules
 
@@ -46,16 +48,16 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.ana-starts-a-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "properties_draftCaseId"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "storage_by_unifyapps_create_record"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "status: 'draft'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "which draft? give requestId, or call from the chat the draft is built in"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "properties_draftCaseId"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "which draft? give requestId, or call from the chat the draft is built in"
 ```
 
 **So this is the one action of this book that makes a request and does not give it a number.** The
 create run in part-9-settings claims the next number off the settings counter before it writes
 anything; this one writes a row with no number at all and says so in its own words
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "it gets its RQ number when it is submitted"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "it gets its RQ number when it is submitted"`).
 A draft is therefore a request in every other respect — it has a row, a submitter, a portal token
 and a state of its own, legal-request.s.draft — and has nothing a person could quote at legal until
 it is sent. Which run sends it, and where the number comes from, is
@@ -81,17 +83,17 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported, legal-request.legal-intake-update-draft.x.a-new-company-renames-the-title-and-the-defaults-follow]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "Only what you learned this turn"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "default: bad << ('unknown field ' + k)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "a question about this request is added to what it says, never in its place"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.title = str(r.title).replace(oldName, str(set.counterpartyName))"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.fields = asMap(r.fields) + blankAnswers"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "src.templateIds = 'default'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "Only what you learned this turn"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "default: bad << ('unknown field ' + k)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "a question about this request is added to what it says, never in its place"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.title = str(r.title).replace(oldName, str(set.counterpartyName))"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.fields = asMap(r.fields) + blankAnswers"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "src.templateIds = 'default'"
 ```
 
 **The keys it takes.** Besides the type, the paper, the dates and the people, a turn may send the
 governing law, which is stored as given
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "case 'governingLaw': if (str(v)) set.governingLaw = str(v)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "case 'governingLaw': if (str(v)) set.governingLaw = str(v)"`),
 a question, and the answers to a template's blanks. A question is added to the end of the detail on
 a new line, and only when the detail does not already hold it. A blank's answer is kept in
 legal-request.f.fields under the blank's own key, where the first draft fills it from; a blank the
@@ -115,20 +117,21 @@ counterparty is merged the same way while it is the same company, so a turn that
 registered number keeps the name. When the turn names another company — none of the old names
 matches the new ones once words like Ltd and Inc are taken off — the new counterparty replaces the
 old one whole, and the title is renamed as above
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.counterparty = other ? c : was + c"`).
-An attached file is added to the files already noted and the list is made unique by where the file
-came from
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.draftFiles = (asList(r.draftFiles) + fl).unique"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.counterparty = other ? c : was + c"`).
+An attached file is added to the files already noted and the list is made unique by where each file
+came from (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json ".unique { str(it.source) }"`);
+in the chat, a file new to a draft that already holds one waits for the person to say what it is
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "a file new to a draft that already holds one is held until the person says what it is"`).
 The contact replaces the old one whole.
 
 **Two columns it writes are not declared on the record.** `noDeal`, the mark that says there is no
 deal behind the ask
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "case 'noDeal': set.noDeal ="`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "case 'noDeal': set.noDeal ="`),
 and `draftFiles`, the files noted during the chat, are both written to `legal_request` and neither is
 a declared property of it, which is why neither has a field row on
 [00-about.md](00-about.md) — the field rows are one per declared property. The write gets through
 because the save turns the store's own shape check off
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "skipSchemaValidation"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "skipSchemaValidation"`).
 Nothing in the app reads either column. `f.a-draft-writes-two-columns-the-record-does-not-declare`
 in `prd-work/findings.md` is the row for the developers.
 
@@ -149,8 +152,8 @@ proofs: []
 sources:
   - pm:answers.md "treat zero as no date, carry on as today"
   - pm:answers.md "say so in the connector contract so nobody sends zero meaning the epoch"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "boolean noDate = (v instanceof Number) ? ((Number) v).doubleValue() == 0 : str(v) == '0'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "a zero means no date and is ignored, so never send 0 meaning the epoch"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "boolean noDate = (v instanceof Number) ? ((Number) v).doubleValue() == 0 : str(v) == '0'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "a zero means no date and is ignored, so never send 0 meaning the epoch"
 ```
 
 **The ruling was given about a different run, and the date it is about moved rather than went.** The
@@ -162,12 +165,12 @@ this is where the answer now belongs — under a new id, because the old one nam
 
 **This was a gap and it is closed, both halves of it.** The reader this run uses for a date returns
 any number straight back as it stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
 so a numeric zero was not a value it failed to read: it read perfectly and stored the epoch as the
 date the person asked for. LB-94 put a zero test in front of that reader on the needed-by case
 alone — the number zero and the string `0` are both taken as no date — so the run writes nothing
 and names nothing, and the date already on the draft stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "if (!noDate) {"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "if (!noDate) {"`).
 The reader itself was left as it is, because it reads the deal's expected close as well, where a
 zero is a different question. The second half of the ruling is met in the same change: the run's
 `fields` input says a zero means no date and is ignored, so never send 0 meaning the epoch, and that
@@ -195,8 +198,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.where-each-fact-came-from-is-stored-beside-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "Where each field came from"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "Where each field came from"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
 ```
 
 **Two of the fields it writes get no such note, on purpose.** The counterparty's short name and the
@@ -220,9 +223,9 @@ questions: [q.legal-request-a-chat-requests-title-stays-as-today]
 examples: [legal-request.legal-intake-update-draft.x.a-title-is-written-when-nobody-gave-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "src.title = 'auto'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "src.title = 'auto'"
   - pm:answers.md "keep it as it is today"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "status: 'draft'"
 ```
 
 **The mark is what makes this safe to run again.** Because the origin says the title was made up, the
@@ -247,8 +250,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-request-that-has-gone-to-legal-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "already submitted as "
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "already submitted as "
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "error: 'no such draft'"
 ```
 
 **This is the one boundary the action does enforce, and it is a boundary about state and not about
@@ -271,8 +274,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.missing = n.missing"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "set.ready = n.blocking.isEmpty()"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.missing = asList(n.missing)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "set.ready = n.blocking.isEmpty()"
 ```
 
 **This run's measuring reaches a draft and nothing else.** The same checklist is read by the create
@@ -301,9 +304,53 @@ questions: [q.legal-request-which-types-ask-whose-paper]
 examples: [legal-request.legal-intake-update-draft.x.whose-paper-is-asked-for-an-msa]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "'Whose paper': 'paper'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "'Drafting': ['Counterparty', 'Whose paper', 'The deal'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "'Whose paper': 'paper'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "'Drafting': ['Counterparty', 'Whose paper', 'The deal'"
   - pm:answers.md "an NDA, a Drafting request and a Privacy request ask whose paper the work starts from"
+```
+
+#### legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand · While it is a draft, the person who started the chat may change the card by hand
+**While** a request is a draft, **the system shall** let the person who started its chat change its type, needed-by date, priority, NDA kind, purpose, whose paper it starts from and the other party's name on the card beside the chat, keeping each as set by them, and **shall** refuse the change from anybody else and on a request already submitted. A change made on the card writes no history row, as a draft keeps none, and posts nothing in the chat; Clavia is told at its next turn. The rows found in the public register, on the web or in Salesforce are not changed by hand: naming another company replaces them (LB-425).
+
+```rule
+id: legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand
+ears: state
+uses: [legal-request.f.sources, legal-request.f.submitter, legal-request.f.type, legal-request.f.needed-by, legal-request.f.urgent, legal-request.f.nda-kind, legal-request.f.purpose, legal-request.f.paper, legal-request.f.counterparty]
+cases: []
+states: [legal-request.s.draft]
+status: today
+decision: dec.2026-11-04.the-request-card-can-be-edited-by-hand
+questions: [q.legal-request-the-card-edited-by-hand]
+examples: [legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "Only the person who started this request can change it."
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "(byForm ? 'form' : 'user')"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "Map EDIT = [type: [field: 'type', input: 'choice'"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "if (draft) sections.each"
+  - pm:answers.md "the Request rows (type, needed by, priority, kind, purpose, starts from) and the counterparty name, while the request is a draft"
+  - pm:answers.md "the person who started the chat"
+```
+
+#### legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first · What the person set on the card wins, and Clavia asks before changing it
+**When** Clavia sends a different value for a field the person set on the card, **the system shall not** save it, and **shall** hand it back to Clavia with a note that it was not saved, so Clavia asks them first; **the system shall** save it once Clavia sends it again naming the field as agreed, after the person said so. The same value sent again, or more facts about the same company, leave what the person set as theirs (LB-425).
+
+```rule
+id: legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first
+ears: event
+uses: [legal-request.f.sources, legal-request.f.type, legal-request.f.needed-by, legal-request.f.urgent, legal-request.f.nda-kind, legal-request.f.purpose, legal-request.f.paper, legal-request.f.counterparty]
+cases: []
+states: [legal-request.s.draft]
+status: today
+decision: dec.2026-11-04.the-request-card-can-be-edited-by-hand
+questions: [q.legal-request-the-card-edited-by-hand]
+examples: [legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "Not saved, because the person set these on the card themselves"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "they set on the request card that this call"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "the same value again changes nothing, so the field stays the person's"
+  - pm:answers.md "the person's edit wins, and Clavia asks before changing it"
 ```
 
 #### legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list · A check that could check nothing leaves the stored list alone
@@ -355,9 +402,9 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-chat-is-renamed-after-the-draft]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "Title the chat after the request"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "service_hub_case"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "properties.subject"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "Title the chat after the request"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "service_hub_case"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "properties.subject"
 ```
 
 **It is the only write this action makes outside this book's own records.** The chat is a platform
@@ -381,8 +428,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "The agent's update_draft tool, and the form beside the chat"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "The agent's update_draft tool, and the form beside the chat"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "storage_by_unifyapps_create_record"
 ```
 
 **The evidence is an absence, and it was looked for rather than assumed.** Of the three writes this
@@ -408,8 +455,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "skipPermissionCheck"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "skipPermissionCheck"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "error: 'no such draft'"
 ```
 
 **One thing does stand between a caller and a draft, and it is not this run's.** The save leaves the
@@ -473,24 +520,24 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "return [push: !byForm && !changed.isEmpty()]"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "properties.automationIds.show"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json "previewDetails: [canvas: [type: 'intake_viewer', props: [fileName: title, pageInputs: pi]]"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json "post: push && !str(art.messageId)"
-  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json "689aed17aebbc06353598193"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "return [push: !byForm && !changed.isEmpty()]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "properties.automationIds.show"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "previewDetails: [canvas: [type: 'intake_viewer', props: [fileName: title, pageInputs: pi]]"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "post: push && !str(art.messageId)"
+  - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "689aed17aebbc06353598193"
 ```
 
 **The push is narrower than it reads.** Update Draft asks to post only when the call is not from the
 form and something changed this turn
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_17.json "return [push: !byForm && !changed.isEmpty()]"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_25.json "return [push: !byForm && !changed.isEmpty()]"`).
 Update Draft still calls Show Request on every accepted call, form or agent. When the draft has a
 chat, Show Request points the canvas record at the request's new version each time. It posts the
 card only when the draft has a chat, its canvas (made on the first call) has not been posted before,
 and an agent is answering in the chat
-(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json "properties.currentAIAgentId"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "properties.currentAIAgentId"`).
 Whether it posted or not, it then sends `intake_changed_<canvas id>` so a card already open reads
 the row again
-(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json "intake_changed_"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "intake_changed_"`).
 So a turn that learns nothing posts nothing, neither does the form, and the card is posted once;
 only the post is skipped, and the open card is told to re-read on every call.
 
@@ -760,6 +807,35 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card
+rules: [legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand]
+case: n/a: an always-true rule, not a case
+states: [legal-request.s.draft]
+given:
+  - Ana started a Submit with AI chat for an NDA with Northwind, and its draft has no needed-by date
+when: she sets Needed by to 27 November on the card
+then:
+  - the draft holds 27 November, kept as set by her, and the card shows it
+  - nothing is posted in the chat, and at its next turn Clavia is told she changed it
+  - Roger, who did not start the chat, is told "Only the person who started this request can change it."
+proof: none
+```
+
+```example
+id: legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set
+rules: [legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first]
+case: n/a: an always-true rule, not a case
+states: [legal-request.s.draft]
+given:
+  - Ana set Needed by to 27 November on the card
+when: a document she attaches says the work is needed by 4 December, and Clavia sends that date
+then:
+  - the draft keeps 27 November, and Clavia asks her which date she wants
+  - when she says 4 December, Clavia sends it again as agreed and the draft holds 4 December
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -857,4 +933,16 @@ door: one-way
 who: Naman Kumar
 status: answered
 answer: an NDA, a Drafting request and a Privacy request — pm:answers.md "an NDA, a Drafting request and a Privacy request ask whose paper the work starts from"
+```
+```question
+id: q.legal-request-the-card-edited-by-hand
+blocks: [legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand, legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first]
+ask: Only Clavia fills in the card beside a Submit with AI chat (LB-425). Should the person change it by hand, and if so which rows, who may, which value wins when Clavia later learns a different one, and does a hand change write a history row?
+options: [yes, the Request rows and the other party's name while it is a draft, by the person who started the chat, their change wins and Clavia asks first, no history row; no, only Clavia fills in the card]
+recommended: yes, the Request rows and the other party's name while it is a draft, by the person who started the chat, their change wins and Clavia asks first, no history row
+default_if_no_answer: no, only Clavia fills in the card
+door: two-way
+who: Apoorva Ankit
+status: answered
+answer: yes — pm:answers.md "the person's edit wins, and Clavia asks before changing it"
 ```
