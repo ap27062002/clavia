@@ -26,6 +26,7 @@ import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
+import { requestDeleteLead } from '@/clavia/intake/requestDelete'
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -143,6 +144,7 @@ import {
   useOpenInWord,
   SHAREPOINT_NOT_SET_UP,
   isLegalUser,
+  isLegalAdmin,
   canEmail,
   canWorkRequest,
   useIntakeSettings,
@@ -155,7 +157,7 @@ import {
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
-  useSoftDeleteRequest,
+  useDeleteRequest,
   useChangeDocument,
   useCompareDocuments,
   editBlockedBy,
@@ -835,7 +837,7 @@ export default function RequestPage() {
   // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
   // state lives HERE, not in the menu's item array: `PopMenu` unmounts on select, so a dialog
   // owned by the item would be torn down in the same tick it was asked for.
-  const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
+  const { deleteRequest, isPending: deleting } = useDeleteRequest()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   // MESSAGE THE REQUESTER (LB-177). The composer's open state and its words live HERE for the
@@ -845,7 +847,7 @@ export default function RequestPage() {
   const [msg, setMsg] = useState('')
   const msgBox = useRef<HTMLTextAreaElement>(null)
 
-  // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
+  // DOCUMENT MENU (LB-134): rename, a new version, and a delete that asks first and is permanent (LB-329).
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
   const { writeWordFile } = useWordFile()
@@ -882,10 +884,10 @@ export default function RequestPage() {
   const [rounds, setRounds] = useState<Record<string, Round[]>>({})
   const [openRound, setOpenRound] = useState<{ docId: string; v: number } | null>(null)
   const [decisions, setDecisions] = useState<Record<string, Record<number, Decision>>>({})
-  // WHO SEES DELETE. Any signed-in user until roles exist
-  // (dec.2026-10-31.intake-people-are-platform-users); `Legal Intake | Delete Request` checks
-  // the same. Vinay's lawyer-or-admin answer of 2026-10-30 comes back with roles.
-  const mayDelete = !!followerId(people.me)
+  // WHO SEES DELETE: a legal admin only, and nobody else sees it at all
+  // (pm:answers.md "a legal admin only, and nobody else sees Delete at all"). `Legal Intake |
+  // Delete Request` refuses everyone else with the same test (Legal team + Teams by Roles Admin).
+  const mayDelete = isLegalAdmin(signedIn)
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -1038,33 +1040,13 @@ export default function RequestPage() {
     if (deleting) return
     const key = target.key
     try {
-      await setRemoved({ id: target.id, removed: true })
+      await deleteRequest({ id: target.id })
       // The request is GONE, so there is nothing on this screen left to show. Navigate before
-      // refreshing: `useRequest` does not filter deleted rows (it keys on the number alone),
-      // so staying would re-render a request that no longer exists until the refetch failed.
+      // refreshing: `useRequest` keys on the number alone, so staying would re-render a request
+      // that no longer exists until the refetch failed. No Undo: the delete is permanent.
       navigate('/intake')
       refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-      toast.success(`${key} is deleted.`, {
-        duration: 10000,
-        action: {
-          label: 'Undo',
-          // Not gated. The gate is held by the delete that produced this toast, and an Undo
-          // refused because its own delete was still settling is the one press a person is
-          // most likely to make quickly.
-          onClick: () => {
-            void (async () => {
-              try {
-                await setRemoved({ id: target.id, removed: false })
-                refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-                toast.success(`${key} is back`)
-                navigate(`/intake/${key}`)
-              } catch (failure) {
-                toast.error(failureMessage(failure, `${key} could not be restored.`))
-              }
-            })()
-          },
-        },
-      })
+      toast.success(`${key} is deleted.`)
     } catch (failure) {
       // The automation's own words, deliberately. A refusal names the contract that blocks it
       // or says the caller may not delete; a part-way failure says what has already gone for
@@ -1111,7 +1093,8 @@ export default function RequestPage() {
       const title = d.title || 'This document'
       try {
         await changeDocument({ documentId: d.id, op: 'delete' })
-        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        // the request too: the delete clears its main document when it named this one
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)
         toast.success(`${title} deleted`)
       } catch (failure) {
         toast.error(failureMessage(failure, `${title} could not be deleted.`))
@@ -3599,12 +3582,7 @@ export default function RequestPage() {
       {confirmDelete && (
         <ClaviaConfirm
           title="Delete Request"
-          lead={
-            `${r.request_key} stops showing on Intake, with its whole thread — including the messages and ` +
-            `replies ${submitter ?? 'the person who asked'} can read — and every document on it. It is not ` +
-            `gone: Undo in the message, or ask an administrator to put it back.` +
-            (docs.length > 0 ? ` ${plural(docs.length, 'document')} will stop showing.` : '')
-          }
+          lead={requestDeleteLead(submitter) + (docs.length > 0 ? ` ${plural(docs.length, 'document')} will go.` : '')}
           action="Delete"
           disabled={deleting || deleteGate.busy}
           onConfirm={() => void runDelete({ id: r.id, key: r.request_key })}
