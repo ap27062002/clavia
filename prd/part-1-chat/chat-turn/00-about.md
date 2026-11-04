@@ -400,7 +400,7 @@ open beside the conversation. It is written where the column it would open in is
 
 ```question
 id: q.chat-move-to-project-says-two-things
-blocks: [feat.chat-threads.scope.into-a-project, screen.thread-screen.more-move-to-project, screen.title.add-to-project, screen.bot-turn.more-move-to-project]
+blocks: [feat.chat-threads.scope.into-a-project, screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project]
 ask: Putting a chat into a project is offered from three menus in two different wordings — twice as moving a chat and once as adding one — and one of the three is on a single reply rather than on the conversation. All three show a message and change nothing. Is it one behaviour, and what is it on?
 options: [one behaviour on the conversation, in one wording, and the item on a single reply goes; two behaviours, a conversation into a project and one reply into a project, each with its own wording; drop it everywhere until the Projects part is written]
 recommended: one behaviour on the conversation, in one wording, and the item on a single reply goes

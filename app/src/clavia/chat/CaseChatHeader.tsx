@@ -1,5 +1,5 @@
 // The header of a saved conversation on New Chat and /chat/c/<id>: the enterprise chat's chat
-// header — the title with its menu (Rename, Delete), Share, and the Comment button with its
+// header — the title with its menu (Pin, Rename, Delete), Share, and the Comment button with its
 // panel. Each control shows only to someone the chat gives the right for it, as there:
 // Rename needs EDIT, Delete needs DELETE, Share needs SHARE, the composer needs CREATE.
 //
@@ -52,6 +52,8 @@ export default function CaseChatHeader({
   if (!chatCase) return null
   const title = chatCase.title ?? 'New chat'
   const items: MenuEntry[] = [
+    // a reopened chat keeps Pin, as the request chat's header has it (LB-354)
+    { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', run: chatCase.togglePin },
     ...(chatCase.can.canEdit ? [{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(true) }] : []),
     ...(chatCase.can.canDelete ? [{ label: 'Delete', icon: 'trash' as const, danger: true, run: chatCase.askDelete }] : []),
   ]
@@ -63,14 +65,13 @@ export default function CaseChatHeader({
           className="thread-title"
           type="button"
           aria-haspopup="menu"
-          disabled={!items.length}
           onClick={(e) => {
             e.stopPropagation()
             setMenu({ anchor: e.currentTarget, items })
           }}
         >
           <span className="thread-title-text">{title}</span>
-          {items.length ? <span className="caret" aria-hidden="true" /> : null}
+          <span className="caret" aria-hidden="true" />
         </button>
         <div className="thread-share">
           <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />

@@ -126,7 +126,7 @@ const UNSAVED = 'Send a message first. A chat is saved, and can be pinned or arc
 
 /**
  * The chat's header, as every other conversation's (the prototype's thread head): the name with
- * its menu (Pin, Rename, Add to project, Delete), the cost, Share, Comment and
+ * its menu (Pin, Rename, Delete), the cost, Share, Comment and
  * the More menu. Before the first message there is no saved chat yet, so the items that act on
  * it are shown greyed with why, as on a new chat.
  */
@@ -157,7 +157,6 @@ function Head() {
             ? { label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }
             : { label: 'Rename', icon: 'rename' as const, keyHint: 'R', disabled: true, why: UNSAVED, run: () => {} },
         ]),
-    { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
     ...(chatCase && !chatCase.can.canDelete
       ? []
       : [
