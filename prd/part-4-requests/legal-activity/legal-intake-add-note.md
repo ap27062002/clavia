@@ -497,6 +497,9 @@ sources:
   - pm:request-2026-11-01-teams-roles-visibility.md "that but when someone from legal tag someone outside the deal team they get a alert to add them the"
   - pm:request-2026-11-01-teams-roles-visibility.md "deal tem then they can add"
   - pm:answers.md "legal, and the person the request is assigned to, and nobody else"
+  - pm:answers.md "Someone from legal who tags someone outside the deal team gets an alert to add them to the deal team"
+  - fe:clavia/intake/mentions.ts "export function mentionGate"
+  - fe:clavia/intake/RequestPage.tsx "const addThenPost"
 ```
 
 **The boundary is the deal team, and the alert is a deal-team change the book already allows.** A
@@ -506,9 +509,20 @@ who may not change the deal team, is refused the tag rather than offered the add
 gate on the deal team alone, so taken plainly even a legal colleague who is not on it is reached
 through the alert-and-add path; what the picker *offers* is unchanged
 (legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them, the
-legal team and the deal team to pick from). **The composer refuses nothing today:** since
-dec.2026-10-31.intake-people-are-platform-users it offers every platform user minus yourself, no
-alert exists, and the automation stores whatever mentions it is sent — decided, no code.
+legal team and the deal team to pick from). **The request page's composer holds the line since
+LB-430.** The picker still offers every platform user minus yourself
+(dec.2026-10-31.intake-people-are-platform-users); the check is made when the line is posted, on
+the people still named in it. Somebody named who is not the person who asked, not the assignee and
+not on the deal team — the people the Deal Team tab lists — stops the post: a Legal writer gets
+"Add to the deal team?", naming each of them, and on "Add and post" each is added through the same
+`Change Deal Team` add the tab's Add a stakeholder makes, and the line is posted only once all of
+them are on it. Cancel posts nothing and leaves the words in the box. An add that fails stops the
+post, keeps the words, and says who could not be added and the automation's reason; anyone added
+before it stays added. A Non-Legal writer is refused with the names, but no Non-Legal screen can
+tag anybody yet — the requester view's reply box has no picker — so that branch has no screen to
+reach it. Still short: the automation itself stores whatever mentions it is sent, so the boundary
+is the composer's alone, and the add sends no side, so a lawyer added this way is stored with the
+automation's default `business`.
 
 #### legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back · A line somebody wrote is never undone by a failed stamp
 **If** the line is written and the stamp of the request's last-active moment then fails, **then the system shall** keep the line and try the stamp again, and **shall not** take a line somebody wrote out of the story because a timestamp did not land.
@@ -776,7 +790,7 @@ then:
   - Mei's tag is refused, because a Non-Legal writer may not tag outside the deal team
   - Grace gets an alert offering to add Priya to the deal team; if she adds her, the tag lands, and Priya sees the reply as her team and role allow
   - if Grace declines the add, no tag lands on the line
-  - today none of it happens, because the composer offers every platform user and refuses nobody
+  - on the request page this is what happens since LB-430; Mei's refusal has no screen yet, because the requester view's reply box offers nobody to tag
 proof: none
 ```
 

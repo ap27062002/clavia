@@ -62,8 +62,11 @@ import {
   insertMention,
   keptMentions,
   mentionCaret,
+  mentionGate,
   mentionRows,
+  namesList,
   scanMention,
+  type Mention,
   type MentionPerson,
   type MentionScan,
 } from './mentions'
@@ -975,6 +978,7 @@ export default function RequestPage() {
     setNote('')
     setPicked([])
     setMentionAt(null)
+    setAddFirst(null)
     setActivityPages(1)
     setEarlierFailed(false)
     anchorRef.current = null
@@ -1219,6 +1223,15 @@ export default function RequestPage() {
   // the at sign token the list is open on, and is null when it is shut.
   const [picked, setPicked] = useState<MentionPerson[]>([])
   const [mentionAt, setMentionAt] = useState<MentionScan | null>(null)
+  // A post that names people outside the deal team, held while the writer is asked to add them
+  // first (LB-430). The words and mentions are PINNED at the ask, so what is added and posted on
+  // a yes is exactly what the dialog named, whatever happens to the box meanwhile.
+  const [addFirst, setAddFirst] = useState<{
+    id: string
+    text: string
+    mentions: Mention[]
+    outside: (Mention & { email?: string })[]
+  } | null>(null)
   const mentionBtnRef = useRef<HTMLButtonElement>(null)
   /**
    * Where the list opens: under the CARET (LB-162), not under the button that can open it.
@@ -1636,8 +1649,50 @@ export default function RequestPage() {
     // as they were typed"; LB-133 took out the raised first letter). Mentions are read off the
     // words SENT, so a name is only stored while it stands in the text being written (LB-96).
     const mentions = keptMentions(text, picked)
+    // A TAG OUTSIDE THE DEAL TEAM (LB-430,
+    // legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them).
+    // Legal is asked to add the person first and the tag lands only once they are on it; anyone
+    // else is refused. Nothing is posted until that is settled, and the words stay in the box.
+    const named = mentions.map((m) => ({ ...m, email: picked.find((p) => p.id === m.userId)?.email }))
+    const gate = mentionGate(named, r, { legal: legalView })
+    if (gate.kind === 'refuse') {
+      toast.error(`${namesList(gate.outside)} ${gate.outside.length > 1 ? 'are' : 'is'} not on the deal team, so they cannot be tagged here.`)
+      return
+    }
+    if (gate.kind === 'offer') {
+      setAddFirst({ id: r.id, text, mentions, outside: gate.outside })
+      return
+    }
+    await post(r.id, text, mentions)
+  }
+
+  /**
+   * The yes to the add-first dialog: each person goes onto the deal team through the same
+   * `Change Deal Team` add the Deal Team tab's Add a stakeholder makes, and only then is the line
+   * posted. A failed add stops there — nothing is posted, the words stay in the box, and the
+   * toast says who could not be added and why. Anyone added before the failure stays added: the
+   * add was asked for and made, and the next post offers only the people still missing.
+   */
+  const addThenPost = (held: NonNullable<typeof addFirst>) =>
+    sayGate.run(async () => {
+      for (const person of held.outside) {
+        try {
+          await changeDealTeam({ id: held.id, userId: person.userId, op: 'add' })
+        } catch (failure) {
+          refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+          toast.error(
+            `${person.name} could not be added to the deal team, so nothing was posted. ${failureMessage(failure, '')}`.trim(),
+          )
+          return
+        }
+      }
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      await post(held.id, held.text, held.mentions)
+    })
+
+  const post = async (id: string, text: string, mentions: Mention[]) => {
     try {
-      const result = await addNote({ id: r.id, kind: sayAs, text, mentions })
+      const result = await addNote({ id, kind: sayAs, text, mentions })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       setPicked([])
@@ -3560,6 +3615,20 @@ export default function RequestPage() {
           disabled={changingDoc || docGate.busy}
           onConfirm={() => void doDeleteDoc(confirmDeleteDoc)}
           onClose={() => setConfirmDeleteDoc(null)}
+        />
+      )}
+
+      {/* ADD THEM FIRST (LB-430): the alert the rule gives a Legal writer who tags somebody
+          outside the deal team. Cancel posts nothing and leaves the words in the box. */}
+      {addFirst && (
+        <ClaviaConfirm
+          title="Add to the deal team?"
+          lead={`${namesList(addFirst.outside)} ${addFirst.outside.length > 1 ? 'are' : 'is'} not on the deal team of ${r.request_key}. Add them so they can read and reply. The tag lands once they are on it.`}
+          action="Add and post"
+          tone="primary"
+          disabled={posting || teamPending || sayGate.busy}
+          onConfirm={() => void addThenPost(addFirst)}
+          onClose={() => setAddFirst(null)}
         />
       )}
 

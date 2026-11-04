@@ -166,3 +166,67 @@ export function mentionParts(text: string, mentions: readonly { name?: string }[
   if (rest) out.push({ text: rest })
   return out
 }
+
+/** Who a request already holds: the person who asked, the one it is assigned to, and its deal team. */
+export interface RequestParties {
+  submitter_user_id?: string
+  submitter_email?: string
+  assignee_user_id?: string
+  deal_team?: { user_id?: string; email?: string }[]
+}
+
+/**
+ * Of the people a line names, the ones outside the deal team (LB-430,
+ * legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them).
+ *
+ * The deal team is read as the Deal Team tab draws it: the person who asked and the assignee head
+ * it, then the stakeholders. Asking a lawyer to "add" the requester to a team the tab already
+ * shows them on would be a question with no sensible answer. A person is matched on id or email,
+ * as `maySeeRequesterView` matches them, because a stakeholder saved before ids were kept has
+ * only an email.
+ */
+export function outsideDealTeam<P extends { userId: string; email?: string }>(
+  named: readonly P[],
+  request: RequestParties,
+): P[] {
+  const ids = new Set(
+    [request.submitter_user_id, request.assignee_user_id, ...(request.deal_team ?? []).map((p) => p?.user_id)].filter(
+      (x): x is string => !!x,
+    ),
+  )
+  const emails = new Set(
+    [request.submitter_email, ...(request.deal_team ?? []).map((p) => p?.email)].flatMap((e) =>
+      e ? [e.toLowerCase()] : [],
+    ),
+  )
+  return named.filter((p) => !ids.has(p.userId) && !(p.email && emails.has(p.email.toLowerCase())))
+}
+
+/** What a post that names people does: go, be refused, or first offer to add who is missing. */
+export type MentionGate<P> =
+  | { kind: 'post' }
+  /** a Non-Legal writer named somebody outside the deal team: the tag is refused */
+  | { kind: 'refuse'; outside: P[] }
+  /** a Legal writer did: they are offered the add, and the tag lands only once it is made */
+  | { kind: 'offer'; outside: P[] }
+
+/**
+ * The rule's three branches in one place (LB-430). Everyone on the deal team may be named by
+ * anyone. Outside it, a Legal writer is offered the add — the deal team is changed by legal and
+ * the assignee (`pm:answers.md:113`) — and a Non-Legal writer, who may not change it, is refused.
+ */
+export function mentionGate<P extends { userId: string; email?: string }>(
+  named: readonly P[],
+  request: RequestParties,
+  writer: { legal: boolean },
+): MentionGate<P> {
+  const outside = outsideDealTeam(named, request)
+  if (!outside.length) return { kind: 'post' }
+  return writer.legal ? { kind: 'offer', outside } : { kind: 'refuse', outside }
+}
+
+/** "Priya", "Priya and Dev", "Priya, Dev and Mei" — the people a dialog or a toast names. */
+export function namesList(people: readonly { name: string }[]): string {
+  const n = people.map((p) => p.name)
+  return n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`
+}
