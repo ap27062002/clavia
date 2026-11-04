@@ -142,7 +142,6 @@ import {
   SHAREPOINT_NOT_SET_UP,
   isLegalUser,
   canEmail,
-  canAssign,
   canWorkRequest,
   useIntakeSettings,
   useEmailWhatChanged,
@@ -154,7 +153,6 @@ import {
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
-  useRouteRequest,
   useSoftDeleteRequest,
   useChangeDocument,
   useCompareDocuments,
@@ -791,7 +789,6 @@ export default function RequestPage() {
   // first call runs is dropped rather than sent. Declared here, above the early returns.
   const teamGate = useOneAtATime()
   const checkGate = useOneAtATime()
-  const routeGate = useOneAtATime()
   const sayGate = useOneAtATime()
   const msgGate = useOneAtATime()
 
@@ -992,13 +989,6 @@ export default function RequestPage() {
     return people.users.filter((u) => !already.has(u.id))
   }, [people.users, r?.deal_team])
 
-  // Re-route (LB-87). Nothing re-routed a request before this: LB-72 retired
-  // `route_request` and the request's own menu offered nothing in its place.
-  const { routeRequest, isPending: routing } = useRouteRequest()
-
-  // The menu closes on select, so nothing on screen is disabled while this runs — the
-  // guard has to live here. Re-opening the menu and clicking again mid-run would
-  // otherwise start a second route of the same request.
   // DELETE, the hard one. There is no undo, so the dialog below is the only thing between a
   // press and permanent loss — `deleteOnce` is never called straight from the menu item.
   // THE ID AND KEY ARE PINNED BY THE CALLER, not read inside. `runDelete` takes what the
@@ -1214,31 +1204,6 @@ export default function RequestPage() {
       })
     }
     refresh(ENTITY.legalDocument, ENTITY.legalActivity)
-  }
-
-  const reroute = () => routeGate.run(rerouteOnce)
-
-  const rerouteOnce = async () => {
-    if (!r || routing) return
-    try {
-      // `again: true` is REQUIRED, not optional politeness. The decided rule
-      // `…r.refuses-a-second-run-on-a-triaged-request` refuses a triaged request and writes
-      // nothing unless the caller asks on purpose — and every request that has ever been
-      // routed is triaged, so without this the control would refuse almost every time.
-      const result = await routeRequest({ id: r.id, again: true })
-      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      // `fell` is a real OUTCOME, not a failure: no rule fitting leaves the request for a
-      // lawyer and the answer still carries a rule name, which
-      // `feat.intake-triage.scope.no-rule-fits` requires the screen to be able to say. So it
-      // reports as a success, in the automation's own sentence, never as an error.
-      toast.success(result.say || (result.fell ? 'No routing rule fits.' : 'Routed.'))
-      // What the run could NOT read is its own message. It does not make the answer wrong —
-      // it makes it worth less, and dropping it would present a partial reading of the rules
-      // as a complete one.
-      if (result.warnings?.length) toast.warning(result.warnings.filter(Boolean).join(' · '))
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'This request could not be routed.'))
-    }
   }
 
   // Editing the Details fields (LB-125). One hook for every field, so each change writes its
@@ -3540,20 +3505,9 @@ export default function RequestPage() {
             // Share is the link, said for legal: it grants nothing, anyone in legal can already open it
             { label: 'Share', icon: 'share', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied. Anyone in legal can open it.')) },
             { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
-            // Re-route (LB-87). Nothing could re-route a request before this. The label
-            // says "again" because the automation refuses a triaged request unless the
-            // caller asks on purpose, and this control is that asking.
-            //
-            // NO PENDING LABEL HERE, deliberately: the menu closes on select, so a
-            // "Running…" label would never be on screen to read. The toast is the
-            // feedback, and `reroute` guards on `routing` so a second click cannot start a
-            // second run.
-            // Kept, after the reference's items: the reference has no re-route, and this is how
-            // a request is routed again (LB-87).
-            // A run that re-assigns the request: a legal admin only, as assigning is (canAssign)
-            ...(canAssign(signedIn)
-              ? [{ label: 'Run the Routing Rules Again', icon: 'retry' as const, run: () => void reroute() }]
-              : []),
+            // No Run the Routing Rules Again (LB-440, LB-428): routing is not in this phase
+            // (pm:answers.md:86 "Part 1 ships with all approvals, routing and signing rules switched off").
+            // The rules still run once, at submission; nothing on this page runs them again.
             // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
             // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
             // only, so this is the WIDER of the two readings and may have to narrow; the
