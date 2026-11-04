@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: chg.2026-11-04.the-request-card-can-be-edited-by-hand — the person who started a Submit with AI chat can change its draft's
+  card by hand; their change wins and Clavia asks first (LB-425).
 - 2026-11-04: LB-286 quotes moved — the request page gained a Signatures tab, and a document's Delete is off while it is
   out for signature or signed (legal-request.r.an-envelope-out-blocks-delete-and-new-versions); two code quotes follow. The Signing export is v12 only; the book cites v12, and says the auto-move to Done is off.
 - 2026-11-04: chg.2026-11-04.a-document-delete-asks-first — a document's Delete asks "Delete {title}?" first, warns when
