@@ -249,6 +249,8 @@ export interface LegalDocumentVersion {
   ap?: { state?: string; days?: number; levels?: { rule?: string; who?: ({ who?: string } | string)[] }[] }
   /** the live doc's revision this version froze (Save Version, Document Add) */
   revision?: number
+  /** the editable doc's own version number for this version: none means it has no text to compare */
+  docVersion?: number
   at?: number
 }
 
@@ -626,6 +628,8 @@ export interface DocumentVersionRow {
   approval_pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
   /** the live doc's revision this version froze */
   revision?: number
+  /** has an editable doc behind it (`docVersion`): a side Compare can read */
+  has_text?: boolean
 }
 
 /** A reply as a card draws it. */
@@ -1699,6 +1703,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           approved: (v.ap ?? v.approval)?.state === 'approved',
           approval_pending: pendingApproval(v),
           revision: typeof v.revision === 'number' ? v.revision : undefined,
+          has_text: typeof v.docVersion === 'number',
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),

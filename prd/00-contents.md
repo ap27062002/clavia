@@ -140,7 +140,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 6 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 13 | 0 | 22 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 10 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
@@ -148,7 +148,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
 | [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 6 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
-| [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | draft | 7 | 1 | 3 |
+| [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 8 | 0 | 2 |
@@ -280,6 +280,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every in-place save records its editor, and editing adds one Activity line per burst](decisions/dec.2026-11-03.each-edit-records-its-editor.md) | dec.2026-11-03.each-edit-records-its-editor | decision | agreed | 0 | 0 | 0 |
 | [Only the legal side types into a request's document; everyone else reads it with a line that says why](decisions/dec.2026-11-03.only-legal-types-into-a-document.md) | dec.2026-11-03.only-legal-types-into-a-document | decision | agreed | 0 | 0 | 0 |
 | [The Playbooks list says what went wrong, and a row's Copy Link and Download follow the playbook's state and owner](decisions/dec.2026-11-03.playbooks-list-honest-and-row-menu.md) | dec.2026-11-03.playbooks-list-honest-and-row-menu | decision | agreed | 0 | 0 | 0 |
+| [Save as Version comes out of the version menu; the editor saves as you type](decisions/dec.2026-11-03.save-as-version-is-removed.md) | dec.2026-11-03.save-as-version-is-removed | decision | agreed | 0 | 0 | 0 |
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place that a save can never take are lost, and the page says so](decisions/dec.2026-11-03.words-a-save-cannot-take-are-lost.md) | dec.2026-11-03.words-a-save-cannot-take-are-lost | decision | agreed | 0 | 0 | 0 |
 | [An NDA, a Drafting request and a Privacy request ask whose paper the work starts from](decisions/dec.2026-11-04.intake-asks-whose-paper.md) | dec.2026-11-04.intake-asks-whose-paper | decision | agreed | 0 | 0 | 0 |

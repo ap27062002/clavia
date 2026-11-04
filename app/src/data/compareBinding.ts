@@ -4,8 +4,7 @@
 // Code Builder's `create_code_app_data_sources` on 2026-11-03 (the application builder refuses
 // a code-builder app). Its block is LEGAL_DOCUMENT_COMPARE in ./callables.ts.
 //
-// The menu item that reaches it is still off (`COMPARE_IN_VERSION_MENU`) until a real compare
-// passes on orbit and the book has Compare in.
+// The menu items that reach it are on since 2026-11-03, for the legal side (`COMPARE_IN_VERSION_MENU`).
 import type { CallableBinding } from './callable'
 import { LEGAL_DOCUMENT_COMPARE } from './callables'
 

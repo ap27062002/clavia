@@ -25,8 +25,10 @@ export interface DocVersion {
   approved?: boolean
   /** an approval waiting on this version, and who it asked (LB-76: restart it after an edit) */
   pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[] }
-  /** the live doc's revision this version froze: Save as Version skips one that changes nothing */
+  /** the live doc's revision this version froze */
   revision?: number
+  /** has text Compare can read (an editable doc version behind it) */
+  hasText?: boolean
 }
 
 export interface IntakeDocument {
