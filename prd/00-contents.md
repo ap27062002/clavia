@@ -157,7 +157,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 8 | 0 | 2 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 49 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 50 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 4 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 5 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
