@@ -1,25 +1,41 @@
 import type { PlaybookClause } from '../types'
 import type { ReviewClause, WordingOption } from './reviewClauses'
+import { STARTING_POSITION_LABEL } from '../labels'
+import { positionOptionLabels } from './positionLabels'
 import { matchPlaybookClause } from './storedPlaybook'
 
 // LB-247: the analysis ("LB | review.analyse_document") sometimes writes a fallback or walkaway
 // clause with no `options` and no tracked changes, so the pane had no wording to propose and
 // hid the suggestion card. The playbook the clause was graded against holds its own drafted
 // wordings, so the card proposes those instead, and diffs each one against the document.
+// LB-263: it also offers them beside a clause's own wording, so the position picker reads the
+// playbook's places as the reference add-in's does.
 
 const sameWording = (left: string, right: string) =>
   left.replace(/\s+/g, ' ').trim().toLowerCase() === right.replace(/\s+/g, ' ').trim().toLowerCase()
 
+/** Where a wording sits in the picker's order: the starting position, then Fallback 1…N. */
+function slotOrder(label: string | undefined): number {
+  if (label === STARTING_POSITION_LABEL) return 0
+  const fallback = /^Fallback (\d+)$/.exec(label ?? '')
+  return fallback ? Number(fallback[1]) : Number.MAX_SAFE_INTEGER
+}
+
 /**
- * The clause with the playbook's drafted wordings as its options, when it is yellow or red and
- * the analysis offered none. Starting position first, then each fallback; a wording the
- * document already reads is left out. Any other clause comes back as it was.
+ * The clause with the playbook's drafted wordings on offer, when it is yellow or red.
+ *
+ * With no wording of its own (LB-247) it takes them all, starting position first. With one or
+ * more of its own (LB-263) it keeps them, the analysis's first still the one shown, and adds the
+ * playbook's wordings for every place the analysis did not fill: the reference add-in's picker
+ * reads Starting Position, Fallback 1 … Fallback N, and 55% of the analysis's yellow and red
+ * clauses carried a single wording, so their cards had no picker at all. A wording the document
+ * already reads, or one already on offer, is left out. Any other clause comes back as it was.
  */
 export function withPlaybookOptions(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
   const isOffWording = clause.position === 'fallback' || clause.position === 'unacceptable'
-  if (!isOffWording || clause.options.length > 0) return clause
+  if (!isOffWording) return clause
   const wordings = matchPlaybookClause(playbookClauses, clause)?.wordings ?? []
-  const options: WordingOption[] = wordings
+  const drafted: WordingOption[] = wordings
     .filter((wording) => !clause.clauseText || !sameWording(wording.wording, clause.clauseText))
     .map((wording, index) => ({
       id: `playbook-${String(index)}`,
@@ -27,8 +43,33 @@ export function withPlaybookOptions(clause: ReviewClause, playbookClauses: Playb
       label: wording.label,
       wording: wording.wording,
     }))
-  if (options.length === 0) return clause
-  return { ...clause, options, optionId: options[0].id, hideSuggestion: false }
+
+  if (clause.options.length === 0) {
+    if (drafted.length === 0) return clause
+    return { ...clause, options: drafted, optionId: drafted[0].id, hideSuggestion: false }
+  }
+
+  // the places the analysis already filled, named as the picker names them
+  const own = positionOptionLabels(clause.options)
+  const filled = new Set(own.values())
+  const draftedLabels = positionOptionLabels(drafted)
+  const added = drafted.filter((option) => {
+    const label = draftedLabels.get(option.id)
+    return (
+      label !== undefined &&
+      !filled.has(label) &&
+      !clause.options.some((mine) => sameWording(mine.wording, option.wording))
+    )
+  })
+  if (added.length === 0) return clause
+
+  // in the picker's order; the analysis's own wording keeps its place ahead of an equal slot
+  const labelOf = (option: WordingOption) => own.get(option.id) ?? draftedLabels.get(option.id)
+  const options = [...clause.options, ...added]
+    .map((option, index) => ({ option, index }))
+    .sort((a, b) => slotOrder(labelOf(a.option)) - slotOrder(labelOf(b.option)) || a.index - b.index)
+    .map(({ option }) => option)
+  return { ...clause, options }
 }
 
 /** Every clause of a review, each given the playbook's wordings where it has none of its own. */
