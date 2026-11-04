@@ -12,7 +12,7 @@ import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
-import { FILES_ONLY_TEXT } from '@/data/composerAttachments'
+import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
 // the opening wears Build with AI's box (.pb-create-ask)
 import '@/clavia/playbooks/playbook-create.css'
@@ -24,6 +24,23 @@ const REPLY_COLUMN = `${COLUMN}[data-message-type="brand"]`
 const PANEL = '[data-name="copilot-input-panel"]'
 /** the copilot's opening (its greeting), drawn while the chat has no message yet */
 const EMPTY = '[data-type="copilot-chat-empty-state"]'
+/** a message the person sent: its words' bubble (the files sent with it sit beside it, not in it) */
+const USER_BUBBLE = '[data-message-type="user"] [data-message-id]'
+
+/**
+ * Marks the bubble of a message sent with files and no words (`data-lb-no-words`; clavia.css
+ * hides it). Such a message goes with an invisible character as its text (FILES_ONLY_TEXT), and
+ * the copilot draws a bubble for any text, so it showed as an empty grey box (LB-443).
+ */
+const markWordless = (chat: HTMLElement) => {
+  for (const b of chat.querySelectorAll<HTMLElement>(USER_BUBBLE)) {
+    // the bubble's first child holds the words; the row after it (its date, on hover) does not count
+    const words = b.firstElementChild ?? b
+    const none = hasNoWords(words.textContent ?? '') && !words.querySelector('img')
+    if (none) b.dataset.lbNoWords = ''
+    else delete b.dataset.lbNoWords
+  }
+}
 
 /**
  * Whether the copilot's input panel holds its clarification card. The panel holds either the
@@ -70,6 +87,7 @@ function useChatBox(
       if (!frame) frame = requestAnimationFrame(measure)
     }
     const look = () => {
+      markWordless(chat)
       const on = asking(chat)
       if (on) chat.dataset.lbAsking = ''
       else delete chat.dataset.lbAsking

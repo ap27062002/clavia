@@ -9,6 +9,7 @@ import {
   imagesFirst,
   FILES_ONLY_TEXT,
   shownText,
+  hasNoWords,
   sentFilesOf,
   MAX_FILES,
   checkFiles,
@@ -138,6 +139,12 @@ describe('how a file looks', () => {
   })
   it('hides the files-only stand-in', () => {
     expect(shownText(FILES_ONLY_TEXT)).toBe('')
+  })
+  it('reads a files-only message as having no words (LB-443)', () => {
+    expect(hasNoWords(FILES_ONLY_TEXT)).toBe(true)
+    expect(hasNoWords(`\n${FILES_ONLY_TEXT} \n`)).toBe(true)
+    expect(hasNoWords('')).toBe(true)
+    expect(hasNoWords('Take inspiration')).toBe(false)
   })
 })
 

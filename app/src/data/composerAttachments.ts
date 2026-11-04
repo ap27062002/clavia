@@ -220,6 +220,8 @@ export async function downloadSentFile(f: SentFile) {
  */
 export const FILES_ONLY_TEXT = '\u200B'
 export const shownText = (text: string) => text.replace(/\u200B/g, '')
+/** A sent message with no words a person wrote: only the stand-in, or blank (LB-443). */
+export const hasNoWords = (text: string) => !shownText(text).trim()
 
 // ─── a sent message's files (generateMediaBlock, Media, MediaViewer) ─────
 
