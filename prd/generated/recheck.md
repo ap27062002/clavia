@@ -18,7 +18,7 @@ When the first column changes, re-read the rows in the last column.
 | chat-thread.c.runs-a-flow | when this condition changes | none |
 | chat-thread.c.there-is-something-to-send | when this condition changes | none |
 | chat-turn.c.card-opens-beside-the-chat | when this condition changes | none |
-| legal-activity.c.requester-may-see | when this condition changes | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test |
+| legal-activity.c.requester-may-see | when this condition changes | legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test |
 | legal-comment.c.mine | when this condition changes | none |
 | obj-lb-contract-review-clause.c.has-open-changes | when this condition changes | none |
 | obj-lb-document-version.c.can-be-redlined | when this condition changes | none |
