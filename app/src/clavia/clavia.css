@@ -6245,6 +6245,9 @@ button.pbp-scope:hover { background: var(--tint); }
   font: inherit; font-size: 14px; color: var(--text); outline: 0;
 }
 .rn-dlg-input:focus { border-color: var(--text-faint); }
+/* Rename v<n> (LB-348): the same dialog, with the prototype's Version name label over the field */
+.rn-dlg-f { display: block; }
+.rn-dlg-l { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--text); }
 
 /* the share dialog's people list (the enterprise chat's "Invite people"): opens on a click,
    a tick box, a face, the name and the email or username under it; 300px tall, as theirs */

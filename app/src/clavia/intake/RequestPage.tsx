@@ -44,6 +44,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import RenameVersionDialog from '@/clavia/intake/RenameVersionDialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { useTrailing } from '@/clavia/intake/useTrailing'
@@ -68,7 +69,7 @@ import {
 import { gistToShow } from './summary'
 import { tidyLine } from './activityLine'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
-import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import {
   CommentsEmpty,
@@ -858,17 +859,11 @@ export default function RequestPage() {
   const { openInWord } = useOpenInWord()
   // one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
   const wordGate = useOneAtATime()
-  // The document being renamed, with the anchor the popover hangs off. Held together because
-  // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
-  // the row nor the element it was pressed from can be read back off the menu.
-  const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<IntakeDocument | null>(null)
-  // RENAMING A VERSION reuses the version list rather than adding a third surface. The flag
-  // turns that menu's rows from "view this version" into "rename this version" for one pass;
-  // `renameVer` then holds the chosen one while the text popover is open, because the menu has
-  // unmounted by then and the row cannot be read back off it.
-  const [verRenameMode, setVerRenameMode] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
-  const [renameVer, setRenameVer] = useState<{ d: IntakeDocument; n: number; name: string; anchor: HTMLElement } | null>(null)
+  // THE ONE RENAME renames the version on show, never the document's title (LB-348): QA's
+  // answer, and the prototype's renameVersion. Held here because the ⋯ menu that opened it has
+  // unmounted by then — `PopMenu` closes on select.
+  const [renameVer, setRenameVer] = useState<{ d: IntakeDocument; n: number; name: string } | null>(null)
   // Which document a picked file becomes the next version OF. One hidden input is shared by
   // every row rather than one per row, so the count does not grow with the document list.
   // The document a picked file becomes the next version of. Both ways in (the ⋯ menu and the
@@ -958,9 +953,7 @@ export default function RequestPage() {
   // RQ-1052 must never post what was typed on RQ-1041. How far back the thread was opened
   // belongs to that request too, so the next one starts at its newest page.
   useEffect(() => {
-    setRenameDoc(null)
     setConfirmDeleteDoc(null)
-    setVerRenameMode(null)
     setRenameVer(null)
     setMsgOpen(false)
     setMsg('')
@@ -1032,18 +1025,6 @@ export default function RequestPage() {
         toast.success(`v${n} is now “${name}”`)
       } catch (failure) {
         toast.error(failureMessage(failure, `v${n} could not be renamed.`))
-      }
-    })
-
-  /** Rename a document's TITLE. */
-  const doRename = (d: IntakeDocument, title: string) =>
-    docGate.run(async () => {
-      try {
-        await changeDocument({ documentId: d.id, op: 'rename', title })
-        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
-        toast.success(`Renamed to ${title}`)
-      } catch (failure) {
-        toast.error(failureMessage(failure, 'This document could not be renamed.'))
       }
     })
 
@@ -3277,38 +3258,13 @@ export default function RequestPage() {
           ]}
         />
       )}
-      {verRenameMode && (
-        <ListFrom
-          anchor={verRenameMode.anchor}
-          label="Which version"
-          onClose={() => setVerRenameMode(null)}
-          rows={verRenameMode.d.versions
-            .map((v, i) => ({
-              key: String(i),
-              // nothing is selected here: this list chooses what to rename, not what to view
-              on: false,
-              lead: <span className="rqp-ver-v">v{i + 1}</span>,
-              name: v.name,
-              sub: `${pbWhen(v.when)} · ${v.by}`,
-              run: () => {
-                // hand the anchor on: this menu unmounts the moment a row is chosen
-                setRenameVer({ d: verRenameMode.d, n: i + 1, name: v.name, anchor: verRenameMode.anchor })
-                setVerRenameMode(null)
-              },
-            }))
-            .reverse()}
-        />
-      )}
-
       {renameVer && (
-        <TextMenu
-          anchor={renameVer.anchor}
-          value={renameVer.name}
-          label={`Name for v${renameVer.n}`}
-          placeholder="What this version is"
+        <RenameVersionDialog
+          n={renameVer.n}
+          name={renameVer.name}
           busy={changingDoc || docGate.busy}
           onClose={() => setRenameVer(null)}
-          onSave={(name) => void doRenameVersion(renameVer.d, renameVer.n, name)}
+          onSave={(name) => doRenameVersion(renameVer.d, renameVer.n, name)}
         />
       )}
 
@@ -3455,6 +3411,9 @@ export default function RequestPage() {
           items={wordWhy(menu.d, (() => {
             const d = menu.d
             const last = d.versions[d.versions.length - 1] as LiveVersion | undefined
+            // the version this row shows, which Rename renames
+            const shownAt = doc?.id === d.id ? at : d.versions.length - 1
+            const shownVer = d.versions[shownAt]
             // the version Word opens: none when the working version is an old comparison PDF (LB-194)
             const v = redlineLatest(d) ? undefined : last
             return [
@@ -3475,9 +3434,10 @@ export default function RequestPage() {
               ...(isComparisonDoc(d)
                 ? []
                 : [
+                    // the prototype's circular arrow (icon: 'retry'), as the design draws it (LB-348)
                     {
                       label: 'Upload a New Version',
-                      icon: 'files' as const,
+                      icon: 'retry' as const,
                       disabled: !!newVersionBlock(d, r.envelopes),
                       why: newVersionBlock(d, r.envelopes) ?? undefined,
                       run: () => {
@@ -3509,22 +3469,14 @@ export default function RequestPage() {
                 : []),
               // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu
               ...(COMPARE_IN_VERSION_MENU && legal ? [{ label: 'Compare', icon: 'compare' as const, run: () => openCompare(d, d.versions.length - 1) }] : []),
-              // RENAME takes the anchor the menu was pressed from, because the menu itself is
-              // gone by the time the popover opens and `menu.anchor` would be a detached node.
-              {
-                label: 'Rename',
-                icon: 'rename' as const,
-                run: () => setRenameDoc({ d, anchor: menu.anchor }),
-              },
-              // Only offered when there is more than one version: with a single version its
-              // name and the document's title say the same thing, and two controls for that
-              // would be a choice without a difference.
-              ...(d.versions.length > 1
-                ? ([{
-                    label: 'Rename a Version',
+              // RENAME, the only one (LB-348): the version the row shows — the one on screen for
+              // the open document, the newest for any other — and never the document's title
+              ...(shownVer
+                ? [{
+                    label: 'Rename',
                     icon: 'rename' as const,
-                    run: () => setVerRenameMode({ d, anchor: menu.anchor }),
-                  }] as MenuEntry[])
+                    run: () => setRenameVer({ d, n: shownAt + 1, name: shownVer.name }),
+                  }]
                 : []),
               // asks first (LB-329); the dialog runs doDeleteDoc. Off while the document is out for
               // signature or signed (legal-request.r.an-envelope-out-blocks-delete-and-new-versions). A Legal role's only, as the
@@ -3619,18 +3571,6 @@ export default function RequestPage() {
       />
       {/* the document menu's Add another document: the same pick as the Documents tab's own */}
       <input ref={newDocInput} type="file" hidden multiple accept={DOCX_ACCEPT} disabled={upload.isUploading || addingDoc} onChange={pickTheirPaper} />
-
-      {renameDoc && (
-        <TextMenu
-          anchor={renameDoc.anchor}
-          value={renameDoc.d.title ?? ''}
-          label="Document name"
-          placeholder="What this document is called"
-          busy={changingDoc || docGate.busy}
-          onClose={() => setRenameDoc(null)}
-          onSave={(title) => void doRename(renameDoc.d, title)}
-        />
-      )}
 
       {confirmDeleteDoc && (
         <ClaviaConfirm

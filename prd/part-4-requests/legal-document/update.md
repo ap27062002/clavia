@@ -236,6 +236,19 @@ None: a rename takes effect in one call and puts nobody into a part-way state.
 ## 8. Open questions
 
 ```question
+id: q.legal-document-the-one-rename-renames-the-version
+blocks: [legal-document.update.r.a-version-rename-rewrites-the-whole-list, legal-document.update.r.a-title-rename-writes-one-field]
+ask: The document ⋯ menu had two renames, Rename (the document's title) and Rename a Version (a version picked from a list). The design's menu has one Rename. Which name should that one Rename change: the document's title, or the name of the version being viewed?
+options: [the name of the version on show, in a Rename v<n> dialog, as the prototype's renameVersion does, and nothing on the page renames the title (recommended); the document's title, with no way to rename a version from the page]
+recommended: the name of the version on show, in a Rename v<n> dialog, as the prototype's renameVersion does, and nothing on the page renames the title
+default_if_no_answer: the name of the version on show, in a Rename v<n> dialog, as the prototype's renameVersion does, and nothing on the page renames the title
+door: two-way
+who: QA for the PM, Hitansh Chandra
+status: answered
+answer: the recommended option — pm:answers.md "Only one option should exist: Rename - which would only rename the version name" and pm:answers.md "There should not be any option to rename the document name". The title rename stays in `Legal Document | Change` for a caller that reaches it directly; no screen offers it
+```
+
+```question
 id: q.legal-document-change-tests-nobody
 blocks: [legal-document.update.r.a-missing-document-is-refused]
 ask: `Legal Document | Change` tests nobody calling it: rename, delete and restore all run for anybody who can call the automation with a documentId, the same shape of gap `legal-comment`'s automation has. The screen gates its two rename controls to a lawyer or a legal admin, but a caller going around the screen is refused nothing the automation itself asks. Is the screen gate meant to be the whole test, or does the automation itself need to test who is calling, the way `Legal Intake | Update Field` and `Legal Intake | Add Note` resolve an acting member and refuse a stranger?
