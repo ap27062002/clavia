@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { compareInput } from './compareRun'
+import { COMPARE_STEP_MS, compareInput, compareWork, stepAt } from './compareRun'
 
 const v = (name: string, n?: number) => ({ name, by: 'Ana', when: '2026-11-01', ...(n != null ? { n } : {}) })
 const docs: IntakeDocument[] = [
@@ -47,5 +47,41 @@ describe('compareInput', () => {
 
   it('drops an empty name, so the automation names it', () => {
     expect(compareInput(docs, { di: 0, k: 0 }, { di: 0, k: 1 }, false, '   ')).toMatchObject({ name: undefined })
+  })
+})
+
+describe('compareWork', () => {
+  const short = (d: IntakeDocument) => d.title
+  it('names a comparison within one document as the reference does', () => {
+    expect(compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)).toEqual({
+      name: 'MSA — v1 vs v3',
+      head: 'Comparing v1 with v3',
+      sub: 'MSA',
+      steps: ['Reading v1 · Draft', 'Reading v3 · Our revision', 'Lining up the clauses', 'Marking every change'],
+    })
+  })
+
+  it('takes the typed name of a new document, and names both documents under the head', () => {
+    const w = compareWork(docs, { di: 0, k: 1 }, { di: 1, k: 0 }, false, ' Their markup vs DPA ', short)
+    expect(w).toMatchObject({ name: 'Their markup vs DPA', sub: 'MSA and DPA' })
+  })
+
+  it('falls back to the reference name when the typed one is blank', () => {
+    expect(compareWork(docs, { di: 0, k: 1 }, { di: 1, k: 0 }, false, '  ', short)?.name).toBe('MSA v2 vs DPA v1')
+  })
+
+  it('answers null when a side is gone', () => {
+    expect(compareWork(docs, { di: 0, k: 9 }, { di: 1, k: 0 }, false, 'x', short)).toBeNull()
+  })
+})
+
+describe('stepAt', () => {
+  it('moves one step every 1.6 s and holds on the last until the answer comes', () => {
+    expect(stepAt(0, 4)).toBe(0)
+    expect(stepAt(COMPARE_STEP_MS - 1, 4)).toBe(0)
+    expect(stepAt(COMPARE_STEP_MS, 4)).toBe(1)
+    expect(stepAt(COMPARE_STEP_MS * 3, 4)).toBe(3)
+    expect(stepAt(COMPARE_STEP_MS * 40, 4)).toBe(3)
+    expect(stepAt(-5, 4)).toBe(0)
   })
 })

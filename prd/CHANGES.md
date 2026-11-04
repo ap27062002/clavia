@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: LB-481 compare shows its work — while `Legal Document | Compare` runs, a pending row with a ring is first in the
+  document lists and the pane shows Comparing v<a> with v<b> and its steps; a failure clears both (screen.request-page.compare-pending).
 - 2026-11-04: chg.2026-11-04.the-request-card-can-be-edited-by-hand — the person who started a Submit with AI chat can change its draft's
   card by hand; their change wins and Clavia asks first (LB-425).
 - 2026-11-04: LB-286 quotes moved — the request page gained a Signatures tab, and a document's Delete is off while it is

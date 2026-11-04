@@ -21,7 +21,8 @@
 import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
-import { compareInput } from '@/clavia/intake/compareRun'
+import { compareInput, compareWork, type CompareWork } from '@/clavia/intake/compareRun'
+import { ComparePendingRow, CompareWorkCard } from '@/clavia/intake/CompareWork'
 import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
@@ -894,6 +895,10 @@ export default function RequestPage() {
   const [compareFrom, setCompareFrom] = useState<Side | null>(null)
   const { compareDocuments } = useCompareDocuments()
   const compareGate = useOneAtATime()
+  // THE COMPARE BEING MADE (LB-481), from the press to the answer: a pending row in the lists,
+  // and the steps card in the pane when the pane showed a version as it began (`pane`, as
+  // docId:place). Kept with its request, as this page is not drawn again for another request.
+  const [comparing, setComparing] = useState<{ requestId: string; work: CompareWork; pane: string | null; startedAt: number } | null>(null)
   const newVersionInput = useRef<HTMLInputElement>(null)
   // Review as their changes: the rounds made on this page, by document, the one open, and the
   // decisions on its points (by `docId:v`). On the page only — where a round is stored is a
@@ -1142,8 +1147,13 @@ export default function RequestPage() {
   const runCompare = async (a: Side, b: Side, asVersion: boolean, name: string) => {
     const input = compareInput(docs, a, b, asVersion, name)
     if ('refused' in input) return void toast.error(input.refused)
+    const work = compareWork(docs, a, b, asVersion, name, (d) => shortTitle(d, cpName))
+    if (r && work) setComparing({ requestId: r.id, work, pane: doc && !docHidden ? `${doc.id}:${at}` : null, startedAt: Date.now() })
     try {
       const made = await compareDocuments(input)
+      // the redline is read before the pending row goes, so the list does not lose a row and
+      // then gain one; a failed read leaves the list as it was, and the page reads again later
+      await refresh(ENTITY.legalDocument, ENTITY.legalActivity).catch(() => undefined)
       const title = made.title ?? 'the document'
       toast.success(
         asVersion
@@ -1161,8 +1171,11 @@ export default function RequestPage() {
           : why,
         duration: 12000,
       })
+      void refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+    } finally {
+      // done or failed: the pending row and the card never outlive the call
+      setComparing(null)
     }
-    refresh(ENTITY.legalDocument, ENTITY.legalActivity)
   }
 
   // Editing the Details fields (LB-125). One hook for every field, so each change writes its
@@ -2371,8 +2384,13 @@ export default function RequestPage() {
     },
     openRef: (id: string, v: number) => openDoc(id, v),
   }
+  // the compare being made, on this request only
+  const pendingCompare = comparing && comparing.requestId === r.id ? comparing : null
+  // its card stands in the pane only on the version that was on show as it began
+  const workHere = pendingCompare && doc && pendingCompare.pane === `${doc.id}:${at}` ? pendingCompare : null
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
+      {pendingCompare && <ComparePendingRow work={pendingCompare.work} />}
       {list.map((d) => {
         const shown = doc?.id === d.id ? at : d.versions.length - 1
         return (
@@ -3091,7 +3109,12 @@ export default function RequestPage() {
               </div>
             </header>
             <div className="rqp-docbody">
-              <div className="rqp-scroll" ref={docScrollRef}>
+              <div className={`rqp-scroll${workHere ? ' is-working' : ''}`} ref={docScrollRef}>
+                {workHere ? (
+                  // the version on show as the compare began: its steps in its place (LB-481)
+                  <CompareWorkCard work={workHere.work} startedAt={workHere.startedAt} />
+                ) : (
+                <>
                 {at !== latestI && (
                   <div className="rqp-old">
                     <span>
@@ -3145,6 +3168,8 @@ export default function RequestPage() {
                     </p>
                   )}
                 </div>
+                )}
+                </>
                 )}
               </div>
               {cmtShown && (
