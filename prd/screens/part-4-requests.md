@@ -225,10 +225,10 @@ left most of it unreachable.
 A control that reaches no action still says `no action: <reason>`, as it always did. Where that reason
 is that the control draws but does nothing, conv.not-built-yet names the shape it is.
 
-Not every move a reader sees on a request has a row here. actor.clavia moves the status itself when it
-starts work on a request, with nobody pressing anything, as the PM settled on 2026-10-28
-(pm:answers.md "routing leaves the status alone and Clavia moves it itself when it starts work"). It
-is a start with no control, so this index holds no row for it; the action page carries it.
+Nothing moves the status with no control behind it. On 2026-10-28 the PM had actor.clavia move it
+itself when it starts work; LB-463 asked again, and the newer answer keeps a request Clavia starts at
+New until a person moves it (pm:answers.md "The status would remain as 'New'",
+legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
 
 ### Intake list
 
