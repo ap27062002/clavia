@@ -23,6 +23,7 @@
 
 import { useMemo } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { appHeaders } from './appHeaders'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
 const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
@@ -215,7 +216,8 @@ export function useUserSearch(query: string, enabled = true) {
     queryFn: async ({ pageParam }) => {
       const response = await fetch(`${API_BASE}/api/lookup`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // the app's id, so the platform answers for this app's users, not the whole tenant
+        headers: { 'Content-Type': 'application/json', ...appHeaders() },
         credentials: FETCH_CREDENTIALS,
         body: JSON.stringify({
           type: 'ByQuery',
