@@ -1,6 +1,7 @@
 # Clavia (AI agent `clavia_agent`)
 
-Read from orbit.uat.unifyapps.com on 2026-11-04 with get_agent. Export: `backend/entities/ai_agent/clavia_agent_110.json`.
+Read from orbit.uat.unifyapps.com on 2026-11-04 with get_agent. Export: `backend/entities/ai_agent/clavia_agent_112.json`
+(re-exported 2026-11-05 for LB-469; since version 110 only `instructions` changed, see "Question cards" below).
 
 **Two sources, and they differ.** The export holds the agent record only. The tool list, skills, publish state and
 turn hooks below come from get_agent's live reply (tool records and the agent's state), which the export does not
@@ -16,7 +17,7 @@ needs from legal to a complete request, help legal work on it once it is in, and
 It picks the work by loading a skill; per its instructions, "the tools for a request come with its skill".
 
 - Kind: Advanced (`ai-agent`). Can run: yes (nothing missing).
-- Version 110 (draft). Published version 101, so the draft is 9 versions ahead (get_agent reports `needsPublish: true`; the export shows `version` 110 and `deploymentState.version` 18).
+- Version 112 (draft, 2026-11-05; 110 when get_agent was read). Published version 101, so the draft is ahead (get_agent reports `needsPublish: true`; the export shows `version` 110 and `deploymentState.version` 18).
 - Deployed to the UnifyApps copilot (deployment `e_6ae61140b4f0d14b27b7b7b2`, switched on).
 - Model, all three slots: `e_69b9900c5739ad5159baa133` (runs, picks task, answer generation).
 
@@ -94,6 +95,55 @@ Not attached: **playbook** (the instructions tell the agent to load it to build 
   (`AgentCoreDisabledException`: "Agent-core is not enabled for agent clavia_agent"), because the agent's
   `useAgentCore` is false. A test chat needs `useAgentCore: true` on the agent (a change to the agent) or agent-core
   turned on for the tenant. Nothing above is proved yet.
+
+## Question cards (LB-469)
+
+A question Clavia asks with RequestClarification is drawn as a card (`app/src/clavia/chat/Clarifications.tsx`) that
+always has its own "Write something else" box and its own Skip. From 1 to 4 Nov 2026 about one intake card in seven
+also carried an agent-written option for the same thing ("Other", "Other (I'll type it)", "Skip"), and playbook chats
+did it more often.
+
+**Why the agent did it.** The platform's RequestClarification tool tells the model to give options only "when the
+answer space is bounded and known … Omit for free-text answers", and never says the card has its own box. For an open
+set, such as which country a company is registered in, the model closed the list with "Other". The skill already said
+the card has its own box, but it reaches the model as the result of the loadSkill call, and the tool's own wording won.
+This was proved by replaying one recorded model call through the platform's Call LLM (AI Agent) automation, about 20
+times per variant: with the card's box and Skip stated in the tool's own `options` text, or in both the instructions
+and the skill, no card carried "Other"; with it only in the skill, or only in the instructions, it still came back. How strongly a chat
+pulls towards "Other" depends on what the web search found, so the rule is in both places.
+
+**What runs on orbit (2026-11-05):**
+- `instructions` (this export, version 112), after the paragraph on calling the person "you": "A question you ask
+  with RequestClarification shows as a card that always has its own box for a different answer and its own Skip. So
+  its options need not cover every answer: give only the likely ones, and never one that stands for another answer,
+  typing one, skipping or not knowing, such as "Other" or "Skip". That is about the options only: where a skill has the
+  question say what a skip leads to, it still does." The last sentence keeps the intake skill's "Optional: …" ending:
+  without it, only 8 of 23 questions kept that ending in a live test, against 17 of 23 with it.
+- `clavia_intake_drafting_skill` (tenant only, record version 14, deployed as version 15), step 4: "give two to four
+  short options, each of which works when tapped on its own: an answer update_draft can store, or a step this skill
+  names ("Submit the request", "Fill them in now"); or none when the answer can only be typed (a name, an address, a
+  date of their own). The card always has its own box for a different answer and its own Skip. So the options need not
+  cover every answer: give only the likely ones, and never one that stands for another answer, typing one, skipping or
+  not knowing, such as "Other" or "Skip"." The Optional bullet now says the question's own text ends with it, "never an
+  option".
+
+No Publish was needed: on the app path the model reads the agent's current instructions (published version 101 is
+unchanged), and the skill was deployed.
+
+**Proof (orbit, 2026-11-05).** Eight test chats opening "We need an NDA with Northwind Traders before we share the
+roadmap" (seven recorded): 0 of 28 cards carried "Other" or "Skip" (0 of 7 country cards), and 17 of 23 questions kept
+their "Optional: …" ending. With the rule only in the skill, the same opening gave "Other" on 6 of 8 country
+cards.
+
+**Still open:**
+- The lasting fix is the platform's: the RequestClarification `options` text in uacode (Add Default Tools
+  `67ce5eefdd8cc819cebcc949`, node GpwdU, and `workflow/rt/.../agent_tool_definitions/RequestClarification.json`)
+  should say the card adds its own box and Skip. That fixes every agent, including the platform's playbook skill
+  (`e_6ab109c88b43e44e3f21f74a`), which is not Clavia's and was not changed.
+- The agent writes text beside every card call, against its instructions; it is saved as a visible chat message. No
+  wording in the prompt removed it in the replays (194 of 194), so it needs a platform fix.
+- Playbook and Word chats were not tested with the new paragraph. It names RequestClarification, so the Word clause
+  card, which has its own Strong / Moderate / Light options, is not meant by it.
 
 ## Skills as files
 
