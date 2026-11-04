@@ -49,6 +49,7 @@ import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
+import { isImeKey } from '@/clavia/shared/ime'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
 import { measureCaret } from './caretPoint'
@@ -2548,8 +2549,9 @@ export default function RequestPage() {
             }}
             onKeyDown={(e) => {
               // A key that ends a word being composed (Japanese, Chinese, Korean input) belongs
-              // to the input method: Enter there picks the word, it is not a send (LB-133)
-              if (e.nativeEvent.isComposing) return
+              // to the input method: Enter there picks the word, it is not a send (LB-133).
+              // Safari says so only by keyCode 229 — see `isImeKey`.
+              if (isImeKey(e)) return
               // While the list is open it owns Enter and Escape: Enter would otherwise post a
               // half-typed name, and Escape should shut the list before it clears anything.
               // With nobody to pick (no match, or the people still loading) Enter does nothing:
@@ -3660,6 +3662,7 @@ export default function RequestPage() {
             // The composer's own shortcut, so one page does not hold two: Enter sends,
             // Shift+Enter is a new line.
             onKeyDown={(e) => {
+              if (isImeKey(e)) return
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
                 void sendMessage()
