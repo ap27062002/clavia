@@ -70,7 +70,7 @@ examples: [legal-template.reclaim-as-version.x.a-blank-is-renamed-in-word]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/legal_template_0.json "fieldList"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_10.json "def fill = { String t -> (t ?: '').replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "def fill = { String t -> (t ?: '').replaceAll"
 ```
 
 **The one piece of this shape with no document-side precedent.** A document's own reclaim copies
