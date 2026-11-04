@@ -66,6 +66,7 @@ import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu, Popover, TICK, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
+import { isImeKey } from '@/clavia/shared/ime'
 import { ClaviaQuill } from '@/clavia/Quill'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { pbWhen } from '@/clavia/data/pbFormat'
@@ -593,6 +594,8 @@ export function Composer({
           }
         }}
         onKeyDown={(e) => {
+          // Enter that picks a word in Japanese, Chinese or Korean input is not a send (LB-133)
+          if (isImeKey(e)) return
           // While the list is up it owns Enter and Escape: Enter would otherwise post a
           // half-typed name, and Escape should shut the list before it closes anything else.
           if (at && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && candidates.length))) {
@@ -787,6 +790,7 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
         }}
         onKeyDown={(e) => {
           e.stopPropagation()
+          if (isImeKey(e)) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
             keep()
