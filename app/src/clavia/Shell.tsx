@@ -14,7 +14,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
-import { useRailStore } from '@/clavia/railStore'
+import { railHiddenFor, useRailStore } from '@/clavia/railStore'
 
 interface NavItem {
   to: string
@@ -103,6 +103,7 @@ export default function Shell() {
   const artifact = useArtifactStore((s) => s.open)
   const expanded = useArtifactStore((s) => s.expanded)
   const artifactW = useArtifactStore((s) => s.width)
+  const railHidden = railHiddenFor(artifact, expanded)
   const me = useSignedInUser()
   // this one mount is what keeps the prototype stores in step: the plain modules behind them
   // (requestDraft, intakeStore) cannot hold a hook, and read whatever this publishes.
@@ -114,7 +115,7 @@ export default function Shell() {
   const signedInName = me.name?.trim() || 'Signed in'
 
   return (
-    <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
+    <div className="cv-app app" data-rail={railHidden ? 'hidden' : collapsed ? 'collapsed' : undefined}>
       <nav className="rail" aria-label="Main">
         <div className="rail-head">
           <Link className="brand" to="/" aria-label="Clavia home">

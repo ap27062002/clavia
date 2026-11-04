@@ -3,6 +3,8 @@
 // rail the person had. A fold the person makes or undoes on that screen is theirs and is kept.
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
+import type { OpenArtifact } from '@/clavia/artifact/artifactStore'
+import { CanvasType } from '@/clavia/artifact/types'
 
 interface RailStore {
   collapsed: boolean
@@ -38,3 +40,11 @@ export function useFoldedRail() {
     return () => useRailStore.getState().unfold()
   }, [])
 }
+
+/**
+ * No rail while a playbook opened from a list fills the window: its link's page has none
+ * (PlaybookDetailsPage), so the owner and a person it is shared with see the same page (LB-279).
+ * Beside a chat, or any other artifact, keeps the rail.
+ */
+export const railHiddenFor = (open: OpenArtifact | null, expanded: boolean) =>
+  !!open && expanded && open.fromList && open.artifact.type === CanvasType.Playbook

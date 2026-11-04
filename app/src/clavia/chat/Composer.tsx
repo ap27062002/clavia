@@ -134,6 +134,9 @@ const AGENTS = ['NDA Reviewer', 'Contract Redliner', 'Clause Finder', 'Obligatio
   (label, i) => ({ label, tint: TINTS[i % 3]! }),
 )
 const PROJECTS = SEED_PROJECTS.map((p) => p.name)
+// Adding an agent in the chat is not in the first version (LB-361): no @ list of agents and
+// no Agents row in the + menu. Flip to bring both back.
+const AGENTS_IN_CHAT = false
 const APPS = [
   { id: 'imanage', name: 'iManage', on: true },
   { id: 'sharepoint', name: 'SharePoint', on: true },
@@ -458,7 +461,7 @@ export default function Composer({
     setTok(null)
   }
 
-  /* @ for an agent, / for a skill: the trigger only counts at the start of a word */
+  /* @ for an agent (when AGENTS_IN_CHAT), / for a skill: the trigger only counts at the start of a word */
   const tokItems = (kind: 'who' | 'skill', q: string) => {
     const all =
       kind === 'who'
@@ -468,7 +471,7 @@ export default function Composer({
     return all.filter((x) => !s || x.n.toLowerCase().includes(s)) as { n: string; bot?: boolean; tint?: string }[]
   }
   const scan = (value: string, caret: number) => {
-    const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
+    const m = (AGENTS_IN_CHAT ? /(^|\s)([@/])([^@/\s]{0,24})$/ : /(^|\s)(\/)([^@/\s]{0,24})$/).exec(value.slice(0, caret))
     if (!m) return setTok(null)
     setTok({ kind: m[2] === '@' ? 'who' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
   }
@@ -842,7 +845,7 @@ export default function Composer({
             ))}
             <div className="sec">Use</div>
             {cascadeWrap('skills', 'skills', 'Skills', <Arw />)}
-            {cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
+            {AGENTS_IN_CHAT && cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
             {cascadeWrap('projects', 'project', 'Projects', <Arw />)}
             <div className="sec">Create</div>
             {CREATE.map((c) =>
