@@ -26,6 +26,7 @@ import { ComparePendingRow, CompareWorkCard } from '@/clavia/intake/CompareWork'
 import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import SnapshotView from '@/clavia/intake/SnapshotView'
 import { keptRestarts, restartKey, restartQuestion, shouldAskRestart, sortKept, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
@@ -403,6 +404,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       pending: v.approval_pending,
       revision: v.revision,
       hasText: v.has_text,
+      edits: v.edits,
       note: v.note,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
       // `cmp` set on every redline version — even one whose rows can't be read — so Compare
@@ -1204,12 +1206,25 @@ export default function RequestPage() {
   const editedRef = useRef<EditedVersion | null>(null)
   const leaveRef = useRef<(proceed: () => void) => void>((proceed) => proceed())
   const go = (patch: Partial<RequestUrlState<Tab>>, replace = false) =>
-    setParams((p) => writeRequestUrl(p, { ...readRequestUrl(p, TAB_KEYS, 'summary'), ...patch }, 'summary'), { replace })
+    setParams(
+      (p) =>
+        writeRequestUrl(
+          p,
+          // another document or version is that version as uploaded, unless "with edits" is asked for (LB-459)
+          { ...readRequestUrl(p, TAB_KEYS, 'summary'), ...('doc' in patch || 'v' in patch ? { edits: undefined } : {}), ...patch },
+          'summary',
+        ),
+      { replace },
+    )
   // switching to another document or version leaves the one typed into: that may ask first
   const moveTo = (patch: Partial<RequestUrlState<Tab>>, replace = false) => {
     // against what is on screen: no doc in the address is the first one, and no version the latest
     const shown = shownRef.current
-    const leaving = (patch.doc != null && patch.doc !== shown.docId) || ('v' in patch && (patch.v ?? shown.latest) !== shown.index)
+    const leaving =
+      (patch.doc != null && patch.doc !== shown.docId) ||
+      ('v' in patch && (patch.v ?? shown.latest) !== shown.index) ||
+      // v<n> and "v<n> with edits" are two views of one version: going between them leaves it too (LB-459)
+      ('edits' in patch && !!patch.edits !== !!at0.edits)
     if (leaving && editedRef.current) leaveRef.current(() => go(patch, replace))
     else go(patch, replace)
   }
@@ -1438,7 +1453,15 @@ export default function RequestPage() {
           inWord: doc.editor ? (doc.editor.by.length ? doc.editor.by : ['someone']) : undefined,
         })
       : null
-  const typesHere = !!doc?.artifactId && !!ver && editWhy === null
+  // "v<n> with edits" (LB-459): the words typed into this version before the next was uploaded,
+  // read only, from the snapshot `Legal Document | Add` kept (v=3e in the address)
+  const snapEdits = at0.edits && ver?.edits && doc?.artifactId ? ver.edits : undefined
+  // v=<n>e on a version with no edits (an old link, a removed snapshot): the address drops the e
+  useEffect(() => {
+    if (at0.edits && !docsLoading && docRows && ver && !ver.edits) go({ edits: undefined }, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at0.edits, docsLoading, docRows, ver])
+  const typesHere = !snapEdits && !!doc?.artifactId && !!ver && editWhy === null
   // EVERYONE SEES THE TRACKED CHANGES (LB-76 step 1). The marks live in the live doc, not in
   // the Word file, so a reader outside legal on the newest version is shown the live doc, read
   // only, instead of the Word preview. A live doc that cannot be read falls back to the preview.
@@ -1600,7 +1623,8 @@ export default function RequestPage() {
   // the preview has to be the document, to the space. Its stored text is only the fallback when
   // the file cannot be fetched or drawn.
   // a comparison is drawn from its marks (RedlineLine), not through the Word preview of its file
-  const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') && !(ver as LiveVersion).redline?.length ? ver.url : undefined
+  // not while "v<n> with edits" is on show: its words come from the snapshot, not the file (LB-459)
+  const docxUrl = !snapEdits && ver?.url && /\.docx$/i.test(ver.file ?? '') && !(ver as LiveVersion).redline?.length ? ver.url : undefined
   const [docx, setDocx] = useState<{ url: string; state: DocxState } | null>(null)
   // the editor's "Saving…" / "Saved", shown in the document's header bar
   const [saveLine, setSaveLine] = useState('')
@@ -1616,7 +1640,8 @@ export default function RequestPage() {
   // A VERSION WITH NO TEXT TAKES COMMENTS, BUT NOT ANCHORED ONES. One document on this tenant
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
-  const anchorable = typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length)
+  // "v<n> with edits" takes no comments: a comment is filed against the version as uploaded (LB-459)
+  const anchorable = !snapEdits && (typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length))
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
@@ -3211,7 +3236,7 @@ export default function RequestPage() {
                 </Tip>
                 <Tip label={[ver.name, ver.by].filter(Boolean).join(' · ') || `Version ${at + 1}`}>
                   <button className="rqp-ver" type="button" aria-haspopup="listbox" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'ver' })}>
-                    v{at + 1}
+                    {snapEdits ? `v${at + 1} with edits · read only` : `v${at + 1}`}
                     <span className="rqp-ver-c">
                       <S d={CHEV_D} />
                     </span>
@@ -3300,10 +3325,17 @@ export default function RequestPage() {
                 <>
                 {at !== latestI && (
                   <div className="rqp-old">
-                    <span>
-                      You are looking at v{at + 1}, {/^[A-Z][a-z]/.test(ver.name) ? ver.name.charAt(0).toLowerCase() + ver.name.slice(1) : ver.name}.
-                    </span>
-                    <button className="mx-link" type="button" onClick={() => setVi(null)}>
+                    {snapEdits ? (
+                      <span>
+                        This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
+                      </span>
+                    ) : (
+                      <span>
+                        You are looking at v{at + 1}, {/^[A-Z][a-z]/.test(ver.name) ? ver.name.charAt(0).toLowerCase() + ver.name.slice(1) : ver.name}.
+                      </span>
+                    )}
+                    {/* a new history entry, as other version moves are: Back returns to this version */}
+                    <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
                       Back to v{latestI + 1}
                     </button>
                   </div>
@@ -3314,7 +3346,15 @@ export default function RequestPage() {
                     <span>{editWhy}</span>
                   </div>
                 )}
-                {typesHere && doc.artifactId ? (
+                {snapEdits && doc.artifactId ? (
+                  <SnapshotView
+                    key={`${doc.id}:${at}:${snapEdits.docVersion}`}
+                    artifactId={doc.artifactId}
+                    docVersion={snapEdits.docVersion}
+                    // the requester side reads it as it reads the live doc: people's tracked edits not drawn, Clavia's drawn
+                    peoplePlain={!legal}
+                  />
+                ) : typesHere && doc.artifactId ? (
                   <LiveDocEditor
                     // a new version (an upload, Word coming back) replaces the live doc's words: the
                     // editor is drawn again from them; unsaved typing is sent as the old one closes
@@ -3588,18 +3628,36 @@ export default function RequestPage() {
           label="Versions"
           onClose={() => setMenu(null)}
           rows={md.versions
-            .map((v, i) => ({
-              key: String(i),
-              on: i === mAt,
-              lead: <span className="rqp-ver-v">v{i + 1}</span>,
-              name: `${v.name}${i === mLatest ? ' · Latest' : ''}`,
-              sub: `${pbWhen(v.when)} · ${v.by}${cur ? commentCount(openByVersion.get(i + 1) ?? 0) : ''}`,
-              run: () => {
-                if (!cur) return openDoc(md.id, i === mLatest ? undefined : i + 1)
-                setVi(i === mLatest ? null : i)
-                showDoc()
-              },
-            }))
+            .flatMap((v, i) => {
+              const row = {
+                key: String(i),
+                on: i === mAt && !(cur && snapEdits),
+                lead: <span className="rqp-ver-v">v{i + 1}</span>,
+                name: `${v.name}${i === mLatest ? ' · Latest' : ''}`,
+                sub: `${pbWhen(v.when)} · ${v.by}${cur ? commentCount(openByVersion.get(i + 1) ?? 0) : ''}`,
+                // typed into in place before the next was uploaded (LB-459): said, and offered as its own entry below
+                note: v.edits ? `Edited in place by ${v.edits.byName ?? 'someone'}` : undefined,
+                run: () => {
+                  if (!cur) return openDoc(md.id, i === mLatest ? undefined : i + 1)
+                  setVi(i === mLatest ? null : i)
+                  showDoc()
+                },
+              }
+              if (!v.edits || !md.artifactId) return [row]
+              const withEdits = {
+                key: `${i}e`,
+                on: cur && i === mAt && !!snapEdits,
+                lead: <span className="rqp-ver-v">v{i + 1}</span>,
+                name: `v${i + 1} with edits`,
+                sub: `${v.edits.at ? `${pbWhen(new Date(v.edits.at).toISOString())} · ` : ''}read only`,
+                run: () => {
+                  moveTo({ doc: md.id, v: i + 1, edits: true })
+                  showDoc()
+                },
+              }
+              // reversed below, newest first: the version, then its edited words under it
+              return [withEdits, row]
+            })
             .reverse()}
           // the prototype's version menu (modules-work.js, docRow): under the versions, a rule,
           // then Upload a New Version and Compare

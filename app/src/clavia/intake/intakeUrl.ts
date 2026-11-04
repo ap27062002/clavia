@@ -60,6 +60,8 @@ export interface RequestUrlState<T extends string> {
   doc?: string
   /** the open version, 1-based as the page shows it (v1, v2…); absent = the latest */
   v?: number
+  /** that version with the words typed into it before the next was uploaded (LB-459): `v=3e` */
+  edits?: boolean
 }
 
 export function readRequestUrl<T extends string>(
@@ -68,11 +70,14 @@ export function readRequestUrl<T extends string>(
   defaultTab: T,
 ): RequestUrlState<T> {
   const tab = params.get('tab') as T | null
-  const v = Number.parseInt(params.get('v') ?? '', 10)
+  const raw = params.get('v') ?? ''
+  const v = Number.parseInt(raw, 10)
+  const ok = Number.isFinite(v) && v >= 1
   return {
     tab: tab && tabs.includes(tab) ? tab : defaultTab,
     doc: params.get('doc') || undefined,
-    v: Number.isFinite(v) && v >= 1 ? v : undefined,
+    v: ok ? v : undefined,
+    ...(ok && /^\d+e$/.test(raw) ? { edits: true } : {}),
   }
 }
 
@@ -85,6 +90,6 @@ export function writeRequestUrl<T extends string>(
   const set = (name: string, value: string | undefined) => (value ? next.set(name, value) : next.delete(name))
   set('tab', state.tab === defaultTab ? undefined : state.tab)
   set('doc', state.doc)
-  set('v', state.v ? String(state.v) : undefined)
+  set('v', state.v ? `${state.v}${state.edits ? 'e' : ''}` : undefined)
   return next
 }

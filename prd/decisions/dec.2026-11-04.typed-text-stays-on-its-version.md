@@ -24,7 +24,7 @@ door: one-way
 decided_by: Vinay Khatri
 date: 2026-11-04
 answers: [q.legal-document-typed-text-before-upload]
-changes: [legal-document.edit-in-place.r.typed-text-stays-on-its-version]
+changes: [legal-document.edit-in-place.r.typed-text-stays-on-its-version, legal-document.edit-in-place.t.edited-in-place]
 may_change_if: the PM team wants an in-place edit to become a version of its own
 ```
 

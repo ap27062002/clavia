@@ -463,6 +463,8 @@ export interface ListRow {
   lead: ReactNode
   name: string
   sub?: string
+  /** a second, quieter line under `sub` (a version edited in place, LB-459) */
+  note?: string
   run: () => void
 }
 
@@ -527,6 +529,7 @@ export function ListFrom({
           <span className="mx-rqf-pick-t">
             <span className="mx-rqf-pick-n">{r.name}</span>
             <span className="mx-rqf-pick-s">{r.sub ?? ''}</span>
+            {r.note && <span className="mx-rqf-pick-s rqp-ver-note">{r.note}</span>}
           </span>
           <span className="mx-tpk-tick">{r.on ? TICK15 : null}</span>
         </button>
