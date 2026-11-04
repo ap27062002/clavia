@@ -169,6 +169,45 @@ Eighteen saved automations name this object. Every one of them either creates a 
 not one updates a row and not one deletes a row. The two quoted above are the write nodes of
 `Legal Intake | Add Note` and `Legal Intake | Change Comment`.
 
+#### legal-activity.r.the-routing-line-is-kept-and-not-shown · The routing step's line is kept on the record and left off the timeline
+**While** Part 1 ships with the routing rules switched off, **the system shall** keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and **shall not** show it on the request page's Activity tab; a line a person's own Assign writes is still shown.
+
+```rule
+id: legal-activity.r.the-routing-line-is-kept-and-not-shown
+ears: state
+uses: [legal-activity.f.ev, legal-activity.f.what]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-activity-the-routing-line-and-the-settings-button-go]
+examples: [legal-activity.x.the-routing-line-is-kept-and-not-shown]
+proofs: []
+sources:
+  - pm:answers.md "In the activity we still see routing rules running, remove that"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json "what: matched ? 'routed this request' : 'could not route this request'"
+  - fe:data/intakeRecords.ts "const ROUTING_TRACE = new Set(['routed this request', 'could not route this request'])"
+```
+
+The line is hidden by the app, not left unwritten: `Legal Intake | Route Request` still writes it,
+because the thread only grows (legal-activity.r.written-once) and the record keeps why a request is
+unassigned. When routing is switched on in a later part, whether the line comes back is that
+part's question.
+
+```example
+id: legal-activity.x.the-routing-line-is-kept-and-not-shown
+rules: [legal-activity.r.the-routing-line-is-kept-and-not-shown]
+case: n/a: the rule's own state, routing switched off
+states: []
+given:
+  - RQ-1949 was submitted with no routing rule switched on, and its record holds "could not route this request" under Submitted the request
+when: Grace opens RQ-1949 and its Activity tab
+then:
+  - the tab lists Submitted the request and nothing about routing
+  - an Assign Grace makes afterwards shows on the tab as it always has
+proof: none
+```
+
 #### legal-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round
 **When** a thread is read, **the system shall** sort on `at` first and on the row's own id second, and **shall** store nothing that says which of two writes landed first — so the same thread always comes back in the same sequence, while two lines sharing a millisecond may be shown the wrong way about.
 
@@ -707,6 +746,19 @@ sit in part-7-contracts, and each is accounted for on part-0-front/features.md.
 | legal-activity.conflict.msg-is-read-but-nothing-writes-it | the stored object declares `msg` with a subject and a body, and the screen reads both keys back and draws them as the message of a line | no saved automation writes either key. The words of a reply or a note go into legal-activity.f.what instead, which the same screen then reads as the body for those two kinds — so for every other kind the message is read from a field nothing fills and is always empty. Either the field is dead and should go, or something should be filling it; the code says only that nothing does | q.legal-activity-msg-writer | be:entities/ENTITY_TYPE/legal_activity_1.json "msg" · fe:data/intakeRecords.ts "message_subject: row.msg?.subject," · fe:data/intakeRecords.ts "message_body: said ? row.what : row.msg?.body," · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note', what: text" |
 
 ## 14. Open questions
+
+```question
+id: q.legal-activity-the-routing-line-and-the-settings-button-go
+blocks: [legal-activity.r.the-routing-line-is-kept-and-not-shown]
+ask: Part 1 ships with the routing rules switched off, yet the Activity tab still showed "could not route this request — No routing rule fits this request", and the Intake list still had an Intake settings button beside New Request that opens the routing rules (LB-440). Should both go?
+options: [both go: the routing line is kept on the record and left off the timeline, and the settings button is removed (recommended); the line stays and only the button goes; both stay until routing is switched on]
+recommended: both go: the routing line is kept on the record and left off the timeline, and the settings button is removed
+default_if_no_answer: both go: the routing line is kept on the record and left off the timeline, and the settings button is removed
+door: two-way
+who: QA for the PM, Hitansh Chandra
+status: answered
+answer: the recommended option — pm:answers.md "remove the settings icon, as there is no use of that without routing rules"
+```
 
 ```question
 id: q.legal-activity-who-userid-target

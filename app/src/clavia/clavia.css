@@ -3860,8 +3860,6 @@ body[data-bare] .br-pane { display: none; }
 .wd-at { color: #1F5FA8; font-weight: 500; }
 .wd-ctx { font-size: 12.5px; color: var(--text-faint); }
 .wd-card { gap: 6px; padding: 14px 16px; }
-.mx-rules-btn { width: 34px; height: 34px; }
-.mx-rules-btn .ic { width: 17px; height: 17px; }
 .rqx-rule { display: block; max-width: 100%; margin-top: 3px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text-faint); text-align: left; cursor: pointer; }
 .rqx-rule:hover { color: var(--text-soft); }
 /* a read that failed with the thread still on screen: the reason, then Try again (LB-133) */

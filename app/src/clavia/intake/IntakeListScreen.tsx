@@ -459,16 +459,8 @@ export default function IntakeListScreen() {
       <header className="lib-head pb-head">
         <h1 className="view-title">Intake</h1>
         <div className="mx-head-ctas">
-          <button className="pbv-icon mx-rules-btn" type="button" aria-label="Intake settings" title="Intake Settings" onClick={() => navigate('/settings/rules')}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 8h9" />
-              <path d="M17 8h3" />
-              <circle cx="15" cy="8" r="2.2" />
-              <path d="M4 16h3" />
-              <path d="M11 16h9" />
-              <circle cx="9" cy="16" r="2.2" />
-            </svg>
-          </button>
+          {/* No Intake settings button beside New Request (LB-440): it opened the routing rules,
+              and Part 1 ships with routing switched off */}
           <button className="btn btn--primary pb-new" type="button" aria-haspopup="menu" aria-expanded={pop?.key === 'new'} onClick={(e) => (e.stopPropagation(), setPop({ key: 'new', anchor: e.currentTarget }))}>
             <NavIcon name="plus" className="ico ico-14" />
             New Request

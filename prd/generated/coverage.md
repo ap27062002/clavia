@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 72. Rules: 659 (decided 286, removed 94, today 250, unknown 29). Ripple rows: 107. Part-way rows: 18. Questions: 345.
+Things: 19. Actions: 72. Rules: 660 (decided 287, removed 94, today 250, unknown 29). Ripple rows: 107. Part-way rows: 18. Questions: 346.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 19. Actions: 72. Rules: 659 (decided 286, removed 94, today 250, unknown
 | part-1-chat | 113 | 1 | 15 |
 | part-2-playbooks | 177 | 11 | 77 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 307 | 4 | 213 |
+| part-4-requests | 308 | 4 | 214 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -77,7 +77,7 @@ Things: 19. Actions: 72. Rules: 659 (decided 286, removed 94, today 250, unknown
 | part-3-templates/legal-template/update.md | 3 | 0 | 2 |
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
-| part-4-requests/legal-activity/00-about.md | 10 | 0 | 8 |
+| part-4-requests/legal-activity/00-about.md | 11 | 0 | 9 |
 | part-4-requests/legal-activity/legal-intake-add-note.md | 14 | 0 | 0 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 6 |
