@@ -243,7 +243,7 @@ export interface LegalDocumentVersion {
   pdf?: boolean
   /** the signed copy, once the version is signed */
   signedCopy?: unknown
-  /** set when the version is approved: only an approved version may be emailed */
+  /** set when the version is approved; any version may be emailed (legal-email.create.r.any-version-may-be-attached) */
   approval?: { state?: string }
   /** the approval as `Legal Document | Approval` writes it: under `ap`, with who approves at each level */
   ap?: { state?: string; days?: number; levels?: { rule?: string; who?: ({ who?: string } | string)[] }[] }
