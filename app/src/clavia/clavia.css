@@ -6341,8 +6341,11 @@ body > .cc-panel {
    The block's root is `.ua-variables.cv-copilot` itself, where it ALSO declares the tokens
    built from the ramps (--bg-brand-solid, --icon-brand…) under `.ua-variables:where(…)`, one
    class, injected after this sheet. Those resolve on the root and are inherited as values, so
-   the root needs two classes to win, or every brand token stays purple (LB-349). */
-.cv-copilot.ua-variables, .cv-copilot, .cv-copilot * {
+   the root needs two classes to win, or every brand token stays purple (LB-349). The chat
+   inside it opens a second `.ua-variables` wrapper of its own that declares them again, so
+   that one needs two classes too, or its suggestion arrows and the clarification card's
+   submit stay purple (LB-357). */
+.cv-copilot.ua-variables, .cv-copilot .ua-variables, .cv-copilot, .cv-copilot * {
   --palette-brand-25: #FAF9F6;
   --palette-brand-50: #F4F2EF;
   --palette-brand-100: #F0EDE7;
