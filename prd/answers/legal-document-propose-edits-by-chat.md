@@ -74,7 +74,7 @@ None: no history rule names this action.
 - **empty-input**: n/a, a chat message that asks for no change proposes nothing.
 - **input-while-busy**: n/a, the chat takes the next message after Clavia answers.
 - **outside**: [legal-document.propose-edits-by-chat.x.a-signed-document](../part-4-requests/legal-document/propose-edits-by-chat.md). Given the Northwind NDA is signed. When Ana asks Clavia in New Chat to change its term. Then Clavia says the document is out for signature or signed, so it is read only, and writes nothing.
-- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a proposal waits for legal with no limit.
 - **who-may**: [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md). Open question: Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them.
 
@@ -84,12 +84,11 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (unknown; open: q.legal-document-edit-in-place-clash).
+- [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-document-chat-edits-which-chats](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, answered): From which chat may Clavia propose edits to a request's document? If no answer: wait.
 - [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, open): Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them. If no answer: wait.
-- [q.legal-document-edit-in-place-clash](../part-4-requests/legal-document/edit-in-place.md) (two-way door, open): When two people change the same paragraph, the service refuses the second save. What should the second person see, and what when a save fails for any other reason? If no answer: keep their words on the page, mark the paragraph, and offer Use theirs or Keep mine, while any other failure says Not saved with the reason and a Try again.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

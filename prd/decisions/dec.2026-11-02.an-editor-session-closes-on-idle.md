@@ -117,5 +117,13 @@ The timer's own bounds, chosen by the developers with this page (two-way: each i
 minute and reads a live file's Word comments at every sync; the 10-minute idle close and the version
 it makes are unchanged.
 
+**Later still, 2026-11-05: the PM overruled the version half and shortened the idle.** This was the
+developers' delegated two-way choice, hers to change. An idle close now makes no version at all
+(legal-document.reclaim-as-version.r.a-session-close-makes-no-version, answering
+q.legal-document-a-word-session-makes-no-version), and the idle length is 30 seconds, not 10
+minutes (q.legal-document-editor-idle-is-30-seconds, superseding her 31 Oct answer). The close
+trigger, the timer, the live-session test and the limits above stand; this page is kept as decided
+rather than rewritten, and those two ids are where the ruled behaviour now lives.
+
 The standing authority for an answer of this kind is
 [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).

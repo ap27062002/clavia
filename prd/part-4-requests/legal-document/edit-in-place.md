@@ -28,7 +28,8 @@ A lawyer or a legal admin types into the newest version of a request's document,
 pane of the request page, where its words stand. There is no Edit, Save or Cancel button. A moment
 after the typing stops, each changed paragraph is written to the document's live doc (the platform
 doc `legal_document.artifactId` names) through `Legal Document | Doc API`. Typing makes no version:
-an upload or Word does (legal-document.add, legal-document.reclaim-as-version); Save as Version was removed (dec.2026-11-03.save-as-version-is-removed). Each save that writes words also records who
+an upload alone does (legal-document.add) — a Word session lands on the same version too, since
+q.legal-document-a-word-session-makes-no-version; Save as Version was removed (dec.2026-11-03.save-as-version-is-removed). Each save that writes words also records who
 edited last on the document, and editing adds one line to the request's Activity per person per
 document per 10 minutes, through `Legal Document | Record Edit`. Words a save can never take (over
 4 MB, or the document was deleted) are lost, and the page says so.
@@ -87,7 +88,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.typing-makes-no-version · Typing makes no version
-**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from an upload or from Word (Save as Version was removed, dec.2026-11-03.save-as-version-is-removed); what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
+**The system shall** keep what is typed in the live doc: it **shall not** add a version to the document or change its current version. The version, and its Version line, come from an upload alone (a Word session makes none either, legal-document.reclaim-as-version.r.a-session-close-makes-no-version; Save as Version was removed, dec.2026-11-03.save-as-version-is-removed); what a save records is legal-document.edit-in-place.r.each-save-records-its-editor.
 
 ```rule
 id: legal-document.edit-in-place.r.typing-makes-no-version
@@ -127,7 +128,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.a-read-only-document-says-why · A document that cannot be typed into says why
-**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit."; "Out for signature or signed, so it is read only."; "Open in Word by <names>. Edit it there, or wait until it comes back."; "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
+**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit."; "Out for signature or signed, so it is read only."; "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
 
 ```rule
 id: legal-document.edit-in-place.r.a-read-only-document-says-why
@@ -150,6 +151,9 @@ document (legal-document.add.r.a-comparison-takes-new-versions, answering
 q.legal-document-comparisons-stay-editable). The code still shows that line today (`fe:data/liveDoc.ts
 "A comparison is not edited. Edit one of the documents it compares."`), which is part of the same
 developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`.
+So did a document open in Word, until the PM's 2026-11-05 answer took that lock out
+(legal-document.edit-in-place.r.word-and-the-page-edit-at-once, where the remaining code line is
+quoted and the gap named).
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
 **The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
@@ -182,12 +186,14 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [same-time, changed-while-open]
 states: [legal-document.s.live]
-status: unknown
-decision: none
-questions: [q.legal-document-edit-in-place-clash]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.edit-in-place.x.two-lawyers-change-one-paragraph]
 proofs: []
 sources:
+  - pm:request-2026-11-05-concurrent-editing.md "this is fine"
+  - pm:answers.md "the recommended option, confirmed as drafted"
   - fe:data/liveDoc.ts "export const isConflict = (reason: string) => /guard|mismatch|stale|conflict|revision/i.test(reason)"
   - fe:clavia/intake/LiveDocEditor.tsx "Use theirs"
   - fe:clavia/intake/LiveDocEditor.tsx "Keep mine"
@@ -202,12 +208,13 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [call-fails, deleted-link]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-document-edit-in-place-clash]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.edit-in-place.x.the-service-does-not-answer]
 proofs: []
 sources:
+  - pm:answers.md "any other failure says Not saved with the reason and a Try again"
   - fe:clavia/intake/LiveDocEditor.tsx "The document could not be opened{readOnly ? '' : ' for editing'}"
   - fe:clavia/intake/LiveDocEditor.tsx "Not saved:"
 ```
@@ -253,23 +260,32 @@ sources:
   - fe:clavia/intake/LiveDocEditor.tsx "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost."
 ```
 
-#### legal-document.edit-in-place.r.read-only-while-open-in-word · While it is open in Word, the document is read only here
-**While** someone has the document open in Word, **the system shall** keep it read only on the request page, with the line "Open in Word by <names>. Edit it there, or wait until it comes back."
+#### legal-document.edit-in-place.r.word-and-the-page-edit-at-once · Open in Word does not lock the page: both edit at once
+**While** someone has the document open in Word, **the system shall** keep it editable on the request page too, both at once; **when** the Word copy comes back, it **shall** be merged with what was typed here, a paragraph both sides changed being offered as a clash (legal-document.edit-in-place.r.a-clash-asks-whose-words-stay).
 
 ```rule
-id: legal-document.edit-in-place.r.read-only-while-open-in-word
+id: legal-document.edit-in-place.r.word-and-the-page-edit-at-once
 ears: state
 uses: [legal-document.f.editor-file]
 cases: [same-time]
 states: [legal-document.s.live]
-status: unknown
-decision: none
-questions: [q.legal-document-edit-in-place-while-in-word]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.edit-in-place.x.open-in-word-elsewhere]
 proofs: []
 sources:
-  - fe:data/liveDoc.ts "Edit it there, or wait until it comes back."
+  - pm:request-2026-11-05-concurrent-editing.md "The alternative on the table is both-at-once with the Word copy merged back"
+  - pm:answers.md "While someone has the document open in Word it may also be typed into on the request page"
 ```
+
+**Ruled against the code.** The app still enforces the old read-only state: while a Word session is
+open the page blocks typing under the line it drew for it (`fe:data/liveDoc.ts "Open in Word by ${g.inWord.join(', ')}. Edit it there, or wait until it comes back."`).
+The PM chose the alternative on 2026-11-05, so that state, its line, and the lock behind them go —
+a gap for the developers to close, `f.2026-11-05-page-still-read-only-while-in-word` in
+`prd-work/findings.md`. How the merge resolves a paragraph the Word copy and the app's typing both
+touched she did not say: the per-paragraph clash offer is the natural shape, and the mechanics are
+the developers' (q.legal-document-edit-in-place-while-in-word's answer).
 
 #### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
 **When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" in the version menu and **shall** open, read only, as "v<n> with edits". Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
@@ -502,15 +518,17 @@ proof: none
 
 ```example
 id: legal-document.edit-in-place.x.open-in-word-elsewhere
-rules: [legal-document.edit-in-place.r.read-only-while-open-in-word]
+rules: [legal-document.edit-in-place.r.word-and-the-page-edit-at-once]
 case: same-time
 states: [legal-document.s.live]
 given:
   - Roger has the Northwind NDA open in Word
-when: Ana opens it on the request page
+when: Ana opens it on the request page and fixes the notice period while Roger reworks the term clause in Word
 then:
-  - it is read only, under the line "Open in Word by Roger. Edit it there, or wait until it comes back."
-  - read back: once Roger's Word copy comes back as a version, Ana reloads the request page and can type into it
+  - Ana types into the page as she would with no Word session open, and her words save as usual
+  - when Roger's Word copy comes back, it is merged with what Ana typed; had both changed one paragraph, Ana would be offered Use theirs or Keep mine on it
+  - today the page instead blocks her typing under "Open in Word by Roger. Edit it there, or wait until it comes back.", which is the gap and not the rule
+  - read back: the request page, reopened after Roger's copy comes back, shows one document carrying both Ana's notice period and Roger's term clause
 proof: none
 ```
 
@@ -676,20 +694,22 @@ recommended: keep their words on the page, mark the paragraph, and offer Use the
 default_if_no_answer: keep their words on the page, mark the paragraph, and offer Use theirs or Keep mine, while any other failure says Not saved with the reason and a Try again
 door: two-way
 who: the PM, Vinay Khatri
-status: open
+status: answered
+answer: the recommended option, confirmed as drafted — pm:request-2026-11-05-concurrent-editing.md "this is fine" and pm:answers.md "the recommended option, confirmed as drafted". Answered by the PM, Apoorva Ankit, on 2026-11-05. Carried by legal-document.edit-in-place.r.a-clash-asks-whose-words-stay and legal-document.edit-in-place.r.a-failed-read-or-save-says-why; the Ana-and-Roger example stands
 level: main
 ```
 
 ```question
 id: q.legal-document-edit-in-place-while-in-word
-blocks: [legal-document.edit-in-place.r.read-only-while-open-in-word]
+blocks: [legal-document.edit-in-place.r.word-and-the-page-edit-at-once]
 ask: While someone has the document open in Word, should it also be typed into on the request page, so both work at once?
 options: [no: read only on the request page while it is open in Word, as the reference does (recommended); yes: both at once, and the Word copy coming back is merged with what was typed here]
 recommended: no: read only on the request page while it is open in Word, as the reference does
 default_if_no_answer: no: read only on the request page while it is open in Word, as the reference does
 door: two-way
 who: the PM, Vinay Khatri
-status: open
+status: answered
+answer: yes, both at once — the alternative, not the recommended option. Answered by the PM, Apoorva Ankit, on 2026-11-05: pm:request-2026-11-05-concurrent-editing.md "The alternative on the table is both-at-once with the Word copy merged back". The read-only state and its line go, and the app's lock today is the developers' gap (f.2026-11-05-page-still-read-only-while-in-word in prd-work/findings.md). How the merge resolves a paragraph both sides touched she did not say: the per-paragraph clash offer is the natural shape, the mechanics the developers'. Carried by legal-document.edit-in-place.r.word-and-the-page-edit-at-once
 level: edge
 ```
 

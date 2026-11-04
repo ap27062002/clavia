@@ -3,40 +3,97 @@ id: legal-document.reclaim-as-version
 kind: action
 thing: legal-document
 verb: domain
-title: Reclaim an editor session as a new version
+title: Close an idle editor session
 feature: feat.intake-documents.scope.open-in-word
 who_may: [actor.editor-connector, timer.editor-idle]
 started_from: [timer.editor-idle]
 started_by: []
-touches: [legal-document.l.request, legal-document.l.last-edited-by]
-writes_fields: [legal-document.f.editor-file, legal-document.f.versions, legal-document.f.last-edited]
-writes_history: [kind.legal-activity-ev.version]
+touches: [legal-document.l.request]
+writes_fields: [legal-document.f.editor-file]
+writes_history: []
 edits_kinds: []
 reads: []
 status: draft
 old_ids: []
 ---
 
-# Reclaim an editor session as a new version
+# Close an idle editor session
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-document-reclaim-as-version.md](../../answers/legal-document-reclaim-as-version.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-When editing stops — 10 minutes pass with no change reaching Clavia from the file, the same for both
-editors — Clavia pulls the file's current contents in as a new version, named "Edited in Word" or
-"Edited in Google Docs", with the editors' names, and closes the live session on
-`legal-document.f.editor-file`. The version is credited to the person who opened the file in Clavia,
-and the document's last editor (`legal-document.f.last-edited`) becomes that person, at the moment the
-editor last saved the file.
+When editing stops — 30 seconds pass with no change reaching Clavia from the file, the same for both
+editors (q.legal-document-editor-idle-is-30-seconds; 10 minutes until 2026-11-05) — Clavia closes
+the live session on `legal-document.f.editor-file` by stamping its reclaimed time. No version is
+made: the session's edits are already on the newest version's live doc through the sync, exactly as
+typing on the page is, and versions come from uploads alone (legal-document.add). That is the PM's
+ruling of 2026-11-05 (q.legal-document-a-word-session-makes-no-version); until then this page had
+the close save the file as a new version "Edited in Word" or "Edited in Google Docs", which is the
+superseded rule kept below, and the action's id keeps the name that behaviour gave it.
 
 Built for Word: `Legal Document | Editor Sync` runs every minute and calls `Legal Document |
-SharePoint` `sync`, which saves the version through `Legal Document | Add` with `fromEditor` set
-(LB-331). Google Docs has no open yet (legal-document.open-in-editor), so there is no Google session
-to bring back.
+SharePoint` `sync`. The deployed sync still saves a version through `Legal Document | Add` with
+`fromEditor` set on an idle close (LB-331), which the ruling now makes a gap for the developers
+(`f.2026-11-05-editor-sync-still-makes-a-version` in `prd-work/findings.md`). Google Docs has no
+open yet (legal-document.open-in-editor), so there is no Google session to close.
 
 ## 2. Rules
+
+#### legal-document.reclaim-as-version.r.a-session-close-makes-no-version · A session close stamps the time and makes no version
+**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits are already on the newest version's live doc through the sync, exactly as words typed on the page are (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
+
+```rule
+id: legal-document.reclaim-as-version.r.a-session-close-makes-no-version
+ears: event
+uses: [legal-document.f.editor-file]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version, legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version]
+proofs: []
+sources:
+  - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
+  - pm:request-2026-11-05-concurrent-editing.md "to 30 sec"
+  - pm:answers.md "the edits land on the same version, the newest version's live doc, exactly as in-app typing does"
+  - pm:answers.md "30 seconds, the same for both SharePoint and Google Docs"
+  - pm:answers.md "reclaimedAt being set is what"
+```
+
+**Ruled against the spec and the code.** The 2026-10-30 spec's 9.9 line had the close save the
+result as a new version, the PM adopted that on 2026-10-31, and on 2026-11-05 — shown that line and
+the one-session-one-version explanation — she re-ruled it: no version, the same version. The ruling
+overrides the version half of dec.2026-11-02.an-editor-session-closes-on-idle (the developers'
+delegated two-way choice, hers to change) and supersedes
+legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version below. The deployed
+sync still saves the version (`f.2026-11-05-editor-sync-still-makes-a-version` in
+`prd-work/findings.md` is the gap). What she did not say is in
+q.legal-document-a-word-session-makes-no-version's answer: what the Activity thread says at a close
+with changed text — the edits are already recorded per save
+(legal-document.edit-in-place.r.each-save-records-its-editor), a session-closed line is the
+developers' call — and how approvals re-ask now that versions come from uploads alone, noted and
+not ruled.
+
+**What closes a session, unchanged — only the length moved.** The developers chose the idle timeout
+alone
+([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)),
+and the PM dropped its length from 10 minutes to 30 seconds on 2026-11-05
+(q.legal-document-editor-idle-is-30-seconds, superseding her 31 Oct 10-minute answer):
+`Legal Document | Editor Sync`, a scheduled automation, runs every minute (every 5 until 2026-11-03, dec.2026-11-03.word-comments-come-back-at-the-next-sync) and calls
+`Legal Document | SharePoint` `sync` for each document with a live session; a sync that finds the file
+idle for the idle length stamps `editorFile.reclaimedAt`. The cadence stays the developers' call, but
+a once-a-minute check puts a 30-second close between 30 and roughly 90 seconds after the last change,
+and the deployed idle test counts whole minutes, so today neither the cadence nor the constant can
+honour the number (`f.2026-11-05-idle-is-still-10-minutes` in `prd-work/findings.md`). A session is
+live exactly while `openedAt` is later
+than `reclaimedAt` (or `reclaimedAt` is empty) and the file is not gone; Signing, Editor Sync and
+SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a second person's too. The
+timer also syncs a closed session's file while the document is not locked: text typed in Word after
+the close is pulled onto the newest version's live doc and re-stamps `openedAt`, so the session is
+live again until its next idle close. SharePoint's own file-closed signal is not read.
 
 #### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
 **When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.
@@ -47,28 +104,20 @@ ears: event
 uses: [legal-document.f.editor-file, legal-document.f.versions]
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-11-02.an-editor-session-closes-on-idle
+status: removed
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-document.reclaim-as-version.x.idle-session-becomes-a-version, legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version]
+examples: [legal-document.reclaim-as-version.x.idle-session-becomes-a-version]
 proofs: []
 sources:
+  - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
   - pm:answers.md "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
-  - pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says"
   - pm:answers.md "leave it for devs"
-  - pm:answers.md "reclaimedAt being set is what"
 ```
 
-**What closes a session.** The developers chose the idle timeout alone
-([dec.2026-11-02.an-editor-session-closes-on-idle](../../decisions/dec.2026-11-02.an-editor-session-closes-on-idle.md)):
-`Legal Document | Editor Sync`, a scheduled automation, runs every minute (every 5 until 2026-11-03, dec.2026-11-03.word-comments-come-back-at-the-next-sync) and calls
-`Legal Document | SharePoint` `sync` for each document with a live session; a sync that finds the file
-idle for 10 minutes stamps `editorFile.reclaimedAt`. A session is live exactly while `openedAt` is later
-than `reclaimedAt` (or `reclaimedAt` is empty) and the file is not gone; Signing, Editor Sync and
-SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a second person's too. The
-timer also syncs a closed session's file while the document is not locked: text typed in Word after
-the close is saved as a version and re-stamps `openedAt`, so the session is live again until its next
-idle close. SharePoint's own file-closed signal is not read.
+Superseded on 2026-11-05 by legal-document.reclaim-as-version.r.a-session-close-makes-no-version
+above, which keeps its close half word for word and takes its version half out. Kept as the record
+of what the spec's 9.9 line said and the PM first adopted.
 
 #### legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it · The version from the editor names the person who opened the file, who becomes the document's last editor
 **When** an editor session's text is saved as a new version, **the system shall** credit the version to the person who last opened the file in Clavia during that session (when nobody opened it since the last close, the last person who ever did), list everyone who opened it during the session on the version, name that person on the request's Activity line, and set the document's last editor to that person, at the moment the editor last saved the file.
@@ -79,20 +128,21 @@ ears: event
 uses: [legal-document.f.editor-file, legal-document.f.versions, legal-document.f.last-edited]
 cases: [who-may]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-document.reclaim-as-version.x.a-word-version-names-who-opened-it]
 proofs: []
 sources:
+  - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
   - pm:answers.md "the platform user, as the id already suggests, written by the save-version automation whenever a person saves one"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
 ```
 
-**Who that is.** The timer that saves the version runs as no person, so the version cannot take its
-author from the run. Clavia knows who opened the file (`editorFile.openedBy`, written only by Open in
-Word); SharePoint's own "modified by" is not read. The latest opener is the developers' reading for a
-session two people shared (a two-way door); every opener is still listed on the version.
+Removed with the version it named: since the 2026-11-05 ruling a session close saves no version, so
+there is nothing for this rule to credit. How a Word session's edits stamp the document's last
+editor (`legal-document.f.last-edited`) is the developers' mechanics under the sync; the in-place
+half is already decided (legal-document.edit-in-place.r.each-save-records-its-editor).
 
 #### legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval · Reclaiming a new version leaves any approval waiting on the one before it exactly as it is
 **When** a reclaimed version is saved and the document's last version had an approval waiting on it, **the system shall not** replace, reset or otherwise touch that approval — an in-place Word edit is not treated as a fresh upload, on the ground that small wording changes should not restart a sign-off every time.
@@ -103,21 +153,19 @@ ears: event
 uses: [legal-document.f.versions]
 cases: [outside]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-document.reclaim-as-version.x.reclaiming-does-not-disturb-a-pending-approval]
 proofs: []
 sources:
+  - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
   - pm:answers.md "a different rule: editing in Word does not disturb a pending approval, on the ground that small wording changes should not restart a sign-off every time"
 ```
 
-**What this leaves unsettled, on purpose.** The approval was raised against a version number — the
-one before the reclaim — and the reclaim still advances the document to a new version the same way
-an idle session or a closed tab always does. Whether the waiting approval's own version pointer
-should move forward with it, or stay put naming a version that is no longer the document's current
-one, is a narrower question this answer does not reach; it belongs to the approvals pass itself,
-once that page exists to decide what its own pointer means.
+Removed with the version it guarded: with no version made at a session close there is nothing to
+disturb, and what it protected holds trivially. The re-ask on a pending approval now hangs on
+uploads alone (legal-document.add) — noted here, not ruled; the approvals pass owns it.
 
 #### legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open · Sending for signature is refused while anybody has the document open for editing
 **When** somebody tries to send a document for signature while it has a live editor session open, **the system shall** refuse the send, so a document can never become locked while an editing session is still open to race the reclaim this page performs. A locked document's session is therefore never reclaimed into a new version — not because the session is silently dropped, but because it was never there to begin with by the time the document locks.
@@ -149,6 +197,38 @@ that sync fails, the send is refused with the reason rather than let through
 ## 3. Examples
 
 ```example
+id: legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version
+rules: [legal-document.reclaim-as-version.r.a-session-close-makes-no-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - the Northwind NDA's newest version is v3, and Ana adds a sentence to it in Word
+  - nobody touches the file for the next 30 seconds
+when: the editor timer's sync finds the file idle
+then:
+  - the session is closed: the document's editor-file carries a reclaimed time later than its opened time, and the band showing who has it open disappears
+  - no version is saved: Ana's sentence is on v3's live doc, where the sync already put it, exactly as if she had typed it on the page
+  - today the deployed sync saves it as v4 "Edited in Word" instead, which is the gap and not the rule
+  - read back: the version menu, opened after a reload, still ends at v3, and v3 shows Ana's sentence
+proof: none
+```
+
+```example
+id: legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version
+rules: [legal-document.reclaim-as-version.r.a-session-close-makes-no-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana opens the Northwind NDA in Word and closes it without typing anything
+when: the editor timer's sync finds the file idle for 30 seconds
+then:
+  - the session is closed: the document's editor-file carries a reclaimed time later than its opened time
+  - no version is added — a close never adds one
+  - read back: the document can now be sent for signature
+proof: none
+```
+
+```example
 id: legal-document.reclaim-as-version.x.idle-session-becomes-a-version
 rules: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version]
 case: n/a: an always-true rule, not a case
@@ -158,24 +238,8 @@ given:
   - neither has typed anything for the idle length the connector watches for
 when: the idle timeout fires
 then:
-  - a new version is saved, named "Edited in Word", carrying both Ana's and Roger's names
-  - the document's editor-file is cleared, so the band showing who has it open disappears
-  - approvals and comparisons on this new version work exactly as they would on an uploaded one
-proof: none
-```
-
-```example
-id: legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version
-rules: [legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version]
-case: n/a: an always-true rule, not a case
-states: []
-given:
-  - Ana opens the Northwind NDA in Word and closes it without typing anything
-when: the editor timer's sync finds the file idle for 10 minutes
-then:
-  - the session is closed: the document's editor-file carries a reclaimed time later than its opened time
-  - no new version is added, since the text did not change
-  - read back: the document can now be sent for signature
+  - under the removed rule, a new version was saved, named "Edited in Word", carrying both Ana's and Roger's names
+  - since the 2026-11-05 ruling no version is made; legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version is the behaviour now
 proof: none
 ```
 
@@ -186,12 +250,11 @@ case: who-may
 states: []
 given:
   - Ana opens the Northwind NDA in Word from Clavia and adds a sentence; Word saves it at 10:02
-  - nobody touches the file for the next 10 minutes
+  - nobody touches the file for the idle length
 when: the editor timer's sync finds the file idle
 then:
-  - v4 "Edited in Word" is saved, by Ana, with Ana as its only editor
-  - the request's Activity reads "added v4 of Northwind NDA: Edited in Word", by Ana
-  - read back: the document's last editor is Ana, at 10:02
+  - under the removed rule, v4 "Edited in Word" was saved, by Ana, with Ana as its only editor, and the Activity read "added v4 of Northwind NDA: Edited in Word", by Ana
+  - since the 2026-11-05 ruling no version is made, and how the session's edits stamp the document's last editor is the developers' mechanics
 proof: none
 ```
 
@@ -202,12 +265,11 @@ case: outside
 states: []
 given:
   - v3 of the Northwind NDA has an approval waiting on Roger's manager
-  - Ana opens v3 in Word and edits it; the idle timeout reclaims it as v4
-when: v4 is saved
+  - Ana opens v3 in Word and edits it; the idle timeout closes the session
+when: the session closes
 then:
-  - the approval waiting on v3 is left exactly as it is — not replaced, not reset
-  - Roger's manager is not asked again just because v4 now exists
-  - today the reclaim runs, but the approve action does not exist yet, so there is no waiting approval for it to leave alone
+  - under the removed rule, the reclaim saved v4 and left the approval waiting on v3 exactly as it was
+  - since the 2026-11-05 ruling no version is made at all, so nothing can disturb the approval; the re-ask hangs on uploads alone
 proof: none
 ```
 
@@ -230,8 +292,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-document.reclaim-as-version~legal-document.l.request | legal-document.l.request | keep | the request is unaffected; only the one document gains a version, or only its session closes | legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version | decided | see legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version |
-| legal-document.reclaim-as-version~legal-document.l.last-edited-by | legal-document.l.last-edited-by | keep | the document's last editor now points at the person who opened the file; the platform user itself is not changed | legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it | decided | see legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it |
+| legal-document.reclaim-as-version~legal-document.l.request | legal-document.l.request | keep | the request is unaffected: the close stamps a time on the one document's editor-file and writes nothing else | legal-document.reclaim-as-version.r.a-session-close-makes-no-version | decided | see legal-document.reclaim-as-version.r.a-session-close-makes-no-version |
 
 ## 5. People part way through
 None: this action is itself what ends the only part-way state this feature has — an open editing
@@ -241,11 +302,11 @@ session — rather than putting anybody into one.
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-document.reclaim-as-version.k.same-time | same-time | q.legal-document-reclaim-while-locking |
-| legal-document.reclaim-as-version.k.copy | copy | n/a: reclaiming never copies a document; it adds one version to the one row the session was on |
-| legal-document.reclaim-as-version.k.outside | outside | legal-document.reclaim-as-version.r.reclaiming-does-not-disturb-a-pending-approval |
+| legal-document.reclaim-as-version.k.copy | copy | n/a: closing a session copies nothing; it stamps a time on the one row the session was on |
+| legal-document.reclaim-as-version.k.outside | outside | n/a: the close writes no version since q.legal-document-a-word-session-makes-no-version, so there is nothing outside it to disturb; the pending-approval rule it once carried is removed above |
 | legal-document.reclaim-as-version.k.who-may | who-may | n/a: no person calls this directly; it runs off the editor connector's own webhook or the idle timer, under actor.editor-connector and timer.editor-idle, not a person's own control |
-| legal-document.reclaim-as-version.k.time | time | n/a: it takes effect the moment the connector or the timer fires; nothing about the save itself depends on when that is |
-| legal-document.reclaim-as-version.k.part-done | part-done | q.legal-document-reclaim-idle-minutes |
+| legal-document.reclaim-as-version.k.time | time | n/a: it takes effect the moment the connector or the timer fires; nothing about the stamp itself depends on when that is |
+| legal-document.reclaim-as-version.k.part-done | part-done | q.legal-document-editor-idle-is-30-seconds |
 
 ## 7. Screen text that must match
 None: this action is started by a timer and a connector webhook, not a screen control, so no
@@ -265,7 +326,33 @@ default_if_no_answer: 10 minutes, the same for both editors, as the spec already
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: 10 minutes, the same for both editors — pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says". Carried by legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version
+answer: superseded. First answered 10 minutes, the same for both editors — pm:answers.md "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says" — and re-answered by the PM on 2026-11-05 as 30 seconds, q.legal-document-editor-idle-is-30-seconds. See that question for the answer actually carried into the rule
+```
+
+```question
+id: q.legal-document-a-word-session-makes-no-version
+blocks: [legal-document.reclaim-as-version.r.a-session-close-makes-no-version]
+ask: The 2026-10-30 spec's 9.9 line, adopted on 31 Oct, has a session close save the file as a new version "Edited in Word" or "Edited in Google Docs" — one Word session, one new version. Should the close make a version, or should the edits land on the same version, as in-app typing does?
+options: [the spec's line: the close saves the session's text as a new version named for the editor, with the editors' names; the same version: the close stamps the reclaimed time and saves nothing, the edits being already on the newest version's live doc through the sync, and versions come from uploads alone]
+recommended: the spec's line: the close saves the session's text as a new version named for the editor, with the editors' names
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the same version — her words, shown the spec 9.9 line and the one-session-one-version explanation: pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version" and pm:answers.md "the edits land on the same version, the newest version's live doc, exactly as in-app typing does". Not the spec's line: she re-ruled one line of her own adoption, and it overrides the version half of dec.2026-11-02.an-editor-session-closes-on-idle (the developers' delegated two-way choice, hers to change). The deployed sync still saves the version, the gap f.2026-11-05-editor-sync-still-makes-a-version in prd-work/findings.md. She did not say what the Activity thread says at a close with changed text — the edits are already recorded per save, a session-closed line is the developers' call — or how approvals re-ask now that versions come from uploads alone: noted, not ruled. Carried by legal-document.reclaim-as-version.r.a-session-close-makes-no-version
+```
+
+```question
+id: q.legal-document-editor-idle-is-30-seconds
+blocks: [legal-document.reclaim-as-version.r.a-session-close-makes-no-version, legal-document.reclaim-as-version.k.part-done, timer.editor-idle]
+ask: q.legal-document-reclaim-idle-minutes settled the idle at 10 minutes on 31 Oct, the spec's own number. Does that stand?
+options: [10 minutes, the same for both editors, as answered on 31 Oct; a shorter idle — name it]
+recommended: 10 minutes, the same for both editors, as answered on 31 Oct
+default_if_no_answer: 10 minutes, the same for both editors, as answered on 31 Oct
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: 30 seconds, the same for both SharePoint and Google Docs — her words, two lines a moment apart: pm:request-2026-11-05-concurrent-editing.md "make the 10 minutes idle to 1 minute", then pm:request-2026-11-05-concurrent-editing.md "to 30 sec"; the final value is 30 seconds (pm:answers.md "30 seconds, the same for both SharePoint and Google Docs"). Supersedes her own 31 Oct answer. The cadence stays the developers' call, but a once-a-minute sync and a whole-minutes idle constant cannot honour 30 seconds today — f.2026-11-05-idle-is-still-10-minutes in prd-work/findings.md. Carried by legal-document.reclaim-as-version.r.a-session-close-makes-no-version
 ```
 
 ```question
