@@ -6448,8 +6448,6 @@ body > .cc-panel {
 /* Comments a non-legal reader may not resolve: the circle shows where it stands, not a control. */
 .wd-band-ck.is-static { cursor: default; }
 .wd-band:not(.is-done) .wd-band-ck.is-static:hover { border-color: #C9C3B9; color: transparent; }
-/* A thread that came from Word (`author.external`). */
-.wd-ext { flex: none; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2, #F1EEE8); color: var(--text-soft); font-size: 11px; font-weight: 500; line-height: 16px; }
 /* The requester's view: the comments that mention them, each under the document it is on. */
 .rqp-cpanel.rqo-cmts { display: grid; gap: 14px; width: auto; min-width: 0; border-left: 0; background: none; }
 .rqo-cmt { display: grid; gap: 6px; }

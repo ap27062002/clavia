@@ -422,7 +422,7 @@ rules: [legal-comment.r.origin-does-not-change-who-may-read-it]
 case: who-may
 states: [legal-comment.s.open]
 given:
-  - the counterparty's own lawyer, who has no Clavia account, writes a comment in the shared Google Doc for v2 of the Northwind NDA, and it syncs in with origin in-google and tagged External
+  - the counterparty's own lawyer, who has no Clavia account, writes a comment in the shared Google Doc for v2 of the Northwind NDA, and it syncs in with origin in-google and its author marked external
   - that comment names Roger, who asked for the request; a second External comment on the same version names nobody outside legal
 when: Roger opens his own page for RQ-1052
 then:
