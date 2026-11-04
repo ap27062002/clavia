@@ -1044,3 +1044,23 @@ export const LEGAL_INTAKE_DOCUSIGN = {
   overridable: ["requestId", "op", "documents", "signers", "levels", "emailSubject", "draft", "envelopeId", "reason"],
 } as const
 // <<< callable 6ae5ad4f6db84f2d75f8c4c9
+
+// >>> callable 6adcfd7f230de622dde3affc
+export const LEGAL_INTAKE_UPDATE_DRAFT = {
+  id: "e_6aeb63ba5d720460d9b2d028",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6adcfd7f230de622dde3affc",
+  storedInputs: {
+  "automationId": "6adcfd7f230de622dde3affc",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "byForm": "{{byForm}}",
+    "fields": "{{fields}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "byForm", "fields"],
+} as const
+// <<< callable 6adcfd7f230de622dde3affc

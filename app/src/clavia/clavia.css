@@ -3631,6 +3631,8 @@ body[data-bare] .br-pane { display: none; }
 .rqb-row .rqd-v { gap: 10px; }
 .rqb-row.is-wait .rqd-v { color: var(--text-faint); font-style: italic; }
 .rqb-row .rqd-v { min-width: 0; }
+/* a row of the chat's request card while its hand change saves (LB-425) */
+.rqb-row[aria-busy='true'] .rqd-v { opacity: .55; }
 .rqv ~ .menu, .menu.rqs { box-sizing: border-box; }
 .rqa-status { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; font-size: 12px; font-weight: 500; color: #2F7A4C; }
 .rqa-status.is-draft { color: var(--text-soft); }

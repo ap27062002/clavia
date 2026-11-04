@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Clavia (`actor.clavia`), Requester (`actor.requester`).
-- **Started from:** Clavia (agent).
+- **Started from:** "the row's own value, opening a choice list, our calendar or a text box" on Request preview in chat (a row of the card beside a Submit with AI chat that `Legal Intake | Show Request` marks `edit` (Type, Needed by, Priority, Kind, Purpose, Starts from, and the Counterparty's Name), only while the request is a draft and only for the person who started it; every other row, a submitted request and anybody else see the value as text. While a change saves every input waits and its row fades; a refusal is said in a toast in the automation's own words. Drawn once the app has a data source for `Legal Intake | Update Draft`, which it has none of yet (LB-425)); Clavia (agent).
 - **Where the code starts it:** `actor.clavia`, `actor.requester`.
 - **Its own rules:** 16 (2 decided, 14 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.

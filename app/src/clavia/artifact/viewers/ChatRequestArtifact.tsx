@@ -12,14 +12,34 @@
 //
 // Submit calls Create Request with the view's own `submit.params` (through the gated wrapper,
 // LB-108), then reads the row again: Show Request has turned the button into "Open RQ-…".
-import { useState } from 'react'
+//
+// A row the view marks with `edit` is drawn as an input of its kind, the Details tab's own
+// controls: a choice as FieldPicker, a date as our calendar, text as FieldText (LB-425). Only for
+// the person who started the request, and only while it is a draft; every other row, and every
+// row for anybody else, stays text. A change saves through Update Draft with `byForm`, then the
+// row is read again, as after Submit.
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
-import { failureMessage, useCreateRequest, type IntakeCardView } from '@/data'
+import { CellPick, FieldPicker, FieldText, useDatePicker } from '@/clavia/intake/common'
+import {
+  cardEditOf,
+  choiceCode,
+  dayToMs,
+  failureMessage,
+  mayEditCard,
+  msToDay,
+  useCreateRequest,
+  useSignedInUser,
+  useUpdateDraftCard,
+  type CardEdit,
+  type CardRow,
+  type IntakeCardView,
+} from '@/data'
 
 /** a small icon at its own size; the canvas's Ic is fixed at the header's */
 const Sm = ({ d, size }: { d: string; size: number }) => (
@@ -29,10 +49,8 @@ const DONE_D = '<path d="m5.5 12.5 4 4 9-9.5"/>'
 const CLIP_D = '<path d="M20.5 11.5 12.6 19.4a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>'
 const REG_D = '<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10M3.5 10h17L12 3.5z"/>'
 const WEB_D = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.7 2.4 14.3 0 17M12 3.5c-2.4 2.7-2.4 14.3 0 17"/>'
-type Row = NonNullable<NonNullable<IntakeCardView['sections']>[number]['rows']>[number]
-
 /** where a filled value came from, as the prototype marks it: the register, the web or Salesforce */
-function Source({ s }: { s: Row['source'] }) {
+function Source({ s }: { s: CardRow['source'] }) {
   if (!s?.kind) return null
   return (
     <span className="rqb-src" title={s.label}>
@@ -91,7 +109,78 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
   )
 }
 
-function Card({ view }: { view: IntakeCardView | undefined }) {
+/** a date row's value as the control that changes it: our calendar, as the Details tab's Due */
+function DateEdit({ row, busy, shown, onSave }: { row: CardRow; busy: boolean; shown: ReactNode; onSave: (day: string) => void }) {
+  const current = typeof row.value === 'string' ? row.value : undefined
+  const picker = useDatePicker(dayToMs(current), (ms) => {
+    const day = msToDay(ms)
+    if (day !== current) onSave(day)
+  })
+  return (
+    <>
+      <CellPick disabled={busy} label={`${row.label ?? 'Date'}. Change`} onClick={picker.open}>
+        {shown}
+      </CellPick>
+      {picker.picker}
+    </>
+  )
+}
+
+/** a row marked `edit`, drawn as an input of its kind; the value it sends is the view's own option value */
+function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; busy: boolean; onSave: (value: string | boolean) => void }) {
+  const empty = row.empty || row.text == null || row.text === ''
+  const shown = empty ? <span className="rqv-none">Empty</span> : row.text
+  if (edit.input === 'date') return <DateEdit row={row} busy={busy} shown={shown} onSave={onSave} />
+  if (edit.input === 'text') {
+    const current = typeof row.value === 'string' ? row.value : (row.text ?? '')
+    return (
+      <FieldText
+        value={empty ? '' : current}
+        label={row.label ?? 'Value'}
+        placeholder="Empty"
+        busy={busy}
+        // TextMenu trims and offers no Save for an empty value
+        onSave={(v) => v !== current && onSave(v)}
+      />
+    )
+  }
+  const options = edit.options ?? []
+  return (
+    <FieldPicker
+      cell
+      value={choiceCode(row.value)}
+      display={row.text}
+      options={options.map((o) => ({ code: choiceCode(o.value), label: o.label }))}
+      placeholder="Empty"
+      disabled={busy}
+      onPick={(code) => {
+        const picked = options.find((o) => choiceCode(o.value) === code)
+        if (picked && code !== choiceCode(row.value)) onSave(picked.value)
+      }}
+    />
+  )
+}
+
+function Card({ view, editable }: { view: IntakeCardView | undefined; editable: boolean }) {
+  const { save, isPending } = useUpdateDraftCard()
+  const reread = useChatDraftReread()
+  // the row being saved, so it reads as busy while every input waits
+  const [saving, setSaving] = useState<string | null>(null)
+  const change = async (row: CardRow, edit: CardEdit, value: string | boolean) => {
+    if (!view?.requestId) return
+    setSaving(row.key)
+    try {
+      await save({ requestId: view.requestId, field: edit.field, value })
+      await reread()
+    } catch (e) {
+      toast.error(failureMessage(e, `${row.label ?? 'The change'} was not saved. Try again.`))
+      void reread()
+    } finally {
+      setSaving(null)
+    }
+  }
+  const busy = isPending || saving !== null
+
   // no draft yet, or a draft with no type: the empty card, in the view's words once there is one
   if (!view || view.state === 'empty')
     return (
@@ -125,11 +214,18 @@ function Card({ view }: { view: IntakeCardView | undefined }) {
             <div className="rqv-rows">
               {(sec.rows ?? []).map((row) => {
                 const empty = row.empty || row.text == null || row.text === ''
+                const edit = editable ? cardEditOf(row) : null
                 return (
-                  <div key={row.key} className={`rqd-c rqb-row${empty ? ' is-wait' : ''}`}>
+                  <div key={row.key} className={`rqd-c rqb-row${empty ? ' is-wait' : ''}`} aria-busy={saving === row.key || undefined}>
                     <span className="rqd-l">{row.label}</span>
                     <span className="rqd-v">
-                      {empty ? 'Empty' : row.text}
+                      {edit ? (
+                        <EditValue row={row} edit={edit} busy={busy} onSave={(v) => void change(row, edit, v)} />
+                      ) : empty ? (
+                        'Empty'
+                      ) : (
+                        row.text
+                      )}
                       {!empty && <Source s={row.source} />}
                     </span>
                   </div>
@@ -158,7 +254,9 @@ function Card({ view }: { view: IntakeCardView | undefined }) {
 export default function ChatRequestArtifact() {
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded } = useArtifactStore.getState()
-  const view = useChatDraft()?.view
+  const draft = useChatDraft()
+  const view = draft?.view
+  const me = useSignedInUser()
   return (
     <div className="deck-view" data-kind="request" data-banner="false">
       <header className="deck-top">
@@ -178,7 +276,7 @@ export default function ChatRequestArtifact() {
         </div>
       </header>
       <div className="artifact-shell" data-readonly="false">
-        <Card view={view} />
+        <Card view={view} editable={mayEditCard(view, me, draft)} />
       </div>
     </div>
   )

@@ -89,8 +89,10 @@ import {
   LEGAL_UPDATE_FIELD,
   LEGAL_SHAREPOINT,
   LEGAL_WORD_COMMENTS,
+  LEGAL_INTAKE_UPDATE_DRAFT,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
+import { cardEditFields, cardEditRefusal, type UpdateDraftResult } from './draftCardEdit'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
 import { ENTITY } from './bindings'
 import { COMPARE_BINDING } from './compareBinding'
@@ -895,6 +897,36 @@ export function useDeleteRequest() {
   )
 
   return { deleteRequest, isPending, error, reset }
+}
+
+// ─── Legal Intake | Update Draft, from the card (LB-425) ─────────────────────
+
+/**
+ * Save one change the person made by hand on the request card beside their Submit with AI
+ * chat (legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand).
+ *
+ * `byForm: true` keeps the value as set by the person (source `form`), posts nothing in the
+ * chat and writes no history row; Show Request then rewrites `legal_request.view` and sends
+ * `intake_changed_<artifactId>`, so the open card reads it again. The automation says no with
+ * a non-empty `error` (not the starter, already submitted, no such draft) or by naming the
+ * value in `rejected`, always on an HTTP 200, so the outcome is decided here and thrown in its
+ * own words (`cardEditRefusal`).
+ */
+export function useUpdateDraftCard() {
+  const { call, isPending } = useCallable<UpdateDraftResult>(
+    LEGAL_INTAKE_UPDATE_DRAFT,
+    'The change was not saved. Try again.',
+  )
+  const save = useCallback(
+    async (input: { requestId: string; field: string; value: string | boolean }) => {
+      const result = await call({ requestId: input.requestId, byForm: true, fields: cardEditFields(input.field, input.value) })
+      const refusal = cardEditRefusal(result)
+      if (refusal) throw new Error(refusal)
+      return result
+    },
+    [call],
+  )
+  return { save, isPending }
 }
 
 // ─── Legal Intake | Refresh Summary ──────────────────────────────────────────

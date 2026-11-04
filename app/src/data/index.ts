@@ -117,6 +117,8 @@ export * from './intakeActions'
 // through an adapter into the screens' row shapes), the intake settings, routing rules and
 // connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
+// A change made by hand on the request card beside a Submit with AI chat (LB-425).
+export * from './draftCardEdit'
 export * from './signedInUser'
 // What we CALL the signed-in person, which has an answer when no member row matches them.
 export * from './signedInName'
