@@ -31,9 +31,9 @@ activity line, "deleted {title}". `op: 'restore'` is refused. Since 2026-11-03 (
 does what [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) decided, under
 dec.2026-11-03.a-document-delete-is-permanent-and-legal-only.
 
-The screen has not caught up, and that is the conflict this page still carries: the Delete item
-runs at once with no question, its toast still offers an Undo that now fails, and it is shown to
-people the server refuses. The uploaded file of each version also stays in cloud storage
+Since LB-329 the screen asks first: Delete opens "Delete {title}?", which warns when the document
+is out for signature or signed, and only its own Delete button sends the call. The toast that
+follows offers no Undo. Delete is offered only to a Legal role, as the server checks. The uploaded file of each version also stays in cloud storage
 (`f.2026-11-03-delete-leaves-stored-files`).
 
 ## 2. Rules
@@ -116,7 +116,7 @@ sources:
 ```
 
 #### legal-document.delete.r.nothing-brings-a-deleted-document-back · Nothing brings a deleted document back
-**If** anyone asks to restore a document, **the system shall** refuse: a document that still exists answers "A deleted document cannot be brought back.", and one deleted since 2026-11-03 answers "no such document". The delete's toast still offers Undo, which now always fails; taking it away is the screen's half (`legal-document.delete.t.delete-item`).
+**If** anyone asks to restore a document, **the system shall** refuse: a document that still exists answers "A deleted document cannot be brought back.", and one deleted since 2026-11-03 answers "no such document". The delete's toast offers no Undo (LB-329), so the app never asks.
 
 ```rule
 id: legal-document.delete.r.nothing-brings-a-deleted-document-back
@@ -134,7 +134,7 @@ sources:
 ```
 
 #### legal-document.delete.r.the-decided-rule-is-permanent-not-this · A document's own delete is decided to be permanent, confirmed before it runs, not undone after
-**The system shall** be built so a document's own Delete asks for confirmation first — the same shape [legal-request.delete](../legal-request/delete.md) uses — and, once confirmed, destroys the row and every version on it for good, with no restore and no Undo toast afterwards. [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) settled the permanence under [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md); the PM confirmed the confirm-first shape on 2026-10-31. The server half runs since 2026-11-03; the screen half — the question first, no Undo — is still owed.
+**The system shall** be built so a document's own Delete asks for confirmation first — the same shape [legal-request.delete](../legal-request/delete.md) uses — and, once confirmed, destroys the row and every version on it for good, with no restore and no Undo toast afterwards. [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) settled the permanence under [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md); the PM confirmed the confirm-first shape on 2026-10-31. The server half runs since 2026-11-03; the screen half — the question first, no Undo — since LB-329.
 
 ```rule
 id: legal-document.delete.r.the-decided-rule-is-permanent-not-this
@@ -181,7 +181,7 @@ given:
 when: Ana deletes it, meaning for it to be gone for good
 then:
   - the server destroys the row and all three versions, and nothing offers to put them back
-  - the screen still deletes on the first press, with no question, and its toast still offers Undo
+  - the screen asks "Delete Northwind NDA?" first, and its toast offers no Undo
   - read back: reopening the request's document list afterward shows no trace of the Northwind NDA, and its activity thread shows "deleted Northwind NDA"
 proof: none
 ```
@@ -250,8 +250,8 @@ rules: [legal-document.delete.r.nothing-brings-a-deleted-document-back]
 case: outside
 states: []
 given:
-  - Ana deleted the Northwind NDA 4 seconds ago, and its toast still shows Undo
-when: she presses Undo
+  - Ana deleted the Northwind NDA 4 seconds ago; its toast offers no Undo
+when: a call asks `Legal Document | Change` to restore it
 then:
   - the restore is refused with "no such document", and the document stays gone
 proof: none
@@ -290,14 +290,15 @@ yet, and running the delete again finishes it.
 | legal-document.delete.k.copy | copy | n/a: deleting copies nothing |
 | legal-document.delete.k.outside | outside | legal-document.delete.x.undo-on-the-toast-fails |
 | legal-document.delete.k.who-may | who-may | legal-document.delete.r.only-legal-may-delete |
-| legal-document.delete.k.time | time | n/a: it takes effect the moment Delete is pressed; the toast's 10-second Undo window no longer brings anything back |
+| legal-document.delete.k.time | time | n/a: it takes effect the moment the question's Delete is pressed; the toast offers no Undo |
 | legal-document.delete.k.changed-while-open | changed-while-open | n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab; there is no unsaved edit on the Delete menu item itself to lose |
 | legal-document.delete.k.input-while-busy | input-while-busy | n/a: `docGate` gates the whole document pane to one call at a time, so a second Delete (or any other document action) while one is still running does not start a second call |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.delete.t.delete-item | screen.request-page.delete-document | "Delete" | deletes for good on the first press with no question, offers an Undo that always fails, is shown to people the server refuses, and gives no warning for a document out for signature or signed | legal-document.delete.r.the-decided-rule-is-permanent-not-this | no |
+| legal-document.delete.t.delete-item | screen.request-page.delete-document | "Delete" | opens the question below first; once confirmed, deletes for good with no Undo; offered only to a Legal role | legal-document.delete.r.the-decided-rule-is-permanent-not-this | no |
+| legal-document.delete.t.delete-question | screen.request-page.delete-document | "Delete {title}?" · "[It is out for signature. / It is signed.] Every version of it goes from {request key}. The rest of the request stays." · Cancel · Delete | Cancel does nothing; Delete runs the delete. The first sentence shows only for a document out for signature or signed, under dec.2026-11-03.a-document-delete-is-permanent-and-legal-only | legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first | yes |
 
 ## 8. Open questions
 

@@ -1077,14 +1077,11 @@ export function useSoftDeleteRequest() {
 // ─── Legal Document | Change ─────────────────────────────────────────────────
 
 /**
- * Rename, delete or restore one document (LB-134).
+ * Rename or delete one document (LB-134).
  *
- * THE DELETE IS REVERSIBLE, so callers should offer an Undo rather than a confirmation. It
- * sets `removed` on the document row and `op: 'restore'` clears it; `useRequestDocuments`
- * filters removed rows, so the tab stops showing it without a reload.
- *
- * Deliberately unlike `useDeleteRequest`, which is permanent and must confirm first. The two
- * deletes are different kinds of act and the screens say so.
+ * THE DELETE IS PERMANENT (LB-329): it removes the document's comment threads, then the row with
+ * every version, and the server refuses a restore. Callers ask first, as `useDeleteRequest`'s do,
+ * and offer no Undo.
  *
  * Refuses with a SINGULAR `error` — `Update Field`'s `errors` list is a different shape, and
  * reading the wrong one here would print `undefined` as the reason.

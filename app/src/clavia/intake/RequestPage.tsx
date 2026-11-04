@@ -25,6 +25,7 @@ import { compareInput } from '@/clavia/intake/compareRun'
 import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
+import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -855,6 +856,7 @@ export default function RequestPage() {
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
   const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<IntakeDocument | null>(null)
   // RENAMING A VERSION reuses the version list rather than adding a third surface. The flag
   // turns that menu's rows from "view this version" into "rename this version" for one pass;
   // `renameVer` then holds the chosen one while the text popover is open, because the menu has
@@ -963,6 +965,7 @@ export default function RequestPage() {
   // belongs to that request too, so the next one starts at its newest page.
   useEffect(() => {
     setRenameDoc(null)
+    setConfirmDeleteDoc(null)
     setVerRenameMode(null)
     setRenameVer(null)
     setMsgOpen(false)
@@ -1099,39 +1102,17 @@ export default function RequestPage() {
     })
 
   /**
-   * Delete a document — REVERSIBLE, so an Undo rather than a confirmation.
-   *
-   * `Legal Document | Change` sets `removed` and offers `op: 'restore'`, and the documents
-   * read filters removed rows, so the row leaves the tab at once and comes back whole. That
-   * is why this does not use the request delete's dialog: a permanent delete has to be
-   * confirmed, an undoable one only has to be announced.
+   * Delete a document, once `confirmDeleteDoc` has asked (LB-329). The server's delete is
+   * permanent and refuses `op: 'restore'` (legal-document.delete.r.nothing-brings-a-deleted-document-back),
+   * so the toast offers no Undo.
    */
   const doDeleteDoc = (d: IntakeDocument) =>
     docGate.run(async () => {
-      const title = d.title ?? 'This document'
+      const title = d.title || 'This document'
       try {
         await changeDocument({ documentId: d.id, op: 'delete' })
         refresh(ENTITY.legalDocument, ENTITY.legalActivity)
-        toast.success(`${title} deleted`, {
-          duration: 10000,
-          action: {
-            label: 'Undo',
-            // Not gated: the gate is held by the delete that produced this toast, and an
-            // Undo that refused because its own delete was still "in flight" would be the
-            // one press a person is most likely to make quickly.
-            onClick: () => {
-              void (async () => {
-                try {
-                  await changeDocument({ documentId: d.id, op: 'restore' })
-                  refresh(ENTITY.legalDocument, ENTITY.legalActivity)
-                  toast.success(`${title} is back`)
-                } catch (failure) {
-                  toast.error(failureMessage(failure, `${title} could not be restored.`))
-                }
-              })()
-            },
-          },
-        })
+        toast.success(`${title} deleted`)
       } catch (failure) {
         toast.error(failureMessage(failure, `${title} could not be deleted.`))
       }
@@ -3508,11 +3489,11 @@ export default function RequestPage() {
                     run: () => setVerRenameMode({ d, anchor: menu.anchor }),
                   }] as MenuEntry[])
                 : []),
-              { rule: true },
-              // NO CONFIRMATION, deliberately: the delete is reversible and the toast carries
-              // the Undo. A dialog here would make an undoable act look like the request
-              // delete, which is permanent.
-              { label: 'Delete', icon: 'trash' as const, danger: true, run: () => void doDeleteDoc(d) },
+              // asks first (LB-329); the dialog runs doDeleteDoc. A Legal role's only, as the
+              // server checks (legal-document.delete.r.only-legal-may-delete).
+              ...(legal
+                ? ([{ rule: true }, { label: 'Delete', icon: 'trash' as const, danger: true, run: () => setConfirmDeleteDoc(d) }] as MenuEntry[])
+                : []),
             ]
           })())}
         />
@@ -3601,6 +3582,17 @@ export default function RequestPage() {
           busy={changingDoc || docGate.busy}
           onClose={() => setRenameDoc(null)}
           onSave={(title) => void doRename(renameDoc.d, title)}
+        />
+      )}
+
+      {confirmDeleteDoc && (
+        <ClaviaConfirm
+          title={documentDeleteTitle(confirmDeleteDoc.title)}
+          lead={documentDeleteLead(r.request_key, confirmDeleteDoc.signing)}
+          action="Delete"
+          disabled={changingDoc || docGate.busy}
+          onConfirm={() => void doDeleteDoc(confirmDeleteDoc)}
+          onClose={() => setConfirmDeleteDoc(null)}
         />
       )}
 

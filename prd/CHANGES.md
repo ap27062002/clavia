@@ -9,6 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-04: chg.2026-11-04.a-document-delete-asks-first — a document's Delete asks "Delete {title}?" first, warns when
+  it is out for signature or signed, offers no Undo, and is shown only to a Legal role (LB-329).
 - 2026-11-04: chg.2026-11-04.intake-asks-whose-paper — intake asks whose paper for an NDA, a Drafting request and a Privacy
   request, and asks for their document when it is theirs (LB-427).
 - 2026-11-04: chg.2026-11-04.download-gives-a-non-legal-assignee-only-their-threads — a Word download gives a

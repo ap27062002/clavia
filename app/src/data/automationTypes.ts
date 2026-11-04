@@ -398,15 +398,9 @@ export type LegalDocumentAddInput = {
 /* ──────────────────── Legal Document | Change ────────────────────
  * 6add049ef14ba609d4f9200e · requires `documentId`
  *
- * Rename, delete and restore one document. THE DELETE IS SOFT AND REVERSIBLE — it sets
- * `removed` on the document row, `op: 'restore'` puts it back, and `useRequestDocuments`
- * already filters removed rows out of the read, so the tab stops showing it at once.
- *
- * That is the opposite of `legal-request.delete`, where the book is explicit that a `removed`
- * flag "is not what Delete means". The difference is deliberate, not an inconsistency: a
- * request delete was DECIDED to be permanent, and this automation was built with a `restore`
- * op, so a document delete is an undo away. The screens should not look alike — a permanent
- * delete warrants a dialog, this one warrants an Undo.
+ * Rename or delete one document. THE DELETE IS PERMANENT (LB-329), like `legal-request.delete`:
+ * it removes the comment threads, then the row with every version, and refuses anyone without a
+ * Legal role. `op: 'restore'` is refused, so it is not offered here.
  *
  * REFUSES WITH A SINGULAR `error`, not an `errors` list — the shape `Add Note` and
  * `Document Add` use, not the shape `Update Field` uses.
@@ -414,7 +408,7 @@ export type LegalDocumentAddInput = {
 
 export type LegalDocumentChangeInput = {
   documentId: string
-  op: 'rename' | 'delete' | 'restore'
+  op: 'rename' | 'delete'
   /** `op: 'rename'` with no `version`: the document's new title. */
   title?: string
   /** `op: 'rename'` WITH `version`: that version's new name. Sending `version` switches the
