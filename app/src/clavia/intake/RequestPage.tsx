@@ -23,6 +23,7 @@ import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
 import { compareInput } from '@/clavia/intake/compareRun'
 import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
+import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
@@ -1423,6 +1424,8 @@ export default function RequestPage() {
   // Only legal starts a thread (`only legal can start a comment thread`), so for anyone else
   // selecting words offers nothing.
   const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && (legal || signedIn.loading))
+  // a template's unfilled blanks are marked on the page, whichever way it is drawn (LB-464)
+  useBlankMarks(host, '.rqp-scroll')
   // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
   // it was started on, and `op: 'add'` is always sent the version on screen — so carrying the
   // draft across would store a quote that is nowhere in the version it was filed against, and

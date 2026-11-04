@@ -5420,6 +5420,9 @@ body[data-bare] .br-pane { display: none; }
    comment is being written about. */
 ::highlight(rqp-wc) { background: #FBEBC7; }
 ::highlight(rqp-draft) { background: #FBEBC7; }
+/* LB-464: a template's unfilled blank ("[Effective date]"), in the prototype's own blank colour
+   (`.rqp-page mark`, modules.css:801), painted by docBlanks.ts over the live text. */
+::highlight(rqp-blank) { background: #FBF0CF; }
 /* Build with AI (playbooks.css .pb-create): the New Chat page with a way back to the list */
 .pb-create { position: relative; }
 .pb-create-back {
