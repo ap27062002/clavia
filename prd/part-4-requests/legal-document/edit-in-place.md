@@ -150,7 +150,8 @@ A comparison earned a line here until 2026-11-04, when the PM ruled comparisons 
 document (legal-document.add.r.a-comparison-takes-new-versions, answering
 q.legal-document-comparisons-stay-editable). The code still shows that line today (`fe:data/liveDoc.ts
 "A comparison is not edited. Edit one of the documents it compares."`), which is part of the same
-developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`.
+developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`; its backend half was
+closed on 2026-11-05 (LB-480), and this line is the app's half.
 So did a document open in Word, until the PM's 2026-11-05 answer took that lock out
 (legal-document.edit-in-place.r.word-and-the-page-edit-at-once, where the remaining code line is
 quoted and the gap named).

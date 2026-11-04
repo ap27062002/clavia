@@ -2,14 +2,30 @@
 nebula: 3
 slug: "legal-document-compare"
 name: "Legal Document | Compare"
-summary: "Callable automation behind Compare in a document's version menu: a read-only redline between any two versions, kept as a new document or as the next version of the one document both sides belong to, with its PDF. The app calls it through the data source \"Legal Document Compare\", behind COMPARE_IN_VERSION_MENU, which is off (LB-194)."
+summary: "Callable automation behind Compare in a document's version menu: a redline between any two versions, kept as a new document or as the next version of the one document both sides belong to, with its PDF. The app calls it through the data source \"Legal Document Compare\", behind COMPARE_IN_VERSION_MENU, which is off (LB-194)."
 entities: [{"kind":"automation","name":"Legal Document | Compare"}]
 planIds: []
-updatedAt: "2026-11-03T00:00:00.000Z"
+updatedAt: "2026-11-05T21:00:00.000Z"
 ---
-Automation id `6add049d4c0e205463f2d4de`, deployed on orbit UAT. Changed by LB-194 (v0 → v7, see below). Export: `backend/entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_7.json`.
+Automation id `6add049d4c0e205463f2d4de`, saved version 8, deployed as version 7 on orbit UAT (2026-11-05, LB-480). Changed by LB-194 (v0 → v7) and LB-480 (v8), see below. Export: `backend/entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json`.
 
 **Data source.** "Legal Document Compare" (`e_6ae98fd4ae865d00f414d983`) on the Clavia Legal App's global page (`app-7d0745e1e831`), made on 2026-11-03 with Code Builder's `create_code_app_data_sources` (the application builder's `create_data_sources` refuses a code-builder app). Overridable inputs: `fromDocumentId`, `toDocumentId`, `fromVersion`, `toVersion`, `name`, `saveAs`. Its block is `LEGAL_DOCUMENT_COMPARE` in `app/src/data/callables.ts`, and `COMPARE_BINDING` (`app/src/data/compareBinding.ts`) points at it. Data sources belong to the app's global page and cannot be linked to the solution.
+
+
+## Draft v8 (2026-11-05, deployed as v7): LB-480, a comparison is a normal document
+
+The PM ruled on 2026-11-04 that a comparison is edited like any document, compared again and takes new versions (legal-document.add.r.a-comparison-takes-new-versions).
+
+- **Which texts** (`n_pick`): a version is compared when it has text (a named doc version on the document's doc), a comparison included; "v<n> is a comparison: compare the versions it was made from" is gone. A comparison saved before LB-480 has no text, and is refused with "v<n> is a comparison saved before comparisons could be edited: it has no text to compare".
+- **The newer side's words** (`n_fnsgh`): a new output `newMarkdown`, the text of the version being compared to.
+- **An editable doc for every new comparison**, six steps between the .docx asset and the record:
+  - `n_cdoc` ("The comparison's own doc"): saved as a new document, make a doc; saved as a new version, use the document's own doc.
+  - `n_cmkIf` / `n_cmake`: `POST /api/doc {markdown: newMarkdown, title}` through `Legal Document | Doc API`, only for a new document.
+  - `n_caid` / `n_cnmIf` / `n_cname`: `POST /api/doc/<artifactId>/versions {by: person}`, naming the version, so it has `docVersion` and `revision`.
+  - The doc calls continue on error: a refused or failed call saves the comparison without an editable doc, as before.
+  - `n_cfcbh` gets `named` (the naming answer) and `artifactId`, so the new document records its doc and the version its `docVersion` and `revision`. The redline marks, the .docx and the summary stay on the version as before.
+- Saved as a new version, no word of the document changes: its doc is only named.
+- Tested on orbit (2026-11-05, on RQ-1391, deleted after): 14 step cases, and a live run. A new comparison document got its own doc holding exactly the newer version's words, with the redline and the .docx on v1; a comparison saved as v3 was named on the document's doc with its words unchanged; a comparison compared against a comparison; a new version uploaded onto a comparison; a paragraph written into the comparison's doc through the Doc API (revision 2 to 3); an old comparison refused with the new reason.
 
 ## Inputs and outputs
 
@@ -41,7 +57,7 @@ Compare reads the old side from `/api/doc/<artifactId>/snapshot?entityVersion=<d
 
 `Legal Document | Add` (`6add049cf14ba609d4f92000`) does that write with a `replace` op. Up to its version 7 the op had no guard, so the Doc API answered 200 with `results: [{refused: "missing_guard"}]`, and the run counted that as success: the new version was saved pointing at the old text, and Compare said "0 changes" (QA run `6ae993476cb8f92fb642be18`).
 
-Version 8, deployed 2026-11-03 (export `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json`):
+Version 8, deployed 2026-11-03 (export `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json`):
 
 - the op is `{op: "replace", target: {kind: "blocks", ids}, with: {kind: "markdown", content}, ifRev: <outline revision>}`, plus `ifHash: <the block's hash>` when the doc has one block;
 - a `refused` result is an error ("the text could not be written: …"), so the version is kept without a stale `docVersion`.

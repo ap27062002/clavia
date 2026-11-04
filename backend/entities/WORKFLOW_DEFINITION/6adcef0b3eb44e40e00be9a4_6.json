@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6adcef0b3eb44e40e00be9a4",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adcef0b3eb44e40e00be9a4",
-  "version": 2,
-  "cachedAt": "2026-10-31T23:39:32.247Z",
-  "source": "solution-refresh",
+  "version": 6,
+  "cachedAt": "2026-11-04T20:42:32.000Z",
+  "source": "LB-480 deploy",
   "ref": {
     "id": "6adcef0b3eb44e40e00be9a4",
     "type": "WORKFLOW_DEFINITION",
@@ -15,16 +15,17 @@
     "appsUsed": [],
     "createdTime": 1793182460855,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793488909883,
+      "deployedAt": 1793824265385,
       "deployedBy": 86073,
-      "deployedDefinitionId": "6ae6780d3687116aed650170",
+      "deployedDefinitionId": "6aeb9609ad938653b0820348",
+      "deploymentNotes": "LB-480: Clavia's brief no longer calls a comparison read-only (a comparison is edited like any document, PM 4 Nov)",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 2
+      "version": 7,
+      "workflowVersion": 6
     },
-    "description": "The Clavia Intake agent's prerequisite action on user_prompt_submit: before the model answers, a brief of the chat's request on its first turn, then what changed on it since the person's previous message, as a hidden message. First, the published playbooks: on the chat's first turn, and again whenever one was published, unpublished or saved, a hidden note listing them with each one's current file from fetchPastArtifact.",
+    "description": "The Clavia Intake agent's prerequisite action on user_prompt_submit: before the model answers, a brief of the chat's request on its first turn, then what changed on it since the person's previous message, as a hidden message.",
     "edges": [
       {
         "fromNodeId": "n_case",
@@ -226,122 +227,7 @@
       },
       {
         "fromNodeId": "n_mdSet",
-        "id": "next@n_mdSet@n_pbArts",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbArts",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbArts",
-        "id": "next@n_pbArts@n_pbIds",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbIds",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbIds",
-        "id": "next@n_pbIds@n_pbRecs",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbRecs",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbRecs",
-        "id": "next@n_pbRecs@n_pbSeen",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbSeen",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbSeen",
-        "id": "next@n_pbSeen@n_pbPlan",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbPlan",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbPlan",
-        "id": "next@n_pbPlan@n_pbIf",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbIf",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbIf",
-        "id": "if@n_pbIf@n_pbList",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbList",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_pbIf",
-        "id": "next@n_pbIf@n_case",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_case",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbList",
-        "id": "next@n_pbList@n_pbLoop",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbLoop",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbLoop",
-        "id": "loop@n_pbLoop@n_pbFile",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbFile",
-        "type": "loop"
-      },
-      {
-        "fromNodeId": "n_pbFile",
-        "id": "next@n_pbFile@n_pbAdd",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbAdd",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbAdd",
-        "id": "next@n_pbAdd@n_pbLoop",
-        "name": "loopback",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbLoop",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbLoop",
-        "id": "next@n_pbLoop@n_pbMsg",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbMsg",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbMsg",
-        "id": "next@n_pbMsg@n_pbTell",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pbTell",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pbTell",
-        "id": "next@n_pbTell@n_case",
+        "id": "next@n_mdSet@n_case",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_case",
@@ -351,9 +237,9 @@
     "id": "6adcef0b3eb44e40e00be9a4",
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793488909884,
+    "lastPlatformUpdateOn": 1793824265387,
     "lcName": "legal intake | before turn",
-    "modifiedTime": 1793488909884,
+    "modifiedTime": 1793824265387,
     "name": "Legal Intake | Before Turn",
     "nodes": [
       {
@@ -771,540 +657,8 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
-        "id": "n_pbArts",
-        "index": 6,
-        "inputs": {
-          "triggerInputCondition": {
-            "operator": "AND",
-            "filters": [
-              {
-                "property": "properties_artifactType",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "PLAYBOOK"
-                }
-              },
-              {
-                "property": "properties_uniqueName",
-                "filter": {
-                  "operator": "EXISTS"
-                }
-              }
-            ]
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "e_artifact_detail",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 200,
-            "paginateBy": "OFFSET"
-          },
-          "includeTotalCount": false,
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "Published playbooks",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_pbIds",
-        "index": 7,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "ids": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "published": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            },
-            "required": []
-          },
-          "input": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "arts": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            },
-            "required": []
-          },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap pub = [:]\nasList(binding.hasVariable('arts') ? arts : null).each { Object o ->\n    Map a = asMap(o); Map p = asMap(a.properties); Map data = asMap(asMap(p.pageInputs).data)\n    String pid = str(data.entityId)\n    if (pid && str(data.entityType) in ['', 'e_playbook']) pub[pid] = [name: str(p.artifactName), artifactId: str(a.id)]\n}\nreturn [ids: (pub.keySet() as List) ?: ['none'], published: pub]\n",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "arts": "{{ n_pbArts.outputs.objects }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Resolve the acting member and decide whether they may act on this request",
-        "title": "Their playbook ids",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_pbRecs",
-        "index": 8,
-        "inputs": {
-          "triggerInputCondition": {
-            "operator": "AND",
-            "filters": [
-              {
-                "property": "id",
-                "filter": {
-                  "operator": "IN",
-                  "value": "{{ n_pbIds.outputs.result.ids }}"
-                }
-              }
-            ]
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "e_playbook",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 200,
-            "paginateBy": "OFFSET"
-          },
-          "includeTotalCount": false,
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "Their saved playbooks",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_pbSeen",
-        "index": 9,
-        "inputs": {
-          "triggerInputCondition": {
-            "filters": [
-              {
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_start.outputs.caseId }}"
-                },
-                "property": "properties_caseId"
-              },
-              {
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "fan"
-                },
-                "property": "properties_type"
-              }
-            ],
-            "operator": "AND"
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "service_hub_message",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "sortBy": [
-            {
-              "field": "cTm",
-              "order": "DESC"
-            }
-          ],
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 50,
-            "paginateBy": "OFFSET"
-          },
-          "includeTotalCount": false,
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "The chat's latest notes",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_pbPlan",
-        "index": 10,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "post": {
-                "type": "string"
-              },
-              "build": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            },
-            "required": []
-          },
-          "input": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "published": {
-                "type": "object",
-                "additionalProperties": true
-              },
-              "pbs": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "msgs": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            },
-            "required": []
-          },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap pub = asMap(binding.hasVariable('published') ? published : null)\nList cur = asList(binding.hasVariable('pbs') ? pbs : null).collect { asMap(it) }.findAll { pub.containsKey(str(it.id)) }.collect { Map r ->\n    Map p = asMap(r.properties); Map m = asMap(pub[str(r.id)])\n    [id: str(r.id), version: str(r.version ?: 0), name: str(p.name) ?: str(m.name), description: str(p.description), artifactId: str(m.artifactId)]\n}.sort { it.name }\n// the newest note this hook posted: the versions it was built from are tagged in it\nMap seen = null\nfor (Object o : asList(binding.hasVariable('msgs') ? msgs : null)) {\n    Object c = asMap(asMap(o).properties).content\n    String t = (c instanceof Map) ? str(asMap(c).text) : str(c)\n    if (!t.startsWith(HEAD)) continue\n    seen = [:]\n    (t =~ /\\[playbook (\\S+) v(\\d+)\\]/).each { all, i, v -> seen[i] = v }\n    break\n}\nMap now = cur.collectEntries { [(it.id): it.version] }\nreturn [post: (seen == null || seen != now) ? 'true' : 'false', build: cur ?: [[id: '', artifactId: '']]]\n",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "published": "{{ n_pbIds.outputs.result.published }}",
-            "pbs": "{{ n_pbRecs.outputs.objects }}",
-            "msgs": "{{ n_pbSeen.outputs.objects }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Resolve the acting member and decide whether they may act on this request",
-        "title": "Changed since the chat last saw them?",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "if_else",
-          "resourceVersion": 920,
-          "resourceName": "if_else_condition",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
-        "id": "n_pbIf",
-        "index": 11,
-        "inputs": {
-          "filters": [
-            {
-              "filter": {
-                "operator": "EQUAL",
-                "value": "true"
-              },
-              "property": "{{ n_pbPlan.outputs.result.post }}"
-            }
-          ],
-          "operator": "AND"
-        },
-        "skip": false,
-        "subTitle": "Condition",
-        "title": "Tell the chat?",
-        "type": "IF_ELSE"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceVersion": 1757,
-          "resourceName": "variable_by_unifyapps_create_list",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_pbIf@_rr-1@y",
-        "id": "n_pbList",
-        "index": 12,
-        "inputs": {
-          "createList": {
-            "ua:type": "mappedArray"
-          },
-          "ua:title": "built files",
-          "ua:list_type": "OBJECT"
-        },
-        "skip": false,
-        "subTitle": "Variable by UnifyApps",
-        "title": "Built files",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "loop",
-          "resourceVersion": 38,
-          "resourceName": "loop_for_each",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_pbIf@_rr-1@y",
-        "id": "n_pbLoop",
-        "index": 13,
-        "inputs": {
-          "repeatMode": "SINGLE",
-          "listSource": "{{ n_pbPlan.outputs.result.build }}",
-          "captureIterations": false,
-          "batchSize": 10
-        },
-        "skip": false,
-        "subTitle": "Loop",
-        "title": "Each playbook",
-        "type": "LOOP"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceVersion": 8939,
-          "resourceName": "callables_call_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_pbLoop@n_pbIf@_rr-1@y@l",
-        "id": "n_pbFile",
-        "index": 14,
-        "inputs": {
-          "automationId": "6ab251e5b3c7c06edc0519c4",
-          "runtimeConnections": {},
-          "synchronous": true,
-          "parameters": {
-            "artifactId": "{{ n_pbLoop.outputs.item.artifactId }}"
-          },
-          "version": "-1",
-          "executeOnSameVM": false
-        },
-        "skip": false,
-        "subTitle": "Callables",
-        "title": "Its current file (fetchPastArtifact)",
-        "type": "CALL_WORKFLOW"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceVersion": 1759,
-          "resourceName": "variable_by_unifyapps_add_item_to_list",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_pbLoop@n_pbIf@_rr-1@y@l",
-        "id": "n_pbAdd",
-        "index": 15,
-        "inputs": {
-          "itemToAdd": {
-            "id": "{{ n_pbLoop.outputs.item.id }}",
-            "name": "{{ n_pbFile.outputs.file.name }}",
-            "source": "{{ n_pbFile.outputs.file.source }}",
-            "sourceType": "{{ n_pbFile.outputs.file.sourceType }}",
-            "fileType": "{{ n_pbFile.outputs.file.fileType }}"
-          },
-          "insertLocation": "END",
-          "captureAddedItem": false,
-          "listName": "{{ n_pbList.outputs.items[0] }}"
-        },
-        "skip": false,
-        "subTitle": "Variable by UnifyApps",
-        "title": "Keep it",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_pbIf@_rr-1@y",
-        "id": "n_pbMsg",
-        "index": 16,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "note": {
-                "type": "string"
-              }
-            },
-            "required": []
-          },
-          "input": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "build": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "got": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            },
-            "required": []
-          },
-          "code": "import groovy.json.JsonOutput\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString HEAD = 'Published playbooks'\n\nMap fileOf = [:]\nasList(binding.hasVariable('got') ? got : null).collect { asMap(it) }.findAll { str(it.id) && str(it.source) }.each { Map f ->\n    fileOf[str(f.id)] = [name: str(f.name) ?: 'playbook.json', source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', fileType: str(f.fileType) ?: 'json'] }\nList rows = asList(binding.hasVariable('build') ? build : null).collect { asMap(it) }.findAll { str(it.id) }\nList L = [HEAD + ': the legal team\\'s negotiation positions, with each one\\'s current file. When a question needs one, read its file with the file-reading skill. This list replaces any earlier one; the bracketed tags are for the system.']\nif (!rows) L << 'None is published yet.'\nrows.each { Map r -> Map f = fileOf[str(r.id)]\n    L << ('- ' + str(r.name) + (str(r.description) ? (': ' + str(r.description).take(200)) : '') +\n          (f ? (' File: ' + JsonOutput.toJson(f) + ' [playbook ' + str(r.id) + ' v' + str(r.version) + ']') : ' (its file could not be read just now)')) }\nreturn [note: L.join('\\n')]\n",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "build": "{{ n_pbPlan.outputs.result.build }}",
-            "got": {
-              "items": "{{ n_pbList.outputs.items[0] }}",
-              "source": "{{ n_pbList.outputs.items }}",
-              "ua:type": "mappedArray"
-            }
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Resolve the acting member and decide whether they may act on this request",
-        "title": "The note",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceVersion": 524,
-          "resourceName": "callables_call_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_pbIf@_rr-1@y",
-        "id": "n_pbTell",
-        "index": 17,
-        "inputs": {
-          "automationId": "67a31b86addac8605df79166",
-          "runtimeConnections": {},
-          "synchronous": true,
-          "parameters": {
-            "aiAgentId": "{{ n_start.outputs.agentId }}",
-            "caseId": "{{ n_start.outputs.caseId }}",
-            "createMessageIfAbsent": true,
-            "internalMessageType": "AGENT_INTERNAL_RESPONSE",
-            "messageContent": "{{ n_pbMsg.outputs.result.note }}",
-            "messageType": "fan"
-          },
-          "version": "-1",
-          "executeOnSameVM": false
-        },
-        "skip": false,
-        "subTitle": "Callable",
-        "title": "Tell the chat",
-        "type": "CALL_WORKFLOW"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "_rr-1",
         "id": "n_case",
-        "index": 18,
+        "index": 6,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1348,7 +702,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_draft",
-        "index": 19,
+        "index": 7,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1392,7 +746,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_msgs",
-        "index": 20,
+        "index": 8,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1449,7 +803,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_turn",
-        "index": 21,
+        "index": 9,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1515,7 +869,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_none",
-        "index": 22,
+        "index": 10,
         "inputs": {
           "filters": [
             {
@@ -1545,7 +899,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_none@_rr-1@y",
         "id": "n_stopX",
-        "index": 23,
+        "index": 11,
         "inputs": {
           "result": {
             "note": "",
@@ -1569,7 +923,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_none@_rr-1@n",
         "id": "n_req",
-        "index": 24,
+        "index": 12,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -1595,7 +949,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_none@_rr-1@n",
         "id": "n_first",
-        "index": 25,
+        "index": 13,
         "inputs": {
           "filters": [
             {
@@ -1625,7 +979,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_docs",
-        "index": 26,
+        "index": 14,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1669,7 +1023,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_bacts",
-        "index": 27,
+        "index": 15,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1719,7 +1073,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_cmts",
-        "index": 28,
+        "index": 16,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1763,7 +1117,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_brief",
-        "index": 29,
+        "index": 17,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1813,7 +1167,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList people = asList(r.dealTeam).collect { asMap(it) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n// as in the note on later turns: the person is \"you\", and someone known only by an email address is \"a colleague\", since a\n// reply carrying an address is stopped by the response guardrails\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\ndef named = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList L = []\nL << ('This is a hidden message, not from the person and not shown to them; answer the person\\'s message, using this as context. This chat is about ' + ((str(r.status) == 'draft' ? '' : str(r.number)) ?: 'a draft request') + ': \"' + str(r.title) + '\" (request ' + str(r.id) + ').')\nL << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) + (r.assignee ? '; assigned' : '; unassigned') + (r.urgent == true ? '; urgent' : '') + '.')\nMap cp = asMap(r.counterparty)\nif (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + (str(cp.number) ? (', company no. ' + str(cp.number)) : '') + (str(cp.address) ? (', ' + str(cp.address)) : '') + '.')\nMap deal = asMap(r.deal)\nif (str(deal.name)) L << ('Deal: ' + str(deal.name) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\nif (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\nMap sub = asMap(r.submitter)\nif (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\nif (people) L << ('Deal team: ' + people.collect { str(it.name) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\nif (docs) {\n    L << 'Documents (read one with read_doc by its doc id):'\n    docs.each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n        int open = cmts.count { str(it.documentId) == str(d.id) }\n        String kind = str(d.kind) == 'comparison' ? ', a comparison (read-only)' : (!str(d.artifactId) ? ', a file only' : (', doc ' + str(d.artifactId)))\n        L << ('- ' + str(d.title) + ' (document ' + str(d.id) + kind + '): v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '') + (asList(last.changes) ? (', ' + asList(last.changes).size() + ' tracked changes of theirs in get_request') : '') + (open ? (', ' + open + ' open comment' + (open == 1 ? '' : 's')) : '')) }\n} else L << 'No documents yet.'\nif (acts) { L << 'Latest activity:'; acts.take(5).each { Map a -> L << ('- ' + named(asMap(a.who)) + ' ' + str(a.what)) } }\nreturn [brief: L.join('\\n'), now: nowMs()]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList people = asList(r.dealTeam).collect { asMap(it) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n// as in the note on later turns: the person is \"you\", and someone known only by an email address is \"a colleague\", since a\n// reply carrying an address is stopped by the response guardrails\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\ndef named = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList L = []\nL << ('This is a hidden message, not from the person and not shown to them; answer the person\\'s message, using this as context. This chat is about ' + ((str(r.status) == 'draft' ? '' : str(r.number)) ?: 'a draft request') + ': \"' + str(r.title) + '\" (request ' + str(r.id) + ').')\nL << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) + (r.urgent == true ? '; urgent' : '') + '.')\n// when it is due, who has it, who it waits on and what it still needs, so a question about any of them is answered from the brief\ndef day = { Object v -> (v instanceof Number && ((Number) v).longValue() > 0) ? Instant.ofEpochMilli(((Number) v).longValue()).atZone(ZoneId.of('Asia/Kolkata')).format(DateTimeFormatter.ofPattern('d MMM yyyy')) : '' }\nString due = day(r.due), asked = day(r.neededBy)\nL << (due ? ('Due ' + due + (asked && asked != due ? (' (they asked for ' + asked + ')') : '')) : 'No due date yet') + '.'\nString hand = str(r.handling) == 'ai' ? 'Clavia handles it end to end' : (str(r.handling) == 'lawyer' ? 'a lawyer handles it' : '')\nL << ((str(r.assigneeName) ? ('Assigned to ' + str(r.assigneeName)) : 'Nobody assigned yet') + (hand ? ('; ' + hand) : '') + (str(r.ruleName) ? (' (routing rule: ' + str(r.ruleName) + ')') : '') + '.')\nif (str(r.waitingOn) && str(r.waitingOn) != 'nobody') L << ('Waiting on: ' + str(r.waitingOn) + '.')\nif (asList(r.missing)) L << ('Still needed: ' + asList(r.missing).collect { str(it) }.join(', ') + '.')\nMap cp = asMap(r.counterparty)\nif (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + (str(cp.number) ? (', company no. ' + str(cp.number)) : '') + (str(cp.address) ? (', ' + str(cp.address)) : '') + '.')\nMap deal = asMap(r.deal)\nif (str(deal.name)) L << ('Deal: ' + str(deal.name) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\nif (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\nMap sub = asMap(r.submitter)\nif (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\nif (people) L << ('Deal team: ' + people.collect { str(it.name) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\nif (docs) {\n    L << 'Documents (read one with read_doc by its doc id):'\n    docs.each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n        int open = cmts.count { str(it.documentId) == str(d.id) }\n        String kind = (str(d.kind) == 'comparison' ? ', a comparison' : '') + (!str(d.artifactId) ? (str(last.text) ? ', its text in get_request' : ', a file only') : (', doc ' + str(d.artifactId)))\n        L << ('- ' + str(d.title) + ' (document ' + str(d.id) + kind + '): v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '') + (asList(last.changes) ? (', ' + asList(last.changes).size() + ' tracked changes of theirs in get_request') : '') + (open ? (', ' + open + ' open comment' + (open == 1 ? '' : 's')) : '')) }\n} else L << 'No documents yet.'\nif (acts) { L << 'Latest activity:'; acts.take(5).each { Map a -> L << ('- ' + named(asMap(a.who)) + ' ' + str(a.what)) } }\nreturn [brief: L.join('\\n'), now: nowMs()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1841,7 +1195,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_tellB",
-        "index": 30,
+        "index": 18,
         "inputs": {
           "automationId": "67a31b86addac8605df79166",
           "runtimeConnections": {},
@@ -1874,7 +1228,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_stopB",
-        "index": 31,
+        "index": 19,
         "inputs": {
           "result": {
             "note": "{{ n_brief.outputs.result.brief }}",
@@ -1898,7 +1252,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_settings",
-        "index": 32,
+        "index": 20,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1942,7 +1296,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_acts",
-        "index": 33,
+        "index": 21,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1999,7 +1353,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_note",
-        "index": 34,
+        "index": 22,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2042,7 +1396,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef LABEL_FIELD = ['Counterparty': 'counterparty', 'Mutual or one-way': 'ndaKind', 'Who signs for them': 'contact',\n    \"What it's for\": 'purpose', 'Their document': 'files', 'Deal value': 'deal', \"When it's needed\": 'neededBy',\n    'The deal': 'deal', 'The question': 'detail', 'The contract': 'files', \"Why we're ending it\": 'detail',\n    'Notice deadline': 'neededBy', 'Their DPA or questions': 'files', 'What personal data is involved': 'detail',\n    'The final document': 'files', 'Who signs on each side': 'contact']\ndef BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']\n// the prototype's Settings > Request details, for a tenant that has not written its own\ndef DEFAULT_DETAILS = ['NDA': ['Counterparty', 'Mutual or one-way', 'Who signs for them', \"What it's for\"],\n    'Contract review': ['Their document', 'Counterparty', 'Deal value', \"When it's needed\"],\n    'Drafting': ['Counterparty', 'The deal', \"What it's for\", \"When it's needed\"], 'Advice': ['The question', \"When it's needed\"],\n    'Termination': ['The contract', \"Why we're ending it\", 'Notice deadline'],\n    'Privacy': ['Their DPA or questions', 'What personal data is involved', 'Counterparty'],\n    'Signature': ['The final document', 'Who signs on each side']]\ndef detailsFor = { Map st, String type ->\n    Map hit = asList(st.detailsByType).collect { asMap(it) }.find { str(it.type) == type }\n    List l = asList(hit?.fields).collect { str(it) }.findAll { it }\n    l ?: (DEFAULT_DETAILS[type] ?: [])\n}\ndef has = { Map d, String f ->\n    Object v = d[f]\n    if (f == 'files') return !asList(d.draftFiles).isEmpty()\n    if (f == 'counterparty') return str(asMap(d.counterparty).legalName) || str(asMap(d.counterparty).name) || str(d.counterpartyName)\n    if (f == 'deal') return str(asMap(d.deal).name) || asMap(d.deal).value != null || d.noDeal == true\n    if (f == 'contact') return str(asMap(d.contact).name)\n    if (v instanceof Map) return !((Map) v).isEmpty()\n    if (v instanceof List) return !((List) v).isEmpty()\n    return v != null && str(v) != ''\n}\ndef needs = { Map st, Map d ->\n    String type = str(d.type)\n    if (!type) return [missing: ['type'], blocking: ['type']]\n    List labels = detailsFor(st, type)\n    List missing = labels.findAll { String l -> LABEL_FIELD[l] && !has(d, LABEL_FIELD[l]) }\n    List blocking = missing.findAll { BLOCKING_LABELS.contains(it) }\n    if (str(d.paper) == 'theirs' && !has(d, 'files') && !blocking.contains('Their document')) blocking << 'Their document'\n    [missing: missing, blocking: blocking]\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\n// the time of the person's previous message in this chat: what happened after it is news to the agent\nObject sinceV = binding.hasVariable('since') ? since : null\nlong cursor = (sinceV instanceof Number) ? (sinceV as long) : (str(sinceV).isLong() ? str(sinceV) as long : 0L)\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\nString head = 'This is a hidden message, not from the person and not shown to them; answer the person\\'s last message, using this as context. '\nif (str(r.status) == 'draft') {\n    // the person may have typed in the form beside the chat; tell the agent which fields they set\n    Map src = asMap(r.sources)\n    List byForm = src.findAll { k, v -> str(asMap(v).source) == 'form' && ((asMap(v).at instanceof Number) ? (asMap(v).at as long) : 0L) > cursor }.collect { it.key }\n    if (byForm.isEmpty()) return [write: false, note: '']\n    Map n = needs(st, r)\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    def shown = { String k, Object v ->\n        if (v == null || str(v) == '') return 'cleared'\n        if (k in ['neededBy', 'due'] && v instanceof Number) return Instant.ofEpochMilli(v as long).atZone(z).toLocalDate().toString()\n        if (v instanceof Map) { Map m = (Map) v; return str(m.legalName) ?: str(m.name) ?: m.findAll { kk, vv -> str(vv) }.collect { kk, vv -> kk + ' ' + str(vv) }.join(', ') }\n        if (v instanceof List) return ((List) v).collect { it instanceof Map ? (str(it.name) ?: str(it.title)) : str(it) }.join(', ')\n        String t = str(v); t.length() > 200 ? t.take(200) + '...' : t }\n    return [write: true, note: head + 'Since your last turn the person changed these fields in the request form: ' + byForm.collect { it + ' = ' + shown(it, r[it]) }.join('; ') +\n        '. The form now has type ' + (str(r.type) ?: 'not set') + (str(r.counterpartyName) ? (', counterparty ' + str(r.counterpartyName)) : '') +\n        '. Still missing: ' + (n.missing ? n.missing.join(', ') : 'nothing') + '.']\n}\n// the person in the chat is \"you\", and a colleague known only by an email address is \"a colleague\": the agent repeats\n// these words, and a reply that carries an email address is stopped by the response guardrails\ndef whoSaid = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList lines = acts.findAll { ((it.at instanceof Number) ? (it.at as long) : 0L) > cursor }\n                 .sort { a, b -> ((a.at ?: 0) as long) <=> ((b.at ?: 0) as long) }\n                 .collect { Map a -> '- ' + whoSaid(asMap(a.who)) + ' ' + str(a.what) + (asMap(a.ref).v ? (' (v' + asMap(a.ref).v + ')') : '') }\nif (lines.isEmpty()) return [write: false, note: '']\nreturn [write: true, note: head + 'Since your last turn on ' + (str(r.number) ?: 'this request') + ' \"' + str(r.title) + '\":\\n' +\n    lines.join('\\n') + '\\nRead a document named here again with read_doc before you edit it.']",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef LABEL_FIELD = ['Counterparty': 'counterparty', 'Mutual or one-way': 'ndaKind', 'Who signs for them': 'contact',\n    \"What it's for\": 'purpose', 'Their document': 'files', 'Deal value': 'deal', \"When it's needed\": 'neededBy',\n    'The deal': 'deal', 'The question': 'detail', 'The contract': 'files', \"Why we're ending it\": 'detail',\n    'Notice deadline': 'neededBy', 'Their DPA or questions': 'files', 'What personal data is involved': 'detail',\n    'The final document': 'files', 'Who signs on each side': 'contact']\ndef BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']\n// the prototype's Settings > Request details, for a tenant that has not written its own\ndef DEFAULT_DETAILS = ['NDA': ['Counterparty', 'Mutual or one-way', 'Who signs for them', \"What it's for\"],\n    'Contract review': ['Their document', 'Counterparty', 'Deal value', \"When it's needed\"],\n    'Drafting': ['Counterparty', 'The deal', \"What it's for\", \"When it's needed\"], 'Advice': ['The question', \"When it's needed\"],\n    'Termination': ['The contract', \"Why we're ending it\", 'Notice deadline'],\n    'Privacy': ['Their DPA or questions', 'What personal data is involved', 'Counterparty'],\n    'Signature': ['The final document', 'Who signs on each side']]\ndef detailsFor = { Map st, String type ->\n    Map hit = asList(st.detailsByType).collect { asMap(it) }.find { str(it.type) == type }\n    List l = asList(hit?.fields).collect { str(it) }.findAll { it }\n    l ?: (DEFAULT_DETAILS[type] ?: [])\n}\ndef has = { Map d, String f ->\n    Object v = d[f]\n    if (f == 'files') return !asList(d.draftFiles).isEmpty()\n    if (f == 'counterparty') return str(asMap(d.counterparty).legalName) || str(asMap(d.counterparty).name) || str(d.counterpartyName)\n    if (f == 'deal') return str(asMap(d.deal).name) || asMap(d.deal).value != null || d.noDeal == true\n    if (f == 'contact') return str(asMap(d.contact).name)\n    if (v instanceof Map) return !((Map) v).isEmpty()\n    if (v instanceof List) return !((List) v).isEmpty()\n    return v != null && str(v) != ''\n}\ndef needs = { Map st, Map d ->\n    String type = str(d.type)\n    if (!type) return [missing: ['type'], blocking: ['type']]\n    List labels = detailsFor(st, type)\n    List missing = labels.findAll { String l -> LABEL_FIELD[l] && !has(d, LABEL_FIELD[l]) }\n    List blocking = missing.findAll { BLOCKING_LABELS.contains(it) }\n    if (str(d.paper) == 'theirs' && !has(d, 'files') && !blocking.contains('Their document')) blocking << 'Their document'\n    [missing: missing, blocking: blocking]\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\n// the time of the person's previous message in this chat: what happened after it is news to the agent\nObject sinceV = binding.hasVariable('since') ? since : null\nlong cursor = (sinceV instanceof Number) ? (sinceV as long) : (str(sinceV).isLong() ? str(sinceV) as long : 0L)\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\nString head = 'This is a hidden message, not from the person and not shown to them; answer the person\\'s last message, using this as context. '\nif (str(r.status) == 'draft') {\n    // the person may have changed the card beside the chat themselves (LB-425); tell the agent which fields they set\n    Map src = asMap(r.sources)\n    List byForm = src.findAll { k, v -> str(asMap(v).source) == 'form' && ((asMap(v).at instanceof Number) ? (asMap(v).at as long) : 0L) > cursor }.collect { it.key }\n    if (byForm.isEmpty()) return [write: false, note: '']\n    Map n = needs(st, r)\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    def shown = { String k, Object v ->\n        if (v == null || str(v) == '') return 'cleared'\n        if (k in ['neededBy', 'due'] && v instanceof Number) return Instant.ofEpochMilli(v as long).atZone(z).toLocalDate().toString()\n        if (v instanceof Map) { Map m = (Map) v; return str(m.legalName) ?: str(m.name) ?: m.findAll { kk, vv -> str(vv) }.collect { kk, vv -> kk + ' ' + str(vv) }.join(', ') }\n        if (v instanceof List) return ((List) v).collect { it instanceof Map ? (str(it.name) ?: str(it.title)) : str(it) }.join(', ')\n        String t = str(v); t.length() > 200 ? t.take(200) + '...' : t }\n    return [write: true, note: head + 'Since your last turn the person changed these on the request card: ' + byForm.collect { it + ' = ' + shown(it, r[it]) }.join('; ') +\n        '. The card now has type ' + (str(r.type) ?: 'not set') + (str(r.counterpartyName) ? (', counterparty ' + str(r.counterpartyName)) : '') +\n        '. Still missing: ' + (n.missing ? n.missing.join(', ') : 'nothing') + '. Treat these as their own answers.']\n}\n// the person in the chat is \"you\", and a colleague known only by an email address is \"a colleague\": the agent repeats\n// these words, and a reply that carries an email address is stopped by the response guardrails\ndef whoSaid = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList lines = acts.findAll { ((it.at instanceof Number) ? (it.at as long) : 0L) > cursor }\n                 .sort { a, b -> ((a.at ?: 0) as long) <=> ((b.at ?: 0) as long) }\n                 .collect { Map a -> '- ' + whoSaid(asMap(a.who)) + ' ' + str(a.what) + (asMap(a.ref).v ? (' (v' + asMap(a.ref).v + ')') : '') }\nif (lines.isEmpty()) return [write: false, note: '']\nreturn [write: true, note: head + 'Since your last turn on ' + (str(r.number) ?: 'this request') + ' \"' + str(r.title) + '\":\\n' +\n    lines.join('\\n') + '\\nRead a document named here again with read_doc before you edit it.']",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -2070,7 +1424,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_any",
-        "index": 35,
+        "index": 23,
         "inputs": {
           "filters": [
             {
@@ -2100,7 +1454,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@y",
         "id": "n_tell",
-        "index": 36,
+        "index": 24,
         "inputs": {
           "automationId": "67a31b86addac8605df79166",
           "runtimeConnections": {},
@@ -2133,7 +1487,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@y",
         "id": "n_stopW",
-        "index": 37,
+        "index": 25,
         "inputs": {
           "result": {
             "note": "{{ n_note.outputs.result.note }}",
@@ -2157,7 +1511,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@n",
         "id": "n_stopN",
-        "index": 38,
+        "index": 26,
         "inputs": {
           "result": {
             "note": "",
@@ -2182,7 +1536,7 @@
       }
     },
     "standard": false,
-    "version": 2,
+    "version": 6,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

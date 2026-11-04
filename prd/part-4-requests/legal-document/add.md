@@ -48,9 +48,9 @@ sources:
   - pm:answers.md "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
   - pm:answers.md "a new version of an existing document must be a .docx too"
   - pm:answers.md "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "Only Word .docx files can be added."
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "Only Word .docx files can be added."
   - fe:data/docxOnly.ts "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
   - fe:data/docxOnly.ts "export function splitDocx<T extends { name: string }>(picked: T[])"
   - fe:clavia/intake/RequestPage.tsx "accept={DOCX_ACCEPT}"
@@ -79,8 +79,8 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "title = doc.title ? str(doc.title) : fname.replaceAll"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "Our revision"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "title = doc.title ? str(doc.title) : fname.replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "Our revision"
   - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
@@ -99,9 +99,9 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "that document was deleted"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "which request? give requestId (or the documentId of one of its documents)"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "nothing to add: give templateKey or file"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "that document was deleted"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "which request? give requestId (or the documentId of one of its documents)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json "nothing to add: give templateKey or file"
 ```
 
 Until 2026-11-04 this rule also refused a comparison. That half was the code's own behaviour with no
@@ -126,13 +126,14 @@ sources:
   - pm:answers.md "a comparison takes new versions and is edited like any document"
 ```
 
-**Ruled against the code.** The deployed automation still refuses it — `Legal Document | Add`
-answers in its own words and writes nothing
-(`be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_13.json "a comparison is read-only: it takes no new version"`)
-— and the PM ruled with that refusal in front of her, so the refusal is a
-gap for the developers to close, not the rule: the same shape as
-q.obj-lb-request-delete-code-soft-deletes. `f.2026-11-04-comparison-still-refused-a-new-version` in
-`prd-work/findings.md` is the row the developers work from. What the ruling did not settle is in
+**Built 2026-11-05 (LB-480).** The PM ruled with the code's refusal in front of her, and the refusal
+is gone: `Legal Document | Add` takes a new version on a comparison like on any document, and
+`Legal Document | Compare` gives a new comparison an editable doc of its own (a new document holds the
+newer side's words; a new version names the document's own doc as that version) and compares a
+comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json "a comparison is compared like any version once it has text"`).
+A comparison saved before that has no text to compare until its next version, and Compare refuses it
+saying so. The backend half of `f.2026-11-04-comparison-still-refused-a-new-version` in
+`prd-work/findings.md` is closed; the page's read-only line is the app's half. What the ruling did not settle is in
 q.legal-document-comparisons-stay-editable's answer: who may edit a comparison is the same as any
 document, and the generated redline does not regenerate — a comparison's later versions are
 whatever a person saves, the mechanics the developers'.
