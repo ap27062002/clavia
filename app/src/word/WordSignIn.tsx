@@ -7,10 +7,10 @@
 // identity providers and the same login calls, so a password, an OTP username or an SSO provider
 // (which runs in an Office dialog) all still work. Nothing typed is kept.
 //
-// Once the platform answers, the sheet shows the design's "Welcome back" beat for a moment, then
-// the pane opens where it was going.
+// Once the platform answers, the sheet shows the design's "Welcome back" while the login page
+// sends the pane on to the add-in (routes/Login.tsx, LB-484).
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import './word-signin.css'
@@ -22,9 +22,6 @@ export interface WordSignInProvider {
   iconUrl?: string
   uiConfig?: { button?: { value?: unknown } }
 }
-
-/** How long the "Welcome back" beat shows before the pane opens. */
-const DONE_MS = 700
 
 const QUILL = (
   <svg width="72" height="72" viewBox="0 0 48 48" role="img" aria-label="Clavia">
@@ -150,8 +147,8 @@ export default function WordSignIn({
   /** the platform's answer to the last try, or a failed providers read */
   error?: string
   pending: boolean
-  /** the platform said yes: show "Welcome back", then call `signedIn.open` */
-  signedIn?: { open: () => void }
+  /** the platform said yes: show "Welcome back" while the pane opens */
+  signedIn?: boolean
   onPassword: (username: string, password: string) => void
   onOtp: (username: string) => void
   onSso: (provider: WordSignInProvider) => void
@@ -167,13 +164,6 @@ export default function WordSignIn({
   // the form's provider: a password one first, else OTP (username only)
   const formKind: 'password' | 'otp' | null = passwordProvider ? 'password' : otpProvider ? 'otp' : null
   const asksPassword = formKind === 'password'
-
-  // the welcome beat, then the pane
-  useEffect(() => {
-    if (!signedIn) return
-    const timer = window.setTimeout(signedIn.open, DONE_MS)
-    return () => window.clearTimeout(timer)
-  }, [signedIn])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

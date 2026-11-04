@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { isWordPane, signInWithDialog } from "@/word/office";
-import { resolveReturnTo } from "@/routes/returnTo";
+import { resolveReturnTo, wordLanding } from "@/routes/returnTo";
 import WordSignIn from "@/word/WordSignIn";
 
 // Login route — a template translation of the UnifyApps "login" interface page.
@@ -130,10 +130,15 @@ export default function Login() {
   const login = useIdentityProviderLogin();
   const returnTo = React.useMemo(loginReturnTo, []);
   const [dialogError, setDialogError] = React.useState<string>();
-  // The Word pane's own sign-in screen (LB-424) shows a "Welcome back" beat before it opens the
-  // pane; the web page goes straight on.
+  // The Word pane's own sign-in screen (LB-424). Once signed in it shows "Welcome back" while the
+  // pane goes straight to the add-in (LB-484): no timer, which an unmounted screen would cancel,
+  // and never a page outside /word, which shows the web app inside Word.
   const wordScreen = isWordPane() && !wordDialogIdp();
-  const [wordSignedIn, setWordSignedIn] = React.useState<{ open: () => void }>();
+  const [wordSignedIn, setWordSignedIn] = React.useState(false);
+  const openWordPane = React.useCallback((url: string | undefined) => {
+    setWordSignedIn(true);
+    window.location.replace(wordLanding(url, window.location.origin, import.meta.env.BASE_URL));
+  }, []);
 
   const submitLogin = React.useCallback(
     (flow: Parameters<typeof login.mutate>[0]) => {
@@ -143,7 +148,7 @@ export default function Login() {
         setDialogError(undefined);
         signInWithDialog(wordDialogUrl(flow.identityProviderId))
           .then((signedIn) => {
-            if (signedIn) setWordSignedIn({ open: () => window.location.replace(returnTo) });
+            if (signedIn) openWordPane(returnTo);
           })
           .catch((error: Error) => setDialogError(error.message));
         return;
@@ -152,14 +157,13 @@ export default function Login() {
         // replace, not href: the login page must not stay in history, or Back after signing in
         // lands the user on it again. Matches what every matrix login page's onSuccess script does.
         onSuccess: ({ redirectUrl }) => {
-          if (!redirectUrl) return;
-          // an OTP sign-in goes on to its code page, so only a finished sign-in says "Welcome back"
-          if (wordScreen && flow.type !== "otp") setWordSignedIn({ open: () => window.location.replace(redirectUrl) });
-          else window.location.replace(redirectUrl);
+          // an OTP sign-in goes on to its code page, so only a finished sign-in opens the pane
+          if (wordScreen && flow.type !== "otp") openWordPane(redirectUrl ?? returnTo);
+          else if (redirectUrl) window.location.replace(redirectUrl);
         },
       });
     },
-    [login, returnTo, wordScreen],
+    [login, returnTo, wordScreen, openWordPane],
   );
 
   const errorMessage = isError
