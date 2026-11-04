@@ -3,7 +3,7 @@
 // status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning
 // is a legal admin's only. A legal admin is on the Legal TEAM and holds an Admin ROLE.
 import { describe, expect, it } from 'vitest'
-import { canAssign, canWorkRequest, isLegalAdmin } from '@/data/members'
+import { canAssign, canWorkRequest, isLegalAdmin, onLegalTeam, requestView } from '@/data/members'
 
 const LEGAL_TEAM = '6ae6e719bb03e47586493e1c'
 const NON_LEGAL_TEAM = '6ae6e719bb03e47586493e1d'
@@ -58,5 +58,43 @@ describe('canAssign: legal admin only', () => {
     expect(canAssign({ teamIds: [LEGAL_TEAM], roleIds: [LEGAL_ROLE] })).toBe(false)
     expect(canAssign({ teamIds: [NON_LEGAL_TEAM], roleIds: [ADMIN] })).toBe(false)
     expect(canAssign({})).toBe(false)
+  })
+})
+
+describe('onLegalTeam: the team picks the legal view or the requester view (LB-442)', () => {
+  it('is on the Legal team whatever the role', () => {
+    expect(onLegalTeam({ teamIds: [LEGAL_TEAM] })).toBe(true)
+    expect(onLegalTeam({ teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM] })).toBe(true)
+  })
+  it('is not for a Non-Legal member, a Legal role off the team, or nobody known', () => {
+    expect(onLegalTeam({ teamIds: [NON_LEGAL_TEAM] })).toBe(false)
+    expect(onLegalTeam({ teamIds: [] })).toBe(false)
+    expect(onLegalTeam({})).toBe(false)
+  })
+})
+
+describe('requestView: which view an open request draws (LB-442)', () => {
+  it('waits while the session is read, whatever it holds so far', () => {
+    expect(requestView({ loading: true, teamIds: [LEGAL_TEAM] })).toBe('wait')
+    expect(requestView({ loading: true, teamIds: [] })).toBe('wait')
+  })
+  it('is the legal view for the Legal team, also on several teams', () => {
+    expect(requestView({ loading: false, userId: 'u1', teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM] })).toBe('legal')
+  })
+  it('is the requester view for anyone else: Non-Legal, no team, or an Admin role off the team', () => {
+    expect(requestView({ loading: false, userId: 'u1', teamIds: [NON_LEGAL_TEAM] })).toBe('requester')
+    expect(requestView({ loading: false, userId: 'u1', teamIds: [] })).toBe('requester')
+    expect(requestView({ loading: false, userId: 'u1' })).toBe('requester')
+  })
+  it('still waits when no person was read and no error came: a paused read, not Non-Legal', () => {
+    expect(requestView({ loading: false, teamIds: [] })).toBe('wait')
+    expect(requestView({ loading: false })).toBe('wait')
+  })
+  it('is unknown, never Non-Legal, when the session read failed and nothing is known', () => {
+    expect(requestView({ loading: false, error: new Error('401'), teamIds: [] })).toBe('unknown')
+  })
+  it('keeps the teams already read when only a refetch failed', () => {
+    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', teamIds: [LEGAL_TEAM] })).toBe('legal')
+    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', teamIds: [NON_LEGAL_TEAM] })).toBe('requester')
   })
 })
