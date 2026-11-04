@@ -2428,10 +2428,10 @@ export default function RequestPage() {
   //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
   //     Remove is shown but not pickable, with the reason as its tooltip
   const teamNames: TeamRow[] = [
-    ...(assignee ? [{ name: assignee, role: 'Has this request', remove: 'assignee' as const }] : []),
-    ...(submitter
-      ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
-      : []),
+    // the assignee and the submitter carry no line under the name: the "Has this request" and
+    // "Asked for it" lines are gone at the PM's ask (LB-429)
+    ...(assignee ? [{ name: assignee, role: '', remove: 'assignee' as const }] : []),
+    ...(submitter ? [{ name: submitter, role: '', remove: null }] : []),
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
       .map((p) => ({
@@ -2878,8 +2878,10 @@ export default function RequestPage() {
     team: (
       <>
         <div className="rqp-people rqp-people--flat">
-          {teamNames.map((p) => (
-            <div key={p.name} className="rqp-pc">
+          {/* keyed by place as well as name: the assignee and the submitter can be one person,
+              and that name then has two rows */}
+          {teamNames.map((p, i) => (
+            <div key={`${i}:${p.name}`} className="rqp-pc">
               <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
               <span className="rqp-person-t">
                 <span className="rqp-pc-n">{p.name}</span>
