@@ -131,7 +131,6 @@ import {
   useAddLegalDocument,
   useAddRequestNote,
   useChangeDealTeam,
-  useCheckDetails,
   useDocumentVersions,
   useIntakeUpload,
   usePeople,
@@ -172,7 +171,6 @@ import {
   expectedCloseEdit,
   proposedInEdit,
   DEAL_STAGE_LABEL,
-  type CheckDetailsResult,
   type DocumentVersionRow,
   type RequestActivityRow,
   type RequestRow,
@@ -830,7 +828,6 @@ export default function RequestPage() {
   // and its handler goes through a gate set before the call starts, so a second press while the
   // first call runs is dropped rather than sent. Declared here, above the early returns.
   const teamGate = useOneAtATime()
-  const checkGate = useOneAtATime()
   const sayGate = useOneAtATime()
   const msgGate = useOneAtATime()
 
@@ -896,11 +893,6 @@ export default function RequestPage() {
   // Delete Request` refuses everyone else with the same test (Legal team + Teams by Roles Admin).
   const mayDelete = isLegalAdmin(signedIn)
 
-  // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
-  // could not test can be shown — the stored row does not keep them.
-  const { checkDetails, isPending: checking } = useCheckDetails()
-  const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
-
   /*
    * THE AI SUMMARY BOX (LB-129, LB-174) IS THE SERVER'S. `Legal Intake | Request Summary`
    * writes the intro, the points and the stored gist for the signed-in reader, and re-runs
@@ -946,14 +938,7 @@ export default function RequestPage() {
       .catch(() => {})
   }, [r?.id, summary, summaryFetching, gistStale, refreshSummary, refetchSummary])
 
-  // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
-  // instance when only the param moves, so without this a check run on one request leaves
-  // its `notChecked` labels on screen for the next one — labels belonging to a different
-  // request, under its heading, reading as its own. The row's own fields re-read and are
-  // fine; this is the one piece of per-request state the row does not carry.
-  useEffect(() => setChecked(null), [r?.id])
-
-  // AND THE DELETE DIALOG, for a worse reason than stale labels. `/intake/:requestId` keeps
+  // THE DELETE DIALOG CLOSES WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps
   // this component instance when only the param moves, so a dialog opened for one request
   // would still be standing over the next one — reading its key, and deleting it. Closing it
   // means a navigation under an open dialog loses the press, which is the right way to lose.
@@ -988,34 +973,6 @@ export default function RequestPage() {
     anchorRef.current = null
   }, [r?.id])
 
-
-  const runCheck = () => checkGate.run(runCheckOnce)
-
-  const runCheckOnce = async () => {
-    if (!r) return
-    try {
-      const result = await checkDetails({ id: r.id })
-      setChecked(result)
-      // Only refresh when the run actually wrote. On the `checkedNothing` path it wrote
-      // nothing, so there is nothing to re-read.
-      if (result.stored) refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      // THE TWO OUTCOMES MUST NOT READ ALIKE. `checkedNothing` means the run could test
-      // nothing and LEFT THE STORED LIST ALONE — so its `missing` is what was already
-      // there, and an empty one means "we could not look", not "nothing is missing".
-      // Saying "nothing is missing" there is the exact misreading the decided rule
-      // `…r.a-check-that-checked-nothing-leaves-the-list` was written to prevent.
-      toast.success(
-        result.checkedNothing
-          ? result.message || 'Nothing could be checked, so what was recorded is unchanged.'
-          : result.message ||
-              ((result.missing?.length ?? 0) === 0
-                ? 'Nothing is missing.'
-                : `${result.missing!.length} still missing.`),
-      )
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'The details could not be checked.'))
-    }
-  }
 
   /**
    * Who can be offered as a stakeholder.
@@ -1629,7 +1586,6 @@ export default function RequestPage() {
   const cp = r.counterparty_info
   const deal = r.deal_info
   const cpName = cp?.name ?? null
-  const missing = r.missing_details ?? []
 
   // a round, opened, takes the request page's place (the prototype's mxRoundPage)
   const roundDoc = openRound ? docs.find((d) => d.id === openRound.docId) : undefined
@@ -2389,44 +2345,6 @@ export default function RequestPage() {
     </div>
   )
 
-  const missingBlock = (
-    <section className="rqv">
-      <div className="rqv-hrow">
-        <h3 className="rqv-h">What legal still needs</h3>
-        {/* Check again (LB-86). The list is written by `Legal Intake | Check Details`
-            against the workspace's checklist for this request's type; before this there
-            was no way to ask for it at all. */}
-        <button
-          className="rqv-all"
-          type="button"
-          disabled={checking || checkGate.busy}
-          onClick={() => void runCheck()}
-        >
-          {checking ? 'Checking…' : 'Check again'}
-        </button>
-      </div>
-      {missing.length > 0 ? (
-        <ul className="rqp-ai-pts">
-          {/* the settings' own labels, verbatim */}
-          {missing.map((label) => (
-            <li key={label}>{label}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rqp-empty">Nothing recorded as missing.</p>
-      )}
-      {/* WHAT THE LAST CHECK COULD NOT TEST. Not missing and not satisfied — a person has
-          to look. Flattening these into the list above would report a guess as a fact, and
-          dropping them would be the silence the decided rule exists to prevent. Shown only
-          after a check, because the stored row does not keep them. */}
-      {checked?.notChecked && checked.notChecked.length > 0 && (
-        <p className="rqcv-note">
-          Not checked automatically — someone needs to look: {checked.notChecked.join(', ')}
-        </p>
-      )}
-    </section>
-  )
-
   // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
   // What its Remove can do differs, because the store keeps the three kinds apart:
   //   * a deal-team row with a `user_id` → `Change Deal Team` remove
@@ -2738,7 +2656,8 @@ export default function RequestPage() {
             </div>
           </section>
         )}
-        {missingBlock}
+        {/* No What legal still needs and no Check again (LB-426): what is still missing is the
+            AI summary's Needed point, which Request Summary writes from the stored list */}
         {recentDocs.length > 0 && (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">

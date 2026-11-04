@@ -62,7 +62,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx "<li key={label}>{label}</li>"
+  - be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json "List miss = asList(req.missing)"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "Store the missing details on the request"
 ```
 
@@ -310,11 +310,24 @@ None: this run records what legal is waiting for in words, and never writes whic
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.lb-intake-check-details.t.nothing-missing | screen.request-page.check-again | What legal still needs, and below it Nothing is missing | the same words are shown when the type has no checklist and nothing was checked at all, so a request nobody has checked reads like a request with nothing outstanding; obj-lb-request.lb-intake-check-details.r.a-check-that-checked-nothing-leaves-the-list settles that the panel must say nothing was checked instead | obj-lb-request.lb-intake-check-details.r.no-checklist-clears-what-was-there | no |
+| obj-lb-request.lb-intake-check-details.t.nothing-missing | screen.request-page.check-again | What legal still needs, and below it Nothing is missing — no longer shown: the block left the Overview tab with LB-426 | the same words were shown when the type has no checklist and nothing was checked at all, so a request nobody has checked reads like a request with nothing outstanding; obj-lb-request.lb-intake-check-details.r.a-check-that-checked-nothing-leaves-the-list settles that the panel must say nothing was checked instead | obj-lb-request.lb-intake-check-details.r.no-checklist-clears-what-was-there | no |
 | obj-lb-request.lb-intake-check-details.t.check-what-is-missing | screen.request-page.more-check | Check what is missing | the run also writes the result onto the request, so it changes the record and not only the panel | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing | no |
-| obj-lb-request.lb-intake-check-details.t.ai-summary | screen.request-page.ai-summary-toggle | AI Summary, with what is still needed from the requester inside it | the summary's own list is written when the request is made and is not the stored list this run keeps, which is why the walkthrough saw it ask for a purpose that had been given | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing | no |
+| obj-lb-request.lb-intake-check-details.t.ai-summary | screen.request-page.ai-summary-toggle | AI Summary, with what is still needed from the requester inside it | the summary's Needed point is read from the stored list this run keeps (Request Summary: "List miss = asList(req.missing)"), and since LB-426 nothing on the page runs this check again, so an item the requester gives after the request is made stays listed as needed | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing | no |
 
 ## 8. Open questions
+
+```question
+id: q.obj-lb-request-check-again-goes-with-the-block
+blocks: [obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing]
+ask: LB-426 takes the What legal still needs block off the Overview tab. Check again sits inside it and is the only control left that runs this check again. When the block goes, should Check again go too?
+options: [yes, remove both, as the prototype has neither; the check still runs once when a request is created (recommended); remove the list from Overview and move Check again into the request's menu]
+recommended: yes, remove both, as the prototype has neither; the check still runs once when a request is created
+default_if_no_answer: yes, remove both, as the prototype has neither; the check still runs once when a request is created
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option (pm:answers.md "yes, remove both, as the prototype has neither"), and what is still missing is shown in the AI summary (pm:answers.md "push this in ai summary"), which Request Summary already does as its Needed point
+```
 
 ```question
 id: q.obj-lb-request-check-details-gate
