@@ -260,6 +260,12 @@ export interface LegalDocumentVersion {
   }
   /** the live doc's revision this version froze (Save Version, Document Add) */
   revision?: number
+  /**
+   * words typed in place into this version before the next was uploaded (LB-459), kept by
+   * `Legal Document | Add` as a snapshot of the live doc: its own version number there, the
+   * revision, who typed, and when. Read with `versionEdits`.
+   */
+  edits?: unknown
   /** the editable doc's own version number for this version: none means it has no text to compare */
   docVersion?: number
   at?: number
@@ -673,6 +679,8 @@ export interface DocumentVersionRow {
   revision?: number
   /** has an editable doc behind it (`docVersion`): a side Compare can read */
   has_text?: boolean
+  /** words typed in place into this version before the next was uploaded (LB-459) */
+  edits?: VersionEdits
 }
 
 /** A reply as a card draws it. */
@@ -1729,6 +1737,43 @@ export function markdownAsPlainText(md: string): string {
 }
 
 /** Every version of the given documents, from each document's own `versions` list. */
+/** Words typed in place into a version before the next one was uploaded (LB-459). */
+export interface VersionEdits {
+  /** the live doc's own version number of the snapshot (`entityVersion` in the Doc API) */
+  docVersion: number
+  revision?: number
+  byName?: string
+  byUserId?: string
+  /** epoch ms */
+  at?: number
+}
+
+/**
+ * A version's `edits`, as `Legal Document | Add` stores it, or undefined when it has none or it
+ * cannot be read. The snapshot number has to be a whole number (it goes into an address); the
+ * rest is kept only when it is the right shape.
+ */
+export function versionEdits(raw: unknown): VersionEdits | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const e = raw as { docVersion?: unknown; revision?: unknown; by?: unknown; at?: unknown }
+  const whole = (x: unknown) =>
+    typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : typeof x === 'string' && /^\d{1,12}$/.test(x) ? Number(x) : undefined
+  const docVersion = whole(e.docVersion)
+  if (docVersion === undefined) return undefined
+  const by = e.by && typeof e.by === 'object' ? (e.by as { name?: unknown; userId?: unknown }) : {}
+  const byName = typeof by.name === 'string' && by.name.trim() ? by.name.trim().slice(0, 120) : undefined
+  const byUserId = typeof by.userId === 'string' && /^\d{1,20}$/.test(by.userId) ? by.userId : undefined
+  const revision = whole(e.revision)
+  const at = whole(e.at)
+  return {
+    docVersion,
+    ...(revision !== undefined ? { revision } : {}),
+    ...(byName ? { byName } : {}),
+    ...(byUserId ? { byUserId } : {}),
+    ...(at ? { at } : {}),
+  }
+}
+
 /** The approval waiting on a version, with who it asked at each level; undefined when none waits. */
 export function pendingApproval(v: LegalDocumentVersion): DocumentVersionRow['approval_pending'] {
   if (v.ap?.state !== 'pending') return undefined
@@ -1783,6 +1828,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           approval_pending: pendingApproval(v),
           revision: typeof v.revision === 'number' ? v.revision : undefined,
           has_text: typeof v.docVersion === 'number',
+          edits: versionEdits(v.edits),
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),

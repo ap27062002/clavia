@@ -266,7 +266,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
-**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them; that version **shall** then show "Edited in place by <name>" and **shall** open and compare as "v<n> with edits". Not built yet.
+**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" in the version menu and **shall** open, read only, as "v<n> with edits". Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
 
 ```rule
 id: legal-document.edit-in-place.r.typed-text-stays-on-its-version
@@ -282,6 +282,42 @@ proofs: []
 sources:
   - pm:answers.md "no new version for the edit but it should save it for that edit"
   - pm:answers.md "the typed text is stored on the version it was typed into, no new version"
+```
+
+#### legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload · When the typed words cannot be kept, the upload
+**If** the snapshot of the typed words fails while a new version is uploaded, **then the system shall** do what q.legal-document-typed-text-snapshot-fails decides. The build plans to let the upload go through and say that the typed words were not kept. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload
+ears: unwanted
+uses: [legal-document.f.versions]
+cases: [call-fails]
+states: [legal-document.s.live]
+status: unknown
+decision: none
+questions: [q.legal-document-typed-text-snapshot-fails]
+examples: [legal-document.edit-in-place.x.the-snapshot-fails]
+proofs: []
+sources:
+  - pm:answers.md "no new version for the edit but it should save it for that edit"
+```
+
+#### legal-document.edit-in-place.r.compare-with-edits · "v<n> with edits" in Compare
+**When** a person opens Compare on a document whose version holds words typed in place, **the system shall** do what q.legal-document-compare-with-edits decides. Not in the first build of legal-document.edit-in-place.r.typed-text-stays-on-its-version; a follow-up.
+
+```rule
+id: legal-document.edit-in-place.r.compare-with-edits
+ears: event
+uses: [legal-document.f.versions]
+cases: [copy]
+states: [legal-document.s.live]
+status: unknown
+decision: none
+questions: [q.legal-document-compare-with-edits]
+examples: [legal-document.edit-in-place.x.compare-offers-the-edits]
+proofs: []
+sources:
+  - pm:answers.md "also show here compare take reference form clavia main"
 ```
 
 #### legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval · Leaving after editing a version that waits for approval asks whether to restart it
@@ -483,7 +519,34 @@ when: Roger uploads v5 from the counterparty
 then:
   - the version menu ends at v5; no other version was added
   - v4 shows "Edited in place by Ana"
-  - read back: opening v4 shows "three years", and Compare offers "v4 with edits"
+  - read back: opening v4 as "v4 with edits" shows "three years", read only
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.the-snapshot-fails
+rules: [legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - Ana changed "two years" to "three years" in v4 in place
+when: Roger uploads v5, and the snapshot of v4's typed words fails
+then:
+  - what happens waits on q.legal-document-typed-text-snapshot-fails; the planned build adds v5 and says the typed words were not kept
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.compare-offers-the-edits
+rules: [legal-document.edit-in-place.r.compare-with-edits]
+case: copy
+states: [legal-document.s.live]
+given:
+  - v4 shows "Edited in place by Ana", and v5 was uploaded after it
+when: Ana opens Compare
+then:
+  - whether "v4 with edits" can be picked waits on q.legal-document-compare-with-edits
+  - read back: Compare's list of versions shows whether "v4 with edits" is offered
 proof: none
 ```
 
@@ -553,6 +616,7 @@ are never sent words that changed under them.
 | legal-document.edit-in-place.t.clash | screen.request-page.live-doc-clash | "Someone else changed a paragraph you were editing. Your words are still on the page." with Use theirs and Keep mine | Keep mine writes over the other person's words; Use theirs drops this person's | legal-document.edit-in-place.r.a-clash-asks-whose-words-stay | yes |
 | legal-document.edit-in-place.t.lost | screen.request-page.live-doc | "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost." or "This document was deleted while you were editing, so the words typed since the last save are lost." | the page stops taking typing; the words are not kept | legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost | yes |
 | legal-document.edit-in-place.t.restart-approval | screen.request-page.restart-approval-prompt | "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it | Restart approval withdraws the waiting ask, telling the approvers, then asks the same people again on the same version; Keep it changes nothing | legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval | no |
+| legal-document.edit-in-place.t.edited-in-place | screen.request-page.version-menu-item | "Edited in place by <name>" under a version whose typed words were kept, and "v<n> with edits" when it is opened | the version's number is unchanged; "v<n> with edits" shows the kept words, read only | legal-document.edit-in-place.r.typed-text-stays-on-its-version | no |
 | legal-document.edit-in-place.t.read-only | screen.request-page.read-only-reason | the reason line, such as "Only the legal team edits this document." | nothing can be typed into the version on show | legal-document.edit-in-place.r.a-read-only-document-says-why | yes |
 
 ## 8. Open questions
@@ -716,6 +780,32 @@ recommended: ask it the next time they open that request
 default_if_no_answer: wait
 door: one-way
 who: the PM, relayed by Vinay Khatri
+status: open
+level: edge
+```
+
+```question
+id: q.legal-document-typed-text-snapshot-fails
+blocks: [legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload]
+ask: Before an upload replaces the text, the words typed in place are kept on their version. If keeping them fails, what happens to the upload?
+options: [the upload goes through and the page says the typed words were not kept (recommended); the upload is refused until the words can be kept]
+recommended: the upload goes through and the page says the typed words were not kept
+default_if_no_answer: wait
+door: one-way
+who: the PM, relayed by Vinay Khatri
+status: open
+level: edge
+```
+
+```question
+id: q.legal-document-compare-with-edits
+blocks: [legal-document.edit-in-place.r.compare-with-edits]
+ask: Can a version's kept in-place words, "v<n> with edits", be picked in Compare?
+options: [yes, as a side of its own in Compare (recommended); no, it is only opened to read]
+recommended: yes, as a side of its own in Compare
+default_if_no_answer: no, it is only opened to read
+door: two-way
+who: the PM, Vinay Khatri
 status: open
 level: edge
 ```

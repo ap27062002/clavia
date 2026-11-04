@@ -1414,7 +1414,8 @@ export function useDocApi() {
 
   const callDoc = useCallback(
     async (input: LegalDocumentDocApiInput): Promise<Record<string, unknown>> => {
-      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops))?$/.test(input.path)) {
+      // the doc, its outline, its ops, or one saved snapshot of it (LB-459: `snapshot?entityVersion=<n>`)
+      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops)|\/snapshot\?entityVersion=\d{1,12})?$/.test(input.path)) {
         throw new Error('That is not a document address the app reads or writes.')
       }
       const envelope = await mutateAsync({

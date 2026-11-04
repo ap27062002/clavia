@@ -29,6 +29,8 @@ export interface DocVersion {
   revision?: number
   /** has text Compare can read (an editable doc version behind it) */
   hasText?: boolean
+  /** words typed in place into this version before the next was uploaded, kept as a snapshot (LB-459) */
+  edits?: { docVersion: number; revision?: number; byName?: string; at?: number }
 }
 
 export interface IntakeDocument {
