@@ -21,8 +21,10 @@
 }
 
 .msg-user .msg-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 8px; width: auto; max-width: min(100%, 536px); }
+/* two to a row whenever two can be 180px, each half the row up to 264px; one to a row below
+   368px (--sent-file-max, clavia.css, shared with the copilot's sent files) (LB-488) */
 .msg-user .msg-file {
-  display: flex; align-items: center; gap: 8px; flex: 0 1 264px; width: 264px; min-width: 0; max-width: 100%; height: 48px; padding: 8px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; flex: 1 1 180px; width: 264px; min-width: 0; max-width: var(--sent-file-max); height: 48px; padding: 8px; box-sizing: border-box;
   border: 1px solid #F2F0EE; border-radius: 12px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .msg-user .msg-file:hover { background: #F7F5F3; }
