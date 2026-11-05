@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb754b03b6cd105ecc1f68",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb754b03b6cd105ecc1f68",
+  "version": 2,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6aeb754b03b6cd105ecc1f68"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1793815883631,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1793819853503,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb84cd03b6cd105ecf34d8",
+      "deploymentNotes": "Round 5c: one call; the handler books the second look itself",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 2
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_bUVwK",
+        "id": "next@n_bUVwK@n_m08Xg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m08Xg",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb754b03b6cd105ecc1f68",
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793819853504,
+    "lcName": "legal intake | docusign event | edited inside docusign",
+    "modifiedTime": 1793819853504,
+    "name": "Legal Intake | DocuSign Event | edited inside DocuSign",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_document_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_UOXtu-1",
+        "id": "n_bUVwK",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "envelope-corrected"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: edited inside DocuSign",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_UOXtu-1",
+        "id": "n_m08Xg",
+        "index": 2,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_bUVwK.outputs.data.envelopeId }}",
+            "event": "{{ n_bUVwK.outputs.event }}",
+            "eventAt": "{{ n_bUVwK.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back (the second look follows by itself)",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 86416,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 2
+  }
+}

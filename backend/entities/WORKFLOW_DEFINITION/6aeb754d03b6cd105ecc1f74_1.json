@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb754d03b6cd105ecc1f74",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb754d03b6cd105ecc1f74",
+  "version": 1,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6aeb754d03b6cd105ecc1f74"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1793815885436,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793818398042,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb7f1d495c9b5be3c4cb33",
+      "deploymentNotes": "Round 5: passes DocuSign's event time, so a read made after it covers it",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_URKNM",
+        "id": "next@n_URKNM@n_uPDWF",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uPDWF",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uPDWF",
+        "id": "next@n_uPDWF@n_BEW1y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_BEW1y",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb754d03b6cd105ecc1f74",
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793818398043,
+    "lcName": "legal intake | docusign event | everyone signed",
+    "modifiedTime": 1793818398043,
+    "name": "Legal Intake | DocuSign Event | everyone signed",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_document_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_7IX5k-1",
+        "id": "n_URKNM",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "envelope-completed"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: everyone signed",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_7IX5k-1",
+        "id": "n_uPDWF",
+        "index": 2,
+        "inputs": {
+          "duration": 1,
+          "unit": "MINUTES"
+        },
+        "skip": false,
+        "subTitle": "Delay",
+        "title": "Wait a minute for the last signature",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_7IX5k-1",
+        "id": "n_BEW1y",
+        "index": 3,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_URKNM.outputs.data.envelopeId }}",
+            "event": "{{ n_URKNM.outputs.event }}",
+            "eventAt": "{{ n_URKNM.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 86416,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 1
+  }
+}

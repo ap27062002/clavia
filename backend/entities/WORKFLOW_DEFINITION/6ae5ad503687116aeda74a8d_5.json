@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae5ad503687116aeda74a8d",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5ad503687116aeda74a8d",
-  "version": 4,
-  "cachedAt": "2026-11-04T07:36:00.037Z",
-  "source": "LB-286 signing",
+  "version": 5,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6ae5ad503687116aeda74a8d"
@@ -14,14 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793437008433,
     "deleted": false,
-    "deployedVersion": 5,
+    "deployedVersion": 6,
     "deploymentState": {
-      "deployedAt": 1793447893902,
+      "deployedAt": 1793818421894,
       "deployedBy": 86416,
-      "deployedDefinitionId": "6ae5d7d5bd879d192034aa2a",
+      "deployedDefinitionId": "6aeb7f35ad938653b043c422",
+      "deploymentNotes": "Round 5: every hour instead of every 15 minutes: the backstop for a missed DocuSign webhook (DocuSign Connect events drive the updates)",
       "status": "DEPLOYED",
-      "version": 5,
-      "workflowVersion": 4
+      "version": 6,
+      "workflowVersion": 5
     },
     "description": "Every 15 minutes, reads back the DocuSign envelopes of every request with a signature request out (Legal Intake | DocuSign op sync): who signed, a decline, and DocuSign's signed PDF once complete.",
     "edges": [
@@ -85,9 +86,9 @@
     "id": "6ae5ad503687116aeda74a8d",
     "lastModifiedBy": 86416,
     "lastPlatformUpdateBy": 86416,
-    "lastPlatformUpdateOn": 1793447893903,
+    "lastPlatformUpdateOn": 1793818421896,
     "lcName": "legal intake | docusign sync",
-    "modifiedTime": 1793447893903,
+    "modifiedTime": 1793818421896,
     "name": "Legal Intake | DocuSign Sync",
     "nodes": [
       {
@@ -106,14 +107,14 @@
           "cron": "INTERVAL",
           "sequential": true,
           "maxWaitTime": 30,
-          "interval": 15,
+          "interval": 60,
           "runtimeType": "IN_MEMORY",
           "sequentialRunTimeUnit": "MINUTES",
           "frequency": "MINUTES"
         },
         "skip": false,
         "subTitle": "Schedule",
-        "title": "Every 15 minutes",
+        "title": "Every hour (backstop for the DocuSign webhooks)",
         "trigger": {
           "type": "SCHEDULED"
         },
@@ -375,7 +376,6 @@
       }
     },
     "standard": false,
-    "version": 4,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 5
   }
 }

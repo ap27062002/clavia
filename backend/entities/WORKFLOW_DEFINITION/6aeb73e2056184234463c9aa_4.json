@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb73e2056184234463c9aa",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb73e2056184234463c9aa",
+  "version": 4,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6aeb73e2056184234463c9aa"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793815522816,
+    "deleted": false,
+    "deployedVersion": 5,
+    "deploymentState": {
+      "deployedAt": 1793819852207,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb84cc03a4380110e9aa19",
+      "deploymentNotes": "Round 5c: after a read that finds an envelope edited inside DocuSign and not yet voided, book its second look 16 minutes later (robust to a late scheduler)",
+      "status": "DEPLOYED",
+      "version": 5,
+      "workflowVersion": 4
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_yxEs5",
+        "id": "next@n_yxEs5@n_8ehdw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8ehdw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8ehdw",
+        "id": "next@n_8ehdw@n_9lADb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9lADb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9lADb",
+        "id": "next@n_9lADb@n_x3Fv1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x3Fv1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x3Fv1",
+        "id": "next@n_x3Fv1@n_iHphj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iHphj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iHphj",
+        "id": "if@n_iHphj@n_PxjXD",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_PxjXD",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_iHphj",
+        "id": "next@n_iHphj@n_ZC6IM",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ZC6IM",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_next",
+        "id": "next@n_next@n_when",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_when",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_when",
+        "id": "if@n_when@n_sched",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sched",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_when",
+        "id": "next@n_when@n_qD19U",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qD19U",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sched",
+        "id": "next@n_sched@n_stopSch",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopSch",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_PxjXD",
+        "id": "next@n_PxjXD@n_after",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_after",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_after",
+        "id": "next@n_after@n_next",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_next",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb73e2056184234463c9aa",
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793819852208,
+    "lcName": "legal intake | docusign event",
+    "modifiedTime": 1793819852208,
+    "name": "Legal Intake | DocuSign Event",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IscF2-1",
+        "id": "n_yxEs5",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "envelopeId": {
+                "type": "string"
+              },
+              "read": {
+                "type": "string",
+                "title": "Read DocuSign now",
+                "description": "true when this call read DocuSign"
+              },
+              "seenAt": {
+                "type": "integer",
+                "title": "Looked at",
+                "description": "ms: the read that covers this event, or when the deferred read is due"
+              },
+              "seenAtIso": {
+                "type": "string",
+                "title": "Looked at (ISO)"
+              },
+              "next": {
+                "type": "string",
+                "title": "Read scheduled for",
+                "description": "ISO time of the one read scheduled for this envelope, if any"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dsEnvelopeId"
+            ],
+            "properties": {
+              "dsEnvelopeId": {
+                "type": "string",
+                "title": "DocuSign envelope id",
+                "description": "data.envelopeId of DocuSign's Connect event"
+              },
+              "event": {
+                "type": "string",
+                "title": "DocuSign event",
+                "description": "e.g. recipient-completed, envelope-voided"
+              },
+              "eventAt": {
+                "type": "string",
+                "title": "When DocuSign sent it",
+                "description": "generatedDateTime of DocuSign's Connect event, or ms; a read made after it has already seen the event"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "From a DocuSign event",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IscF2-1",
+        "id": "n_8ehdw",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (automation ids)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IscF2-1",
+        "id": "n_9lADb",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties.envelopes.docusign.envelopeId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_yxEs5.outputs.dsEnvelopeId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "sortBy": [
+            {
+              "field": "mTm",
+              "order": "DESC"
+            }
+          ],
+          "page": {
+            "limit": 2,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request with this DocuSign envelope",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IscF2-1",
+        "id": "n_x3Fv1",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "any": {
+                "type": "string",
+                "title": "any"
+              },
+              "read": {
+                "type": "string",
+                "title": "read"
+              },
+              "requestId": {
+                "type": "string",
+                "title": "requestId"
+              },
+              "envId": {
+                "type": "string",
+                "title": "envId"
+              },
+              "eventAt": {
+                "type": "string",
+                "title": "eventAt"
+              },
+              "seenAt": {
+                "type": "integer",
+                "title": "seenAt"
+              },
+              "seenAtIso": {
+                "type": "string",
+                "title": "seenAtIso"
+              },
+              "why": {
+                "type": "string",
+                "title": "why"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "objects": {
+                "type": "array",
+                "title": "objects",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "dsId": {
+                "type": "string",
+                "title": "dsId"
+              },
+              "eventAt": {
+                "type": "string",
+                "title": "eventAt"
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request and our envelope that hold this DocuSign envelope; one from outside Clavia (the DocuSign account is shared)\n// matches none and is left alone. A read made after DocuSign sent this event has seen what it says: nothing to do\nString dsId = str(binding.hasVariable('dsId') ? binding.getVariable('dsId') : null)\ndef toMs = { Object v -> if (v instanceof Number) return ((Number) v).longValue()\n    String t = str(v); if (t ==~ /\\d{10,}/) return Long.parseLong(t)\n    try { return java.time.Instant.parse(t).toEpochMilli() } catch (Exception ignored) { return nowMs() } }\nlong evAt = toMs(binding.hasVariable('eventAt') ? binding.getVariable('eventAt') : null)\nMap hit = [:]\nif (dsId) asList(binding.hasVariable('objects') ? binding.getVariable('objects') : null).collect { asMap(it) }.find { Map o ->\n    Map e = asList(asMap(o.properties).envelopes).collect { asMap(it) }.find { str(asMap(it.docusign).envelopeId) == dsId }\n    if (e) hit = [requestId: str(o.id), envId: str(e.id), last: num(asMap(e.docusign).readAt)]\n    e != null }\n// 5 seconds for DocuSign's clock against ours\nboolean covered = hit && hit.last != null && (hit.last as long) >= evAt + 5000L\nlong seen = covered ? (hit.last as long) : 0L\nreturn [any: hit ? 'true' : 'false', read: (hit && !covered) ? 'true' : 'false', requestId: str(hit.requestId), envId: str(hit.envId),\n        eventAt: java.time.Instant.ofEpochMilli(evAt).toString(), seenAt: seen, seenAtIso: seen ? java.time.Instant.ofEpochMilli(seen).toString() : '',\n        why: !hit ? 'not a Clavia envelope: nothing to do' : (covered ? 'DocuSign was read after this event: nothing to do' : '')]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "objects": "{{ n_9lADb.outputs.objects }}",
+            "dsId": "{{ n_yxEs5.outputs.dsEnvelopeId }}",
+            "eventAt": "{{ n_yxEs5.outputs.eventAt }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Our envelope for it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IscF2-1",
+        "id": "n_iHphj",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_x3Fv1.outputs.result.read }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A Clavia envelope not read since?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_iHphj@_IscF2-1@y",
+        "id": "n_PxjXD",
+        "index": 6,
+        "inputs": {
+          "automationId": "{{ n_8ehdw.outputs.objects[0].properties.automationIds.docusign }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "requestId": "{{ n_x3Fv1.outputs.result.requestId }}",
+            "op": "sync",
+            "envelopeId": "{{ n_x3Fv1.outputs.result.envId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Read this envelope back from DocuSign",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_when@n_iHphj@_IscF2-1@y@n",
+        "id": "n_qD19U",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "requestId": "{{ n_x3Fv1.outputs.result.requestId }}",
+            "envelopeId": "{{ n_x3Fv1.outputs.result.envId }}",
+            "ok": "{{ n_PxjXD.outputs.ok }}",
+            "error": "{{ n_PxjXD.outputs.error }}",
+            "read": "{{ n_next.outputs.result.read }}",
+            "seenAt": "{{ n_next.outputs.result.seenAt }}",
+            "seenAtIso": "{{ n_next.outputs.result.seenAtIso }}",
+            "next": ""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iHphj@_IscF2-1@n",
+        "id": "n_ZC6IM",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "requestId": "{{ n_x3Fv1.outputs.result.requestId }}",
+            "envelopeId": "{{ n_x3Fv1.outputs.result.envId }}",
+            "ok": true,
+            "error": "{{ n_x3Fv1.outputs.result.why }}",
+            "read": "false",
+            "seenAt": "{{ n_x3Fv1.outputs.result.seenAt }}",
+            "seenAtIso": "{{ n_x3Fv1.outputs.result.seenAtIso }}",
+            "next": ""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iHphj@_IscF2-1@y",
+        "id": "n_next",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "schedule": {
+                "type": "string",
+                "title": "schedule"
+              },
+              "at": {
+                "type": "string",
+                "title": "at"
+              },
+              "read": {
+                "type": "string",
+                "title": "read"
+              },
+              "seenAt": {
+                "type": "integer",
+                "title": "seenAt"
+              },
+              "seenAtIso": {
+                "type": "string",
+                "title": "seenAtIso"
+              },
+              "eventAt": {
+                "type": "string",
+                "title": "eventAt"
+              },
+              "event": {
+                "type": "string",
+                "title": "event"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "sync": {
+                "type": "object",
+                "title": "sync",
+                "additionalProperties": true
+              },
+              "envId": {
+                "type": "string",
+                "title": "envId"
+              },
+              "request": {
+                "type": "object",
+                "title": "request",
+                "additionalProperties": true
+              },
+              "eventAt": {
+                "type": "string",
+                "title": "eventAt"
+              },
+              "event": {
+                "type": "string",
+                "title": "event"
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign was read for this envelope in the last 16 minutes: one read for it when they end. An envelope found edited\n// inside DocuSign and not yet voided gets its second look (S-27) one read later, whoever made the first look and however\n// late the scheduler ran it. One schedule per envelope: a later event replaces it, and that one read covers both\nlong GAP = 16 * 60000L\nMap res = asMap(binding.hasVariable('sync') ? binding.getVariable('sync') : null)\nString envId = str(binding.hasVariable('envId') ? binding.getVariable('envId') : null)\nMap dd = asList(res.deferred).collect { asMap(it) }.find { str(it.envId) == envId } ?: [:]\nMap rq = asMap(binding.hasVariable('request') ? binding.getVariable('request') : null)\nMap e = asList(asMap(rq.properties).envelopes).collect { asMap(it) }.find { str(it.id) == envId } ?: [:]\nMap k = asMap(e.docusign)\nDouble after = num(dd.readAfter), rd = num(k.readAt)\nboolean second = !dd && str(e.state) == 'out' && num(k.editedAt) != null && !k.voidTriedAt && rd != null\nlong at = after != null ? Math.max((after as long) + 5000L, nowMs() + 5000L) :\n    (second ? Math.max((rd as long) + GAP + 5000L, nowMs() + 5000L) : 0L)\nboolean read = (res.ok == true || str(res.ok) == 'true') && (num(res.synced) ?: 0d) > 0 && after == null\nlong seen = read ? nowMs() : 0L\nString ev = second ? java.time.Instant.ofEpochMilli((rd as long) + 1000L).toString() : str(binding.hasVariable('eventAt') ? binding.getVariable('eventAt') : null)\nreturn [schedule: at ? 'true' : 'false', at: at ? java.time.Instant.ofEpochMilli(at).toString() : '', read: read ? 'true' : 'false',\n        seenAt: seen, seenAtIso: seen ? java.time.Instant.ofEpochMilli(seen).toString() : '', eventAt: ev,\n        event: second ? 'second look at an envelope edited inside DocuSign' : str(binding.hasVariable('event') ? binding.getVariable('event') : null)]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "sync": "{{ n_PxjXD.outputs }}",
+            "envId": "{{ n_x3Fv1.outputs.result.envId }}",
+            "request": "{{ n_after.outputs }}",
+            "eventAt": "{{ n_x3Fv1.outputs.result.eventAt }}",
+            "event": "{{ n_yxEs5.outputs.event }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "When to read it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iHphj@_IscF2-1@y",
+        "id": "n_when",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_next.outputs.result.schedule }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Read it later?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 669,
+          "resourceName": "callables_schedule_a_callable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_when@n_iHphj@_IscF2-1@y@y",
+        "id": "n_sched",
+        "index": 11,
+        "inputs": {
+          "automation_id": "{{ __RUN__.outputs.workflowId }}",
+          "schedule_method": {
+            "schedule_type": "ONE_TIME",
+            "setup_config": {
+              "start_time": "{{ n_next.outputs.result.at }}",
+              "timezone": "UTC"
+            }
+          },
+          "runtimeConnections": {},
+          "infinite_retries": false,
+          "cancel_existing": true,
+          "runtimeType": "DEFAULT",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_yxEs5.outputs.dsEnvelopeId }}",
+            "event": "{{ n_next.outputs.result.event }}",
+            "eventAt": "{{ n_next.outputs.result.eventAt }}"
+          },
+          "schedule_name": "clavia_docusign_{{ n_yxEs5.outputs.dsEnvelopeId }}",
+          "version": "-1"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "One read when the 16 minutes end",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_when@n_iHphj@_IscF2-1@y@y",
+        "id": "n_stopSch",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "requestId": "{{ n_x3Fv1.outputs.result.requestId }}",
+            "envelopeId": "{{ n_x3Fv1.outputs.result.envId }}",
+            "ok": true,
+            "error": "",
+            "read": "false",
+            "seenAt": "{{ n_next.outputs.result.seenAt }}",
+            "seenAtIso": "{{ n_next.outputs.result.seenAtIso }}",
+            "next": "{{ n_next.outputs.result.at }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iHphj@_IscF2-1@y",
+        "id": "n_after",
+        "index": 13,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_x3Fv1.outputs.result.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request after the read",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": 86416,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 4
+  }
+}
