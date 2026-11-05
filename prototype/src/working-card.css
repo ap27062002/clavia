@@ -1,0 +1,65 @@
+/* ------------------------------------------------------------------
+   The working card (working-card.js) — one look for every wait.
+   Translated from the PM's artifact into the house system: tokens.css
+   colours and type, the document panel's own card shadow, the greens
+   and ambers the step markers already use elsewhere (modules.css).
+------------------------------------------------------------------ */
+
+.wc-card {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px #ECE9E3, 0 12px 30px -22px rgba(20, 20, 19, .3);
+  padding: 22px 24px 20px;
+  display: grid;
+  gap: 14px;
+  font-family: var(--font);
+  text-align: left;
+  transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
+}
+.wc-card.wc-leaving { opacity: 0; transform: translateY(4px); }
+
+/* head: the quill, the title, the inputs in full */
+.wc-head { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 3px 12px; align-items: start; }
+.wc-mark { width: 22px; height: 22px; margin-top: 1px; }
+.wc-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.wc-sub { grid-column: 2; font-size: 12.5px; color: var(--text-soft); overflow-wrap: anywhere; }
+
+/* the steps: pending (dashed), active (turning ring), done (green tick
+   with its detail after the dot), failed (red, with what to do) */
+.wc-steps { list-style: none; margin: 0; padding: 0 0 0 34px; display: grid; gap: 10px; }
+.wc-step { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 13px; color: var(--text); }
+.wc-lbl { overflow-wrap: anywhere; }
+.wc-m { color: var(--text-soft); }
+.wc-step.is-pending .wc-lbl { color: var(--text-faint); }
+.wc-step.is-failed .wc-lbl { color: #B4483C; }
+.wc-ic-slot { display: grid; place-items: center; }
+.wc-ic { width: 16px; height: 16px; margin-top: 1px; }
+.wc-step.is-done .wc-ic-slot { color: #2F8A55; }
+.wc-step.is-active .wc-ic-slot { color: #C28A1E; }
+.wc-step.is-pending .wc-ic-slot { color: #CFCAC2; }
+.wc-step.is-failed .wc-ic-slot { color: #B4483C; }
+.wc-note { grid-column: 2; font-size: 12px; color: var(--text-soft); }
+.wc-note.is-bad { color: #B4483C; }
+
+.wc-spin { animation: wc-spin .9s linear infinite; transform-origin: 50% 50%; }
+@keyframes wc-spin { to { transform: rotate(360deg); } }
+
+/* a failure offers Try again and Close, in the house buttons */
+.wc-actions { display: flex; gap: 8px; padding-left: 34px; }
+
+/* the spaces it sits in centre it on their own background */
+.rqp-page.is-wc, .rqp-scroll.is-wc { background: none !important; box-shadow: none !important; min-height: 0; padding: 0; }
+.rqp-scroll.is-wc { display: flex; align-items: center; justify-content: center; }
+.rqp-page.is-wc { display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; }
+.rqart .wc-card { margin-top: 10vh; }
+.rqart-wc { display: grid; justify-items: center; align-items: start; padding: 24px 16px; }
+.rq-wc { width: 100%; display: grid; justify-items: center; }
+.rqp-ai-body .wc-card { box-shadow: none; padding: 6px 2px 10px; width: 100%; }
+.rqg-tbl .wc-card { box-shadow: none; padding: 14px 4px; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-spin { animation: none; }
+  .wc-card { transition: none; }
+}
