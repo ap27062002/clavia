@@ -1,4 +1,4 @@
-import type { PlaybookClause } from '../types'
+import type { PlaybookClause, PlaybookWording } from '../types'
 import type { ReviewClause, WordingOption } from './reviewClauses'
 import { STARTING_POSITION_LABEL } from '../labels'
 import { positionOptionLabels } from './positionLabels'
@@ -26,28 +26,35 @@ function slotOrder(label: string | undefined): number {
  *
  * With no wording of its own (LB-247) it takes them all, starting position first. With one or
  * more of its own (LB-263) it keeps them, the analysis's first still the one shown, and adds the
- * playbook's wordings for every place the analysis did not fill: the reference add-in's picker
- * reads Starting Position, Fallback 1 … Fallback N, and 55% of the analysis's yellow and red
- * clauses carried a single wording, so their cards had no picker at all. A wording the document
- * already reads, or one already on offer, is left out. Any other clause comes back as it was.
+ * playbook's wording (drafted, else the position itself) for every place the analysis did not
+ * fill: the reference add-in's picker reads Starting Position, Fallback 1 … Fallback N, and 55%
+ * of the analysis's yellow and red clauses carried a single wording, so their cards had no picker
+ * at all. A wording the document already reads, or one already on offer, is left out. Any other
+ * clause comes back as it was.
  */
 export function withPlaybookOptions(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
   const isOffWording = clause.position === 'fallback' || clause.position === 'unacceptable'
   if (!isOffWording) return clause
-  const wordings = matchPlaybookClause(playbookClauses, clause)?.wordings ?? []
-  const drafted: WordingOption[] = wordings
-    .filter((wording) => !clause.clauseText || !sameWording(wording.wording, clause.clauseText))
-    .map((wording, index) => ({
-      id: `playbook-${String(index)}`,
-      position: wording.position,
-      label: wording.label,
-      wording: wording.wording,
-    }))
+  const playbookClause = matchPlaybookClause(playbookClauses, clause)
+  // a wording the document already reads is not a change to offer
+  const toOptions = (wordings: PlaybookWording[] | undefined): WordingOption[] =>
+    (wordings ?? [])
+      .filter((wording) => !clause.clauseText || !sameWording(wording.wording, clause.clauseText))
+      .map((wording, index) => ({
+        id: `playbook-${String(index)}`,
+        position: wording.position,
+        label: wording.label,
+        wording: wording.wording,
+      }))
 
   if (clause.options.length === 0) {
+    const drafted = toOptions(playbookClause?.wordings)
     if (drafted.length === 0) return clause
     return { ...clause, options: drafted, optionId: drafted[0].id, hideSuggestion: false }
   }
+
+  // every place the playbook has: its drafted language, else the position as written (LB-263)
+  const drafted = toOptions(playbookClause?.places ?? playbookClause?.wordings)
 
   // the places the analysis already filled, named as the picker names them
   const own = positionOptionLabels(clause.options)

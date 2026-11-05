@@ -38,7 +38,12 @@ const POSITION_BY_VERDICT: Record<string, CountedPosition> = {
   walkaway: 'unacceptable',
 }
 
-/** Where an option's wording lands (`lands`), or its key, in the pane's words. */
+/**
+ * Where an option's wording lands (`lands`), else its key, else its label, in the pane's words.
+ * "LB | review.analyse_document" keys its one option `suggested` and says where it lands only in
+ * the label ("Preferred", "Fallback"), so without the label a fallback read as the starting
+ * position and took the picker's "Starting Position" place (LB-263).
+ */
 const POSITION_BY_OPTION: Record<string, CountedPosition> = {
   ...POSITION_BY_VERDICT,
   starting: 'preferred',
@@ -100,7 +105,14 @@ const sameWording = (left: string, right: string) =>
   left.replace(/\s+/g, ' ').trim().toLowerCase() === right.replace(/\s+/g, ' ').trim().toLowerCase()
 
 function optionPosition(option: ClauseOption | undefined, fallback: CountedPosition): CountedPosition {
-  return lookUp(POSITION_BY_OPTION, option?.lands) ?? lookUp(POSITION_BY_OPTION, option?.key) ?? fallback
+  return (
+    lookUp(POSITION_BY_OPTION, option?.lands) ??
+    lookUp(POSITION_BY_OPTION, option?.key) ??
+    lookUp(POSITION_BY_OPTION, option?.label) ??
+    // a numbered fallback ("Fallback 2") is a fallback too
+    (/^fallback\s*\d+$/i.test(asText(option?.label).trim()) ? 'fallback' : undefined) ??
+    fallback
+  )
 }
 
 /**

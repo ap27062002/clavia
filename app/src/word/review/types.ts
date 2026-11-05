@@ -131,4 +131,10 @@ export interface PlaybookClause {
    * for a clause the analysis wrote no wording for. Absent when the playbook drafted none.
    */
   wordings?: PlaybookWording[]
+  /**
+   * Every place the position picker can offer, starting position first, then each fallback by
+   * its own number: the drafted wording where there is one, else the position as the playbook
+   * writes it (LB-263). Absent when the clause has no position at all.
+   */
+  places?: PlaybookWording[]
 }
