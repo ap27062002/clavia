@@ -7,7 +7,7 @@
 // What a thread can DO is ChargePoint UAT's (dec.2026-11-02.playbook-comments-follow-chargepoint),
 // so the intake features it has not got are switched off on the shared parts, not added:
 //   * no @mentions and no Assign to (`mentions={false}`)
-//   * no Reopen (`canReopen={false}`); Resolve for anyone who may comment
+//   * Resolve and Reopen for anyone who may comment (Reopen: LB-498, Apoorva on the ticket)
 //   * Open and Resolved only (a reply moves nothing), and Mine in the assignee filter's place
 //   * Edit and Delete on your own words only; Send to Clavia on the ⋯ for the owner alone
 //   * a thread whose clause or words are gone stays, "The spot this was left on has changed"
@@ -234,14 +234,14 @@ export function PlaybookCommentsPane({
           onOpen={() => setFocusId(t.id)}
           onReply={(text) => void attempt(replyGate, () => act.reply(t.id, text), 'The reply was not saved.')}
           onResolve={() => void attempt(statusGate, () => act.resolve(t.id), 'The thread was not resolved.')}
-          onReopen={() => undefined}
+          onReopen={() => void attempt(statusGate, () => act.reopen(t.id), 'The thread was not reopened.')}
           editing={editGate.busy}
           onEdit={(text) => attempt(editGate, () => act.edit(t.id, text), 'The comment was not changed.')}
           onEditReply={(replyId, text) => attempt(editGate, () => act.editReply(t.id, replyId, text), 'The reply was not changed.')}
           onDelete={() => setDeleting(t)}
           canReply={canComment}
           canChangeStatus={canComment}
-          canReopen={false}
+          canReopen={canComment}
           mentions={false}
           onSend={canComment && isOwner ? () => onSendToClavia(brief(t)) : undefined}
         />

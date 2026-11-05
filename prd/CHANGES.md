@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-06: chg.2026-11-06.lb-498-reopen-playbook-thread — a resolved thread on a playbook can be reopened, by anyone who can comment on it, as Apoorva Ankit chose on LB-498 (dec.2026-11-06.playbook-threads-can-reopen); "Legal Playbook | Comments" v3 has the op.
 - 2026-11-05: the editor stays while a document is open in Word — the request page no longer swaps a legal reader's editor for the uploaded file during a Word session, which read as the editor disappearing on coming back from Word (LB-507); this closes the lock half of legal-document.edit-in-place.r.word-and-the-page-edit-at-once (f.2026-11-05-page-still-read-only-while-in-word), and the merge half stays open (f.2026-11-05-word-text-replaces-the-live-doc-wholesale).
 - 2026-11-05: LB-511 the nav rail keeps its fold across a reload — the PM reported that every reload expanded the left rail; a fold or unfold the person makes is now remembered in this browser, a fold a screen asks for (Submit with AI, LB-351) never is, and a browser that keeps nothing opens it wide (screen.rail.collapse).
 - 2026-11-05: a document's first version reads "<document name> v1" — QA ruled for the PM on LB-437 that v1 is named for its document, not the "First draft" or "Uploaded" every v1 was stored with; the request page reads it so, a name a person gave stays (legal-document.add.r.the-first-version-is-named-for-the-document), and the automation still storing the shared name is the developers' gap f.2026-11-05-first-version-stored-with-a-shared-name.

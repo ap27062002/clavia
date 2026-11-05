@@ -297,6 +297,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document gets a toolbar and track changes; the marks are saved with it, everyone sees them, legal accepts or rejects them](decisions/dec.2026-11-04.tracked-changes-are-saved-with-the-document.md) | dec.2026-11-04.tracked-changes-are-saved-with-the-document | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
 | [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
+| [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
