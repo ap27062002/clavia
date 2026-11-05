@@ -1,6 +1,8 @@
 // The nav rail's fold. A screen whose chat shares the width with a panel beside it asks for the
 // rail folded while it is open (Submit with AI, LB-351) with useFoldedRail; leaving puts back the
 // rail the person had. A fold the person makes or undoes on that screen is theirs and is kept.
+// The person's own fold is remembered in this browser, so a reload draws the rail they left
+// (LB-511); a fold a screen asks for is never written there.
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
 import type { OpenArtifact } from '@/clavia/artifact/artifactStore'
@@ -17,12 +19,36 @@ interface RailStore {
   unfold: () => void
 }
 
+const STORAGE_KEY = 'clavia.rail'
+
+// localStorage throws in a sandboxed frame and in some private modes, and is missing in tests.
+// The fold is a preference: failing to read or write it leaves the rail open, never broken.
+export function readStoredRail(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === 'collapsed'
+  } catch {
+    return false
+  }
+}
+
+export function storeRail(collapsed: boolean): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, collapsed ? 'collapsed' : 'expanded')
+  } catch {
+    /* ignored: see readStoredRail */
+  }
+}
+
 export const useRailStore = create<RailStore>((set) => ({
-  collapsed: false,
+  collapsed: readStoredRail(),
   before: null,
   folds: 0,
-  // the person's own choice: nothing is put back over it when the screen closes
-  toggle: () => set((s) => ({ collapsed: !s.collapsed, before: null })),
+  // the person's own choice: nothing is put back over it when the screen closes, and a reload keeps it
+  toggle: () =>
+    set((s) => {
+      storeRail(!s.collapsed)
+      return { collapsed: !s.collapsed, before: null }
+    }),
   fold: () =>
     set((s) => (s.folds === 0 ? { folds: 1, collapsed: true, before: s.collapsed } : { folds: s.folds + 1 })),
   unfold: () =>
