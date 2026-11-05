@@ -1463,7 +1463,6 @@ export default function RequestPage() {
           locked: doc.locked,
           comparison: isComparisonDoc(doc),
           redlineLatest: !isComparisonDoc(doc) && isRedlineVersion(ver),
-          inWord: doc.editor ? (doc.editor.by.length ? doc.editor.by : ['someone']) : undefined,
         })
       : null
   // "v<n> with edits" (LB-459): the words typed into this version before the next was uploaded,

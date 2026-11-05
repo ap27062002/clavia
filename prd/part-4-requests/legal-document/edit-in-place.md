@@ -153,8 +153,7 @@ q.legal-document-comparisons-stay-editable). The code still shows that line toda
 developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`; its backend half was
 closed on 2026-11-05 (LB-480), and this line is the app's half.
 So did a document open in Word, until the PM's 2026-11-05 answer took that lock out
-(legal-document.edit-in-place.r.word-and-the-page-edit-at-once, where the remaining code line is
-quoted and the gap named).
+(legal-document.edit-in-place.r.word-and-the-page-edit-at-once); the app dropped it in LB-507.
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
 **The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
@@ -280,13 +279,18 @@ sources:
   - pm:answers.md "While someone has the document open in Word it may also be typed into on the request page"
 ```
 
-**Ruled against the code.** The app still enforces the old read-only state: while a Word session is
-open the page blocks typing under the line it drew for it (`fe:data/liveDoc.ts "Open in Word by ${g.inWord.join(', ')}. Edit it there, or wait until it comes back."`).
-The PM chose the alternative on 2026-11-05, so that state, its line, and the lock behind them go —
-a gap for the developers to close, `f.2026-11-05-page-still-read-only-while-in-word` in
-`prd-work/findings.md`. How the merge resolves a paragraph the Word copy and the app's typing both
-touched she did not say: the per-paragraph clash offer is the natural shape, and the mechanics are
-the developers' (q.legal-document-edit-in-place-while-in-word's answer).
+**The lock half is closed; the merge half is open.** Until LB-507 the app enforced the old
+read-only state: while a Word session was open, a legal reader lost the editor and saw the
+version's uploaded file instead, so the document looked gone on coming back from Word (Apoorva
+Ankit, LB-507: "Document editor disappears after navigating back from word"). The page's edit gate
+no longer counts a Word session (`fe:data/liveDoc.ts "A Word session is not a reason: the page and Word edit at once"`),
+so the editor stays and the row keeps its "Editing in Word since … by …" line; that closed
+`f.2026-11-05-page-still-read-only-while-in-word` in `prd-work/findings.md`. The merge is not
+built: Word's text, when it lands, still replaces the live doc, and words typed here since the
+Word file was last in step are kept as "v<n> with edits" rather than merged
+(`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`). How the merge resolves a paragraph the
+Word copy and the app's typing both touched she did not say: the per-paragraph clash offer is the
+natural shape, and the mechanics are the developers' (q.legal-document-edit-in-place-while-in-word's answer).
 
 #### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
 **When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" in the version menu and **shall** open, read only, as "v<n> with edits". Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
@@ -528,7 +532,7 @@ when: Ana opens it on the request page and fixes the notice period while Roger r
 then:
   - Ana types into the page as she would with no Word session open, and her words save as usual
   - when Roger's Word copy comes back, it is merged with what Ana typed; had both changed one paragraph, Ana would be offered Use theirs or Keep mine on it
-  - today the page instead blocks her typing under "Open in Word by Roger. Edit it there, or wait until it comes back.", which is the gap and not the rule
+  - today Ana's typing saves and the editor stays while Roger's session is open (LB-507); the merge is not built, so Roger's copy replaces the live doc when it comes back and Ana's words are kept as "v<n> with edits", which is the open gap and not the rule
   - read back: the request page, reopened after Roger's copy comes back, shows one document carrying both Ana's notice period and Roger's term clause
 proof: none
 ```

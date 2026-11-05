@@ -70,14 +70,13 @@ export interface EditGate {
   comparison?: boolean
   /** the newest version of an ordinary document is a comparison kept as its version */
   redlineLatest?: boolean
-  /** names of the people who have it open in Word right now */
-  inWord?: string[]
 }
 
 /**
  * Why the document on show cannot be typed into, in words for the reader — or null when it
  * can. The order is the order a person would want to hear it: who they are first, then what
- * is true of the document.
+ * is true of the document. A Word session is not a reason: the page and Word edit at once
+ * (legal-document.edit-in-place.r.word-and-the-page-edit-at-once, LB-507).
  */
 export function editBlockedBy(g: EditGate): string | null {
   if (!g.legal) return 'Only the legal team edits this document.'
@@ -85,7 +84,6 @@ export function editBlockedBy(g: EditGate): string | null {
   if (!g.latest) return 'This is an older version. Go back to the latest to edit.'
   if (g.redlineLatest) return 'The newest version is a comparison. Upload a new version to edit the document again.'
   if (g.locked) return 'Out for signature or signed, so it is read only.'
-  if (g.inWord?.length) return `Open in Word by ${g.inWord.join(', ')}. Edit it there, or wait until it comes back.`
   if (!g.artifactId) return 'This document was added before editing was ready. Upload it again as a new version to edit it here.'
   return null
 }
