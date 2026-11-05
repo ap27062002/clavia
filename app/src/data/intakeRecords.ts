@@ -319,6 +319,12 @@ export interface LegalEditorFile {
   reclaimedAt?: number
   /** the file was deleted in SharePoint; the next open makes it again */
   gone?: boolean
+  /** a hash of the file's text as last brought in (or as made at open); moves each time Word's text lands */
+  textHash?: string
+  /** the live doc's revision the file is in step with: set at open and by each Word write (LB-493) */
+  liveRev?: number
+  /** why Word's edits are not coming back (an upload newer than the file, or repeated failures); cleared when they do (LB-493) */
+  syncError?: string
 }
 
 /** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */

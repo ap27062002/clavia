@@ -5,11 +5,11 @@ name: "Legal Document | Add"
 summary: "Callable automation that adds a document to a request (a template's first draft, or a Word file) or a new version to a document, writes its text into the document's editable doc, records the version with who made it, and adds one Activity line."
 entities: [{"kind":"automation","name":"Legal Document | Add"},{"kind":"object","name":"legal_document"},{"kind":"object","name":"legal_activity"},{"kind":"object","name":"legal_request"}]
 planIds: []
-updatedAt: "2026-11-05T21:00:00.000Z"
+updatedAt: "2026-11-05T22:00:00.000Z"
 ---
-Automation id `6add049cf14ba609d4f92000`, saved version 14, deployed as version 12 on orbit UAT (2026-11-05, LB-480). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back 2026-11-04). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_14.json` (draft v14, the deployed one).
+Automation id `6add049cf14ba609d4f92000`, saved version 17, deployed as version 14 on orbit UAT (2026-11-05, LB-493 review fixes). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back with `solution locate --link` on 2026-11-05). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_17.json` (draft v17, the deployed one).
 
-Callers: the app's upload (a new document or a new version), Clavia's agent tools, and `Legal Document | SharePoint` when a Word edit comes back as "Edited in Word".
+Callers: the app's upload (a new document or a new version), Clavia's agent tools, and `Legal Document | SharePoint` when a Word session's text comes back (`intoLiveDoc`: onto the live doc, no version, since LB-493).
 
 ## What it does
 
@@ -33,8 +33,39 @@ Callers: the app's upload (a new document or a new version), Clavia's agent tool
 | in | `name` | string | the version's name; default First draft, `<Their>`'s draft or markup, Our revision |
 | in | `fromEditor` | boolean | set only by `Legal Document \| SharePoint` for a version taken back from Word (LB-331) |
 | in | `editedAt` | string | with `fromEditor`: when the file was last saved in Word (ISO) |
+| in | `intoLiveDoc` | boolean | set only by `Legal Document \| SharePoint` (LB-493): the file's text goes onto the newest version's live doc and no version is made |
 | in | `caseId` | string | filled in by the platform for the agent |
 | out | `ok`, `error`, `documentId`, `artifactId`, `title`, `versionN` | | |
+| out | `code` | string | LB-493: `""`, or why a call was refused: `not-allowed`, `newer-version`, `no-text`, `write-failed`, `no-document` |
+| out | `revision` | integer | LB-493, live mode: the live doc's revision after the write |
+
+## Draft v17 (2026-11-05, deployed as v14): LB-493 review fixes
+
+(v16 was the logic save, v17 one best-practice round.)
+
+- **What was typed on the page is kept before Word's text goes on** (legal-document.edit-in-place.r.typed-text-stays-on-its-version). A new step `n_ep6ou` reads the live doc's revision in live mode. When it differs from the document's `editorFile.liveRev` (the revision the Word file is in step with), or there is no `liveRev` (a session opened before this fix), `n_l07jz` asks for the LB-459 snapshot (`n_qmuwl`, `n_tlcei`, POST `/versions`), and `n_vrec` keeps it on the newest version as `edits {docVersion, revision, by, at}`. `by` is the last in-place editor, else the opener; `at` is `lastEdited.at`, else now. A second snapshot on the same version moves the older `edits` into a new list, `editsEarlier`, instead of overwriting it. `versions` length and `currentVersion` still do not change. A failed snapshot records nothing and does not stop the write, as LB-459. The two texts are not merged (`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`).
+- **Not an older file's text**: `n_build` answers `code: "newer-version"` and writes nothing when the document's `currentVersion` is newer than `editorFile.version` (an upload since the Word file was made).
+- **No text**: an empty or unconvertible file answers `code: "no-text"`; the sync then closes the session without writing.
+- **Who may** (live mode, and `fromEditor`): a new step `n_tf7ur` reads the caller's roles (on error continue), only when `intoLiveDoc` or `fromEditor` is set. `n_build` allows the editor timer (no signed-in person: no user, or the system user -1) or an app user whose Legal Brain role is Legal or Admin, the test `Legal Document | SharePoint` makes; anyone else gets `code: "not-allowed"`, "Only the editor sync or legal can bring a Word file's text in." The document must have a live `editorFile` (a `uniqueId`, not gone), else "<title> is not open in Word." `n_keys` drops `templateKey` in live mode. `n_vrec` ignores `fromEditor` from anyone else, so a browser call cannot set `lastEdited` or `editors`.
+- **One Activity line per burst**: a new step `n_5pn4s` reads the request's `legal_activity` rows with `ev` "event" from the last 10 minutes, and `n_vrec` writes "edited <title> in Word" only when this person has no such line on this document in that time (the rule Record Edit keeps for "in place", legal-document.edit-in-place.r.each-save-records-its-editor; `f.2026-11-05-the-word-activity-line-is-not-in-the-book`). With no opener and the timer as caller, no Activity line and no `lastEdited` are written, never a blank person.
+- `n_chg` (what they changed in Word, tracked changes) is skipped in live mode. **Word's tracked changes are taken into the text as accepted, with no record of who changed what**: the same as the version path did, but now on the live doc. Whether they should be kept is a PM question, not decided here.
+- Add answers `code` and, in live mode, `revision` (the live doc's revision after the write), which the sync stores as `editorFile.liveRev`.
+- Tested on orbit (2026-11-05): Word text with no page typing, run `6aec39cf03a4380110fda2f1` (no snapshot, `liveRev` 1 matched; revision 2; versionN 1; one Activity line); after page typing, run `6aec39ff03a4380110fda5ba` (snapshot `edits {docVersion:3, revision:3}` on v1 reads back the typed line; Word's text at revision 4); never opened, run `6aec3a3b495c9b5be35ec42f` (`not-allowed`, "Mutual NDA is not open in Word."); a template's first draft, run `6aec391b03b6cd105e65349a`; an ordinary v2 upload. A caller who is not legal is proved by code read only (every test run is a legal user). Test rows a1 (never opened), a2 (newer version), a3 (`templateKey` ignored in live mode) in `tests/automations/6add049cf14ba609d4f92000.json` pass in draft.
+- Best practice 78 (76 of 85 checks). Exceptions: CHECK_78 and CHECK_86 on `n_5pn4s` (the same fetch as Record Edit; an index on `legal_activity` is outside this change), CHECK_66 on `n_build`, CHECK_22 nested conditions, CHECK_38 whole-object params; the rest are on steps this change did not touch.
+
+## Draft v15 (2026-11-05, deployed as v13): LB-493, a Word session's text goes onto the live doc
+
+- The PM ruled on 2026-11-05 that a Word session makes no version (legal-document.reclaim-as-version.r.a-session-close-makes-no-version). Word's text still has to reach Clavia, so `Legal Document | SharePoint` now calls this automation with `intoLiveDoc: true` instead of asking for a version "Edited in Word".
+- **Why here and not in the sync**: this automation already turns a .docx into text (`n_md`, `n_md2`, `n_mdPick`, `n_mdtxt`) and writes it into the live doc with the Doc API's guarded `replace` (`n_outline`, `n_op`, `n_apply`), and knows who opened the file (`fromEditor`). A mode here reuses all of it; doing it in the sync would copy eight steps into an automation that already has 90.
+- With `intoLiveDoc`:
+  - `n_build` refuses a call with no document ("intoLiveDoc needs the documentId of a document") and a file that gave no text ("Word’s file gave no text to put on the live doc"), and answers `intoLive`.
+  - `n_l07jz` takes no LB-459 snapshot: no upload replaces the text; the Doc API keeps its own revisions.
+  - After the write (`n_ocwmc`), `n_55oei` ("Word's text into the live doc?") sends the run to `n_jd7q2`: a refused or failed write (any `refused` result, such as `guard_mismatch` for a stale `ifRev`) stops at `n_58g3a` with `{ok:false, error, versionN: 0}` and writes nothing. A written text goes to `n_vrec`, never to `n_name` (no doc version is named).
+  - `n_vrec` writes no version: `versions` and `currentVersion` stay as they are. It sets `lastEdited = {userId, name, at: editedAt, n: the live doc's revision after the write}` for the person who opened the file (the same openers rule as `fromEditor`, v10), `artifactId` when a doc was just made, and one Activity line `{ev: "event", what: "edited <title> in Word", ref: {docId, v: the current version}}` — `ev` is `event` because `legal_activity.ev` has no edit value, as `Legal Document | Record Edit` writes "edited <title> in place". It answers the current version as `versionN`.
+  - `n_l2y47` skips the Word comments read (`n_wcR`), which reads a new version's stored file; the sync reads the live file's comments itself.
+- Without `intoLiveDoc` nothing changes: the old ok check before `n_name` is now `n_xat1l` on the other branch.
+- Tested on orbit (2026-11-05): live mode, run `6aec2cbd03a4380110c99675` (path `n_55oei` → `n_jd7q2` → `n_vrec`, no `n_name`, no `n_wcR`, `lastEdited.n` 2, versionN 1); no document, run `6aec2ced03a4380110c99a84` (refused, nothing written); a write that fails, run `6aec2d5703a4380110c9a3df` (stopped at `n_58g3a`, `n_vrec`, `n_vupd` and `n_y24zh` never ran); an ordinary new version, run `6aec2cfd495c9b5be346b909` (v2 "Our revision" through `n_name`, `n_vupd`, `n_wcR` as before); a template's first draft, run `6aec2c4acdb10a12527c956f` (v1 "First draft" as before). End to end through the sync: `lb-document-sharepoint.md` v18.
+- Best practice 79 (76 of 85 checks). Exceptions: CHECK_2 on `n_vrec` (no secret; hiding its input and output would remove the run evidence), CHECK_66 on `n_build`, CHECK_22 nested conditions, CHECK_38 whole-object params; the rest are on steps this change did not touch.
 
 ## Draft v14 (2026-11-05, deployed as v12): LB-480, a comparison takes new versions
 

@@ -11,7 +11,7 @@ Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 6, deployed as version 2
 
 ## Book
 
-- Rule: `legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version` (prd/part-4-requests/legal-document/reclaim-as-version.md).
+- Rule: `legal-document.reclaim-as-version.r.a-session-close-makes-no-version` (prd/part-4-requests/legal-document/reclaim-as-version.md); since LB-493 (SharePoint v18) a close makes no version and Word's text goes onto the live doc. This automation is unchanged.
 - Decisions: `dec.2026-11-02.an-editor-session-closes-on-idle` (sync closes an idle session; its timer now runs every minute under `dec.2026-11-03.word-comments-come-back-at-the-next-sync`),
   `dec.2026-11-02.download-copies-are-swept-after-a-day` (the sweep),
   `dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act` (the timer runs with no signed-in person).

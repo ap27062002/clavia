@@ -24,16 +24,26 @@ Each line names where its words come from. The action's own page is [part-4-requ
 When editing stops — 30 seconds pass with no change reaching Clavia from the file, the same for both
 editors (q.legal-document-editor-idle-is-30-seconds; 10 minutes until 2026-11-05) — Clavia closes
 the live session on `legal-document.f.editor-file` by stamping its reclaimed time. No version is
-made: the session's edits are already on the newest version's live doc through the sync, exactly as
-typing on the page is, and versions come from uploads alone (legal-document.add). That is the PM's
+made: the session's edits land on the newest version's live doc as the session closes (or as a
+closed session's file takes new text), exactly as typing on the page does, and versions come from
+uploads alone (legal-document.add). That is the PM's
 ruling of 2026-11-05 (q.legal-document-a-word-session-makes-no-version); until then this page had
 the close save the file as a new version "Edited in Word" or "Edited in Google Docs", which is the
 superseded rule kept below, and the action's id keeps the name that behaviour gave it.
 
 Built for Word: `Legal Document | Editor Sync` runs every minute and calls `Legal Document |
-SharePoint` `sync`. The deployed sync still saves a version through `Legal Document | Add` with
-`fromEditor` set on an idle close (LB-331), which the ruling now makes a gap for the developers
-(`f.2026-11-05-editor-sync-still-makes-a-version` in `prd-work/findings.md`). Google Docs has no
+SharePoint` `sync`. Since LB-493 (SharePoint v18, Add v15, deployed 2026-11-05) the sync makes
+no version: when the file's text changed, it calls `Legal Document | Add` with `intoLiveDoc`, which
+writes the text onto the newest version's live doc with the guarded replace, credits the person who
+opened the file as the last editor and adds one Activity line "edited <title> in Word", and then
+stamps the close (`f.2026-11-05-editor-sync-still-makes-a-version` in `prd-work/findings.md`, fixed).
+When the live doc moved since the Word file was last in step with it (typing on the page after a
+close), what is on it is first kept as a snapshot on the newest version, the shape an upload keeps
+(legal-document.edit-in-place.r.typed-text-stays-on-its-version); the two are not merged
+(`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`). A file made from an older version than
+the newest (an upload since the open) is not brought in: the session closes with the reason. A file
+with no text closes the session without writing. A write the live doc refuses leaves the session
+open for the next sync, and after 5 failures in a row the reason is kept for the screen. Google Docs has no
 open yet (legal-document.open-in-editor), so there is no Google session to close.
 
 (from [part-4-requests/legal-document/reclaim-as-version.md](../part-4-requests/legal-document/reclaim-as-version.md))
@@ -41,9 +51,9 @@ open yet (legal-document.open-in-editor), so there is no Google session to close
 ## 2. Rules it follows
 
 #### legal-document.reclaim-as-version.r.a-session-close-makes-no-version · A session close stamps the time and makes no version
-**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits are already on the newest version's live doc through the sync, exactly as words typed on the page are (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
+**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits land on the newest version's live doc as the session closes, exactly as words typed on the page do (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
 - Status: decided.
-- Example legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version: Given the Northwind NDA's newest version is v3, and Ana adds a sentence to it in Word; nobody touches the file for the next 30 seconds. When the editor timer's sync finds the file idle. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time, and the band showing who has it open disappears; no version is saved: Ana's sentence is on v3's live doc, where the sync already put it, exactly as if she had typed it on the page; today the deployed sync saves it as v4 "Edited in Word" instead, which is the gap and not the rule; read back: the version menu, opened after a reload, still ends at v3, and v3 shows Ana's sentence.
+- Example legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version: Given the Northwind NDA's newest version is v3, and Ana adds a sentence to it in Word; nobody touches the file for the next 30 seconds. When the editor timer's sync finds the file idle. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time, and the band showing who has it open disappears; no version is saved: Ana's sentence lands on v3's live doc as the session closes, exactly as if she had typed it on the page; the Activity thread gets one line, "edited Northwind NDA in Word", by Ana, who is also the document's last editor; read back: the version menu, opened after a reload, still ends at v3, and v3 shows Ana's sentence.
 - Example legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version: Given Ana opens the Northwind NDA in Word and closes it without typing anything. When the editor timer's sync finds the file idle for 30 seconds. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time; no version is added — a close never adds one; read back: the document can now be sent for signature.
 
 #### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
