@@ -210,19 +210,20 @@ describe('a clause of a published version', () => {
 })
 
 describe('the position cards of a clause', () => {
-  // PB-02: Not acceptable sat between the starting position and the fallbacks
-  it('run Starting Position, Fallback 1 … N, then Not acceptable', () => {
+  // LB-494: as the reference app — Starting Position, Not acceptable, Fallback, Fallback 2 …
+  it('run Starting Position, Not acceptable, then Fallback, Fallback 2 …', () => {
     const fallbacks = [
       { text: 'a', language: '' },
       { text: 'b', language: '' },
+      { text: 'c', language: '' },
     ]
-    expect(positionCards({ fallbacks }).map((p) => p.label)).toEqual(['Starting Position', 'Fallback 1', 'Fallback 2', 'Not acceptable'])
+    expect(positionCards({ fallbacks }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable', 'Fallback', 'Fallback 2', 'Fallback 3'])
     expect(positionCards({ fallbacks: [] }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable'])
   })
-  it('puts a fallback added just above Not acceptable', () => {
-    const cards = positionCards({ fallbacks: [{ text: '', language: '' }] })
-    expect(cards.at(-2)).toEqual({ kind: 'fallback', label: 'Fallback 1', index: 0 })
-    expect(cards.at(-1)?.kind).toBe('walkaway')
+  it('keeps each fallback card on its own fallback, and puts one added last', () => {
+    const cards = positionCards({ fallbacks: [{ text: 'a', language: '' }, { text: '', language: '' }] })
+    expect(cards.filter((p) => p.kind === 'fallback').map((p) => (p.kind === 'fallback' ? p.index : -1))).toEqual([0, 1])
+    expect(cards.at(-1)).toEqual({ kind: 'fallback', label: 'Fallback 2', index: 1 })
   })
 })
 
