@@ -49,9 +49,9 @@
 // reconciliation at send time, the same highlight on the way back out. It is NOT a second
 // implementation and must not become one.
 //
-// IT REACHES SOMEBODY ON A NEW THREAD ONLY, and the asymmetry is the automation's, not a
-// shortcut here. `Legal Intake | Change Comment` builds a thread with `mentions: mentions` on
-// `op: 'add'`, and builds a reply as `[id, author, text, at, edited]` on `op: 'reply'` — there is
+// IT REACHES SOMEBODY ON A THREAD ONLY, never a reply, and the asymmetry is the automation's,
+// not a shortcut here. `Legal Intake | Change Comment` builds a thread with `mentions: mentions`
+// on `op: 'add'`, adds the new names an `op: 'edit'` sends (LB-434), and builds a reply as `[id, author, text, at, edited]` on `op: 'reply'` — there is
 // no field on a reply for a mention to go in, so `LegalCommentReply` and `CommentReplyRow` have
 // none either. So: a comment sends `mentions` and draws them; a reply writes the name into its
 // words, where it reads correctly and is what the sentence says, and stores no id. The reply
@@ -87,6 +87,7 @@ import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
 import {
+  editMentions,
   insertMention,
   keptMentions,
   mentionCaret,
@@ -461,6 +462,95 @@ const statusWays = (status: CommentStatus): Way[] =>
     ? [{ key: 'reopen', name: 'Reopen thread', icon: REOPEN_ICON }]
     : [{ key: 'resolve', name: 'Resolve thread', icon: RESOLVE_ICON }]
 
+/* ── the @ people list, shared by the composer and the edit box ─────────────── */
+
+/**
+ * Naming somebody with an at sign in a box of words — the ONE copy of it, used by the composer
+ * (a new thread, a reply) and by the edit box (LB-434), so that what the list offers, how a
+ * pick is written into the words, and which keys it owns cannot drift between the two.
+ *
+ * It holds who was picked; the caller decides what to send (`keptMentions` for a new comment,
+ * `editMentions` for an edit). `onKey` answers `true` when the key was the list's: while the
+ * list is up it owns Enter and Escape, so Enter does not post a half-typed name and Escape shuts
+ * the list before it closes anything else.
+ */
+function useMentionPicker({
+  people,
+  enabled,
+  box,
+  text,
+  setText,
+}: {
+  people: People
+  enabled: boolean
+  box: React.RefObject<HTMLTextAreaElement | null>
+  text: string
+  setText: (value: string) => void
+}) {
+  const [picked, setPicked] = useState<MentionPerson[]>([])
+  const [at, setAt] = useState<MentionScan | null>(null)
+  const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
+
+  const candidates = mentionRows(people.users, { meId: meOf(people), query: at?.query ?? '' })
+
+  const scan = (value: string, caret: number) => setAt(enabled ? scanMention(value, caret) : null)
+
+  useLayoutEffect(() => {
+    const el = box.current
+    setPoint(at && el ? measureCaret(el, mentionCaret(at)) : null)
+  }, [at, text, box])
+
+  const pick = (id: string) => {
+    const person = candidates.find((u) => u.id === id)
+    if (!person || !at) return
+    const next = insertMention(text, at, person.name)
+    setText(next.value)
+    setPicked((was) => (was.some((p) => p.id === person.id) ? was : [...was, person]))
+    setAt(null)
+    requestAnimationFrame(() => {
+      box.current?.focus()
+      box.current?.setSelectionRange(next.caret, next.caret)
+    })
+  }
+
+  const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>): boolean => {
+    if (!at || !(e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && candidates.length))) return false
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.key === 'Escape') setAt(null)
+    else pick(candidates[0]!.id)
+    return true
+  }
+
+  /** the list itself, under the caret; `sub` says what a pick here does */
+  const menu = (sub: string) =>
+    at && box.current ? (
+      <PeopleMenu
+        anchor={box.current}
+        at={point ?? undefined}
+        label="Mention someone"
+        head="Mention someone"
+        sub={sub}
+        rows={candidates.map((u) => ({
+          key: u.id,
+          name: u.name,
+          sub: u.email,
+          face: <Face name={u.name} className="pb-av mx-ap-av" />,
+        }))}
+        empty={people.loading ? 'Loading people…' : people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
+        onPick={pick}
+        onClose={() => setAt(null)}
+      />
+    ) : null
+
+  const reset = () => {
+    setPicked([])
+    setAt(null)
+  }
+
+  return { picked, scan, onKey, menu, reset }
+}
+
 /* ── the composer, shared by a new comment and a reply ─────────────────────── */
 
 /**
@@ -518,21 +608,7 @@ export function Composer({
   // Everyone picked while this was being written. `keptMentions` cuts it back at send time to
   // the ones whose name is STILL in the words, so picking someone and then deleting the name
   // does not send a mention of them.
-  const [picked, setPicked] = useState<MentionPerson[]>([])
-  const [at, setAt] = useState<MentionScan | null>(null)
-  const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
-
-  const candidates = mentionRows(people.users, {
-    meId: meOf(people),
-    query: at?.query ?? '',
-  })
-
-  const scan = (value: string, caret: number) => setAt(mentions ? scanMention(value, caret) : null)
-
-  useLayoutEffect(() => {
-    const el = box.current
-    setPoint(at && el ? measureCaret(el, mentionCaret(at)) : null)
-  }, [at, text])
+  const { picked, scan, onKey, menu, reset } = useMentionPicker({ people, enabled: mentions, box, text, setText })
 
   // Grow with the words, as the prototype's box does (to 160px).
   useLayoutEffect(() => {
@@ -545,19 +621,6 @@ export function Composer({
   // Who Assign to can hand the thread to: the people named in the words right now.
   const named = keptMentions(text, picked)
   const who = named.find((m) => m.userId === asgWho) ?? named[0] ?? null
-
-  const pick = (id: string) => {
-    const person = candidates.find((u) => u.id === id)
-    if (!person || !at) return
-    const next = insertMention(text, at, person.name)
-    setText(next.value)
-    setPicked((was) => (was.some((p) => p.id === person.id) ? was : [...was, person]))
-    setAt(null)
-    requestAnimationFrame(() => {
-      box.current?.focus()
-      box.current?.setSelectionRange(next.caret, next.caret)
-    })
-  }
 
   const ready = text.trim().length > 0 && !busy
   const send = () => {
@@ -574,8 +637,7 @@ export function Composer({
     else restore(sent)
     setAsgOn(false)
     setAsgWho(null)
-    setPicked([])
-    setAt(null)
+    reset()
   }
 
   return (
@@ -607,42 +669,18 @@ export function Composer({
         onKeyDown={(e) => {
           // Enter that picks a word in Japanese, Chinese or Korean input is not a send (LB-133)
           if (isImeKey(e)) return
-          // While the list is up it owns Enter and Escape: Enter would otherwise post a
-          // half-typed name, and Escape should shut the list before it closes anything else.
-          if (at && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && candidates.length))) {
-            e.preventDefault()
-            e.stopPropagation()
-            if (e.key === 'Escape') setAt(null)
-            else pick(candidates[0]!.id)
-            return
-          }
+          // while the list is up it owns Enter and Escape (`useMentionPicker`)
+          if (onKey(e)) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
             send()
           }
         }}
       />
-      {at && box.current && (
-        <PeopleMenu
-          anchor={box.current}
-          at={point ?? undefined}
-          label="Mention someone"
-          head="Mention someone"
-          sub={
-            storesMentions
-              ? 'They are named in the comment. Nobody is notified yet.'
-              : 'The name goes into the words. A reply stores no mention; tick Assign to to hand the thread over.'
-          }
-          rows={candidates.map((u) => ({
-            key: u.id,
-            name: u.name,
-            sub: u.email,
-            face: <Face name={u.name} className="pb-av mx-ap-av" />,
-          }))}
-          empty={people.loading ? 'Loading people…' : people.error ? 'Could not load the people of this app.' : 'Nobody else uses this app yet.'}
-          onPick={pick}
-          onClose={() => setAt(null)}
-        />
+      {menu(
+        storesMentions
+          ? MENTION_STORED
+          : 'The name goes into the words. A reply stores no mention; tick Assign to to hand the thread over.',
       )}
       <div className="wd-reply-bar">
         {/* Assign to sits inside the box: a toggle with the person beside it, shown once
@@ -757,14 +795,38 @@ function MenuButton({
   )
 }
 
+/** What the @ list says where a pick is stored as a mention: on a new comment, and on an edit of one. */
+const MENTION_STORED = 'They are named in the comment. Nobody is notified yet.'
+
 /**
  * Words being changed in place: the prototype's `editBox` (`wd-editw`). Enter keeps them,
  * Shift+Enter is a new line, Escape gives up. Empty words are not sent — the automation
  * refuses them (`an empty comment`), so Save waits for something to keep.
+ *
+ * Editing a COMMENT offers the same @ list as a new one (LB-434,
+ * legal-comment.r.a-name-an-edit-adds-is-a-mention): pass `mentioned`, the names the comment
+ * already holds, and `onSave` gets `editMentions` — those still in the words plus anyone picked.
+ * A reply stores no mention (see the file header), so its edit box has no list.
  */
-function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: boolean; onSave: (text: string) => void; onCancel: () => void }) {
+function EditBox({
+  initial,
+  busy,
+  onSave,
+  onCancel,
+  people,
+  mentioned,
+}: {
+  initial: string
+  busy: boolean
+  onSave: (text: string, mentions: Mention[]) => void
+  onCancel: () => void
+  people: People
+  /** the comment's stored mentions; absent where an edit cannot store one (a reply, a playbook) */
+  mentioned?: readonly { user_id?: string; name?: string }[]
+}) {
   const [text, setText] = useState(initial)
   const ed = useRef<HTMLTextAreaElement>(null)
+  const picker = useMentionPicker({ people, enabled: !!mentioned, box: ed, text, setText })
   const grow = () => {
     const el = ed.current
     if (!el) return
@@ -783,7 +845,7 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
     if (!v || busy) return
     // unchanged words are not a change: nothing is sent, and no "edited" mark is earned
     if (v === initial.trim()) return onCancel()
-    onSave(v)
+    onSave(v, mentioned ? editMentions(v, mentioned, picker.picked) : [])
   }
   return (
     <div className="wd-editw" onClick={(e) => e.stopPropagation()}>
@@ -795,13 +857,22 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
         value={text}
         readOnly={busy}
         aria-busy={busy}
+        aria-haspopup={mentioned ? 'listbox' : undefined}
         onChange={(e) => {
           setText(e.target.value)
+          picker.scan(e.target.value, e.target.selectionStart ?? e.target.value.length)
           grow()
+        }}
+        onClick={(e) => picker.scan(text, e.currentTarget.selectionStart ?? text.length)}
+        onKeyUp={(e) => {
+          if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
+            picker.scan(text, e.currentTarget.selectionStart ?? text.length)
+          }
         }}
         onKeyDown={(e) => {
           e.stopPropagation()
           if (isImeKey(e)) return
+          if (picker.onKey(e)) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
             keep()
@@ -809,6 +880,7 @@ function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: b
           if (e.key === 'Escape') onCancel()
         }}
       />
+      {picker.menu(MENTION_STORED)}
       <div className="wd-edit-bar">
         <button className="rqp-cmtpop-txt" type="button" onClick={onCancel}>
           Cancel
@@ -872,8 +944,9 @@ export function CommentCard({
   onReopen: () => void
   /** an edit or a delete is on its way: the words and the menus wait for it */
   editing?: boolean
-  /** Edit and Delete are offered to the AUTHOR only (legal-comment.r.only-its-author-may-edit-or-delete-it) */
-  onEdit?: (text: string) => Promise<boolean>
+  /** Edit and Delete are offered to the AUTHOR only (legal-comment.r.only-its-author-may-edit-or-delete-it).
+   *  `mentions`: who the edited words name (LB-434); empty where nobody can be named. */
+  onEdit?: (text: string, mentions: Mention[]) => Promise<boolean>
   onEditReply?: (replyId: string, text: string) => Promise<boolean>
   onDelete?: () => void
   /** asks first, then hides the reply and keeps its words (LB-278) */
@@ -1088,8 +1161,10 @@ export function CommentCard({
       <EditBox
         initial={comment.text}
         busy={editing}
+        people={people}
+        mentioned={mentions ? comment.mentions : undefined}
         onCancel={() => setRewriting(null)}
-        onSave={(v) => void onEdit(v).then((ok) => ok && setRewriting(null))}
+        onSave={(v, named) => void onEdit(v, named).then((ok) => ok && setRewriting(null))}
       />
     ) : (
       <div className="wd-t">
@@ -1167,6 +1242,7 @@ export function CommentCard({
             <EditBox
               initial={reply.text}
               busy={editing}
+              people={people}
               onCancel={() => setRewriting(null)}
               onSave={(v) => void onEditReply(reply.id, v).then((ok) => ok && setRewriting(null))}
             />
@@ -1770,13 +1846,20 @@ export function CommentsPane({
    * Resolves `true` when the words were kept, so the box closes only then and a refused edit
    * keeps what was typed.
    */
-  const edit = (comment: CommentRow, replyId: string | null, body: string) =>
+  const edit = (comment: CommentRow, replyId: string | null, body: string, mentions: Mention[] = []) =>
     new Promise<boolean>((done) => {
       void editGate
         .run(async () => {
           try {
             await changeComment(
-              replyId ? { op: 'editReply', commentId: comment.id, replyId, text: body } : { op: 'edit', commentId: comment.id, text: body },
+              replyId
+                ? { op: 'editReply', commentId: comment.id, replyId, text: body }
+                : // A name the edit adds becomes a mention (LB-434,
+                  // legal-comment.r.a-name-an-edit-adds-is-a-mention). `editMentions` sends the
+                  // names still in the words; one the comment already has is harmless, and one
+                  // left out is NOT removed (r.a-name-an-edit-takes-out-stays-mentioned). An
+                  // empty list sends no key at all, as `post` does.
+                  { op: 'edit', commentId: comment.id, text: body, mentions: mentions.length ? mentions : undefined },
             )
             after()
             toast.success(replyId ? 'Reply edited.' : 'Comment edited.')
@@ -1890,7 +1973,7 @@ export function CommentsPane({
       onReopen={() => setStatus(comment, 'reopen')}
       onReassign={(to) => reassign(comment, to)}
       editing={editGate.busy}
-      onEdit={(body) => edit(comment, null, body)}
+      onEdit={(body, named) => edit(comment, null, body, named)}
       onEditReply={(replyId, body) => edit(comment, replyId, body)}
       onDelete={() => setDeleting(comment)}
       onDeleteReply={(replyId) => setDeletingReply({ comment, replyId })}

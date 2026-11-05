@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  editMentions,
   insertMention,
   keptMentions,
   mentionCaret,
@@ -257,5 +258,37 @@ describe('namesList (LB-430)', () => {
     expect(namesList([{ name: 'Priya' }])).toBe('Priya')
     expect(namesList([{ name: 'Priya' }, { name: 'Dev' }])).toBe('Priya and Dev')
     expect(namesList([{ name: 'Priya' }, { name: 'Dev' }, { name: 'Mei' }])).toBe('Priya, Dev and Mei')
+  })
+})
+
+describe('editMentions (LB-434)', () => {
+  const roger = { id: 'u-roger', name: 'Roger Lim' }
+  const mei = { id: 'u-mei', name: 'Mei Tan' }
+
+  it('sends a person named by the edit', () => {
+    expect(editMentions('Please check this @Roger Lim', [], [roger])).toEqual([{ userId: 'u-roger', name: 'Roger Lim' }])
+  })
+
+  it('keeps sending a name the comment already holds while it stays in the words', () => {
+    expect(editMentions('@Mei Tan and @Roger Lim, see this', [{ user_id: 'u-mei', name: 'Mei Tan' }], [roger])).toEqual([
+      { userId: 'u-mei', name: 'Mei Tan' },
+      { userId: 'u-roger', name: 'Roger Lim' },
+    ])
+  })
+
+  it('does not send a stored name the edit took out (the backend keeps them anyway)', () => {
+    expect(editMentions('Reworded, nobody named', [{ user_id: 'u-mei', name: 'Mei Tan' }], [])).toEqual([])
+  })
+
+  it('does not send somebody picked and then deleted from the words', () => {
+    expect(editMentions('Just words', [], [roger])).toEqual([])
+  })
+
+  it('sends one mention for a person both stored and picked again', () => {
+    expect(editMentions('@Mei Tan', [{ user_id: 'u-mei', name: 'Mei Tan' }], [mei])).toEqual([{ userId: 'u-mei', name: 'Mei Tan' }])
+  })
+
+  it('skips a stored mention that has no id', () => {
+    expect(editMentions('@Old Name', [{ name: 'Old Name' }], [])).toEqual([])
   })
 })
