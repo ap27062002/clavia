@@ -38,29 +38,49 @@ describe('which version goes', () => {
   })
 })
 
-describe('the draft', () => {
-  it('writes the subject from the first word of the counterparty and the picks', () => {
-    expect(draftSubject('Brightwell Ltd', [{ doc: nda, v: 1 }, { doc: sched, v: 0 }], short)).toBe('Brightwell: Mutual NDA v2, Schedule 1 v1')
-    expect(draftSubject(null, [{ doc: nda, v: 1 }], short)).toBe('Them: Mutual NDA v2')
+describe('the draft (legal-email.create.r.the-draft-wording)', () => {
+  it('writes the subject from the full counterparty name, the picks and the request number', () => {
+    expect(draftSubject('Brightwell Ltd', [{ doc: nda, v: 1 }, { doc: sched, v: 0 }], short, 'RQ-1050')).toBe(
+      'Brightwell Ltd: Mutual NDA v2, Schedule 1 v1 for review [RQ-1050]',
+    )
+    // the full name, not its first word ("The:")
+    expect(draftSubject('The Gulf Company', [{ doc: nda, v: 2 }], short, 'RQ-1050')).toBe('The Gulf Company: Mutual NDA v3 for review [RQ-1050]')
   })
 
-  it('writes one document in the template, with the panel bullets', () => {
-    expect(draftBody('Apoorva Ankit', [{ doc: nda, v: 1 }], () => ['we accept your term'])).toBe(
-      'Hi,\n\nPlease find attached v2 of Mutual NDA. In short:\n\n- we accept your term\n\nHappy to take any of these on a call.\n\nApoorva',
+  it('leaves the name out when the request has no counterparty', () => {
+    expect(draftSubject(null, [{ doc: nda, v: 1 }], short, 'RQ-1050')).toBe('Mutual NDA v2 for review [RQ-1050]')
+    expect(draftSubject('  ', [{ doc: nda, v: 1 }], short, 'RQ-1050')).toBe('Mutual NDA v2 for review [RQ-1050]')
+  })
+
+  it('writes one document with our ref, what changed since the version it compares with, and Best', () => {
+    const blocks = () => ({ bullets: ['we accept your change to the confidentiality period', 'we have kept our wording on governing law'], since: 2 })
+    expect(draftBody('Roger Smith', [{ doc: nda, v: 2 }], blocks, 'RQ-1050')).toBe(
+      'Hi,\n\nPlease find attached v3 of the Mutual NDA (our ref RQ-1050).\n\n' +
+        'What changed since v2:\n- we accept your change to the confidentiality period\n- we have kept our wording on governing law\n\n' +
+        'Happy to discuss any of this on a call.\n\nBest,\nRoger',
     )
   })
 
-  it('writes several documents under "our latest versions", each with its own bullets', () => {
-    const bullets = (p: { doc: IntakeDocument }) => (p.doc.id === 'd1' ? ['kept our cap'] : [])
-    expect(draftBody('Apoorva', [{ doc: nda, v: 1 }, { doc: sched, v: 0 }], bullets)).toBe(
-      'Hi,\n\nPlease find attached our latest versions. In short:\n\nMutual NDA v2:\n- kept our cap\n\nHappy to take any of these on a call.\n\nApoorva',
+  it('leaves out the What changed block when there are no bullets', () => {
+    expect(draftBody('Roger', [{ doc: nda, v: 2 }], () => ({ bullets: [], since: 2 }), 'RQ-1050')).toBe(
+      'Hi,\n\nPlease find attached v3 of the Mutual NDA (our ref RQ-1050).\n\nHappy to discuss any of this on a call.\n\nBest,\nRoger',
     )
   })
 
-  it('leaves out "In short" when there is nothing to say yet', () => {
-    expect(draftBody('Apoorva', [{ doc: nda, v: 1 }], () => [])).toBe(
-      'Hi,\n\nPlease find attached v2 of Mutual NDA.\n\nHappy to take any of these on a call.\n\nApoorva',
+  it('writes one What changed block per document that has bullets', () => {
+    const blocks = (p: { doc: IntakeDocument }) =>
+      p.doc.id === 'd1' ? { bullets: ['kept our cap'], since: 2 } : p.doc.id === 'd2' ? { bullets: ['new rates'], since: null } : { bullets: [] }
+    expect(draftBody('Roger', [{ doc: nda, v: 2 }, { doc: sched, v: 0 }, { doc: none, v: 0 }], blocks, 'RQ-1050')).toBe(
+      'Hi,\n\nPlease find attached our latest versions (our ref RQ-1050).\n\n' +
+        'What changed in Mutual NDA v3 since v2:\n- kept our cap\n\n' +
+        'What changed in Schedule 1 v1:\n- new rates\n\n' +
+        'Happy to discuss any of this on a call.\n\nBest,\nRoger',
     )
+  })
+
+  it('does not double a title that already starts with "the"', () => {
+    const doc: IntakeDocument = { ...sched, title: 'The Gulf Company NDA.docx' }
+    expect(draftBody('Roger', [{ doc, v: 0 }], () => ({ bullets: [] }), 'RQ-1050')).toContain('v1 of The Gulf Company NDA (our ref RQ-1050).')
   })
 })
 

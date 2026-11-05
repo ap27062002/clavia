@@ -3614,6 +3614,7 @@ export default function RequestPage() {
           // the draft goes to the workspace's one Outlook mailbox for now, not the signed-in person's
           from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
           cpName={cpName}
+          requestKey={r.request_key}
           shortTitle={(d) => shortTitle(d, cpName)}
           whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
           create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}

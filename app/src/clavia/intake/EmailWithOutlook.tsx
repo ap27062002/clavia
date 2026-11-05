@@ -52,29 +52,46 @@ export function defaultVersion(d: IntakeDocument, at?: number): number | undefin
   return d.versions.length ? d.versions.length - 1 : undefined
 }
 
-/** The subject before anyone types one: "<first word of the counterparty>: <Doc> v<n>, …". */
-export function draftSubject(cpName: string | null | undefined, items: Pick[], shortTitle: (d: IntakeDocument) => string) {
-  const side = first(cpName ?? '') || 'Them'
-  return `${side}: ${items.map(({ doc, v }) => `${shortTitle(doc)} v${numberOf(doc, v)}`).join(', ')}`
+/**
+ * The subject before anyone types one (legal-email.create.r.the-draft-wording):
+ * "<counterparty>: <Doc> v<n>, … for review [RQ-n]", the counterparty's full name, left out when
+ * the request has none.
+ */
+export function draftSubject(cpName: string | null | undefined, items: Pick[], shortTitle: (d: IntakeDocument) => string, requestKey?: string) {
+  const side = (cpName ?? '').trim()
+  const docs = items.map(({ doc, v }) => `${shortTitle(doc)} v${numberOf(doc, v)}`).join(', ')
+  return `${side ? `${side}: ` : ''}${docs} for review${requestKey ? ` [${requestKey}]` : ''}`
 }
 
-/** The message before anyone types one (PRD spec 6.2), with the panel's bullets. */
-export function draftBody(fromName: string, items: Pick[], bulletsOf: (p: Pick) => string[]) {
-  const all = items.map((p) => ({ p, bullets: bulletsOf(p) }))
-  const any = all.some((x) => x.bullets.length)
+/** What the panel says of one ticked version: its bullets, and the version they compare it with. */
+export interface DraftBlock {
+  bullets: string[]
+  since?: number | null
+}
+
+const the = (title: string) => (/^the\s/i.test(title) ? title : `the ${title}`)
+
+/**
+ * The message before anyone types one (legal-email.create.r.the-draft-wording): the lead with "our
+ * ref", one "What changed" block per document that has bullets, the call line and "Best,".
+ */
+export function draftBody(fromName: string, items: Pick[], blockOf: (p: Pick) => DraftBlock, requestKey?: string) {
+  const ref = requestKey ? ` (our ref ${requestKey})` : ''
   const one = items.length === 1 ? items[0] : undefined
   const lead = one
-    ? `Please find attached v${numberOf(one.doc, one.v)} of ${titleOf(one.doc)}.`
+    ? `Please find attached v${numberOf(one.doc, one.v)} of ${the(titleOf(one.doc))}${ref}.`
     : items.length
-      ? 'Please find attached our latest versions.'
-      : 'Please find attached the documents.'
-  const lines = one
-    ? all[0]!.bullets.map((b) => `- ${b}`)
-    : all.flatMap(({ p, bullets }) => (bullets.length ? [`${titleOf(p.doc)} v${numberOf(p.doc, p.v)}:`, ...bullets.map((b) => `- ${b}`), ''] : []))
+      ? `Please find attached our latest versions${ref}.`
+      : `Please find attached the documents${ref}.`
+  const blocks = items.flatMap((p) => {
+    const { bullets, since } = blockOf(p)
+    if (!bullets.length) return []
+    const what = one ? 'What changed' : `What changed in ${titleOf(p.doc)} v${numberOf(p.doc, p.v)}`
+    return [[`${what}${since ? ` since v${since}` : ''}:`, ...bullets.map((b) => `- ${b}`)].join('\n')]
+  })
   // nobody is addressed yet: the greeting names no one until the person types a name in
-  const head = `Hi,\n\n${lead}${any ? ' In short:' : ''}`
-  const shortList = lines.join('\n').trim()
-  return `${head}${shortList ? `\n\n${shortList}` : ''}\n\nHappy to take any of these on a call.\n\n${first(fromName)}`.trim()
+  const sign = first(fromName)
+  return ['Hi,', lead, ...blocks, 'Happy to discuss any of this on a call.', `Best,${sign ? `\n${sign}` : ''}`].join('\n\n')
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -145,6 +162,7 @@ export default function EmailWithOutlook({
   at,
   from,
   cpName,
+  requestKey,
   shortTitle,
   whatChanged,
   create,
@@ -158,6 +176,8 @@ export default function EmailWithOutlook({
   /** the mailbox the draft goes to (legal_intake_settings.outlook) */
   from: { name: string; mailbox?: string }
   cpName?: string | null
+  /** the request's number, "RQ-1050": the subject's [RQ-n] and the message's "our ref" */
+  requestKey?: string
   shortTitle: (d: IntakeDocument) => string
   whatChanged: (attachments: EmailAttachment[]) => Promise<WhatChangedResult>
   create: (email: { to: EmailRecipient[]; subject: string; message: string; attachments: EmailAttachment[] }) => Promise<EmailCreateResult>
@@ -227,11 +247,14 @@ export default function EmailWithOutlook({
 
   const blockOf = (p: Pick) =>
     panel.status === 'loading' ? undefined : panel.blocks.find((b) => b.docId === p.doc.id && b.version === numberOf(p.doc, p.v))
-  const bulletsOf = (p: Pick) => blockOf(p)?.bullets ?? []
+  const draftOf = (p: Pick): DraftBlock => {
+    const b = blockOf(p)
+    return { bullets: b?.bullets ?? [], since: b?.since }
+  }
 
   // a subject or message that has been typed in is the person's; until then it follows the picks
-  const subj = subject ?? (items.length ? draftSubject(cpName, items, shortTitle) : '')
-  const text = body ?? draftBody(from.name, items, bulletsOf)
+  const subj = subject ?? (items.length ? draftSubject(cpName, items, shortTitle, requestKey) : '')
+  const text = body ?? draftBody(from.name, items, draftOf, requestKey)
   const edited = subject !== null || body !== null || !!toText.trim()
   const changedUnder = body !== null && bodyFor !== ticked
   const stale = body !== null ? staleMentions(body, docs, items, shortTitle) : []
