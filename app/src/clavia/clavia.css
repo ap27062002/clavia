@@ -6666,14 +6666,39 @@ body > .cc-panel {
    the cards and they overlap and spill past the message (LB-488). They wrap instead, as the
    thread's own .msg-files do: two to a row while they fit, one to a row after, a narrow card
    shortening its name with an ellipsis.
-   Only file cards (the ones with the 264px minimum): pictures keep the copilot's 88px tiles. */
+   Only file cards (the ones with the 264px minimum): pictures keep the copilot's 88px tiles (below).
+   Both the Media block and its grid also carry the copilot's min-w-40, a 160px floor that beats
+   max-width: with a document and Comments open beside the chat the message gets narrower than
+   that, and the cards hung out past its left edge, cut off by the bubble's overflow clip. They
+   drop the floor, so the cards end inside the message at any width. A card asks for 264px with
+   width, not min-width: the message is as wide as its files, so a card with no floor and a short
+   name ("a.pdf") shrank to its name (138px), and a percentage floor resolves against that same
+   shrunken width. width keeps one file's card at 264px while the message has room, and
+   max-width: 100% still shrinks it in a narrower one. */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"]:has([class*="min-w-[16.5rem]"]),
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid:has(> [class*="min-w-[16.5rem]"]) {
+  min-width: 0;
+}
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > [class*="min-w-[16.5rem]"] {
+  width: 264px; min-width: 0; max-width: 100%;
+}
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid:has(> [class*="min-w-[16.5rem]"]) {
   display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: min(100%, 536px);
 }
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid > [class*="min-w-[16.5rem]"] {
-  flex: 0 1 264px; min-width: 0; max-width: 100%;
+  flex: 0 1 264px; width: 264px; min-width: 0; max-width: 100%;
 }
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] { max-width: 100%; }
+/* the sent message's column, around its files and bubble: the home chat caps it at 85% of the
+   message, but a playbook's thread draws it fit-content with no cap, so it grew to the files'
+   natural width and ran past the chat's left edge under the sidebar. It never outgrows the message. */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] .group\/messageactions.overflow-clip:not([class*="max-w-"]) { max-width: 100%; }
+/* pictures alone: 88px square tiles, unless the message is narrower than one tile, when they shrink
+   and stay square rather than being cut by the bubble's clip. */
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > :has(> [class*="size-[5.5rem]"]) { max-width: 100%; }
+:is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] [class*="size-[5.5rem]"] {
+  min-width: 0; max-width: 100%; height: auto; aspect-ratio: 1;
+}
 /* the copilot's own artifact card (a playbook's): the enterprise chat's border and colours, and
    the thumbnail a soft sheet behind our mark (LB-233). The card draws its border from
    --border-tertiary in an inline style, so the token is what moves. */
