@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Intake | Change Comment"}]
 planIds: []
 updatedAt: "2026-11-02T00:00:00.000Z"
 ---
-Automation id `6add009cf14ba609d4f88640`, deployed version 15. Export: `backend/entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_15.json`. Already linked to the Legal Brain solution (unchanged by this version).
+Automation id `6add009cf14ba609d4f88640`, deployed version 15. Export: `backend/entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_16.json` (version 16 adds LB-434's mentions on edit, see `legal-intake-change-comment-edit-mentions.md`). Already linked to the Legal Brain solution (unchanged by this version).
 
 ## What changed in v15
 
