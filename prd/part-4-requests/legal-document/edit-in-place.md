@@ -167,7 +167,7 @@ states: []
 status: decided
 decision: dec.2026-11-04.tracked-changes-are-saved-with-the-document
 questions: [q.legal-document-edit-in-place-what-is-editable, q.legal-document-toolbar]
-examples: [legal-document.edit-in-place.x.a-table-stays-as-it-is]
+examples: [legal-document.edit-in-place.x.a-table-stays-as-it-is, legal-document.edit-in-place.x.a-numbered-clause-keeps-its-number]
 proofs: []
 sources:
   - pm:answers.md "it should behave like a doc editor with all the functionalities"
@@ -454,9 +454,24 @@ given:
   - the Northwind NDA's newest version has a fee table under its payment clause
 when: Ana clicks into the table, then presses Enter at the end of the bold words "Payment terms:" above it and types "Late fees"
 then:
+  - the table is drawn as a table, its header row and cells as in the file, never as its markdown `|` marks
   - the table cannot be typed into
   - Enter starts a new paragraph under "Payment terms:", and "Late fees" is bold, as the words it was typed next to
   - read back: after the page is opened again, the new paragraph is there, bold, between "Payment terms:" and the table
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.a-numbered-clause-keeps-its-number
+rules: [legal-document.edit-in-place.r.paragraphs-and-headings-only]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the Northwind NDA's newest version has clause "3. Confidentiality" after clause 2's paragraph of body text
+when: Ana opens the NDA, then types "mutual " into clause 3
+then:
+  - the clause reads "3. Confidentiality", as in the file, never "1. Confidentiality"
+  - read back: after the page is opened again, it still reads "3. mutual Confidentiality"
 proof: none
 ```
 

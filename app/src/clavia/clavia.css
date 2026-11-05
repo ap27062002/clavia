@@ -3018,6 +3018,11 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live-bar.is-failed { background: #FBEDEC; color: #8A2A22; box-shadow: none; }
 .rqp-live [data-conflict] { box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }
 .rqp-live .rqp-live-fixed { color: var(--text-soft); white-space: pre-wrap; cursor: default; }
+/* a table from the file, drawn as a table and not typed into (LB-506) */
+.rqp-live .rqp-live-fixed:has(> table) { color: var(--text); white-space: normal; }
+.rqp-live .rqp-live-fixed table { width: 100%; border-collapse: collapse; margin: 0 0 14px; }
+.rqp-live .rqp-live-fixed td, .rqp-live .rqp-live-fixed th { padding: 6px 8px; border: 1px solid #E6E2DB; vertical-align: top; text-align: left; }
+.rqp-live .rqp-live-fixed th { font-weight: 600; background: #F6F4F0; }
 .rqp-live-note { color: var(--text-soft); }
 .rqp-live-wrap { position: relative; }
 .rqp-save-line { align-self: center; margin-right: 6px; font-size: 12.5px; color: var(--text-faint, #9a958c); white-space: nowrap; }

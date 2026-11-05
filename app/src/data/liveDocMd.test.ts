@@ -46,6 +46,27 @@ describe('blockToHtml: a block of the doc as the page draws it', () => {
   it('shows a table without letting it be typed into', () => {
     expect(blockToHtml('t', '| a | b |\n| --- | --- |')).toContain('contenteditable="false"')
   })
+  it('draws a table as a table, its header and cells as in the file, not as its | marks (LB-506)', () => {
+    const md = '| Item | **Fee** |\n| --- | :---: |\n| Hosting | $10 \\| month |\n| <b>x</b> | 2 |'
+    expect(blockToHtml('t', md)).toBe(
+      '<div data-id="t" contenteditable="false" class="rqp-live-fixed" data-md="| Item | **Fee** |\n| --- | :---: |\n| Hosting | $10 \\| month |\n| &lt;b&gt;x&lt;/b&gt; | 2 |" title="Tables are not edited here yet.">' +
+        '<table><thead><tr><th>Item</th><th><strong>Fee</strong></th></tr></thead>' +
+        '<tbody><tr><td>Hosting</td><td>$10 | month</td></tr><tr><td>&lt;b&gt;x&lt;/b&gt;</td><td>2</td></tr></tbody></table></div>',
+    )
+  })
+  it('reads a table or an image back exactly as it was stored, so typing elsewhere never rewrites it', () => {
+    const md = '| a | b |\n| --- | --- |\n| 1 | 2 |'
+    const drawn = e('div', [e('table', [t('a b 1 2')])], { contenteditable: 'false', 'data-md': md })
+    expect(elementToMd(drawn)).toBe(md)
+    expect(elementToMd(e('div', [t('![logo](https://x.test/a.png)')], { contenteditable: 'false', 'data-md': '![logo](https://x.test/a.png)' }))).toBe(
+      '![logo](https://x.test/a.png)',
+    )
+  })
+  it('keeps the number a numbered list starts at, drawn and read back (LB-506)', () => {
+    expect(blockToHtml('l', '3. Confidentiality\n4. Term')).toBe('<ol data-id="l" start="3"><li>Confidentiality</li><li>Term</li></ol>')
+    expect(elementToMd(e('ol', [e('li', [t('Confidentiality')]), e('li', [t('Term')])], { start: '3' }))).toBe('3. Confidentiality\n4. Term')
+    expect(blockToHtml('l', '1. one')).toBe('<ol data-id="l"><li>one</li></ol>')
+  })
   it('escapes the document, so it can put no markup or script on the page', () => {
     expect(blockToHtml('x', '<img src=x onerror=alert(1)> & "q"')).toBe('<p data-id="x">&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;</p>')
     expect(inlineToHtml('[go](javascript:void0)')).toBe('go')
