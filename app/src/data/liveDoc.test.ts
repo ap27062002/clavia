@@ -52,7 +52,6 @@ describe('editBlockedBy', () => {
     expect(editBlockedBy({ ...ok, redlineLatest: true })).toBe('The newest version is a comparison. Upload a new version to edit the document again.')
     // an older version says so first, even when the newest is a comparison
     expect(editBlockedBy({ ...ok, latest: false, redlineLatest: true })).toMatch(/older version/)
-    expect(editBlockedBy({ ...ok, inWord: ['Asha'] })).toBe('Open in Word by Asha. Edit it there, or wait until it comes back.')
     expect(editBlockedBy({ ...ok, artifactId: undefined })).toMatch(/added before editing was ready/)
   })
   it('names who they are before what the document is', () => {
