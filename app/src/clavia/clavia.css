@@ -6674,7 +6674,16 @@ body > .cc-panel {
    width, not min-width: the message is as wide as its files, so a card with no floor and a short
    name ("a.pdf") shrank to its name (138px), and a percentage floor resolves against that same
    shrunken width. width keeps one file's card at 264px while the message has room, and
-   max-width: 100% still shrinks it in a narrower one. */
+   max-width: 100% still shrinks it in a narrower one.
+   Two to a row whenever two can be 180px, not only when both fit at 264px: QA wants the wide
+   view's two columns while there is room (LB-488). A card starts at 180px and grows to half the
+   row, at most 264px, so a third card sits under the second, as wide as it. Below 368px (two
+   180px cards and the gap) the cap lifts to the full row, one card to a row as before. */
+:root {
+  /* a sent file card's widest: half its row (less half the 8px gap) up to 264px, or the whole
+     row once it is under 368px. The 999 turns "row under 368px" into a width no cap reaches. */
+  --sent-file-max: min(264px, 100%, max(calc(50% - 4px), calc((368px - 100%) * 999)));
+}
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"]:has([class*="min-w-[16.5rem]"]),
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid:has(> [class*="min-w-[16.5rem]"]) {
   min-width: 0;
@@ -6686,7 +6695,7 @@ body > .cc-panel {
   display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: min(100%, 536px);
 }
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] > .grid > [class*="min-w-[16.5rem]"] {
-  flex: 0 1 264px; width: 264px; min-width: 0; max-width: 100%;
+  flex: 1 1 180px; width: 264px; min-width: 0; max-width: var(--sent-file-max);
 }
 :is(.cv-copilot-chat, .lb-ask-chat) [data-message-type="user"] [data-block-type="Media"] { max-width: 100%; }
 /* the sent message's column, around its files and bubble: the home chat caps it at 85% of the
