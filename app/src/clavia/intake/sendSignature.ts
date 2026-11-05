@@ -101,6 +101,9 @@ export function ourSigners(settings: LegalSigningSettings | undefined): DraftSig
  */
 export const canSendOn = (status: string | undefined) => !!status && !['draft', 'done', 'cancelled'].includes(status)
 
+/** The header's Select docs for signature: only while the request is Out for signature (LB-487). Each document's ⋯ menu still sends on any open request (canSendOn). */
+export const headerSendOn = (status: string | undefined) => status === 'signature'
+
 /** A workspace member as one of our signers: only members with an email can sign. */
 export const memberSigner = (u: { id: string; name: string; email?: string }): DraftSigner | null =>
   u.email?.trim() ? { ...keyed({ name: u.name, email: u.email }), key: `m:${u.id}` } : null
