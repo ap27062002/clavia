@@ -6629,6 +6629,10 @@ body > .cc-panel {
 .cv-copilot:has(.lb-copilot-dock.is-opening) [data-type="copilot-chat-empty-state"] { visibility: hidden; }
 .thread-dock.lb-copilot-dock.is-opening { position: absolute; inset: 0; padding: 40px 24px; background: var(--bg); }
 .thread-dock.lb-copilot-dock.is-opening > .ask { grid-row: 2; width: 100%; max-width: 640px; animation: rise 620ms var(--ease-out) 150ms backwards; }
+/* A chat that has started (CopilotDock marks its box data-lb-started on the first send, message or
+   reply) never shows the copilot's own landing again: the copilot draws it whenever its list is
+   empty, which it can be again while a new conversation moves to its id (LB-485). */
+[data-own-composer="true"][data-lb-started] [data-type="copilot-chat-empty-state"] { display: none; }
 
 /* ---- A copilot chat, in the enterprise chat's type and colour (measured live, 1440px) ----
    The copilot sets its type from a scale (data-copilot-scale): our chats are drawn at "sm", where

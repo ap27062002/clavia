@@ -61,18 +61,20 @@ const SUGG_AR = (
 
 /** The opening, before the first message: the greeting, three ways to begin, and the composer.
  * sendMessage is a no-op until the copilot has registered, so the opening stays until the chat
- * shows the message was taken (a reply starts or the conversation gets its id); if it never
- * does, the composer gets the words back. */
+ * shows the message was taken (it shows in the thread, a reply starts or the conversation gets
+ * its id); if it never does, the composer gets the words back. */
 function Opening({ onStart }: { onStart: () => void }) {
   const { sendMessage } = useCopilotActions()
-  const { chatId, isGenerating } = useCopilotStatus()
+  const { chatId, isGenerating, isEmpty } = useCopilotStatus()
   const [pending, setPending] = useState(false)
   const taken = useRef<((ok: boolean) => void) | null>(null)
+  // the message shown in the copilot's thread is the first sign it was taken, before the reply
+  // starts: the opening goes then, so the greeting's suggestions do not stay over it (LB-485)
   useEffect(() => {
-    if (!taken.current || !(isGenerating || (chatId && chatId !== 'new'))) return
+    if (!taken.current || !(isGenerating || !isEmpty || (chatId && chatId !== 'new'))) return
     taken.current(true)
     onStart()
-  }, [isGenerating, chatId, onStart])
+  }, [isGenerating, isEmpty, chatId, onStart])
   const start = (text: string, extra?: ComposerExtra): Promise<boolean> | false => {
     if (taken.current) return false
     const files = extra?.attachments

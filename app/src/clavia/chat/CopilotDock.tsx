@@ -7,13 +7,14 @@
 // copilot draws its clarification card (the agent's questions) in that same input panel, in
 // the composer's place; while the card is up the dock marks the box `data-lb-asking`, the panel
 // shows again with the card in it, and the dock steps aside, as the composer would.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
+import { hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 // the opening wears Build with AI's box (.pb-create-ask)
 import '@/clavia/playbooks/playbook-create.css'
 
@@ -52,6 +53,9 @@ const asking = (chat: HTMLElement) => {
   return !!panel && !panel.querySelector('.ProseMirror') && !!panel.querySelector('button')
 }
 
+/** the chat's box, a sibling of the dock under the copilot's provider */
+const chatOf = (dock: HTMLElement | null) => dock?.parentElement?.querySelector<HTMLElement>('[data-own-composer="true"]') ?? null
+
 /**
  * Pads the dock to the copilot's message column, so the composer sits in it, centred as the
  * messages are and as wide (LB-274). The copilot's row insets depend on its size and on whether
@@ -63,14 +67,17 @@ function useChatBox(
   dock: React.RefObject<HTMLDivElement | null>,
   onAsking: (on: boolean) => void,
   onEmpty: (on: boolean) => void,
+  onMessage: () => void,
 ) {
   const report = useRef(onAsking)
   report.current = onAsking
   const reportEmpty = useRef(onEmpty)
   reportEmpty.current = onEmpty
+  const reportMessage = useRef(onMessage)
+  reportMessage.current = onMessage
   useEffect(() => {
     const el = dock.current
-    const chat = el?.parentElement?.querySelector<HTMLElement>('[data-own-composer="true"]')
+    const chat = chatOf(el)
     if (!el || !chat) return
     let column: HTMLElement | null = null
     let frame = 0
@@ -95,8 +102,10 @@ function useChatBox(
       // no message yet: the dock draws Clavia's home over the copilot's greeting (`.is-opening`).
       // While the copilot is still loading it shows neither; the dock keeps what it had, so a
       // new chat does not paint the docked composer first and then jump to the middle.
+      const message = !!chat.querySelector(COLUMN)
+      if (message) reportMessage.current()
       if (chat.querySelector(EMPTY)) reportEmpty.current(true)
-      else if (chat.querySelector(COLUMN)) reportEmpty.current(false)
+      else if (message) reportEmpty.current(false)
     }
     measure()
     look()
@@ -145,8 +154,23 @@ export default function CopilotDock({
   const [asked, setAsked] = useState(false)
   // before the first message the dock is Clavia's home: the quill, the heading and the tall box
   const [empty, setEmpty] = useState(fresh)
-  useChatBox(dock, setAsked, setEmpty)
-  const opening = home && empty
+  // once sent, or once a message or a reply shows, the chat has started for good: the copilot can
+  // draw its empty state again while the new conversation loads, and that must not bring back the
+  // home or the copilot's landing (LB-485)
+  const [started, setStarted] = useState(false)
+  const start = useCallback(() => setStarted(true), [])
+  useChatBox(dock, setAsked, setEmpty, start)
+  if (!started && hasStarted(false, { generating: isGenerating })) setStarted(true)
+  const opening = showsOpening({ home, empty, started })
+  // the box marked started hides the copilot's own landing (clavia.css)
+  useEffect(() => {
+    const chat = chatOf(dock.current)
+    if (!chat || !started) return
+    chat.dataset.lbStarted = ''
+    return () => {
+      delete chat.dataset.lbStarted
+    }
+  }, [started])
   return (
     <div ref={dock} className={`thread-dock lb-copilot-dock${opening ? ' is-opening home' : ''}`} hidden={hidden || asked}>
       {opening ? (
@@ -168,6 +192,9 @@ export default function CopilotDock({
         onSend={(text, extra) => {
           if (isGenerating) return false
           const files = extra?.attachments
+          // the start screen goes now, not when the copilot's thread catches up; only once the
+          // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
+          if (chatOf(dock.current)?.querySelector(PANEL)) setStarted(true)
           sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
         }}
       />
