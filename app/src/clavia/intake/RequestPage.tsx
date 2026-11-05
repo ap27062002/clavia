@@ -195,7 +195,7 @@ import EmailWithOutlook from './EmailWithOutlook'
 import SendForSignatureDialog from './SendForSignatureDialog'
 import SignaturesTab, { VoidDialog } from './SignaturesTab'
 import { liveEnvelopes, readyToComplete } from './envelopeCard'
-import { canSendOn, deleteBlock, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
+import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
 import { isLatestVersion, type LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
@@ -3139,10 +3139,11 @@ export default function RequestPage() {
               <div className="br-top-r">
                 <StatusButton r={r} className="rqp-stage" chev />
                 {/* LB-286: beside the status, as the PM's artifact has it — the way to pick what
-                    goes to the signers, on any open request (S-14). The assignee or a legal admin
+                    goes to the signers, only while the request is Out for signature (LB-487; a
+                    document's ⋯ menu still sends on any open request). The assignee or a legal admin
                     only (legal-request.r.the-assignee-and-legal-admins-send-and-manage), and only
                     while a document may still go. */}
-                {canSendOn(r.legal_status) && canWorkRequest(signedIn, r.assignee_user_id) && docs.some(isSendable) && (
+                {headerSendOn(r.legal_status) && canWorkRequest(signedIn, r.assignee_user_id) && docs.some(isSendable) && (
                   <button className="rqp-sigsel" type="button" onClick={() => setSigOpen('')}>
                     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z" />

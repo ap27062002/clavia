@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { canSendOn, deleteBlock, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, sendableVersion, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
+import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, sendableVersion, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -154,5 +154,12 @@ describe('an expired envelope keeps its documents locked (spec §10.4)', () => {
     expect(newVersionBlock(d, [])).toMatch(/Send it again from the Signatures tab/)
     expect(deleteBlock(d)).toMatch(/Send it again/)
     expect(sendMenuBlock(d)).toMatch(/Send it again/)
+  })
+})
+
+describe('the header\'s Select docs for signature (LB-487)', () => {
+  it('shows only while the request is Out for signature', () => {
+    expect(headerSendOn('signature')).toBe(true)
+    for (const s of ['new', 'drafting', 'negotiation', 'waiting', 'draft', 'done', 'cancelled', undefined]) expect(headerSendOn(s)).toBe(false)
   })
 })
