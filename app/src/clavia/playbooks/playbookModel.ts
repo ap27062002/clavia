@@ -359,12 +359,17 @@ export function editedSince<T extends object>(want: T, was: T | undefined): Part
   ) as Partial<T>
 }
 
-// ─── The positions of a clause, in the order a negotiation walks them (PB-02) ──────────
+// ─── The positions of a clause, as the reference app lays them out (LB-494) ────────────
 
 /** The names of a clause's positions, as the Word add-in's picker names them (positionLabels.ts). */
 export const STARTING_POSITION = 'Starting Position'
 export const NOT_ACCEPTABLE = 'Not acceptable'
-export const fallbackLabel = (index: number) => `Fallback ${index + 1}`
+/**
+ * A fallback card's name on the playbook page, as the reference app's (playbook-view.js "Starting
+ * Position, Not acceptable, Fallback, Fallback 2…"): the first is just Fallback, the next ones
+ * are numbered (LB-494). The Word add-in's picker numbers every one (positionLabels.ts).
+ */
+export const fallbackLabel = (index: number) => (index === 0 ? 'Fallback' : `Fallback ${index + 1}`)
 
 export type PositionCard =
   | { kind: 'preferred'; label: string }
@@ -372,15 +377,16 @@ export type PositionCard =
   | { kind: 'walkaway'; label: string }
 
 /**
- * The position cards of a clause, top to bottom: Starting Position, Fallback 1 … Fallback N,
- * then Not acceptable. Only the order on screen; the stored row keeps its own columns, and a
- * fallback added is pushed onto `fallbacks`, so it lands just above Not acceptable.
+ * The position cards of a clause, top to bottom, as the reference app has them: Starting
+ * Position, Not acceptable, then Fallback, Fallback 2 … (LB-494; it reverses PB-02, which had put
+ * Not acceptable last). Only the order on screen; the stored row keeps its own columns, and a
+ * fallback added is pushed onto `fallbacks`, so it lands last.
  */
 export function positionCards(c: Pick<Clause, 'fallbacks'>): PositionCard[] {
   return [
     { kind: 'preferred', label: STARTING_POSITION },
-    ...c.fallbacks.map((_, index) => ({ kind: 'fallback' as const, label: fallbackLabel(index), index })),
     { kind: 'walkaway', label: NOT_ACCEPTABLE },
+    ...c.fallbacks.map((_, index) => ({ kind: 'fallback' as const, label: fallbackLabel(index), index })),
   ]
 }
 
