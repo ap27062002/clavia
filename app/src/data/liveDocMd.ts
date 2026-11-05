@@ -15,7 +15,7 @@
 // markdown as a few exact pieces of raw HTML this file writes and reads back, nothing looser:
 //   <ins data-by="<digits>" data-name="<escaped>" data-at="<digits>" data-kind="person|clavia">…</ins>
 //   <del …the same…>…</del>, <mark>…</mark>,
-//   <p style="text-align:center;margin-left:36px">…</p> (paragraphs only: a heading stays
+//   <p style="text-align:center;margin-left:36px;text-indent:-24px">…</p> (paragraphs only: a heading stays
 //   `## words`, so the Doc API's outline still reads it as a heading).
 // Any other attribute, tag or style value is not one of these, so it is escaped as words.
 
@@ -47,6 +47,7 @@ export function cleanStyle(css: string): string {
 export function blockStyle(css: string): string {
   let align = ''
   let indent = 0
+  let first = 0
   for (const d of css.split(';')) {
     const i = d.indexOf(':')
     if (i < 0) continue
@@ -60,8 +61,13 @@ export function blockStyle(css: string): string {
     // the browser's indent is a margin; a pasted one can be a padding, or in points
     const px = /^(\d+(?:\.\d+)?)(px|pt)$/.exec(v)
     if ((k === 'margin-left' || k === 'padding-left') && px) indent = Math.min(480, Math.round(parseFloat(px[1]) * (px[2] === 'pt' ? 4 / 3 : 1)))
+    // a first line set in (Word's "first line") or out (Word's "hanging"), as the file has it
+    const signed = /^(-?)(\d+(?:\.\d+)?)(px|pt)$/.exec(v)
+    if (k === 'text-indent' && signed) first = (signed[1] ? -1 : 1) * Math.min(480, Math.round(parseFloat(signed[2]) * (signed[3] === 'pt' ? 4 / 3 : 1)))
   }
-  return [align && `text-align:${align}`, indent > 0 && `margin-left:${indent}px`].filter(Boolean).join(';')
+  // a first line hung out never starts left of the page's own edge
+  first = Math.max(first, -indent)
+  return [align && `text-align:${align}`, indent > 0 && `margin-left:${indent}px`, first !== 0 && `text-indent:${first}px`].filter(Boolean).join(';')
 }
 
 /** Who made a tracked change and when, as kept on its mark: only these four, each checked. */
@@ -670,6 +676,24 @@ export function mainSize(runs: DocxRun[]): number | undefined {
   const by = new Map<number, number>()
   for (const r of runs) if (r.size && r.text.trim()) by.set(r.size, (by.get(r.size) ?? 0) + r.text.trim().length)
   return [...by.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+/**
+ * A Word paragraph's own alignment and indents, as the browser works them out from the file
+ * (LB-506), in the one form `blockStyle` keeps: '' when it is left-aligned and not indented.
+ */
+export function paraLook(textAlign: string, marginLeft: string, textIndent: string): string {
+  return blockStyle(`text-align:${textAlign};margin-left:${marginLeft};text-indent:${textIndent}`)
+}
+
+/**
+ * A block drawn with the look of the Word paragraph it came from: the style goes on its opening
+ * `<p>` or heading tag. A block that already has a look of its own keeps it, and a list, table or
+ * shown-only block is left as it is.
+ */
+export function withLook(html: string, look?: string): string {
+  if (!look) return html
+  return html.replace(/^<(p|h[1-6]) (data-id="[^"]*")>/, (_, tag: string, id: string) => `<${tag} ${id} style="${esc(look)}">`)
 }
 
 /** A block drawn from its markdown, its words set in `size` points (the look of the line it came from). */

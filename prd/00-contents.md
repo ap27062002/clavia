@@ -145,7 +145,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 16 | 3 | 14 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 17 | 3 | 15 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 7 | 1 | 5 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 2 | 1 | 2 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 5 | 0 | 8 |
@@ -298,6 +298,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
 | [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
 | [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |
+| [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

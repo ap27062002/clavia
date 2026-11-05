@@ -30,6 +30,7 @@ import {
   mainSize,
   runsToHtml,
   sameWords,
+  withLook,
   type BaseBlock,
   type MiniNode,
   type PageEl,
@@ -157,6 +158,7 @@ const readPage = (root: HTMLElement): { els: HTMLElement[]; page: PageEl[] } => 
  * - a block edited since (its words mostly the line's) is drawn from its markdown, in that
  *   line's size, so "Empxdty" still looks like the bold line "Empty" it was;
  * - anything else is drawn from its markdown.
+ * A matched block also takes its line's alignment and indents (LB-506).
  */
 function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { type: string; text: string; level?: number }>, paras: DocxPara[]): string {
   const lines = paras.flatMap((p) => p.lines)
@@ -168,7 +170,8 @@ function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { typ
       if (!typed || /font-size:/i.test(b.md)) return blockToHtml(b.id, b.md)
       // links, code and underline live only in the doc's markdown: keep them, in the file's size
       // so do tracked changes, highlights, and a block's own alignment or indent
-      const ownMarks = /\]\(|`|<u>|~~|<ins|<del|<mark>|^<(p|h[2-6]) style=/i.test(b.md)
+      const ownLook = /^<(p|h[2-6]) style=/i.test(b.md)
+      const ownMarks = ownLook || /\]\(|`|<u>|~~|<ins|<del|<mark>/i.test(b.md)
       let best = -1
       let score = 0
       for (let i = at; i < Math.min(lines.length, at + 12); i++) {
@@ -182,11 +185,14 @@ function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { typ
       if (best < 0 || score < 0.5) return blockToHtml(b.id, b.md)
       at = best + 1
       const id = esc(b.id)
+      // the line's alignment and indents too (LB-506), unless the block has its own: read back
+      // as the block's markdown, they are saved only once its words change, as its sizes are
+      const look = ownLook ? undefined : lines[best].look
       if (score === 1 && !ownMarks) {
         const tag = k.type === 'heading' ? `h${Math.min((k.level ?? 1) + 1, 6)}` : 'p'
-        return `<${tag} data-id="${id}">${runsToHtml(lines[best].runs)}</${tag}>`
+        return withLook(`<${tag} data-id="${id}">${runsToHtml(lines[best].runs)}</${tag}>`, look)
       }
-      return blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs))
+      return withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look)
     })
     .join('')
 }
@@ -1025,6 +1031,8 @@ export default function LiveDocEditor({
       const now = parseInt(b.style.marginLeft || '0', 10) || 0
       const next = Math.max(0, Math.min(360, now + by))
       b.style.marginLeft = next ? `${next}px` : ''
+      // a first line hung out (the file's hanging indent) never starts left of the page's edge
+      if ((parseFloat(b.style.textIndent) || 0) < -next) b.style.textIndent = next ? `${-next}px` : ''
     })
   }
 

@@ -1,6 +1,6 @@
 // The Word file's own look for the editor (LB-76): every body paragraph of a .docx with its
-// runs — words, bold, italic, underline, strikethrough and size — read off the file as
-// docx-preview draws it (the same drawing as `DocxPreview`, LB-140).
+// runs — words, bold, italic, underline, strikethrough and size — and its alignment and indents
+// (LB-506), read off the file as docx-preview draws it (the same drawing as `DocxPreview`, LB-140).
 //
 // The live doc keeps markdown, which has no font size, so a paragraph that is not yet edited
 // is drawn from these runs; its words are what the reader types next to, so a run's size and
@@ -9,11 +9,16 @@
 import { renderAsync } from 'docx-preview'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
 import { fileRequest } from '@/clavia/shared/DocxPreview'
-import type { DocxRun } from '@/data/liveDocMd'
+import { paraLook, type DocxRun } from '@/data/liveDocMd'
 
 export interface DocxLine {
   text: string
   runs: DocxRun[]
+  /**
+   * the paragraph's alignment and indents (LB-506), as `blockStyle` keeps them; a first-line
+   * indent only on the paragraph's first line
+   */
+  look?: string
 }
 
 export interface DocxPara {
@@ -77,7 +82,12 @@ export async function readDocxParas(url: string): Promise<DocxPara[]> {
           size: px ? pt(px) : undefined,
         })
       }
-      return { text: p.textContent ?? '', lines: lines.filter((l) => l.text.trim()) }
+      const kept = lines.filter((l) => l.text.trim())
+      const pcs = getComputedStyle(p as HTMLElement)
+      kept.forEach((l, i) => {
+        l.look = paraLook(pcs.textAlign, pcs.marginLeft, i === 0 ? pcs.textIndent : '0px') || undefined
+      })
+      return { text: p.textContent ?? '', lines: kept }
     })
   } finally {
     host.remove()

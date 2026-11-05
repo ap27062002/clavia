@@ -15,6 +15,8 @@ import {
   likeness,
   mainSize,
   blockToHtmlSized,
+  paraLook,
+  withLook,
   tcAuthor,
   type MiniNode,
 } from '@/data/liveDocMd'
@@ -594,5 +596,43 @@ describe('a person’s deletion inside Clavia’s insertion keeps where it came 
     expect(html).not.toContain('<script')
     expect(html).toBe('<p data-id="x"><del class="tc" data-by="7">el</del></p>')
     expect(blockToHtml('x', '<del data-in="5" onclick="x()">el</del>')).toBe('<p data-id="x">&lt;del data-in=&quot;5&quot; onclick=&quot;x()&quot;&gt;el</p>')
+  })
+})
+
+describe('the Word paragraph’s alignment and indents (LB-506)', () => {
+  it('reads them as the browser works them out, in the one spelling blockStyle keeps', () => {
+    expect(paraLook('justify', '48px', '-24px')).toBe('text-align:justify;margin-left:48px;text-indent:-24px')
+    expect(paraLook('center', '0px', '0px')).toBe('text-align:center')
+    expect(paraLook('start', '0px', '36px')).toBe('text-indent:36px')
+    // left-aligned and not indented: nothing to draw or save
+    expect(paraLook('start', '0px', '0px')).toBe('')
+    expect(paraLook('left', '0px', '0px')).toBe('')
+  })
+  it('never hangs a first line out past the page’s own edge', () => {
+    expect(paraLook('left', '0px', '-24px')).toBe('')
+    expect(paraLook('left', '12px', '-24px')).toBe('margin-left:12px;text-indent:-12px')
+    expect(blockStyle('text-indent: 18pt; color: red')).toBe('text-indent:24px')
+    expect(blockStyle('text-indent: expression(1)')).toBe('')
+  })
+  it('puts the look on a paragraph or heading tag, and leaves any other block alone', () => {
+    expect(withLook('<p data-id="a">Words</p>', 'text-align:center')).toBe('<p data-id="a" style="text-align:center">Words</p>')
+    expect(withLook('<h2 data-id="h">Terms</h2>', 'text-align:center')).toBe('<h2 data-id="h" style="text-align:center">Terms</h2>')
+    expect(withLook('<p data-id="a">Words</p>', undefined)).toBe('<p data-id="a">Words</p>')
+    expect(withLook('<ol data-id="l"><li>x</li></ol>', 'margin-left:48px')).toBe('<ol data-id="l"><li>x</li></ol>')
+    expect(withLook('<p data-id="a" style="text-align:right">x</p>', 'text-align:center')).toBe('<p data-id="a" style="text-align:right">x</p>')
+  })
+  it('reads an untouched paragraph back the same, so it is never saved for its look alone', () => {
+    const look = 'text-align:justify;margin-left:48px;text-indent:-24px'
+    const md = elementToMd(e('p', [t('The Recipient shall keep it secret.')], { style: 'text-align: justify; margin-left: 48px; text-indent: -24px;' }))
+    expect(md).toBe(`<p style="${look}">The Recipient shall keep it secret.</p>`)
+    // the base is read off the page as drawn, so the same paragraph is no change
+    expect(planSave(3, [{ id: 'a', hash: 'h', md }], [{ id: 'a', md }]).body.ops).toEqual([])
+    // once edited, it is saved with its look, and drawn with it again from its own markdown
+    const edited = `<p style="${look}">The Recipient shall keep it strictly secret.</p>`
+    expect(planSave(3, [{ id: 'a', hash: 'h', md }], [{ id: 'a', md: edited }]).body.ops).toHaveLength(1)
+    expect(blockToHtml('a', edited)).toBe(`<p data-id="a" style="${look}">The Recipient shall keep it strictly secret.</p>`)
+  })
+  it('never saves a heading’s look: it stays a markdown heading', () => {
+    expect(elementToMd(e('h2', [t('MUTUAL NDA')], { style: 'text-align: center; margin-left: 48px' }))).toBe('# MUTUAL NDA')
   })
 })
