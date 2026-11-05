@@ -267,6 +267,82 @@ then:
 proof: none
 ```
 
+#### legal-email.create.r.the-draft-wording · The subject and message Clavia drafts
+**While** the person has not typed in the subject or the message, **the system shall** draft the subject as "<counterparty>: <Doc> v<n>, … for review [RQ-n]", with the counterparty's full name and with the name left out when the request has none, **and shall** draft the message as "Hi,", then "Please find attached v<n> of the <Doc> (our ref RQ-n)." (or "our latest versions" when several documents go), then one "What changed since v<k>:" block of bullets for each document that has bullets, named by document when several go and left out when it has none, then "Happy to discuss any of this on a call.", then "Best," and the sender's first name.
+
+```rule
+id: legal-email.create.r.the-draft-wording
+ears: state
+uses: [legal-email.f.subject, legal-email.f.message, legal-email.f.attachments]
+cases: [outside, empty]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-email-the-draft-wording]
+examples: [legal-email.create.x.the-draft-for-one-document, legal-email.create.x.the-draft-with-no-counterparty-and-no-bullets, legal-email.create.x.the-draft-for-several-documents]
+proofs: []
+sources:
+  - pm:answers.md "It uses the full counterparty name, and if there is none, the name is left out"
+  - pm:answers.md "all these are fine but the changes need to be in bullet points and the tone needs to be formal"
+  - pm:answers.md "With several documents, there is one"
+```
+
+**What she left out, and what is not the app's.** The PM said no to a reply-by line
+(pm:answers.md "should the reply date be the request's needed-by date?  no"), so the message
+asks for no date. The proposal's "which we sent you on <date>" after "since v<k>" is not drafted:
+the What Changed answer names the version it compared with (`since`) but not the day it was sent,
+and the app has no other place that holds it. The formal tone of the bullets she asked for is the
+`Legal Email | What Changed` step's wording, not this page's. The heading "What changed in <Doc>
+v<n> since v<k>:" for several documents is the plain reading of "one block per document", not her
+words. Until LB-519 the subject took the counterparty's first word ("The Gulf Company" gave
+"The:") and "Them" when there was none, and the message read "In short:" and "Happy to take any of
+these on a call."
+
+```example
+id: legal-email.create.x.the-draft-for-one-document
+rules: [legal-email.create.r.the-draft-wording]
+case: outside
+states: []
+given:
+  - RQ-1050's counterparty is The Gulf Company, and Roger Smith opens Email with Outlook on v3 of the Mutual NDA
+  - What changed for v3 says, since v2, "we accept your change to the confidentiality period" and "we have kept our wording on governing law"
+when: Roger reads the draft before typing anything
+then:
+  - the subject reads "The Gulf Company: Mutual NDA v3 for review [RQ-1050]"
+  - the message reads "Hi," / "Please find attached v3 of the Mutual NDA (our ref RQ-1050)." / "What changed since v2:" / "- we accept your change to the confidentiality period" / "- we have kept our wording on governing law" / "Happy to discuss any of this on a call." / "Best," / "Roger"
+  - nothing in the message asks for a reply by a date
+proof: none
+```
+
+```example
+id: legal-email.create.x.the-draft-with-no-counterparty-and-no-bullets
+rules: [legal-email.create.r.the-draft-wording]
+case: empty
+states: []
+given:
+  - RQ-1050 has no counterparty, and What changed for v3 of the Mutual NDA has no bullets
+when: Roger reads the draft before typing anything
+then:
+  - the subject reads "Mutual NDA v3 for review [RQ-1050]", with no name and no "Them"
+  - the message has no "What changed" block: "Hi," / "Please find attached v3 of the Mutual NDA (our ref RQ-1050)." / "Happy to discuss any of this on a call." / "Best," / "Roger"
+proof: none
+```
+
+```example
+id: legal-email.create.x.the-draft-for-several-documents
+rules: [legal-email.create.r.the-draft-wording]
+case: outside
+states: []
+given:
+  - Roger ticks v3 of the Mutual NDA, whose What changed since v2 says "kept our cap", and v1 of Schedule 1, which has no bullets
+when: Roger reads the draft before typing anything
+then:
+  - the subject reads "The Gulf Company: Mutual NDA v3, Schedule 1 v1 for review [RQ-1050]"
+  - the message reads "Please find attached our latest versions (our ref RQ-1050)." and then one block, "What changed in Mutual NDA v3 since v2:" with "- kept our cap"
+  - Schedule 1 has no block of its own
+proof: none
+```
+
 #### legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft · A failure after the draft is created deletes it rather than leaving it half-built
 **If** any step after the draft message is created fails — an attachment upload, the final read of its `webLink` — **the system shall** delete that draft from the mailbox, **shall** keep the modal open with an inline error, and **shall** write no `legal-email` row for the attempt.
 
@@ -443,4 +519,17 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: refuse the second call while the first is still in flight, pm:answers.md "refuse the second call while the first is still in flight". Not the recommended option. Carried by legal-email.create.r.a-second-handoff-at-once-is-refused
+```
+
+```question
+id: q.legal-email-the-draft-wording
+blocks: [legal-email.create.r.the-draft-wording]
+ask: The draft's subject is "<first word of the counterparty>: <Doc> v<n>" and its message "Hi, Please find attached v<n> of <Doc>. In short: <bullets>. Happy to take any of these on a call. <first name>" (LB-519 asks to improve them). Is the proposed wording the one you want: the subject "<full counterparty>: <Doc> v<n> for review [RQ-n]", the message with "(our ref RQ-n)", "What changed since v<k>:" and its bullets, a reply-by line, "Happy to discuss any of this on a call." and "Best,"? And should the reply date be the request's needed-by date?
+options: [yes, as proposed, with the needed-by date as the reply date (recommended); yes, without a reply-by line; keep today's wording]
+recommended: yes, as proposed, with the needed-by date as the reply date
+default_if_no_answer: keep today's wording
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, without a reply-by line, pm:answers.md "all these are fine but the changes need to be in bullet points and the tone needs to be formal". She took the "by <date>" line out of the message and said no to the needed-by date as the reply date. Carried by legal-email.create.r.the-draft-wording
 ```
