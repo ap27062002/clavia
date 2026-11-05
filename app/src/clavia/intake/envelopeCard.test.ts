@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import { bounceLines, canChangeSigner, changeSignerBlock, editedLine, endedLine, envelopeActions, envelopeChip, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
+import { bounceLines, canChangeSigner, changeSignerBlock, editedLine, endedLine, envelopeActions, envelopeChip, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, remindableEnvelopeFor, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
 
 const NOW = Date.UTC(2026, 10, 4, 12)
 const env = (over: Partial<LegalEnvelope> = {}): LegalEnvelope => ({
@@ -152,5 +152,23 @@ describe('the requester sees chips and a line, never the rows (S-26)', () => {
     expect(requesterSigning('signature', [env({ state: 'signed' })])).toEqual({ chip: 'Signed', line: 'Everyone has signed.' })
     expect(requesterSigning('negotiation', [])).toBeNull()
     expect(requesterSigning('negotiation', [env({ state: 'voided' })])).toBeNull()
+  })
+})
+
+describe("the document ⋯ menu's Remind signers (LB-521)", () => {
+  it('offers the envelope carrying the document while it is out or part signed, to the assignee or a legal admin', () => {
+    expect(remindableEnvelopeFor([env()], 'd1', true)?.id).toBe('env_1')
+    const part = env({ signers: [{ who: 'Laura Chen', side: 'them', state: 'signed' }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
+    expect(remindableEnvelopeFor([part], 'd1', true)?.id).toBe('env_1')
+    expect(remindableEnvelopeFor([env()], 'd1', false)).toBeUndefined()
+  })
+  it('offers nothing for another document, an ended envelope, or none at all', () => {
+    expect(remindableEnvelopeFor([env()], 'd2', true)).toBeUndefined()
+    for (const state of ['signed', 'declined', 'voided', 'expired']) expect(remindableEnvelopeFor([env({ state })], 'd1', true)).toBeUndefined()
+    expect(remindableEnvelopeFor(undefined, 'd1', true)).toBeUndefined()
+  })
+  it('takes the newest live envelope when an older one carried the same document', () => {
+    const old = env({ id: 'env_0', state: 'voided', sent: Date.UTC(2026, 10, 1) })
+    expect(remindableEnvelopeFor([old, env()], 'd1', true)?.id).toBe('env_1')
   })
 })

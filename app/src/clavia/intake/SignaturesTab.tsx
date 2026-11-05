@@ -54,6 +54,25 @@ export interface SignaturesTabProps {
   onSendAgain: (e: LegalEnvelope) => Promise<void>
 }
 
+/**
+ * Remind, with its toasts: the Signatures tab's button and the document ⋯ menu's Remind signers
+ * (LB-521) both call it. DocuSign re-sends to everyone still to sign.
+ */
+export function useRemindSigners(requestId: string, onChanged: () => void) {
+  const { run, isPending } = useEnvelopeAction()
+  const remind = async (e: LegalEnvelope) => {
+    const id = toast.loading('Reminding the signers…')
+    try {
+      await run({ op: 'remind', requestId, envelopeId: e.id!, provider: e.provider })
+      toast.success('Reminded everyone still to sign', { id })
+      onChanged()
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'The reminder could not be sent.'), { id })
+    }
+  }
+  return { remind, isPending }
+}
+
 export default function SignaturesTab({ requestId, envelopes, docs, counterparty, may, onChanged, onOpen, onSendAgain }: SignaturesTabProps) {
   const { run, isPending } = useEnvelopeAction()
   const [menu, setMenu] = useState<{ anchor: HTMLElement; e: LegalEnvelope } | null>(null)
@@ -66,16 +85,7 @@ export default function SignaturesTab({ requestId, envelopes, docs, counterparty
   const list = envelopesNewestFirst(envelopes)
   const titleOf = (id?: string) => (docs.find((d) => d.id === id)?.title ?? 'A removed document').replace(/\.\w+$/, '')
 
-  const remind = async (e: LegalEnvelope) => {
-    const id = toast.loading('Reminding the signers…')
-    try {
-      await run({ op: 'remind', requestId, envelopeId: e.id!, provider: e.provider })
-      toast.success('Reminded everyone still to sign', { id })
-      onChanged()
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'The reminder could not be sent.'), { id })
-    }
-  }
+  const { remind, isPending: reminding } = useRemindSigners(requestId, onChanged)
   const again = async (e: LegalEnvelope) => {
     setAgain(e.id ?? '')
     try {
@@ -111,7 +121,7 @@ export default function SignaturesTab({ requestId, envelopes, docs, counterparty
               </span>
               <span className="rqg-head-r">
                 {can.remind && (
-                  <button className="rqg-act" type="button" disabled={isPending} onClick={() => void remind(e)}>
+                  <button className="rqg-act" type="button" disabled={isPending || reminding} onClick={() => void remind(e)}>
                     Remind
                   </button>
                 )}
