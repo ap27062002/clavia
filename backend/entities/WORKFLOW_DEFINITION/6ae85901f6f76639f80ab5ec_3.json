@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae85901f6f76639f80ab5ec",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae85901f6f76639f80ab5ec",
-  "version": 2,
-  "cachedAt": "2026-11-02T09:38:32.107Z",
-  "source": "LB-267 playbook comments",
+  "version": 3,
+  "cachedAt": "2026-11-05T21:09:42.815Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6ae85901f6f76639f80ab5ec"
@@ -14,17 +14,17 @@
     "appsUsed": [],
     "createdTime": 1793612033888,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793612231990,
+      "deployedAt": 1793912926984,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae859c69594aa458cbe2560",
-      "deploymentNotes": "LB-267: first deploy of Legal Playbook | Comments (list/add/reply/edit/edit_reply/delete/delete_reply/resolve on legal_comment rows for a playbook, gated on owner or live+audience).",
+      "deployedDefinitionId": "6aecf05ea3092015b2214b43",
+      "deploymentNotes": "LB-498: new reopen op (status back to open). Deployed on Sujal's go.",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 2
+      "version": 2,
+      "workflowVersion": 3
     },
-    "description": "Lists, adds, replies to, edits, deletes and resolves comments (legal_comment rows) on a Legal Brain playbook. Runs as the signed-in person: the playbook must be theirs, or published and visible to them; only a comment's author may change or delete it.",
+    "description": "Lists, adds, replies to, edits, deletes, resolves and reopens comments (legal_comment rows) on a Legal Brain playbook. Runs as the signed-in person: the playbook must be theirs, or published and visible to them; only a comment's author may change or delete it.",
     "edges": [
       {
         "fromNodeId": "n_z6vww",
@@ -176,9 +176,9 @@
     "id": "6ae85901f6f76639f80ab5ec",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793612231994,
+    "lastPlatformUpdateOn": 1793912926986,
     "lcName": "legal playbook | comments",
-    "modifiedTime": 1793612231994,
+    "modifiedTime": 1793912926986,
     "name": "Legal Playbook | Comments",
     "nodes": [
       {
@@ -230,7 +230,7 @@
               "op": {
                 "type": "string",
                 "title": "Op",
-                "description": "list | add | reply | edit | edit_reply | delete | delete_reply | resolve"
+                "description": "list | add | reply | edit | edit_reply | delete | delete_reply | resolve | reopen"
               },
               "playbook_id": {
                 "type": "string",
@@ -353,7 +353,7 @@
               }
             }
           },
-          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op')).toLowerCase()\nif (!(op in ['list', 'add', 'reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve'])) refuse('Unknown op')\nlong uid = 0\ntry { uid = new BigDecimal(str(v('runCaller'))).longValue() } catch (Exception e) { uid = 0 }\nif (str(v('isAnonymous')).toLowerCase() == 'true' || uid <= 0) refuse('Only a signed-in person can use playbook comments.')\nString pb = str(v('playbookId'))\nif (!pb) refuse('A playbook id (playbook_id) is required.')\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nString quote = str(v('quote'))\nString clause = str(v('clauseId'))\nif (op in ['reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve'] && !cid) refuse('A comment id (comment_id) is required.')\nif (op in ['edit_reply', 'delete_reply'] && !rid) refuse('A reply id (reply_id) is required.')\nif (op in ['add', 'reply', 'edit', 'edit_reply']) {\n    if (!text) refuse('A comment cannot be empty.')\n    if (text.length() > 10000) refuse('A comment can be at most 10000 characters.')\n}\nif (quote.length() > 10000) refuse('Quoted words can be at most 10000 characters.')\nreturn [op: op, playbookId: pb, commentId: cid, replyId: rid, clauseId: clause, quote: quote, text: text, caller: String.valueOf(uid)]",
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op')).toLowerCase()\nif (!(op in ['list', 'add', 'reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve', 'reopen'])) refuse('Unknown op')\nlong uid = 0\ntry { uid = new BigDecimal(str(v('runCaller'))).longValue() } catch (Exception e) { uid = 0 }\nif (str(v('isAnonymous')).toLowerCase() == 'true' || uid <= 0) refuse('Only a signed-in person can use playbook comments.')\nString pb = str(v('playbookId'))\nif (!pb) refuse('A playbook id (playbook_id) is required.')\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nString quote = str(v('quote'))\nString clause = str(v('clauseId'))\nif (op in ['reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve', 'reopen'] && !cid) refuse('A comment id (comment_id) is required.')\nif (op in ['edit_reply', 'delete_reply'] && !rid) refuse('A reply id (reply_id) is required.')\nif (op in ['add', 'reply', 'edit', 'edit_reply']) {\n    if (!text) refuse('A comment cannot be empty.')\n    if (text.length() > 10000) refuse('A comment can be at most 10000 characters.')\n}\nif (quote.length() > 10000) refuse('Quoted words can be at most 10000 characters.')\nreturn [op: op, playbookId: pb, commentId: cid, replyId: rid, clauseId: clause, quote: quote, text: text, caller: String.valueOf(uid)]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -472,7 +472,7 @@
               }
             }
           },
-          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef idOf = { Object o -> try { new BigDecimal(str(o)).longValue().toString() } catch (Exception e) { str(o) } }\nString notFound = 'This playbook was not found, or you cannot see it.'\nList rows = (v('playbooks') instanceof Collection) ? (List) v('playbooks') : []\nString pb = str(v('playbookId'))\nString me = idOf(v('caller'))\nMap hit = rows.find { it instanceof Map && str(it.id) == pb }\nif (!pb || !me || me == '0' || me == '-1' || !hit || hit.deleted == true) throw new IllegalArgumentException(notFound)\nMap p = asMap(hit.properties)\nboolean owner = idOf(hit.ownerUserId) == me\nList shared = ((p.shared_with instanceof Collection) ? p.shared_with : []).collect { idOf(it) }\nboolean visible = str(p.status) == 'live' && (str(p.audience) != 'restricted' || shared.contains(me))\nif (!owner && !visible) throw new IllegalArgumentException(notFound)\nint ver = 1\ntry { ver = new BigDecimal(str(p.version)).intValue() } catch (Exception e) { ver = 1 }\nreturn [playbookKey: str(p.playbook_key) ?: str(hit.id), version: ver, isOwner: owner]",
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef idOf = { Object o -> try { new BigDecimal(str(o)).longValue().toString() } catch (Exception e) { str(o) } }\nString notFound = 'This playbook was not found, or you cannot see it.'\nList rows = (v('playbooks') instanceof Collection) ? (List) v('playbooks') : []\nString pb = str(v('playbookId'))\nString me = idOf(v('caller'))\nMap hit = rows.find { it instanceof Map && str(it.id) == pb }\nif (!pb || !me || me == '0' || me == '-1' || !hit || hit.deleted == true) throw new IllegalArgumentException(notFound)\nMap p = asMap(hit.properties)\nboolean callerOwns = idOf(hit.ownerUserId) == me\nList shared = ((p.shared_with instanceof Collection) ? p.shared_with : []).collect { idOf(it) }\nboolean visible = str(p.status) == 'live' && (str(p.audience) != 'restricted' || shared.contains(me))\nif (!callerOwns && !visible) throw new IllegalArgumentException(notFound)\nint ver = 1\ntry { ver = new BigDecimal(str(p.version)).intValue() } catch (Exception e) { ver = 1 }\nreturn [playbookKey: str(p.playbook_key) ?: str(hit.id), version: ver, isOwner: callerOwns]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1008,7 +1008,7 @@
               }
             }
           },
-          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op'))\nString me = str(v('caller'))\nString pb = str(v('playbookId'))\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nList rows = (v('comments') instanceof Collection) ? (List) v('comments') : []\nMap hit = rows.find { it instanceof Map && str(it.id) == cid }\nMap c = asMap(hit?.properties)\nif (!hit || !pb || str(c.playbookId) != pb || str(c.removed).toLowerCase() == 'true') refuse('This comment was not found.')\ndef mine = { Object a -> me && str(asMap(a).userId) == me }\nString notAuthor = 'Only the person who wrote a comment can change it.'\nlong now = System.currentTimeMillis()\nList ups = []\ndef set = { String f, Object val -> ups << [fieldName: 'properties.' + f, actionType: 'SET', setValue: val] }\nList replies = ((c.replies instanceof Collection) ? c.replies : []).collect { asMap(it) }\nswitch (op) {\n    case 'reply':\n        ups << [fieldName: 'properties.replies', actionType: 'ADD',\n                setValue: [id: 'r-' + UUID.randomUUID().toString(), author: [userId: me, name: str(v('callerName'))], text: text, at: now]]\n        break\n    case 'resolve':\n        set('status', 'resolved')\n        break\n    case 'edit':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('text', text); set('editedAt', now)\n        break\n    case 'delete':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('removed', true)\n        break\n    case 'edit_reply':\n    case 'delete_reply':\n        Map r = replies.find { str(it.id) == rid }\n        if (!r) refuse('This reply was not found.')\n        if (!mine(r.author)) refuse(notAuthor)\n        if (op == 'edit_reply') { r.text = text; r.edited = true; r.editedAt = now } else { replies.remove(r) }\n        set('replies', replies)\n        break\n    default:\n        refuse('Unknown op')\n}\nreturn [updates: ups]",
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op'))\nString me = str(v('caller'))\nString pb = str(v('playbookId'))\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nList rows = (v('comments') instanceof Collection) ? (List) v('comments') : []\nMap hit = rows.find { it instanceof Map && str(it.id) == cid }\nMap c = asMap(hit?.properties)\nif (!hit || !pb || str(c.playbookId) != pb || str(c.removed).toLowerCase() == 'true') refuse('This comment was not found.')\ndef mine = { Object a -> me && str(asMap(a).userId) == me }\nString notAuthor = 'Only the person who wrote a comment can change it.'\nlong now = System.currentTimeMillis()\nList ups = []\ndef set = { String f, Object val -> ups << [fieldName: 'properties.' + f, actionType: 'SET', setValue: val] }\nList replies = ((c.replies instanceof Collection) ? c.replies : []).collect { asMap(it) }\nswitch (op) {\n    case 'reply':\n        ups << [fieldName: 'properties.replies', actionType: 'ADD',\n                setValue: [id: 'r-' + UUID.randomUUID().toString(), author: [userId: me, name: str(v('callerName'))], text: text, at: now]]\n        break\n    case 'resolve':\n        set('status', 'resolved')\n        break\n    case 'reopen':\n        set('status', 'open')\n        break\n    case 'edit':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('text', text); set('editedAt', now)\n        break\n    case 'delete':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('removed', true)\n        break\n    case 'edit_reply':\n    case 'delete_reply':\n        Map r = replies.find { str(it.id) == rid }\n        if (!r) refuse('This reply was not found.')\n        if (!mine(r.author)) refuse(notAuthor)\n        if (op == 'edit_reply') { r.text = text; r.edited = true; r.editedAt = now } else { replies.remove(r) }\n        set('replies', replies)\n        break\n    default:\n        refuse('Unknown op')\n}\nreturn [updates: ups]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1176,7 +1176,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 2,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
