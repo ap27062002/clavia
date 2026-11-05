@@ -156,7 +156,7 @@ So did a document open in Word, until the PM's 2026-11-05 answer took that lock 
 (legal-document.edit-in-place.r.word-and-the-page-edit-at-once); the app dropped it in LB-507.
 
 #### legal-document.edit-in-place.r.paragraphs-and-headings-only · The page edits like a word processor, with a toolbar over it; tables and images are shown, not edited
-**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
+**The system shall** make the whole page one editable surface: every paragraph, heading and list is drawn in the Word file's own look (bold, italics, underline, strikethrough, font sizes, links, and alignment and indents as legal-document.edit-in-place.r.the-page-follows-the-files-layout says) and typed into where it stands, and words typed next to formatted words take that formatting on, also after a reload (typing next to bold 14px "hello" gives bold 14px words, next to 12px "world" gives 12px words); Enter **shall** start a new paragraph and Backspace at the start of one **shall** join it to the one before; a toolbar above the page **shall** offer Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre and Align right on the words selected, then Show changes and Track changes; tables and images **shall** be shown and not edited; an emptied paragraph **shall** be removed from the document.
 
 ```rule
 id: legal-document.edit-in-place.r.paragraphs-and-headings-only
@@ -175,6 +175,27 @@ sources:
   - pm:answers.md "surrounding font styles bleeding inside the inline edit"
   - pm:answers.md "we need this edit options in the up toolbar"
   - fe:data/liveDocMd.ts "Tables are not edited here yet."
+```
+
+#### legal-document.edit-in-place.r.the-page-follows-the-files-layout · The page follows the Word file's alignment, indents, tables, numbering and tracked changes
+**The system shall** draw the newest version closer to its uploaded Word file while it stays editable: each paragraph and heading in the file's alignment (left, centre, right or justified) and indents (left indent, first-line indent and hanging indent), tables as tables, clauses numbered as in the file, and the file's own tracked changes as marks by author; a paragraph **shall** keep its alignment and indents when its words are typed into, and they are saved with it as its font sizes are (a heading keeps neither once changed, as it is saved as a heading). Page layout, headers, footers and fonts **shall** stay out. Alignment, indents and tables are built; clause numbering as in the file and the file's tracked changes are not built yet, because the live doc an upload makes (`Legal Document | Add`) carries neither (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes).
+
+```rule
+id: legal-document.edit-in-place.r.the-page-follows-the-files-layout
+ears: ubiquitous
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-06.the-page-is-closer-to-the-file
+questions: [q.legal-document-the-page-is-closer-to-the-file]
+examples: [legal-document.edit-in-place.x.a-centred-title-and-a-hanging-clause]
+proofs: []
+sources:
+  - pm:answers.md "alignment and indents, tables, and the file's tracked changes shown as marks by author"
+  - pm:answers.md "Page layout, headers, footers and fonts stay out."
+  - fe:clavia/intake/docxRuns.ts "l.look = paraLook(pcs.textAlign, pcs.marginLeft, i === 0 ? pcs.textIndent : '0px') || undefined"
+  - fe:data/liveDocMd.ts "first !== 0 && `text-indent:${first}px`"
 ```
 
 #### legal-document.edit-in-place.r.a-clash-asks-whose-words-stay · Two people changing one paragraph are asked whose words stay
@@ -476,6 +497,23 @@ proof: none
 ```
 
 ```example
+id: legal-document.edit-in-place.x.a-centred-title-and-a-hanging-clause
+rules: [legal-document.edit-in-place.r.the-page-follows-the-files-layout]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the Northwind NDA's Word file has its title "MUTUAL NON-DISCLOSURE AGREEMENT" centred
+  - its clause "The Recipient shall keep the Information secret." is justified, indented 0.5 inch, with a hanging first line
+when: Ana opens the NDA's newest version, then types "strictly " before "secret" in that clause
+then:
+  - the title is drawn centred, as in the file
+  - the clause is drawn justified, indented 0.5 inch, its first line hung out, as in the file
+  - opening the page saves nothing: an untouched paragraph is never written for its look alone
+  - read back: after the page is opened again, the clause reads "The Recipient shall keep the Information strictly secret." and is still justified and indented, its first line hung out
+proof: none
+```
+
+```example
 id: legal-document.edit-in-place.x.two-lawyers-change-one-paragraph
 rules: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay]
 case: same-time
@@ -702,6 +740,20 @@ door: two-way
 who: the PM, Vinay Khatri
 status: answered
 answer: none of the listed options — pm:answers.md "it should behave like a doc editor with all the functionalities", and pm:answers.md "images are not important". Carried by dec.2026-11-03.a-document-is-typed-into-in-place
+level: main
+```
+
+```question
+id: q.legal-document-the-page-is-closer-to-the-file
+blocks: [legal-document.edit-in-place.r.the-page-follows-the-files-layout]
+ask: The document on the request page does not look like the uploaded Word file. How close should the editable page come to the file?
+options: [keep it as now; editable as now, but closer: clause numbering as in the file, alignment and indents, tables, and the file's tracked changes shown as marks by author, with page layout, headers, footers and fonts left out; show the Word file itself, read only, and edit in Word]
+recommended: editable as now, but closer: clause numbering as in the file, alignment and indents, tables, and the file's tracked changes shown as marks by author, with page layout, headers, footers and fonts left out
+default_if_no_answer: editable as now, but closer: clause numbering as in the file, alignment and indents, tables, and the file's tracked changes shown as marks by author, with page layout, headers, footers and fonts left out
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: option 2 — pm:answers.md "Editable as now, but closer: clause numbering as in the file, alignment and indents, tables, and the file's tracked changes shown as marks by author". Answered on Atlas LB-506 on 2026-11-06. Carried by dec.2026-11-06.the-page-is-closer-to-the-file
 level: main
 ```
 
