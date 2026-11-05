@@ -135,6 +135,14 @@ export function envelopeActions(e: LegalEnvelope, may: boolean): { remind: boole
 }
 
 /**
+ * The envelope a document's ⋯ menu offers Remind signers for (LB-521): the newest one carrying that
+ * document that the Signatures tab would offer Remind on — out or part signed, for the assignee or a
+ * legal admin. None, and the item is not drawn.
+ */
+export const remindableEnvelopeFor = (envelopes: LegalEnvelope[] | undefined, documentId: string, may: boolean): LegalEnvelope | undefined =>
+  envelopesNewestFirst(envelopes).find((e) => !!e.id && e.docs?.some((x) => x.documentId === documentId) && envelopeActions(e, may).remind)
+
+/**
  * Whether a signer's row offers Change signer: the assignee or a legal admin, on an envelope still
  * out, for someone who has not signed or declined (S-21, S-26).
  */

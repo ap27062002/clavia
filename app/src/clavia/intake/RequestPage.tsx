@@ -194,8 +194,8 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
 import SendForSignatureDialog from './SendForSignatureDialog'
-import SignaturesTab, { VoidDialog } from './SignaturesTab'
-import { liveEnvelopes, readyToComplete } from './envelopeCard'
+import SignaturesTab, { useRemindSigners, VoidDialog } from './SignaturesTab'
+import { liveEnvelopes, readyToComplete, remindableEnvelopeFor } from './envelopeCard'
 import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
 import { lookingAt, versionName } from './versionName'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
@@ -1333,6 +1333,8 @@ export default function RequestPage() {
   // read on opening, and the dialog waits for it: it takes its first signers once, as it mounts
   const { data: cpRequests, loading: cpLoading } = useCounterpartyRequests(sigOpen != null ? r?.counterparty_info?.name : undefined)
   const { run: envelopeAction } = useEnvelopeAction()
+  // Remind signers in a document's ⋯ menu (LB-521): the Signatures tab's Remind, same call and toasts
+  const { remind: remindSigners, isPending: reminding } = useRemindSigners(r?.id ?? '', () => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
   // Void and edit (spec §10.5): the document whose envelope is being voided, then its new version
   const [voidEdit, setVoidEdit] = useState<{ d: IntakeDocument; e: LegalEnvelope } | null>(null)
   /** Send again, for an expired envelope (spec §10.4 "with Resend"): the same documents at the
@@ -3824,6 +3826,13 @@ export default function RequestPage() {
                     },
                   ]
                 : []),
+              // REMIND SIGNERS (LB-521): the Signatures tab's Remind, here for the envelope carrying
+              // this document while it is out and someone has still to sign; the same circle sees it
+              // (legal-request.r.the-assignee-and-legal-admins-send-and-manage)
+              ...(() => {
+                const e = remindableEnvelopeFor(r.envelopes, d.id, canWorkRequest(signedIn, r.assignee_user_id))
+                return e ? [{ label: 'Remind signers', icon: 'sign' as const, disabled: reminding, run: () => void remindSigners(e) }] : []
+              })(),
               // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu
               ...(COMPARE_IN_VERSION_MENU && legal ? [{ label: 'Compare', icon: 'compare' as const, run: () => openCompare(d, d.versions.length - 1) }] : []),
               // RENAME, the only one (LB-348): the version the row shows — the one on screen for
