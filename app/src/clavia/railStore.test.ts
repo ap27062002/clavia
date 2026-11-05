@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { railHiddenFor, useRailStore } from './railStore'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { railHiddenFor, readStoredRail, storeRail, useRailStore } from './railStore'
 import { chatRequestArtifact, playbookArtifact } from '@/clavia/artifact/getArtifactState'
 
 const rail = () => useRailStore.getState()
@@ -57,5 +57,69 @@ describe('no rail over a playbook opened from a list (LB-279)', () => {
     expect(railHiddenFor(open(playbookArtifact('pb-1'), false), true)).toBe(false)
     expect(railHiddenFor(open(chatRequestArtifact()), true)).toBe(false)
     expect(railHiddenFor(null, true)).toBe(false)
+  })
+})
+
+describe('the rail keeps the person\'s fold across a reload (LB-511)', () => {
+  let saved: Map<string, string>
+  beforeEach(() => {
+    saved = new Map()
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (k: string) => saved.get(k) ?? null,
+        setItem: (k: string, v: string) => void saved.set(k, v),
+      },
+    })
+    useRailStore.setState({ collapsed: false, before: null, folds: 0 })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('opens expanded when nothing was saved', () => {
+    expect(readStoredRail()).toBe(false)
+  })
+
+  it('remembers a fold and an unfold the person makes', () => {
+    rail().toggle()
+    expect(readStoredRail()).toBe(true)
+    rail().toggle()
+    expect(readStoredRail()).toBe(false)
+  })
+
+  it('never saves a fold a screen asks for', () => {
+    rail().fold()
+    expect(rail().collapsed).toBe(true)
+    expect(readStoredRail()).toBe(false)
+    rail().unfold()
+    expect(readStoredRail()).toBe(false)
+  })
+
+  it('saves a choice made while a screen holds the fold', () => {
+    rail().fold()
+    rail().toggle() // they open the rail on Submit with AI
+    expect(readStoredRail()).toBe(false)
+    rail().toggle() // and fold it again
+    expect(readStoredRail()).toBe(true)
+  })
+
+  it('reads an unknown saved value as expanded', () => {
+    saved.set('clavia.rail', 'sideways')
+    expect(readStoredRail()).toBe(false)
+  })
+
+  it('a storage that throws leaves the rail working and expanded', () => {
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: () => {
+          throw new Error('denied')
+        },
+        setItem: () => {
+          throw new Error('denied')
+        },
+      },
+    })
+    expect(readStoredRail()).toBe(false)
+    expect(() => storeRail(true)).not.toThrow()
+    rail().toggle()
+    expect(rail().collapsed).toBe(true)
   })
 })
