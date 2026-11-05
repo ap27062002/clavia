@@ -184,6 +184,7 @@ function requestTurn(a, prompt) {
   if (/^send for signature/i.test(t)) { rqSelfSend(a, m); return; }
   if (/^attach a file$/i.test(t)) { thread.messages.pop(); paintThread(); rqPickFiles(a); return; }
 
+  const wasQ = a.q;
   let steps = [], lead = '';
   /* waiting on the document, anything typed is read for what else it says */
   if (a.q === 'file' && !/^attached /i.test(t)) { rqRead(d, t); steps = rqLookups(d); lead = d.co ? rqTell(d) : ''; }
@@ -194,6 +195,28 @@ function requestTurn(a, prompt) {
     lead = rqTell(d);
   }
   a.q = null;
+  /* the working card, in the preview panel, while Clavia reads and looks things up */
+  if (!wasQ) {
+    rqWork(a, {
+      title: 'Building your request', sub: 'From your message to legal',
+      steps: [
+        ['Reading what you need', ''],
+        ['Working out the request type', d.type || 'read'],
+        ['Checking what legal needs' + (d.type && RQB_WHAT[d.type] ? ` for ${RQB_WHAT[d.type]}` : ''), '']],
+      beat: 900, slow: 'This usually takes a few seconds.',
+    });
+  } else if (wasQ === 'who' && steps.length) {
+    rqWork(a, {
+      title: `Looking up ${d.co?.legal || d.counterparty}`,
+      sub: `${d.co?.reg || 'The company register'} and Salesforce`,
+      steps: [
+        ['Searching the company register', d.co ? d.co.reg : 'not found'],
+        d.co?.no ? ['Reading their registered details', d.co.no.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '')] : null,
+        ['Pulling the deal from Salesforce', d.deal || 'no open deal'],
+        d.contact ? ['Finding their contact', d.contact.name] : null].filter(Boolean),
+      beat: 900, slow: 'The company register is slow to answer right now.',
+    });
+  }
   steps.forEach((s, i) => {
     setTimeout(() => { m.steps.push({ ...s, rows: [], running: true }); renderBot(m); }, 300 + i * 700);
     setTimeout(() => { Object.assign(m.steps[i], s, { running: false }); renderBot(m); }, 300 + i * 700 + 550);
@@ -235,6 +258,17 @@ function rqSubmit(a, m) {
   if (!m) { m = { role: 'bot', steps: [], text: '', thinking: true }; thread.messages.push(m); paintThread(); }
   if (!rqReady(d)) { setTimeout(() => { m.thinking = false; m.text = !d.type ? 'Tell me what you need first, and I will put the request together.' : `Attach ${d.counterparty ? d.counterparty + '’s' : 'their'} draft first — it is the one thing legal needs before it can start.`; if (d.type) m.suggest = ['Attach a file']; renderBot(m); }, 400); return; }
   const s1 = { source: 'request', query: 'Created the request', count: 'new' };
+  /* the working card, where the request's status will change */
+  const tpl0 = mxTemplateFor({ type: d.type, title: d.title || '', detail: d.paper === 'theirs' ? 'their paper' : (d.ndaKind || '').includes('One-way') ? 'one-way' : '', counterparty: d.counterparty });
+  rqWork(a, {
+    title: `Sending ${d.title || 'your request'} to legal`,
+    sub: `${mxNextRq()} · from ${USER.name}`,
+    steps: [
+      ['Creating the request', mxNextRq()],
+      tpl0 ? [`Drafting from the ${tpl0.name} template`, 'v1'] : null,
+      ['Telling you where to follow it', '']].filter(Boolean),
+    beat: 800, slow: 'This usually takes a few seconds.',
+  });
   setTimeout(() => { m.steps.push({ ...s1, running: true }); renderBot(m); }, 300);
   setTimeout(() => {
     const r = rqbCreate(d, (d.said || []).join('\n\n'));
@@ -262,6 +296,16 @@ function rqSelfSend(a, m) {
     { source: 'playbook', query: 'Checked it against the NDA playbook', count: 'standard' },
     { source: 'request', query: `Sent it for signature to ${who} and you`, count: '2 signers' },
   ];
+  /* the working card, in the preview, while the NDA goes out */
+  rqWork(a, {
+    title: `Sending ${d.title || `${d.counterparty} — NDA`} for signature`,
+    sub: 'Mutual NDA template · 2 signers',
+    steps: [
+      ['Filling in the Mutual NDA template', 'no blanks'],
+      ['Checking it against the NDA playbook', 'standard'],
+      [`Sending it to ${who} and you`, 'Clavia e-sign']],
+    beat: 900, slow: 'This usually takes a few seconds.',
+  });
   steps.forEach((s, i) => {
     setTimeout(() => { m.steps.push({ ...s, rows: [], running: true }); renderBot(m); }, 300 + i * 900);
     setTimeout(() => { Object.assign(m.steps[i], s, { running: false }); renderBot(m); }, 300 + i * 900 + 700);
@@ -303,6 +347,19 @@ function rqRefresh(a) {
   if (main?.dataset.artifact === 'open' && document.querySelector('.deck-view[data-kind="request"]')) openArtifact(a);
 }
 
+/* the one working card, in the request preview panel beside the chat: while
+   Clavia works, the card stands where the request will fill in. The wrapper
+   lives on the artifact, so re-renders show the card at its current step. */
+function rqWork(a, opts) {
+  a.wcWrap?.remove();
+  const wrap = h('div', { class: 'rq-wc' });
+  a.wcWrap = wrap;
+  const ctrl = runWorkingCard(wrap, { ...opts,
+    onDone: () => { if (a.wcWrap === wrap) a.wcWrap = null; rqRefresh(a); opts.onDone?.(); } });
+  rqRefresh(a);
+  return ctrl;
+}
+
 /* ── how the request reads ── */
 function rqRender(a) {
   const d = a.d;
@@ -317,6 +374,8 @@ function rqRender(a) {
     onclick: () => { if (a.done) { mxOpen('intake', a.done); return; } say('user', 'Submit the request'); paintThread(); rqSubmit(a); } },
     a.done ? h('span', { class: 'rqa-submit-ic', html: RQ_IC('<path d="m5.5 12.5 4 4 9-9.5"/>', 13) }) : null,
     a.done ? `Open ${a.done}` : 'Submit Request');
+  /* work in flight: the card stands in the space the request will fill */
+  if (a.wcWrap) return { body: h('div', { class: 'rqart rqart-wc' }, a.wcWrap), extras: [submit] };
   if (!d.type) {
     return { body: h('div', { class: 'rqart' }, h('div', { class: 'rqb-empty' },
       h('div', { class: 'rqb-ghost' }, h('i', { class: 'w60' }), h('i', { class: 'w90' }), h('i', { class: 'w75' }), h('i', { class: 'w40' }), h('i', { class: 'w85' }), h('i', { class: 'w55' })),

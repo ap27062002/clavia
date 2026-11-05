@@ -1,7 +1,7 @@
 /* ==================================================================
    Requests and Projects. (The shared parts, Vault and Templates are in
    modules.js.)
-================================================================== */
+   ================================================================== */
 
 /* ==================================================================
    Requests
@@ -9,7 +9,7 @@
    arrives — what kind it is, which playbook or template it belongs to,
    and where it already crosses a line — so the first thing a lawyer
    sees is a first pass, not an inbox.
-================================================================== */
+   ================================================================== */
 const mxRequest = (id) => mxData().requests.find(r => r.id === id) || null;
 const MX_REQ_TYPES = ['Contract review', 'New contract', 'Legal question', 'Signature'];
 
@@ -222,7 +222,7 @@ function requestPage(r) {
    One matter. It holds the conversations had about it and points at
    the vaults, playbooks and requests that belong to it, and its ask
    box starts a chat that already knows all of them.
-================================================================== */
+   ================================================================== */
 /* ── Requests ─────────────────────────────────────────────────
    What the business asks legal for, open until it is done: which deal it
    belongs to, who it is with, what kind of work it is, where it stands
@@ -1756,6 +1756,7 @@ function intakePage(r, opts = {}) {
   /* Summary: one paragraph Clavia writes; under it, what the document says
      and the last few things that happened */
   let reading = r.triaged === false;
+  let readingCard = null;
   const summary = () => {
     /* the summary sits in its own box, under Clavia's star */
     const aiBox = (inner) => {
@@ -1768,7 +1769,7 @@ function intakePage(r, opts = {}) {
       box.append(head, h('div', { class: 'rqp-ai-body' }, inner));
       return box;
     };
-    if (reading) return [aiBox(h('p', { class: 'rqp-ai-t rqp-ai-wait' }, 'Reading the request…'))];
+    if (reading) { readingCard ||= startReadingCard(); return [aiBox(readingCard)]; }
     const s = mxSummary(r);
     return [aiBox(h('div', { class: 'rqp-ai-t' }, h('p', { class: 'rqp-ai-intro' }, s.intro),
       h('ul', { class: 'rqp-ai-pts' }, ...s.points.map(([k, t]) => h('li', {}, h('b', {}, k), ' ', t))))), recentDocs(), recent()].filter(Boolean);   /* comments live in their own tab, not on the Overview */
@@ -2198,12 +2199,27 @@ function intakePage(r, opts = {}) {
     const whoOf = (x) => x.team ? `Any one of ${x.team}` : x.who || 'Not assigned';
     /* asking: everyone the rules name, on the version as it stands; the brief goes to each (scripted) */
     const request = () => {
-      const was = keep(sg); sg.requested = { v: apV, at: mxNow() };
-      for (const x of sg.approvals) if (!x.gone && x.state !== 'approved') { x.state = 'pending'; x.asked = mxNow(); }
-      const n = sg.approvals.filter(x => !x.gone && x.state === 'pending').length;
-      add({ ev: 'email', what: `asked ${mxPlural(n, 'approver', 'approvers')} to approve v${apV} of the ${docTagMain}`, ref: mainD ? { doc: mainD.id, v: apV } : null });
-      save(); paintBody();
-      pbToast(`Sent to ${mxPlural(n, 'approver', 'approvers')}`, { label: 'Undo', run: () => { r.sign = JSON.parse(was); const log = r.activity || []; log.pop(); save(); paintBody(); } });
+      /* the one working card, over the approvals it is about to reach */
+      const toAsk = sg.approvals.filter(x => !x.gone && x.state !== 'approved');
+      const names = toAsk.map(whoOf);
+      runWorkingCard(apCard, {
+        title: `Asking for an OK on v${apV} of the ${docTagMain}`,
+        sub: toAsk.map(x => x.role).join(' and ') || 'Approvals',
+        steps: [
+          ['Checking approval rules', mxApprovalRules(r).length ? mxPlural(mxApprovalRules(r).length, 'rule') : 'none'],
+          ['Finding the approvers', names.join(' and ')],
+          ['Sending the request', 'In Clavia and email']],
+        beat: 950,
+        slow: 'This usually takes a few seconds.',
+        onDone: () => {
+          const was = keep(sg); sg.requested = { v: apV, at: mxNow() };
+          for (const x of sg.approvals) if (!x.gone && x.state !== 'approved') { x.state = 'pending'; x.asked = mxNow(); }
+          const n = sg.approvals.filter(x => !x.gone && x.state === 'pending').length;
+          add({ ev: 'email', what: `asked ${mxPlural(n, 'approver', 'approvers')} to approve v${apV} of the ${docTagMain}`, ref: mainD ? { doc: mainD.id, v: apV } : null });
+          save(); paintBody();
+          pbToast(`Sent to ${mxPlural(n, 'approver', 'approvers')}`, { label: 'Undo', run: () => { r.sign = JSON.parse(was); const log = r.activity || []; log.pop(); save(); paintBody(); } });
+        },
+      });
     };
     const remindAll = () => { const names = others.map(whoOf); add({ ev: 'email', what: `reminded ${names.join(', ')}` }); save(); pbToast(`Reminded ${names.join(', ')}`); };
     const decideAs = (x, by, yes, note) => {
@@ -2272,14 +2288,26 @@ function intakePage(r, opts = {}) {
     };
     const send = (again) => {
       const go = () => {
-        sendBtn.disabled = true; sendBtn.replaceChildren(h('span', { class: 'rqp-dc-ring rqg-ring', 'aria-label': 'Sending' }), 'Sending');
-        setTimeout(() => {
-          sg.sent = mxNow(); sg.doc = { doc: d.id, v: d.versions.length }; sg.signed = null;
-          sg.signers.forEach(x => { x.state = 'sent'; x.at = null; x.reminded = null; });
-          add({ ev: 'email', what: `${again ? 'sent again' : 'sent'} v${d.versions.length} of the ${shortOf(d).replace(/\.\w+$/, '')} for signature${sg.cc.length ? `, copying ${sg.cc.join(' and ')}` : ''}`, ref: { doc: d.id, v: d.versions.length } });
-          if (mxStage(r) < sAt) { mxSetStage(r, sAt); paintSteps(); stageBtn._paint?.(); }
-          save(); paintBody(); pbToast('Sent for signature');
-        }, 1600);
+        /* the one working card, over the signers it is about to reach */
+        sendBtn.disabled = true;
+        const names = sg.signers.map(x => x.who).filter(Boolean);
+        runWorkingCard(sgCard, {
+          title: `Sending ${shortOf(d).replace(/\.\w+$/, '')} for signature`,
+          sub: `v${d.versions.length} · ${mxPlural(sg.signers.length, 'signer')}${sg.order === 'in order' ? ', in order' : ''}`,
+          steps: [
+            ['Preparing the document', `v${d.versions.length} · PDF`],
+            ['Placing signature fields', mxPlural(sg.signers.length * 2, 'field')],
+            [sg.order === 'in order' && names[0] ? `Sending to ${names[0]} first` : 'Sending to every signer', names.join(', ')]],
+          beat: 1000,
+          slow: 'The e-sign provider is taking longer than usual.',
+          onDone: () => {
+            sg.sent = mxNow(); sg.doc = { doc: d.id, v: d.versions.length }; sg.signed = null;
+            sg.signers.forEach(x => { x.state = 'sent'; x.at = null; x.reminded = null; });
+            add({ ev: 'email', what: `${again ? 'sent again' : 'sent'} v${d.versions.length} of the ${shortOf(d).replace(/\.\w+$/, '')} for signature${sg.cc.length ? `, copying ${sg.cc.join(' and ')}` : ''}`, ref: { doc: d.id, v: d.versions.length } });
+            if (mxStage(r) < sAt) { mxSetStage(r, sAt); paintSteps(); stageBtn._paint?.(); }
+            save(); paintBody(); pbToast('Sent for signature');
+          },
+        });
       };
       const wait = mxSignWaiting(r);
       if (wait.length && !again) pbConfirm({ title: 'Approvals are still waiting', lead: `${r.id} should go for signature once ${wait.length === 1 ? 'this is' : 'these are'} in.`,
@@ -2287,6 +2315,7 @@ function intakePage(r, opts = {}) {
       else go();
     };
     const sendBtn = h('button', { class: 'rqg-act', type: 'button', onclick: () => send(expired) }, expired ? 'Send again' : 'Send for signature');
+    const sgCard = h('section', { class: 'rqc rqg-card rqg-tbl' });
     const sgDots = h('button', { class: 'rqi-more-btn rqg-head-dots', type: 'button', 'aria-haspopup': 'menu', 'data-tip': 'More', html: PB_SVG.dots });
     const cancelSend = () => pbConfirm({ title: 'Cancel the signature request?', lead: 'Nobody will be able to sign the copy that went out. You can send it again.', action: 'Cancel request',
       run: () => { const j = snap(sg.signers); sg.sent = null; sg.signers.forEach(x => { x.state = 'not'; x.at = null; }); undoable('Signature request cancelled', 'cancelled the signature request', () => { sg.signers = JSON.parse(j); }); } });
@@ -2334,11 +2363,12 @@ function intakePage(r, opts = {}) {
       h('span', { class: 'rqg-head-r' }, canSend ? sendBtn : sg.signed ? h('button', { class: 'rqg-act', type: 'button', onclick: () => openRef(sg.signed) }, 'Open signed copy') : null));
     const ends = sg.sent && !sg.signed ? new Date(new Date(sg.sent).getTime() + SIGN_EXPIRES_DAYS * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
     const warnIc = '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 1.8 15 14H1z" fill="#C26A12"/><path d="M8 6v3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="#fff"/></svg>';
+    sgCard.replaceChildren(...sg.signers.map(sgRow), ...sg.cc.map(n => trow({ k: 'not', role: 'Copy', who: n, status: 'Gets a copy',
+      items: [{ label: 'Remove', danger: true, run: () => { sg.cc = sg.cc.filter(m => m !== n); save(); paintBody(); } }] })));
     return [
       apHead, apCard, live.length ? addApprover : null,
       sgHead,
-      h('section', { class: 'rqc rqg-card rqg-tbl' }, ...sg.signers.map(sgRow), ...sg.cc.map(n => trow({ k: 'not', role: 'Copy', who: n, status: 'Gets a copy',
-        items: [{ label: 'Remove', danger: true, run: () => { sg.cc = sg.cc.filter(m => m !== n); save(); paintBody(); } }] }))),
+      sgCard,
       ends ? h('div', { class: 'rqg-warn' }, h('span', { class: 'rqg-warn-ic', html: warnIc }),
         expired ? `Expired on ${ends}. Send it again to collect the signatures.` : `Expires on ${ends}. After that, it has to be sent for signature again.`) : null,
     ].filter(Boolean);
@@ -2731,7 +2761,27 @@ function intakePage(r, opts = {}) {
     body.dataset.tab = tab;
     dock.hidden = tab === 'activity' || tab === 'comments';
   };
-  if (reading) setTimeout(() => { reading = false; r.triaged = true; save(); if (body.isConnected && tab === 'summary') { paintBody(); body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); } }, 1500);
+  /* Clavia still reading the request: the one working card, in the summary
+     block its result will fill. Started once; reopening mid-read shows it at
+     its current step, because the same node is embedded again. */
+  function startReadingCard() {
+    const wrap = h('div', { class: 'rqp-ai-wc' });
+    const first = r.submitter.split(' ')[0];
+    const ch = r.source ? mxChannel(r).name : null;
+    const att = docs[0];
+    runWorkingCard(wrap, {
+      title: ch ? `Reading ${first}’s ${/mail/i.test(ch) ? 'email' : ch + ' message'}` : 'Reading the request',
+      sub: ch ? `${ch}${att ? ` · ${mxPlural(docs.length, 'attachment')}` : ''}` : `${r.id} · from ${first}`,
+      steps: [
+        [ch ? 'Reading the message' : 'Reading what was asked', r.type || ''],
+        att ? ['Reading ' + shortOf(att).replace(/\.\w+$/, ''), `v${att.versions.length}`] : ['Checking documents and signatures', 'none yet'],
+        ['Writing the summary', '']],
+      beat: 900,
+      slow: 'Attachments take longer to read.',
+      onDone: () => { reading = false; readingCard = null; r.triaged = true; save(); if (body.isConnected && tab === 'summary') { paintBody(); body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); } },
+    });
+    return wrap;
+  }
 
   /* ask about it, from wherever you are on the page */
   const ask = h('input', { class: 'mt-ask-in', type: 'text', placeholder: `Ask about ${r.id}`, 'aria-label': `Ask about ${r.id}`,
@@ -2943,27 +2993,26 @@ function intakePage(r, opts = {}) {
     const res = mxCompare(va, vb);
     if (!res) { pbToast('Compare works on Word documents and text. One of these is a PDF Clavia could not read as text.'); return; }
     const name = (!asVersion && opts.name) || (two ? `${titleOf(docs[A.di])} v${A.k + 1} vs ${titleOf(D)} v${B.k + 1}` : `${titleOf(D)} — v${A.k + 1} vs v${B.k + 1}`);
-    const steps = [`Reading v${A.k + 1} · ${va.name}`, `Reading v${B.k + 1} · ${vb.name}`, 'Lining up the clauses', 'Marking every change'];
-    const STEP = 1600;
-    pendingCmp = { name, step: steps[0] };
+    /* the working card: each document named, so two v1s never read as "v1 with v1" */
+    const sideName = (X) => `${shortOf(docs[X.di]).replace(/\.\w+$/, '')} v${X.k + 1}`;
+    const steps = [
+      [`Reading ${sideName(A)}`, va.name],
+      [`Reading ${sideName(B)}`, vb.name],
+      ['Lining up the clauses', mxPlural(res.rows.length, 'clause')],
+      ['Marking every change', res.changes ? mxPlural(res.changes, 'change') : 'no changes']];
+    pendingCmp = { name, step: steps[0][0] };
     const previewOpen = !grid.classList.contains('is-doc-hidden') && getComputedStyle(right).display !== 'none';
-    const list = h('div', { class: 'rqp-work-steps' });
-    const paint = (n) => {
-      list.replaceChildren(...steps.map((t, i) => h('div', { class: 'rqp-work-step' + (i < n ? ' is-done' : i === n ? ' is-now' : '') },
-        h('span', { class: 'rqp-work-ic', html: i < n ? ICON('<path d="m5.5 12.5 4 4 9-9.5"/>', 11) : '' }), t)));
-      pendingCmp.step = steps[Math.min(n, steps.length - 1)];
-      if (tab === 'docs' || tab === 'summary') paintBody();
-    };
     if (previewOpen) {
       verBtn.hidden = true; banner.hidden = true; cmpBar.hidden = true;
-      page.classList.remove('rqp-html'); scroll.classList.remove('is-pdf'); page.classList.add('is-working'); scroll.classList.add('is-working');
-      page.replaceChildren(h('div', { class: 'rqp-work' },
-        h('div', { class: 'rqp-work-h' }, quillEl('work', { cls: 'rqp-work-q' }), h('b', {}, `Comparing v${A.k + 1} with v${B.k + 1}`)),
-        h('p', { class: 'rqp-work-s' }, two ? `${shortOf(docs[A.di])} and ${shortOf(D)}` : shortOf(D)), list));
+      page.classList.remove('rqp-html'); scroll.classList.remove('is-pdf'); page.classList.add('is-wc'); scroll.classList.add('is-wc');
     }
-    paint(0);
-    steps.forEach((_, i) => setTimeout(() => paint(i + 1), STEP * (i + 1)));
-    setTimeout(() => {
+    runWorkingCard(previewOpen ? page : h('div'), {
+      title: two ? `Comparing ${sideName(A)} with ${sideName(B)}` : `Comparing v${A.k + 1} with v${B.k + 1} of ${shortOf(D).replace(/\.\w+$/, '')}`,
+      sub: `${sideName(A)} · ${va.name} and ${sideName(B)} · ${vb.name}`,
+      steps, beat: 1100,
+      slow: 'Long contracts can take up to a minute.',
+      onStep: (i) => { pendingCmp.step = steps[i][0]; if (tab === 'docs' || tab === 'summary') paintBody(); },
+      onDone: () => {
       const v = { name: 'Comparison', by: 'Clavia', when: mxNow(), file: name + '.docx',
         note: `What changed from v${A.k + 1} (${va.name}) to v${B.k + 1} (${vb.name})`,
         blocks: res.rows.map(row => ({ t: row.t, v: mxCompareHtml(row) })),
@@ -2986,7 +3035,7 @@ function intakePage(r, opts = {}) {
       MX.intake.focus = { doc: nd.id, v: 1 }; MX.intake.tab = tab;
       go('intake');
       pbToast(res.changes ? `${mxPlural(res.changes, 'change')} found · kept for reference` : 'No changes between them · kept for reference');
-    }, STEP * (steps.length + 1));
+    } });
   };
   /* a comparison, read: what changed first, then the text with every change marked */
   const paintComparison = (v) => {
@@ -3027,7 +3076,7 @@ function intakePage(r, opts = {}) {
   };
   const paintDoc = () => {
     if (!docs.length) return;
-    verBtn.hidden = false; cmpBar.hidden = true; page.classList.remove('is-working'); scroll.classList.remove('is-working');
+    verBtn.hidden = false; cmpBar.hidden = true; page.classList.remove('is-working', 'is-wc'); scroll.classList.remove('is-working', 'is-wc');
     const d = docs[di], v = d.versions[vi];
     paintCmtN?.();
     /* two controls: which document, and which version of it */
@@ -3157,23 +3206,48 @@ function intakePage(r, opts = {}) {
   const takeFile = (f, target) => {
       /* before it goes in: what changed, in a line, for whoever opens it next */
       uploadNote(f, target, async (note, theirs, vname) => {
-        pbToast(`Reading ${f.name}…`);
         const side = (r.counterparty || '').split(/\s+/)[0];
         const v = await mxIngest(f, { name: target ? (vname || (theirs ? `${side}’s markup` : 'New version')) : 'Uploaded', by: theirs ? r.counterparty : USER.name });
-        if (note) v.note = note;
-        const d = mxAddVersion(r, v, target?.id);
-        const ref = { doc: d.id, v: d.versions.length };
-        mxLog(r, { ev: 'version', what: target ? `uploaded v${d.versions.length} of ${titleOf(d)}${theirs ? `, ${side}’s markup` : ''}` : `uploaded ${f.name}`, ref });
-        if (note) mxLog(r, { kind: 'note', what: note, ref });
-        /* their markup: Clavia compares it with the version we last sent, and the round opens */
-        if (theirs && target) {
-          let base = d.versions.length - 1; while (base > 1 && d.versions[base - 1].by === r.counterparty) base--;
-          const n = mxRoundFromCompare(r, d, d.versions.length, base);
-          mxLog(r, { who: 'Clavia', ev: 'clavia', what: `compared ${side}’s v${d.versions.length} of the ${docTag(d.id)} with our v${base}: ${mxPlural(n, 'change', 'changes')}`, ref });
-          MX.intake.round = d.id;
-        }
-        MX.intake.focus = ref;
-        go('intake');
+        /* the one working card, in the space the document will fill */
+        const kb = f.size > 1e6 ? (f.size / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1e3)) + ' KB';
+        const base = f.name.replace(/\.\w+$/, '');
+        const nextV = target ? target.versions.length + 1 : 1;
+        const law = (MX_CPS[r.counterparty] || {}).law || (r.cp || {}).law;
+        const steps = target ? [
+          [`Uploading v${nextV}`, kb],
+          [`Finding what changed from v${nextV - 1}`, theirs ? `${side}’s markup` : (vname || 'our revision')],
+          ['Checking approval rules', (typeof mxApprovalRules === 'function' && mxApprovalRules(r).length) ? mxPlural(mxApprovalRules(r).length, 'rule') : 'none']]
+        : [
+          ['Uploading', kb],
+          ['Reading the document', v.blocks?.length ? mxPlural(v.blocks.length, 'paragraph') : f.name.split('.').pop().toUpperCase()],
+          ['Finding the parties, dates and governing law', law || r.counterparty || '']];
+        const previewOpen = grid && !grid.classList.contains('is-doc-hidden') && getComputedStyle(right).display !== 'none';
+        if (previewOpen) {
+          verBtn.hidden = true; banner.hidden = true; cmpBar.hidden = true;
+          page.classList.remove('rqp-html'); scroll.classList.remove('is-pdf'); page.classList.add('is-wc'); scroll.classList.add('is-wc');
+        } else { pbToast(`Reading ${f.name}…`); }
+        runWorkingCard(previewOpen ? page : h('div'), {
+          title: target ? `Adding v${nextV} of ${titleOf(target).replace(/\.\w+$/, '')}` : `Reading ${theirs && side ? side + '’s ' : ''}${base}`,
+          sub: target ? `${r.counterparty ? r.counterparty + ' · ' : ''}replaces v${nextV - 1}` : `${f.name} · ${kb}`,
+          steps, beat: 950,
+          slow: 'Scanned PDFs take longer to read.',
+          onDone: () => {
+            if (note) v.note = note;
+            const d = mxAddVersion(r, v, target?.id);
+            const ref = { doc: d.id, v: d.versions.length };
+            mxLog(r, { ev: 'version', what: target ? `uploaded v${d.versions.length} of ${titleOf(d)}${theirs ? `, ${side}’s markup` : ''}` : `uploaded ${f.name}`, ref });
+            if (note) mxLog(r, { kind: 'note', what: note, ref });
+            /* their markup: Clavia compares it with the version we last sent, and the round opens */
+            if (theirs && target) {
+              let vbase = d.versions.length - 1; while (vbase > 1 && d.versions[vbase - 1].by === r.counterparty) vbase--;
+              const n = mxRoundFromCompare(r, d, d.versions.length, vbase);
+              mxLog(r, { who: 'Clavia', ev: 'clavia', what: `compared ${side}’s v${d.versions.length} of the ${docTag(d.id)} with our v${vbase}: ${mxPlural(n, 'change', 'changes')}`, ref });
+              MX.intake.round = d.id;
+            }
+            MX.intake.focus = ref;
+            go('intake');
+          },
+        });
       });
   };
   /* dropping files: the Documents list takes them, a row becomes their target while you hover it, and so does the open document */
