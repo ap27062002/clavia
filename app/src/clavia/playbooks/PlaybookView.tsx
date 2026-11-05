@@ -17,6 +17,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
 import { clauseDeleteQuestion, isNarrowPlaybook, positionCards, sectionNameToKeep, titleToKeep, titleWasAfter } from '@/clavia/playbooks/playbookModel'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { findCount, useFindMarks } from '@/clavia/playbooks/findMarks'
 
 /* ── marks and glyphs, from the reference ── */
 /* PBV_ADD_SECTION (playbook-view.js) */
@@ -627,6 +628,8 @@ export default function PlaybookView({
   } | null>(null)
   const [opening, setOpening] = useState(false)
   const clsRef = useRef<HTMLDivElement>(null)
+  // the words the search found, marked in the sheet and the clause list (LB-207)
+  const finds = useFindMarks(clsRef, idxRef, scroll, q, src)
   const ghostRef = useRef<HTMLDivElement>(null)
   /* what a change displaces slides to its new place rather than jumping: the
      rows' tops are taken before a render and played back after it */
@@ -1106,6 +1109,12 @@ export default function PlaybookView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              // Enter and Shift+Enter move through what the search marked (LB-207)
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                finds.step(e.shiftKey ? -1 : 1)
+                return
+              }
               if (e.key === 'Escape') {
                 e.stopPropagation()
                 setQuery('')
@@ -1116,8 +1125,9 @@ export default function PlaybookView({
             onBlur={() => !query && setFindOpen(false)}
           />
           <span className="pbv-find-ct" aria-live="polite">
-            {/* the prototype's words (playbook-view.js findCt): "No matches" when no clause has it */}
-            {!q ? '' : shown === 0 ? 'No matches' : `${shown} of ${src.clauses.length}`}
+            {/* the prototype's words (playbook-view.js findCt): "N matches", "2 of N" once Enter
+                moves through them, "No matches"; "3 of 20" clauses only when no field holds it */}
+            {findCount(q, shown, src.clauses.length, finds.n, finds.cur)}
           </span>
           <button
             className="pbv-find-x"

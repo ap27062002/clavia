@@ -362,7 +362,7 @@ proof: none
 ```
 
 #### obj-lb-playbook-clause.r.the-sheet-counts-its-clauses · The sheet's bar counts the clauses on screen, and a search counts what it finds
-**The system shall** show in the sheet's bar the number of clauses of the version on screen, out of the rows read; while a search is typed, it shall show "<found> of <all>", or "No matches", counting a clause found when its section's name, its title, its Starting Position, its Not acceptable line or one of its fallbacks holds the words, with upper and lower case the same.
+**The system shall** show in the sheet's bar the number of clauses of the version on screen, out of the rows read; while a search is typed, it shall keep the clauses whose section's name, title, Starting Position, Not acceptable line or one of whose fallbacks holds the words, with upper and lower case the same, mark each place the words sit, and show "<n> matches" for the words marked in the fields, "<i> of <n>" once Enter or Shift+Enter moves to one, "<found> of <all>" clauses when no field shows the words (a playbook that reads only), or "No matches" (LB-207).
 
 ```rule
 id: obj-lb-playbook-clause.r.the-sheet-counts-its-clauses
@@ -378,7 +378,8 @@ proofs: []
 sources:
   - fe:clavia/playbooks/PlaybookView.tsx "{src.clauses.length}</span>"
   - fe:clavia/playbooks/PlaybookView.tsx "const hit = (g: Group, c: Clause) => !q || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))"
-  - fe:clavia/playbooks/PlaybookView.tsx "{!q ? '' : shown === 0 ? 'No matches' : `${shown} of ${src.clauses.length}`}"
+  - fe:clavia/playbooks/PlaybookView.tsx "{findCount(q, shown, src.clauses.length, finds.n, finds.cur)}"
+  - fe:clavia/playbooks/findMarks.ts "return cur >= 0 ? `${cur + 1} of ${marks}` : `${marks} ${marks === 1 ? 'match' : 'matches'}`"
 ```
 
 The search never looks at the drafting wording or at what a clause covers, which no screen shows.
@@ -395,7 +396,8 @@ given:
   - "Vendor MSA" has 12 clauses; "Late fees" has "fee" in its title, and "Liability" has "fees paid" in its Starting Position
 when: Ana types "FEE" in Search clauses
 then:
-  - the bar says 12, and the search says 2 of 12
+  - the bar says 12, and the search says 2 matches, with "fee" marked in the title and in "fees paid"; Enter makes it 1 of 2
+  - on a playbook that reads only, the search says 2 of 12
   - only "Late fees" and "Liability" show, each under its section
 proof: none
 ```
