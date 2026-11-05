@@ -98,7 +98,7 @@ function Opening({ onStart }: { onStart: () => void }) {
             <div className="prose">
               <p>{GREETING}</p>
             </div>
-            <div className="sugg">
+            <div className="sugg sugg-start">
               <div className="sugg-h">Suggestions</div>
               {STARTS.map((t) => (
                 <button key={t} className="sugg-it" type="button" disabled={pending} onClick={() => void start(t)}>

@@ -1097,6 +1097,12 @@
 .sugg-it:hover { background: var(--tint); }
 .sugg-ar { flex: none; width: 15px; height: 15px; margin-top: 4px; color: var(--text-faint); }
 .sugg-ar svg { width: 15px; height: 15px; display: block; }
+/* Submit with AI's start screen, under the greeting, keeps the reference's own sizes: a 13px
+   heading and 14px rows in ink, 10px/8px padding, ruled #F0EDE7 (LB-496). The suggestions under a
+   reply stay as the enterprise chat draws them, above. */
+.sugg-start .sugg-h { font-size: 13px; line-height: 1.5; color: var(--text); padding: 0 0 6px; }
+.sugg-start .sugg-it { font-size: 14px; line-height: 1.5; color: var(--text); padding: 10px 8px; border-top-color: var(--line-soft); }
+.sugg-start .sugg-ar { margin-top: 3px; }
 
 /* ---- composer.css ---- */
 .modebar { display: flex; flex-wrap: wrap; gap: 6px; padding: 17px 24px 0; }
