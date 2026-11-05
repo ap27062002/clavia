@@ -219,6 +219,32 @@ const LIST_LINE = /^\s*([-*+]|\d+[.)])\s+/
 /** Markdown's line break inside a block (a `\` or two spaces at a line's end) as a real one. */
 const lineBreaks = (s: string) => s.replace(/(\\|  )(?=<br>|$)/g, '').replace(/(\\|  )\n\s*/g, '<br>')
 
+/**
+ * A block shown and not edited keeps its markdown on the page (`data-md`), so reading the page
+ * back gives the block exactly as it was stored, whatever it is drawn as.
+ */
+const fixedAttr = (md: string) => `contenteditable="false" class="rqp-live-fixed" data-md="${esc(md)}"`
+
+/** A cell row of a markdown table, `| a | b |`, as its cells (an escaped `\|` stays in its cell). */
+const tableCells = (line: string) =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/(?<!\\)\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim())
+
+/** A markdown table drawn as a table (LB-506): its header row, then its rows, each cell's words escaped. */
+function tableToHtml(lines: string[]): string {
+  const rows = lines.map(tableCells)
+  // the `| --- | :---: |` line under the header says where the header ends
+  const rule = rows.findIndex((r) => r.length > 0 && r.every((c) => /^:?-{1,}:?$/.test(c)))
+  const head = rule > 0 ? rows.slice(0, rule) : []
+  const body = rule >= 0 ? rows.slice(rule + 1) : rows
+  const row = (r: string[], cell: 'th' | 'td') => `<tr>${r.map((c) => `<${cell}>${inlineToHtml(c)}</${cell}>`).join('')}</tr>`
+  return `<table>${head.length ? `<thead>${head.map((r) => row(r, 'th')).join('')}</thead>` : ''}<tbody>${body.map((r) => row(r, 'td')).join('')}</tbody></table>`
+}
+
 /** One block's markdown as one page element, `data-id` on it. A table is shown, not edited. */
 export function blockToHtml(id: string, md: string): string {
   const attr = `data-id="${esc(id)}"`
@@ -229,7 +255,7 @@ export function blockToHtml(id: string, md: string): string {
   // what the page cannot hold without changing it — an image, a list inside a list — is shown,
   // not edited, so opening and typing elsewhere never rewrites it
   if (/!\[[^\]]*\]\(/.test(text) || text.split('\n').some((l) => /^\s{2,}([-*+]|\d+[.)])\s/.test(l))) {
-    return `<div ${attr} contenteditable="false" class="rqp-live-fixed" title="Shown as it is; open it in Word to change it.">${esc(text)}</div>`
+    return `<div ${attr} ${fixedAttr(md)} title="Shown as it is; open it in Word to change it.">${esc(text)}</div>`
   }
   // a paragraph with its own alignment or indent (`elementToMd` writes these)
   const wrapped = /^<p style="([^"<>]*)">([\s\S]*)<\/p>$/i.exec(text)
@@ -252,10 +278,13 @@ export function blockToHtml(id: string, md: string): string {
       else items[items.length - 1] += `<br>${l.trim()}`
     }
     const tag = /^\s*\d/.test(lines[0]) ? 'ol' : 'ul'
-    return `<${tag} ${attr}>${items.map((i) => `<li>${inlineToHtml(lineBreaks(i))}</li>`).join('')}</${tag}>`
+    // a numbered list keeps the number it starts at: clause 3 after a paragraph is not clause 1 (LB-506)
+    const first = Number(/^\s*(\d+)/.exec(lines[0])?.[1] ?? 1)
+    const start = tag === 'ol' && first !== 1 ? ` start="${first}"` : ''
+    return `<${tag} ${attr}${start}>${items.map((i) => `<li>${inlineToHtml(lineBreaks(i))}</li>`).join('')}</${tag}>`
   }
   if (lines.length > 1 && lines.every((l) => l.trim().startsWith('|'))) {
-    return `<div ${attr} contenteditable="false" class="rqp-live-fixed" title="Tables are not edited here yet.">${esc(text)}</div>`
+    return `<div ${attr} ${fixedAttr(md)} title="Tables are not edited here yet.">${tableToHtml(lines)}</div>`
   }
   if (lines.every((l) => l.startsWith('>'))) {
     return `<blockquote ${attr}>${inlineToHtml(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>`
@@ -387,6 +416,9 @@ const BLOCK = /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE)$/
 export function elementToMd(n: MiniNode): string {
   if (n.nodeType === TEXT) return escMd(n.textContent ?? '').trim()
   const name = n.nodeName
+  // a block shown and not edited (a table, an image) reads back as it was stored
+  const kept = n.getAttribute?.('contenteditable') === 'false' ? n.getAttribute?.('data-md') : null
+  if (kept != null) return kept.replace(/\r\n/g, '\n').trim()
   // An inline element straight on the page (a mark left between blocks by an edit) is a
   // paragraph holding it, read as words with their marks: never its words with the mark lost,
   // which would turn Clavia's struck words into real ones.
@@ -422,11 +454,14 @@ export function elementToMd(n: MiniNode): string {
     return words ? `${'#'.repeat(Math.max(Number(h[1]) - 1, 1))} ${words}` : ''
   }
   if (name === 'UL' || name === 'OL') {
+    // a numbered list goes back from the number it starts at, never renumbered from 1
+    const start = parseInt(n.getAttribute?.('start') ?? '', 10)
+    const from = Number.isFinite(start) ? start : 1
     return kids(n)
       .filter((li) => li.nodeName === 'LI')
-      .map((li, i) => inlineToMd(li).trim())
+      .map((li) => inlineToMd(li).trim())
       .filter(Boolean)
-      .map((w, i) => `${name === 'OL' ? `${i + 1}.` : '-'} ${w}`)
+      .map((w, i) => `${name === 'OL' ? `${from + i}.` : '-'} ${w}`)
       .join('\n')
   }
   if (name === 'BLOCKQUOTE') {
