@@ -182,7 +182,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     const failed: string[] = []
     for (const t of picked) {
       try {
-        await addDocument({ requestId: created.id, templateKey: t.id, whose: 'clavia', name: 'First draft' })
+        await addDocument({ requestId: created.id, templateKey: t.id, whose: 'clavia' })
       } catch (failure) {
         failed.push(`${t.name}: ${failureMessage(failure, 'could not be added')}`)
       }

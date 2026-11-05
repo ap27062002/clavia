@@ -196,6 +196,7 @@ import SendForSignatureDialog from './SendForSignatureDialog'
 import SignaturesTab, { VoidDialog } from './SignaturesTab'
 import { liveEnvelopes, readyToComplete } from './envelopeCard'
 import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
+import { lookingAt, versionName } from './versionName'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
 import { isLatestVersion, type LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
@@ -397,7 +398,8 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       .filter((v) => v.document === d.id)
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
     const asVersion = (v: DocumentVersionRow): LiveVersion => ({
-      name: v.name ?? `Version ${v.number ?? 1}`,
+      // a first version reads "<document name> v1", not the name every v1 is stored with (LB-437)
+      name: versionName(d.title ?? d.document_key, v.number ?? 1, v.name),
       by: v.by_label ?? 'Clavia',
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
@@ -3345,9 +3347,7 @@ export default function RequestPage() {
                         This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
                       </span>
                     ) : (
-                      <span>
-                        You are looking at v{at + 1}, {/^[A-Z][a-z]/.test(ver.name) ? ver.name.charAt(0).toLowerCase() + ver.name.slice(1) : ver.name}.
-                      </span>
+                      <span>{lookingAt(at + 1, ver.name)}</span>
                     )}
                     {/* a new history entry, as other version moves are: Back returns to this version */}
                     <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>

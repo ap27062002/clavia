@@ -84,6 +84,36 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
+#### legal-document.add.r.the-first-version-is-named-for-the-document · A document's first version reads "<document name> v1"
+**When** a document's first version has no name a person gave it, **the system shall** name it for the document, "<document name> v1" — the document's title without its file extension, then v1 — wherever the request page names a version: the version list, the version button's tip, the line above an older version, and the Compare, Send for signature and Email pickers. **The system shall** show a name a person gave v1, by Rename v1 or on upload, as given, and **shall** leave every later version's name as it is.
+
+```rule
+id: legal-document.add.r.the-first-version-is-named-for-the-document
+ears: event
+uses: [legal-document.f.title, legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-the-first-version-is-named-for-the-document]
+examples: [legal-document.add.x.each-first-version-is-named-for-its-document]
+proofs: []
+sources:
+  - pm:answers.md "Still not changed, the first version name should be '[Document name] v1'"
+  - pm:answers.md "a document's first version is named for the document"
+  - fe:clavia/intake/versionName.ts "return doc ? `${doc} v1` : name || 'Version 1'"
+```
+
+**Built 2026-11-05 (LB-437), on the screen.** `Legal Document | Add` still stores the same automatic
+name on every first version — "First draft" for a template, "Uploaded" or "<counterparty>’s draft"
+for a file, "Clavia’s draft", "Our version" or "Their version" for a text — so the request page
+reads a first version still carrying one of those as "<document name> v1"
+(`fe:clavia/intake/versionName.ts "const AUTO_FIRST"`), which covers every document already stored.
+A person who renames v1 to one of those exact words sees "<document name> v1" again; that is the
+one cost of reading the stored name rather than a flag. The thread's Version line keeps the name the
+automation wrote, under legal-document.r.a-version-line-keeps-the-name-it-quotes. Storing
+"<document name> v1" in the first place is the developers' gap f.2026-11-05-first-version-stored-with-a-shared-name.
+
 #### legal-document.add.r.refuses-a-deleted-document · No version goes on a deleted document
 **If** the document a new version is put on has been deleted, **then the system shall** refuse and write nothing; **if** neither a request nor a document is named, **or** neither a template nor a file is given, **then it shall** refuse too.
 
@@ -185,6 +215,22 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.add.x.each-first-version-is-named-for-its-document
+rules: [legal-document.add.r.the-first-version-is-named-for-the-document]
+case: none
+states: [legal-document.s.live]
+given:
+  - RQ-1001 has Mutual NDA, drafted from the template, and acme-schedule, uploaded; each has one version, stored as "First draft" and "Uploaded"
+when: Ana opens the version list of each, then uploads v2 of Mutual NDA as Our revision and renames acme-schedule's v1 to "Kim's schedule"
+then:
+  - Mutual NDA's list reads v1 Mutual NDA v1, and acme-schedule's reads v1 acme-schedule v1 · Latest; no two documents share a v1 name
+  - with v2 on, Mutual NDA's list reads v2 Our revision · Latest and v1 Mutual NDA v1, and picking v1 says "You are looking at Mutual NDA v1."
+  - acme-schedule's v1 then reads Kim's schedule
+  - read back: after a reload of RQ-1001, the Compare and Send for signature pickers name the same versions Mutual NDA v1 and Kim's schedule
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -209,9 +255,23 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload a New Version says <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
+| legal-document.add.t.first-version-name | screen.request-page.version-menu-item | <document name> v1, beside v1, on a first version nobody named | true on the screen: the stored name is still the automation's shared "First draft" or "Uploaded", which the page reads as the document's v1; a name a person gave is shown as given | legal-document.add.r.the-first-version-is-named-for-the-document | yes |
 | legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx "<span>Upload a Word .docx</span>"). A PDF stays refused here too: LB-473 asked, and the answer kept .docx only (pm:answers.md "keep .docx only, as decided") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-document-the-first-version-is-named-for-the-document
+blocks: [legal-document.add.r.the-first-version-is-named-for-the-document]
+ask: Every document on a request shows the same name on its first version — "First draft" for a template, "Uploaded" for a file — so the version lists read alike (LB-437). What should a first version be called?
+options: [the document's name and v1, "<document name> v1", with a name a person gives v1 kept as given (recommended); keep the automatic names]
+recommended: the document's name and v1, "<document name> v1", with a name a person gives v1 kept as given
+default_if_no_answer: the document's name and v1, "<document name> v1", with a name a person gives v1 kept as given
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: "<document name> v1" — pm:answers.md "Still not changed, the first version name should be '[Document name] v1'", Hitansh Chandra for the PM on LB-437. Carried by legal-document.add.r.the-first-version-is-named-for-the-document
+```
 
 ```question
 id: q.legal-document-only-docx

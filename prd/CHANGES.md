@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-05: a document's first version reads "<document name> v1" — QA ruled for the PM on LB-437 that v1 is named for its document, not the "First draft" or "Uploaded" every v1 was stored with; the request page reads it so, a name a person gave stays (legal-document.add.r.the-first-version-is-named-for-the-document), and the automation still storing the shared name is the developers' gap f.2026-11-05-first-version-stored-with-a-shared-name.
 - 2026-11-05: chg.2026-11-05.lb-494-position-order — a clause's positions on the playbook page read Starting Position, Not acceptable, Fallback, Fallback 2 …, as the reference app has them (LB-494).
 - 2026-11-05: chg.2026-11-05.lb-207-search-marks — a playbook search marks each place its words sit, counts the matches, and moves between them with Enter (LB-207).
 - 2026-11-05: a Word session ends on the same version, after 30 idle seconds — the PM re-ruled the spec's 9.9 version-on-close line: an idle close stamps the time and makes no version, the session's edits being already on the newest version's live doc (legal-document.reclaim-as-version.r.a-session-close-makes-no-version, superseding r.a-closed-or-idle-session-becomes-a-version), and the idle drops from 10 minutes to 30 seconds (q.legal-document-editor-idle-is-30-seconds); the deployed sync's version branch and 10-minute idle are the developers' gaps (f.2026-11-05-editor-sync-still-makes-a-version, f.2026-11-05-idle-is-still-10-minutes).
