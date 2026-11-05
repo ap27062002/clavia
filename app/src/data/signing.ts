@@ -45,12 +45,7 @@ export interface SendForSignatureInput {
   levels: { side: 'them' | 'us'; rule: 'all' | 'any' }[]
   /** sequential | parallel */
   order: string
-  /** legal's optional note, carried in DocuSign's email under the subject "Please sign: …" (S-41) */
-  note?: string
 }
-
-/** DocuSign carries a note of up to this many characters; longer is cut. */
-export const NOTE_MAX = 10000
 
 /** What both automations answer: `ok` and, on a refusal, an `error` written for a person. */
 interface SendResult {
@@ -76,8 +71,6 @@ export function sendParameters(input: SendForSignatureInput): Record<string, unk
   // DocuSign takes no provider or order: it is the provider, and it sends in DocuSign's
   // routing order, one level after the other
   if (input.provider !== 'docusign') Object.assign(parameters, { provider: input.provider, order: input.order })
-  const note = input.note?.trim()
-  if (note) parameters.note = note.slice(0, NOTE_MAX)
   return parameters
 }
 

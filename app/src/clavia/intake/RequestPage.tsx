@@ -3516,11 +3516,10 @@ export default function RequestPage() {
           openComments={(id) => unresolvedComments(threadsOn(id))}
           counterparty={cpName ?? 'The other side'}
           company={company}
-          provider={providerOf(signing)}
           connected={sendBindingFor(providerOf(signing)) != null}
           short={(d) => shortTitle(d, cpName)}
           onClose={() => setSigOpen(null)}
-          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[], note: string) => {
+          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => {
             await sendForSignature({
               requestId: r.id,
               provider: providerOf(signing),
@@ -3537,7 +3536,6 @@ export default function RequestPage() {
                 { side: 'us', rule: 'all' },
               ],
               order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
-              note,
             })
             toast.success(sentSaid(picked.length))
             refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)

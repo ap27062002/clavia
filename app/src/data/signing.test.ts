@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { envelopeParameters, NOTE_MAX, sendParameters, type SendForSignatureInput } from './signing'
+import { envelopeParameters, sendParameters, type SendForSignatureInput } from './signing'
 
 const send = (over: Partial<SendForSignatureInput> = {}): SendForSignatureInput => ({
   requestId: 'e_r',
@@ -11,14 +11,9 @@ const send = (over: Partial<SendForSignatureInput> = {}): SendForSignatureInput 
   ...over,
 })
 
-describe('the note to signers (S-41)', () => {
-  it('goes trimmed, and is left out when blank', () => {
-    expect(sendParameters(send({ note: '  Please sign by Friday.  ' })).note).toBe('Please sign by Friday.')
-    expect(sendParameters(send({ note: '   ' }))).not.toHaveProperty('note')
+describe('what a send hands its automation', () => {
+  it('carries no note to signers: the Send dialog has none (LB-500)', () => {
     expect(sendParameters(send())).not.toHaveProperty('note')
-  })
-  it('is cut at what DocuSign carries', () => {
-    expect(sendParameters(send({ note: 'x'.repeat(NOTE_MAX + 5) })).note).toHaveLength(NOTE_MAX)
   })
   it('DocuSign takes no provider or order; Clavia e-sign does', () => {
     expect(sendParameters(send())).not.toHaveProperty('provider')

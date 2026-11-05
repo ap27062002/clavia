@@ -1920,7 +1920,7 @@ answer: the recommended option — pm:answers.md "one envelope in Part 1"
 ```
 
 #### legal-request.r.everyone-signs-in-docusign-from-its-email · The signers get DocuSign's standard email and everyone signs there, our side included
-**The system shall** have DocuSign send each signer its standard email, from our company name, with the subject Please sign: {document} and an optional note from legal; and **shall** offer no in-app signing to anybody — our own signer included — so everyone signs in DocuSign from the email.
+**The system shall** have DocuSign send each signer its standard email, from our company name, with the subject Please sign: {document} and no note from legal; and **shall** offer no in-app signing to anybody — our own signer included — so everyone signs in DocuSign from the email. The Send for signature dialog has no Note to signers box, and no line under the signers naming the service or Settings › Signing (LB-500).
 
 ```rule
 id: legal-request.r.everyone-signs-in-docusign-from-its-email
@@ -1930,12 +1930,13 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-request-signing-the-signers-email, q.legal-request-signing-no-note-to-signers]
 examples: [legal-request.x.our-signer-gets-the-same-email]
 proofs: []
 sources:
   - pm:answers.md "DocuSign's standard email from our company name"
   - pm:answers.md "everyone signs in DocuSign from the email"
+  - pm:answers.md "We don't need the note to signers section in the Send for Signature modal, remove it"
 ```
 
 ```example
@@ -1944,10 +1945,10 @@ rules: [legal-request.r.everyone-signs-in-docusign-from-its-email]
 case: outside
 states: []
 given:
-  - RQ-1056's envelope is out to Laura for the counterparty and Mei for us, with a note from Grace
+  - RQ-1056's envelope is out to Laura for the counterparty and Mei for us; Grace's Send dialog had no box for a note
 when: each of them goes to sign
 then:
-  - both got DocuSign's standard email from our company name, subject Please sign: NDA, with Grace's note in it
+  - both got DocuSign's standard email from our company name, subject Please sign: NDA, with no note from legal in it
   - Mei signs in DocuSign from her email like Laura does, and finds no Sign control inside Legal Brain
   - the request page shows the envelope's progress, not a signing surface
 proof: none
@@ -1964,6 +1965,19 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option — pm:answers.md "DocuSign's standard email from our company name" with the subject Please sign: {document} and an optional note from legal, and pm:answers.md "everyone signs in DocuSign from the email": no in-app signing for anybody
+```
+
+```question
+id: q.legal-request-signing-no-note-to-signers
+blocks: [legal-request.r.everyone-signs-in-docusign-from-its-email]
+ask: The Send for signature dialog had a Note to signers box, carried in DocuSign's email, and a line under the signers ("Sent with DocuSign. Everyone signs in DocuSign from its email. Changes here are for this send only; Settings › Signing keeps who signs for …"). Should both go (LB-500)?
+options: [both go: no note to signers and no line under the signers (recommended); keep the note and drop the line; keep both]
+recommended: both go: no note to signers and no line under the signers
+default_if_no_answer: both go: no note to signers and no line under the signers
+door: two-way
+who: QA for the PM, Hitansh Chandra
+status: answered
+answer: the recommended option — pm:answers.md "We don't need the note to signers section in the Send for Signature modal, remove it"; this replaces the optional note from legal in q.legal-request-signing-the-signers-email
 ```
 
 #### legal-request.r.void-needs-a-reason-signers-see · Voiding an envelope needs a reason, and the signers are sent it
