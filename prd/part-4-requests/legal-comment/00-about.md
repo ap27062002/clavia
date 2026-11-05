@@ -176,12 +176,19 @@ proofs: []
 sources:
   - pm:answers.md "Does an @mention added by an edit work like a first mention"
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_16.json "if (added) set('mentions', had + added)"
+  - fe:clavia/intake/CommentsPane.tsx "mentioned={mentions ? comment.mentions : undefined}"
 ```
 
 **Until LB-434 an edit kept only the words.** `op edit` saved the new text and the time of the edit and dropped any
 mentions it was sent, so a person named in an edit could not see the comment. Since Change Comment version 16 it adds
 each name it is sent that the comment does not already have, matched by user id, or by name when there is no id. A
 mention brings no notice with it, on an edit or on a new comment: nothing in this backend sends one.
+
+**On the screen.** Edit comment on a thread's ⋯ opens the edit box with the same @ list the new-comment box has
+(one shared picker in the comments pane, not a second copy). Save sends the new words and, as `mentions`, every person
+whose `@Name` is still in them: the ones the comment already named and anyone picked while editing. A name the edit
+takes out is not sent, and the backend keeps that person (the rule below). A reply's edit box has no list, because a
+reply stores no mention. A playbook's comments name nobody, so their edit box has none either.
 
 #### legal-comment.r.a-name-an-edit-takes-out-stays-mentioned · A name taken out by an edit stays mentioned
 **When** the author of a comment edits it and the new words no longer name somebody who was mentioned, **the system shall** keep that person in the comment's mentions, so an edit never takes away somebody's sight of a comment.

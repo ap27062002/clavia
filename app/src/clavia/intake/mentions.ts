@@ -230,3 +230,22 @@ export function namesList(people: readonly { name: string }[]): string {
   const n = people.map((p) => p.name)
   return n.length < 2 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`
 }
+
+/**
+ * What an edit of a comment sends as `mentions` (LB-434,
+ * legal-comment.r.a-name-an-edit-adds-is-a-mention): the people the comment already names and
+ * anyone picked while editing, cut back by `keptMentions` to those whose name is still in the new
+ * words. Sending a name the comment already holds is harmless — Change Comment adds only the ones
+ * it has not got — and a name the edit takes out is simply not sent: the edit removes nobody
+ * (legal-comment.r.a-name-an-edit-takes-out-stays-mentioned). A stored mention with no id is not
+ * sent either, since a mention is an id and a name (`dec.2026-10-31.a-mention-is-an-id-and-a-name`);
+ * the comment keeps it all the same.
+ */
+export function editMentions(
+  text: string,
+  stored: readonly { user_id?: string; name?: string }[],
+  picked: readonly MentionPerson[],
+): Mention[] {
+  const had = stored.flatMap((m) => (m?.user_id && m?.name ? [{ id: m.user_id, name: m.name }] : []))
+  return keptMentions(text, [...had, ...picked])
+}
