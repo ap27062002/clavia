@@ -75,7 +75,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways · A reply, a resolve or a delete on either side reaches the other, on each direction's own timing
-**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side — the pull direction at the next sync, within a minute or two, the push direction once Word has no unsaved changes left open — so the two never disagree about whether a thread is open, replied, resolved or gone, even though neither direction is promised within a fixed minute.
+**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side — the pull direction at the next sync, within a minute or two, the push direction once Word has no unsaved changes left open — so the two never disagree about whether a thread is open, replied, resolved or gone, even though neither direction is promised within a fixed minute. While somebody has the document open in Word, SharePoint refuses Clavia's write, so a change made in Clavia does not reach Word until everyone has closed it, and a resolve says so on screen (legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait).
 
 ```rule
 id: legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways
@@ -91,6 +91,43 @@ proofs: []
 sources:
   - pm:request-2026-11-03-word-comment-sync-speed.md "The comments sync between word and app takes a lot of time"
   - pm:answers.md "and push waits while Word has unsaved changes"
+```
+
+#### legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait · A resolve in Clavia while the document is open in Word says Word shows it once everyone has closed it
+**When** somebody resolves a thread in Clavia's comments pane on a document that is open in Word, **the system shall** say "Resolved in Clavia. Word will show it after everyone has closed the document. To see it in Word now, resolve it in Word." in place of "Thread resolved.", because SharePoint refuses Clavia's write while Word holds the file and `Legal Document | SharePoint` does not save it until the file is released, which can be up to an hour after Word is closed. "Open in Word" is the document's live editor session, the same test that draws the "Editing in Word since … by …" band, and the thread must be on the version the Word file holds (`editorFile.version`, else the newest), since a thread on another version is not in the file; otherwise the pane says "Thread resolved." as before. Changes made in Word keep coming back to Clavia within a minute or two.
+
+```rule
+id: legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait
+ears: event
+uses: [legal-comment.f.status, legal-document.f.editor-file]
+cases: [same-time]
+states: [legal-comment.s.resolved]
+status: decided
+decision: dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait
+questions: [q.legal-comment-a-resolve-while-open-in-word]
+examples: [legal-comment.sync-comment.x.a-resolve-while-open-in-word-says-close-and-wait]
+proofs: []
+sources:
+  - pm:answers.md "Close-and-wait, made clear on screen (small UI change)"
+  - pm:answers.md "Resolved in Clavia. Word will show it after everyone has closed the document. To see it in Word now, resolve it in Word."
+```
+
+#### legal-comment.sync-comment.r.a-reopen-while-open-in-word · What a reopen in Clavia says while the document is open in Word
+**When** somebody reopens a thread in Clavia's comments pane on a document that is open in Word, **the system shall** say what q.legal-comment-a-reopen-while-open-in-word decides. The same lock holds the reopen back from Word until everyone has closed it, but the PM's answer names a resolve only, so the pane still says "Thread reopened." today.
+
+```rule
+id: legal-comment.sync-comment.r.a-reopen-while-open-in-word
+ears: event
+uses: [legal-comment.f.status, legal-document.f.editor-file]
+cases: [same-time]
+states: [legal-comment.s.open]
+status: unknown
+decision: none
+questions: [q.legal-comment-a-reopen-while-open-in-word]
+examples: [legal-comment.sync-comment.x.a-reopen-while-open-in-word]
+proofs: []
+sources:
+  - pm:answers.md "Close-and-wait, made clear on screen (small UI change)"
 ```
 
 #### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is stored by name and email and marked external, and shown by name alone
@@ -216,6 +253,37 @@ when: somebody marks the Word comment resolved
 then:
   - the Clavia thread moves to Resolved at the next sync, within a minute or two, and its Open/Replied/Resolved counts update
   - read back: reopening the comments panel afterward shows the thread under Resolved, with the same text and replies it had before
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-resolve-while-open-in-word-says-close-and-wait
+rules: [legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait]
+case: same-time
+states: [legal-comment.s.resolved]
+given:
+  - Ana has the Northwind NDA open in Word, and its row says "Editing in Word since … by Ana"
+  - Roger has the same document's comments pane open in Clavia, with an open thread on the fee clause
+when: Roger resolves the thread in Clavia
+then:
+  - the thread moves to Resolved in Clavia at once
+  - the toast says "Resolved in Clavia. Word will show it after everyone has closed the document. To see it in Word now, resolve it in Word."
+  - with nobody's session open in Word, or on a thread of an older version than the one in the Word file, the same resolve says "Thread resolved."
+  - read back: after everyone has closed the document and SharePoint releases the file, the Word comment shows as resolved
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-reopen-while-open-in-word
+rules: [legal-comment.sync-comment.r.a-reopen-while-open-in-word]
+case: same-time
+states: [legal-comment.s.open]
+given:
+  - Ana has the Northwind NDA open in Word, and a thread on the fee clause is resolved on both sides
+when: Roger reopens the thread in Clavia
+then:
+  - the thread is open again in Clavia at once, and the toast says "Thread reopened." until q.legal-comment-a-reopen-while-open-in-word is answered
+  - read back: after everyone has closed the document and SharePoint releases the file, the Word comment is no longer marked done
 proof: none
 ```
 
@@ -399,4 +467,33 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: build it now, pm:answers.md "build it now, completing the scope dec.2026-10-31.comment-word-sync-in-full already decided". The recommended option — this page's own rules already describe both editors; only the Google half of the build is owed
+```
+
+These two were raised on LB-433 (2026-11-04/05): SharePoint locks a file open in Word and refuses
+Clavia's write until it is closed.
+
+```question
+id: q.legal-comment-a-resolve-while-open-in-word
+blocks: [legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait]
+ask: A thread resolved in Clavia does not show as resolved in Word while the document is open there, because SharePoint locks the file and refuses Clavia's write until everyone has closed it (up to an hour after). What should Clavia do?
+options: [close-and-wait, made clear on screen (small UI change); the other options Naman Kumar offered on LB-433]
+recommended: close-and-wait, made clear on screen (small UI change)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: close-and-wait, made clear on screen, for now, pm:answers.md "Close-and-wait, made clear on screen (small UI change)". See dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait
+```
+
+```question
+id: q.legal-comment-a-reopen-while-open-in-word
+blocks: [legal-comment.sync-comment.r.a-reopen-while-open-in-word]
+ask: A reopen in Clavia is held back from an open Word file by the same lock as a resolve. Your LB-433 answer gave the words for a resolve. Should a reopen say the same kind of thing?
+options: [yes: "Reopened in Clavia. Word will show it after everyone has closed the document. To see it in Word now, reopen it in Word." (recommended); no: keep "Thread reopened."]
+recommended: yes: "Reopened in Clavia. Word will show it after everyone has closed the document. To see it in Word now, reopen it in Word."
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
 ```

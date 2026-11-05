@@ -71,7 +71,18 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, withoutPosition, type ReplyWayKey, type ThreadWayKey } from './commentWays'
+import {
+  isAuthor,
+  mayChangeStatus,
+  mayReply,
+  heldByWord,
+  replyWays,
+  statusSavedMessage,
+  threadWays,
+  withoutPosition,
+  type ReplyWayKey,
+  type ThreadWayKey,
+} from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
@@ -1563,6 +1574,7 @@ export function CommentsPane({
   onDraft,
   error,
   tab,
+  wordVersion,
 }: {
   documentId: string
   version: number
@@ -1586,6 +1598,12 @@ export function CommentsPane({
    * show it in the document (`onOpenComment`).
    */
   tab?: { head: React.ReactNode; onOpenComment: (comment: CommentRow) => void }
+  /**
+   * The version the document's Word file holds while it is open in Word (its live editor session,
+   * `wordVersionOf`); absent when nobody has it open. A resolve of a thread on that version says
+   * Word shows it once everyone has closed the document (LB-433, `statusSavedMessage`).
+   */
+  wordVersion?: number
 }) {
   const { changeComment } = useChangeComment()
   const refresh = useRefresh()
@@ -1718,7 +1736,7 @@ export function CommentsPane({
         await changeComment({ op: to, commentId: comment.id })
         after()
         if (to === 'resolve' && focusId === comment.id) setFocusId(null)
-        toast.success(to === 'resolve' ? 'Thread resolved.' : 'Thread reopened.', {
+        toast.success(statusSavedMessage(to, heldByWord(comment.version, wordVersion)), {
           duration: 10000,
           action: {
             label: 'Undo',

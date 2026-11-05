@@ -30,6 +30,7 @@ import SnapshotView from '@/clavia/intake/SnapshotView'
 import { keptRestarts, restartKey, restartQuestion, shouldAskRestart, sortKept, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { redlineRows, redlineWordFile, type RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
+import { wordVersionOf } from '@/clavia/intake/commentWays'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
 import { requestDeleteLead } from '@/clavia/intake/requestDelete'
 import RoundReview from '@/clavia/intake/RoundReview'
@@ -436,6 +437,7 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       editor: liveEditorFile(d.editorFile)
         ? {
             since: lastOpenedAt(d.editorFile),
+            version: d.editorFile.version,
             // who opened it since Word's text last came back
             by: [
               ...new Set(
@@ -3002,6 +3004,7 @@ export default function RequestPage() {
         scrollRef={docScrollRef}
         text={cmtBeside ? verText : ''}
         anchorable={cmtBeside ? anchorable : true}
+        wordVersion={wordVersionOf(cmtDoc)}
         draft={null}
         onDraft={setDraft}
         error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
@@ -3454,6 +3457,7 @@ export default function RequestPage() {
                   scrollRef={docScrollRef}
                   text={verText}
                   anchorable={anchorable}
+                  wordVersion={wordVersionOf(doc)}
                   draft={draft}
                   onDraft={setDraft}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
