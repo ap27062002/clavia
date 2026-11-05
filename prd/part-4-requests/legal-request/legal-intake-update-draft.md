@@ -310,7 +310,7 @@ sources:
 ```
 
 #### legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand · While it is a draft, the person who started the chat may change the card by hand
-**While** a request is a draft, **the system shall** let the person who started its chat change its type, needed-by date, priority, NDA kind, purpose, whose paper it starts from and the other party's name on the card beside the chat, keeping each as set by them, and **shall** refuse the change from anybody else and on a request already submitted. A change made on the card writes no history row, as a draft keeps none, and posts nothing in the chat; Clavia is told at its next turn. The rows found in the public register, on the web or in Salesforce are not changed by hand: naming another company replaces them (LB-425).
+**While** a request is a draft, **the system shall** let the person who started its chat change every row of the card beside the chat by hand — its type, needed-by date, priority, NDA kind, purpose, whose paper it starts from, the other party's name, the other party's company type, number and registered office, its contact, the deal's name, value, stage, expected close and owner, and each blank of the document it starts from — keeping each as set by them, and **shall** refuse the change from anybody else and on a request already submitted. The rows found in the public register, on the web or in Salesforce are changed by hand like any other; naming another company still replaces them all. The files rows are not values: a file is attached in the chat. A change made on the card writes no history row, as a draft keeps none, and posts nothing in the chat; Clavia is told at its next turn (LB-425).
 
 ```rule
 id: legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand
@@ -319,21 +319,24 @@ uses: [legal-request.f.sources, legal-request.f.submitter, legal-request.f.type,
 cases: []
 states: [legal-request.s.draft]
 status: today
-decision: dec.2026-11-04.the-request-card-can-be-edited-by-hand
-questions: [q.legal-request-the-card-edited-by-hand]
-examples: [legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card]
+decision: dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand
+questions: [q.legal-request-the-card-edited-by-hand, q.legal-request-every-card-row-editable]
+examples: [legal-request.legal-intake-update-draft.x.ana-moves-the-date-on-the-card, legal-request.legal-intake-update-draft.x.ana-fixes-the-deal-value-on-the-card]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_26.json "Only the person who started this request can change it."
   - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_26.json "(byForm ? 'form' : 'user')"
   - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "Map EDIT = [type: [field: 'type', input: 'choice'"
   - be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json "if (draft) sections.each"
-  - pm:answers.md "the Request rows (type, needed by, priority, kind, purpose, starts from) and the counterparty name, while the request is a draft"
   - pm:answers.md "the person who started the chat"
+  - pm:answers.md "Everything should be editable in the requeast"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_26.json "case 'templateFields':"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_26.json "kd in ['name','value','currency','stage','expectedClose','ownerName','crmId']"
+  - fe:data/draftCardEdit.ts "case 'dealValue': {"
 ```
 
 #### legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first · What the person set on the card wins, and Clavia asks before changing it
-**When** Clavia sends a different value for a field the person set on the card, **the system shall not** save it, and **shall** hand it back to Clavia with a note that it was not saved, so Clavia asks them first; **the system shall** save it once Clavia sends it again naming the field as agreed, after the person said so. The same value sent again, or more facts about the same company, leave what the person set as theirs (LB-425).
+**When** Clavia sends a different value for a field the person set on the card, **the system shall not** save it, and **shall** hand it back to Clavia with a note that it was not saved, so Clavia asks them first; **the system shall** save it once Clavia sends it again naming the field as agreed, after the person said so. The same value sent again, or more facts about the same company, leave what the person set as theirs (LB-425). Every row the person may change on the card is such a field (q.legal-request-every-card-row-editable). Today Update Draft holds back only the seven fields of the first answer — type, needed by, priority, kind, purpose, whose paper and the other party's name — so a document blank, a deal fact, the contact or a register fact the person set by hand can still be overwritten by Clavia without asking: a gap for the developers (f.2026-11-06-hand-edit-guard-covers-seven-fields). Whether a row filled from Salesforce or the register stops following its source once edited by hand is asked (q.legal-request-a-hand-edited-looked-up-row-stops-following); until it is answered the book keeps this rule for it: the person's value wins and Clavia asks first.
 
 ```rule
 id: legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first
@@ -343,7 +346,7 @@ cases: []
 states: [legal-request.s.draft]
 status: today
 decision: dec.2026-11-04.the-request-card-can-be-edited-by-hand
-questions: [q.legal-request-the-card-edited-by-hand]
+questions: [q.legal-request-the-card-edited-by-hand, q.legal-request-a-hand-edited-looked-up-row-stops-following]
 examples: [legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set]
 proofs: []
 sources:
@@ -823,6 +826,20 @@ proof: none
 ```
 
 ```example
+id: legal-request.legal-intake-update-draft.x.ana-fixes-the-deal-value-on-the-card
+rules: [legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand]
+case: n/a: an always-true rule, not a case
+states: [legal-request.s.draft]
+given:
+  - Ana's draft NDA with Northwind shows the Deal from Salesforce, Value USD 50,000, and a Document blank Effective date that is empty
+when: she sets Value to 65,000 and Effective date to 1 December 2026 on the card
+then:
+  - the deal holds 65,000 in USD and the document's Effective date blank holds "1 December 2026", each kept as set by her
+  - the Documents row stays as text: a file is attached in the chat
+proof: none
+```
+
+```example
 id: legal-request.legal-intake-update-draft.x.clavia-asks-before-moving-a-date-ana-set
 rules: [legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first]
 case: n/a: an always-true rule, not a case
@@ -933,6 +950,29 @@ door: one-way
 who: Naman Kumar
 status: answered
 answer: an NDA, a Drafting request and a Privacy request — pm:answers.md "an NDA, a Drafting request and a Privacy request ask whose paper the work starts from"
+```
+```question
+id: q.legal-request-every-card-row-editable
+blocks: [legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand]
+ask: The card's seven Request and counterparty-name rows can be changed by hand on a draft (LB-425). Which other rows should be: the Document blanks, the Deal row, the rows from the register or the web?
+options: [the Document blanks only, the Deal and register rows staying as found; every row of the card]
+recommended: the Document blanks only, the Deal and register rows staying as found
+default_if_no_answer: the seven rows only, as decided on 2026-11-04
+door: two-way
+who: Hitansh Chandra
+status: answered
+answer: every row of the card — pm:answers.md "Everything should be editable in the requeast"
+```
+```question
+id: q.legal-request-a-hand-edited-looked-up-row-stops-following
+blocks: [legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first]
+ask: Now every row of a draft's card can be changed by hand (LB-425). When someone edits a row that came from Salesforce or the public register, does it stop following Salesforce or the register for that draft, so a later lookup does not change it without asking?
+options: [yes, it stops following, the person's value wins and Clavia asks first, and the row's source shows it was set by hand; no, a later lookup may change it again]
+recommended: yes, it stops following, the person's value wins and Clavia asks first, and the row's source shows it was set by hand
+default_if_no_answer: yes, it stops following, the person's value wins and Clavia asks first, as for every row set on the card
+door: two-way
+who: Hitansh Chandra
+status: open
 ```
 ```question
 id: q.legal-request-the-card-edited-by-hand

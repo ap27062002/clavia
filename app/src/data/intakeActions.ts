@@ -925,8 +925,8 @@ export function useUpdateDraftCard() {
     'The change was not saved. Try again.',
   )
   const save = useCallback(
-    async (input: { requestId: string; field: string; value: string | boolean }) => {
-      const result = await call({ requestId: input.requestId, byForm: true, fields: cardEditFields(input.field, input.value) })
+    async (input: { requestId: string; field: string; value: string | boolean | number; base?: Record<string, unknown> }) => {
+      const result = await call({ requestId: input.requestId, byForm: true, fields: cardEditFields(input.field, input.value, input.base) })
       const refusal = cardEditRefusal(result)
       if (refusal) throw new Error(refusal)
       return result

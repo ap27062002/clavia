@@ -14,10 +14,12 @@
 // LB-108), then reads the row again: Show Request has turned the button into "Open RQ-…".
 //
 // A row the view marks with `edit` is drawn as an input of its kind, the Details tab's own
-// controls: a choice as FieldPicker, a date as our calendar, text as FieldText (LB-425). Only for
-// the person who started the request, and only while it is a draft; every other row, and every
-// row for anybody else, stays text. A change saves through Update Draft with `byForm`, then the
-// row is read again, as after Submit.
+// controls: a choice as FieldPicker, a date as our calendar, text and numbers as FieldText
+// (LB-425). Every other row of a draft is too, from `cardEditOf`'s own map of the row keys
+// Show Request does not mark yet (the counterparty's register facts, the deal, the contact and
+// the document's blanks); only the files rows stay text. Only for the person who started the
+// request, and only while it is a draft; every row for anybody else stays text. A change saves
+// through Update Draft with `byForm`, then the row is read again, as after Submit.
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -27,18 +29,22 @@ import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraf
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import { CellPick, FieldPicker, FieldText, useDatePicker } from '@/clavia/intake/common'
 import {
+  cardEditCurrent,
   cardEditOf,
+  cardNumberOf,
   choiceCode,
   dayToMs,
   failureMessage,
   mayEditCard,
   msToDay,
+  msToWords,
   useCreateRequest,
   useSignedInUser,
   useUpdateDraftCard,
   type CardEdit,
   type CardRow,
   type IntakeCardView,
+  wordsToMs,
 } from '@/data'
 
 /** a small icon at its own size; the canvas's Ic is fixed at the header's */
@@ -110,10 +116,11 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
 }
 
 /** a date row's value as the control that changes it: our calendar, as the Details tab's Due */
-function DateEdit({ row, busy, shown, onSave }: { row: CardRow; busy: boolean; shown: ReactNode; onSave: (day: string) => void }) {
-  const current = typeof row.value === 'string' ? row.value : undefined
-  const picker = useDatePicker(dayToMs(current), (ms) => {
-    const day = msToDay(ms)
+function DateEdit({ row, edit, busy, shown, onSave }: { row: CardRow; edit: CardEdit; busy: boolean; shown: ReactNode; onSave: (day: string) => void }) {
+  const current = cardEditCurrent(row, edit)
+  // a document's date blank is sent in words, as the document reads it; every other date as YYYY-MM-DD
+  const picker = useDatePicker(edit.words ? wordsToMs(current) : dayToMs(current), (ms) => {
+    const day = edit.words ? msToWords(ms) : msToDay(ms)
     if (day !== current) onSave(day)
   })
   return (
@@ -127,12 +134,12 @@ function DateEdit({ row, busy, shown, onSave }: { row: CardRow; busy: boolean; s
 }
 
 /** a row marked `edit`, drawn as an input of its kind; the value it sends is the view's own option value */
-function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; busy: boolean; onSave: (value: string | boolean) => void }) {
+function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; busy: boolean; onSave: (value: string | boolean | number) => void }) {
   const empty = row.empty || row.text == null || row.text === ''
   const shown = empty ? <span className="rqv-none">Empty</span> : row.text
-  if (edit.input === 'date') return <DateEdit row={row} busy={busy} shown={shown} onSave={onSave} />
-  if (edit.input === 'text') {
-    const current = typeof row.value === 'string' ? row.value : (row.text ?? '')
+  if (edit.input === 'date') return <DateEdit row={row} edit={edit} busy={busy} shown={shown} onSave={onSave} />
+  if (edit.input === 'text' || edit.input === 'number') {
+    const current = cardEditCurrent(row, edit) ?? ''
     return (
       <FieldText
         value={empty ? '' : current}
@@ -140,7 +147,13 @@ function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; 
         placeholder="Empty"
         busy={busy}
         // TextMenu trims and offers no Save for an empty value
-        onSave={(v) => v !== current && onSave(v)}
+        onSave={(v) => {
+          if (v === current) return
+          if (edit.input === 'text') return onSave(v)
+          const n = cardNumberOf(v)
+          if (n === null) return void toast.error(`${row.label ?? 'The value'} must be a number.`)
+          onSave(n)
+        }}
       />
     )
   }
@@ -166,11 +179,11 @@ function Card({ view, editable }: { view: IntakeCardView | undefined; editable: 
   const reread = useChatDraftReread()
   // the row being saved, so it reads as busy while every input waits
   const [saving, setSaving] = useState<string | null>(null)
-  const change = async (row: CardRow, edit: CardEdit, value: string | boolean) => {
+  const change = async (row: CardRow, edit: CardEdit, value: string | boolean | number) => {
     if (!view?.requestId) return
     setSaving(row.key)
     try {
-      await save({ requestId: view.requestId, field: edit.field, value })
+      await save({ requestId: view.requestId, field: edit.field, value, base: edit.base })
       await reread()
     } catch (e) {
       toast.error(failureMessage(e, `${row.label ?? 'The change'} was not saved. Try again.`))
