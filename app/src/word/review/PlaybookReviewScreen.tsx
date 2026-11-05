@@ -16,6 +16,7 @@ import ReviewHead from './parts/ReviewHead'
 import RunStatusBar from './parts/RunStatusBar'
 import type { SuggestionActions } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
+import { useEstimatedProgress } from './session/useEstimatedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
 import type { ClausePosition, ContractReview, ReviewedClause } from './types'
 
@@ -118,6 +119,10 @@ function ReviewBody({
     [clauses],
   )
   const visible = useMemo(() => filterClauses(clauses, query, position), [clauses, query, position])
+  // "N of M" on the right of the Gathering edits pill (LB-258): the analysis sends nothing until
+  // it is done, so N is an estimate from the clock; M is the playbook's clauses, which is every
+  // row of the list while a run is going
+  const estimatedDone = useEstimatedProgress(session.runStartedAt, clauses.length)
   // the playbook was opened to read, not run: nothing is scored and nothing is running
   const isNotRunYet = !isRunning && clauses.length > 0 && others.unscored === clauses.length
 
@@ -242,7 +247,7 @@ function ReviewBody({
         />
       )}
 
-      {isRunning ? <RunStatusBar /> : null}
+      {isRunning ? <RunStatusBar done={estimatedDone} total={clauses.length} /> : null}
     </>
   )
 }
