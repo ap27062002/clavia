@@ -159,7 +159,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 53 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 4 | 0 | 1 |
-| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 5 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 7 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
@@ -297,6 +297,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document gets a toolbar and track changes; the marks are saved with it, everyone sees them, legal accepts or rejects them](decisions/dec.2026-11-04.tracked-changes-are-saved-with-the-document.md) | dec.2026-11-04.tracked-changes-are-saved-with-the-document | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
 | [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
+| [Every row of a draft's request card can be changed by hand](decisions/dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand.md) | dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
 | [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
 

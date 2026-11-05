@@ -5,6 +5,10 @@
 // such a row as an input of that kind and saves it through `Legal Intake | Update Draft`
 // with `{requestId, byForm: true, fields: {<field>: <value>}}`
 // (legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand).
+// Every other row of a draft is changed by hand too (pm:answers.md:324 "Everything should be
+// editable in the requeast"): Show Request does not mark those yet, so `cardEditOf` falls back
+// to this file's own map from the row's key to the Update Draft field it is sent as
+// (legal-request.legal-intake-update-draft.r.the-person-who-started-it-changes-the-card-by-hand).
 // Only the person who started the request may: the automation refuses anyone else with
 // "Only the person who started this request can change it.", and the card draws no input
 // for them in the first place.
@@ -17,19 +21,94 @@ export type CardRow = NonNullable<NonNullable<IntakeCardView['sections']>[number
 
 /** How a row is changed by hand, as Show Request words it. */
 export interface CardEdit {
-  /** the Update Draft field it is sent as; `counterparty.name` goes as `{counterparty: {name}}` */
+  /**
+   * the Update Draft field it is sent as; a dotted one goes nested, `counterparty.name` as
+   * `{counterparty: {name}}` and `templateFields.term` as `{templateFields: {term}}`
+   */
   field: string
-  input: 'choice' | 'date' | 'text'
+  input: 'choice' | 'date' | 'text' | 'number'
   /** a choice's options, with their values in the type Update Draft takes (`urgent` is a boolean) */
   options?: { value: string | boolean; label: string }[]
+  /** the value the input starts from, when it is not the row's own `value` (a deal's amount, a contact's name) */
+  current?: string
+  /** the rest of the object a nested field is sent inside, when Update Draft replaces that object whole (the contact) */
+  base?: Record<string, unknown>
+  /** a date sent as words ("1 December 2026"), as a document blank reads, not as `YYYY-MM-DD` */
+  words?: boolean
 }
 
-/** The row's `edit`, when it carries a usable one; anything else stays text. */
+/** A value as text for an input, or undefined when it is none. */
+const asText = (v: unknown): string | undefined => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : undefined)
+
+/**
+ * The rows Show Request leaves unmarked, by key, and how each is changed by hand. Update Draft's
+ * byForm path takes each of these fields (`counterparty` kind/number/address are added to the same
+ * company, `deal` fields to the deal, `templateFields` to the document's blanks). The Documents
+ * and held-files rows are files, attached in the chat, so they have no entry and stay text.
+ */
+function fallbackEdit(row: CardRow): CardEdit | null {
+  const v = row.value
+  switch (row.key) {
+    case 'companyType':
+      return { field: 'counterparty.kind', input: 'text' }
+    case 'companyNumber':
+      return { field: 'counterparty.number', input: 'text' }
+    case 'registeredOffice':
+      return { field: 'counterparty.address', input: 'text' }
+    case 'dealName':
+      return { field: 'deal.name', input: 'text' }
+    case 'dealValue': {
+      const amount = v && typeof v === 'object' ? (v as { value?: unknown }).value : v
+      return { field: 'deal.value', input: 'number', current: asText(amount) }
+    }
+    case 'dealStage':
+      return { field: 'deal.stage', input: 'text' }
+    case 'expectedClose':
+      return { field: 'deal.expectedClose', input: 'date' }
+    case 'dealOwner':
+      return { field: 'deal.ownerName', input: 'text' }
+    case 'contact': {
+      // Update Draft keeps only the contact it is sent, so the name goes with the rest of it (the role, the email)
+      const base = v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
+      return { field: 'contact.name', input: 'text', current: asText(base.name), base }
+    }
+  }
+  if (row.key.startsWith('doc_') && row.key.length > 4) {
+    const blank = row.key.slice(4)
+    const isDate = /date/i.test(blank) || /\bdate\b/i.test(row.label ?? '')
+    return isDate ? { field: `templateFields.${blank}`, input: 'date', words: true } : { field: `templateFields.${blank}`, input: 'text' }
+  }
+  return null
+}
+
+/**
+ * How the row is changed by hand: the `edit` Show Request marks it with, when it carries a usable
+ * one, else this file's own entry for its key. A row neither knows stays text.
+ */
 export function cardEditOf(row: CardRow): CardEdit | null {
   const e = (row as { edit?: unknown }).edit as Partial<CardEdit> | undefined
-  if (!e || typeof e.field !== 'string' || !e.field) return null
-  if (e.input === 'choice') return Array.isArray(e.options) && e.options.length ? (e as CardEdit) : null
-  return e.input === 'date' || e.input === 'text' ? (e as CardEdit) : null
+  if (e && typeof e === 'object') {
+    if (typeof e.field !== 'string' || !e.field) return null
+    if (e.input === 'choice') return Array.isArray(e.options) && e.options.length ? (e as CardEdit) : null
+    return e.input === 'date' || e.input === 'text' ? (e as CardEdit) : null
+  }
+  return fallbackEdit(row)
+}
+
+/** What the input starts from: the edit's own start, else the row's value when it is text, else the row's words. */
+export function cardEditCurrent(row: CardRow, edit: CardEdit): string | undefined {
+  return edit.current ?? asText(row.value) ?? row.text ?? undefined
+}
+
+/**
+ * A number typed for a number row, as Update Draft takes it: "1,250,000" and "1250000.50" read,
+ * anything else (letters, an empty box) is null and is not sent.
+ */
+export function cardNumberOf(typed: string): number | null {
+  const t = typed.trim().replace(/[,\s]/g, '')
+  if (!/^\d+(\.\d+)?$/.test(t)) return null
+  const n = Number(t)
+  return Number.isFinite(n) ? n : null
 }
 
 /**
@@ -46,9 +125,14 @@ export function mayEditCard(
   return view?.state === 'draft' && !!me.userId && !!row?.submitter_user_id && me.userId === row.submitter_user_id
 }
 
-/** Update Draft's `fields` for one change. */
-export function cardEditFields(field: string, value: string | boolean): Record<string, unknown> {
-  return field === 'counterparty.name' ? { counterparty: { name: value } } : { [field]: value }
+/**
+ * Update Draft's `fields` for one change: a plain field under its own name, a dotted one nested in
+ * its object (`deal.value` as `{deal: {value}}`), inside `base` when the object is sent whole.
+ */
+export function cardEditFields(field: string, value: string | boolean | number, base?: Record<string, unknown>): Record<string, unknown> {
+  const dot = field.indexOf('.')
+  if (dot < 0) return { [field]: value }
+  return { [field.slice(0, dot)]: { ...(base ?? {}), [field.slice(dot + 1)]: value } }
 }
 
 /** A choice's value as a picker's code, and back: `true` and `"true"` must not collide. */
@@ -64,6 +148,25 @@ export function dayToMs(day: unknown): number | undefined {
 export function msToDay(ms: number): string {
   const d = new Date(ms)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** The local day the calendar picked, in words as a document reads it: "1 December 2026". */
+export function msToWords(ms: number): string {
+  const d = new Date(ms)
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+}
+
+/** A day in words ("1 December 2026", "1 Dec 2026") or as `YYYY-MM-DD`, as the local noon of that day; undefined when it is neither. */
+export function wordsToMs(day: unknown): number | undefined {
+  const iso = dayToMs(day)
+  if (iso !== undefined || typeof day !== 'string') return iso
+  const m = /^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})$/.exec(day.trim())
+  const month = m ? MONTHS.findIndex((name) => name.toLowerCase().startsWith(m[2].toLowerCase().slice(0, 3))) : -1
+  if (!m || month < 0) return undefined
+  const d = new Date(Number(m[3]), month, Number(m[1]), 12)
+  return d.getMonth() === month ? d.getTime() : undefined
 }
 
 /** What Update Draft answers to a change from the card (its `n_stopForm` and `n_nk4fs` stops). */
