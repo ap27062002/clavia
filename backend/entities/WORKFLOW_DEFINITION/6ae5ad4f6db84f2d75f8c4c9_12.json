@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae5ad4f6db84f2d75f8c4c9",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5ad4f6db84f2d75f8c4c9",
-  "version": 9,
-  "cachedAt": "2026-11-04T16:01:49.566Z",
+  "version": 12,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -16,15 +16,15 @@
     ],
     "createdTime": 1793437007883,
     "deleted": false,
-    "deployedVersion": 9,
+    "deployedVersion": 12,
     "deploymentState": {
-      "deployedAt": 1793802868576,
+      "deployedAt": 1793818628342,
       "deployedBy": 86416,
-      "deployedDefinitionId": "6aeb4273a3092015b26bea09",
-      "deploymentNotes": "#59605 wired in: fields at each signer's block (S-12), legal's note (S-41), account expiry and admin reminders (S-23/24), void (S-22), change signer (S-21/26), an edit inside DocuSign voided on the second look (S-27)",
+      "deployedDefinitionId": "6aeb80031c0b6c07bf4b726f",
+      "deploymentNotes": "Round 5b: the read gate counts reads only (readAt, stamped by the sync's read); a send is not a read",
       "status": "DEPLOYED",
-      "version": 9,
-      "workflowVersion": 9
+      "version": 12,
+      "workflowVersion": 12
     },
     "description": "Send for signature through DocuSign (op send: what Signing would refuse refused first, one DocuSign envelope with each document at the version sent, then our signature request through Signing), read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version) and remind (op remind).",
     "edges": [
@@ -733,25 +733,10 @@
       },
       {
         "fromNodeId": "n_anyC",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_rcpC",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_anyC",
         "name": "no",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stopCP",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_rcpC",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_idC",
         "type": "next"
       },
       {
@@ -888,14 +873,23 @@
         "skip": false,
         "toNodeId": "n_eachA",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_anyC",
+        "id": "if@n_anyC@n_idC",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_idC",
+        "type": "if"
       }
     ],
     "id": "6ae5ad4f6db84f2d75f8c4c9",
     "lastModifiedBy": 86416,
     "lastPlatformUpdateBy": 86416,
-    "lastPlatformUpdateOn": 1793802868577,
+    "lastPlatformUpdateOn": 1793818628343,
     "lcName": "legal intake | docusign",
-    "modifiedTime": 1793802868577,
+    "modifiedTime": 1793818628343,
     "name": "Legal Intake | DocuSign",
     "nodes": [
       {
@@ -929,6 +923,15 @@
               },
               "synced": {
                 "type": "integer"
+              },
+              "deferred": {
+                "type": "array",
+                "title": "Not read yet",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "description": "sync: envelopes DocuSign was read for in the last 16 minutes, each with readAfter (ms)"
               }
             },
             "required": []
@@ -2685,6 +2688,14 @@
               },
               "envId": {
                 "type": "string"
+              },
+              "deferred": {
+                "type": "array",
+                "title": "deferred",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
               }
             },
             "required": []
@@ -2704,7 +2715,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request's signature requests with DocuSign still to read back\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nString only = str(binding.hasVariable('envelopeId') ? envelopeId : null)\n// an envelope signed here but whose signed PDF from DocuSign is not kept yet (keptAt) is read back again\nList items = asList(r.envelopes).collect { asMap(it) }\n    .findAll { Map d = asMap(it.docusign); str(d.envelopeId) && !d.keptAt && str(it.state) in ['out', 'signed'] && (!only || str(it.id) == only) }\n    .collect { [envId: str(it.id), dsId: str(asMap(it.docusign).envelopeId)] }\nreturn [items: items, any: !items.isEmpty(), count: items.size(), dsId: items ? items[0].dsId : '', envId: items ? items[0].envId : '']",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the request's signature requests with DocuSign still to read back\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nString only = str(binding.hasVariable('envelopeId') ? envelopeId : null)\n// an envelope signed here but whose signed PDF from DocuSign is not kept yet (keptAt) is read back again\nList due = asList(r.envelopes).collect { asMap(it) }\n    .findAll { Map d = asMap(it.docusign); str(d.envelopeId) && !d.keptAt && str(it.state) in ['out', 'signed'] && (!only || str(it.id) == only) }\n// DocuSign flags a GET of one envelope made more often than once per 15 minutes, whatever prompted it (its API rules,\n// checked at Go-Live): an envelope read here in the last 16 minutes (readAt; a send is not a read) is deferred, with the\n// time it may be read again\nlong GAP = 16 * 60000L\nlong now = nowMs()\nList items = [], deferred = []\ndue.each { Map it -> Map d = asMap(it.docusign); Double last = num(d.readAt)\n    Map x = [envId: str(it.id), dsId: str(d.envelopeId)]\n    if (last != null && now - (last as long) < GAP) deferred << (x + [readAfter: (last as long) + GAP]) else items << x }\nreturn [items: items, any: !items.isEmpty(), count: items.size(), dsId: items ? items[0].dsId : '', envId: items ? items[0].envId : '',\n        deferred: deferred]",
           "captureStdOutput": false,
           "parameters": {
             "request": "{{ n_0awsr.outputs }}",
@@ -3150,7 +3161,12 @@
             "op": "void",
             "envelopeId": "{{ n_t27c1.outputs.item.envId }}",
             "reason": "{{ n_dq5ww.outputs.result.editReason }}",
-            "via": "docusign-sync"
+            "via": "docusign-sync",
+            "dsEnvelope": {
+              "status": "voided",
+              "voidedReason": "{{ n_dq5ww.outputs.result.editReason }}",
+              "envelopeId": "{{ n_s27v.outputs.envelopeId }}"
+            }
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -3311,7 +3327,9 @@
             "envelopeId": "{{ n_t27c1.outputs.item.envId }}",
             "signer": "{{ n_eachA.outputs.item.signer }}",
             "reason": "{{ n_eachA.outputs.item.reason }}",
-            "via": "docusign-sync"
+            "via": "docusign-sync",
+            "dsEnvelope": "{{ n_tsj9v.outputs }}",
+            "dsRecipients": "{{ n_to5sq.outputs }}"
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -4104,7 +4122,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// when DocuSign was last read, what it said, and when its signed PDF was kept\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap item = asMap(binding.hasVariable('item') ? item : null)\nString st = str(binding.hasVariable('dsStatus') ? dsStatus : null)\nboolean kept = str(binding.hasVariable('kept') ? kept : null) == 'true'\nList envs = asList(r.envelopes).collect { [:] + asMap(it) }\nMap e = envs.find { str(it.id) == str(item.envId) }\nif (!e) return [updates: []]\nlong now = nowMs()\ne.docusign = asMap(e.docusign) + [status: st ?: str(asMap(e.docusign).status), lastSyncAt: now] + (kept ? [keptAt: now] : [:])\nList signed = asList(binding.hasVariable('actions') ? actions : null).collect { asMap(it) }.findAll { str(it.op) == 'sign' && num(it.at) != null }\nif (signed) e.signers = asList(e.signers).withIndex().collect { Object o, int i -> Map x = [:] + asMap(o)\n    Map a = signed.find { (num(it.signer) as int) == i }\n    if (a && str(x.state) == 'signed') x.at = num(a.at) as long\n    x }\nList marks = asList(binding.hasVariable('marks') ? binding.getVariable('marks') : null).collect { asMap(it) }\nList acts = []\nif (marks) e.signers = asList(e.signers).withIndex().collect { Object o, int i -> Map x = [:] + asMap(o)\n    Map mk = marks.find { num(it.signer) != null && (num(it.signer) as int) == i }\n    if (mk) {\n        if (num(mk.openedAt) != null && !x.openedAt) x.openedAt = num(mk.openedAt) as long\n        boolean bnc = mk.bounced == true || str(mk.bounced) == 'true'\n        // S-26: a bounce is told once, and the signer can be changed\n        if (bnc && !x.bounced) { x.bounced = true; x.bouncedAt = now\n            acts << [requestId: r.id, who: [name: 'DocuSign', via: 'docusign'], ev: 'email', at: now + acts.size(),\n                     what: str(x.email) + ' bounced: DocuSign could not deliver the signing email. Change the signer to send it to another address'] }\n    }\n    x }\nreturn [updates: [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]], activities: acts]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// when DocuSign was last read, what it said, and when its signed PDF was kept\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap item = asMap(binding.hasVariable('item') ? item : null)\nString st = str(binding.hasVariable('dsStatus') ? dsStatus : null)\nboolean kept = str(binding.hasVariable('kept') ? kept : null) == 'true'\nList envs = asList(r.envelopes).collect { [:] + asMap(it) }\nMap e = envs.find { str(it.id) == str(item.envId) }\nif (!e) return [updates: []]\nlong now = nowMs()\n// readAt: when DocuSign was last read (a GET), which DocuSign's 15-minute rule counts; lastSyncAt is also set at the send\ne.docusign = asMap(e.docusign) + [status: st ?: str(asMap(e.docusign).status), lastSyncAt: now, readAt: now] + (kept ? [keptAt: now] : [:])\nList signed = asList(binding.hasVariable('actions') ? actions : null).collect { asMap(it) }.findAll { str(it.op) == 'sign' && num(it.at) != null }\nif (signed) e.signers = asList(e.signers).withIndex().collect { Object o, int i -> Map x = [:] + asMap(o)\n    Map a = signed.find { (num(it.signer) as int) == i }\n    if (a && str(x.state) == 'signed') x.at = num(a.at) as long\n    x }\nList marks = asList(binding.hasVariable('marks') ? binding.getVariable('marks') : null).collect { asMap(it) }\nList acts = []\nif (marks) e.signers = asList(e.signers).withIndex().collect { Object o, int i -> Map x = [:] + asMap(o)\n    Map mk = marks.find { num(it.signer) != null && (num(it.signer) as int) == i }\n    if (mk) {\n        if (num(mk.openedAt) != null && !x.openedAt) x.openedAt = num(mk.openedAt) as long\n        boolean bnc = mk.bounced == true || str(mk.bounced) == 'true'\n        // S-26: a bounce is told once, and the signer can be changed\n        if (bnc && !x.bounced) { x.bounced = true; x.bouncedAt = now\n            acts << [requestId: r.id, who: [name: 'DocuSign', via: 'docusign'], ev: 'email', at: now + acts.size(),\n                     what: str(x.email) + ' bounced: DocuSign could not deliver the signing email. Change the signer to send it to another address'] }\n    }\n    x }\nreturn [updates: [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs]], activities: acts]",
           "captureStdOutput": false,
           "parameters": {
             "request": "{{ n_skw15.outputs }}",
@@ -4223,7 +4241,8 @@
           "result": {
             "ok": true,
             "error": "=\"\"",
-            "synced": "{{ n_ni6e2.outputs.result.count }}"
+            "synced": "{{ n_ni6e2.outputs.result.count }}",
+            "deferred": "{{ n_ni6e2.outputs.result.deferred }}"
           }
         },
         "options": {
@@ -4253,7 +4272,8 @@
           "result": {
             "ok": true,
             "error": "=\"\"",
-            "synced": 0
+            "synced": 0,
+            "deferred": "{{ n_ni6e2.outputs.result.deferred }}"
           }
         },
         "options": {
@@ -4779,7 +4799,12 @@
             "op": "void",
             "envelopeId": "{{ n_pickV.outputs.result.envId }}",
             "reason": "{{ n_pickV.outputs.result.reason }}",
-            "via": "docusign"
+            "via": "docusign",
+            "dsEnvelope": {
+              "status": "voided",
+              "voidedReason": "{{ n_pickV.outputs.result.reason }}",
+              "envelopeId": "{{ n_dsVoid.outputs.envelopeId }}"
+            }
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -5119,34 +5144,6 @@
       },
       {
         "context": {
-          "appName": "docusign",
-          "connectionId": "6a90288519330c5f1b6c023d",
-          "resourceName": "docusign_list_recipients",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_anyC@n_isChg@n_wi1w1@n_hjh7v@n_u0k6e@n_z2cm5@_rr-1@n@n@n@n@y@y",
-        "id": "n_rcpC",
-        "index": 94,
-        "inputs": {
-          "account_id": "{{ n_settings.outputs.objects[0].properties.signing.docusign.accountId }}",
-          "envelope_id": "{{ n_pickC.outputs.result.dsId }}",
-          "domain": "{{ n_settings.outputs.objects[0].properties.signing.docusign.domain }}"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "CONTINUE"
-        },
-        "skip": false,
-        "subTitle": "DocuSign",
-        "title": "Its signers in DocuSign",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "code_by_unifyapps",
           "resourceVersion": 1072,
           "resourceName": "code_by_unifyapps_groovy",
@@ -5186,20 +5183,15 @@
               "pick": {
                 "type": "object",
                 "additionalProperties": true
-              },
-              "recipients": {
-                "type": "object",
-                "additionalProperties": true
               }
             },
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign's recipient id for our signer: by email and name (two of ours may share an email), then by email; one already\n// changed in DocuSign (a retry after Signing did not record it) is found by the new name and email\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap nw = asMap(pk.to)\nList rcp = asList(asMap(binding.hasVariable('recipients') ? recipients : null).signers).collect { asMap(it) }\ndef by = { String em, String nm -> rcp.find { str(it.email).equalsIgnoreCase(em) && str(it.name) == nm } }\nMap x = by(str(pk.fromEmail), str(pk.fromName)) ?: rcp.find { str(it.email).equalsIgnoreCase(str(pk.fromEmail)) } ?: by(str(nw.email), str(nw.name)) ?: [:]\nString id = str(x.recipientId)\nString err = !rcp ? 'could not read the signers from DocuSign, so nothing was changed; try again shortly' :\n    !id ? ('DocuSign has no signer ' + str(pk.fromName) + ' <' + str(pk.fromEmail) + '> on this envelope') :\n    str(x.status) in ['completed', 'signed'] ? str(pk.fromName) + ' has signed in DocuSign already' : ''\nreturn [ok: err ? 'false' : 'true', error: err, signers: err ? [] : [[recipientId: id, email: str(nw.email), name: str(nw.name)]]]\n",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// DocuSign's id for our signer is its place + 1: the send numbers DocuSign's signers 1, 2, ... in our order (S-12). DocuSign\n// is not read first (it flags a second read of an envelope within 15 minutes); it refuses a change to a signer who has\n// signed (RECIPIENT_UPDATE_FAILED), and that answer is passed on\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap nw = asMap(pk.to)\nDouble at = num(pk.signer)\nString err = (at == null || at < 0) ? 'which signer? give signer, their place in the list from 0' : ''\nreturn [ok: err ? 'false' : 'true', error: err, signers: err ? [] : [[recipientId: String.valueOf((at as int) + 1), email: str(nw.email), name: str(nw.name)]]]\n",
           "captureStdOutput": false,
           "parameters": {
-            "pick": "{{ n_pickC.outputs.result }}",
-            "recipients": "{{ n_rcpC.outputs }}"
+            "pick": "{{ n_pickC.outputs.result }}"
           }
         },
         "options": {
@@ -5209,7 +5201,7 @@
         },
         "skip": false,
         "subTitle": "Groovy",
-        "title": "DocuSign's id for that signer",
+        "title": "DocuSign's id for that signer (its place + 1)",
         "type": "ACTION"
       },
       {
@@ -5388,7 +5380,14 @@
             "envelopeId": "{{ n_pickC.outputs.result.envId }}",
             "signer": "{{ n_pickC.outputs.result.signer }}",
             "to": "{{ n_pickC.outputs.result.to }}",
-            "via": "docusign"
+            "via": "docusign",
+            "dsEnvelope": {
+              "status": "sent",
+              "envelopeId": "{{ n_pickC.outputs.result.dsId }}"
+            },
+            "dsRecipients": {
+              "signers": "{{ n_idC.outputs.result.signers }}"
+            }
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -5641,7 +5640,6 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 9,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 12
   }
 }

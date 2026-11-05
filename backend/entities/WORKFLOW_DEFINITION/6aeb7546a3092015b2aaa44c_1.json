@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb7546a3092015b2aaa44c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb7546a3092015b2aaa44c",
+  "version": 1,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6aeb7546a3092015b2aaa44c"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1793815878375,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793818393312,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb7f191c0b6c07bf4b2e58",
+      "deploymentNotes": "Round 5: passes DocuSign's event time, so a read made after it covers it",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_697Rf",
+        "id": "next@n_697Rf@n_t0JHZ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t0JHZ",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb7546a3092015b2aaa44c",
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793818393313,
+    "lcName": "legal intake | docusign event | a signer declined",
+    "modifiedTime": 1793818393313,
+    "name": "Legal Intake | DocuSign Event | a signer declined",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_recipient_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_9qCDa-1",
+        "id": "n_697Rf",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "recipient-declined"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: a signer declined",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_9qCDa-1",
+        "id": "n_t0JHZ",
+        "index": 2,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_697Rf.outputs.data.envelopeId }}",
+            "event": "{{ n_697Rf.outputs.event }}",
+            "eventAt": "{{ n_697Rf.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 86416,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 1
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb754903a4380110cdcda4",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb754903a4380110cdcda4",
+  "version": 1,
+  "cachedAt": "2026-11-04T19:45:01.101Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6aeb754903a4380110cdcda4"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1793815881964,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793818395744,
+      "deployedBy": 86416,
+      "deployedDefinitionId": "6aeb7f1b03b6cd105ece11c8",
+      "deploymentNotes": "Round 5: passes DocuSign's event time, so a read made after it covers it",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_qIFPM",
+        "id": "next@n_qIFPM@n_CGVEG",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_CGVEG",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb754903a4380110cdcda4",
+    "lastModifiedBy": 86416,
+    "lastPlatformUpdateBy": 86416,
+    "lastPlatformUpdateOn": 1793818395745,
+    "lcName": "legal intake | docusign event | an email bounced",
+    "modifiedTime": 1793818395745,
+    "name": "Legal Intake | DocuSign Event | an email bounced",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_recipient_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qLUhW-1",
+        "id": "n_qIFPM",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "recipient-autoresponded"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: an email bounced",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_qLUhW-1",
+        "id": "n_CGVEG",
+        "index": 2,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_qIFPM.outputs.data.envelopeId }}",
+            "event": "{{ n_qIFPM.outputs.event }}",
+            "eventAt": "{{ n_qIFPM.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 86416,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 1
+  }
+}
