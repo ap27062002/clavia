@@ -20,8 +20,8 @@ export interface OtherCounts {
 
 /**
  * The menu that shows one position at a time, with how many clauses sit at each, as www's
- * PositionFilter draws it: a 34px outline button with the list glyph, the picked status's name
- * and a chevron; a 232px menu of "All clauses" and each position, its mark, its count and a check.
+ * PositionFilter draws it: a 34px outline button with the picked status's mark (the list glyph
+ * for "All clauses"), its name and a chevron; a 232px menu of "All clauses" and each position, its mark, its count and a check.
  * Styles in review.css, `.word-rv-filter*`.
  */
 export default function PositionFilter({
@@ -63,7 +63,15 @@ export default function PositionFilter({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="word-rv-filter" type="button">
-          <List aria-hidden data-part="lead" />
+          {/* the button wears the picked status's mark, as its menu row does (LB-264); the list
+              glyph only for "All clauses" */}
+          {value ? (
+            <span className="word-rv-filter-icon" data-part="lead">
+              <ClauseMark position={value} />
+            </span>
+          ) : (
+            <List aria-hidden data-part="lead" />
+          )}
           <span className="word-rv-filter-label">{value ? POSITION_LABEL[value] : 'All clauses'}</span>
           <ChevronDown aria-hidden data-part="chevron" />
         </button>
