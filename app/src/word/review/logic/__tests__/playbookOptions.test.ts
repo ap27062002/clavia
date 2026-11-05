@@ -139,8 +139,9 @@ describe("a clause with a wording of its own, given the playbook's beside it", (
     const filled = withPlaybookOptions(own(), [playbookClause()]);
     expect(filled.optionId).toBe('suggested');
     const labels = toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label);
-    // its own takes the starting place; the document already reads Fallback 1; Fallback 2 has no drafting
-    expect(labels).toEqual(['Starting Position', 'Fallback 3']);
+    // its own takes the starting place; the document already reads Fallback 1; Fallback 2 has no
+    // drafting, so it offers the position as the playbook writes it
+    expect(labels).toEqual(['Starting Position', 'Fallback 2', 'Fallback 3']);
   });
 
   it("adds the playbook's starting position when the analysis's own wording is a fallback", () => {
@@ -152,6 +153,7 @@ describe("a clause with a wording of its own, given the playbook's beside it", (
     expect(toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
       'Starting Position',
       'Fallback 1',
+      'Fallback 2',
       'Fallback 3',
     ]);
   });
@@ -160,6 +162,7 @@ describe("a clause with a wording of its own, given the playbook's beside it", (
     const same = own({
       options: [
         { id: 's', key: 'starting', position: 'preferred', label: 'Starting position', wording: 'Fees are payable within thirty (30) days of the invoice date.' },
+        { id: 'f2', key: 'fallback_2', position: 'fallback', label: 'Fallback 2', wording: '40 days.' },
         { id: 'f3', key: 'fallback_3', position: 'fallback', label: 'Fallback 3', wording: 'Fees are payable within sixty (60) days of the invoice date.' },
       ],
       optionId: 's',
@@ -170,5 +173,96 @@ describe("a clause with a wording of its own, given the playbook's beside it", (
   it('leaves a green clause as it was', () => {
     const green = own({ position: 'preferred' });
     expect(withPlaybookOptions(green, [playbookClause()])).toBe(green);
+  });
+});
+
+// LB-263, after #353: QA still saw no picker on any card. Every clause of the playbook QA ran
+// ("Mutual NDA Negotiation Playbook", imported from Enterprise Brain) has empty
+// `starting_drafting` and `fallback_N_drafting`, and its published snapshot leaves them out, so
+// drafted language alone gave the picker nothing to add. The analysis also keys its one option
+// `suggested` and says where it lands only in its label, so a fallback read as the starting
+// position.
+describe('a playbook with positions but no drafted language', () => {
+  const undrafted = () =>
+    toPlaybookClause({
+      id: 'cl_rD210',
+      topic: 'Scope of Confidential Information',
+      section: 'Confidential Information Definition',
+      covers: '',
+      preferred: 'Confidential Information means information clearly marked as confidential.',
+      walkaway: 'Every communication is confidential.',
+      preferred_language: '',
+      walkaway_language: '',
+      fallbacks: [
+        { text: 'Oral disclosures count when confirmed in writing within 15 days.', language: '' },
+        { text: 'Oral disclosures count when confirmed in writing within 30 days.', language: '' },
+      ],
+    });
+  const analysed = (label: string) =>
+    toReviewClausesFromRows([
+      {
+        n: 1,
+        heading: 'Scope of Confidential Information',
+        text: 'Confidential Information means all information disclosed by either party.',
+        status: 'fallback',
+        playbook_clause: 'eb-mutual-nda-cl_rD210',
+        segments: [
+          { text: 'Confidential Information means ' },
+          { kind: 'del', text: 'all information' },
+          { kind: 'ins', text: 'information clearly marked as confidential' },
+          { text: ' disclosed by either party.' },
+        ],
+        options: [
+          {
+            key: 'suggested',
+            label,
+            text: 'Confidential Information means information clearly marked as confidential disclosed by either party.',
+          },
+        ],
+      } as unknown as ReviewClauseRow,
+    ])[0];
+
+  it('drafts no wording, but still has every place to offer, by its own number', () => {
+    const clause = undrafted();
+    expect(clause.wordings).toBeUndefined();
+    expect(clause.places?.map((place) => [place.label, place.wording])).toEqual([
+      ['Starting position', 'Confidential Information means information clearly marked as confidential.'],
+      ['Fallback 1', 'Oral disclosures count when confirmed in writing within 15 days.'],
+      ['Fallback 2', 'Oral disclosures count when confirmed in writing within 30 days.'],
+    ]);
+  });
+
+  it("reads the analysis's one option by its label: a Fallback is a fallback, a Preferred the starting position", () => {
+    expect(analysed('Fallback').options.map((option) => option.position)).toEqual(['fallback']);
+    expect(analysed('Preferred').options.map((option) => option.position)).toEqual(['preferred']);
+    expect(analysed('Fallback 2').options.map((option) => option.position)).toEqual(['fallback']);
+  });
+
+  it('gives a card with one analysis wording the picker: Starting Position, Fallback 1, Fallback 2', () => {
+    const filled = withPlaybookOptions(analysed('Fallback'), [undrafted()]);
+    const suggestion = toReviewedClause(filled).detail?.suggestion;
+    expect(suggestion?.positions?.map((option) => option.label)).toEqual([
+      'Starting Position',
+      'Fallback 1',
+      'Fallback 2',
+    ]);
+    // the analysis's own wording is still the one shown, in its own place
+    expect(suggestion?.optionId).toBe('option-0');
+    expect(suggestion?.positions?.find((option) => option.id === 'option-0')?.label).toBe('Fallback 1');
+  });
+
+  it("offers the playbook's fallbacks beside a starting-position suggestion", () => {
+    const filled = withPlaybookOptions(analysed('Preferred'), [undrafted()]);
+    expect(toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
+      'Starting Position',
+      'Fallback 1',
+      'Fallback 2',
+    ]);
+    expect(filled.optionId).toBe('option-0');
+  });
+
+  it('leaves a clause with no wording of its own as it was: only drafted language fills an empty card (LB-247)', () => {
+    const empty: ReviewClause = { ...analysed('Fallback'), options: [], hideSuggestion: true };
+    expect(withPlaybookOptions(empty, [undrafted()])).toBe(empty);
   });
 });

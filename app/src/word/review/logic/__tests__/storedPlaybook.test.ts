@@ -26,6 +26,14 @@ describe("a Legal Brain playbook's clause, as View playbook clause shows it", ()
       startingPosition: 'Twelve months of fees.',
       notAcceptable: ['Uncapped liability.'],
       fallbacks: ['One', 'Two', 'Three', 'Four'],
+      // nothing drafted: each place offers its position as written (LB-263)
+      places: [
+        { label: 'Starting position', position: 'preferred', wording: 'Twelve months of fees.' },
+        { label: 'Fallback 1', position: 'fallback', wording: 'One' },
+        { label: 'Fallback 2', position: 'fallback', wording: 'Two' },
+        { label: 'Fallback 3', position: 'fallback', wording: 'Three' },
+        { label: 'Fallback 4', position: 'fallback', wording: 'Four' },
+      ],
     })
   })
 
