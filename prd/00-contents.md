@@ -139,7 +139,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 14 | 0 | 23 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 7 | 0 | 5 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 9 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
@@ -296,6 +296,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Track changes marks people's own edits while on and hides them while off; Show changes is Clavia's; the menu settles people's marks](decisions/dec.2026-11-04.track-changes-marks-manual-edits.md) | dec.2026-11-04.track-changes-marks-manual-edits | decision | agreed | 0 | 0 | 0 |
 | [A document gets a toolbar and track changes; the marks are saved with it, everyone sees them, legal accepts or rejects them](decisions/dec.2026-11-04.tracked-changes-are-saved-with-the-document.md) | dec.2026-11-04.tracked-changes-are-saved-with-the-document | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
+| [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

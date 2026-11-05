@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { isAuthor, mayChangeStatus, mayReply, replyWays, threadWays, withoutPosition, wroteIt } from './commentWays'
+import {
+  RESOLVED_WHILE_IN_WORD,
+  heldByWord,
+  isAuthor, mayChangeStatus, mayReply, replyWays, statusSavedMessage,
+  threadWays,
+  withoutPosition,
+  wordVersionOf,
+  wroteIt,
+} from './commentWays'
 
 // legal-comment.r.only-its-author-may-edit-or-delete-it
 describe('who is the author', () => {
@@ -87,5 +95,42 @@ describe('a name without its position', () => {
     expect(withoutPosition('Ana (Legal) Flores')).toBe('Ana (Legal) Flores')
     expect(withoutPosition('(Customer Counsel)')).toBe('(Customer Counsel)')
     expect(withoutPosition(undefined)).toBeUndefined()
+  })
+})
+
+// legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait (LB-433)
+describe('what a resolve or reopen says', () => {
+  it('says the PM\'s close-and-wait words for a resolve while the document is open in Word', () => {
+    expect(statusSavedMessage('resolve', true)).toBe(
+      'Resolved in Clavia. Word will show it after everyone has closed the document. To see it in Word now, resolve it in Word.',
+    )
+    expect(statusSavedMessage('resolve', true)).toBe(RESOLVED_WHILE_IN_WORD)
+  })
+  it('says Thread resolved. when nobody has it open in Word', () => {
+    expect(statusSavedMessage('resolve', false)).toBe('Thread resolved.')
+  })
+  it('keeps a reopen\'s plain words either way: the PM answer names a resolve only', () => {
+    expect(statusSavedMessage('reopen', true)).toBe('Thread reopened.')
+    expect(statusSavedMessage('reopen', false)).toBe('Thread reopened.')
+  })
+})
+
+// "open in Word" is the live editor session, and only the version its file holds (LB-433)
+describe('which threads the open Word file holds', () => {
+  const versions = [{}, {}, {}] as never[]
+  it('is nobody\'s when no session is live', () => {
+    expect(wordVersionOf({ versions })).toBeUndefined()
+    expect(wordVersionOf(null)).toBeUndefined()
+    expect(heldByWord(3, undefined)).toBe(false)
+  })
+  it('is the version the file holds, the newest when none is stored', () => {
+    expect(wordVersionOf({ versions, editor: { by: ['Ana'], version: 2 } })).toBe(2)
+    expect(wordVersionOf({ versions, editor: { by: ['Ana'] } })).toBe(3)
+    expect(wordVersionOf({ versions: [], editor: { by: [] } })).toBeUndefined()
+  })
+  it('holds a thread on that version and no other', () => {
+    expect(heldByWord(3, 3)).toBe(true)
+    expect(heldByWord(2, 3)).toBe(false)
+    expect(heldByWord(undefined, 3)).toBe(false)
   })
 })

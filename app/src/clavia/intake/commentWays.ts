@@ -22,6 +22,7 @@
 // prd-work/findings.md, f.delete-reply-erases-a-kept-reply. Like Edit, it is offered to the
 // reply's author only (`only its author can change a reply`).
 
+import type { IntakeDocument } from '@/clavia/data/intake'
 import type { CommentRow, CommentStatus } from '@/data'
 
 export type ThreadWayKey = 'edit' | 'resolve' | 'reopen' | 'delete'
@@ -77,4 +78,43 @@ export function withoutPosition(name: string | undefined): string | undefined {
   if (!name) return name
   const bare = name.replace(/(\s*\([^()]*\))+\s*$/, '').trim()
   return bare || name
+}
+
+/** The PM's words for a resolve while the document is open in Word (Apoorva Ankit, 2026-11-05, LB-433). */
+export const RESOLVED_WHILE_IN_WORD =
+  'Resolved in Clavia. Word will show it after everyone has closed the document. To see it in Word now, resolve it in Word.'
+
+/**
+ * The version the document's Word file holds while somebody has it open in Word, else undefined.
+ *
+ * "OPEN IN WORD" is the document's live editor session (`editor`, drawn from `liveEditorFile`), the
+ * same test that draws the "Editing in Word since … by …" band, so the note and the band agree.
+ * `Change Comment` does not answer whether its push reached the file, so nothing better is known.
+ * The file holds one version, `editorFile.version`, the newest when it is not stored (as
+ * `Legal Document | SharePoint` reads it); a thread on any other version is not in the file at all.
+ */
+export function wordVersionOf(doc: Pick<IntakeDocument, 'editor' | 'versions'> | null | undefined): number | undefined {
+  if (!doc?.editor) return undefined
+  return doc.editor.version ?? (doc.versions.length || undefined)
+}
+
+/** The thread is in the Word file that somebody has open: its version is the one the file holds. */
+export function heldByWord(threadVersion: number | undefined, wordVersion: number | undefined): boolean {
+  return wordVersion != null && threadVersion === wordVersion
+}
+
+/**
+ * What the toast says once a resolve or reopen is saved
+ * (legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait).
+ *
+ * WHY THE NOTE. While a document is open in Word, SharePoint locks its file and refuses Clavia's
+ * write, so a resolve reaches Word only after everyone has closed it (`Legal Document | SharePoint`
+ * retries in the background). The PM chose to say so on screen rather than look as if Word has it.
+ *
+ * A REOPEN keeps its plain words: the PM's answer names a resolve only, and what a reopen says
+ * while the file is open is asked (q.legal-comment-a-reopen-while-open-in-word).
+ */
+export function statusSavedMessage(to: 'resolve' | 'reopen', inWord: boolean): string {
+  if (to === 'reopen') return 'Thread reopened.'
+  return inWord ? RESOLVED_WHILE_IN_WORD : 'Thread resolved.'
 }

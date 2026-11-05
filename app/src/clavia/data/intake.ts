@@ -42,7 +42,12 @@ export interface IntakeDocument {
   /** where it stands with the signers: out | signed | declined | voided, absent when never sent */
   signing?: string
   /** Open in Word's SharePoint file, while it is there (`liveEditorFile`) */
-  editor?: { since?: number; by: string[] }
+  editor?: {
+    since?: number
+    by: string[]
+    /** the version the Word file holds (`editorFile.version`) */
+    version?: number
+  }
   /** the editable doc behind it (`legal_document.artifactId`); absent for one added before /api/doc answered */
   artifactId?: string
   versions: DocVersion[]
