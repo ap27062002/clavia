@@ -124,8 +124,6 @@ export function openCommentsWarning(picked: { name: string; open: number }[]): s
   return `${total} open ${total === 1 ? 'comment' : 'comments'}${where}. You can still send.`
 }
 
-export const PROVIDER_NAME: Record<string, string> = { clavia: 'Clavia e-sign', docusign: 'DocuSign', adobe: 'Adobe Acrobat Sign' }
-
 /** The service: Settings › Signing's, DocuSign when it names none (pm:answers.md:85). */
 export const providerOf = (settings: LegalSigningSettings | undefined) => settings?.provider?.trim() || 'docusign'
 

@@ -3,7 +3,8 @@
 // Clavia artifact as the ticket's recording shows it — a Documents box (each document at the
 // version that goes, Add document under them), then the Signers: the other side, with + Signer
 // and Edit, then our company, locked with "Signing settings" for everyone but the request's
-// assignee, who may change it from the members; and the line under it naming the service.
+// assignee, who may change it from the members. No note to signers and no line under the
+// signers: the PM took both out (LB-500, legal-request.r.everyone-signs-in-docusign-from-its-email).
 // Nothing on screen says who signs first: the PM set no signing order
 // (legal-request.r.no-signing-order-and-all-signers-must-sign).
 //
@@ -14,11 +15,9 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import { NOTE_MAX } from '@/data/signing'
 import {
   type DraftSigner,
   type SignatureDoc,
-  PROVIDER_NAME,
   isSendable,
   memberSigner,
   membersToAdd,
@@ -70,7 +69,6 @@ export default function SendForSignatureDialog({
   openComments,
   counterparty,
   company,
-  provider,
   connected,
   short,
   onSend,
@@ -94,13 +92,10 @@ export default function SendForSignatureDialog({
   counterparty: string
   /** our company's name, for our level's heading */
   company: string
-  /** clavia | docusign | adobe */
-  provider: string
   /** false while this app has no way to send with that service */
   connected: boolean
   short: (d: IntakeDocument) => string
-  /** `note` is legal's optional note for the signers' email, trimmed; '' for none (S-41) */
-  onSend: (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[], note: string) => Promise<void>
+  onSend: (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => Promise<void>
   onClose: () => void
 }) {
   const [chosen, setPicked] = useState<SignatureDoc[]>(start)
@@ -113,7 +108,6 @@ export default function SendForSignatureDialog({
   const [menu, setMenu] = useState<Menu>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
-  const [note, setNote] = useState('')
   const newKey = useRef(0)
 
   const byId = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs])
@@ -125,7 +119,6 @@ export default function SendForSignatureDialog({
   })
   const free = docs.filter((d) => isSendable(d) && !picked.some((p) => p.docId === d.id))
   const block = sendBlock({ docs: picked, them, us, editing: editing != null, company, connected })
-  const service = PROVIDER_NAME[provider] ?? provider
   const addable = editUs ? membersToAdd(members, us) : []
   const warning = openCommentsWarning(picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', open: openComments(p.docId) })))
 
@@ -153,7 +146,7 @@ export default function SendForSignatureDialog({
     setSending(true)
     setFailed(null)
     try {
-      await onSend(picked, them, us, note.trim())
+      await onSend(picked, them, us)
       setSending(false)
       close()
     } catch (e) {
@@ -343,25 +336,6 @@ export default function SendForSignatureDialog({
                   )}
                 </div>
               </div>
-              {/* legal's optional note, in the signers' email under "Please sign: …" (S-41,
-                  legal-request.r.everyone-signs-in-docusign-from-its-email) */}
-              <label className="mx-rqf-f sig-msg">
-                <span className="mx-rqf-l">
-                  Note to signers <span className="mx-rqf-hint">Optional · in {service}’s email</span>
-                </span>
-                <textarea
-                  className="mx-rqf-in mx-rqf-ta"
-                  rows={3}
-                  maxLength={NOTE_MAX}
-                  placeholder="Please sign by Friday. Call me with any questions."
-                  value={note}
-                  onChange={(ev) => setNote(ev.target.value)}
-                />
-              </label>
-              <p className="sig-note">
-                Sent with {service}. Everyone signs in {service} from its email.
-                {editUs ? ` Changes here are for this send only; Settings › Signing keeps who signs for ${company}.` : ` To change who signs for ${company}, change Settings › Signing.`}
-              </p>
             </section>
           </div>
           <footer className="mx-rqf-foot sig-foot">
