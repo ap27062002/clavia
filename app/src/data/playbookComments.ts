@@ -1,7 +1,7 @@
 // The comments on one playbook (LB-267), as ChargePoint UAT's artifact comments behave
 // (dec.2026-11-02.playbook-comments-follow-chargepoint): anyone who can see the playbook
-// comments, anyone resolves, only the author edits or deletes, threads carry to later
-// versions, no mentions.
+// comments, anyone resolves and reopens (LB-498), only the author edits or deletes, threads
+// carry to later versions, no mentions.
 //
 // A thread is a `legal_comment` row with `playbookId` (and `playbookClauseId` when it is on
 // one clause) — dec.2026-11-02.playbook-comments-are-legal-comments. Every read and write
@@ -31,7 +31,7 @@ export const PLAYBOOK_COMMENTS: CallableBinding | null = LEGAL_PLAYBOOK_COMMENTS
 /** How often an open panel reads the list again, as the chat's comments do. */
 export const PLAYBOOK_COMMENTS_POLL_MS = 30_000
 
-export type PlaybookCommentOp = 'list' | 'add' | 'reply' | 'edit' | 'edit_reply' | 'delete' | 'delete_reply' | 'resolve'
+export type PlaybookCommentOp = 'list' | 'add' | 'reply' | 'edit' | 'edit_reply' | 'delete' | 'delete_reply' | 'resolve' | 'reopen'
 
 export interface PlaybookCommentParams {
   op: PlaybookCommentOp
@@ -145,6 +145,7 @@ export function usePlaybookCommentActions(playbookId: string | undefined) {
       removeReply: (commentId: string, replyId: string) =>
         run({ op: 'delete_reply', comment_id: commentId, reply_id: replyId }, 'The reply was not deleted.'),
       resolve: (commentId: string) => run({ op: 'resolve', comment_id: commentId }, 'The thread was not resolved.'),
+      reopen: (commentId: string) => run({ op: 'reopen', comment_id: commentId }, 'The thread was not reopened.'),
     }
   }, [playbookId, mutateAsync, queryClient])
 }
