@@ -446,8 +446,10 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
                 ),
               ),
             ],
+            error: d.editorFile.syncError || undefined,
           }
         : undefined,
+      wordMark: d.editorFile ? String(d.editorFile.liveRev ?? d.editorFile.textHash ?? '') : undefined,
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
@@ -703,10 +705,11 @@ function DocRow({
       <Tile kind="file" ext={extOf(v?.file || d.title)} />
       <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r">
+        <span className="rqp-pc-r" title={d.editor?.error}>
           {d.editor
-            ? // Open in Word's SharePoint file is live: Word's changes come back on their own
-              `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}`
+            ? // Open in Word's SharePoint file is live: Word's changes come back on their own, unless
+              // the sync says they cannot (LB-493: its reason is the tooltip)
+              `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}${d.editor.error ? ' · Word’s edits are not coming back' : ''}`
             : when
               ? /,/.test(when)
                 ? when
@@ -1428,7 +1431,8 @@ export default function RequestPage() {
   const events = useMemo(() => readActivity(activityRows ?? [], r, new Set(docs.map((d) => d.id))), [activityRows, r, docs])
 
   // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
-  // SharePoint sync, every 5 minutes, once the file has been idle 10 —
+  // SharePoint sync, every minute: comments at once, the text once the file has been idle). The
+  // text lands on the newest version's live doc and adds no version (LB-493,
   // legal-document.reclaim-as-version). Re-read the documents and comments when the window gets
   // focus again and once a minute, so they show without a reload.
   const editingInWord = docs.some((d) => d.editor)
@@ -3374,9 +3378,10 @@ export default function RequestPage() {
                   />
                 ) : typesHere && doc.artifactId ? (
                   <LiveDocEditor
-                    // a new version (an upload, Word coming back) replaces the live doc's words: the
-                    // editor is drawn again from them; unsaved typing is sent as the old one closes
-                    key={`${doc.id}:${doc.versions.length}`}
+                    // a new version (an upload) or Word's text landing (no new version since LB-493,
+                    // so `wordMark` moves instead) replaces the live doc's words: the editor is drawn
+                    // again from them; unsaved typing is sent as the old one closes
+                    key={`${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
                     artifactId={doc.artifactId}
                     documentId={doc.id}
                     docxUrl={docxUrl}
@@ -3397,7 +3402,7 @@ export default function RequestPage() {
                   />
                 ) : readsLive && doc.artifactId ? (
                   <LiveDocEditor
-                    key={`ro:${doc.id}:${doc.versions.length}`}
+                    key={`ro:${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
                     readOnly
                     artifactId={doc.artifactId}
                     documentId={doc.id}

@@ -1,0 +1,357 @@
+{
+  "automation": "6add049cf14ba609d4f92000",
+  "name": "Legal Document | Add",
+  "note": "LB-493 review fixes: rows for what Add does in live mode (intoLiveDoc) without changing a SharePoint file. The file input is a .docx the platform already holds (an earlier Add run's file); Word's real file is only read by Legal Document | SharePoint. Cleanup is the QA cleanup op with each row's own prefix, then a read-back expecting the request gone. Rows a2 and a3 open the document in Word, which leaves a SharePoint folder and file no automation can remove (declared in leaks). The sync paths (liveRev after a write, the 5-failure count, a closed session for no text or a newer upload) change the SharePoint file and are proved by the builder's runs, not rows. A caller who is not legal cannot be run from here (every run is the signed-in builder): proved by code read of n_build.",
+  "rows": [
+    {
+      "id": "a1-live-never-opened",
+      "rule": "legal-document.reclaim-as-version.r.a-session-close-makes-no-version",
+      "ticket": "LB-493",
+      "why": "a Word sync (intoLiveDoc) on a document never opened in Word is refused, and nothing on the document changes",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} a1 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "documentId": "${did}",
+            "whose": "ours",
+            "fromEditor": true,
+            "intoLiveDoc": true,
+            "editedAt": "2026-11-05T08:10:00Z",
+            "file": {
+              "size": 11096,
+              "sourceType": "CLOUD_STORAGE",
+              "name": "QA LB-493 second.docx",
+              "source": "workflow_outputs/160e4c34-6a4e-4a51-9e7d-7de91831f8d0/Mutual NDA.docx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "fileType": "docx"
+            }
+          },
+          "expect": {
+            "ok": false,
+            "code": "not-allowed",
+            "error": "Mutual NDA is not open in Word."
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "currentVersion": 1,
+            "versions": {
+              "length": 1
+            },
+            "lastEdited": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} a1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "a2-live-newer-version-refused",
+      "rule": "legal-document.edit-in-place.r.typed-text-stays-on-its-version",
+      "ticket": "LB-493",
+      "why": "an upload made after the Word file was made (currentVersion 2, file made from v1): Word's text is not brought in and the live doc and versions do not change",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} a2 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "action": "uploaded"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "editorFile.version": 1,
+            "editorFile.liveRev": {
+              "exists": true
+            }
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "documentId": "${did}",
+            "file": {
+              "size": 11096,
+              "sourceType": "CLOUD_STORAGE",
+              "name": "QA LB-493 second.docx",
+              "source": "workflow_outputs/160e4c34-6a4e-4a51-9e7d-7de91831f8d0/Mutual NDA.docx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "fileType": "docx"
+            }
+          },
+          "expect": {
+            "ok": true,
+            "versionN": 2
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "documentId": "${did}",
+            "whose": "ours",
+            "fromEditor": true,
+            "intoLiveDoc": true,
+            "editedAt": "2026-11-05T08:10:00Z",
+            "file": {
+              "size": 11096,
+              "sourceType": "CLOUD_STORAGE",
+              "name": "QA LB-493 second.docx",
+              "source": "workflow_outputs/160e4c34-6a4e-4a51-9e7d-7de91831f8d0/Mutual NDA.docx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "fileType": "docx"
+            }
+          },
+          "expect": {
+            "ok": false,
+            "code": "newer-version",
+            "error": "v2 was added after this Word file was made from v1, so Word's edits were not brought in. They are still in the SharePoint file."
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "currentVersion": 2,
+            "versions": {
+              "length": 2
+            },
+            "lastEdited": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} a2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "The SharePoint folder and file op open made for this document; no automation can remove them."
+      ]
+    },
+    {
+      "id": "a3-live-ignores-template",
+      "rule": "legal-document.reclaim-as-version.r.a-session-close-makes-no-version",
+      "ticket": "LB-493",
+      "why": "a Word sync that also names a templateKey writes Word's text onto the live doc and drafts no template: no version is made",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} a3 NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "rid": "id"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "requestId": "${rid}",
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "versionN": 1
+          },
+          "save": {
+            "did": "documentId"
+          }
+        },
+        {
+          "call": "6ae5fdc8bd879d1920878b09",
+          "input": {
+            "op": "open",
+            "documentId": "${did}"
+          },
+          "expect": {
+            "ok": true,
+            "action": "uploaded"
+          }
+        },
+        {
+          "call": "6add049cf14ba609d4f92000",
+          "input": {
+            "documentId": "${did}",
+            "whose": "ours",
+            "fromEditor": true,
+            "intoLiveDoc": true,
+            "editedAt": "2026-11-05T08:10:00Z",
+            "file": {
+              "size": 11096,
+              "sourceType": "CLOUD_STORAGE",
+              "name": "QA LB-493 second.docx",
+              "source": "workflow_outputs/160e4c34-6a4e-4a51-9e7d-7de91831f8d0/Mutual NDA.docx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "fileType": "docx"
+            },
+            "templateKey": "mutual-nda"
+          },
+          "expect": {
+            "ok": true,
+            "code": "",
+            "versionN": 1,
+            "revision": {
+              "exists": true
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "id": "${did}"
+          },
+          "expect": {
+            "currentVersion": 1,
+            "versions": {
+              "length": 1
+            },
+            "lastEdited.n": {
+              "exists": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} a3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "leaks": [
+        "The SharePoint folder and file op open made for this document; no automation can remove them."
+      ]
+    }
+  ]
+}

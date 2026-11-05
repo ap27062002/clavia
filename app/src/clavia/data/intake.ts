@@ -41,13 +41,16 @@ export interface IntakeDocument {
   locked?: boolean
   /** where it stands with the signers: out | signed | declined | voided, absent when never sent */
   signing?: string
-  /** Open in Word's SharePoint file, while it is there (`liveEditorFile`) */
+  /** Open in Word's SharePoint file, while it is there (`liveEditorFile`); `error` when Word's edits are not coming back */
   editor?: {
     since?: number
     by: string[]
     /** the version the Word file holds (`editorFile.version`) */
     version?: number
+    error?: string
   }
+  /** moves each time Word's text lands on the live doc, which adds no version (LB-493): the live doc is drawn again on it */
+  wordMark?: string
   /** the editable doc behind it (`legal_document.artifactId`); absent for one added before /api/doc answered */
   artifactId?: string
   versions: DocVersion[]
