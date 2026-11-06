@@ -13,7 +13,6 @@ writes_fields: []
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -31,8 +30,10 @@ tracked changes in its own name, never as plain words. The changes show on the d
 Clavia's, and in Show changes, where the legal side accepts or rejects them
 (legal-document.accept-reject-change). Clavia says in the chat what it proposed.
 
-**Nothing does this today.** It needs a new automation that writes tracked changes through
-`Legal Document | Doc API`, and a tool on Clavia's agent that calls it. Who may ask for it is open
+`Legal Document | Propose Edit` does it, as the `propose_edit` tool of Clavia's request-assistant skill
+(LB-512). It reads the document's live doc through `Legal Document | Doc API`, marks only the words that
+change, and writes them with the same paragraph guards an edit on the page uses, so a paragraph somebody
+changed in the meantime is refused, never overwritten. It adds no version. Only the legal side may ask
 (q.legal-document-chat-edits-who-may-ask).
 
 ## 2. Rules
@@ -54,10 +55,12 @@ proofs: []
 sources:
   - pm:answers.md "Clavia may propose edits to a request's document from the request page's Ask chat and from the main New Chat"
   - pm:answers.md "they arrive as tracked changes for legal to accept or reject"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "a tracked change in Clavia's name"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "Out for signature or signed, so it is read only."
 ```
 
 #### legal-document.propose-edits-by-chat.r.who-may-ask · Who may ask Clavia to propose an edit
-**When** a person who is not on the legal side asks Clavia to change a request's document, **the system shall** do what q.legal-document-chat-edits-who-may-ask decides.
+**When** a person who is not on the legal side asks Clavia to change a request's document, **the system shall** write nothing, and Clavia **shall** say that only the legal team edits this document.
 
 ```rule
 id: legal-document.propose-edits-by-chat.r.who-may-ask
@@ -65,13 +68,15 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-document-chat-edits-who-may-ask]
 examples: [legal-document.propose-edits-by-chat.x.a-requester-asks]
 proofs: []
 sources:
   - pm:request-2026-11-04-doc-toolbar-track-changes.md "these are needed when we edit docuemnt by chat"
+  - pm:answers.md "1> Recommended: legal only."
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "Only the legal team edits this document."
 ```
 
 ## 3. Examples
@@ -113,7 +118,7 @@ given:
   - Priya asked for RQ-1750 and has no Legal role
 when: Priya asks Clavia in New Chat to change the Northwind NDA's term to three years
 then:
-  - what happens waits on q.legal-document-chat-edits-who-may-ask
+  - Clavia says only the legal team edits this document, and the document is unchanged
 proof: none
 ```
 
@@ -166,6 +171,7 @@ recommended: the legal side only, as for typing
 default_if_no_answer: wait
 door: one-way
 who: the PM, Vinay Khatri
-status: open
+status: answered
+answer: the recommended option — pm:answers.md "1> Recommended: legal only.". Apoorva Ankit's reply on LB-512 to Harshal Baban Kotti's question "Who may ask Clavia to edit a request document: legal only, or the requester too? Recommended: legal only." legal-document.propose-edits-by-chat.r.who-may-ask carries it
 level: main
 ```
