@@ -1,6 +1,6 @@
 {
-  "claude_md": "833d5a953e71555c87e1d03e7c7221b33f18329aceee26889c1a21cab13cd5b3",
-  "commit": "24b6b1141a851905fb945b6dd6f901ad3faad7ec",
+  "claude_md": "13505f013c6e7ca2476d3ac07da9db5c7ddaafb346f954957732b76754cfdece",
+  "commit": "1049bdabdd0537888a4951514e76360ab8b84bd7",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "036eea7d0ba0ab4b91d63114bda21ea5dd24e05235acd59fa472cd1e05030013",
@@ -155,7 +155,7 @@
     "skills/decide-cases/templates/cases.md": "a3ff66ed4e064458c99e2d3ec4f942238f3b715665c24f62d08f59f45a2725ce",
     "skills/decide-cases/templates/finder.md": "24d9e0d0fdc35152be1d4fbb74db4100ea5e79add1fa831306c4f61990390cbe",
     "skills/decide-cases/templates/hard-parts.md": "d937a29df17238ae8c70f684570d3470512ab8929bfb0924325f785f35025092",
-    "skills/dev-loop/SKILL.md": "cac0dff09674bc04e558433395c7cb4cd21fc371c0da60d9437931a97fde1a57",
+    "skills/dev-loop/SKILL.md": "1bbcec30af5e0124dbc515e4104a3197b8b625d748227b673815bea780bb7e74",
     "skills/dev-loop/agents/ticket-titler.md": "294d241130dcb4c910bf840e8725f100bea22340e0907dd39df04142c9ff6d14",
     "skills/dev-loop/fixtures/sync-atlas/book/decisions/dec.fixture.widget-in-use-live.md": "e4843f63af4c49b6ef6a8d785d5a50cb818ff0ef87021942e984dcf41133a3f5",
     "skills/dev-loop/fixtures/sync-atlas/book/decisions/dec.fixture.widget-privacy-agent.md": "53ea71867994ee4daaed135ab7533a4979576d5964dc50e2464faabf6f43f2ba",
@@ -167,6 +167,7 @@
     "skills/dev-loop/fixtures/taskboard.product-book.json": "0e76427ab9aea507419a34de4f9950cdbb1acbd5e880f234f90ab7a49a9fb3f4",
     "skills/dev-loop/scripts/action_steps.py": "1f0c488d56962f98c0d0ccbc6b3fcdc92447ce1f586f226207bb9c80d61c74c1",
     "skills/dev-loop/scripts/atlas_common.py": "a7234f6eda1f59cef1d1447cd6cd5082ac935f0d30edd82dd9e75aae46bac9ca",
+    "skills/dev-loop/scripts/backend_age.py": "f828237e8af900db401392ac164fd70aeeec0a43dc156725b313ebeb5722d561",
     "skills/dev-loop/scripts/batch_plan.py": "c1e236615997349be141c82cd4b73dadcd00ca2bc958cd21acbbb50a1376aedd",
     "skills/dev-loop/scripts/check_evidence.py": "618b16af689e32a5a98bbe873abe27833ff54a18ef2a35121b8abcf3809051f8",
     "skills/dev-loop/scripts/check_pick.py": "cd9db5c06e3b4e72cd00ceb1a13ac3b0728acaaea1c02e4f9b0363a436e0cb14",
@@ -189,6 +190,7 @@
     "skills/dev-loop/scripts/taskboard_book.py": "f53a065b7153cbbbfcf5df9085107309155ebc2fd63f45c2d2fd5cd4cb78ec42",
     "skills/dev-loop/scripts/test_action_steps.py": "2f9c9290633878439eed294fa3deabe54f82510decf85751a61e4158e9588e96",
     "skills/dev-loop/scripts/test_agent_test_wiring.py": "e55e1552ca8d005149dae4bccf0be3ac8b8a34aa0bd7889a1ebebcb82930671d",
+    "skills/dev-loop/scripts/test_backend_age.py": "7f4424262850f8e33c869e7a27dcbbbf25cda8b42b28c6b1caaa8717f229735b",
     "skills/dev-loop/scripts/test_batch_plan.py": "8da039c01d70e72a94dc18da1ebfe7d2e7b90a2430c951ad8d8ab2ff2bd73dd9",
     "skills/dev-loop/scripts/test_build_brief.py": "bdb2ee80de980a8861b569964041f6d6557d71ef71be6d6b6db96bcf6e96a6ea",
     "skills/dev-loop/scripts/test_check_pick.py": "3adef47c8649db23a09848fd6eced66861a0726f93820c9036d7447466e74690",
@@ -767,8 +769,8 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "workflows": {
-    ".github/workflows/product-book-check.yml": "0158b13583bd675460a80330488b2ce384a9eee01c83a90379410260bcb6125f"
+    ".github/workflows/product-book-check.yml": "f7b624c883ea62a8fa55dd51026a8362a331a0eed2b7868993aeeacfb65690ef"
   }
 }

@@ -7,7 +7,7 @@
 # file in .github/workflows/ unless the token has the Workflows permission (unify-apps/CP-Marketwise#751).
 # Then make "product-book check" a required check on main, so a failure blocks the merge.
 #
-# Five checks, each one a script:
+# Six checks, each one a script:
 #   1. every JSON file this PR adds or changes parses, and no file it adds or changes holds a git
 #      conflict marker
 #   2. one_version.py: every backend item has exactly one export file
@@ -22,6 +22,8 @@
 #   5. only when the PR changes <work>/gaps/: scan-gaps check.py on the gap list. Its G14 runs
 #      join.py in a temp folder and blocks a gap list that differs from it, such as a row closed by
 #      hand in gaps.json instead of in done/<part>.json; G8 blocks a status not on the list
+#   6. backend_age.py: the last whole refresh of the backend copy is within
+#      backend_copy.max_age_days. With no limit set, this one is off
 #
 # A second job, "slice path", runs on every PR: a PR that changes code or test rows, or closes a gap row, names
 # its slices, ticks "short" or "full", and commits that path's files in each slice folder
@@ -77,6 +79,9 @@ jobs:
 
       - name: One export file per backend item
         run: python3 .claude/skills/dev-loop/scripts/one_version.py
+
+      - name: The backend copy is not too old
+        run: python3 .claude/skills/dev-loop/scripts/backend_age.py
 
       - name: The gap list is what join.py builds
         run: |
