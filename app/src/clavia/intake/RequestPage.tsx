@@ -415,8 +415,8 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       edits: v.edits,
       note: v.note,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
-      // `cmp` set on every redline version — even one whose rows can't be read — so Compare
-      // never offers it as a side (the automation refuses one), and Send for signature never sends one
+      // `cmp` set on every redline version — even one whose rows can't be read — so Send for
+      // signature never sends one (Compare takes one once it has text, LB-480)
       redline: redlineRows(v.redline),
       cmp: v.is_redline || undefined,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
@@ -1463,8 +1463,6 @@ export default function RequestPage() {
           latest: at === latestI,
           artifactId: doc.artifactId,
           locked: doc.locked,
-          comparison: isComparisonDoc(doc),
-          redlineLatest: !isComparisonDoc(doc) && isRedlineVersion(ver),
         })
       : null
   // "v<n> with edits" (LB-459): the words typed into this version before the next was uploaded,
@@ -1636,7 +1634,8 @@ export default function RequestPage() {
   // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
   // the preview has to be the document, to the space. Its stored text is only the fallback when
   // the file cannot be fetched or drawn.
-  // a comparison is drawn from its marks (RedlineLine), not through the Word preview of its file
+  // a comparison is drawn from its marks (RedlineLine), not through the Word preview of its file,
+  // wherever the live editor is not on show (LB-480: legal types into the newest one like any document)
   // not while "v<n> with edits" is on show: its words come from the snapshot, not the file (LB-459)
   const docxUrl = !snapEdits && ver?.url && /\.docx$/i.test(ver.file ?? '') && !(ver as LiveVersion).redline?.length ? ver.url : undefined
   const [docx, setDocx] = useState<{ url: string; state: DocxState } | null>(null)
@@ -2143,7 +2142,8 @@ export default function RequestPage() {
    * after the await.
    */
   const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
-    // a comparison has no editable doc behind it: its stored copy (the PDF, or the redline itself) is the file
+    // a comparison's file is its stored copy (the PDF, or the redline itself), its marks kept. Its
+    // live doc holds plain words only until the marks are tracked changes (LB-492), so it is not built from that
     if (isRedlineVersion(v)) return await storedCopy(d, v)
     // the number on screen names the file; the stored position is what the automation reads
     const n = d.versions.indexOf(v) + 1
@@ -3686,24 +3686,19 @@ export default function RequestPage() {
           // the prototype's version menu (modules-work.js, docRow): under the versions, a rule,
           // then Upload a New Version and Compare
           actions={[
-            // a comparison document takes no new version: Add refuses one
-            // (legal-document.add.r.refuses-a-deleted-document-or-a-comparison)
-            ...(isComparisonDoc(md)
-              ? []
-              : [
-                  {
-                    key: 'upload',
-                    lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
-                    name: 'Upload a New Version',
-                    // the same stop as the ⋯ menu's: none while it is out, none once signed (S-27, S-29)
-                    disabled: !!newVersionBlock(md, r.envelopes),
-                    why: newVersionBlock(md, r.envelopes) ?? undefined,
-                    run: () => {
-                      newVersionFor.current = { d: md }
-                      newVersionInput.current?.click()
-                    },
-                  },
-                ]),
+            // a comparison takes a new version like any document (legal-document.add.r.a-comparison-takes-new-versions)
+            {
+              key: 'upload',
+              lead: <span className="rqp-ver-add"><I d={PLUS} size={13} /></span>,
+              name: 'Upload a New Version',
+              // the same stop as the ⋯ menu's: none while it is out, none once signed (S-27, S-29)
+              disabled: !!newVersionBlock(md, r.envelopes),
+              why: newVersionBlock(md, r.envelopes) ?? undefined,
+              run: () => {
+                newVersionFor.current = { d: md }
+                newVersionInput.current?.click()
+              },
+            },
             // COMPARE (LB-194, on since LB-76): bound to `Legal Document | Compare`. As in the
             // reference, the new side starts on the document's latest version, the old on the one before.
             // the legal side only, as editing is (dec.2026-11-03.only-legal-types-into-a-document)
@@ -3788,31 +3783,26 @@ export default function RequestPage() {
               // version menu: its dialog asks whose paper it is, so the menu no longer splits it
               // into Upload Their Markup and Upload Our Revision. Compare follows Upload, for the
               // legal side (feat.intake-documents.scope.compare is in since 2026-11-03).
-              // a comparison document takes no new version: Add refuses one
-              // (legal-document.add.r.refuses-a-deleted-document-or-a-comparison)
-              ...(isComparisonDoc(d)
-                ? []
-                : [
-                    // the prototype's circular arrow (icon: 'retry'), as the design draws it (LB-348)
-                    {
-                      label: 'Upload a New Version',
-                      icon: 'retry' as const,
-                      disabled: !!newVersionBlock(d, r.envelopes),
-                      why: newVersionBlock(d, r.envelopes) ?? undefined,
-                      run: () => {
-                        newVersionFor.current = { d }
-                        newVersionInput.current?.click()
-                      },
-                    },
-                    // VOID AND EDIT (spec §10.5, S-29's one way through): voids the envelope
-                    // carrying it, with a reason, then opens the new version's file picker
-                    ...(d.signing === 'out' && canWorkRequest(signedIn, r.assignee_user_id)
-                      ? (() => {
-                          const e = liveEnvelopes(r.envelopes).find((x) => x.docs?.some((y) => y.documentId === d.id))
-                          return e ? [{ label: 'Void and Edit', icon: 'rename' as const, run: () => setVoidEdit({ d, e }) }] : []
-                        })()
-                      : []),
-                  ]),
+              // a comparison takes a new version like any document (legal-document.add.r.a-comparison-takes-new-versions)
+              // the prototype's circular arrow (icon: 'retry'), as the design draws it (LB-348)
+              {
+                label: 'Upload a New Version',
+                icon: 'retry' as const,
+                disabled: !!newVersionBlock(d, r.envelopes),
+                why: newVersionBlock(d, r.envelopes) ?? undefined,
+                run: () => {
+                  newVersionFor.current = { d }
+                  newVersionInput.current?.click()
+                },
+              },
+              // VOID AND EDIT (spec §10.5, S-29's one way through): voids the envelope
+              // carrying it, with a reason, then opens the new version's file picker
+              ...(d.signing === 'out' && canWorkRequest(signedIn, r.assignee_user_id)
+                ? (() => {
+                    const e = liveEnvelopes(r.envelopes).find((x) => x.docs?.some((y) => y.documentId === d.id))
+                    return e ? [{ label: 'Void and Edit', icon: 'rename' as const, run: () => setVoidEdit({ d, e }) }] : []
+                  })()
+                : []),
               // SEND FOR SIGNATURE (LB-286), the second place a send starts (S-13): the dialog
               // opens with this document picked. Same people and statuses as the header button.
               ...(canSendOn(r.legal_status) && canWorkRequest(signedIn, r.assignee_user_id)

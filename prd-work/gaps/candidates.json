@@ -1,9 +1,9 @@
 {
  "made_at": "2026-11-02T21:26:38Z",
- "book": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd",
+ "book": "prd",
  "as_built": null,
- "inventory": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/inventory.json",
- "seed": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed",
+ "inventory": "prd-work/inventory.json",
+ "seed": "prd-work/gaps/seed",
  "rows": [
   {
    "id": "missing-screen-control:screen.request-page.ask-clavia",
@@ -2339,7 +2339,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:7 · section:  · word: bug · evidence in: f.ai-path-never-reaches-the-automation in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:7 · section:  · word: bug · evidence in: f.ai-path-never-reaches-the-automation in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-list-offers-a",
@@ -2355,7 +2355,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:8 · section:  · word: bug · evidence in: f.following-field-with-no-control in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:8 · section:  · word: bug · evidence in: f.following-field-with-no-control in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-prototype-s-status",
@@ -2371,7 +2371,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:9 · section:  · word: bug · evidence in: f.no-cancelled-status in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:9 · section:  · word: bug · evidence in: f.no-cancelled-status in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-ai-summary-said",
@@ -2387,7 +2387,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:10 · section:  · word: bug · evidence in: f.summary-asks-for-given-detail in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:10 · section:  · word: bug · evidence in: f.summary-asks-for-given-detail in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-status-stayed-new-unassigned",
@@ -2403,7 +2403,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:11 · section:  · word: bug · evidence in: f.status-contradicts-activity in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:11 · section:  · word: bug · evidence in: f.status-contradicts-activity in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-lb-intake-check-details",
@@ -2419,7 +2419,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:12 · section:  · word: bug · evidence in: f.check-details-is-not-gated in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:12 · section:  · word: bug · evidence in: f.check-details-is-not-gated in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-row-menu-offers",
@@ -2435,7 +2435,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:13 · section:  · word: bug · evidence in: f.reopen-can-only-be-refused in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:13 · section:  · word: bug · evidence in: f.reopen-can-only-be-refused in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-a-check-that-reads",
@@ -2451,7 +2451,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:14 · section:  · word: bug · evidence in: f.empty-check-reads-as-nothing-missing in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:14 · section:  · word: bug · evidence in: f.empty-check-reads-as-nothing-missing in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-requester-view-has",
@@ -2467,7 +2467,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:15 · section:  · word: bug · evidence in: f.requester-view-leaks-every-request in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:15 · section:  · word: bug · evidence in: f.requester-view-leaks-every-request in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-no-read-of-a",
@@ -2483,7 +2483,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:16 · section:  · word: bug · evidence in: f.general-data-sources-bypass-every-gate in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:16 · section:  · word: bug · evidence in: f.general-data-sources-bypass-every-gate in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-there-is-no-route",
@@ -2499,7 +2499,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:17 · section:  · word: bug · evidence in: f.embedded-people-have-no-erasure-route in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:17 · section:  · word: bug · evidence in: f.embedded-people-have-no-erasure-route in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-submit-with-ai-tells",
@@ -2515,7 +2515,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:18 · section:  · word: bug · evidence in: f.submit-with-ai-reports-a-success-it-did-not-have in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:18 · section:  · word: bug · evidence in: f.submit-with-ai-reports-a-success-it-did-not-have in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-conversation-refuses-a",
@@ -2531,7 +2531,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:19 · section:  · word: bug · evidence in: f.chat-submit-refusal-ignores-the-workspace-checklist in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:19 · section:  · word: bug · evidence in: f.chat-submit-refusal-ignores-the-workspace-checklist in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-card-does-not",
@@ -2547,7 +2547,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:20 · section:  · word: bug · evidence in: f.chat-request-card-misses-fields in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:20 · section:  · word: bug · evidence in: f.chat-request-card-misses-fields in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-two-comments-in-the",
@@ -2563,7 +2563,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:21 · section:  · word: bug · evidence in: f.request-type-is-documented-as-both-a-label-and-a-code in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:21 · section:  · word: bug · evidence in: f.request-type-is-documented-as-both-a-label-and-a-code in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-of-the-five-single",
@@ -2579,7 +2579,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:22 · section:  · word: bug · evidence in: f.source-and-handling-are-stored-without-a-check in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:22 · section:  · word: bug · evidence in: f.source-and-handling-are-stored-without-a-check in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-a-request-s-path",
@@ -2595,7 +2595,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:23 · section:  · word: bug · evidence in: f.the-path-is-never-worked-out-again-when-the-type-changes in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:23 · section:  · word: bug · evidence in: f.the-path-is-never-worked-out-again-when-the-type-changes in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-legal-request-status-declares",
@@ -2611,7 +2611,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:24 · section:  · word: bug · evidence in: f.the-stores-eighth-status-cannot-be-set in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:24 · section:  · word: bug · evidence in: f.the-stores-eighth-status-cannot-be-set in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-source-and-handling-each",
@@ -2627,7 +2627,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:25 · section:  · word: bug · evidence in: f.two-declared-lists-are-written-without-a-check in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:25 · section:  · word: bug · evidence in: f.two-declared-lists-are-written-without-a-check in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-two-of-the-six",
@@ -2643,7 +2643,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:26 · section:  · word: bug · evidence in: f.six-declared-columns-no-legal-automation-ever-writes in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:26 · section:  · word: bug · evidence in: f.six-declared-columns-no-legal-automation-ever-writes in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-both-runs-that-make",
@@ -2659,7 +2659,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:27 · section:  · word: bug · evidence in: f.a-portal-token-is-minted-and-never-read in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:27 · section:  · word: bug · evidence in: f.a-portal-token-is-minted-and-never-read in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-order-of-writes",
@@ -2675,7 +2675,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:28 · section:  · word: bug · evidence in: f.create-writes-the-request-first in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:28 · section:  · word: bug · evidence in: f.create-writes-the-request-first in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-legal-intake-create-request",
@@ -2691,7 +2691,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:29 · section:  · word: bug · evidence in: f.create-is-not-gated in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:29 · section:  · word: bug · evidence in: f.create-is-not-gated in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-submitting-a-draft-empties",
@@ -2707,7 +2707,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:30 · section:  · word: bug · evidence in: f.create-marks-every-draft-ready in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:30 · section:  · word: bug · evidence in: f.create-marks-every-draft-ready in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-a-routing-rule-that",
@@ -2723,7 +2723,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:31 · section:  · word: bug · evidence in: f.take-turns-counts-only-five-hundred-open-requests in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:31 · section:  · word: bug · evidence in: f.take-turns-counts-only-five-hundred-open-requests in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-documentcount-is-stored-by",
@@ -2739,7 +2739,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:32 · section:  · word: bug · evidence in: f.create-document-count-is-wrong-on-every-form-submission in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:32 · section:  · word: bug · evidence in: f.create-document-count-is-wrong-on-every-form-submission in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-legal-intake-create-request-2",
@@ -2755,7 +2755,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:33 · section:  · word: bug · evidence in: f.a-request-is-only-measured-when-it-was-a-draft in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:33 · section:  · word: bug · evidence in: f.a-request-is-only-measured-when-it-was-a-draft in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-legal-intake-update-draft",
@@ -2771,7 +2771,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:34 · section:  · word: bug · evidence in: f.a-draft-writes-two-columns-the-record-does-not-declare in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:34 · section:  · word: bug · evidence in: f.a-draft-writes-two-columns-the-record-does-not-declare in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-legal-request-keeps-the",
@@ -2787,7 +2787,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:35 · section:  · word: bug · evidence in: f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:35 · section:  · word: bug · evidence in: f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-delete-ships-gated-to-dec-2026-10",
@@ -2803,7 +2803,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:36 · section:  · word: bug · also names: q.obj-lb-request-delete-who-may · evidence in: f.delete-gate-admits-a-lawyer in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:36 · section:  · word: bug · also names: q.obj-lb-request-delete-who-may · evidence in: f.delete-gate-admits-a-lawyer in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-delete-ships-gated-to-q-obj-lb",
@@ -2819,7 +2819,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:36 · section:  · word: bug · also names: dec.2026-10-28.delete-is-a-hard-delete · evidence in: f.delete-gate-admits-a-lawyer in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:36 · section:  · word: bug · also names: dec.2026-10-28.delete-is-a-hard-delete · evidence in: f.delete-gate-admits-a-lawyer in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-a-signed-in-user",
@@ -2835,7 +2835,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:37 · section:  · word: bug · evidence in: f.intake-needed-a-member-row in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:37 · section:  · word: bug · evidence in: f.intake-needed-a-member-row in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-assignee-picker-offers",
@@ -2851,7 +2851,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:38 · section:  · word: bug · also names: obj-lb-request.assign.r.only-the-legal-side-may-be-picked · evidence in: f.assign-picker-offers-everybody in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:38 · section:  · word: bug · also names: obj-lb-request.assign.r.only-the-legal-side-may-be-picked · evidence in: f.assign-picker-offers-everybody in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-delete-is-shown-to-dec-2026-10",
@@ -2867,7 +2867,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:39 · section:  · word: bug · also names: q.obj-lb-request-delete-who-may · evidence in: f.delete-gate-admits-every-signed-in-user in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:39 · section:  · word: bug · also names: q.obj-lb-request-delete-who-may · evidence in: f.delete-gate-admits-every-signed-in-user in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-delete-is-shown-to-q-obj-lb",
@@ -2883,7 +2883,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:39 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.delete-gate-admits-every-signed-in-user in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:39 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.delete-gate-admits-every-signed-in-user in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-the-requester-view-says",
@@ -2899,7 +2899,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:40 · section:  · word: bug · also names: legal-request.r.the-requester-view-waits-for-who-is-looking · evidence in: f.requester-view-says-no-messages-while-loading in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:40 · section:  · word: bug · also names: legal-request.r.the-requester-view-waits-for-who-is-looking · evidence in: f.requester-view-says-no-messages-while-loading in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-clavia-agent-has-the",
@@ -2915,7 +2915,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:41 · section:  · word: bug · evidence in: f.clavia-agent-lost-the-intake-tools in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:41 · section:  · word: bug · evidence in: f.clavia-agent-lost-the-intake-tools in prd-work/findings.md"
   },
   {
    "id": "seed:legal-request-rq-1422-s-row",
@@ -2931,7 +2931,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:42 · section:  · word: bug · evidence in: f.legal-request-stray-draftfiles in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:42 · section:  · word: bug · evidence in: f.legal-request-stray-draftfiles in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-legal-intake-add-note",
@@ -2947,7 +2947,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:43 · section:  · word: bug · evidence in: f.add-note-is-not-gated in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:43 · section:  · word: bug · evidence in: f.add-note-is-not-gated in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-retired-record-s",
@@ -2963,7 +2963,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:44 · section:  · word: bug · evidence in: f.no-allowed-move-table-on-the-new-status in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:44 · section:  · word: bug · evidence in: f.no-allowed-move-table-on-the-new-status in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-pm-answers-md-16",
@@ -2979,7 +2979,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:45 · section:  · word: bug · evidence in: f.update-field-has-no-compare-and-set in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:45 · section:  · word: bug · evidence in: f.update-field-has-no-compare-and-set in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-legal-intake-update-field",
@@ -2995,7 +2995,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:46 · section:  · word: bug · evidence in: f.update-field-is-not-gated in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:46 · section:  · word: bug · evidence in: f.update-field-is-not-gated in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-case-removed-sets-a",
@@ -3011,7 +3011,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:47 · section:  · word: bug · evidence in: f.update-field-delete-is-soft in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:47 · section:  · word: bug · evidence in: f.update-field-delete-is-soft in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-a-status-move-into",
@@ -3027,7 +3027,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:48 · section:  · word: bug · evidence in: f.update-field-leaves-a-stale-waiting-side in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:48 · section:  · word: bug · evidence in: f.update-field-leaves-a-stale-waiting-side in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-eighteen-of-the-twenty",
@@ -3043,7 +3043,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:49 · section:  · word: bug · also names: legal-activity.r.written-once · evidence in: f.update-field-silently-changes-two-fields in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:49 · section:  · word: bug · also names: legal-activity.r.written-once · evidence in: f.update-field-silently-changes-two-fields in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-read-of-a",
@@ -3059,7 +3059,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:50 · section:  · word: bug · evidence in: f.activity-read-caps-at-200-oldest-first in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:50 · section:  · word: bug · evidence in: f.activity-read-caps-at-200-oldest-first in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-add-a-stakeholder-fails",
@@ -3075,7 +3075,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:51 · section:  · word: bug · evidence in: f.add-stakeholder-needs-user-view in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:51 · section:  · word: bug · evidence in: f.add-stakeholder-needs-user-view in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-a-deal-team-entry-dec-2026-10",
@@ -3091,7 +3091,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:52 · section:  · word: bug · also names: legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · evidence in: f.deal-team-entry-gets-no-title in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:52 · section:  · word: bug · also names: legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · evidence in: f.deal-team-entry-gets-no-title in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-a-deal-team-entry-legal-activity-legal",
@@ -3107,7 +3107,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:52 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.deal-team-entry-gets-no-title in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:52 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.deal-team-entry-gets-no-title in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-saved-exports-of",
@@ -3123,7 +3123,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:53 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.intake-exports-predate-the-member-change in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:53 · section:  · word: bug · also names: dec.2026-10-31.intake-people-are-platform-users · evidence in: f.intake-exports-predate-the-member-change in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-a-status-move-never",
@@ -3139,7 +3139,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:54 · section:  · word: bug · evidence in: f.only-a-reply-is-ever-marked-for-the-requester in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:54 · section:  · word: bug · evidence in: f.only-a-reply-is-ever-marked-for-the-requester in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-legal-activity-mentions-is",
@@ -3155,7 +3155,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:55 · section:  · word: bug · evidence in: f.mentions-is-written-in-a-shape-the-object-does-not-declare in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:55 · section:  · word: bug · evidence in: f.mentions-is-written-in-a-shape-the-object-does-not-declare in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-legal-activity-msg-declares",
@@ -3171,7 +3171,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:56 · section:  · word: bug · evidence in: f.msg-is-declared-and-read-and-written-by-nothing in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:56 · section:  · word: bug · evidence in: f.msg-is-declared-and-read-and-written-by-nothing in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-superseded-composer-declared",
@@ -3187,7 +3187,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:57 · section:  · word: bug · evidence in: f.via-lost-its-allowed-channel-check in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:57 · section:  · word: bug · evidence in: f.via-lost-its-allowed-channel-check in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-requester-view-s-dec-2026-11",
@@ -3203,7 +3203,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-requester-view-s-legal-activity-r",
@@ -3219,7 +3219,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-an-internal-note-is",
@@ -3235,7 +3235,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:59 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.internal-notes-never-reach-a-tagged-reader in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:59 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.internal-notes-never-reach-a-tagged-reader in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-no-reply-path-exists-legal-activity-legal",
@@ -3251,7 +3251,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.r.a-tagged-reply-moves-nothing · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.r.a-tagged-reply-moves-nothing · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-no-reply-path-exists-legal-activity-r",
@@ -3267,7 +3267,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md"
   },
   {
    "id": "seed:legal-activity-the-shipped-add-note",
@@ -3283,7 +3283,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:61 · section:  · word: bug · evidence in: f.the-deal-team-cannot-post-on-a-request-it-is-on in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:61 · section:  · word: bug · evidence in: f.the-deal-team-cannot-post-on-a-request-it-is-on in prd-work/findings.md"
   },
   {
    "id": "seed:legal-comment-legal-intake-change-comment",
@@ -3299,7 +3299,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:62 · section:  · word: bug · evidence in: f.four-of-eight-comment-operations-test-nobody in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:62 · section:  · word: bug · evidence in: f.four-of-eight-comment-operations-test-nobody in prd-work/findings.md"
   },
   {
    "id": "seed:legal-comment-resolve-reopen-and-the",
@@ -3315,7 +3315,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:63 · section:  · word: bug · evidence in: f.comment-resolve-reopen-status-test-nobody in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:63 · section:  · word: bug · evidence in: f.comment-resolve-reopen-status-test-nobody in prd-work/findings.md"
   },
   {
    "id": "seed:legal-comment-a-live-word-read",
@@ -3331,7 +3331,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:64 · section:  · word: bug · evidence in: f.live-read-deleted-an-edited-clavia-thread in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:64 · section:  · word: bug · evidence in: f.live-read-deleted-an-edited-clavia-thread in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-legal-document-contractid-is",
@@ -3347,7 +3347,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:65 · section:  · word: bug · evidence in: f.a-document-never-reaches-its-contract in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:65 · section:  · word: bug · evidence in: f.a-document-never-reaches-its-contract in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-legal-document-lastedited-is",
@@ -3363,7 +3363,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:66 · section:  · word: bug · evidence in: f.lastedited-is-declared-and-written-by-nothing in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:66 · section:  · word: bug · evidence in: f.lastedited-is-declared-and-written-by-nothing in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-source-on-a-document",
@@ -3379,7 +3379,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:67 · section:  · word: bug · evidence in: f.one-stored-name-means-whose-paper-and-which-channel in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:67 · section:  · word: bug · evidence in: f.one-stored-name-means-whose-paper-and-which-channel in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-the-deployed-send-picks",
@@ -3395,7 +3395,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:68 · section:  · word: bug · also names: dec.2026-10-30.docusign-is-the-default-signing-service · evidence in: f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:68 · section:  · word: bug · also names: dec.2026-10-30.docusign-is-the-default-signing-service · evidence in: f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-an-upload-never-reached",
@@ -3411,7 +3411,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:69 · section:  · word: bug · evidence in: f.document-add-stopped-on-doc-api-404 in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:69 · section:  · word: bug · evidence in: f.document-add-stopped-on-doc-api-404 in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-the-download-run-gives-dec-2026-11",
@@ -3427,7 +3427,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: legal-document.download.r.the-copy-holds-only-threads-the-person-may-read, q.legal-document-download-assignee-reads-all · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: legal-document.download.r.the-copy-holds-only-threads-the-person-may-read, q.legal-document-download-assignee-reads-all · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-the-download-run-gives-legal-document-download",
@@ -3443,7 +3443,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility, q.legal-document-download-assignee-reads-all · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility, q.legal-document-download-assignee-reads-all · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-the-download-run-gives-q-legal-document",
@@ -3459,7 +3459,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility, legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:70 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility, legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · evidence in: f.download-hands-a-non-legal-assignee-every-thread in prd-work/findings.md"
   },
   {
    "id": "seed:legal-document-the-app-has-no",
@@ -3475,7 +3475,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:71 · section:  · word: bug · also names: q.legal-request-signing-surface-is-the-prototypes · evidence in: f.the-app-has-no-signing-surface in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:71 · section:  · word: bug · also names: q.legal-request-signing-surface-is-the-prototypes · evidence in: f.the-app-has-no-signing-surface in prd-work/findings.md"
   },
   {
    "id": "seed:legal-intake-settings-submit-to-legal",
@@ -3491,7 +3491,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:72 · section:  · word: bug · evidence in: f.submit-to-legal-ignored in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:72 · section:  · word: bug · evidence in: f.submit-to-legal-ignored in prd-work/findings.md"
   },
   {
    "id": "seed:legal-intake-settings-the-channels-page",
@@ -3507,7 +3507,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:73 · section:  · word: bug · evidence in: f.rule-count-mismatch in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:73 · section:  · word: bug · evidence in: f.rule-count-mismatch in prd-work/findings.md"
   },
   {
    "id": "seed:legal-intake-settings-the-create-automation",
@@ -3523,7 +3523,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:74 · section:  · word: bug · evidence in: f.the-live-routing-rules-sit-inside-a-settings-window-blob in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:74 · section:  · word: bug · evidence in: f.the-live-routing-rules-sit-inside-a-settings-window-blob in prd-work/findings.md"
   },
   {
    "id": "seed:legal-intake-settings-nine-of-the",
@@ -3539,7 +3539,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:75 · section:  · word: bug · evidence in: f.nine-settings-columns-are-read-by-nothing in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:75 · section:  · word: bug · evidence in: f.nine-settings-columns-are-read-by-nothing in prd-work/findings.md"
   },
   {
    "id": "seed:legal-intake-settings-a-routing-rule",
@@ -3555,7 +3555,7 @@
    "status": "candidate",
    "reason": "",
    "found_by": "seed",
-   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:76 · section:  · word: bug · evidence in: f.routing-passes-over-an-unreadable-threshold-in-silence in prd-work/findings.md"
+   "hint": "prd-work/gaps/seed/intake-findings.md:76 · section:  · word: bug · evidence in: f.routing-passes-over-an-unreadable-threshold-in-silence in prd-work/findings.md"
   }
  ]
 }

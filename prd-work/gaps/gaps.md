@@ -2,26 +2,26 @@
 
 Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it again.
 
-- Target book: `/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd`
+- Target book: `prd`
 - As-built book: `none`
-- Inventory: `/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/inventory.json`
+- Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**88 confirmed, 0 still to check, 236 dropped.**
+**89 confirmed, 0 still to check, 236 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 84 |
+| normal | 85 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 51 |
+| rule-differs | 52 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -39,6 +39,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-activity-messages-column | 3 |
 | slice.legal-activity-status-row-reaches-requester | 1 |
 | slice.legal-activity-thread-paging | 1 |
+| slice.legal-document-comparison-editable | 1 |
 | slice.legal-document-download | 1 |
 | slice.legal-document-reclaim-as-version | 2 |
 | slice.legal-document-reconnect-editor | 1 |
@@ -84,7 +85,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-2-playbooks | 46 |
-| part-4-requests | 39 |
+| part-4-requests | 40 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -96,7 +97,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (84)
+## Confirmed: normal (85)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -132,7 +133,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbooks-list-screen.not-ok-answer | rule-differs | screen.playbooks-list-screen | for every call this screen makes (6ae182ccf0959a6e5a711f6f, 6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the list read shows These playbooks could not be loaded, not the reason; Duplicate shows the refusal words. failed: a failed clause-count read leaves a dash in every Clauses cell with no error, and past 300 clause rows the counts are short but shown as true, because the screen never reads the hook's complete flag. no status: an answer with no success field is taken as success. new scope: n/a, tabs and status filter work on one read. dialog input: Rename stays open with the name after a failure. | fe:clavia/playbooks/PlaybooksListScreen.tsx "render: (p) => p.clauseCount ?? '—'," | slice.obj-lb-playbook-list-paging |
 | rule-differs:screen.publish-playbook-dialog.not-ok-answer | rule-differs | screen.publish-playbook-dialog | for every call this screen makes (6ae185a10b29da15b96fce87), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused publish shows its own words and lists the clauses it named, and the dialog stays open. failed: the link-name check ignores the read's error, so a failed lookup shows the name as free until Publish reads again. no status: an answer with no success field is taken as success, and the Published banner shows. new scope: n/a, one playbook. dialog input: the dialog stays open with the name and audience after a failure. | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const { playbook: holder, loading: lookingUp, reread: rereadHolders }" | slice.obj-lb-playbook-set-link-name |
 | seed:obj-lb-playbook-a-later-import | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in | A name another published playbook holds is not brought in. | Import v3 writes the agent name on a later import with no check against the names of other published playbooks. | live:playbook.import_from_eb.v3.ts "Reuse the key of an earlier import" | slice.obj-lb-playbook-lb-playbook-import-from-eb |
-| seed:obj-lb-playbook-a-person-the | rule-differs | conv.deleted-link.r.a-gone-person-reads-deleted-user | A person who is gone reads as a plain deleted state, "Deleted user", on every part-2 screen. | userLabel answers "Unknown user" for any id the platform does not name, and the owner cell in the dialogs does the same, so a gone person reads "Unknown user". | fe:data/users.ts "export const UNKNOWN_USER = 'Unknown user'" | slice.conv-deleted-link-gone-person |
+| seed:obj-lb-playbook-a-person-the | rule-differs | conv.deleted-link.r.a-person-with-no-name-reads-unknown-user | A person who is gone reads as a plain deleted state, "Deleted user", on every part-2 screen. | userLabel answers "Unknown user" for any id the platform does not name, and the owner cell in the dialogs does the same, so a gone person reads "Unknown user". | fe:data/users.ts "export const UNKNOWN_USER = 'Unknown user'" | slice.conv-deleted-link-gone-person |
 | seed:obj-lb-playbook-a-real-delete | rule-differs | obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row | A real delete writes one history row that keeps ids only. | The real delete removes clause rows, version rows and the playbook row, then reports. No step writes a history row anywhere. | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_1.json "Remove the playbook row" | slice.obj-lb-playbook-delete-erases |
 | seed:obj-lb-playbook-a-second-tab | rule-differs | obj-lb-playbook.r.a-write-changes-only-what-was-edited | A playbook write changes only the fields the person edited, on the row as stored now, so a stale screen never puts back a status, version, audience or link name. | The sheet save writes the whole playbook row from the row the screen last read (status, version, published version, audience, link name), changing only name and description. A tab open since before a publish puts the old values back. | fe:clavia/playbooks/usePlaybookEditor.ts "const current = rowRef.current" | slice.obj-lb-playbook-autosave |
 | seed:obj-lb-playbook-a-section-rename | rule-differs | obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved | A blank or taken section name is not saved, and on leaving the field the section goes back to the name it had when the field was entered. | Each keystroke renames the section if the name could stand. When the typing ends on a blank or taken name, blur does nothing, so the section keeps the last part-name typed, not the old one. | fe:clavia/playbooks/PlaybookView.tsx "rename(name, e.target.value, true)" | slice.obj-lb-playbook-clause-rename-section |
@@ -156,6 +157,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed | rule-differs | legal-activity.legal-intake-update-field.t.row-mark-completed | screen text: "Mark as Completed". Real effect: the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | Mark as Completed moves the request to done, which every menu and toast names Signed (REQUEST_STATUS_LABEL.done), also on an advice ask or a notice. On a request with documents not yet signed the run refuses with its own words, pass force=true to mark it signed, and the screen shows those words with no way to pass force. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-activity-legal-intake-update-field |
+| rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
 | rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version | rule-differs | legal-email.log-reply.r.a-docx-reply-offers-a-new-version | When a logged reply carries a .docx attachment, the system shall offer Add as new version on the request. | The thread shows Add as new version under any reply that has any attachment, a PDF or an image too. Pressing it on a reply with no Word file then fails with The reply has no Word file. | fe:clavia/intake/RequestPage.tsx "replied && e.email?.has_attachments && e.email.message_id" | slice.legal-email-log-reply |
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |

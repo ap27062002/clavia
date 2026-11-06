@@ -270,5 +270,23 @@
   "reason": "the control is in the code. The menu item opens the hidden .docx file input, at fe:clavia/intake/RequestPage.tsx \"name: 'Upload a New Version',\" and fe:clavia/intake/RequestPage.tsx \"accept={DOCX_ACCEPT}\"; the picked file opens the upload dialog.",
   "found_by": "find.py",
   "hint": ""
+ },
+ {
+  "id": "rule-differs:legal-document.add.r.a-comparison-takes-new-versions",
+  "kind": "rule-differs",
+  "book_id": "legal-document.add.r.a-comparison-takes-new-versions",
+  "part": "part-4-requests",
+  "target_says": "A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling).",
+  "code_does": "The backend takes them since #372, but the request page still shows a comparison read only (\"A comparison is not edited. Edit one of the documents it compares.\"), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out.",
+  "source": "fe:data/liveDoc.ts \"A comparison is not edited. Edit one of the documents it compares.\"",
+  "severity": "normal",
+  "slice": "slice.legal-document-comparison-editable",
+  "feature": "feat.intake-documents.scope.first-draft",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "check-today-lb480",
+  "hint": "evidence in: f.2026-11-04-comparison-still-refused-a-new-version in prd-work/findings.md; QA ticket LB-480",
+  "keep_near": ""
  }
 ]

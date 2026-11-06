@@ -1,0 +1,15 @@
+{
+  "slice": "slice.legal-document-comparison-editable",
+  "decision": "short",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-document.add.r.a-comparison-takes-new-versions"
+  ],
+  "gap_row_count": 1
+}

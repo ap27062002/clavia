@@ -32,18 +32,19 @@ const CHEV = <span className="mx-cmp-chev">{icon('m7 10 5 5 5-5', 14)}</span>
 const TICK = icon('m5 12.5 4.5 4.5L19 7.5', 15)
 
 /** A version that is itself a redline — a comparison saved as a document, or as a version of
- *  one. The automation refuses one as a side ("v<n> is a comparison"), so the pickers leave
- *  these out, version by version: a document can hold both kinds. */
+ *  one. Since LB-480 it is compared like any version once it has text; one saved before that has
+ *  none, and the text test below leaves it out. */
 export const isRedlineVersion = (v: DocVersion) => !!v.cmp || ((v as { redline?: unknown[] }).redline ?? []).length > 0
 
 /** A comparison kept as a document of its own: every version of it is a redline. */
 export const isComparisonDoc = (d: IntakeDocument) => d.versions.length > 0 && d.versions.every(isRedlineVersion)
 
-/** The places in a document's list a compare can use: every version that is not a redline. */
-// a side needs text Compare can read: not a comparison, and an editable doc behind it (a version
-// added before editing was ready, or a PDF, has none and would only be refused after the dialog closed)
+/** The places in a document's list a compare can use: every version with text, a comparison included. */
+// a side needs text Compare can read: an editable doc behind it (a version added before editing was
+// ready, a PDF, or a comparison saved before LB-480 has none and would only be refused after the
+// dialog closed). A comparison is compared like any version (legal-document.add.r.a-comparison-takes-new-versions).
 const usable = (d: IntakeDocument | undefined) =>
-  d ? d.versions.flatMap((v, k) => (isRedlineVersion(v) || !d.artifactId || v.hasText === false ? [] : [k])) : []
+  d ? d.versions.flatMap((v, k) => (!d.artifactId || v.hasText === false ? [] : [k])) : []
 
 /** Every version a compare can start from: one of these short of two, and there is nothing to compare. */
 export const comparableVersions = (docs: IntakeDocument[]): Side[] => docs.flatMap((d, di) => usable(d).map((k) => ({ di, k })))

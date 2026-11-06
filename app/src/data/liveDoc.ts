@@ -66,10 +66,6 @@ export interface EditGate {
   artifactId?: string
   /** out for signature or signed */
   locked?: boolean
-  /** a saved comparison: its words are marks, not a doc */
-  comparison?: boolean
-  /** the newest version of an ordinary document is a comparison kept as its version */
-  redlineLatest?: boolean
 }
 
 /**
@@ -80,9 +76,8 @@ export interface EditGate {
  */
 export function editBlockedBy(g: EditGate): string | null {
   if (!g.legal) return 'Only the legal team edits this document.'
-  if (g.comparison) return 'A comparison is not edited. Edit one of the documents it compares.'
   if (!g.latest) return 'This is an older version. Go back to the latest to edit.'
-  if (g.redlineLatest) return 'The newest version is a comparison. Upload a new version to edit the document again.'
+  // no reason for a comparison: it is edited like any document (legal-document.add.r.a-comparison-takes-new-versions)
   if (g.locked) return 'Out for signature or signed, so it is read only.'
   if (!g.artifactId) return 'This document was added before editing was ready. Upload it again as a new version to edit it here.'
   return null
