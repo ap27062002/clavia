@@ -18,7 +18,8 @@
 #      than on main. A skills update lists a check that is new to the book in
 #      <book>/known-faults.json, so it warns until its count reaches 0.
 #   4. check_findings_folder.py: the old single file <work>/findings.md is not back beside the
-#      <work>/findings/ folder (a branch made before the folder existed can re-add it)
+#      <work>/findings/ folder (a branch made before the folder existed can re-add it), and the PR
+#      uses no finding id more times than its base branch does
 #   5. only when the PR changes <work>/gaps/: scan-gaps check.py on the gap list. Its G14 runs
 #      join.py in a temp folder and blocks a gap list that differs from it, such as a row closed by
 #      hand in gaps.json instead of in done/<part>.json; G8 blocks a status not on the list
@@ -74,7 +75,7 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
-      - name: Findings have one home
+      - name: Findings have one home, and an id names one finding
         run: python3 .claude/scripts/check_findings_folder.py
 
       - name: One export file per backend item

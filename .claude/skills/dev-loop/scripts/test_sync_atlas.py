@@ -1201,6 +1201,50 @@ def main():
               plan.returncode == 0 and "slice.taskboard-one: too big: reaches 11 book rules, at most 10." in plan.stderr
               and "slice.taskboard-one" not in plan.stdout)
 
+    # ---- plan-feature: a slice whose rows name no feature is refused or filed, never skipped ----
+    # Planted fault: the old plan-feature visited one feature's slices and dropped this one in silence.
+    fixture_rows = common.gaps_rows(FIXTURE_WORK)
+    featured = next(r for r in fixture_rows if r["slice"] == "slice.widget-clone")
+    no_feature = next(r for r in fixture_rows if r["slice"] == "slice.gadget-delete")
+    check("the sample row with no feature is one scan-gaps check R3 lists", "feature" not in no_feature
+          and common._scan_gaps_common().rows_with_no_feature([no_feature]) == [no_feature["id"]])
+
+    def plan_feature(rows, *more):
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "gaps"))
+            with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+                json.dump({"rows": rows}, fh)
+            with open(os.path.join(td, "gaps", "titles.json"), "w", encoding="utf-8") as fh:
+                json.dump({r["slice"]: f"A list in use cannot be changed by anyone, case {i}"
+                           for i, r in enumerate(rows)}, fh)
+            p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", td,
+                                "--book", FIXTURE_BOOK, "--feature", "feat.widgets", "--project-id", "proj-1",
+                                "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"),
+                                *more], capture_output=True, text=True)
+            return p.returncode, p.stdout, p.stderr
+
+    def made_by_book_id(out):
+        return {field(i, "ATLAS_BOOK_ID_FIELD"): i for call in json.loads(out)
+                for i in call["args"].get("issues", [])}
+
+    code, out, err = plan_feature([featured])
+    plain_run = made_by_book_id(out) if code == 0 else {}
+    check("with no row missing a feature, plan-feature plans the feature as before",
+          set(plain_run) == {"feat.widgets", "slice.widget-clone"})
+    code, out, err = plan_feature([featured, no_feature])
+    check("a slice whose rows name no feature is refused, never skipped in silence: the refusal names its row "
+          "and the flag", code != 0 and no_feature["id"] in err and "--no-feature-group" in err and not out)
+    code, out, err = plan_feature([featured, no_feature], "--no-feature-group", "No feature yet")
+    grouped_run = made_by_book_id(out) if code == 0 else {}
+    group = grouped_run.get(common.NO_FEATURE)
+    gadget = grouped_run.get("slice.gadget-delete")
+    check("with --no-feature-group, the slice is filed under one group ticket by that name",
+          group is not None and group["title"] == "No feature yet" and "parent" not in group
+          and gadget is not None and gadget["parent"] == "{{key:feature:no-feature:no-feature}}"
+          and gadget["title"].startswith("No feature yet | "))
+    check("with --no-feature-group, the feature's own tickets are planned as before",
+          {"feat.widgets", "slice.widget-clone"} <= set(grouped_run))
+
     # #197, the way a run meets it: the sample app's ticket holds a person's note, and the plan is one command.
     res, row, book = taskboard_slice([tb.TWO_WAY_QUESTION], mail_fails)
     with tempfile.TemporaryDirectory() as td:

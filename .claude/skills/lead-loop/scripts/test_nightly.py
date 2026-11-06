@@ -200,7 +200,8 @@ def test_code_findings():
     check("a planted quote that is not on its line is refused", [r["id"] for r in got["refused"]] == ["n5"])
     check("a dropped finding is written nowhere", all(r.get("id") != "n4" for k in got for r in got[k]))
     part_text = open(os.path.join(work, "findings", "part-2-tasks.md")).read()
-    check("a book error becomes a bullet with an F- id", re.search(r"- \*\*book-error\*\* F-2026-10-27-1 · ", part_text) is not None)
+    check("planted id-from-a-count: a book error's id comes from its words, not the next count",
+          re.search(r"- \*\*book-error\*\* F-2026-10-27-\d{6} · ", part_text) is not None)
     cq = open(os.path.join(work, "findings", "code-quality.md")).read()
     check("a code-quality finding goes to code-quality.md", "copy the same Delete button" in cq)
     many = [dict(judged[2], id=f"q{i}", code_does=f"Copy number {i}.") for i in range(40)]
@@ -384,6 +385,29 @@ def test_close_findings():
     check("planted: an id that is not in the folder is refused", got3["refused"][0]["why"].startswith("no open finding"))
     got4 = cl.close(fdir, {"F-2026-10-01-1": "TB-7"}, "2026-10-28", repo, {"TB-7"})
     check("planted: an already closed finding is not found again", got4["refused"][0]["why"].startswith("no open finding"))
+
+
+def test_close_findings_id_on_two_open_bullets():
+    cl = load("close_findings")
+    work = nightly_work()
+    fdir = os.path.join(work, "findings")
+    a, b = os.path.join(fdir, "part-1-a.md"), os.path.join(fdir, "part-2-b.md")
+    with open(a, "w") as fh:
+        fh.write("- **bug** F-2026-10-01-1 · The wrong finding.\n")
+    with open(b, "w") as fh:
+        fh.write("- **bug** F-2026-10-01-1 · The finding that was fixed.\n")
+    repo, sha = git_repo_with_commit("Fix it (F-2026-10-01-1)")
+    got = cl.close(fdir, {"F-2026-10-01-1": sha}, "2026-10-28", repo, set())
+    check("planted id-on-two-open-bullets: the close is refused and names both files",
+          got["closed"] == [] and "part-1-a.md" in got["refused"][0]["why"] and "part-2-b.md" in got["refused"][0]["why"])
+    check("planted id-on-two-open-bullets: the wrong finding stays open",
+          "F-2026-10-01-1" in open(a).read() and not os.path.exists(os.path.join(fdir, "closed", "part-1-a.md")))
+    os.remove(b)
+    os.makedirs(os.path.join(fdir, "closed"), exist_ok=True)
+    with open(os.path.join(fdir, "closed", "part-2-b.md"), "w") as fh:
+        fh.write("- **bug** F-2026-10-01-1 · The finding that was fixed. (closed 2026-10-20: TB-1)\n")
+    got = cl.close(fdir, {"F-2026-10-01-1": sha}, "2026-10-28", repo, set())
+    check("a twin already in closed/ does not stop the close of the one open bullet", got["closed"] == ["F-2026-10-01-1"])
 
 
 def test_close_findings_whole_word():

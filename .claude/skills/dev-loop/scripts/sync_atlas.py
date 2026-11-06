@@ -42,6 +42,9 @@ Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`):
   A slice that waits on an open one-way question (`waits_on` in slices_for.py's output) is filed as
   Awaiting Customer, and its body has a "Waits on the PM" section that lists the questions. A slice in
   `too_big` is never filed: each command prints it on stderr with the reason (`common.too_big_words`).
+  A slice whose rows name no feature is in no feature's plan. So `plan-feature` refuses while any
+  exists, and names its rows (the list scan-gaps check R3 prints). `--no-feature-group "<name>"`
+  files them instead, under one ticket by that name (Book id `no-feature`).
 
 Atlas -> book (`decision`):
     python3 sync_atlas.py decision --book <book> --slice <slice-id> --question q.<id> \
@@ -911,12 +914,14 @@ def feature_label(feature):
 
 
 def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
-                       titles, update=False, book=None, rewrite=()):
+                       titles, update=False, book=None, group_title=None, rewrite=()):
     """{"creates": [...], "updates": [...], "text_changes": [...]} for one feature page: the feature ticket, and one work
     ticket per slice under it, titled `Feature | Scope | Screen › Control | What` (`ticket_title`).
     A ticket is matched by its Book id field (the feature id, or `slice.<id>`), so a rerun updates.
     A new feature ticket gets a priority from how many of its work tickets are urgent
     (`feature_priority`); a rerun leaves an existing one alone.
+    With `group_title`, `feature` is `common.NO_FEATURE`: one group ticket by that title holds the
+    slices whose rows name no feature, with no Feature option, owners or targets.
     Refuses (ShapeError) while any slice has no good title in `titles`, and names them."""
     missing = titles_todo(result["slices"], gaps_by_id, titles)
     if missing:
@@ -925,7 +930,8 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
                          + ". Run `sync_atlas.py titles --todo` and write them first")
     by_book_id = {common.ticket_book_id(r): r for r in existing_rows if common.ticket_book_id(r)}
     watchers = common.atlas_setting("ATLAS_WATCHERS")
-    label = common.ATLAS_FEATURE_OPTION.get(feature)
+    label = None if group_title else common.ATLAS_FEATURE_OPTION.get(feature)
+    name = group_title or feature_label(feature)
     creates, updates, text_changes = [], [], []
 
     def file(want, book_id, parent, assignees):
@@ -946,11 +952,12 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
 
     rows_of = {s["slice"]: [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id] for s in result["slices"]}
     all_rows = [r for rs in rows_of.values() for r in rs]
-    owners = common.assignees_for([{"feature": feature}])
+    owners = [] if group_title else common.assignees_for([{"feature": feature}])
     top = {
         "project": project_id,
-        "title": feature_label(feature),
-        "description": tree_parent_description(result["slices"], titles, common.feature_targets(book, feature)),
+        "title": name,
+        "description": tree_parent_description(result["slices"], titles,
+                                               () if group_title else common.feature_targets(book, feature)),
         "customFields": _fields(ATLAS_BOOK_ID_FIELD=feature, ATLAS_FEATURE_FIELD=label,
                                 ATLAS_AREA_FIELD=common.area_option_for(all_rows)),
     }
@@ -964,7 +971,7 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
         status_key = common.status_for_slice(s["needs_pm"])
         want = {
             "project": project_id,
-            "title": ticket_title(label or feature_label(feature), common.feature_of(rows),
+            "title": ticket_title(label or name, common.feature_of(rows),
                                   where_for(rows, book), titles[s["slice"]]),
             "description": slice_description(feature, s, gaps_by_id, book=book, plain=True),
             "priority": common.ticket_priority(s.get("level", "main"), s["severity"]),
@@ -1539,10 +1546,27 @@ def read_titles(path):
     return read_json(path) if os.path.isfile(path) else {}
 
 
-def feature_result(args):
+def feature_result(args, feature=None):
+    """The slices of one feature page, or with `common.NO_FEATURE` the slices whose rows name none."""
+    feature = feature or args.feature
     slices_for = __import__("slices_for")
-    return say_too_big(slices_for.to_result(args.feature, common.slices_in_feature(args.work, args.feature),
-                                            book=args.book))
+    grouped = (common.slices_with_no_feature(args.work) if feature == common.NO_FEATURE
+               else common.slices_in_feature(args.work, feature))
+    return say_too_big(slices_for.to_result(feature, grouped, book=args.book))
+
+
+def no_feature_refusal(work):
+    """The refusal text while some slices' rows name no feature, or None. A per-feature plan never
+    visits those slices, so without this they would get no ticket and nobody would know."""
+    lost = common.slices_with_no_feature(work)
+    if not lost:
+        return None
+    rows = sorted(r["id"] for rs in lost.values() for r in rs)
+    return (f"{len(rows)} confirmed gap row(s) in {len(lost)} slice(s) name no feature, so no feature plan "
+            "files them (scan-gaps check R3 lists them): " + ", ".join(rows[:10])
+            + (f", and {len(rows) - 10} more" if len(rows) > 10 else "")
+            + ". Confirm them again with scan-gaps to give each a feature, or pass "
+              "--no-feature-group \"<name>\" to file them under one ticket by that name")
 
 
 def say_too_big(result):
@@ -1559,12 +1583,21 @@ def cmd_plan_feature(args):
         sys.exit("refused: product-book.json names what the tracker does not hold now. Fix the settings "
                  "(SETTINGS.md), then plan again:\n  " + "\n  ".join(not_live))
     existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
+    refusal = no_feature_refusal(args.work)
+    if refusal and not args.no_feature_group:
+        sys.exit(f"refused: {refusal}")
     gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work)}
+    titles = read_titles(titles_path(args))
     try:
         plan = plan_feature_calls(args.feature, feature_result(args), existing, args.project_id,
                                   args.idempotency_prefix or f"feature:{args.feature}", gaps_by_id,
-                                  read_titles(titles_path(args)), update=args.update, book=args.book,
-                                  rewrite=keys_named(args.rewrite))
+                                  titles, update=args.update, book=args.book, rewrite=keys_named(args.rewrite))
+        if refusal:
+            group = plan_feature_calls(common.NO_FEATURE, feature_result(args, common.NO_FEATURE), existing,
+                                       args.project_id, f"feature:{common.NO_FEATURE}", gaps_by_id, titles,
+                                       update=args.update, book=args.book, group_title=args.no_feature_group,
+                                       rewrite=keys_named(args.rewrite))
+            plan = {k: plan[k] + group[k] for k in ("creates", "updates", "text_changes")}
         say_text_changes(plan["text_changes"])
         print(json.dumps(tree_batches(plan), indent=2))
     except ShapeError as e:
@@ -1629,13 +1662,16 @@ def main():
     f.add_argument("--titles", help="the slice titles file; default <work>/gaps/titles.json")
     f.add_argument("--idempotency-prefix")
     f.add_argument("--update", action="store_true")
+    f.add_argument("--no-feature-group", metavar="NAME",
+                   help="file the slices whose rows name no feature under one ticket by this name, instead "
+                        "of refusing; their titles come from `titles --feature no-feature`")
     f.add_argument("--rewrite", help=REWRITE_HELP)
     f.set_defaults(func=cmd_plan_feature)
 
     ti = sub.add_parser("titles", help="the feature's slices with no good title, or --check the titles file")
     ti.add_argument("--work", required=True)
     ti.add_argument("--book")
-    ti.add_argument("--feature")
+    ti.add_argument("--feature", help="a feature page id, or no-feature for the slices whose rows name none")
     ti.add_argument("--titles")
     ti.add_argument("--check", action="store_true")
     ti.set_defaults(func=cmd_titles)

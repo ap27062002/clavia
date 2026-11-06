@@ -26,7 +26,7 @@ import tempfile
 import join
 
 from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
-                    quote_found, row_problems)
+                    quote_found, row_problems, rows_with_no_feature)
 
 BLANK = ("", "-", "n/a", "unknown")
 
@@ -193,7 +193,7 @@ def run(gaps_path, draft=False):
          join_differs(gaps_path)),
         ("R2", False, r2_name, r2_items),
         ("R3", False, "confirmed rows with no feature key, from before rows named a feature: confirm them again to "
-                      "give each one", [r["id"] for r in conf if "feature" not in r]),
+                      "give each one", rows_with_no_feature(conf)),
         ("R1", False, "source quotes not found again in their file",
          [f"{r['id']}: {why}" for r in conf for why in [quote_found(r.get("source"), alias_map)]
           if why and SRC.fullmatch((r.get("source") or "").strip())]),

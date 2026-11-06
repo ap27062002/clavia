@@ -433,6 +433,14 @@ def test_reconcile_by_feature():
           [d["slice"] for d in report["status_drift"]] == ["slice.label-add"])
     check("planted: another feature's slice is not a row of this feature's report",
           "slice.label-edit" not in [r["slice"] for r in report["rows"]])
+    no_home = [row("f", "task.tag.r.six", "slice.task-tag", None), row("g", "task.pin.r.seven", "slice.task-pin", None)]
+    grouped = reconcile.build_report(None, rows + no_home,
+                                     [{"key": "TB-4", "status": "Done", "customFields": {"Book id": "slice.task-tag"}}],
+                                     {}, feature="no-feature")
+    check(f"planted: --feature no-feature reads the group plan-feature files, its drift and its missing slice "
+          f"(got {grouped['status_drift']}, {grouped['missing_in_atlas']})",
+          [d["slice"] for d in grouped["status_drift"]] == ["slice.task-tag"]
+          and grouped["missing_in_atlas"] == ["slice.task-pin"])
 
 
 def gap(rid, slice_id, level="main", status="confirmed", reason="", feature="feat.tasks.scope.add", book_id=None):

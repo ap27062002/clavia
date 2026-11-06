@@ -128,6 +128,13 @@ def not_ok_skipped(r):
     return [q for q in NOT_OK_QUESTIONS if q not in said]
 
 
+def rows_with_no_feature(rows):
+    """Ids of the confirmed rows with no feature key at all: confirmed before rows named a feature.
+    check.py R3 lists them. A loader that files work one feature at a time reads this same list,
+    so these rows are refused or filed on purpose, never skipped in silence."""
+    return [r["id"] for r in rows if r.get("status") == "confirmed" and "feature" not in r]
+
+
 def row_problems(r):
     """{check id: why} for the checks a row fails on its own fields. check.py's G2, G3, G4,
     G5 and G10 read this, and so does any other skill that writes gap rows."""

@@ -26,7 +26,6 @@ row, or on a "fix:" line under the bullet. There is no cap: every kept finding i
 big night loses nothing. report.json gets each written finding in `findings`, for the PR body.
 """
 import argparse
-import glob
 import importlib.util
 import json
 import os
@@ -55,21 +54,21 @@ def _settings():
     return mod.load()
 
 
-def _next_id(findings_dir, date):
-    """The next free F-<date>-<n> in the whole findings folder."""
-    n = 0
-    for path in glob.glob(os.path.join(findings_dir, "**", "*.md"), recursive=True):
-        with open(path, encoding="utf-8") as fh:
-            n = max([n] + [int(m) for m in re.findall(rf"F-{date}-(\d+)\b", fh.read())])
-    return f"F-{date}-{n + 1}"
+def _add_finding():
+    path = os.path.join(HERE, "..", "..", "..", "scripts", "add_finding.py")
+    spec = importlib.util.spec_from_file_location("pb_add_finding", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def _append(path, line):
-    new = not os.path.exists(path)
-    with open(path, "a", encoding="utf-8") as fh:
-        if new:
-            fh.write(f"# Findings: {os.path.basename(path)[:-3]}\n\n")
-        fh.write(line + "\n")
+ADD_FINDING = _add_finding()
+_append = ADD_FINDING.append
+
+
+def _new_id(findings_dir, date, word, what):
+    """F-<date>-<6 digits> from the finding's own words, free in the whole findings folder."""
+    return ADD_FINDING.new_id(date, word, what, ADD_FINDING.folder_text(findings_dir))
 
 
 def plain_quote(source):
@@ -186,7 +185,7 @@ def route(judged, work, part, date, alias_map, B):
                     line = next(l for l in had.splitlines() if tail in l)
                     out["not_in_book"].append(dict(f, finding_id=re.search(r"F-[\d-]+\d", line).group(0), new=False))
                 continue
-            fid = _next_id(findings_dir, date)
+            fid = _new_id(findings_dir, date, word, tail)
             line = f"- **{word}** {fid} · {tail}"
             if f["route"] == "book-error":
                 line += f"\n  - missed by: {f.get('missed_by', 'unknown')}"

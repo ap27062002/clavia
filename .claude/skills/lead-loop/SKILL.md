@@ -70,7 +70,9 @@ gap list must never reach Atlas.
    --existing <existing.json> --live-fields <live-fields.json>` prints the calls: the feature ticket,
    then one work ticket per slice right under it, titled `Feature | Scope | Screen › Control | What`
    (the scope and the screen are left out when they repeat the feature or no row reaches a screen).
-   It refuses while a slice has no good title.
+   It refuses while a slice has no good title. It also refuses while a slice's rows name no
+   feature, and names them: no feature run would file them. Pass `--no-feature-group "<name>"` to
+   file them under one ticket by that name (their titles: `titles --feature no-feature`).
 3. Read stderr before you send anything. It lists each ticket whose text changes, with the lines lost and added.
    Every new ticket ends with a line that says the version of the book's text, then a **Notes** part. While the
    book's text is that version, nothing is sent, so a line a person wrote anywhere stays. When the book's text
@@ -98,7 +100,8 @@ the report — it never fails the whole run over a sibling skill that is still i
 
 `python3 <plugin>/skills/lead-loop/scripts/reconcile.py --work <work> --feature <feat.x> --atlas-issues issues.json
 --book <book>/ [--book-slices <book>/generated/slices.md] [--check-report check.json]`, with the tickets under
-that feature in `issues.json`. For tickets filed by module, pass `--module <name>` and the tickets under its parent.
+that feature in `issues.json`. For the group `--no-feature-group` files, pass `--feature no-feature`. For tickets
+filed by module, pass `--module <name>` and the tickets under its parent.
 Use the shape stage 2 filed in: both ask filing's own code which slices belong to the run. Builds one
 row per ticket (write-prd `levels.ticket_slices`, the same answer filing reads; a `<slice>-edge` ticket is matched to its slice's edge rows): the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
 status (`unchecked` when none matches), and the book's own slice row (`unchecked` when

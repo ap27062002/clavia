@@ -35,7 +35,7 @@ Then:
 4. **A check in a skill this run may not edit.** In the second run 9 checks were meant for skills the run could not change, and WB03 could never pass. Write the row with `becomes` `check`, `new id` the check id you propose, and `where` and `test` both `proposed: <skill>` (a folder under `skills/`). WB03 accepts it; R2 lists it for that skill's owner, and review-pack shows it. Pick a proof instead when a proof can catch the same bug.
 5. **One bug, one row.** A failed proof's bug lives in `bugs.md` and in its `proof-results.md` fail row's `bug` cell under the same `bug.` id. start.py lists it once, as `fail:<proof id>`. If one bug teaches two things, make both, but write the strongest in section 2 and the other in your notes.
 5. **A failed proof is still a bug.** The proof caught it, so do not answer "proof" with the same proof id. Ask why the build or the setup was wrong. That cause is the bug.
-6. **Add it to `<work>/findings/<part>.md`**, the file for the book part it belongs to, as one bullet with a new `F-<date>-<n>` id (shape in `<work>/findings/README.md`). Do this if it is a bug in the app, not in a skill, and it is not there yet.
+6. **Add it to `<work>/findings/<part>.md`**, the file for the book part it belongs to, as one bullet, with `python3 <plugin>/scripts/add_finding.py` (it makes the id; shape in `<work>/findings/README.md`). Do this if it is a bug in the app, not in a skill, and it is not there yet.
 7. **Add new ids to the change note**: a row in its rows table, and the id under `added` in its change block.
 
 ## 4. Thinking examples
