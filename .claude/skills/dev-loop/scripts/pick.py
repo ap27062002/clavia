@@ -56,7 +56,9 @@ reason listed, so a ticket is never half-entered into a batch (some rows grouped
 silently dropped). A ticket with zero gap rows for its slice, or a bad Book id, also goes to
 `ungrouped`. So does a ticket with a row on an automation that another person's In Dev ticket
 also builds (`--in-dev`, rows the caller read from Atlas), naming that ticket: two builds of one
-automation from two versions overwrite each other. The real fix is on the platform (UnifyApps Headless
+automation from two versions overwrite each other. So does a ticket whose rules an open one-way
+question blocks (the PM answers it in /next-step first), and a ticket that reaches more book rules
+than one plan can finish (`levels.py`: `slice_waits_on`, `TICKET_RULES_CAP`). The real fix is on the platform (UnifyApps Headless
 issue #389: refuse a save made from an old version); until then this is the only guard across
 people.
 
@@ -435,7 +437,8 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
     """Every gap row is given one piece of work (`work_for_row`). A ticket enters a group only
     when EVERY one of its rows found a place -- a ticket with even one unplaced row goes to
     `ungrouped` whole, with every row's own reason, rather than some of its rows landing in
-    groups and the rest silently vanishing. `in_dev` maps an automation id to the In Dev
+    groups and the rest silently vanishing. A ticket that waits on the PM or reaches too many book rules
+    (`levels.py`) is held back whole before any row is placed. `in_dev` maps an automation id to the In Dev
     tickets (another person's) that build it; a row on one of those automations holds its ticket
     back too."""
     callables = callables or {}
@@ -461,6 +464,15 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
         rows = levels.slice_rows(gaps_rows(work, statuses), slice_id)
         if not rows:
             ungrouped.append({"ticket": key, "reason": f"no {'/'.join(statuses)} gap rows found for slice {slice_id}"})
+            continue
+
+        waits_on = levels.slice_waits_on(book_text.B, rows)
+        if waits_on:
+            ungrouped.append({"ticket": key, "reason": fix_group_common.waits_words(waits_on)})
+            continue
+        reached = len(levels.slice_rules(book_text.B, rows))
+        if reached > levels.TICKET_RULES_CAP:
+            ungrouped.append({"ticket": key, "reason": fix_group_common.too_big_words(reached)})
             continue
 
         placements = []   # (work, key, automation, action_id, row) for every placeable row

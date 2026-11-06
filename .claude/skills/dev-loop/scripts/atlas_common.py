@@ -21,6 +21,7 @@ try:
 except ImportError:  # pragma: no cover -- write-prd not beside this skill
     _id_shape = None
 import levels  # noqa: E402  (write-prd's levels.py: a gap's level and the ticket each row goes to)
+import parse as book_parse  # noqa: E402  (write-prd's parse.py: the book's targets)
 
 DOOR_SEVERITIES = {"law", "one-way-door", "privacy", "part-way"}
 NORMAL_SEVERITY = "normal"
@@ -321,8 +322,20 @@ def ticket_priority(level, severity):
 
 
 def slice_needs_pm(gap_rows):
-    """A slice needs a PM answer when any of its gaps has a door severity."""
+    """A gap row's own severity says the slice needs a PM answer when it is a door severity.
+    slices_for.py also holds a slice back for an open one-way question in the book (levels.slice_waits_on)."""
     return any(r.get("severity") in DOOR_SEVERITIES for r in gap_rows)
+
+
+def too_big_words(rules):
+    """Why a ticket is not filed or picked: it reaches more book rules than levels.TICKET_RULES_CAP."""
+    return (f"too big: reaches {rules} book rules, at most {levels.TICKET_RULES_CAP}. "
+            "/next-step's split step splits its action into one action per trigger (check R39).")
+
+
+def waits_words(question_ids):
+    """Why a ticket is not picked: one-way questions that block its rules are still open."""
+    return f"waits on the PM: {', '.join(question_ids)}. The PM answers them in /next-step first."
 
 
 def slice_severity(gap_rows):
@@ -384,6 +397,36 @@ def category_for(gap_rows):
 def feature_page(feature_id):
     """`feat.emails` for `feat.emails.scope.snippets`: the feature page a scope row sits on."""
     return (feature_id or "").split(".scope.")[0] or None
+
+
+_BOOKS = {}
+
+
+def parsed_book(book):
+    """The book, read once per run by write-prd's parse.py."""
+    if book not in _BOOKS:
+        _BOOKS[book] = book_parse.parse(book)
+    return _BOOKS[book]
+
+
+def feature_targets(book, feature):
+    """[(target id, its row in the Targets table)] for each target the feature's page names under
+    "5. Targets". `feature` is a feature page id or a scope row on it. The book is read once per run,
+    by write-prd's parse.py. [] with no book, no feature, or a feature page that names no target."""
+    page = feature_page(feature)
+    if not book or not page or not os.path.isdir(book):
+        return []
+    B = parsed_book(book)
+    return [(t, B["targets"][t]) for t in dict.fromkeys(B["feature_targets"].get(page, [])) if t in B["targets"]]
+
+
+def target_lines(targets, plain=False):
+    """One line per target: what it promises and its number. `plain` leaves the id out."""
+    out = []
+    for tid, r in targets:
+        said = f"{r.get('target', '').strip()}: {r.get('number and unit', '').strip()}"
+        out.append(f"- {said}" if plain else f"- `{tid}`: {said}")
+    return out
 
 
 def assignees_for(gap_rows):

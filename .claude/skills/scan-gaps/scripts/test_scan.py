@@ -406,6 +406,7 @@ def main():
     test_not_ok_answers()
     test_slice_feature()
     test_no_code()
+    test_list_matches_join()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -1758,6 +1759,69 @@ def test_no_code():
         expect(got.get("missing-action:invoice.void.r.only-open", {}).get("level") == "edge"
                and got["missing-action:invoice.void.r.only-open"]["status"] == "candidate",
                "with code too, a missing action's edge rule is a row of its own, for a confirm agent", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_list_matches_join():
+    """A gap list built by join.py was edited by hand: a row closed in gaps.json, not in done/.
+    The next join quietly opens it again. G14 runs the join into a temp folder and blocks the
+    difference, naming the row; a list equal to the join's output passes, and a close made in
+    done/ and joined passes."""
+    tmp, book, built, inv, gaps, find_cmd = fresh_book()
+    try:
+        add_void_page(book)
+        code, out = run(*find_cmd)
+        gaps_json = os.path.join(gaps, "gaps.json")
+        with open(gaps_json) as fh:
+            joined = json.load(fh)
+        void = "missing-action:invoice.void"
+        expect(any(r["id"] == void for r in joined["rows"]), "the sample gap list has the row to close", out)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 0 and check_line(out, "G14") == 0, "G14 passes a gap list equal to join.py's output", out)
+
+        closed = "fixed: closed by hand (2026-01-02)"
+        with open(gaps_json, "w") as fh:
+            json.dump(dict(joined, rows=[dict(r, status="dropped", reason=closed) if r["id"] == void else r
+                                         for r in joined["rows"]]), fh, indent=1)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 1 and check_line(out, "G14") == 1 and f"{void}: status 'dropped' in gaps.json" in out,
+               "planted: a row closed by hand in gaps.json is blocked by G14, which names the row", out)
+
+        with open(gaps_json, "w") as fh:
+            json.dump(dict(joined, rows=[dict(r, status="closed") if r["id"] == void else r
+                                         for r in joined["rows"]]), fh, indent=1)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 1 and check_line(out, "G8") == 1 and check_line(out, "G14") == 1,
+               "planted: a made-up status written by hand is blocked by G8 and G14", out)
+
+        with open(gaps_json, "w") as fh:
+            json.dump(dict(joined, rows=joined["rows"] + [dict(joined["rows"][0], id="missing-action:by-hand")]),
+                      fh, indent=1)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 1 and "missing-action:by-hand: in gaps.json, but join.py does not make it" in out,
+               "planted: a row added by hand to gaps.json is blocked by G14", out)
+
+        with open(os.path.join(gaps, "gaps.md"), "a") as fh:
+            fh.write("\nclosed by hand\n")
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 1 and "gaps.md: differs from join.py's output" in out,
+               "planted: gaps.md edited by hand is blocked by G14", out)
+
+        row = next(r for r in joined["rows"] if r["id"] == void)
+        os.makedirs(os.path.join(gaps, "done"), exist_ok=True)
+        with open(os.path.join(gaps, "done", "part-1-billing.json"), "w") as fh:
+            json.dump([dict(row, status="dropped", reason=closed, found_by="a person")], fh, indent=1)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 1 and check_line(out, "G14") >= 1,
+               "planted: a close written in done/ but not joined yet is blocked by G14", out)
+        run("join.py", gaps)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 0 and check_line(out, "G14") == 0 and void in ids(gaps, "dropped"),
+               "a close made in done/ and joined by join.py passes G14", out)
+
+        code, out = run("check.py", os.path.join(gaps, "done", "part-1-billing.json"), "--draft")
+        expect(check_line(out, "G14") == 0, "G14 is not run on one done/<part>.json alone", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

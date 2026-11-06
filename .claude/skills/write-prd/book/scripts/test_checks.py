@@ -134,6 +134,8 @@ None: a read moves nobody.
 | project.list.k.time | time | n/a: nothing waits for a clock |
 | project.list.k.empty-input | empty-input | n/a: the list takes no input |
 | project.list.k.deleted-link | deleted-link | n/a: a deleted project is not in the list |
+| project.list.k.read-cap | read-cap | n/a: a workspace holds at most 200 projects, and the list reads them all in one read |
+| project.list.k.server-check | server-check | project.r.who-may |
 {scope}
 ## 7. Screen text that must match
 None: the list promises nothing.
@@ -326,6 +328,17 @@ DEC_TWO = ("NEW:decisions/dec.2026-01-16.reminder-twice.md",
            "date: 2026-01-16\nanswers: []\nchanges: [task.remind.r.send-once]\nmay_change_if: people often miss due dates\n```\n\n"
            "## 3. Why\nIn the first trial, most people turned daily emails off within a week.\n", None)
 
+# a newer decision replaces the first one, and the rule it changes now names the newer one
+DEC_REPLACES = ("NEW:decisions/dec.2026-01-25.reminder-once-again.md",
+                "---\nid: dec.2026-01-25.reminder-once-again\nkind: decision\ntitle: Still one reminder per task\n"
+                "status: agreed\n---\n\n# Still one reminder per task\n\n## 1. Question\nShould the reminder rule change?\n\n"
+                "## 2. Choice\n\n```decision\nid: dec.2026-01-25.reminder-once-again\nquestion: Should the reminder rule change?\n"
+                "options: [no; yes]\nchosen: no\nreason: the second trial saw the same\ndoor: two-way\n"
+                "decided_by: product owner\ndate: 2026-01-25\nanswers: []\nchanges: [task.remind.r.send-once]\n"
+                "replaces: [dec.2026-01-15.reminder-once]\nmay_change_if: people often miss due dates\n```\n\n"
+                "## 3. Why\nThe second trial showed the first choice still holds.\n", None)
+RULE_TO_NEW = (T + "remind.md", "decision: dec.2026-01-15.reminder-once\n", "decision: dec.2026-01-25.reminder-once-again\n")
+
 FALSE_START = ("INVENTORY-SET", "actions", ("task.complete", "started_from",
                                             [{"kind": "screen", "ref": "screen.project-list.archive", "source": "x:1 \"y\""}]))
 DROP_FALSE_START = (T + "complete.md", "started_from: [screen.task-board.mark-done]\n",
@@ -343,6 +356,13 @@ CANCEL_BLOCK = "examples: [task.complete.x.reminder-cancelled]\nproofs: []\n"
 def note_remembers(text):
     return (T + "complete.md", CANCEL_BLOCK, CANCEL_BLOCK + "remembers: " + text + "\n")
 GOALS = "part-0-front/goals-duties-cost.md"
+BOARD_TARGET = ("| target.board-one-read | The task board reads its cards in one call | at most 1 call per load | count the "
+                "calls the board makes when it opens | n/a: no proof yet | n/a: no code yet |\n")
+FEATURE_TASKS = "part-1-work/feature-tasks.md"
+TASKS_LOAD = "load: n/a: one project's team is small, and the board reads one project at a time\n"
+AT_ONCE_TARGET = ("| target.tasks-at-once | One board stays usable while its whole team works in it | 20 people at once, "
+                  "500 task writes a day | 20 test members write 500 tasks in a day; each write reads back | n/a: no proof yet | "
+                  "n/a: no code yet |\n")
 DONE = ("DONE", None, None)                     # run the checks with --done; the count must rise above the clean book's
 
 # who confirms a fact: the PM answer file and the request file sit outside the book, in fixtures/sample-src/pm
@@ -364,6 +384,9 @@ FAULTS.update({
     "K67": [(P + "archive.md", '  - app:server/projects.py "cancelled"\n' + PM_SOURCES,
              '  - proto:src/projects.js "Archive project"\n')],
     "K53": [(P + "archive.md", "| task.l.project | keep |", "| task.l.project | block |")],
+    # #156: an agent told to decide for a person took the recommended option on a one-way door
+    "K84": [(DEC_PATH, "door: two-way\ndecided_by: product owner\n",
+             "door: one-way\ndecided_by: product owner (delegated in chat 2026-01-15); step: recommended\n")],
     "D1": [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nlevel: edge\nwho: product owner\nstatus: answered"),
            (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
             "answer: yes, one email may still go")],
@@ -443,6 +466,12 @@ FAULTS.update({
     "K72": [(SC, "| screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |\n", "")],
     # #112: 'show the note only when the task changes', and nothing names what remembers the old task
     "K80": [NOTE_ONCE],
+    # a screen with no speed row: nothing in the book says what one load may cost
+    "K83": [("screens/index.md", "| screen.task-board.k.speed | speed | n/a: one read returns every task of one project |\n", "")],
+    # who-may is answered, and nothing says the server checks it: a hidden button is the only guard
+    "K82": [(T + "create.md", "| task.create.k.server-check | server-check | project.r.who-may |\n", "")],
+    # a feature that never says how many people use it at once: the design is picked before anyone asks
+    "K86": [(FEATURE_TASKS, TASKS_LOAD, "")],
     # a target with no number: no proof row can fail it
     "K81": [(GOALS, "| within 5 minutes |", "| soon after it is due |")],
     # one label, two states
@@ -491,7 +520,37 @@ CW_TASK = "| task.complete.k.changed-while-open | changed-while-open | n/a: the 
 IB_TASK = "| task.complete.k.input-while-busy | input-while-busy | n/a: Mark done turns off until the call ends |\n"
 IB_ARCHIVE = "| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |\n"
 
+FAULTS.update({
+    # the rule names the newer decision, and the page's front matter still cites the replaced one
+    "K85": [DEC_REPLACES, RULE_TO_NEW,
+            (T + "remind.md", "title: Send a task reminder\n", "title: Send a task reminder (dec.2026-01-15.reminder-once)\n")],
+})
+
 EXTRA_FAULTS = [
+    ("K86", "a feature's load names an edge question, so a feature at depth small never asks it",
+     [(FEATURE_TASKS, TASKS_LOAD, "load: [q.remind-retry]\n")]),
+    ("K86", "a feature's load names a target its own '5. Targets' does not list, so no proof row is asked",
+     [(GOALS, "| target.remind-on-time |", BOARD_TARGET + "| target.remind-on-time |"),
+      (FEATURE_TASKS, TASKS_LOAD, "load: [target.board-one-read]\n")]),
+    ("K86", "a feature's cost names something that is not a target, a Cost row, a question or n/a: reason",
+     [(FEATURE_TASKS, "cost: [cost.email]", "cost: cheap")]),
+    ("K85", "the thing's about page overview still cites the replaced decision",
+     [DEC_REPLACES, RULE_TO_NEW,
+      (T + "00-about.md", "gets one reminder email when that date comes.",
+       "gets one reminder email when that date comes (see dec.2026-01-15.reminder-once).")]),
+    ("K83", "a speed row names something that is not a target",
+     [("screens/index.md", "| speed | n/a: one read returns every task of one project |", "| speed | fast enough |")]),
+    ("K83", "a speed row names a target no feature page names, so the proofs step never asks it a row",
+     [(GOALS, "| target.remind-on-time |", BOARD_TARGET + "| target.remind-on-time |"),
+      ("screens/index.md", "| speed | n/a: one read returns every task of one project |", "| speed | target.board-one-read |")]),
+    ("K82", "a write whose 'reads' names a thing never says where its read stops (read-cap)",
+     [(T + "remind.md", "| task.remind.k.read-cap | read-cap | n/a: the job reads the one project of each due task by its id |\n", "")]),
+    ("K82", "a read action never says where its read stops (read-cap)",
+     [(L + "delete.md", "verb: delete", "verb: read"),
+      (L + "delete.md", "| label.delete.k.read-cap | read-cap | n/a: the delete clears the tag with one update by label id; no read returns rows |\n", "")]),
+    ("K26", "a read-cap row names something that is not a rule, example, question or n/a: reason",
+     [(T + "create.md", "| read-cap | n/a: the label picker reads the labels of one project, and a project holds at most 50 labels |",
+       "| read-cap | 50 labels |")]),
     ("K79", "a rule names a level that is not main or edge",
      [(P + "archive.md", "states: [task.s.reminder-due]\nlevel: edge\n", "states: [task.s.reminder-due]\nlevel: later\n")]),
     ("K78", "an action names a scope row no feature page has",
@@ -598,6 +657,12 @@ EXTRA_FAULTS = [
       (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
        "answer: yes, one email may still go (decided in dec.2026-01-15.reminder-once)"),
       (DEC_PATH, "decided_by: product owner\n", "decided_by: agent (write-prd)\n")]),
+    ("D1", "a one-way door answered by an agent's pick for a person (a delegated decision)",
+     [DONE, (P + "archive.md", ARCHIVE_Q, "door: one-way\nlevel: edge\nwho: product owner\nstatus: answered"),
+      (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
+       "answer: yes, one email may still go (decided in dec.2026-01-15.reminder-once)"),
+      (DEC_PATH, "decided_by: product owner\n",
+       "decided_by: product owner (delegated in chat 2026-01-15); step: recommended\n")]),
 
     # #864: a change note that has not been started at all (every added row still missing) is
     # not a defect -- CHANGE_NOTE itself is exactly that, in the clean book, and must stay
@@ -672,8 +737,23 @@ EXTRA_FAULTS = [
       (T + "create.md", "| task.create.k.same-time |", PART_DONE_TASK + "| task.create.k.same-time |")]),
 ]
 
+def extra_rules(n, level=""):
+    """n more rule blocks on task.remind (it holds 2 main rules), put in front of its first rule.
+    A level of edge makes them edge rules."""
+    out = ""
+    for i in range(n):
+        rid = f"task.remind.r.extra-{level or 'main'}-{i}"
+        out += (f"#### {rid} · Extra rule {i}\n**When** the job runs, **the system shall** do one more thing.\n\n"
+                f"```rule\nid: {rid}\nears: event\nuses: [task.f.reminder-state]\ncases: [outside]\n"
+                f"states: [task.s.reminder-due]\n" + (f"level: {level}\n" if level else "") +
+                "status: decided\ndecision: none\nquestions: []\nexamples: []\nproofs: []\n"
+                "sources:\n  - app:server/reminders.py \"sent\"\n```\n\n")
+    return [(T + "remind.md", "#### task.remind.r.send-once ·", out + "#### task.remind.r.send-once ·")]
+
+
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
 REPORT_FAULTS = [
+    ("R39", "an action with 11 main rules, one more than a ticket may reach", extra_rules(9)),
     ("R35", "an action page with no reads key", [(T + "remind.md", "reads: [project]\n", "")]),
     ("R36", "an important reader whose inputs are all changes",
      [(L + "delete.md", "reads: [task]\n", "reads: []\nstarted_by: [project.archive, task.remind]\n")]),
@@ -684,6 +764,8 @@ REPORT_FAULTS = [
     ("R18", "chosen is cut short of its option",
      [(DEC, "options: [one reminder; one reminder each day until done]\nchosen: one reminder\n",
        "options: [one reminder, then stop; one reminder each day until done]\nchosen: one reminder\n")]),
+    ("R38", "two decisions of one day change the same row",
+     [(DEC_TWO[0], DEC_TWO[1].replace("date: 2026-01-16", "date: 2026-01-15"), None)]),
     ("R19", "a delegated decision does not say which step picked the option",
      [(DEC, "decided_by: product owner\n", "decided_by: product owner (delegated in chat 2026-01-15)\n")]),
     ("R19", "a delegated decision names a step that is not on the list",
@@ -725,10 +807,22 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("K86: a feature's load names a target listed under its own '5. Targets'",
+     [(GOALS, "| target.remind-on-time |", AT_ONCE_TARGET + "| target.remind-on-time |"),
+      (FEATURE_TASKS, "| target.remind-on-time | reminders", "| target.tasks-at-once | a whole team works on one board |\n| target.remind-on-time | reminders"),
+      (FEATURE_TASKS, TASKS_LOAD, "load: [target.tasks-at-once]\n")], []),
+    ("K86: a feature's load and cost may each name a main question that asks the number",
+     [(FEATURE_TASKS, TASKS_LOAD + "cost: [cost.email]", "load: [q.project-restore]\ncost: [q.project-restore]")], []),
+    ("K85: a decision replaces an older one, and every live page cites only the newer one",
+     [DEC_REPLACES, RULE_TO_NEW], ["R16", "R17", "R27"]),
     ("a request file quotes the words in a summary table too: the plain line with who: and date: still counts",
      [(REQUEST_FILE, "Archiving a project must stop its reminders.\n",
        "Archiving a project must stop its reminders.\n\n| # | what | said |\n|---|---|---|\n"
        "| 1 | archive | Archiving a project must stop its reminders. |\n")], []),
+    ("K83: a screen's speed row names a target that its feature page names",
+     [(GOALS, "| target.remind-on-time |", BOARD_TARGET + "| target.remind-on-time |"),
+      ("part-1-work/feature-tasks.md", "| target.remind-on-time | reminders", "| target.board-one-read | the board is the page people open most |\n| target.remind-on-time | reminders"),
+      ("screens/index.md", "| speed | n/a: one read returns every task of one project |", "| speed | target.board-one-read |")], []),
     ("K81: a target's number may have a decimal point and a unit with no space",
      [(GOALS, "| within 5 minutes |", "| within 4.5min |")], []),
     ("K81: a target whose number is not known yet says unknown and names the question that asks it",
@@ -797,6 +891,12 @@ PASSES = [
      [(T + "00-about.md", "| task.f.title | yes: the row keeps", "| task.f.title (dec.2026-01-15.reminder-once) | yes: the row keeps")], []),
     ("a book with no journeys page: J1 to J4 find nothing, so an old book does not fail (R37 lists it)",
      [NO_JOURNEYS], []),
+    ("K84: a person's decision on a one-way door passes",
+     [(DEC, "door: two-way\ndecided_by: product owner\n", "door: one-way\ndecided_by: Priya (product manager)\n")], ["K84"]),
+    ("K84: an agent's pick for a person on a two-way door passes",
+     [(DEC, "decided_by: product owner\n", "decided_by: product owner (delegated in chat 2026-01-15); step: recommended\n")],
+     ["K84"]),
+    ("R38: two decisions on one row on different days are not listed", [DEC_TWO], ["R38"]),
     ("a delegated decision names the step that picked it",
      [(DEC, "decided_by: product owner\n", "decided_by: product owner (delegated in chat 2026-01-15); step: recommended\n")], ["R19"]),
     ("options split on ' | ' when an option holds ';', and a note in brackets does not split",
@@ -1221,6 +1321,67 @@ def test_levels():
     return errs
 
 
+def reached_by(B, rows):
+    """(rules a ticket of these gap rows reaches, questions it waits on), as the ticket scripts ask levels.py."""
+    import levels
+    return levels.slice_rules(B, rows), levels.slice_waits_on(B, rows)
+
+
+def test_ticket_rules():
+    """levels.py: a missing-action row reaches its action's main rules (11 is too big, 10 is not, edge
+    rules do not count), and a ticket waits only on a one-way question nobody answered that is open for its feature."""
+    import levels
+    errs = []
+    action_row = [{"kind": "missing-action", "book_id": "task.remind"}]
+    cap = levels.TICKET_RULES_CAP
+    sized = [("10 main rules fit one ticket", extra_rules(cap - 2), False),
+             ("11 main rules are too big", extra_rules(cap - 1), True),
+             ("edge rules do not count", extra_rules(cap - 2) + extra_rules(5, "edge"), False)]
+    for name, faults, too_big in sized:
+        tmp, book, inv = copy_book()
+        try:
+            err = apply("rules", book, inv, faults)
+            if err:
+                errs.append(err)
+                continue
+            n = len(reached_by(parse(book), action_row)[0])
+            r39 = check.run(book, inv, build_check=False)["R39"]["items"]
+            ok = (n > cap) == too_big and bool(r39) == too_big
+            print(f"rules {'ok' if ok else 'FAILED'}   {name} ({n} reached)")
+            if not ok:
+                errs.append(f"ticket rules: {name}: {n} reached, R39 = {r39}")
+        finally:
+            shutil.rmtree(tmp)
+
+    Q = T + "remind.md"
+    one_way = (Q, "door: two-way\nlevel: edge\n", "door: one-way\nlevel: main\n")
+    answered = (Q, "status: open\nanswer: none", "status: answered\nanswer: try again")
+    action = {"kind": "missing-action", "book_id": "task.remind"}
+    rule = {"kind": "rule-differs", "book_id": "task.remind.r.mail-fails"}
+    waits = [("a main one-way question that is open: the rule waits", [one_way], rule, True),
+             ("the same question, reached through its action's missing-action row", [one_way], action, True),
+             ("a two-way question does not wait", [(Q, "level: edge\n", "level: main\n")], rule, False),
+             ("an edge one-way question on a feature at depth full waits", [(Q, "door: two-way\n", "door: one-way\n")], rule, True),
+             ("an edge one-way question on a feature at depth small does not wait",
+              [(L + "00-about.md", LABEL_Q, LABEL_Q.replace("two-way", "one-way"))],
+              {"kind": "rule-differs", "book_id": "label.l.source"}, False),
+             ("an answered one-way question does not wait", [one_way, answered], rule, False)]
+    for name, faults, row, want in waits:
+        tmp, book, inv = copy_book()
+        try:
+            err = apply("waits", book, inv, faults)
+            if err:
+                errs.append(err)
+                continue
+            got = reached_by(parse(book), [row])[1]
+            print(f"waits {'ok' if bool(got) == want else 'FAILED'}   {name}")
+            if bool(got) != want:
+                errs.append(f"ticket waits: {name}: waits on {got}")
+        finally:
+            shutil.rmtree(tmp)
+    return errs
+
+
 def test_open_edge():
     """open_edge.py moves a feature from small to full in both places that hold its depth; the book
     still passes, and its edge questions are then open. levels.py says when to ask."""
@@ -1382,6 +1543,7 @@ def main():
     errs += test_narrow_code_change()
     errs += test_only()
     errs += test_levels()
+    errs += test_ticket_rules()
     errs += test_open_edge()
     errs += test_ids_in_cache_safe()
     print()

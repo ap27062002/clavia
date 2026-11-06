@@ -21,7 +21,8 @@ ANSWERS = {"block", "cascade", "clear", "keep", "copy", "old-for-started", "new-
 STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
 CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done", "call-fails",
-              "changed-while-open", "input-while-busy", "scope", "empty-input", "deleted-link"]
+              "changed-while-open", "input-while-busy", "scope", "empty-input", "deleted-link",
+              "read-cap", "server-check"]
 # Two cases asked of every live action page (check.py's K77, not K26, so a book that already lists
 # K26 faults as known can list these on their own):
 # "empty-input": what happens when an input is empty, blank or missing (no title, no file, no choice).
@@ -45,6 +46,15 @@ OPEN_SCREEN_CASES = {"changed-while-open", "input-while-busy"}
 # "scope": which caller scope a read reads in (a workspace, a team, an account), and which value
 # when the scope field holds many. Asked of every action whose verb is read.
 READ_ONLY_CASES = {"scope"}
+# Two cases check.py's K82 asks (its own id, not K26, so an app's copy lists them as a new check that warns):
+# "read-cap": the read behind a list or a picker stops at N rows; what the person sees past N (a "load more",
+#   a count that says "500+", a search that reaches the rest), or n/a with why it never reaches N. Asked of an
+#   action whose verb is read, or whose front matter `reads` names a thing. A read that silently stops at a
+#   fixed row count once hid every row past it, and the screen looked complete.
+# "server-check": the who-may answer is checked on the server, not only by hiding a button in the browser.
+#   Asked of an action whose who-may case is answered (not n/a). A call made without the screen skips the browser.
+READ_CAP_CASES = {"read-cap"}
+SERVER_CHECK_CASES = {"server-check"}
 # What a screen works out for itself from what it reads, one row per screen and case (check.py's K72):
 # "figures": every number or total it shows: which rows it counts, which it leaves out, its cap,
 #   and what it shows when a value or its default is missing.
@@ -54,9 +64,14 @@ READ_ONLY_CASES = {"scope"}
 # is opened from a link to one item), "filter-cleared" (what comes back when a filter is cleared),
 # "partly-loaded" (what the loading sign does once some rows are drawn and more are still coming) and
 # "piece-fails" (what each piece shows when its read fails or is refused).
+# "speed" (check.py's K83, its own id): what one load of the screen may cost, as the targets it must meet
+#   (`target.<slug>`, split by ", "), or n/a with why. A screen that only reads has no action page, so its
+#   screen row is the one place in the book that is about it. The target holds the number, so a proof row can
+#   fail it; a count (calls, rows or bytes per load) beats a clock.
 SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared",
-                     "partly-loaded", "piece-fails"]
+                     "partly-loaded", "piece-fails", "speed"]
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
+SPEED_CASES = {"speed"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 # A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.

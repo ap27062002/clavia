@@ -202,6 +202,41 @@ check("a skills update whose new check only warns passes the PR check",
       code == 0 and "blocks on 0 items on main and 0 here" in out)
 
 
+# The gap list step runs scan-gaps' check only on a PR that changes <work>/gaps/. Its check.py stands
+# in for the real one: it fails, as G14 does on a row closed by hand in gaps.json.
+gaps_step = step_script((HERE.parent / "templates/pr-check.yml").read_text(), "The gap list is what join.py builds")
+GAPS_CHECK = ".claude/skills/scan-gaps/scripts/check.py"
+
+
+def run_gaps_step(files):
+    """Run the PR check's gap list step in the sample app, for a PR that writes these files."""
+    with tempfile.TemporaryDirectory() as tmp:
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", tmp]
+        subprocess.run(git + ["init", "-q"], check=True)
+        copy_to_app.write_copy(Path(tmp))
+        base = {"product-book.json": '{"folders": {"book": "prd", "work": "prd-work"}}\n',
+                GAPS_CHECK: "import sys\nprint('G14 block 1 ' + sys.argv[1]); sys.exit(1)\n",
+                "prd/tasks.md": "# Tasks\n", "prd-work/gaps/gaps.json": "{}\n"}
+        for rel, body in base.items():
+            Path(tmp, rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(tmp, rel).write_text(body)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        subprocess.run(git + ["update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        for rel, body in files.items():
+            Path(tmp, rel).write_text(body)
+        subprocess.run(git + ["commit", "-qam", "pr"], check=True)
+        r = subprocess.run(["bash", "-e", "-c", gaps_step], cwd=tmp, capture_output=True, text=True,
+                           env=dict(os.environ, RUNNER_TEMP=tmp + "/runner"))
+        return r.returncode, r.stdout + r.stderr
+
+
+code, out = run_gaps_step({"prd-work/gaps/gaps.json": '{"rows": []}\n'})
+check("PLANTED FAULT caught: a PR that changes the gap list runs the gap list check",
+      code == 1 and "G14 block 1 prd-work/gaps" in out)
+code, out = run_gaps_step({"prd/tasks.md": "# Tasks\nmore\n"})
+check("a PR that does not change the gap list skips the gap list check", code == 0 and "G14" not in out)
+
 # The copy brings the Taskboard book up to the new skills: sources lose their line numbers, and a check
 # that is new to the book and fails it is listed, so it warns. The real check.py runs on the sample book.
 FIXTURES = HERE.parent / "skills/write-prd/book/scripts/fixtures"
@@ -265,25 +300,39 @@ with tempfile.TemporaryDirectory() as tmp:
 merge_step = step_script((HERE.parent / ".github/workflows/copy-to-apps.yml").read_text(), "Merge the PR")
 
 
-def run_merge_step(bucket):
-    """Run the copy Action's merge step with a stand-in gh that reports this product-book check result."""
+def run_merge_step(runs):
+    """Run the copy Action's merge step with a stand-in gh. `runs` is the product-book check's
+    workflow runs on the PR's commit, as GitHub's API returns them, or None for a gh error."""
     with tempfile.TemporaryDirectory() as tmp:
         gh = Path(tmp, "gh")
+        if runs is None:
+            api = 'echo "gh: Resource not accessible by personal access token (HTTP 403)" >&2; exit 1'
+        else:
+            # apply the step's own --jq to the stand-in answer, as gh does
+            api = ('while [ $# -gt 0 ]; do [ "$1" = --jq ] && { jq -r "$2" %s; exit; }; shift; done'
+                   % Path(tmp, "runs.json"))
+            Path(tmp, "runs.json").write_text(json.dumps({"workflow_runs": runs}))
         gh.write_text("#!/bin/sh\necho \"$*\" >> %s/calls\n"
-                      "[ \"$2\" = checks ] && echo %s\nexit 0\n" % (tmp, bucket))
+                      "if [ \"$1\" = api ]; then %s; fi\nexit 0\n" % (tmp, api))
         gh.chmod(0o755)
-        r = subprocess.run(["bash", "-e", "-c", merge_step], capture_output=True, text=True,
+        r = subprocess.run(["bash", "-e", "-c", merge_step], capture_output=True, text=True, timeout=60,
                            env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
-                                    PR="7", REPO="example/taskboard", GH_TOKEN="x"))
+                                    PR="7", SHA="abc123", REPO="example/taskboard", GH_TOKEN="x"))
         calls = Path(tmp, "calls").read_text()
         return r.returncode, "pr merge" in calls, r.stdout + r.stderr
 
 
-code, merged, out = run_merge_step("pass")
-check("the copy PR merges once the app's product-book check passed", code == 0 and merged)
-code, merged, out = run_merge_step("fail")
-check("PLANTED FAULT caught: the copy PR is not merged when the app's product-book check fails",
+passed = {"status": "completed", "conclusion": "success"}
+failed = {"status": "completed", "conclusion": "failure"}
+# the check runs twice on one commit: when the PR opens and when its body is edited
+code, merged, out = run_merge_step([passed, passed])
+check("the copy PR merges once both runs of the app's product-book check passed", code == 0 and merged)
+code, merged, out = run_merge_step([passed, failed])
+check("PLANTED FAULT caught: the copy PR is not merged when one run of the app's product-book check fails",
       code == 1 and not merged and "product-book check failed" in out)
+code, merged, out = run_merge_step(None)
+check("PLANTED FAULT caught: a gh error stops the merge step at once and shows gh's own words",
+      code == 1 and not merged and "HTTP 403" in out and "Actions permission" in out)
 
 print("\nall copy_to_app tests passed" if not errs else "\nFAILED: %s" % errs)
 sys.exit(1 if errs else 0)

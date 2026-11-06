@@ -57,6 +57,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
 | `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. | `build`, before the briefs and after each save |
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
+| `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code, test rows or gap rows names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them) | CI, on every PR |
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. | `build`, before it starts; `test`, after the browser check |
 | `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
@@ -128,7 +129,15 @@ by script, whether this ticket takes the **short path** or the **full line**.
      shape, no send to a real person, and no one already-enrolled person's state — the same
      "door words" `make-decisions/scripts/common.py`'s `DOOR_WORDS` list uses. A text-only fix
      (a changed refusal message) always passes this; a field-shape or ripple change never does.
+  5. no gap row is of kind `access` or `privacy`, whatever its severity,
+  6. no automation the slice changes has 2 or more callers (automations or screen controls) in
+     `<work>/inventory.json`.
 - **full**, otherwise.
+
+Rules 5 and 6 come from the 2026-11-03 UAT run. A workspace filter added to a shared email
+automation (an `access` row marked `normal`) broke every save for 45 minutes. A refusal added to
+the same automation for one caller broke another caller for 10 days. On the first app, rule 6
+moves 171 of 467 short-sized slices to full, and rule 5 moves 22.
 
 A short-path ticket still gets a `today.md` (what the code does now, with sources) — that is
 non-negotiable, because a build must never start from a guess. It skips `cases.md`,
@@ -150,8 +159,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Reads:** the Atlas ticket (`fetch_issue_details`); the slice's book pages; `<work>/gaps/gaps.json`
   for this slice; `tasks.md`/`nebula-brief.md` if they already exist.
 - **Method:**
-  1. Refuse if a PM question is open: ticket status `Awaiting Customer`, or an unanswered
-     `question` block on the slice's book pages (`status: open`, no `answer:`). State which one.
+  1. Refuse if a PM question is open: ticket status `Awaiting Customer`. `pick.py` refuses it too when an
+     open one-way question blocks the slice's rules, and when the slice reaches more than 10 book rules
+     (`levels.py`): the ticket goes to `ungrouped` with the reason. State which one.
   2. Refuse if the book is not ready: run `check.py` on the book; refuse if any blocking count is
      not 0, or the slice's rules are not `decided` or `today` (an `unknown` rule with no answer
      blocks). CLAUDE.md "Nothing is built until the book is ready."
@@ -175,7 +185,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      A group may also hold a row with a frontend source (`is_ui`, `ui_tickets`): the same build
      stage makes that frontend change too, so no row is left without an owner.
   5. If `tasks.md` already exists: read it, confirm every row has a task naming a proof, done.
-  6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py ... --out <slice-dir>/size.json` (always pass `--out`: the
+  6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <work>/gaps/gaps.json --chg <slice-dir>/chg.md --inventory <work>/inventory.json --out <slice-dir>/size.json` (always pass `--out`: the
      saved file is what `check_pick.py`'s P5 checks a plan's own `slice_kind` against, instead of
      trusting an agent's memory of what the script said). **short**: run `check-today` (S1) only — write `today.md` and `chg.md`
      for real, through its own `check.py`, 0 blocking, then `write_short_slice.py` (see "Writes (short path)"). **full**: run check-today through
@@ -229,7 +239,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   - Full line: run `hand-to-nebula` (S6) then `release-to-test` (S7) unchanged.
   - Push the branch; open a **draft PR** with `.github/pull_request_template.md` filled: Book ids
     (the slice id and every rule id touched), "Found by the book, or missed?" (found — name the
-    gap row), proofs linked (the ticket's rows in `<book>/proofs.md`, by id).
+    gap row), proofs linked (the ticket's rows in `<book>/proofs.md`, by id), and "Slice path"
+    with one box ticked:
+    ```
+    ## Slice path
+    - [ ] **short**: size_slice.py said short; S1 ran (today.md, chg.md, size.json)
+    - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)
+    ```
+    Commit that path's files in each slice folder. The PR check (`check_pr_slice.py`, job "slice
+    path") refuses a PR that changes code, test rows or gap rows and names no slice, ticks no path
+    or both, ticks short where `size.json` says full, or lacks a file of the ticked path. The file
+    list is `FILES_BY_PATH` in `size_slice.py`. Full on a short-sized slice is allowed; short on a
+    full-sized one never is.
   - **Deploys follow UnifyApps Headless's own rules.** An automation change only reaches callers after a deploy. When to
     deploy and publish is decided by `ua-change` § Releases, run from `<backend>/` (see `<backend>/CLAUDE.md`).
     If a UnifyApps Headless builder agent refuses to deploy, stop and report; never deploy past its refusal from another agent.

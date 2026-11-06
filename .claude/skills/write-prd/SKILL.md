@@ -319,6 +319,9 @@ normal state of everything in `changes/open/` before anyone picks it up.
 The line names it by its id: the slice's `today.md` says `book_change: chg.<date>.<slug>` (check-today F1).
 Every row the feature needs must be in the book before the line starts: pages, rules, links, ripple rows, and questions answered or decided. check-today F2 refuses a slice whose own change note still adds rows.
 
+**A too-big action is split here,** with one change note per action. Check R39 lists it, and /next-step's split step starts this way for it.
+The old action gets `status: removed`. Each trigger gets its own action page with the rules it needs, and the note names every row it moves. The fresh reviewer (step 5) checks that no rule was lost.
+
 **A book bug from the line is fixed here first,** with one change note. Its change block carries `bug: bug.<slug>`, the id of the bug row, so the line can link both ways. check-today B6 waits for that note before S2.
 
 A removed action keeps its page with `status: removed`. Its id is never reused. Check K13 does not ask what starts a removed page. Its rules get `status: removed` too, or move to the page that now holds them.
@@ -380,8 +383,10 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A write is checked only where it was made, never where it is shown again | 3, found after merge | K76 asks each write rule's example for a `read back:` line |
 | A case answered in one form only: same-time n/a on an action that sends, one half-way rule on an action of 2 writes | 7 in one part, 1 one-way door | K26 refuses same-time n/a when outside is answered; asks `call-fails` beside `part-done` |
 | No action page says what happens on empty input, or when a linked item is already gone | 133 pages in one part, 2 cases each | K77 asks `empty-input` and `deleted-link` of every live action |
+| A list read silently stops at a fixed row count; permission is checked only by hiding a button | 7 of 23 slice bugs in one app were permission checked only in the browser | K82 asks `read-cap` of a read and `server-check` of an action whose who-may is answered |
 | An action names no feature, or 2 or 3, so its tickets have no one place to go | 81 of 536 actions with none, 24 with 2 or 3 | K78 asks each live action for one `feature:` scope row |
 | A rule says "only when X changes" and never says what remembers the old X, or for how long; it acts again on every reload | 1, found after merge | K80 asks `remembers: ..., until ...` |
+| A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |
 | A decision with an empty `changes` list | 246 of 618 | R16 lists; `--done` D2 blocks |
@@ -440,6 +445,8 @@ Return: the pages you wrote, rules by status, open questions, and every id you n
   4. `safest for people's data`: the option that keeps the least personal data, or sends nothing to real people.
   5. `owner rule: <the rule>`: a rule the person gave for a group of questions, like "history keeps ids, not personal values".
   Write it at the end of `decided_by`: `decided_by: project owner (delegated in chat 2026-10-18); step: bug fix`. Report R19 lists a delegated decision with no step. One line copied onto every decision hides which step really chose.
+- **A delegated pick never settles a one-way door.** "Decide these for me" covers two-way doors only. A question whose answer is a one-way door (stored data shape, scope, personal data, permissions, limits, and the rest of the list above) stays open for a person, with its recommended option shown. Check K84 blocks a decision with `door: one-way` whose `decided_by` says `delegat...` or starts with `agent`, and D1 does not count it as a person's answer.
+- **Two decisions on one row in one day can undo each other.** Before you write a decision, read the other decisions of that day. Report R38 lists a row that two or more decisions of one day change.
 - **`chosen` is one whole option**, copied from `options`. Never cut it at a `;` inside an option. When an option holds a `;`, split the list with ` | ` instead. Report R18 lists a `chosen` that is not one whole option.
 
 ### Carrying a decision into the rows
@@ -447,6 +454,8 @@ Return: the pages you wrote, rules by status, open questions, and every id you n
 A decision is done only when every row it changes says the new thing.
 - `changes:` lists every row id the decision changes. An empty list means no row carries it. Report R16 lists those.
 - Each row in `changes` names this decision (a rule's `decision:` key, or the decision id in the row). Report R17 lists a row that still names another decision: it may still say the old thing.
+- **A newer decision that ends an older one says `replaces: [<old decision id>]`.** Its rows name the newer one, and R17 accepts that.
+- **Then search the whole page, not only the rows.** After you carry a decision, search each page in `changes`, and its thing's `00-about.md`, for the old value and for the old decision's id. Look in the front matter, the prose and the conflict table too. List each hit and fix it. Check K85 blocks a live page that still cites a decision another decision `replaces`. Decision pages, change notes and built pages keep their history and are not checked.
 - **Move `blocks:` with the choice.** When an answered question's choice goes into a rule, the rule now holds the choice. Take the rows the question blocked and check each one. Any row that still waits on something gets a new open question. The rule names the decision, not the old question.
 - **Rename an id that names the old bug.** When a rule's text changes to the fix, and its id names the old behaviour (`email.r.sends-twice`), give it a new id that names the fix (`email.r.sends-once`). Put the old id in the page's `old_ids:`, with the new id after an arrow (`old_ids: [email.r.sends-twice -> email.r.sends-once]`). Rows on other pages that still use the old id pass, and report R15 lists them with the new id. A gap row in `<work>/gaps/` that still cites the old id blocks (K74), so it is moved now, not found later by scan-gaps. An `old_ids` value may never be an id that is still defined (check K45).
 - **A removed rule** keeps its block with `status: removed`, so its history stays readable. No live ripple or part-way row may name it (check K08). Move a rule that still holds to the page that now owns it, keeping its id.

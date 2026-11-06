@@ -6,6 +6,8 @@ part: part-2-labels
 depth: small
 status: draft
 actors: [actor.member]
+load: n/a: an import job makes labels, and a person deletes one now and then
+cost: n/a: a delete is one update, with no outside service
 ---
 
 # Labels

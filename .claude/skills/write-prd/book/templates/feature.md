@@ -6,10 +6,15 @@ part: part-<n>-<menu area>
 depth: small
 status: draft
 actors: [actor.<who>]
+load: [target.<feature>-at-once]
+cost: [cost.<what>]
 ---
 <!-- TEMPLATE for part-<n>-<menu area>/feature-<feature>.md. A feature page is thin.
      It never holds a rule, an example, a ripple row or a part-way row (check K32): it points at action ids.
      depth: small | medium | full | unknown. Every section needs its table or a line "None: <reason>".
+     load: how many people use it at once and how many times a day it runs. cost: what one call may cost.
+     Each names targets listed under "5. Targets" (cost may name a Cost row instead), a main question, or
+     n/a: <reason> (check K86). An engineer asks these before the design is picked.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # <Feature name>

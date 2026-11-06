@@ -7,8 +7,12 @@ Exit 0 only when every real behaviour holds AND every planted fault is caught by
 assertion (the test imports the module and calls it directly, in-process, so a planted fault
 is a wrong constant or a wrong branch, not a subprocess exit code).
 """
+import contextlib
+import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -18,6 +22,7 @@ sys.path.insert(0, HERE)
 import atlas_common as common  # noqa: E402
 import slices_for  # noqa: E402
 import sync_atlas  # noqa: E402
+import taskboard_book as tb  # noqa: E402
 
 FIXTURE_WORK = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "work")
 FIXTURE_BOOK = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "book")
@@ -669,6 +674,12 @@ def main():
           [l for l in sync_atlas.how_to_check([{"book_id": "r1"}], "two-examples") if l[0].isdigit()]
           == ["1. When A:", "2. When B:"])
     check("the rule ids sit under Book, last", "Rules: `widget.delete.r.in-use-locks`" in body.split("**Book**")[1])
+    door = {"level": "main", "severity": "one-way-door"}
+    plain = {"level": "main", "severity": "normal"}
+    check("a feature ticket's priority counts its urgent work tickets: 10 urgent, 5 high, 1 medium, 0 low",
+          [sync_atlas.feature_priority([door] * n + [plain] * 3) for n in (10, 5, 1, 0)]
+          == ["urgent", "high", "medium", "low"])
+    check("a new feature ticket is given that priority", top.get("priority") == sync_atlas.feature_priority(tree_result["slices"]))
     check("every ticket in the tree carries the Feature field", all(field(c, "ATLAS_FEATURE_FIELD") == "Widgets"
                                                                       for c in tree["creates"]))
     check("the plan makes 1 feature ticket and one work ticket per slice",
@@ -693,9 +704,47 @@ def main():
                for n, c in enumerate(tree["creates"])]
     again = sync_atlas.plan_feature_calls("feat.widgets", tree_result, as_read, "proj-1", "t", gaps_by_id, titles)
     check("a second run with the tree already filed creates nothing", again["creates"] == [])
+    hand = [dict(r, priority="low") if r["customFields"].get("Book id") == "feat.widgets" else r for r in as_read]
+    rerun = sync_atlas.plan_feature_calls("feat.widgets", tree_result, hand, "proj-1", "t", gaps_by_id, titles)
+    feature_key = next(r["key"] for r in hand if r["customFields"].get("Book id") == "feat.widgets")
+    check("a rerun never resets a feature ticket's priority a person changed",
+          not any(u["issue"] == feature_key and "priority" in u for u in rerun["updates"]))
     check("a title with brackets, an id, code or over 70 characters is refused",
           sync_atlas.title_problems("A list [in use] cannot change") and sync_atlas.title_problems("Fix slice.widget-clone now") and sync_atlas.title_problems("Fix `deleteList` now")
           and sync_atlas.title_problems("x " * 40))
+
+    # ---- targets: a ticket lists the targets of the feature it touches ------------------------
+    tbook = os.path.join(tempfile.mkdtemp(), "book")
+    shutil.copytree(FIXTURE_BOOK, tbook)
+    os.makedirs(os.path.join(tbook, "part-0-front"))
+    with open(os.path.join(tbook, "part-0-front", "goals-duties-cost.md"), "w") as fh:
+        fh.write("---\nid: book.goals-duties-cost\nkind: front\ntitle: Goals\nstatus: draft\n---\n\n## Targets\n\n"
+                 "| id | target | number and unit | measured how | proof | source |\n|---|---|---|---|---|---|\n"
+                 "| target.widget-list-read | The widget list asks for one page of widgets per read | at most 25 rows per read | "
+                 "count the rows one read returns | n/a: no proof yet | n/a: no code yet |\n"
+                 "| target.other-feature | A number of another feature | at most 3 calls per load | count calls | "
+                 "n/a: no proof yet | n/a: no code yet |\n")
+    with open(os.path.join(tbook, "part-9-fixture", "feature-widgets.md"), "w") as fh:
+        fh.write("---\nid: feat.widgets\nkind: feature\ntitle: Widgets\ndepth: full\nstatus: draft\n---\n\n"
+                 "## 5. Targets\n\n| target | why it matters here |\n|---|---|\n"
+                 "| target.widget-list-read | the widget list is the first page people open |\n")
+    common._BOOKS.clear()
+    tgt = sync_atlas.plan_feature_calls("feat.widgets", tree_result, [], "proj-1", "t", gaps_by_id, titles, book=tbook)
+    top_t = next(c for c in tgt["creates"] if field(c, "ATLAS_BOOK_ID_FIELD") == "feat.widgets")["description"]
+    work_t = next(c for c in tgt["creates"] if field(c, "ATLAS_BOOK_ID_FIELD") == "slice.widget-delete")["description"]
+    check("planted: the feature ticket lists the feature's target with its number",
+          "**Targets**" in top_t and "`target.widget-list-read`: The widget list asks for one page of widgets per read: "
+          "at most 25 rows per read" in top_t)
+    check("planted: a work ticket lists its feature's target in plain words, and its id under Book",
+          "- The widget list asks for one page of widgets per read: at most 25 rows per read" in work_t
+          and "Targets: `target.widget-list-read`" in work_t.split("**Book**")[1])
+    check("a target of another feature is in no ticket of this feature",
+          all("target.other-feature" not in c["description"] for c in tgt["creates"]))
+    check("a book with no Targets table gives a ticket no Targets part",
+          "**Targets**" not in body and "**Targets**" not in top["description"])
+    check("a module ticket lists the targets of its rows' feature",
+          "`target.widget-list-read`" in sync_atlas.slice_description(
+              "widget", next(s for s in tree_result["slices"] if s["slice"] == "slice.widget-delete"), gaps_by_id, book=tbook))
 
     # ---- ticket: one ticket by hand, plain on top --------------------------------------------
     good = {
@@ -865,6 +914,86 @@ def main():
               bodies[0] == bodies[1])
         check("that body lists the row from the other module too",
               "gadget.delete.r.clone-link" in bodies[0] and "widget.clone.r.name-unique" in bodies[0])
+
+    # ---- the book holds a ticket back: a waiting one-way question, or too many rules (levels.py) ----
+    base_row = next(r for r in common.gaps_rows(FIXTURE_WORK) if r["slice"] == "slice.widget-clone")
+
+    def taskboard_slice(edits, book_id, kind="rule-differs"):
+        """to_result over the Taskboard sample book (with these edits) for one slice of one gap row."""
+        row = dict(base_row, id=f"{kind}:{book_id}", slice="slice.taskboard-one", book_id=book_id, kind=kind,
+                   severity="normal", feature="feat.tasks.scope.reminders")
+        book = tb.copy_book(edits)
+        return slices_for.to_result("taskboard", {"slice.taskboard-one": [row]}, book=book), row, book
+
+    mail_fails = "task.remind.r.mail-fails"
+    for name, edits, book_id, waits in [
+            ("an open main one-way question holds back the rule it blocks", [tb.ONE_WAY_QUESTION], mail_fails, True),
+            ("a two-way question holds nothing back", [tb.TWO_WAY_QUESTION], mail_fails, False),
+            ("an answered one-way question holds nothing back", [tb.ONE_WAY_QUESTION, tb.ANSWERED], mail_fails, False),
+            ("an edge one-way question on a feature at depth small holds nothing back",
+             [tb.LABEL_ONE_WAY_EDGE], "label.l.source", False)]:
+        res, _row, _book = taskboard_slice(edits, book_id)
+        got = res["slices"][0]
+        check(f"{name}: the slice {'waits' if waits else 'does not wait'}",
+              (got["waits_on"] == ["q.remind-retry"] and got["needs_pm"] is True) if waits
+              else (got["waits_on"] == [] and got["needs_pm"] is False))
+
+    res, row, book = taskboard_slice([tb.ONE_WAY_QUESTION], mail_fails)
+    gaps = {row["id"]: row}
+    slice_book_id = common.book_id_of("slice", "slice.taskboard-one")
+    made = item_for(sync_atlas.plan_calls("taskboard", res, [], "proj-1", "test", gaps, book=book)["creates"], slice_book_id)
+    check("a new ticket that waits on a question goes to Awaiting Customer",
+          made["status"] == common.ATLAS_STATUS["awaiting-pm"])
+    lines = made["description"].splitlines()
+    check("its body has Waits on the PM before How to check it, with the question id and its ask",
+          "**Waits on the PM**" in lines and lines.index("**Waits on the PM**") < lines.index("**How to check it**")
+          and "- `q.remind-retry`: When the email service refuses a reminder, should the job try again?" in lines)
+    in_dev_todo = [ticket("TB-7", slice_book_id, status="Dev Todo")]
+    kept = sync_atlas.plan_calls("taskboard", res, in_dev_todo, "proj-1", "test", gaps, book=book)["updates"]
+    moved = sync_atlas.plan_calls("taskboard", res, in_dev_todo, "proj-1", "test", gaps, update=True, book=book)["updates"]
+    check("a rerun without update leaves a Dev Todo ticket where it is",
+          all("status" not in u for u in kept))
+    check("a rerun with update moves a Dev Todo ticket that now waits to Awaiting Customer",
+          [u["status"] for u in moved if u["issue"] == "TB-7"] == [common.ATLAS_STATUS["awaiting-pm"]])
+
+    dev_todo_res, dev_todo_row, dev_todo_book = taskboard_slice([tb.TWO_WAY_QUESTION], mail_fails)
+    plain = sync_atlas.slice_description("taskboard", dev_todo_res["slices"][0], {dev_todo_row["id"]: dev_todo_row},
+                                         book=dev_todo_book)
+    check("a ticket that waits on nothing has no Waits on the PM section", "Waits on the PM" not in plain)
+
+    big_rows = {"10 main rules": tb.more_main_rules(8), "11 main rules": tb.more_main_rules(9)}
+    res10, _row, _book = taskboard_slice(big_rows["10 main rules"], "task.remind", kind="missing-action")
+    check("a missing-action row on an action with 10 main rules is filed", res10["too_big"] == []
+          and [(x["slice"], x["rules"]) for x in res10["slices"]] == [("slice.taskboard-one", 10)])
+    res11, row11, book11 = taskboard_slice(big_rows["11 main rules"], "task.remind", kind="missing-action")
+    check("a missing-action row on an action with 11 main rules is too big, and is not a slice",
+          res11["slices"] == [] and res11["too_big"] == [{"slice": "slice.taskboard-one", "rules": 11}])
+    made11 = sync_atlas.plan_calls("taskboard", res11, [], "proj-1", "test", {row11["id"]: row11}, book=book11)
+    check("a too big slice is never filed: only the module ticket is made",
+          [field(c, "ATLAS_BOOK_ID_FIELD") for c in made11["creates"]] == [common.book_id_of("module", "taskboard")])
+    said = io.StringIO()
+    with contextlib.redirect_stderr(said):
+        sync_atlas.say_too_big(res11)
+    check("the commands say why a slice has no ticket",
+          said.getvalue() == "slice.taskboard-one: too big: reaches 11 book rules, at most 10. "
+                             "/next-step's split step splits its action into one action per trigger (check R39).\n")
+
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "gaps"))
+        with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+            json.dump({"rows": [row11]}, fh)
+        slices_path = os.path.join(td, "slices.json")
+        run = lambda *args: subprocess.run([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
+                                           capture_output=True, text=True)
+        out = run("slices_for.py", "--work", td, "--slice", "slice.taskboard-one", "--book", book11)
+        with open(slices_path, "w", encoding="utf-8") as fh:
+            fh.write(out.stdout)
+        plan = run("sync_atlas.py", "plan", "--work", td, "--book", book11, "--module", "taskboard",
+                   "--slices-json", slices_path, "--project-id", "proj-1",
+                   "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"))
+        check("the plan command tells the person why a too big slice has no ticket, and files no slice",
+              plan.returncode == 0 and "slice.taskboard-one: too big: reaches 11 book rules, at most 10." in plan.stderr
+              and "slice.taskboard-one" not in plan.stdout)
 
     print()
     if FAILS:

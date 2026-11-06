@@ -23,7 +23,7 @@ import re
 import sys
 from collections import Counter
 
-from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_slice_id, kind_id, load_json, md,
+from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_edge_rule, is_slice_id, kind_id, load_json, md,
                     parse, quote_found, row, save_json, sections, settings, thing_of, work_dir)
 import join
 import seed
@@ -319,7 +319,7 @@ class Finder:
             self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
                      f"the inventory has no action {aid}.{note}")
             for rid, d in sorted(self.T["rules"].items()):
-                if action_of(rid) == aid and self.level_of(rid) == "edge" and d.get("status") not in ("unknown", "conflict"):
+                if action_of(rid) == aid and is_edge_rule(d) and d.get("status") not in ("unknown", "conflict"):
                     self.new("missing-action", rid, f"[{d.get('status')}] {self.rule_says(d)}",
                              f"the inventory has no action {aid}, so this edge rule is not built either")
 

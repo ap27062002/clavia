@@ -34,6 +34,7 @@ agent may do: answer questions, review and merge pull requests, and read the pro
 | questions | anyone | `pm.ready_to_answer` is not 0; with `--groups`, only the questions of the person's groups (`pm.ready_by_group`) count | pm-loop `session`: the one queue of questions | yes |
 | edge | anyone | `pm.features_ready_for_edge` is not empty: a feature at depth small has no open main question, built or not | for each, ask once "open edge for <feature>?". On yes, write-prd `book/scripts/open_edge.py <book> --feature <id>` moves it to depth full. Its edge questions, proof rows and tickets come next | yes |
 | book | anyone | no book, or `book.check_block` is not 0 | write-prd, from its "Pick your start" table | no |
+| split | anyone | `book.too_big_actions` is not empty: check R39 lists an action with more main rules than one ticket may reach (write-prd `levels.py`) | write-prd Way 3, one change note per action: split it into one action per trigger, then a fresh reviewer. The gaps step then makes one slice per new action | no |
 | proofs | anyone | `proofs.features_to_write` is not empty: a feature has no open main question and a rule or a target with no row in `<book>/proofs.md` | write-proofs, once per feature: its proof rows, from the book alone, before any code | no |
 | gaps | anyone | gaps never scanned, book commits since the scan, or tickets out of step | lead-loop `--mode now` (scan-gaps, sync, reconcile, close-done) | no |
 | build | engineering | tickets in Dev Todo | dev-loop batch mode: `pick --module <name>`, then `build`, `test`, `review` | no |
@@ -86,6 +87,8 @@ never calls them, and never calls the loops by name.
      add `questions` to `--skip`. The carry-in runs keep going in the background.
    - `edge`: one line per feature, "Open edge for <name>? Its main questions are all answered."
      On yes, run `open_edge.py`. On no, add `edge` to `--skip`.
+   - `split`: write-prd Way 3 for each action named, one change note each (its SKILL.md, "A too-big action is split here").
+     Nothing to ask: the triggers are on the action page already.
    - `proofs`: write-proofs for each feature named, one after the other. Nothing to
      ask: the rows come from the book.
    - `build` and `check`: one batch per module. dev-loop decides short path or full line by script.
@@ -125,7 +128,7 @@ doctor-prd reads the log back: `progress.person_steps` counts the lines marked `
 ## Judged by
 
 `scripts/test_next_step.py`: the order of the steps, who sees which step, the book gate, `--skip`,
-a stuck step, the waiting list, `--command`, and the log, with planted faults. Each step's own skill keeps its own checks; this
+a stuck step, the waiting list, `--command`, the log, and the split step on the sample book, with planted faults. Each step's own skill keeps its own checks; this
 skill adds no way for a step to pass.
 
 ## Decides alone

@@ -43,7 +43,7 @@ line nobody returns to.
 | what went wrong in a real run | every `<work>/pilots/*.md` file's "What went wrong" / "Problems found" / "What the pilot found" section |
 | a slice's own evidence | `<work>/slices/<slice-id>/evidence.md` (CLAUDE.md: the one slice file that survives — real proof a step failed or was blocked) |
 | human corrections | `<work>/findings/`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
-| merged pull requests (with `--mode merged-prs`) | `gh pr list --state merged --json number,title,body,url,author,files,additions,deletions`, one night's window. Each PR that says the book missed its work is one row; see "From merged PRs, nightly" below |
+| merged pull requests (with `--mode merged-prs`) | `gh pr list --state merged --json number,title,body,url,author,files,additions,deletions,headRefName`, one night's window. Each PR that says the book missed its work is one row; see "From merged PRs, nightly" below |
 | saved prompts (scheduled tasks) | the files, folders or globs in `improve.prompts` in `product-book.json` (a scheduled task is a folder holding `SKILL.md`). Read only, never changed |
 | existing GitHub issues | `gh issue list --search "improve-loop" --state all --json number,title,body,state` — never guessed, always searched fresh before filing |
 
@@ -241,7 +241,7 @@ this plugin's own repo (`triage.py` sets it as a skill cause's `repo`).
 
 | # | Step | What runs |
 |---|---|---|
-| M0 | list | `gh pr list --state merged --limit 200 --search "merged:<yesterday>T00:00:00Z..<today>T00:00:00Z" --json number,title,body,url,author,files,additions,deletions > prs.json`. The window is one UTC day, so each PR is read on one night only |
+| M0 | list | `gh pr list --state merged --limit 200 --search "merged:<yesterday>T00:00:00Z..<today>T00:00:00Z" --json number,title,body,url,author,files,additions,deletions,headRefName > prs.json`. The window is one UTC day, so each PR is read on one night only |
 | M1 | gather | `prompts.py --work <work>` (the saved prompts, as in stage 1), then `collect.py --work <work> --pilots <work>/pilots --prs prs.json > evidence.json`. A missed PR is row `pr.<n>`. A found PR, a bot's PR and a PR that changes only `.claude/` make no row. `prs.no_answer` and `prs.missed_no_fix` list the PRs that break the PR rule |
 | M2 | which step missed it | 1 agent per 10 `pr.*` rows reads each PR's title, body and diff (`gh pr diff <n> --name-only`, then the parts it needs). For each row it names the skill and step that should have caught the miss, or says "not a skill miss" and why. It writes that into the row's `fix_hint` |
 | M3 | group | Stage 2 above. First `gh issue list --repo <skills repo> --label self-improve --state all --json number,title,body` so the agent reuses a slug when the cause is the same as an old issue's. Then `triage.py` |

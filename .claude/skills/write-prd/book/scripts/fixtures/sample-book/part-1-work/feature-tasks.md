@@ -6,6 +6,8 @@ part: part-1-work
 depth: full
 status: draft
 actors: [actor.member, actor.reminder-timer]
+load: n/a: one project's team is small, and the board reads one project at a time
+cost: [cost.email]
 ---
 
 # Projects and tasks

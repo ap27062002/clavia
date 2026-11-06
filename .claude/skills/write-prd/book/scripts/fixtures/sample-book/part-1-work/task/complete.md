@@ -82,6 +82,7 @@ None: marking a task done changes no link.
 | task.complete.k.input-while-busy | input-while-busy | n/a: Mark done turns off until the call ends |
 | task.complete.k.empty-input | empty-input | n/a: Mark done takes no input; it acts on the card it sits on |
 | task.complete.k.deleted-link | deleted-link | n/a: the app never deletes a project, only archives it, so a task's project is always there |
+| task.complete.k.server-check | server-check | project.r.who-may |
 
 ## 7. Screen text that must match
 None: the screen says Mark done and promises nothing more.

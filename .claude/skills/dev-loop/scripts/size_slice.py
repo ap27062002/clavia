@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dev-loop pick: decide short vs full line for one slice. A script decides, never a feeling.
 
-    python3 <plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <gaps.json> [--chg <chg.md>] [--questions <q.md>...] [--out <path>]
+    python3 <plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <gaps.json> --inventory <inventory.json> [--chg <chg.md>] [--out <path>]
 
 Prints one word, "short" or "full", then the reasons, one per line, to stderr.
 Exit code: 0 for short, 1 for full (so a caller can branch on it directly: `if size_slice.py ...; then`).
@@ -21,6 +21,12 @@ Rules (dev-loop SKILL.md, "Short path vs. full line"):
      make-decisions' DOOR_WORDS list.
   5. chg.md's ```change block adds, changes or removes no field or thing id. Words can miss a new
      stored field; the ids cannot.
+  6. no gap row is of kind "access" or "privacy". Who may reach a record is a door even when the
+     gap row says "normal": a workspace filter added to Email CRUD's update (2026-11-03) broke
+     every save in the caller's own workspace for 45 minutes.
+  7. no automation the slice changes has 2 or more callers in the code reader's inventory.json.
+     A change for one caller meets the others' normal input: a refusal added to Email CRUD for the
+     AI assistant refused every new email made from a copied template for 10 days.
 
 Rule 4 needs chg.md, which check-today (S1) writes — so this script is meant to run AFTER S1 has
 written chg.md, even on the short path (SKILL.md: "today.md ... is non-negotiable"). Call it with
@@ -34,6 +40,7 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "make-decisions", "scripts"))
+sys.path.append(HERE)
 from common import door_hits, md, shape  # noqa: E402  (make-decisions, which re-exports write-prd's readers)
 import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
@@ -50,6 +57,46 @@ def stored_shape_ids(text):
     return out
 
 MAX_GAPS = 3
+DOOR_KINDS = ("access", "privacy")
+MAX_CALLERS = 1
+
+# The files each path writes in the slice folder (SKILL.md, pick "Writes"). check_pr_slice.py
+# reads this list, so a PR's tick is checked against the same files pick writes.
+FILES_BY_PATH = {
+    "short": ("today.md", "chg.md", "size.json"),
+    "full": ("today.md", "chg.md", "cases.md", "hard-parts.md", "decisions-review.md",
+             "questions.md", "tasks.md"),
+}
+
+
+def callers_by_automation(inv):
+    """Each automation id -> the set of automations and screen controls that call it."""
+    known = {a["id"] for a in inv.get("automations", [])}
+    out = {}
+    for a in inv.get("automations", []):
+        for c in a.get("calls", []):
+            out.setdefault(c.split(":")[0], set()).add(a["id"])
+    for s in inv.get("screen_controls", []):
+        calls = s.get("calls")
+        for c in ([calls] if isinstance(calls, str) else list(calls or [])) + list(s.get("also_calls", [])):
+            if c.split(":")[0] in known:
+                out.setdefault(c.split(":")[0], set()).add(s["id"])
+    return out
+
+
+def shared_automations(rows, inventory_path):
+    """{automation name: caller count} for each automation a gap row names that has more than
+    MAX_CALLERS callers. The automation a row names comes from pick.py's own lookup."""
+    import pick  # noqa: E402  (loads the app's settings, so only when an inventory is given)
+    inv = read_json(inventory_path)
+    actions_by_id, automations_by_id = pick.load_inventory(inventory_path)
+    callers = callers_by_automation(inv)
+    out = {}
+    for r in rows:
+        auto, _, _ = pick.resolve_automation(r, actions_by_id, automations_by_id)
+        if auto and len(callers.get(auto["id"], ())) > MAX_CALLERS:
+            out[auto["name"]] = len(callers[auto["id"]])
+    return out
 
 
 def read_json(path):
@@ -78,7 +125,7 @@ def chg_text(chg_path):
         return f.read()
 
 
-def decide(slice_id, gaps_path, chg_path, severity_override):
+def decide(slice_id, gaps_path, chg_path, severity_override, inventory_path=None):
     reasons = []
     rows = gap_rows_for_slice(gaps_path, slice_id)
     row_ids = sorted(r.get("id", "") for r in rows if r.get("id"))
@@ -100,6 +147,22 @@ def decide(slice_id, gaps_path, chg_path, severity_override):
         ok = False
     else:
         reasons.append("severity is normal")
+
+    door_kinds = sorted({r.get("kind") for r in rows if r.get("kind") in DOOR_KINDS})
+    if door_kinds:
+        reasons.append(f"gap row kind {door_kinds} changes who may reach a record")
+        ok = False
+
+    if not inventory_path or not os.path.isfile(inventory_path):
+        reasons.append("inventory.json not read (caller count not checked); pass --inventory")
+        ok = False
+    else:
+        shared = shared_automations(rows, inventory_path)
+        if shared:
+            reasons.append(f"changes an automation with {MAX_CALLERS + 1} or more callers: {shared}")
+            ok = False
+        else:
+            reasons.append(f"no changed automation has more than {MAX_CALLERS} caller")
 
     text = chg_text(chg_path)
     if not text:
@@ -127,11 +190,12 @@ def main():
     ap.add_argument("slice_id")
     ap.add_argument("--gaps", required=True)
     ap.add_argument("--chg", default=None)
+    ap.add_argument("--inventory", default=None, help="the code reader's <work>/inventory.json")
     ap.add_argument("--severity", default=None, help="override: the ticket's own Severity field")
     ap.add_argument("--out", default=None, help="also write the full decision as JSON to this path")
     args = ap.parse_args()
 
-    ok, reasons, row_ids = decide(args.slice_id, args.gaps, args.chg, args.severity)
+    ok, reasons, row_ids = decide(args.slice_id, args.gaps, args.chg, args.severity, args.inventory)
     decision = "short" if ok else "full"
     print(decision)
     for r in reasons:

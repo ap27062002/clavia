@@ -14,11 +14,20 @@ Prints one JSON object to stdout:
     {
       "module": "<module, if known>",
       "slices": [
-        {"slice": "slice.x", "level": "main", "gaps": [...], "severity": "normal", "needs_pm": false},
-        {"slice": "slice.x-edge", "level": "edge", "gaps": [...], "severity": "part-way", "needs_pm": true}
+        {"slice": "slice.x", "level": "main", "gaps": [...], "severity": "normal", "needs_pm": false,
+         "rules": 3, "waits_on": []},
+        {"slice": "slice.x-edge", "level": "edge", "gaps": [...], "severity": "part-way", "needs_pm": true,
+         "rules": 1, "waits_on": ["q.x"]}
       ],
-      "later": ["<edge tickets of a feature still at depth small, with --book>"]
+      "later": ["<edge tickets of a feature still at depth small, with --book>"],
+      "too_big": [{"slice": "slice.y", "rules": 31}]
     }
+
+With --book, each slice also says how many book rules it reaches (`rules`) and which open one-way
+questions block them (`waits_on`). A slice that waits on one needs the PM (`needs_pm` true). A slice
+that reaches more than levels.TICKET_RULES_CAP rules is not in `slices`: it is in `too_big`, to be
+split in the book first. Both rules live in write-prd's levels.py. Without --book none of this is
+known: `rules` and `waits_on` are left out, and `too_big` is empty.
 
 Exit 1 when a named slice or module has no confirmed gap rows (nothing to run).
 """
@@ -71,23 +80,36 @@ def slices_from_atlas_titles(work, titles_path):
 
 def to_result(module, grouped, book=None):
     """One entry per ticket: a slice's main rows, and '<slice>-edge' for its edge rows (write-prd's
-    levels.py). With the book, an edge ticket whose feature is still at depth small waits in `later`."""
+    levels.py). With the book, an edge ticket whose feature is still at depth small waits in `later`;
+    a ticket that reaches too many book rules goes to `too_big`; a ticket whose rules a waiting
+    one-way question blocks gets `waits_on` and needs the PM."""
     depths = common.levels.feature_depths(book) if book else {}
-    slices, later = [], []
+    B = common.parsed_book(book) if book else None
+    slices, later, too_big = [], [], []
     for sid, rows in grouped.items():
         level = common.levels.ticket_level(sid, rows)
         if level == "edge" and not all(common.levels.edge_open(r, depths) for r in rows):
             later.append(sid)
             continue
-        slices.append({
+        entry = {
             "slice": sid,
             "level": level,
             "gaps": [r["id"] for r in rows],
             "severity": common.slice_severity(rows),
             "needs_pm": common.slice_needs_pm(rows),
-        })
+        }
+        if B is not None:
+            rules = len(common.levels.slice_rules(B, rows))
+            if rules > common.levels.TICKET_RULES_CAP:
+                too_big.append({"slice": sid, "rules": rules})
+                continue
+            entry["rules"] = rules
+            entry["waits_on"] = common.levels.slice_waits_on(B, rows)
+            entry["needs_pm"] = entry["needs_pm"] or bool(entry["waits_on"])
+        slices.append(entry)
     slices.sort(key=lambda s: s["slice"])
-    return {"module": module, "slices": slices, "later": sorted(later)}
+    return {"module": module, "slices": slices, "later": sorted(later),
+            "too_big": sorted(too_big, key=lambda t: t["slice"])}
 
 
 def main():
@@ -96,7 +118,8 @@ def main():
     ap.add_argument("--module")
     ap.add_argument("--slice", help="comma-separated slice ids")
     ap.add_argument("--atlas-titles", help="path to a {key: title} JSON file")
-    ap.add_argument("--book", help="the book, so an edge ticket of a feature still at depth small waits")
+    ap.add_argument("--book", help="the book, so an edge ticket of a feature still at depth small waits, a ticket "
+                                   "on too many rules is too big, and a ticket on an unanswered one-way question waits")
     args = ap.parse_args()
 
     if sum(bool(x) for x in (args.module, args.slice, args.atlas_titles)) != 1:

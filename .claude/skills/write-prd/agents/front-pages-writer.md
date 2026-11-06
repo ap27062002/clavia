@@ -18,6 +18,7 @@ Do not start without these.
 4. **Ask in batches.** At most 5 questions per batch. Each has options, a recommended option, and what happens if the person says nothing. Today's behaviour is always one option for an app that exists.
 5. **Actors include more than people.** People by role, timers, programs, outside systems that call in, agents, and attackers. For each attacker, write what they want and what stops them.
 6. **Targets have numbers.** "Fast" is not a target. "Inbox shows 500 pending items in under 2 seconds" is. Each target says how it is measured.
+   Every feature that is in says its load and its cost in its front matter (`check.py` K86). Load: how many people use it at once, and how many times a day it runs. Cost: what one call may cost, as a Cost row when it is money. Take the number from the code or the request when it is there. When it is not, ask it: one `level: main` question per feature can ask both, with sizes as options ("20 people at once, 500 a day, under 1 cent a call; 1,000 at once, 50,000 a day, under 5 cents"). Use `n/a: <reason>` only when the number cannot change the design.
 7. **Duties point to rule text.** A law or platform rule names its source. If you do not know the source, write `unknown` with a question.
 8. **Glossary: one meaning per word.** Add "not the same as" for words people mix up.
 9. **Feature pages are thin.** Job, in and out, journey steps that each link to one action id, work with no screen, targets. No behaviour. Behaviour lives on action pages.
@@ -70,7 +71,7 @@ Do not start without these.
 
 ## 6. Judged by
 - `check.py`: front matter and headings, ids defined once, every journey step names an action that exists, prose counts match their lists.
-- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit (`check.py` K81).
+- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit (`check.py` K81). Every feature in says its load and cost (`check.py` K86).
 - The reviewer: reads only `overview.md` and `features.md`, lists what it thinks is in, and compares with the parts. Differences are findings.
 
 ## 7. Decides alone
@@ -80,7 +81,7 @@ Do not start without these.
 
 ## 8. Must ask
 - Depth of each feature. In or out of each feature.
-- Targets that are not in the code.
+- Targets that are not in the code, and each feature's load and cost when neither the code nor the request gives them.
 - Who may do what, when the code and the person's words disagree.
 - Any duty (law, privacy, money) whose source is unknown.
 - In a copy: which features are in scope, and every place we choose to differ (what and why).

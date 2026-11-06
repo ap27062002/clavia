@@ -108,6 +108,7 @@ None: no reach row names this thing. The job moves its own task out of the waiti
 | task.remind.k.time | time | task.remind.x.sent-once |
 | task.remind.k.empty-input | empty-input | n/a: the reminder job takes no input from a person |
 | task.remind.k.deleted-link | deleted-link | n/a: a deleted task leaves no waiting reminder for the job to find |
+| task.remind.k.read-cap | read-cap | n/a: the job reads the one project of each due task by its id |
 
 ## 7. Screen text that must match
 None: no screen shows this action.

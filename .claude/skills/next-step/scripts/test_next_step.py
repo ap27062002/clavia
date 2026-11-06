@@ -76,7 +76,7 @@ def test_order():
           first(ns.pick(health(unknown__book_commits_since_scan=2))) == "gaps")
     check("tickets out of step with the book: sync them", first(ns.pick(health(sync__total=1))) == "gaps")
     check("no step waits on a designer: tickets go from gaps to build",
-          ns.STEP_NAMES == ["tracker", "questions", "edge", "book", "proofs", "gaps", "build", "check"])
+          ns.STEP_NAMES == ["tracker", "questions", "edge", "book", "split", "proofs", "gaps", "build", "check"])
     p = ns.pick(health(proofs__features_to_write=["feat.labels", "feat.tasks"], sync__by_status={"dev-todo": 2}))
     check("features whose book is ready get their proof rows written before any build, by an agent",
           [(s["step"], s["count"], s["person"]) for s in p["steps"]] == [("proofs", 2, False), ("build", 2, False)]
@@ -98,7 +98,7 @@ def test_order():
 # Every kind of step at once: a product question, a feature ready for edge, gaps, Dev Todo, In QA.
 BUSY = health(pm__ready_to_answer=3, pm__ready_by_group={"product": 3}, pm__features_ready_for_edge=["feat.labels"],
               sync__total=1, sync__by_status={"dev-todo": 5, "in-qa": 2})
-NO_PERSON = {"tracker", "book", "proofs", "gaps"}
+NO_PERSON = {"tracker", "book", "split", "proofs", "gaps"}
 
 
 def product_sees_only_product():
@@ -277,9 +277,59 @@ def test_command():
     check("with no book yet, the feature choice is write-prd Way 2", "Way 2" in p["choices"][0]["stage"])
 
 
+SKILLS = os.path.dirname(os.path.dirname(HERE))
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_split():
+    """The sample book (Taskboard) with task.remind grown to 11 main rules: check R39 lists it, doctor-prd's
+    make_health.py puts the same list in health.json, and the split step runs write-prd Way 3 for it."""
+    tb = _load("dev_loop_taskboard_book", os.path.join(SKILLS, "dev-loop", "scripts", "taskboard_book.py"))
+    mh = _load("doctor_prd_make_health", os.path.join(SKILLS, "doctor-prd", "scripts", "make_health.py"))
+    sys.path.insert(0, os.path.join(SKILLS, "write-prd", "book", "scripts"))
+    import check as book_check
+
+    def listed(edits):
+        """(the actions check R39 names, the book's health.json too_big_actions) for the sample book with edits."""
+        book = tb.copy_book(edits)
+        r39 = book_check.run(book, None, build_check=False)["R39"]["items"]
+        return [line.split()[0] for line in r39], mh.too_big_actions(os.path.dirname(book), {"book": "book"})
+
+    r39, actions = listed(tb.more_main_rules(9))
+    check("the sample book with 11 main rules on task.remind: R39 and health.json name it, and only it",
+          r39 == actions == ["task.remind"])
+    p = ns.pick(health(book__too_big_actions=actions, sync__by_status={"dev-todo": 2}))
+    split = p["steps"][0]
+    check("an action R39 lists gives a split step before the build, run by an agent through write-prd Way 3",
+          names(p) == ["split", "build"] and split["count"] == 1 and split["person"] is False
+          and split["skill"] == "write-prd" and "Way 3" in split["stage"] and "one action per trigger" in split["stage"]
+          and "fresh reviewer" in split["stage"])
+    p = ns.pick(health(book__too_big_actions=actions, proofs__features_to_write=["feat.tasks"], gaps__made_at=None))
+    check("the split comes before proof rows and the gap scan, so each new action gets its own slice",
+          names(p) == ["split", "proofs", "gaps"])
+    r39, actions = listed(tb.more_main_rules(8))
+    check("planted: 10 main rules fit one ticket, so nothing is listed and there is no split step",
+          r39 == actions == [] and names(ns.pick(health(book__too_big_actions=actions))) == ["done"])
+    removed = (tb.TASK_REMIND, "reads: [project]\nstatus: draft\n", "reads: [project]\nstatus: removed\n")
+    r39, actions = listed(tb.more_main_rules(9) + [removed])
+    check("planted: a removed action is never split, however many rules it kept", r39 == actions == [])
+    p = ns.pick(health(book__too_big_actions=["task.remind"], book__check_block=2))
+    check("planted: no split while the book has blocking lines; the book step runs first",
+          names(p) == ["book"] and any("once the book is ready" in w and "split" in w for w in p["waiting"]))
+    check("a health.json from before this step (no too_big_actions) gives no split step",
+          names(ns.pick(CALM)) == ["done"])
+
+
 def main():
     for t in (test_order, test_groups, test_book_gate, test_skip_and_stuck, test_waiting, test_log_and_cli,
-              test_command):
+              test_command, test_split):
         t()
     if FAILS:
         print(f"\n{len(FAILS)} failed")

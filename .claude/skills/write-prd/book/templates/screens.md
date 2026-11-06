@@ -17,7 +17,9 @@ status: draft
      n/a, also direct-link (what is open and loaded when a link opens one item), filter-cleared (what
      comes back when a filter is cleared), partly-loaded (what the loading sign does once some rows are
      drawn and more are still coming) and piece-fails (what each piece shows when its read fails or is
-     refused).
+     refused). Always also speed (check K83): the targets one load of the screen must meet, as target ids
+     split by ", " (calls, rows or bytes per load beat a clock), or n/a: <reason>. Each target is named under
+     "5. Targets" of a feature page, so the proofs step writes its row.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index
@@ -44,3 +46,4 @@ Every screen control, with the one action it calls. Find the words you see in th
 | screen.task-board.k.figures | figures | task.r.open-count |
 | screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
+| screen.task-board.k.speed | speed | target.board-one-read |

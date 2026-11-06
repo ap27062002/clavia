@@ -183,6 +183,7 @@ def test_make_health():
     check("run: skill version", h["run"]["skill_version"].startswith("git:"))
     check("lookup walks lists", mh.lookup(h, "features.0.things") == 1)
     check("first run has no last", h["last"] == {})
+    check("book: no action is too big for one ticket, so the split step has nothing", h["book"]["too_big_actions"] == [])
     check("proofs: a feature whose rules all have a proof row is not listed to write",
           h["proofs"]["features_to_write"] == [] and h["pm"]["features_ready_for_edge"] == [])
     page = os.path.join(root, "prd", "proofs.md")
