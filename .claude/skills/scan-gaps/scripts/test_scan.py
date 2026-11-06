@@ -1672,6 +1672,13 @@ def edit_file(path, old, new):
         fh.write(text.replace(old, new, 1))
 
 
+def answered_question(book):
+    edit_file(os.path.join(book, "part-1-billing", "invoice", "create.md"), "## 8. Open questions\nNone: nothing is open.",
+              "## 8. Open questions\n\n```question\nid: q.invoice-menu-place\nblocks: [invoice.create.r.due-in-30]\n"
+              "asks: Where does New invoice sit?\nwhy_it_matters: people look for it\n"
+              "default_if_no_answer: top of the list\nwho_answers: product\nstatus: answered\n```")
+
+
 def test_where_actions_sit():
     """Issue #182: the reference puts two actions in one menu, and the code shows two loose buttons.
     The book's where cells hold the place and nothing compared them with the code. A script cannot
@@ -1699,6 +1706,13 @@ def test_where_actions_sit():
         says = (cand(gaps).get("rule-differs:screen.invoice-list.where-actions-sit") or {}).get("target_says", "")
         expect("New invoice" not in says and "This screen:" in says,
                f"#182: a cell that waits on a question has no target to compare yet (got {says!r})", out)
+
+        answered_question(book)
+        edit_file(screens, "| New invoice | q.invoice-menu |", "| New invoice | q.invoice-menu-place |")
+        code, out = run(*find)
+        says = (cand(gaps).get("rule-differs:screen.invoice-list.where-actions-sit") or {}).get("target_says", "")
+        expect("New invoice: q.invoice-menu-place" in says,
+               f"a cell that names an answered question is not hidden for good (got {says!r})", out)
     finally:
         shutil.rmtree(tmp)
 
@@ -1721,6 +1735,18 @@ def test_how_records_open():
                    f"#107: {sid} names records and the book is silent, so the row asks how each opens (got {r})", out)
         expect("rule-differs:screen.customer-list.how-records-open" not in got,
                "#107: a screen whose page says n/a gets no row", out)
+
+        answered_question(book)
+        edit_file(screens, "| screen.customer-list.k.how-records-open | how-records-open | n/a: each row shows the customer itself, and names no other record |",
+                  "| screen.customer-list.k.how-records-open | how-records-open | q.invoice-menu-place |")
+        code, out = run(*find)
+        r = cand(gaps).get("rule-differs:screen.customer-list.how-records-open")
+        expect(r, "a how-records-open row that names an answered question is not hidden for good", out)
+
+        edit_file(os.path.join(book, "part-1-billing", "invoice", "create.md"), "who_answers: product\nstatus: answered", "who_answers: product\nstatus: open")
+        code, out = run(*find)
+        r = cand(gaps).get("rule-differs:screen.customer-list.how-records-open")
+        expect(not r, f"a how-records-open row that names an open question has no target yet (got {r})", out)
     finally:
         shutil.rmtree(tmp)
 

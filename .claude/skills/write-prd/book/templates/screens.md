@@ -25,9 +25,9 @@ status: draft
      end, even when the name is right.
      The where cell is the one place that says where a thing sits. A control's says how a person reaches it: a loose
      button, the one actions menu, a row menu. A screen's says how it opens: in place, a side panel, its own page.
-     A sub-list that opens on its own gets its own screen row. In a book with a reference product (check K88), the
+     A sub-list that opens on its own gets its own screen row. In a book with a reference product (check K89), the
      source quotes what the reference shows, or the where cell starts "ours: " when only our app has it, or it
-     names a question.
+     names an open question. Once that question is answered, write the place in the cell (check K90).
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index

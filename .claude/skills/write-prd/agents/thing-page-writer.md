@@ -24,7 +24,7 @@ Do not start without these.
 9. **Actions table.** List every inventory action of this thing with its verb and source. For each end-of-life verb (delete, archive, restore, merge, copy, move) that the inventory does not have, write `n/a: <reason>` with a source that shows it is absent. Never add an action the inventory lacks.
 10. **Conflicts.** When two sources disagree (code and docs, frontend and backend), write a conflict row and a question. Do not pick a side.
 11. **Check the version** before each automation quote. If the folder has several version files, quote only the one the inventory names.
-12. **With a reference product (K88),** an always-true rule with only code behind it says `ours: yes`, or is `unknown` with a question.
+12. **With a reference product (K89),** an always-true rule with only code behind it says `ours: yes`, or is `unknown` with a question.
 
 ## 4. Thinking examples
 

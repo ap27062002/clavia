@@ -297,6 +297,28 @@ with tempfile.TemporaryDirectory() as tmp:
           [x.split()[0] for x in rose] == ["K24"] and r.returncode == 1 and "K24 block 1" in r.stderr)
 
 
+# K88 got stricter, so it became K89 (README, "Changing a skill"). A book that copies a product, and listed K88 or
+# had it at 0, gets K89 as a warning and is not refused. K90 is new too.
+with tempfile.TemporaryDirectory() as tmp:
+    main = taskboard_app(Path(tmp) / "main")
+    app = taskboard_app(Path(tmp) / "app")
+    scripts = app / ".claude" / copy_to_app.BOOK_SCRIPTS
+    for book in (main / "prd", app / "prd"):
+        edit(book / "README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| mk | ../sample-src/pm |\n")
+        edit(book / "decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, mk]")
+    (main / "prd/known-faults.json").write_text('{"K88": 40, "K89": 40}\n')
+    (app / "prd/known-faults.json").write_text('{"K88": 40}\n')
+    edit(app / "prd/screens/index.md", "| Mark done | each task card |", "| Mark done | q.archive-while-sending |")
+    first = copy_to_app.run_book_check(scripts, app / "prd")
+    before = {cid: v for cid, v in first.items() if cid not in ("K89", "K90")}   # the old copy had K88 only
+    new = copy_to_app.bring_book_up(app, before)
+    known = json.loads((app / "prd/known-faults.json").read_text())
+    check("K89 and K90 are new to a book that listed K88: the copy lists them, so they warn, and forgets K88",
+          new == ["K89", "K90"] and known.get("K89", 0) > 0 and known.get("K90") == 1 and "K88" not in known)
+    rose, _, _ = copy_to_app.rises(main, app)
+    check("the PR check passes the copy of a book whose K88 became K89", rose == [])
+
+
 merge_step = step_script((HERE.parent / ".github/workflows/copy-to-apps.yml").read_text(), "Merge the PR")
 
 

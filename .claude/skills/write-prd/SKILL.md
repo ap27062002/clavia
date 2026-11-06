@@ -341,8 +341,8 @@ The book from code (Way 1) says what the app does today. The target book says wh
    - The reference and our code disagree: the target rule follows the reference. Do not copy the code's behaviour. The as-built copy keeps the old behaviour, so the gap scan finds it.
    - An action the reference has and our code lacks: write its page. `started_from` names a screen control the book defines on the screens page, with `ours: no-code-yet`.
    - Never invent what the reference does. No quote, no `decided`.
-   - K88 blocks a rule that is none of these. Words cannot tell a claim about the product from a data check, so the mark says which it is. A rule's numbers are in its quotes, or it says `ours: yes`.
-   - **Copy the screen too.** Each screen and control row's `where` cell says what the reference shows: one actions menu or loose buttons, and a sub-list in place or on its own page. Its source quotes it, the cell starts `ours: ` when only our app has it, or the cell names a question (K88).
+   - K89 blocks a rule that is none of these. Words cannot tell a claim about the product from a data check, so the mark says which it is. A frame does not count: it shows screens, not behaviour. A rule's numbers are in its quotes, or it says `ours: yes`.
+   - **Copy the screen too.** Each screen and control row's `where` cell says what the reference shows: one actions menu or loose buttons, and a sub-list in place or on its own page. Its source quotes it, the cell starts `ours: ` when only our app has it, or the cell names an open question (K89). Once that question is answered, write the place in the cell (K90).
    - After the action pages, write journeys for the target book, as in Way 1 step 5b.
 5. **Build and check without `--inventory`.** The target book has actions the code does not have yet.
 6. **Review against the reference.** The reviewer opens every reference quote. It looks hardest for reference features with no page, and for target rules that silently copy the code's behaviour.
@@ -380,8 +380,8 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A read never says which scope it reads in, or reads the first value of a many-valued scope field | 2, found after merge | K26 asks `scope` of every read |
 | A read started from a paged or filtered list never says which filters it follows, or if it reads one page or the whole result | 1, found after merge | K26 asks the scope answer of such a read to name either |
 | A screen works out a state from what it reads (a count, the layout before the first answer, what is open when data comes in pieces), and no rule says it | 3, found after merge | K72 asks each screen's cases |
-| A rule says what the reference has or counts ("type X has no filter", "this figure counts Y"), from a backend refusal or a label, with a guessed value | 2, found after merge | K88 asks each rule for a quote from outside the code that holds its numbers, `ours: yes`, or `unknown` |
-| A record page's actions are booked, and not where they sit: loose buttons in the code, one menu in the reference. A sub-list opens in the wrong place | 1, found after merge | K88 asks each `where` cell where it comes from; scan-gaps compares it |
+| A rule says what the reference has or counts ("type X has no filter", "this figure counts Y"), from a backend refusal or a label, with a guessed value | 2, found after merge | K89 asks each rule for a quote from outside the code that holds its numbers, `ours: yes`, or `unknown` |
+| A record page's actions are booked, and not where they sit: loose buttons in the code, one menu in the reference. A sub-list opens in the wrong place | 1, found after merge | K89 asks each `where` cell where it comes from; scan-gaps compares it; K90 blocks a cell that says only an answered question |
 | A screen prints a record's name and id, right, with no way to open it | 1, found after merge | K87 asks `how-records-open`; scan-gaps asks it of each screen |
 | A choice field decides another field's shape, and the book gives the shape for some values only | 1, found after merge | K73 asks every value |
 | A rule id moved to `old_ids`, and gap rows still cite it; scan-gaps blocks later, far from the rename | 5 rows looked up by hand | K74 blocks; old_ids names the live id |
