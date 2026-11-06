@@ -54,6 +54,9 @@ cannot hold, it needs a fact only the PM has): write no decision page for it. `c
 1. `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`
 2. `python3 <plugin>/skills/write-prd/book/scripts/check.py <book>`: fix every blocking line your
    edits caused. A line that was there before your run is not yours.
-3. `python3 <plugin>/skills/pm-loop/scripts/carry_in.py check --book <book> --pm <pm>`
+3. For each decision you wrote that turns a scope row to `out`:
+   `python3 <plugin>/skills/write-prd/book/scripts/drop_out_rows.py <book> <work>/gaps --decision <decision id>`.
+   `<work>` is the folder that holds `<pm>`. It drops that feature's open gap rows.
+4. `python3 <plugin>/skills/pm-loop/scripts/carry_in.py check --book <book> --pm <pm>`
 
 Return the JSON `check` printed, and one line per new question you wrote: its id and why.
