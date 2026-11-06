@@ -1,6 +1,6 @@
 # Clavia (AI agent `clavia_agent`)
 
-Read from orbit.uat.unifyapps.com on 2026-11-04 with get_agent. Export: `backend/entities/ai_agent/clavia_agent_112.json`
+Read from orbit.uat.unifyapps.com on 2026-11-04 with get_agent. Export: `backend/entities/ai_agent/clavia_agent_124.json` (re-exported 2026-11-06 for LB-499)
 (re-exported 2026-11-05 for LB-469; since version 110 only `instructions` changed, see "Question cards" below).
 
 **Two sources, and they differ.** The export holds the agent record only. The tool list, skills, publish state and
@@ -17,7 +17,7 @@ needs from legal to a complete request, help legal work on it once it is in, and
 It picks the work by loading a skill; per its instructions, "the tools for a request come with its skill".
 
 - Kind: Advanced (`ai-agent`). Can run: yes (nothing missing).
-- Version 112 (draft, 2026-11-05; 110 when get_agent was read). Published version 101, so the draft is ahead (get_agent reports `needsPublish: true`; the export shows `version` 110 and `deploymentState.version` 18).
+- Version 124 (draft, 2026-11-06, the LB-499 export; 110 when get_agent was read). Published version 101, so the draft is ahead (get_agent reports `needsPublish: true`; the export shows `version` 110 and `deploymentState.version` 18).
 - Deployed to the UnifyApps copilot (deployment `e_6ae61140b4f0d14b27b7b7b2`, switched on).
 - Model, all three slots: `e_69b9900c5739ad5159baa133` (runs, picks task, answer generation).
 
@@ -55,9 +55,9 @@ NOT read from the tenant: the automation column is a name match against this sol
 |---|---|---|---|
 | intake-drafting | `clavia_intake_drafting_skill` (record v27) | yes | Building a new legal request in a chat, one question at a time, with the form beside the chat. |
 | request-assistant | `clavia_request_assistant_skill` (record v7) | yes | Answering about a legal request and working on its documents, comments and details. |
-| word-add-in | `clavia_word_addin_skill` (record v3) | yes | Working inside Microsoft Word with the legal team on the open contract. |
-| document-review | `clavia_document_review_skill` (record v3) | yes | Full review of a counterparty's tracked changes, one clause card per substantive change. |
-| clause-guidance | `clavia_clause_guidance_skill` (record v3) | yes | Ad hoc guidance on one highlighted or named clause, as a chat answer or one clause card. |
+| word-add-in | `clavia_word_addin_skill` (record v3) | yes | Working inside Microsoft Word with the legal team on the open contract. Word add-in only (LB-499). |
+| document-review | `clavia_document_review_skill` (record v3) | yes | Full review of a counterparty's tracked changes, one clause card per substantive change. Word add-in only (LB-499). |
+| clause-guidance | `clavia_clause_guidance_skill` (record v3) | yes | Ad hoc guidance on one highlighted or named clause, as a chat answer or one clause card. Word add-in only (LB-499). |
 
 Not attached: **playbook** (the instructions tell the agent to load it to build or change a playbook) and
 **editable-docs** (request-assistant tells it to load it to read and edit a document). Neither is on this agent.
@@ -145,6 +145,74 @@ cards.
   wording in the prompt removed it in the replays (194 of 194), so it needs a platform fix.
 - Playbook and Word chats were not tested with the new paragraph. It names RequestClarification, so the Word clause
   card, which has its own Strong / Moderate / Light options, is not meant by it.
+
+## Files sent with no words, and the Word-only skills (LB-499)
+
+In a Submit with AI chat on 2026-11-05 (chat `e_6aec59293dcf956173cc0841`), Hitansh Chandra sent four redlined
+contracts with no words. Clavia loaded document-review and spent about five minutes and $2.64 on its own review:
+five read_playbooks calls, seven web searches, clause-guidance loaded four times, and a sandbox run pulling the
+tracked changes. It never started a request until he wrote "I want to create 4 requests".
+
+**Why.** That turn had none of the Word document tools. The instructions said "Without those tools you are not in Word:
+never load word-add-in, clause-guidance or document-review then". But nothing marked the chat as Submit with AI: the
+screen sends no runtimeContext, its greeting is not in the conversation, and the message had no words. document-review's
+description in the skill list ("Full document review for FLOW C. Receives trackedChanges[] … from a
+counterparty-redlined contract (NDA, MSA, DPA, SOW…)") matched four `*_Redlined.docx` files exactly and did not say
+Word. Replaying that turn's first model call on the records as they were on 2026-11-06 loaded document-review 4 times
+out of 4.
+
+**What runs on orbit (2026-11-06).** No Publish was needed, as with the question cards above.
+- `instructions` (this export, version 124). The intake-drafting bullet adds: "A message that is only files, with no
+  words, in a chat that names no request is that too: your first reply is a loadSkill call for intake-drafting, made
+  before you write anything, and you follow it. A question about what a document they send says (a date, a party, how
+  long something lasts) is still yours to answer from the document; judging it against a playbook, the law or the
+  market is legal's, so outside Word you never do that yourself: no web research on it and no clause cards."
+  - A first wording ("Outside Word you never review a document yourself") turned "What does this NDA say about how long
+    confidentiality lasts?" into a filed request 4 times out of 4. The second sentence keeps that a question Clavia
+    answers from the document.
+- `clavia_document_review_skill` (entity version 5) and `clavia_clause_guidance_skill` (entity version 6):
+  - their descriptions, record and front matter, start "Microsoft Word add-in only: load it only when your tools
+    include get_doc_overview and get_doc_selection. Without them (a new chat, Submit with AI, a chat about a request)
+    never load it: documents sent there are for a request (intake-drafting).";
+  - their text opens by stopping when the Word tools are missing.
+- `clavia_word_addin_skill` (entity version 6): its description starts "Microsoft Word add-in only: load it only when
+  your tools include get_doc_overview and get_doc_selection."
+- `clavia_intake_drafting_skill` (entity version 20, from 15):
+  - the `inChat` rule;
+  - "Files with no words" (say what each file is and who it is between; never review one, check it against a
+    playbook or search the web about it);
+  - "Several files at once on a request with none" (update_draft holds them; ask one request for all of them or one
+    each; next turn send only this request's files; this chat builds one request, so the others start from New
+    Request in Intake).
+
+  The Update Draft side is `backend/docs/automations/legal-intake-update-draft-chat-files.md`.
+
+**Proof (orbit, 2026-11-06).**
+- Replays of that first model call:
+  - document-review 4 of 4 before the change; intake-drafting 6 of 6 after;
+  - with the final wording, intake-drafting 4 of 4, and the NDA question answered from the document 4 of 4.
+- Word replays of a real Word chat's turns (`e_6ae5d60033185c43ababee63`), with all three descriptions:
+  - "hi" and "Summarise this contract in 3 bullets" loaded word-add-in 6 of 6;
+  - a tracked-changes review ask loaded word-add-in with document-review 3 of 3.
+- Live chats through the app's create_case path:
+  - four files with no words: intake-drafting, then the one-or-each question;
+  - a Playbooks chat (`runtimeContext {intent: create_playbook}`) with a file and no words, or with "Build a
+    negotiation playbook from this document": the playbook skill;
+  - a request chat with a file and no words: request-assistant, which said the DPA needs its own request;
+  - "What is our position on the term of confidentiality in an NDA?": read_playbooks;
+  - "Is a two-year confidentiality term enforceable under English law?": filed as an Advice request, no advice;
+  - "hi": a greeting.
+- legal-intake-turns.py (10 cases): 6 passed. Replaying each failure's last model call on the records from before the
+  change:
+  - no-deal, attach-a-file and signed-says-signed fail there too: their text checks are older than today's skills;
+  - where-signing-stands is a wording shift: "out for signature" appeared in 7 of 9 old answers and 4 of 9 new
+    ones. All 18 gave the same signers and statuses.
+
+**Still open.**
+- Submit with AI still sends no runtimeContext, so the chat cannot tell itself from New Chat. If the rules above stop
+  holding, the app could send `{surface: "submit_with_ai"}` and Before Turn could add a one-line note.
+- In one live run, "I want to create 4 requests" was taken as "send it" (the intake skill's Sending rule: "When they
+  ask to send it, in any words"), and Clavia submitted the MSA request. That rule was not changed.
 
 ## Skills as files
 
