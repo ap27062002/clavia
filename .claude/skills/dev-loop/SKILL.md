@@ -608,8 +608,9 @@ node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant from <backend>/
 ```
 
 (`<backend>/.nebula/sync.json` has `tenant` and `solutionId` already, from the last `solution-refresh`.)
-This does not re-sync or re-create anything; it only registers this folder's path against the same
-solution. The main checkout can have a bound session while a fresh worktree has none; `solution open`
+This registers this folder's path against the same solution and starts a background sync of the
+folder's copy, so `<backend>/` can show changed files (626 in one run on 2026-11-07). Do not commit
+them with the ticket's work. The main checkout can have a bound session while a fresh worktree has none; `solution open`
 with the existing tenant and id binds it in under a second with no new sign-in. If `solution open` itself fails (no credential, tenant unreachable), *that* is "UnifyApps Headless not
 set up" — stop and tell the owner to run `/ua:setup`.
 

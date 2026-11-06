@@ -1134,6 +1134,102 @@ def test_after_merge():
           "after_merge.py" in text and "merge_main.py" in text and "Stage 0" in text)
 
 
+FAKE_CLI = """
+import fs from 'node:fs';
+const args = process.argv.slice(2).filter((a) => a !== '--json');
+fs.appendFileSync('calls.txt', args.join(' ') + '\\n');
+const say = (code) => { console.log(JSON.stringify({error: {code, message: code + ' message'}})); process.exit(2); };
+const answer = fs.existsSync('answer.txt') ? fs.readFileSync('answer.txt', 'utf8').trim() : '';
+if (answer) say(answer);
+if (args[1] === 'open') {
+  const refused = fs.existsSync('open-answer.txt') ? fs.readFileSync('open-answer.txt', 'utf8').trim() : '';
+  if (refused) say(refused);
+  fs.writeFileSync('opened', 'yes');
+} else if (!fs.existsSync('opened')) say('NOT_STARTED');
+console.log('{}');
+"""
+
+
+def _app_with_solution(sync='{"tenant": "t.example.com", "solutionId": "e_1"}', answer=None, open_answer=None,
+                       commands=("test -f backend/opened", "echo no-sign-in > plain.txt")):
+    """The sample app: a backend folder whose records name a solution, and a stand-in for the CLI."""
+    td = tempfile.mkdtemp(prefix="nightly-solution-")
+    backend = os.path.join(td, "backend")
+    os.makedirs(os.path.join(backend, ".nebula"))
+    if sync is not None:
+        with open(os.path.join(backend, ".nebula", "sync.json"), "w") as fh:
+            fh.write(sync)
+    for name, text in (("answer.txt", answer), ("open-answer.txt", open_answer)):
+        if text:
+            with open(os.path.join(backend, name), "w") as fh:
+                fh.write(text)
+    cli = os.path.join(td, "cli")
+    os.makedirs(cli)
+    with open(os.path.join(cli, "nebula.mjs"), "w") as fh:
+        fh.write(FAKE_CLI)
+    with open(os.path.join(td, "product-book.json"), "w") as fh:
+        json.dump({"folders": {"backend": "backend"}, "nightly": {"after_merge": list(commands)}}, fh)
+    return td, cli
+
+
+def _after_merge(td, cli=None):
+    env = dict(os.environ, PRODUCT_BOOK_SETTINGS=os.path.join(td, "product-book.json"), HOME=td)
+    env.pop("NEBULA_SCRIPTS", None)
+    if cli:
+        env["NEBULA_SCRIPTS"] = cli
+    return subprocess.run([sys.executable, os.path.join(HERE, "after_merge.py")], cwd=td, env=env,
+                          capture_output=True, text=True)
+
+
+def _calls(td):
+    path = os.path.join(td, "backend", "calls.txt")
+    return open(path).read().splitlines() if os.path.exists(path) else []
+
+
+def test_after_merge_opens_the_solution():
+    td, cli = _app_with_solution()
+    r = _after_merge(td, cli)
+    check("planted fresh-worktree-no-solution: the records' solution is opened and the command passes",
+          r.returncode == 0 and "0 failed" in r.stdout)
+    check("the open uses the tenant and id the records name, in the backend folder",
+          "solution open --tenant t.example.com --id e_1" in _calls(td))
+    check("planted open-starts-a-sync: the output warns not to commit the changed files",
+          "Do not commit them" in r.stdout and "backend/" in r.stdout)
+    r2 = _after_merge(td, cli)
+    check("an open solution is not opened twice", r2.returncode == 0
+          and sum(c.startswith("solution open") for c in _calls(td)) == 1)
+
+
+def test_after_merge_names_the_step():
+    for name, kw, step in (
+            ("privacy check ran out", {"answer": "PRIVACY_CHECK_REQUIRED"}, "/ua:privacy-check"),
+            ("plugin too old", {"answer": "UPDATE_REQUIRED"}, "/ua:update"),
+            ("sign-in ran out on open", {"open_answer": "AUTH_EXPIRED"}, "/ua:setup"),
+            ("no sign-in on open", {"open_answer": "NOT_STARTED"}, "/ua:setup in backend"),
+            ("records name no solution", {"sync": "{}"}, "/ua:setup in backend"),
+            ("no records file", {"sync": None}, "/ua:setup in backend")):
+        td, cli = _app_with_solution(**kw)
+        r = _after_merge(td, cli)
+        lines = [l for l in r.stdout.splitlines() if l.startswith("failure:")]
+        check(f"planted {name}: the failure line names {step}, not only the exit code",
+              r.returncode == 1 and len(lines) == 1 and "test -f backend/opened" in lines[0] and step in lines[0])
+        check(f"{name}: a command that needs no sign-in still runs", os.path.exists(os.path.join(td, "plain.txt")))
+    td, _cli = _app_with_solution()
+    r = _after_merge(td)
+    check("planted no CLI installed: the failure line names the setup step",
+          r.returncode == 1 and "/ua:setup in backend" in r.stdout and "failure:" in r.stdout)
+
+
+def test_after_merge_no_records_no_check():
+    td = tempfile.mkdtemp(prefix="nightly-plain-")
+    os.makedirs(os.path.join(td, "backend"))
+    with open(os.path.join(td, "product-book.json"), "w") as fh:
+        json.dump({"folders": {"backend": "backend"}, "nightly": {"after_merge": ["exit 3"]}}, fh)
+    r = _after_merge(td)
+    check("an app with no solution records gets no check and no setup step",
+          r.returncode == 1 and "/ua:" not in r.stdout and "exit 3` exited 3" in r.stdout)
+
+
 def _write_report(folder, rep):
     path = os.path.join(folder, "report.json")
     with open(path, "w") as fh:

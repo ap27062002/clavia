@@ -46,8 +46,12 @@ indistinguishable from a bug.
 `python3 <plugin>/skills/lead-loop/scripts/after_merge.py`, from the repo root, before stage 1.
 It runs each command in `nightly.after_merge` (SETTINGS.md), in order, and prints its output.
 These are steps the night may not run, such as a command that writes to an outside system with
-a person's sign-in. Each command that exits non-zero is a `failure:` line; copy each one into
-this run's report. The run goes on. With no commands set, it says so.
+a person's sign-in. When `<backend>/.nebula/` exists, it first checks the solution, because a fresh
+worktree has none open. It opens the one that folder's `sync.json` names. Opening also starts a
+background sync that can change many files in `<backend>/`; do not commit them with this run. When
+it cannot open, it prints the one step the person must run. Each command that exits non-zero is a `failure:` line, and that
+line names the step; copy each one into this run's report. The run goes on. With no commands set,
+it says so.
 
 ### Stage 1 — rescan
 
