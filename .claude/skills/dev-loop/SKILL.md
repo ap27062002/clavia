@@ -408,6 +408,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     The book holds no URL. The test author turns the `screen.` id in the row's action into a start
     address (the book's screens page, or opening the app once), and writes it in `evidence.md`.
     No address means stop and say so; never explore by clicking.
+    - Run each screen row against the live backend, never with mock or demo data on. A mock run shows a
+      control the live app may hide. A ticket whose backend half is done fails while a mock or demo
+      branch still hides its control (scan-gaps lists each one as `seed:hazard-mock-gate@...`).
     - Set the window to a desktop width before the first read; a narrow window hides side panes.
     - Read the page text for the expected value; do not click to find your way. Click only the
       one control the row must open.

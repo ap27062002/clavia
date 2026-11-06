@@ -47,8 +47,8 @@ from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
-                   READ_CAP_CASES, SERVER_CHECK_CASES,
-                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
+                   READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES,
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
@@ -974,7 +974,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         for a, x in actions.items():
             needed = [c for c in CASE_KINDS
                       if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES | EVERY_PAGE_CASES
-                      | READ_CAP_CASES | SERVER_CHECK_CASES]
+                      | READ_CAP_CASES | SERVER_CHECK_CASES | OUTSIDE_VALUE_CASES]
             if len(stored_things_written(a, x)) > 1:
                 needed += sorted(MULTI_WRITE_ONLY_CASES)
             if x["verb"] == "read":
@@ -1031,6 +1031,16 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K82", "a live read, or an action whose 'reads' names a thing, answers read-cap (its read stops at N rows: "
                "what the person sees past N); a live action whose who-may is answered answers server-check (who-may "
                "is checked on the server, not only in the browser)", k82)
+
+    def k91():
+        bad = []
+        for a in sorted(live):
+            out_row = cases.get(f"{a}.k.outside")
+            if out_row and not is_na(out_row["rule, example or reason"].strip()):
+                bad += [f"{a}.k.{c} missing" for c in sorted(OUTSIDE_VALUE_CASES) if f"{a}.k.{c}" not in cases]
+        return bad
+    add("K91", "a live action whose outside case is answered answers outside-value: where each value it sends out "
+               "comes from (read from that system, a setting, or fixed on every install)", k91)
 
     def k78():
         homes, bad = live_features(B), []
@@ -1490,7 +1500,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         sc = B["screen_cases"]
         for sid in sorted(B["screens"]):
-            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES | RECORD_CASES]
+            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES | RECORD_CASES | KEYBOARD_CASES]
             pieces = sc.get(f"{sid}.k.loads-in-pieces")
             if pieces and not is_na(pieces["rule, example or reason"].strip()):
                 needed += [c for c in SCREEN_CASE_KINDS if c in PIECES_ONLY_CASES]
@@ -1531,6 +1541,10 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K83", "every screen has a speed row: the targets one load must meet (target ids, each named by a feature "
                "page's '5. Targets'), a question, or n/a: reason", k83)
+    add("K92", "every screen has a keyboard row: the rule that says the keyboard way to use its menus, popovers, grids "
+               "and lists (open, move, pick, close, where focus goes back), an example, a question, or n/a: reason",
+        lambda: [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(KEYBOARD_CASES)
+                 if f"{sid}.k.{c}" not in B["screen_cases"]])
 
     def k87():
         return [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(RECORD_CASES)

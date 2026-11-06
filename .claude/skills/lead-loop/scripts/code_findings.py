@@ -12,6 +12,10 @@ the same rule write-prd's tidy.py uses on a book.
 route gap          -> one gap row in <work>/gaps/done/<part>-nightly-<date>.json (join.py reads it).
                       The row must pass scan-gaps' own row checks (row_problems), or it is refused
                       with the check's id. A one-way-door gap needs "reason": "cannot undo: ...".
+                      Every row of one slice names one home feature (check.py G12). So its home is its
+                      slice's trigger's in slices.md, else the one the list or tonight's rows already give
+                      that slice, else the finding's "feature", else the book's for its book id. With none
+                      it is refused: check.py G12 would block it.
 route book-error   -> one bullet in <work>/findings/<part>.md
 route code-quality -> one bullet in <work>/findings/code-quality.md
 A book-error of kind not-in-book (code behaviour no book row names) is also listed in
@@ -77,9 +81,16 @@ def plain_quote(source):
     return f'{m.group(1)} "{piece}"'
 
 
-def gap_row(f, part, date, sc):
+def slice_homes_on_list(work, sc):
+    """{slice: feature} of the rows the gap list holds, so a new row of a slice names the same feature."""
+    path = os.path.join(work, "gaps", "gaps.json")
+    rows = sc.load_json(path).get("rows", []) if os.path.exists(path) else []
+    return {r["slice"]: r["feature"] for r in reversed(rows) if r.get("slice") and r.get("feature") and r.get("status") != "dropped"}
+
+
+def gap_row(f, part, date, sc, B):
     row = sc.row(f["kind"], f["book_id"], part, f["target_says"], f["code_does"], source=f["source"],
-                 severity=f.get("severity", "normal"), slice_=f["slice"], status="confirmed",
+                 severity=f.get("severity", "normal"), slice_=f["slice"], status="confirmed", feature=f["feature"],
                  reason=f.get("reason", ""), found_by="lead-loop-nightly", hint=f.get("why", ""),
                  rid=f"nightly:{date}:{f['id']}")
     return dict(row, fix_size=f["fix_size"], touches=f["touches"], user_impact=f["user_impact"])
@@ -116,31 +127,43 @@ def _missing(f, sc):
     return None
 
 
-def row_problems(r, sc):
-    return "; ".join(f"{k}: {why}" for k, why in sorted(sc.row_problems(r).items()))
+def row_problems(r, sc, B):
+    problems = dict(sc.row_problems(r))
+    if r["feature"] not in sc.live_features(B):
+        problems["G12"] = (f"feature {r['feature']!r} is not a row marked in, on a live feature page. The book gives "
+                           f"{r['book_id']} no home: name one in the finding's feature")
+    return "; ".join(f"{k}: {why}" for k, why in sorted(problems.items()))
 
 
-def route(judged, work, part, date, alias_map):
+def refused(f, fid, why):
+    """A finding that is not written. judged.json is never committed, so this is all that is left of it."""
+    out = {"id": fid, "why": why, "code_does": one_line(f.get("code_does")), "source": f.get("source") or ""}
+    return dict(out, **{k: one_line(str(f[k])) for k in ("severity", "user_impact") if f.get(k)})
+
+
+def route(judged, work, part, date, alias_map, B):
     sc = _scan_common()
     out = {"gap_rows": [], "book_errors": [], "code_quality": [], "not_in_book": [], "not_written": [], "refused": []}
-    kept = []
+    kept, homes = [], slice_homes_on_list(work, sc)
     for f in judged:
         if not isinstance(f, dict) or f.get("verdict") != "kept":
             continue
         if not f.get("id"):
-            out["refused"].append({"id": "?", "why": "missing id", "code_does": one_line(f.get("code_does")),
-                                   "source": f.get("source", "")})
+            out["refused"].append(refused(f, "?", "missing id"))
             continue
         f = dict(f, source=plain_quote(f.get("source")))
         problem = _missing(f, sc)
         if not problem and f["route"] == "gap":
-            problem = row_problems(gap_row(f, part, date, sc), sc)
+            f["feature"] = (sc.slice_home(B, f["slice"]) or homes.get(f["slice"]) or f.get("feature")
+                            or sc.home_feature(B, f["book_id"]))
+            problem = row_problems(gap_row(f, part, date, sc, B), sc, B)
         if not problem:
             problem = sc.quote_found(f.get("source", ""), alias_map)
         if problem:
-            out["refused"].append({"id": f["id"], "why": problem, "code_does": one_line(f.get("code_does")),
-                                   "source": f.get("source") or ""})
+            out["refused"].append(refused(f, f["id"], problem))
             continue
+        if f["route"] == "gap":
+            homes.setdefault(f["slice"], f["feature"])
         kept.append(f)
     order = sc.SEVERITIES
     kept.sort(key=lambda f: (order.index(f["severity"]) if f.get("severity") in order else len(order),
@@ -149,7 +172,7 @@ def route(judged, work, part, date, alias_map):
     os.makedirs(findings_dir, exist_ok=True)
     for f in kept:
         if f["route"] == "gap":
-            out["gap_rows"].append(gap_row(f, part, date, sc))
+            out["gap_rows"].append(gap_row(f, part, date, sc, B))
         else:
             word = "book-error" if f["route"] == "book-error" else "code-quality"
             target = f"{part}.md" if f["route"] == "book-error" else "code-quality.md"
@@ -212,7 +235,7 @@ if __name__ == "__main__":
         with open(done, encoding="utf-8") as fh:
             had = {r.get("id") for r in (json.load(fh).get("rows") or [])}
     with open(a.judged, encoding="utf-8") as fh:
-        got = route(json.load(fh), a.work, part, date, alias_map)
+        got = route(json.load(fh), a.work, part, date, alias_map, sc.parse(book))
     report.setdefault("counts", {})
     report.setdefault("failures", [])
     report.setdefault("not_written", [])

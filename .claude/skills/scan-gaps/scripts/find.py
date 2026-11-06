@@ -23,8 +23,9 @@ import re
 import sys
 from collections import Counter
 
-from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_edge_rule, is_slice_id, kind_id, load_json, md,
+from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_slice_id, kind_id, load_json, md,
                     parse, quote_found, row, save_json, sections, settings, thing_of, work_dir)
+import hazards
 import join
 import seed
 
@@ -107,31 +108,180 @@ BUSY_WORDS = ("disabled", "loading", "pending", "busy", "submitting", "saving", 
 GONE_WORDS = ("missing", "refuse", "not found", "no longer exist", "unknown id", "marked gone", "shown as gone")
 _CODE_EXTS = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
 _SKIP_DIRS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv"}
+# What comes after a key on a type line (`name: string`, `name: SyncState;`, `name: Optional[str] = None`), not a
+# stored value. A name that may be a value (`Foo.BAR`, `Foo(x)`) has more after it. A value taken for a type only gives
+# a wrong lead, and a type taken for a write loses a fault, so anything that looks like a type counts as one.
+_TYPE_WORD = r"(?:string|number|boolean|any|unknown|undefined|str|int|float|bool|bytes|dict|list|set|tuple|Date|[A-Z][a-z]\w*)"
+_TYPE_VALUE = re.compile(rf"\s*:\s*(?:{_TYPE_WORD}(?:\s*<.*>|\[.*\])?(?:\[\])*\s*(?:[;,|=)}}#]|//|$)"
+                         r"|\w+\[\]"
+                         r"|[\"'][^\"']*[\"']\s*\|)")
+# Words a field's meaning uses when something the inventory cannot see fills it (#108).
+FILLED_ELSEWHERE = ("outside", "filled by", "set by the", "the platform", "the database")
+# Words of a refusal rule about a value that must be there, and of one left to the server on purpose (#164).
+NEEDS_FIELD = re.compile(r"\b(?:needs?|must have|missing|empty|blank|required|without)\b|\bno\s", re.I)
+SERVER_ONLY = re.compile(r"\bserver only\b|\bonly the server\b|\bnot checked on the screen\b", re.I)
 
 
 def stored_name(field_row):
-    """The key a field is stored under, last part only: `body.html` -> html."""
+    """The key a field is stored under, last part only: `body.html` -> html. Blank for a field
+    the book says is not stored."""
     v = (field_row.get("stored as") or "").strip().strip("`").strip()
+    if v.lower().startswith("n/a"):
+        return ""
     return re.split(r"[.\s]", v)[-1] if v else ""
+
+
+def _in_destructure(before, after):
+    """True when a key sits in `{ ... } = value` or `const { ... }`: it takes a value out of a stored row."""
+    return before.count("{") > before.count("}") and bool(
+        re.search(r"\b(?:const|let|var)\s*\{[^}]*$", before) or re.search(r"\}\s*=(?![=>])", after))
+
+
+def _bare_assign_use(before, rest):
+    """'write', 'read' or None for `name = value` with nothing before the name. Most such lines set a
+    local name, and that is no use of the store at all: a value read into it counts on its own."""
+    if rest.lstrip().startswith("={") or re.search(r"<\w[^<>]*$", before):
+        return None                                 # a screen part's prop: <Badge name={x}/>
+    if before.count("{") > before.count("}"):
+        return "read"                               # a default in `{ name = 'x' } = row` or `({ name = 'x' }) =>`
+    if before.count("(") > before.count(")") and not re.search(r"\b(?:def|function)\b", before):
+        return "write"                              # a keyword argument: Model(name=value)
+    return None
 
 
 def field_uses(line, name):
     """'write', 'read' or None: how one line of code uses a stored key, by its text alone.
-    A write is a key in an object or dict (`"name":`, `name:`) or an assignment (`x.name =`,
-    `x["name"] =`). Any other use is a read. A guess from text, so its rows are only leads."""
+    A write puts a value in a stored row's shape: a key in an object or dict (`"name":`, `name:`),
+    a member (`x.name =`, `x["name"] =`), a keyword argument (`Model(name=v)`). Any other use is a
+    read. Neither: a comment, a type line (`name: string`, `name?: string`), a local name
+    (`const name = x`), a screen part's prop (`<Badge name={x}/>`).
+    A guess from text, so its rows are only leads."""
+    if line.lstrip().startswith(("//", "#", "*", "/*")):
+        return None
     found = None
     for m in re.finditer(rf"(?<![\w$]){re.escape(name)}(?![\w$])", line):
-        before, after = line[:m.start()], line[m.end():]
+        # a long line holds many uses, so each reads only the 400 characters around it
+        before, after = line[max(0, m.start() - 400):m.start()], line[m.end():m.end() + 400]
         quoted = before[-1:] in "\"'`" and after[:1] in "\"'`"
         rest = after[1:] if quoted else after
-        if quoted and not before[:-1].rstrip().endswith("[") and re.match(r"\s*:", rest):
-            return "write"
-        if not quoted and not before.endswith(".") and re.match(r"\s*:(?!:)", rest):
+        member = before.endswith(".") or (quoted and before[:-1].rstrip().endswith("["))
+        if not member and not quoted and re.match(r"\s*\?\s*:", rest):
+            continue                                # `name?: string`
+        if not member and re.match(r"\s*:(?!:)", rest) and not before.rstrip().endswith("?"):
+            if not quoted and _TYPE_VALUE.match(rest):
+                continue
+            if _in_destructure(before, after):
+                found = "read"
+                continue
             return "write"
         if re.match(r"\]?\s*[-+*/|&]?=(?!=)", rest):
-            return "write"
+            if member:
+                return "write"
+            use = _bare_assign_use(before, rest)
+            if use == "write":
+                return use
+            found = use or found
+            continue
         found = "read"
     return found
+
+
+def names_store(text, stores):
+    """True when a file names the field's thing or its table (#108). A file that names neither sets a key
+    of the same name on something else, like a call to an outside system."""
+    return any(re.search(store.replace("-", "[-_]?"), text, re.I) for store in stores)
+
+
+def is_schema_line(path, line, name):
+    """True for a key that holds an object in a JSON file: it describes the field, and writes nothing."""
+    return path.endswith(".json") and bool(re.search(rf"[\"']{re.escape(name)}[\"']\s*:\s*\{{", line))
+
+
+def line_quote(line, name):
+    """Words of one code line for a source quote: the line, or the key when the line holds a double quote."""
+    plain = line.strip()
+    return plain[:60] if plain and '"' not in plain else name
+
+
+def _value_word(v):
+    """One value a test names: `empty` for null, None, undefined and the empty string."""
+    v = v.strip().strip("\"'")
+    return "empty" if v in ("", "null", "None", "undefined") else v
+
+
+def _one_test(name):
+    """A pattern for one test of a stored key: against a value, for being empty, or against a list."""
+    key = rf"(?<![\w$]){re.escape(name)}(?![\w$])"
+    value = r"\"[^\"]*\"|'[^']*'|[\w$.-]+"
+    return (rf"(?P<is>{key}[\]\"']*\s*(?:===?|!==?|\bis not\b|\bis\b)\s*(?P<one>{value}))"
+            rf"|(?P<not>(?:!|\bnot\s+)[\w$.?\[\]\"']*{key})"
+            rf"|(?P<list>\[(?P<js>[^\[\]]*)\]\s*\.\s*includes\s*\(\s*[\w$.?\[\]\"']*{key})"
+            rf"|(?P<in>{key}[\]\"']*\s+(?:not\s+)?in\s+[\[(](?P<py>[^\])]*)[\])])")
+
+
+# Two tests of one key sit in one condition when words that join tests stand between them, whatever else does
+# (`a == null || isRoot(x) || a === 'root'`), and nothing that ends a condition does: a statement's end, a block,
+# the end of a Python `if` line, an arrow, a `?` that picks an answer, or an assignment.
+_JOINS_TESTS = re.compile(r"\|\||&&|\bor\b|\band\b")
+_ENDS_CONDITION = re.compile(r"[;{}]|:\s*$|=>|\?(?![.?])|(?<![=!<>])=(?!=)", re.M)
+
+
+def same_condition(between):
+    """True when this text between two tests of one key leaves them in one condition."""
+    return bool(_JOINS_TESTS.search(between)) and not _ENDS_CONDITION.search(between)
+
+
+def tested_values(text, name):
+    """[(values, line)] for each set of values the conditions in this code test a stored key against. One
+    condition may run over lines. Values are a frozenset; line is the first line of the first condition that
+    tests them. Which way a test goes does not count: `name != null` and `name == null` ask the same thing."""
+    out, values, start, end = {}, set(), 0, None
+    for m in re.finditer(_one_test(name), text):
+        if end is not None and not same_condition(text[end:m.start()]):
+            out.setdefault(frozenset(values), start)
+            values, end = set(), None
+        if end is None:
+            start = m.start()
+        end = m.end()
+        if m.group("one") is not None:
+            values.add(_value_word(m.group("one")))
+        elif m.group("not"):
+            values.add("empty")
+        else:
+            values |= {_value_word(v) for v in (m.group("js") if m.group("list") else m.group("py")).split(",")}
+    if end is not None:
+        out.setdefault(frozenset(values), start)
+    return [(vals, text[text.rfind("\n", 0, at) + 1:].split("\n", 1)[0]) for vals, at in out.items()]
+
+
+def stands_in_for_a_value(s1, s2, listed):
+    """True when 2 tests of one key differ on a stand-in value (#154): both ask if it is empty, and one
+    also counts a fixed word as empty; or one names a word outside the values the book lists for the
+    field. Any other overlap is left alone: `status === 'a' || status === 'b'` beside `status === 'a'`
+    is how edit and delete ask 2 different things."""
+    if s1 == s2 or not s1 & s2:
+        return False
+    return "empty" in s1 & s2 or bool(listed and (s1 ^ s2) - set(listed) - {"empty"})
+
+
+def differing_tests(tests, listed=()):
+    """The first two tests that differ on a stand-in value, as ((alias, path, values), (alias, path, values)).
+    None when no two do."""
+    found = sorted(((where, values) for where, got in tests.items() for values in got), key=lambda t: (t[0], sorted(t[1])))
+    for i, (w1, s1) in enumerate(found):
+        for w2, s2 in found[i + 1:]:
+            if stands_in_for_a_value(s1, s2, listed):
+                return (*w1, s1), (*w2, s2)
+    return None
+
+
+def pre_checks(text, name):
+    """True when a screen file tests a key for being empty before it calls anything."""
+    key = rf"(?<![\w$]){re.escape(name)}(?![\w$])"
+    return any(re.search(p, text) for p in (
+        r"(?:!|\bnot\s+)[\w$.?\[\]\"']*" + key,
+        key + r"\s*(?:===?|!==?)\s*(?:\"\"|''|null|undefined)",
+        key + r"\??\.(?:trim|length)\b"))
 
 
 def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
@@ -150,7 +300,7 @@ def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
 
 
 class Finder:
-    def __init__(self, book, inv, as_built=None, alias_map=None, hazards=()):
+    def __init__(self, book, inv, as_built=None, alias_map=None, app_hazards=()):
         self.book = os.path.abspath(book)
         self.T = parse(book)
         self.A = parse(as_built) if as_built else None
@@ -160,7 +310,9 @@ class Finder:
         self.inv_autos = {a["id"]: a for a in inv.get("automations", [])}
         self.thing_tables = {t["id"]: t.get("table") for t in inv.get("things", [])}
         self.alias_map = alias_map or {}
-        self.hazards = hazards
+        self.hazards = app_hazards
+        self._all_code = None
+        self._key_lines = None
         self.slices = self.read_slices()
         live = {k: v for k, v in self.T["actions"].items()
                 if self.T["pages"].get(v["rel"], {}).get("status") != "removed"}
@@ -210,12 +362,13 @@ class Finder:
 
     def feature_of(self, bid):
         """The home feature of the row's slice: the `feature` of its trigger action in slices.md,
-        else of the row's own action, so every row of one slice gets the same one. Blank when no
-        action holds the row: the confirmer picks one (G12)."""
+        else of the row's own action, so every row of one slice gets the same one. A row on a thing or
+        a screen with no action of its own gets its thing's or screen's (common.home_feature). Blank
+        when the book holds none: the confirmer picks one (G12)."""
         sid = self.slice_of(bid, None)
         trigger = next((t for s, t, _ in self.slices if s == sid), None)
         act = trigger if trigger in self.target_actions else self.action_for(bid)
-        return (self.target_actions.get(act) or {}).get("feature", "")
+        return (self.target_actions.get(act) or {}).get("feature", "") or home_feature(self.T, bid)
 
     def action_for(self, bid):
         """The action a row belongs to: itself, the action of a rule or ripple id, or what a control calls."""
@@ -741,23 +894,157 @@ class Finder:
                              f"its sibling and nobody wrote that down, or the rule is missing",
                              rid=f"sibling-differs:{aid}.{concern}")
 
+    def all_code(self):
+        """(alias, path, lines) for every code file under the code roots, saved automation files
+        (.json) too: a formula layer often lives there. Read once."""
+        if self._all_code is None:
+            code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
+            self._all_code = list(code_files(self.alias_map, code_aliases, _CODE_EXTS + (".json",)))
+        return self._all_code
+
     def hazard_lines(self):
-        """Each code line that holds the text of a known platform hazard (#59). The app's
-        settings name the hazards (`platform.hazards`), so a fact once written only in notes
-        is checked on every run. Saved automation files (.json) are read too: a formula layer
-        often lives there. Each row is unplaced, like a seeded finding; a confirmer places it."""
-        code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
-        files = list(code_files(self.alias_map, code_aliases, _CODE_EXTS + (".json",))) if self.hazards else []
+        """Each code file that may fall in a known trap. The app's settings name its platform's
+        traps (`platform.hazards`, #59), so a fact once written only in notes is checked on every
+        run; hazards.py holds the traps any app can fall in. Each row is unplaced, like a seeded
+        finding; a confirmer places it."""
         for h in self.hazards:
             says, code = (h.get("says") or "").strip(), (h.get("code") or "").strip()
             if not code or '"' in code:
                 sys.exit(f"platform.hazards: {says!r} needs a 'code' text with no double quote in it")
-            for alias, path, lines in files:
+            for alias, path, lines in self.all_code():
                 if any(code in line for line in lines):
                     self.add(row("rule-differs", "", UNPLACED, f"known hazard (platform.hazards): {says}",
                                  f"this file uses {code}, the code the hazard names",
                                  source=f'{alias}:{path} "{code}"', hint="platform.hazards",
                                  rid=f"seed:hazard-{seed.slug(says)}@{alias}:{path}"))
+        for h in hazards.BUILT_IN:
+            for alias, path, lines in self.all_code():
+                mark = hazards.first_mark(h, path, lines)
+                if mark:
+                    self.add(row("rule-differs", "", UNPLACED, f"known hazard: {h['says']}",
+                                 f"this file holds {mark}, the words that mark this hazard",
+                                 source=f'{alias}:{path} "{mark}"', hint=f"hazards.py {h['name']}",
+                                 rid=f"seed:hazard-{h['name']}@{alias}:{path}"))
+
+    def outside_values(self):
+        """One row per built action that sends something out: where each value it sends comes from
+        (#178). A status label that differs per install looks like any other word in the code, and it
+        may sit in a helper, a constant or an argument, so a script cannot find it. Like not_ok_answers,
+        this row is a question; the confirmer follows the send and answers it."""
+        for aid in sorted(self.target_actions):
+            answer = (self.T["cases"].get(f"{aid}.k.outside") or {}).get("rule, example or reason", "").strip()
+            code = self.inv_actions.get(aid)
+            if not code or not answer or answer.lower().startswith("n/a"):
+                continue
+            said = (self.T["cases"].get(f"{aid}.k.outside-value") or {}).get("rule, example or reason", "").strip()
+            self.new("rule-differs", aid,
+                     f"this action sends something out of the app ({answer}), and a status label or picklist choice "
+                     f"can differ per install of that system. Is each value it sends the same on every install? Each "
+                     f"one is read from that system, comes from a setting, or is named in the book as fixed for all "
+                     f"installs. The book's outside-value case says: {said or 'nothing yet'}",
+                     "not read yet: a fixed value may sit in a helper, a constant or an argument, so find.py cannot see it",
+                     source=code.get("source", ""), rid=f"rule-differs:{aid}.outside-values")
+
+    def stored_key_lines(self):
+        """{stored key: [(alias, path, line)]} for every field's stored key, read once. A test file
+        is left out: its lines never run in the app."""
+        if self._key_lines is None:
+            names = {stored_name(f) for f in self.T.get("fields", {}).values()} - {""}
+            self._key_lines = {}
+            for alias, path, lines in self.all_code():
+                if hazards.is_test_file(path):
+                    continue
+                for line in lines:
+                    for word in names.intersection(re.findall(r"[\w$]+", line)):
+                        self._key_lines.setdefault(word, []).append((alias, path, line))
+        return self._key_lines
+
+    def reads_no_writer(self):
+        """A field some code reads and no code writes (#108). A writer stopped writing a stored copy,
+        and the reader shows an old or empty value with no error. A field the book says is filled
+        from elsewhere is not a gap: the inventory cannot see that writer. A write clears the read only
+        when it may reach this field's store, because a wrong clear loses the fault with no word."""
+        seen = set()
+        text_of = {(a, p): "\n".join(lines) for a, p, lines in self.all_code()}
+        for fid, f in sorted(self.T.get("fields", {}).items()):
+            name = stored_name(f)
+            if not name or name in seen or any(w in (f.get("meaning") or "").lower() for w in FILLED_ELSEWHERE):
+                continue
+            uses = [(a, p, line, field_uses(line, name)) for a, p, line in self.stored_key_lines().get(name, [])]
+            reads = [u for u in uses if u[3] == "read"]
+            writes = [u for u in uses if u[3] == "write"]
+            stores = [s for s in (thing_of(fid), self.thing_tables.get(thing_of(fid))) if s]
+            # a big file sets a key on many lines, so each file is searched for the store once
+            named = {w for w in {u[:2] for u in writes} if names_store(text_of[w], stores)}
+            if reads and not any((a, p) in named and not is_schema_line(p, line, name) for a, p, line, _ in writes):
+                seen.add(name)
+                alias, path, line, _ = reads[0]
+                also = f" {writes[0][0]}:{writes[0][1]} sets a key of that name, on something else." if writes else ""
+                self.new("reader-misses-shape", fid,
+                         f"{fid} is a stored field, and something keeps it up to date. Each fact a screen shows "
+                         f"is read from the store a writer keeps.",
+                         f"{alias}:{path} reads {name}, and no code writes it, so it shows an old or empty value.{also}",
+                         source=f'{alias}:{path} "{line_quote(line, name)}"', rid=f"reader-misses-shape:{fid}.no-writer")
+
+    def decided_differently(self):
+        """Two tests of one stored key that differ on a stand-in value (#154): `parent_id == null` here,
+        and `parent_id == null || parent_id === "root"` there. Each works the same fact out its own way,
+        and they disagree on the value only one of them names. stands_in_for_a_value says which tests count."""
+        seen = set()
+        text_of = {(a, p): "\n".join(lines) for a, p, lines in self.all_code() if not p.endswith(".json")}
+        for fid, f in sorted(self.T.get("fields", {}).items()):
+            name = stored_name(f)
+            if not name or name in seen:
+                continue
+            tests = {}
+            for where in sorted({(a, p) for a, p, _ in self.stored_key_lines().get(name, [])} & set(text_of)):
+                for values, line in tested_values(text_of[where], name):
+                    tests.setdefault(where, {}).setdefault(values, line.strip())
+            pair = differing_tests(tests, (self.T["choices"].get(fid) or {}).get("values", ()))
+            if pair:
+                seen.add(name)
+                (a1, p1, s1), (a2, p2, s2) = pair
+                self.new("rule-differs", fid,
+                         f"{fid} is worked out one way: one rule or condition names the test, and every reader uses it.",
+                         f"{a1}:{p1} tests {name} against {', '.join(sorted(s1))}, and {a2}:{p2} tests it against "
+                         f"{', '.join(sorted(s2))}, so the two disagree on a value only one of them names",
+                         source=f'{a1}:{p1} "{line_quote(tests[(a1, p1)][s1], name)}"',
+                         rid=f"rule-differs:{fid}.decided-differently")
+
+    def uneven_pre_checks(self):
+        """A screen that checks some of an action's same-shaped refusal rules before the call, and
+        leaves the others to the server (#164). The person learns about those only after a save.
+        A rule that says it is left to the server on purpose is not counted."""
+        for aid, a in sorted(self.target_actions.items()):
+            group = {}
+            for rid, d in self.T["rules"].items():
+                if action_of(rid) != aid or d.get("ears") != "unwanted" or d.get("status") in ("unknown", "conflict", "removed"):
+                    continue
+                says = self.rule_says(d)
+                fields = [u for u in md.as_list(d.get("uses")) if u in self.T["fields"]]
+                if len(fields) == 1 and stored_name(self.T["fields"][fields[0]]) and NEEDS_FIELD.search(says) \
+                        and not SERVER_ONLY.search(says):
+                    group[rid] = stored_name(self.T["fields"][fields[0]])
+            if len(group) < 2:
+                continue
+            for cid in a.get("started_from") or []:
+                c = self.inv_controls.get(cid) or {}
+                m = SRC.fullmatch((c.get("source") or "").strip())
+                base = self.alias_map.get(m.group(1)) if m else None
+                path = os.path.join(base, m.group(2)) if base else ""
+                if not os.path.isfile(path):
+                    continue
+                with open(path, errors="ignore") as fh:
+                    text = fh.read()
+                checked = sorted(r for r, name in group.items() if pre_checks(text, name))
+                left = sorted(set(group) - set(checked))
+                if checked and left:
+                    self.new("rule-differs", aid,
+                             f"the screen checks each of these before the call, or a rule says why not: {', '.join(sorted(group))}",
+                             f"{m.group(1)}:{m.group(2)} checks {', '.join(checked)} before the call, and leaves "
+                             f"{', '.join(left)} to the server, so the person learns of those only after a save",
+                             source=c["source"], rid=f"rule-differs:{aid}.uneven-pre-check")
+                    break
 
     def ids_gone(self):
         """An id kept inside a stored value (the inventory's json_id_paths) whose link row says
@@ -927,8 +1214,7 @@ class Finder:
                 alias, path = where
                 fid, (_n, line) = sorted(got.items())[0]
                 name = next(nm for f, nm, _v in shapes if f == fid)
-                plain = line.strip()
-                quote = plain[:60] if '"' not in plain and plain else name
+                quote = line_quote(line, name)
                 for miss in missed:
                     value = next(v for f, _nm, v in shapes if f == miss)
                     w_alias, w_path = written[miss]
@@ -960,6 +1246,10 @@ class Finder:
         self.screen_places()
         self.ids_gone()
         self.hazard_lines()
+        self.outside_values()
+        self.reads_no_writer()
+        self.decided_differently()
+        self.uneven_pre_checks()
         if self.A:
             self.rules()
             self.table_rows("ripple", "ripple-differs")

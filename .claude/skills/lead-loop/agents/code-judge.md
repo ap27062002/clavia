@@ -34,7 +34,7 @@ Never drop a finding because the fix is big, touches many files, or needs a pers
 `"verdict"` and `"route"`.
 - Every kept finding needs `route`, `code_does`, `source`, `fix_size` (`small`, `medium` or
   `large`), `touches` (a list) and `user_impact`. A kept `route: gap` also needs
-  `kind`, `book_id`, `slice` and `target_says`, and passes scan-gaps' own row checks (kind and
+  `kind`, `book_id`, `slice` and `target_says`, a `book_id` the book gives a home feature to (or a `feature` you name: a row marked `in` on a live feature page; a slice that already has a home keeps it, whatever you name), and passes scan-gaps' own row checks (kind and
   severity from its lists, `slice` like `slice.<thing>-<slug>`, a one-way-door `reason` that
   starts `cannot undo:`). A kept `kind: not-in-book` also needs `missed_by`. The script refuses
   a finding with a missing or bad key, lists it in `report.json` with the reason, and writes the

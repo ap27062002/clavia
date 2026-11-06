@@ -28,6 +28,9 @@ status: draft
      A sub-list that opens on its own gets its own screen row. In a book with a reference product (check K89), the
      source quotes what the reference shows, or the where cell starts "ours: " when only our app has it, or it
      names an open question. Once that question is answered, write the place in the cell (check K90).
+     Always also keyboard (check K92):
+     the rule for the keyboard way to use its menus, popovers, grids and lists (open, move, pick, close,
+     where focus goes back), or n/a: <reason>.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index
@@ -56,3 +59,4 @@ Every screen control, with the one action it calls. Find the words you see in th
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
 | screen.task-board.k.speed | speed | target.board-one-read |
 | screen.task-board.k.how-records-open | how-records-open | task.r.assignee-opens-profile |
+| screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |
