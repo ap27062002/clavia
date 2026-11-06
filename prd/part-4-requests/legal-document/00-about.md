@@ -272,12 +272,16 @@ sources:
   - pm:answers.md "a comparison carries its differences as tracked changes in the stored Word file"
 ```
 
-**Ruled against the code.** Since LB-194 a comparison is saved as a Word file, but the file carries
-its differences as coloured ink — strikethrough and underline on the marks — not as tracked changes
-(`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json "a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep"`), so
-nothing in it can be accepted or rejected in Word. That is the developers' gap,
-`f.2026-11-05-comparison-redline-is-ink-not-tracked-changes` in `prd-work/findings.md`, beside the
-2026-11-04 editable ruling's row. What the ruling did not settle is in
+**The code agrees since 2026-11-06 (LB-492).** A comparison's Word file carries each difference as a
+real Word tracked change, an insertion or a deletion by the newer version's author and dated when that
+version was made, which Word's Review accepts or rejects
+(`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "the newer version's author and date sign every tracked change in the comparison's Word file"`).
+Before that the file carried its differences as coloured ink, strikethrough and underline that
+nothing in Word could accept or reject (`f.2026-11-05-comparison-redline-is-ink-not-tracked-changes`
+in `prd-work/findings.md`, closed). A version is compared as it reads with its own open tracked
+changes made, so a mark already on either side never shows as words
+(`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "a version reads with its open tracked changes made: a deletion's words go, an insertion's stay, no mark is a word (LB-492)"`).
+What the ruling did not settle is in
 q.legal-document-a-comparison-is-tracked-changes's answer: how the tracked-changes .docx is
 produced is the developers', and what is done to it in Word comes back as a new version through the
 per-version sync like any edit.
@@ -406,7 +410,7 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | track the changes typed | legal-document.track-changes | pm:answers.md "track changes will track our manual changes when on" |
 | accept or reject a tracked change | legal-document.accept-reject-change | pm:answers.md "the show changes will show the changes done by agent with a prompt to accept and reject those changes" |
 | Clavia proposes edits from a chat | legal-document.propose-edits-by-chat | pm:answers.md "Both: Clavia may propose edits to a request's document from the request page's Ask chat and from the main New Chat" |
-| compare | n/a: `Legal Document \| Compare` writes a comparison row. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json "Legal Document \| Compare" |
+| compare | n/a: `Legal Document \| Compare` writes a comparison row. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "Legal Document \| Compare" |
 | approve | n/a: `Legal Document \| Approval` writes the approval onto a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "Legal Document \| Approval" |
 | send for signature | n/a: `Legal Intake \| Signing` sets the signing state and the lock. Its page is owed and not written yet; it also writes the request, so the request's own page names the fields it sets there | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "Legal Intake \| Signing" |
 | take what a chat turn produced | n/a: `Legal Intake \| After Turn` saves what an assistant turn wrote as a new version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json "Legal Intake \| After Turn" |

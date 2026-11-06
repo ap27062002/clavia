@@ -2,19 +2,19 @@
 nebula: 3
 slug: "legal-email"
 name: "Legal Email (Email with Outlook)"
-summary: "Seven automations behind Email with Outlook: What Changed for the dialog's panel, Create on Open in Outlook (a draft with clean copies of approved versions, never sent), Reply To Version on a reply's Add as new version, and Clean Copy, Outlook, Check and Sync on the server's side."
+summary: "Seven automations behind Email with Outlook: What Changed for the dialog's panel, Create on Open in Outlook (a draft with clean copies of the ticked versions, never sent), Reply To Version on a reply's Add as new version, and Clean Copy, Outlook, Check and Sync on the server's side."
 entities: [{"kind":"automation","name":"Legal Email | What Changed"},{"kind":"automation","name":"Legal Email | Create"},{"kind":"automation","name":"Legal Email | Reply To Version"},{"kind":"automation","name":"Legal Email | Clean Copy"},{"kind":"automation","name":"Legal Email | Outlook"},{"kind":"automation","name":"Legal Email | Check"},{"kind":"automation","name":"Legal Email | Sync"}]
 planIds: []
-updatedAt: "2026-11-01T14:30:00.000Z"
+updatedAt: "2026-11-06T12:00:00.000Z"
 ---
 Book: `prd/part-4-requests/legal-email/` (legal-email.create, legal-email.mark-sent, legal-email.log-reply). Every automation is linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01. Exports are in `backend/entities/WORKFLOW_DEFINITION/`.
 
 | Automation | Id | Export | Who calls it |
 |---|---|---|---|
-| Legal Email \| What Changed | `6ae729e1659a54485df3983a` | `_1.json` | the app, when the dialog opens and on every tick or version change |
-| Legal Email \| Create | `6ae729e16db84f2d754854ee` | `_1.json` | the app, on Open in Outlook |
+| Legal Email \| What Changed | `6ae729e1659a54485df3983a` | `_3.json` | the app, when the dialog opens and on every tick or version change |
+| Legal Email \| Create | `6ae729e16db84f2d754854ee` | `_3.json` | the app, on Open in Outlook |
 | Legal Email \| Reply To Version | `6ae729e36db84f2d754854f6` | `_1.json` | the app, on "Add as new version" under a reply |
-| Legal Email \| Clean Copy | `6ae729e13687116aed75546c` | `_1.json` | Create: a Word file of the version with no comments (also a .docx with no `word/_rels/document.xml.rels`) |
+| Legal Email \| Clean Copy | `6ae729e13687116aed75546c` | `_5.json` | Create: a Word file of the version with no comments (also a .docx with no `word/_rels/document.xml.rels`), or, for a version made in the app, of its words in the live doc |
 | Legal Email \| Outlook | `6ae729e0bd879d1920d2a88d` | `_0.json` | Create, Check, Reply To Version: the Microsoft Graph calls |
 | Legal Email \| Check | `6ae729e2bd879d1920d2a8e5` | `_0.json` | Sync: writes "emailed" and "replied" lines |
 | Legal Email \| Sync | `6ae729e36db84f2d754854f0` | `_0.json` | a 2-minute schedule |
@@ -33,6 +33,8 @@ The app wraps them in `useEmailWhatChanged`, `useEmailCreate` and `useEmailReply
 
 In: `requestId`, `attachments: [{docId, version}]` (`version` is the stored `n`). Out: `{ok, error, status, blocks}`; one block per ticked document with `heading`, `bullets`, `since`, `sinceIsSent`, `from` (`stored`, `model`, `same`, `none`, `failed`). The model's bullets are kept on the version (`versions[n].whatChanged`, by the version compared with) and read back after.
 
+Since 2026-11-06 (LB-518, draft v3, deployed as v4), a side whose version keeps no `text` is read from the live doc, as Compare reads it: `n_need` lists the reads, `n_reads` makes them in one batch through `Legal Document | Doc API` (the newest text version from `/api/doc/<artifactId>`, an older one from `…/snapshot?entityVersion=<docVersion>`), and `n_plan` turns each into plain words (`plainOf`: open marks and tags dropped). When neither side has any words, the block is `from: failed` instead of a model guess. The prompt asks for 2 to 6 bullets naming the clause and the old and new wording.
+
 ## Create
 
 To is typed on the Review step (legal-email.create.r.to-is-typed-on-review, 2026-11-02): the app sends each typed address as `{name: <address>, email: <address>, kind: "external"}`. Create still refuses an empty To, so the app keeps Open in Outlook off until one is typed.
@@ -41,9 +43,17 @@ In: `requestId`, `documentId`, `to: [{name, email, userId, kind}]` (`kind` is `d
 
 Who may: the request's assignee (`assignee.userId`) or a legal admin, the Admin app role (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), read by the node "Who is asking: their roles" (`standard_entities_fetch_users_roles`). The member record is not read (Harshal Kotti, 2026-11-01). The app draws the Outlook icon from the same test (`canEmail`, `app/src/data/members.ts`).
 
-It also refuses an unapproved version (`versions[n].approval.state` is not `approved`), a document from another request, nobody in To, someone with no email, an empty subject, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
+Any version may be attached since 2026-11-06 (LB-518, draft v3, deployed as v4; legal-email.create.r.any-version-may-be-attached): the check that refused an unapproved version is gone. It still refuses a document from another request, nobody in To, someone with no email, an empty subject, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
 
 Every draft goes to the one mailbox in `legal_intake_settings.outlook` (`connectionId`, `mailbox`, `name`): a test mailbox for now.
+
+## Clean Copy
+
+In: `documentId`, `version`, `fileName` (default `<document> v<n>.docx`). Out: `{ok, error, file, name, documentId, version}`; `file` is the Word file Create attaches.
+
+- A version with a .docx: the file is downloaded as base64 and written back without its comments. A version with stored `text`: the file is written from that text.
+- A version made in the app (no file, no `text`, a `docVersion` on the document's live doc), since 2026-11-06 (LB-518, draft v5, deployed as v3): `n_pick` gives a `docPath` read as Compare reads it, `n_live` reads it through `Legal Document | Doc API`, `n_lmd` takes its markdown, and the python node writes a Word file from it: headings, paragraphs with their alignment and indent, lists, tables, bold, italic, underline, and every open mark as a real Word tracked change by its author and date.
+- The python node returns the file as base64 and `n_up1` (`utility_by_unifyapps_upload_base_64_content`) stores it: orbit's code-node blacklist (`e_black_listed_command`, since 2026-11-05) refuses `open(`, `import os` and `from pathlib import` in any python node of an automation being saved.
 
 ## Reply To Version
 

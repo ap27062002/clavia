@@ -1,0 +1,855 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae729e13687116aed75546c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae729e13687116aed75546c",
+  "version": 5,
+  "cachedAt": "2026-11-06T07:23:35.000Z",
+  "source": "LB-518 deploy",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae729e13687116aed75546c",
+    "name": "Legal Email | Clean Copy"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793534433080,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1793949283648,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aed7e63cdb10a12526cced9",
+      "deploymentNotes": "LB-518: a version made in the app is emailed from its live doc's words; the Word file carries open marks as tracked changes",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 5
+    },
+    "description": "A document version as it goes to the other side: its Word file, or a Word file made from its text, with no comments at all (not Clavia's, not the ones the file came with).",
+    "edges": [
+      {
+        "fromNodeId": "n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1dozy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1dozy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ymfk2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_1dozy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ymfk2",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b64",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_b64",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mns1v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_file",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ymfk2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_needDoc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_needDoc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_live",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_live",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lmd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lmd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mns1v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_needDoc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mns1v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mns1v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_up1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_up1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_file",
+        "type": "next"
+      }
+    ],
+    "id": "6ae729e13687116aed75546c",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793949283650,
+    "lcName": "legal email | clean copy",
+    "modifiedTime": 1793949283650,
+    "name": "Legal Email | Clean Copy",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "file": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "name": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "title": "Document"
+              },
+              "version": {
+                "type": "integer",
+                "title": "Version"
+              },
+              "fileName": {
+                "type": "string",
+                "title": "File name",
+                "description": "default: <document> v<n>.docx"
+              }
+            },
+            "required": [
+              "documentId",
+              "version"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "docx": {
+                "type": "boolean"
+              },
+              "file": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "text": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "fromDoc": {
+                "type": "boolean"
+              },
+              "docPath": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// the version as it goes to the other side: its Word file, or a Word file made from its text, with no comments at all\nMap d = row(binding.hasVariable('document') ? document : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\ndef fail = { String e -> [ok: false, error: e, docx: false, file: [:], text: '', name: ''] }\nif (!d.id || d.removed == true) return fail('no such document')\nList vs = asList(d.versions).collect { asMap(it) }\nint n = (num(p.version) ?: 0) as int\nString title = (str(d.title) ?: 'Document').replaceAll(/(?i)\\.docx?$/, '')\nif (n < 1 || n > vs.size()) return fail(title + ' has no version ' + n)\nMap v = vs[n - 1]\nMap f = asMap(v.file)\nboolean docx = str(f.source) && (str(f.name).toLowerCase().endsWith('.docx') || str(f.mimeType).contains('wordprocessingml'))\nString text = str(v.text)\n// a version made in the app keeps its words only in the live doc: read it as Compare does (LB-518)\nString docPath = ''\nif (!docx && !text && num(v.docVersion) != null && str(d.artifactId)) {\n    boolean newest = !(n < vs.size() && ((n..<vs.size()).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    docPath = '/api/doc/' + str(d.artifactId) + (newest ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long)))\n}\nif (!docx && !text && !docPath) return fail('v' + n + ' of ' + title + ' has no file or text to send')\nString name = str(p.fileName) ?: (title + ' v' + n + '.docx')\nif (!name.toLowerCase().endsWith('.docx')) name += '.docx'\nreturn [ok: true, error: '', docx: docx, text: docx ? '' : text, name: name, fromDoc: docPath as boolean, docPath: docPath,\n        file: docx ? [name: str(f.name), source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', mimeType: str(f.mimeType) ?: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', fileType: 'docx'] : [:]]",
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs }}",
+            "params": "{{ n_start.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Its file, or its text",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_1dozy",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1dozy@_rr-1@y",
+        "id": "n_ymfk2",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.docx }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "utility_by_unifyapps_download_file_as_string",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ymfk2@n_1dozy@_rr-1@y@y",
+        "id": "n_b64",
+        "index": 7,
+        "inputs": {
+          "file": "{{ n_pick.outputs.result.file }}",
+          "encoding": "base64"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "The file, as base64",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ymfk2@n_1dozy@_rr-1@y@n",
+        "id": "n_needDoc",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.fromDoc }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Its words from the live doc?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_needDoc@n_ymfk2@n_1dozy@_rr-1@y@n@y",
+        "id": "n_live",
+        "index": 9,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "{{ n_pick.outputs.result.docPath }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The live doc",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_needDoc@n_ymfk2@n_1dozy@_rr-1@y@n@y",
+        "id": "n_lmd",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    try { return Double.parseDouble(v.toString().replaceAll(/[^0-9.]/, '')) } catch (Exception e) { return null } }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef tabBlocks = { Object body -> List tabs = asList(asMap(asMap(body).doc).tabs); tabs ? asList(asMap(tabs[0]).blocks) : [] }\n// a version's words, as Legal Document | Compare reads them: the newest text version is the live doc as it is now,\n// an older one the live doc as it was when that version was named\ndef pickVersion = { Map d, Object nRaw ->\n    List vs = asList(d.versions).collect { asMap(it) }\n    int latest = vs.size()\n    int n = num(nRaw) != null ? (num(nRaw) as int) : latest\n    if (n < 1 || n > latest) return [ok: false]\n    Map v = vs[n - 1]\n    boolean text = num(v.docVersion) != null && str(d.artifactId)\n    boolean newestText = text && !(n < latest && ((n..<latest).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    String path = !text ? '' : ('/api/doc/' + str(d.artifactId) + (newestText ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long))))\n    [ok: true, n: n, isText: text, path: path]\n}\n\nMap r = asMap(binding.hasVariable('read') ? read : null)\nif (r.ok != true) return [ok: false, markdown: '', error: 'its words could not be read (' + (str(r.error) ?: 'no answer') + ')']\nString md = tabBlocks(r.body).collect { str(asMap(it).content) }.findAll { it }.join('\\n\\n')\nreturn [ok: md as boolean, markdown: md, error: md ? '' : 'it has no words']",
+          "captureStdOutput": false,
+          "parameters": {
+            "read": "{{ n_live.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Its words",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_python",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1dozy@_rr-1@y",
+        "id": "n_mns1v",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "b64": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "b64": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "docText": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "configurationMode": "DEFAULT",
+          "code": "# Word comments in a .docx: read every thread (with the words it is on, its replies, resolved, authors) and write\n# a list of threads back into a clean copy of the file. Standard library + lxml only.\nimport base64, copy, io, random, re, zipfile\nfrom datetime import datetime, timezone\nfrom lxml import etree\n\nW = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'\nW14 = 'http://schemas.microsoft.com/office/word/2010/wordml'\nW15 = 'http://schemas.microsoft.com/office/word/2012/wordml'\nW16CID = 'http://schemas.microsoft.com/office/word/2016/wordml/cid'\nW16CEX = 'http://schemas.microsoft.com/office/word/2018/wordml/cex'\nR_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'\nCT_NS = 'http://schemas.openxmlformats.org/package/2006/content-types'\nXML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'\nq = lambda ns, tag: '{%s}%s' % (ns, tag)\nCOMMENT_PARTS = {\n    'word/comments.xml': ('http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments',\n                          'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml'),\n    'word/commentsExtended.xml': ('http://schemas.microsoft.com/office/2011/relationships/commentsExtended',\n                                  'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml'),\n    'word/commentsIds.xml': ('http://schemas.microsoft.com/office/2016/09/relationships/commentsIds',\n                             'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsIds+xml'),\n    'word/commentsExtensible.xml': ('http://schemas.microsoft.com/office/2018/08/relationships/commentsExtensible',\n                                    'application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtensible+xml'),\n}\nPARSER = etree.XMLParser(remove_blank_text=False, resolve_entities=False, no_network=True, huge_tree=True)\nMAX_BYTES = 30 * 1024 * 1024\n# XML 1.0 refuses these; Word writes \\x0b for a manual line break\nBAD_XML = re.compile('[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff]')\n# a thread whose words were not in the file is written as a comment that quotes them first\nUNPLACED = re.compile('^\\u201c(.{0,220}?)\\u201d: ', re.S)\n\n\ndef _clean(s):\n    return BAD_XML.sub(lambda m: '\\n' if m.group(0) in '\\x0b\\x0c' else '', s or '')\n\n\ndef _nk(s):\n    return re.sub(r'\\s+', ' ', s or '').strip().lower()\n\n\ndef thread_keys(author, text, quote):\n    \"\"\"(author+words+quoted text, author+words, author+quoted text): the three ways a Word comment is the same thread.\"\"\"\n    a, t, q = _nk(author), _nk(text)[:300], _norm(quote)[:200]\n    return a + '|' + t + '|' + q, (a + '|' + t) if t else '', (a + '|' + q) if q else ''\n\n\ndef match_threads(word_threads, stored):\n    \"\"\"Which stored thread each Word thread is: the same author, words and quoted text first; then, when exactly one\n    unmatched thread is left, the same author and words (its quoted text was edited), then the same author and quoted\n    text (its words were edited). Deleted threads are matched too, so they are never brought back.\"\"\"\n    sk = [(st, thread_keys(st.get('who'), st.get('text'), st.get('quote'))) for st in stored or []]\n    wk = [thread_keys(t['author'], t['text'], t['quote']) for t in word_threads]\n    used, out = set(), {}\n    for p in range(3):\n        for i, k in enumerate(wk):\n            if i in out or not k[p]:\n                continue\n            cands = [st for st, ks in sk if st.get('id') not in used and ks[p] == k[p]]\n            if cands and (p == 0 or len(cands) == 1):\n                out[i] = cands[0].get('id')\n                used.add(cands[0].get('id'))\n    return out\n\n\ndef _ms(iso):\n    try:\n        return int(datetime.fromisoformat((iso or '').replace('Z', '+00:00')).timestamp() * 1000)\n    except Exception:\n        return 0\n\n\ndef _iso(ms):\n    try:\n        return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n    except Exception:\n        return datetime.now(tz=timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\n\ndef _norm(s):\n    s = (s or '').replace(' ', ' ').replace('‘', \"'\").replace('’', \"'\").replace('“', '\"').replace('”', '\"')\n    s = s.replace('–', '-').replace('—', '-')\n    s = re.sub(r'\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])', r'\\1', s)   # markdown escapes in a quote taken from text\n    return re.sub(r'\\s+', ' ', s).strip().lower()\n\n\ndef _para_text(p):\n    out = []\n    for el in p.iter(q(W, 't'), q(W, 'tab'), q(W, 'br'), q(W, 'cr')):\n        if el.tag == q(W, 't'):\n            out.append(el.text or '')\n        else:\n            out.append('\\n' if el.tag in (q(W, 'br'), q(W, 'cr')) else '\\t')\n    return ''.join(out)\n\n\ndef _comment_text(c):\n    return '\\n'.join(_para_text(p) for p in c.findall(q(W, 'p'))).strip()\n\n\n# ------------------------------------------------------------------------------------------------ read\ndef _parse_comments(z):\n    \"\"\"Every Word comment in the package, replies included: {wordId: {..., paraIds, parent}}.\"\"\"\n    names = set(z.namelist())\n    if 'word/comments.xml' not in names:\n        return {}\n    croot = etree.fromstring(z.read('word/comments.xml'), PARSER)\n    comments = {}\n    for c in croot.findall(q(W, 'comment')):\n        cid = c.get(q(W, 'id'))\n        ps = c.findall(q(W, 'p'))\n        pids = [x.get(q(W14, 'paraId')) for x in ps if x.get(q(W14, 'paraId'))]\n        comments[cid] = {'wordId': cid, 'author': c.get(q(W, 'author')) or '', 'initials': c.get(q(W, 'initials')) or '',\n                         'date': _ms(c.get(q(W, 'date'))), 'text': _comment_text(c), 'paraIds': pids,\n                         'paraId': (ps[-1].get(q(W14, 'paraId')) if ps else '') or '', 'email': '',\n                         'resolved': False, 'parent': None, 'quote': '', 'occurrence': None}\n    by_para = {c['paraId']: c for c in comments.values() if c['paraId']}\n    if 'word/commentsExtended.xml' in names:\n        for ex in etree.fromstring(z.read('word/commentsExtended.xml'), PARSER).iter(q(W15, 'commentEx')):\n            c = by_para.get(ex.get(q(W15, 'paraId')))\n            if not c:\n                continue\n            c['resolved'] = ex.get(q(W15, 'done')) == '1'\n            parent = by_para.get(ex.get(q(W15, 'paraIdParent')) or '')\n            if parent and parent is not c:\n                c['parent'] = parent['wordId']\n    if 'word/people.xml' in names:\n        emails = {}\n        for person in etree.fromstring(z.read('word/people.xml'), PARSER).iter(q(W15, 'person')):\n            pi = person.find(q(W15, 'presenceInfo'))\n            uid = pi.get(q(W15, 'userId')) if pi is not None else ''\n            if uid and '@' in uid:\n                emails[person.get(q(W15, 'author'))] = uid.lower()\n        for c in comments.values():\n            c['email'] = emails.get(c['author'], '')\n    for c in comments.values():\n        m = re.search(r'[\\w.+-]+@[\\w-]+\\.[\\w.]+', c['author'])\n        if not c['email'] and m:\n            c['email'] = m.group(0).lower()\n    return comments\n\n\ndef _starts(droot):\n    \"\"\"Where each comment starts, as an offset in the normalised body text (the text _index builds).\"\"\"\n    root = copy.deepcopy(droot)\n    for el in list(root.iter(q(W, 'commentRangeStart'))):\n        r = etree.Element(q(W, 'r'))\n        etree.SubElement(r, q(W, 't')).text = '\\ue000%s\\ue001' % el.get(q(W, 'id'))\n        el.addnext(r)\n    text = _index(root)[0]\n    out, clean, i = {}, [], 0\n    while i < len(text):\n        if text[i] == '\\ue000':\n            j = text.index('\\ue001', i)\n            out[text[i + 1:j]] = len(clean)\n            i = j + 1\n            continue\n        if not (text[i] == ' ' and clean and clean[-1] == ' '):\n            clean.append(text[i])\n        i += 1\n    return out, ''.join(clean)\n\n\ndef read_threads(data):\n    \"\"\"Every thread in the file: [{wordId, paraId, author, initials, email, date, text, quote, occurrence, resolved,\n    replies}]. Our own mark on a comment whose words were not found is taken off again.\"\"\"\n    z = zipfile.ZipFile(io.BytesIO(data))\n    comments = _parse_comments(z)\n    if not comments:\n        return []\n    droot = etree.fromstring(z.read('word/document.xml'), PARSER)\n    open_ids, quotes = set(), {}\n    for ev, el in etree.iterwalk(droot, events=('start', 'end')):\n        if ev == 'start':\n            if el.tag == q(W, 'commentRangeStart'):\n                open_ids.add(el.get(q(W, 'id')))\n                quotes.setdefault(el.get(q(W, 'id')), [])\n            elif el.tag == q(W, 'commentRangeEnd'):\n                open_ids.discard(el.get(q(W, 'id')))\n            elif el.tag == q(W, 't') and open_ids:\n                for i in open_ids:\n                    quotes[i].append(el.text or '')\n        elif el.tag == q(W, 'p') and open_ids:\n            for i in open_ids:\n                quotes[i].append('\\n')\n    for cid, parts in quotes.items():\n        if cid in comments:\n            comments[cid]['quote'] = re.sub(r'\\n+', '\\n', ''.join(parts)).strip()\n    starts, body = _starts(droot)\n    for c in comments.values():\n        if not c['quote']:\n            mq, rest = UNPLACED.match(c['text']), None\n            if mq:\n                c['quote'], c['text'] = mq.group(1), c['text'][mq.end():]\n            continue\n        nq, at = _norm(c['quote']), starts.get(c['wordId'])\n        if nq and at is not None:\n            hits = [m.start() for m in re.finditer(re.escape(nq), body)]\n            near = [k for k, h in enumerate(hits) if abs(h - at) <= 2]\n            if near:\n                c['occurrence'] = near[0]\n    threads = []\n    for c in sorted(comments.values(), key=lambda x: (x['date'], int(x['wordId']) if x['wordId'].isdigit() else 0)):\n        if c['parent'] and c['parent'] in comments:\n            continue\n        reps = sorted([r for r in comments.values() if r['parent'] == c['wordId']], key=lambda x: x['date'])\n        t = {k: c[k] for k in ('wordId', 'paraId', 'author', 'initials', 'email', 'date', 'text', 'quote', 'occurrence', 'resolved')}\n        t['replies'] = [{k: r[k] for k in ('wordId', 'author', 'email', 'date', 'text')} for r in reps]\n        threads.append(t)\n    return threads\n\n\n# ------------------------------------------------------------------------------------------------ write\ndef _remove(el):\n    parent = el.getparent()\n    if el.tail:\n        prev = el.getprevious()\n        if prev is not None:\n            prev.tail = (prev.tail or '') + el.tail\n        else:\n            parent.text = (parent.text or '') + el.tail\n    parent.remove(el)\n\n\ndef _own_ts(p):\n    \"\"\"The w:t of this paragraph (not of a paragraph nested in it), outside deletions, in order.\"\"\"\n    out = []\n    for t in p.iter(q(W, 't')):\n        anc = t.getparent()\n        nested = False\n        while anc is not None and anc is not p:\n            if anc.tag == q(W, 'p'):\n                nested = True\n                break\n            anc = anc.getparent()\n        if not nested and t.getparent().tag == q(W, 'r'):\n            out.append(t)\n    return out\n\n\ndef _index(droot):\n    \"\"\"The body as one normalised string, and for each of its characters the (w:t, offset) it came from.\"\"\"\n    body = droot.find(q(W, 'body'))\n    chars, where = [], []\n    last_space = True\n    for p in body.iter(q(W, 'p')):\n        ts = _own_ts(p)\n        if not ts:\n            continue\n        for t in ts:\n            for i, ch in enumerate(t.text or ''):\n                n = _norm(ch) if not ch.isspace() else ' '\n                if n == ' ' or n == '':\n                    if last_space:\n                        continue\n                    n, last_space = ' ', True\n                else:\n                    last_space = False\n                for k in n:\n                    chars.append(k)\n                    where.append((t, i))\n        if not last_space:\n            chars.append(' ')\n            where.append((None, None))\n            last_space = True\n    return ''.join(chars), where\n\n\ndef _split(t, off):\n    \"\"\"Split the run holding w:t at `off`; return the run that starts at `off` (None when off is the run's end).\"\"\"\n    r = t.getparent()\n    text = t.text or ''\n    if off <= 0 and t is _first_t(r):\n        return r\n    r2 = etree.Element(q(W, 'r'))\n    for k, v in r.attrib.items():\n        r2.set(k, v)\n    rpr = r.find(q(W, 'rPr'))\n    if rpr is not None:\n        r2.append(copy.deepcopy(rpr))\n    t2 = etree.SubElement(r2, q(W, 't'))\n    t2.text = text[off:]\n    t2.set(XML_SPACE, 'preserve')\n    t.text = text[:off]\n    t.set(XML_SPACE, 'preserve')\n    after = False\n    for ch in list(r):\n        if ch is t:\n            after = True\n            continue\n        if after:\n            r.remove(ch)\n            r2.append(ch)\n    r.addnext(r2)\n    if not t2.text and len(r2) <= (2 if rpr is not None else 1):\n        r2.getparent().remove(r2)\n        return None\n    return r2\n\n\ndef _first_t(r):\n    return r.find(q(W, 't'))\n\n\ndef _anchor(droot, idx, quote, occurrence=None):\n    \"\"\"(start, end) of the quote in the body: its n-th place when that is known, else the first.\"\"\"\n    text, where = idx\n    nq = _norm(quote)\n    if not nq:\n        return None\n    hits, at = [], text.find(nq)\n    while at >= 0:\n        hits.append(at)\n        at = text.find(nq, at + 1)\n    if not hits and len(nq) > 60:\n        nq = nq[:60].rstrip()\n        at = text.find(nq)\n        hits = [at] if at >= 0 else []\n    if not hits:\n        return None\n    at = hits[occurrence] if isinstance(occurrence, int) and 0 <= occurrence < len(hits) else hits[0]\n    s, e = at, at + len(nq) - 1\n    while s <= e and where[s][0] is None:\n        s += 1\n    while e >= s and where[e][0] is None:\n        e -= 1\n    if s > e:\n        return None\n    return where[s], where[e]\n\n\ndef _point(droot):\n    body = droot.find(q(W, 'body'))\n    for p in body.iter(q(W, 'p')):\n        ts = _own_ts(p)\n        if ts and (ts[0].text or '').strip():\n            return (ts[0], 0), (ts[0], 0)\n    return None\n\n\ndef _cr(tag, cid):\n    el = etree.Element(q(W, tag))\n    el.set(q(W, 'id'), str(cid))\n    return el\n\n\ndef _ref_run(cid):\n    r = etree.Element(q(W, 'r'))\n    rpr = etree.SubElement(r, q(W, 'rPr'))\n    etree.SubElement(rpr, q(W, 'rStyle')).set(q(W, 'val'), 'CommentReference')\n    etree.SubElement(r, q(W, 'commentReference')).set(q(W, 'id'), str(cid))\n    return r\n\n\ndef _para_id(used):\n    while True:\n        v = '%08X' % random.randint(0x10000000, 0x7FFFFFFF)\n        if v not in used:\n            used.add(v)\n            return v\n\n\ndef _initials(name):\n    parts = [x for x in re.split(r'\\s+', name or '') if x and x[0].isalnum()]\n    return ''.join(x[0].upper() for x in parts[:3]) or 'C'\n\n\ndef _comment_el(cid, author, date_ms, text, used, initials=''):\n    c = etree.Element(q(W, 'comment'))\n    c.set(q(W, 'id'), str(cid))\n    c.set(q(W, 'author'), _clean(author) or 'Clavia')\n    c.set(q(W, 'date'), _iso(date_ms))\n    c.set(q(W, 'initials'), _clean(initials) or _initials(author))\n    lines = _clean(text).split('\\n') or ['']\n    pid = ''\n    for i, line in enumerate(lines):\n        p = etree.SubElement(c, q(W, 'p'))\n        pid = _para_id(used)\n        p.set(q(W14, 'paraId'), pid)\n        p.set(q(W14, 'textId'), '77777777')\n        ppr = etree.SubElement(p, q(W, 'pPr'))\n        etree.SubElement(ppr, q(W, 'pStyle')).set(q(W, 'val'), 'CommentText')\n        if i == 0:\n            r0 = etree.SubElement(p, q(W, 'r'))\n            rpr = etree.SubElement(r0, q(W, 'rPr'))\n            etree.SubElement(rpr, q(W, 'rStyle')).set(q(W, 'val'), 'CommentReference')\n            etree.SubElement(r0, q(W, 'annotationRef'))\n        r = etree.SubElement(p, q(W, 'r'))\n        t = etree.SubElement(r, q(W, 't'))\n        t.text = line\n        t.set(XML_SPACE, 'preserve')\n    return c, pid\n\n\ndef _name(person):\n    if isinstance(person, dict):\n        return person.get('name') or person.get('email') or 'Clavia'\n    return str(person or 'Clavia')\n\n\ndef _part(zin, name):\n    return etree.fromstring(zin.read(name), PARSER) if name in zin.namelist() else None\n\n\ndef write_threads(data, threads, stored=None, keep_unknown=True):\n    \"\"\"A copy of the file with these threads as Word comments. The file's own Word comments that Clavia holds (matched\n    as on import, deleted threads included) are taken out and written back from Clavia; any comment of theirs Clavia\n    does not hold stays exactly as it is, so a failed import never costs their comments.\"\"\"\n    zin = zipfile.ZipFile(io.BytesIO(data))\n    names = set(zin.namelist())\n    droot = etree.fromstring(zin.read('word/document.xml'), PARSER)\n    existing = _parse_comments(zin)\n    if keep_unknown:\n        wt = read_threads(data)\n        drop_top = {wt[i]['wordId'] for i in match_threads(wt, stored)}\n    else:\n        drop_top = {c['wordId'] for c in existing.values() if not (c['parent'] and c['parent'] in existing)}\n    drop = set(drop_top) | {c['wordId'] for c in existing.values() if c['parent'] in drop_top}\n    drop_paras = {p for cid in drop for p in existing[cid]['paraIds']}\n    for tag in ('commentRangeStart', 'commentRangeEnd'):\n        for el in list(droot.iter(q(W, tag))):\n            if el.get(q(W, 'id')) in drop:\n                _remove(el)\n    for ref in list(droot.iter(q(W, 'commentReference'))):\n        if ref.get(q(W, 'id')) in drop:\n            r = ref.getparent()\n            rest = [x for x in r if x is not ref and x.tag != q(W, 'rPr')]\n            _remove(r if not rest else ref)\n    croot = _part(zin, 'word/comments.xml')\n    had_comments = croot is not None\n    if croot is None:\n        croot = etree.Element(q(W, 'comments'), nsmap={'w': W, 'w14': W14})\n    for c in list(croot.findall(q(W, 'comment'))):\n        if c.get(q(W, 'id')) in drop:\n            croot.remove(c)\n    xroot = _part(zin, 'word/commentsExtended.xml')\n    had_ext = xroot is not None\n    if xroot is None:\n        xroot = etree.Element(q(W15, 'commentsEx'), nsmap={'w15': W15})\n    for ex in list(xroot.iter(q(W15, 'commentEx'))):\n        if ex.get(q(W15, 'paraId')) in drop_paras:\n            ex.getparent().remove(ex)\n    gone_durable = set()\n    iroot = _part(zin, 'word/commentsIds.xml')\n    if iroot is not None:\n        for ci in list(iroot.iter(q(W16CID, 'commentId'))):\n            if ci.get(q(W16CID, 'paraId')) in drop_paras:\n                gone_durable.add(ci.get(q(W16CID, 'durableId')))\n                ci.getparent().remove(ci)\n    eroot = _part(zin, 'word/commentsExtensible.xml')\n    if eroot is not None:\n        for ce in list(eroot.iter(q(W16CEX, 'commentExtensible'))):\n            if ce.get(q(W16CEX, 'durableId')) in gone_durable:\n                ce.getparent().remove(ce)\n    used = {p.get(q(W14, 'paraId')) for p in croot.iter(q(W, 'p')) if p.get(q(W14, 'paraId'))}\n    kept_ids = [int(c.get(q(W, 'id'))) for c in croot.findall(q(W, 'comment')) if (c.get(q(W, 'id')) or '').isdigit()]\n    cid = (max(kept_ids) + 1) if kept_ids else 0\n    placed, missed = 0, []\n    # anchor on a fresh index each time: splitting runs moves the w:t a later thread points at\n    for th in threads:\n        quote = th.get('quote') or ''\n        spot = _anchor(droot, _index(droot), quote, th.get('occurrence')) if quote else None\n        text = th.get('text') or ''\n        if spot is None:\n            if quote:\n                missed.append(th.get('id') or '')\n                text = '\\u201c' + quote[:200] + '\\u201d: ' + text\n            first = _point(droot)\n            if first is None:\n                continue\n            start_run, end_mark = first[0][0].getparent(), None\n        else:\n            (ts, so), (te, eo) = spot\n            _split(te, eo + 1)\n            end_run = te.getparent()\n            if so == 0 and ts is _first_t(ts.getparent()):\n                start_run = ts.getparent()\n            else:\n                start_run = _split(ts, so)\n                if ts is te:\n                    end_run = start_run\n            end_mark = end_run\n        ids, parent_pid = [], ''\n        for k, (who, when, words) in enumerate([(th.get('author'), th.get('at'), text)] +\n                                                [(r.get('author'), r.get('at'), r.get('text')) for r in th.get('replies') or []]):\n            c, pid = _comment_el(cid, _name(who), when, words, used)\n            croot.append(c)\n            ex = etree.SubElement(xroot, q(W15, 'commentEx'))\n            ex.set(q(W15, 'paraId'), pid)\n            if k == 0:\n                parent_pid = pid\n            else:\n                ex.set(q(W15, 'paraIdParent'), parent_pid)\n            ex.set(q(W15, 'done'), '1' if th.get('status') == 'resolved' else '0')\n            ids.append(cid)\n            cid += 1\n        for i in ids:\n            start_run.addprevious(_cr('commentRangeStart', i))\n        tail = start_run.getprevious() if end_mark is None else end_mark\n        for i in ids:\n            e = _cr('commentRangeEnd', i)\n            tail.addnext(e)\n            tail = e\n        for i in ids:\n            rr = _ref_run(i)\n            tail.addnext(rr)\n            tail = rr\n        placed += 1\n    # the package: parts that were there are rewritten in place; a part that was not is added with its link\n    rels_name = 'word/_rels/document.xml.rels'\n    # a minimal file can come with no relationships part: start an empty one, written only when something links\n    rels = _part(zin, rels_name)\n    had_rels = rels is not None\n    if rels is None:\n        rels = etree.Element(q(R_NS, 'Relationships'), nsmap={None: R_NS})\n    ct = etree.fromstring(zin.read('[Content_Types].xml'), PARSER)\n    new_parts = {}\n    if not had_comments and threads and len(croot):\n        new_parts['word/comments.xml'] = croot\n    if not had_ext and (had_comments or new_parts) and len(xroot):\n        new_parts['word/commentsExtended.xml'] = xroot\n    taken = {rel.get('Id') for rel in rels}\n    n = 1\n    for part in new_parts:\n        while 'rIdC%d' % n in taken:\n            n += 1\n        rel = etree.SubElement(rels, q(R_NS, 'Relationship'))\n        rel.set('Id', 'rIdC%d' % n)\n        rel.set('Type', COMMENT_PARTS[part][0])\n        rel.set('Target', part.split('/', 1)[1])\n        taken.add('rIdC%d' % n)\n        if not any(ov.get('PartName') == '/' + part for ov in ct.findall(q(CT_NS, 'Override'))):\n            ov = etree.SubElement(ct, q(CT_NS, 'Override'))\n            ov.set('PartName', '/' + part)\n            ov.set('ContentType', COMMENT_PARTS[part][1])\n    rewritten = {'word/document.xml': droot, rels_name: rels, '[Content_Types].xml': ct}\n    if had_comments:\n        rewritten['word/comments.xml'] = croot\n    if had_ext:\n        rewritten['word/commentsExtended.xml'] = xroot\n    if iroot is not None:\n        rewritten['word/commentsIds.xml'] = iroot\n    if eroot is not None:\n        rewritten['word/commentsExtensible.xml'] = eroot\n    out = io.BytesIO()\n    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:\n        for info in zin.infolist():\n            root = rewritten.get(info.filename)\n            body = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True) if root is not None else zin.read(info.filename)\n            zout.writestr(info, body)\n        if not had_rels and len(rels):\n            zout.writestr(rels_name, etree.tostring(rels, xml_declaration=True, encoding='UTF-8', standalone=True))\n        for part, root in new_parts.items():\n            zout.writestr(part, etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True))\n    return out.getvalue(), placed, missed\n\n\n# ------------------------------------------------------------------------------------------------ text to Word\n# A Word file made from the live doc's markdown, or from a comparison's redline, with every <ins>/<del> as a real\n# Word tracked change (w:ins / w:del, author and date) that Review › Accept / Reject works on (LB-492, LB-518).\nimport html as _html\nimport io as _io\nimport itertools as _it\nimport re as _re\nfrom datetime import datetime as _dt, timezone as _tz\n\n_WW_TAG = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>'\n                   r'|\\*\\*|__|\\\\[\\\\`*_{}\\[\\]()#+\\-.!~<>|]|`[^`]*`|\\[[^\\]]*\\]\\([^)\\s]*\\)|\\*)')\n_WW_TAG_ONLY = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>)')\n\n\ndef _ww_attr(tag, name):\n    m = _re.search(r'\\b%s=\"([^\"]*)\"' % name, tag)\n    return _html.unescape(m.group(1)) if m else ''\n\n\ndef _ww_iso(ms):\n    try:\n        return _dt.fromtimestamp(int(ms) / 1000, _tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n    except Exception:\n        return _dt.now(_tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\n\ndef _ww_pieces(text, markdown=True, author='', at=None):\n    \"\"\"The inline text as (words, bold, italic, underline, mark) pieces; a line break is the words '\\\\n'.\"\"\"\n    out, b, i, u, mark = [], False, False, False, None\n    for tok in _re.split(_WW_TAG if markdown else _WW_TAG_ONLY, text or '', flags=_re.I):\n        if not tok:\n            continue\n        low = tok.lower()\n        if low.startswith('<ins') or low.startswith('<del'):\n            mark = ('ins' if low.startswith('<ins') else 'del', _ww_attr(tok, 'data-name') or author or 'Clavia',\n                    _ww_iso(_ww_attr(tok, 'data-at')) if _ww_attr(tok, 'data-at').isdigit() else (at or _ww_iso(None)))\n        elif low in ('</ins>', '</del>'):\n            mark = None\n        elif low == '<u>' or low == '</u>':\n            u = low == '<u>'\n        elif low.startswith('<br'):\n            out.append(('\\n', b, i, u, mark))\n        elif low.startswith('<span') or low in ('</span>', '<mark>', '</mark>'):\n            continue\n        elif markdown and tok in ('**', '__'):\n            b = not b\n        elif markdown and tok == '*':\n            i = not i\n        elif markdown and tok.startswith('\\\\') and len(tok) == 2:\n            out.append((tok[1], b, i, u, mark))\n        elif markdown and tok.startswith('`') and tok.endswith('`') and len(tok) >= 2:\n            out.append((tok[1:-1], b, i, u, mark))\n        elif markdown and tok.startswith('[') and '](' in tok:\n            out.append((tok[1:tok.index('](')], b, i, u, mark))\n        else:\n            out.append((_html.unescape(tok), b, i, u, mark))\n    return out\n\n\nclass _WWriter:\n    def __init__(self, author='', at=None):\n        import docx\n        from docx.oxml import OxmlElement\n        from docx.oxml.ns import qn\n        self.docx, self.E, self.qn = docx, OxmlElement, qn\n        self.doc = docx.Document()\n        self.ids = _it.count(1)\n        self.author, self.at = author or 'Clavia', at\n        self.changes = 0\n\n    def _run(self, words, b, i, u, deleted):\n        E, qn = self.E, self.qn\n        r = E('w:r')\n        if b or i or u:\n            rpr = E('w:rPr')\n            if b:\n                rpr.append(E('w:b'))\n            if i:\n                rpr.append(E('w:i'))\n            if u:\n                ul = E('w:u')\n                ul.set(qn('w:val'), 'single')\n                rpr.append(ul)\n            r.append(rpr)\n        parts = words.split('\\n')\n        for k, part in enumerate(parts):\n            if k:\n                r.append(E('w:br'))\n            if part:\n                t = E('w:delText' if deleted else 'w:t')\n                t.set(qn('xml:space'), 'preserve')\n                t.text = part\n                r.append(t)\n        return r\n\n    def fill(self, par_el, pieces):\n        \"\"\"Each piece as a run; a marked piece inside w:ins / w:del with its author and date.\"\"\"\n        E, qn = self.E, self.qn\n        group, gkey = None, None\n        for words, b, i, u, mark in pieces:\n            if mark:\n                if group is None or gkey != mark:\n                    group = E('w:' + mark[0])\n                    group.set(qn('w:id'), str(next(self.ids)))\n                    group.set(qn('w:author'), mark[1])\n                    group.set(qn('w:date'), mark[2])\n                    par_el.append(group)\n                    gkey = mark\n                    self.changes += 1\n                group.append(self._run(words, b, i, u, mark[0] == 'del'))\n            else:\n                group, gkey = None, None\n                par_el.append(self._run(words, b, i, u, False))\n\n    def para(self, text, style=None, markdown=True, look=''):\n        p = self.doc.add_paragraph(style=style) if style else self.doc.add_paragraph()\n        if look:\n            from docx.enum.text import WD_ALIGN_PARAGRAPH\n            from docx.shared import Pt\n            al = _re.search(r'text-align:\\s*(left|center|right|justify)', look)\n            if al:\n                p.paragraph_format.alignment = {'left': WD_ALIGN_PARAGRAPH.LEFT, 'center': WD_ALIGN_PARAGRAPH.CENTER,\n                                                'right': WD_ALIGN_PARAGRAPH.RIGHT, 'justify': WD_ALIGN_PARAGRAPH.JUSTIFY}[al.group(1)]\n            ml = _re.search(r'margin-left:\\s*([\\d.]+)(pt|px)', look)\n            if ml:\n                p.paragraph_format.left_indent = Pt(float(ml.group(1)) * (0.75 if ml.group(2) == 'px' else 1))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n        return p\n\n    def heading(self, text, level, markdown=True):\n        p = self.doc.add_heading('', level=max(1, min(int(level), 6)))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n\n    def table(self, rows, markdown=True):\n        width = max(len(r) for r in rows)\n        t = self.doc.add_table(rows=len(rows), cols=width)\n        try:\n            t.style = 'Table Grid'\n        except Exception:\n            pass\n        for ri, r in enumerate(rows):\n            for ci in range(width):\n                self.fill(t.cell(ri, ci).paragraphs[0]._p, _ww_pieces(r[ci] if ci < len(r) else '', markdown, self.author, self.at))\n\n    def bytes(self):\n        out = _io.BytesIO()\n        self.doc.save(out)\n        return out.getvalue()\n\n\ndef _ww_cells(line):\n    s = line.strip()\n    s = s[1:] if s.startswith('|') else s\n    s = s[:-1] if s.endswith('|') and not s.endswith('\\\\|') else s\n    return [c.strip() for c in _re.split(r'(?<!\\\\)\\|', s)]\n\n\ndef docx_from_markdown(md, title='', author='', at=None):\n    \"\"\"The live doc's markdown (blocks split by a blank line) as a Word file: headings, paragraphs (their alignment and\n    left indent from <p style>), lists, tables, bold, italic, underline, line breaks, and tracked changes.\"\"\"\n    w = _WWriter(author, at)\n    for block in _re.split(r'\\n\\s*\\n', (md or '').replace('\\r\\n', '\\n')):\n        block = block.strip('\\n')\n        if not block.strip():\n            continue\n        lines = block.split('\\n')\n        look = ''\n        m = _re.match(r'^<p\\s+style=\"([^\"]*)\">([\\s\\S]*)</p>$', block.strip())\n        if m:\n            look, block = m.group(1), m.group(2)\n            lines = block.split('\\n')\n        h = _re.match(r'^(#{1,6})\\s+([\\s\\S]*)$', block.strip())\n        if h and len(lines) == 1:\n            w.heading(h.group(2), len(h.group(1)))\n        elif len(lines) > 1 and all(l.strip().startswith('|') for l in lines) and _re.match(r'^\\|?\\s*:?-{2,}', lines[1].strip()):\n            w.table([_ww_cells(l) for k, l in enumerate(lines) if k != 1])\n        elif all(_re.match(r'^\\s*[-*+]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*[-*+]\\s+', '', l), style='List Bullet')\n        elif all(_re.match(r'^\\s*\\d+[.)]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*\\d+[.)]\\s+', '', l), style='List Number')\n        else:\n            w.para('<br>'.join(l.strip() for l in lines), look=look)\n    return w.bytes()\n\n\ndef docx_from_redline(blocks, title='', author='', at=None):\n    \"\"\"A comparison's redline ([{t: h1-h3 | p, v: words with <ins>/<del>, HTML-escaped}]) as a Word file whose every\n    difference is a tracked change by `author` at `at` (ISO), under the comparison's title.\"\"\"\n    w = _WWriter(author, at)\n    if title:\n        w.heading(_html.escape(title), 1, markdown=False)\n    for bl in blocks or []:\n        t, v = str((bl or {}).get('t') or 'p'), str((bl or {}).get('v') or '')\n        if _re.match(r'^h[1-6]$', t):\n            w.heading(v, int(t[1]), markdown=False)\n        else:\n            w.para(v, markdown=False)\n    return w.bytes(), w.changes\n\n\ndef _run():\n    data = base64.b64decode(globals().get('b64') or '')\n    text = globals().get('text') or ''\n    live = globals().get('docText') or ''\n    if not text.strip() and isinstance(live, str) and not live.startswith('{{'):\n        text = live\n    if not data:\n        data = docx_from_markdown(text) if text.strip() else b''\n    if not data:\n        return {\"ok\": False, \"error\": \"the file could not be read\", \"name\": \"\"}\n    if len(data) > MAX_BYTES:\n        return {\"ok\": False, \"error\": \"the file is larger than %d MB\" % (MAX_BYTES // (1024 * 1024)), \"name\": \"\"}\n    # no comment of any kind goes to the other side: not Clavia's, not the ones the file came with\n    out, _, _ = write_threads(data, [], [], keep_unknown=False)\n    fname = re.sub(r'[\\\\/:*?\"<>|]+', '_', globals().get('name') or 'document.docx').strip() or 'document.docx'\n    return {\"ok\": True, \"error\": \"\", \"name\": fname, \"b64\": base64.b64encode(out).decode('ascii')}\n\ntry:\n    result = _run()\nexcept Exception as e:\n    result = {\"ok\": False, \"error\": \"could not make the clean copy: %s\" % str(e)[:300], \"name\": \"\"}\n",
+          "isAsync": false,
+          "python_version": "3.12",
+          "outputFilesGlob": "=\"\"",
+          "captureStdOutput": false,
+          "parameters": {
+            "b64": "{{ n_b64.outputs.fileContent }}",
+            "text": "{{ n_pick.outputs.result.text }}",
+            "name": "{{ n_pick.outputs.result.name }}",
+            "docText": "{{ n_lmd.outputs.result.markdown }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Python",
+        "title": "Execute Python script",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_upload_base_64_content",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_1dozy@_rr-1@y",
+        "id": "n_up1",
+        "index": 12,
+        "inputs": {
+          "fileName": "{{ n_mns1v.outputs.result.name }}",
+          "base64ContentFormat": "STANDARD",
+          "uniqueFilePath": true,
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "content": "{{ n_mns1v.outputs.result.b64 }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "Stored",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1dozy@_rr-1@y",
+        "id": "n_file",
+        "index": 13,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "file": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "written": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "up": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    try { return Double.parseDouble(v.toString().replaceAll(/[^0-9.]/, '')) } catch (Exception e) { return null } }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef tabBlocks = { Object body -> List tabs = asList(asMap(asMap(body).doc).tabs); tabs ? asList(asMap(tabs[0]).blocks) : [] }\n// a version's words, as Legal Document | Compare reads them: the newest text version is the live doc as it is now,\n// an older one the live doc as it was when that version was named\ndef pickVersion = { Map d, Object nRaw ->\n    List vs = asList(d.versions).collect { asMap(it) }\n    int latest = vs.size()\n    int n = num(nRaw) != null ? (num(nRaw) as int) : latest\n    if (n < 1 || n > latest) return [ok: false]\n    Map v = vs[n - 1]\n    boolean text = num(v.docVersion) != null && str(d.artifactId)\n    boolean newestText = text && !(n < latest && ((n..<latest).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    String path = !text ? '' : ('/api/doc/' + str(d.artifactId) + (newestText ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long))))\n    [ok: true, n: n, isText: text, path: path]\n}\n\n// the stored Word file, or why there is none\nMap w = asMap(binding.hasVariable('written') ? written : null)\nMap f = asMap(asMap(binding.hasVariable('up') ? up : null).fileDetails)\nif (w.ok != true) return [ok: false, error: str(w.error) ?: 'the Word file could not be written', file: [:]]\nif (!str(f.source)) return [ok: false, error: 'the Word file could not be stored', file: [:]]\nreturn [ok: true, error: '', file: [name: str(f.name), source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', fileType: 'docx',\n        mimeType: str(f.mimeType) ?: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']]",
+          "captureStdOutput": false,
+          "parameters": {
+            "written": "{{ n_mns1v.outputs.result }}",
+            "up": "{{ n_up1.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The clean file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1dozy@_rr-1@y",
+        "id": "n_stop",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_file.outputs.result.ok }}",
+            "error": "{{ n_file.outputs.result.error }}",
+            "file": "{{ n_file.outputs.result.file }}",
+            "name": "{{ n_pick.outputs.result.name }}",
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "version": "{{ n_start.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1dozy@_rr-1@n",
+        "id": "n_stopE",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_pick.outputs.result.error }}",
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "version": "{{ n_start.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 5,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

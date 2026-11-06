@@ -3,26 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6ae729e16db84f2d754854ee",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae729e16db84f2d754854ee",
-  "version": 1,
-  "cachedAt": "2026-11-01T13:46:58.655Z",
-  "source": "read",
+  "version": 3,
+  "cachedAt": "2026-11-06T07:23:35.000Z",
+  "source": "LB-518 deploy",
   "ref": {
     "kind": "automation",
-    "id": "6ae729e16db84f2d754854ee"
+    "id": "6ae729e16db84f2d754854ee",
+    "name": "Legal Email | Create"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793534433840,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 4,
     "deploymentState": {
-      "deployedAt": 1793539999788,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae73f9e6c50a7193cbc747c",
-      "deploymentNotes": "Legal admin is the Admin app role (by id), read with Fetch users roles; the member record is no longer read.",
+      "deployedAt": 1793949286663,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aed7e663cbd706b690fad2d",
+      "deploymentNotes": "LB-518: attachments are any version",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 4,
+      "workflowVersion": 3
     },
     "description": "Open in Outlook: the request's assignee or a legal admin hands an email to Outlook. Clean copies of approved versions of this request's documents go into a draft in the sender's mailbox and its link is answered; Clavia never sends. One handoff at a time per request and document; on any failure the draft is taken out again and nothing is kept.",
     "edges": [
@@ -257,11 +258,11 @@
       }
     ],
     "id": "6ae729e16db84f2d754854ee",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793539999819,
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793949286664,
     "lcName": "legal email | create",
-    "modifiedTime": 1793539999819,
+    "modifiedTime": 1793949286664,
     "name": "Legal Email | Create",
     "nodes": [
       {
@@ -335,7 +336,7 @@
                   "additionalProperties": true
                 },
                 "title": "Attachments",
-                "description": "[{docId, version}]: approved versions of this request's documents"
+                "description": "[{docId, version}]: any version of this request's documents"
               }
             },
             "required": [
@@ -675,7 +676,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\n// legal admin: the Admin app role (66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd); the member record is not read\nSet ADMIN_ROLES = ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\ndef idOf = { Object o -> o instanceof Map ? str(((Map) o).userId) : str(o) }\n\ndef titleOf = { Map d -> (str(d.title) ?: 'Document').replaceAll(/(?i)\\.docx?$/, '') }\ndef approvedOf = { Map v -> str(asMap(v.approval).state) == 'approved' }\ndef versionsOf = { Map d -> asList(d.versions).collect { asMap(it) } }\n\n// may this person send, is everything in order, and the row that holds the one-at-a-time lock while it runs\nMap rq = row(binding.hasVariable('request') ? request : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).outlook)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList busy = asList(binding.hasVariable('busy') ? busy : null).collect { row(it) }\nlong now = nowMs()\ndef fail = { String e -> [ok: false, error: e, row: [:], stale: [], items: [], hasStale: false] }\nif (!rq.id) return fail('no such request')\nif (!(me && (idOf(rq.assignee) == me || myRoles.any { it in ADMIN_ROLES })))\n    return fail('Only the person this request is assigned to, or a legal admin, can email from it.')\nString conn = str(st.connectionId), mailbox = str(st.mailbox).toLowerCase()\nif (!conn) return fail('Outlook is not connected for this workspace yet.')\nList to = asList(p.to).collect { asMap(it) }.findAll { str(it.email) || str(it.name) }\nList noMail = to.findAll { !(str(it.email) ==~ /[^@\\s]+@[^@\\s]+\\.[^@\\s]+/) }\nif (!to) return fail('Pick at least one person to send it to.')\nif (noMail) return fail(noMail.collect { str(it.name) ?: 'Someone' }.join(', ') + (noMail.size() == 1 ? ' has' : ' have') + ' no email address.')\nif (!str(p.subject)) return fail('The subject is empty.')\nList asked = asList(p.attachments).collect { asMap(it) }.findAll { str(it.docId) }\nif (!asked) return fail('Attach at least one document.')\nList items = []\nfor (Map a : asked) {\n    Map d = docs.find { it.id == str(a.docId) }\n    if (!d) return fail('That document is not on this request.')\n    int n = (num(a.version) ?: 0) as int\n    Map v = versionsOf(d).find { ((num(it.n) ?: 0) as int) == n }\n    if (!v) return fail(titleOf(d) + ' has no version ' + n + '.')\n    if (!approvedOf(v)) return fail(titleOf(d) + ' v' + n + ' is not approved.')\n    items << [documentId: d.id, version: n, fileName: titleOf(d) + ' v' + n + '.docx', title: titleOf(d)]\n}\n// one handoff at a time for this request and document; a lock left by a run that died more than 2 minutes ago is cleared\nString docId = str(p.documentId) ?: str(items[0].documentId)\nString key = str(rq.id) + '|' + docId\nList live = busy.findAll { str(it.lockKey) == key && now - ((num(it.createdAt) ?: 0) as long) < 120000L }\nif (live) return fail('An email for this document is being handed to Outlook already. Try again in a moment.')\nList stale = busy.findAll { str(it.lockKey) == key }.collect { it.id }\nMap who = [userId: me, name: meName, email: meEmail]\nMap rowp = [requestId: rq.id, documentId: docId, to: to.collect { [name: str(it.name), email: str(it.email), userId: str(it.userId), kind: str(it.kind)] },\n            subject: str(p.subject), message: str(p.message), attachments: items.collect { [docId: it.documentId, version: it.version, title: it.title, fileName: it.fileName] },\n            status: 'pending', provider: 'microsoft_outlook', mailbox: mailbox, connectionId: conn, createdBy: who, createdAt: now, lockKey: key, replyIds: []]\nreturn [ok: true, error: '', row: rowp, stale: stale, hasStale: stale.size() > 0, items: items, conn: conn, mailbox: mailbox,\n        toCsv: to.collect { str(it.email) }.join(',')]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\nString me = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null).toLowerCase()\n// legal admin: the Admin app role (66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd); the member record is not read\nSet ADMIN_ROLES = ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\ndef idOf = { Object o -> o instanceof Map ? str(((Map) o).userId) : str(o) }\n\ndef titleOf = { Map d -> (str(d.title) ?: 'Document').replaceAll(/(?i)\\.docx?$/, '') }\ndef versionsOf = { Map d -> asList(d.versions).collect { asMap(it) } }\n\n// may this person send, is everything in order, and the row that holds the one-at-a-time lock while it runs\nMap rq = row(binding.hasVariable('request') ? request : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap st = asMap(asMap(asMap(binding.hasVariable('settings') ? settings : null).properties).outlook)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList busy = asList(binding.hasVariable('busy') ? busy : null).collect { row(it) }\nlong now = nowMs()\ndef fail = { String e -> [ok: false, error: e, row: [:], stale: [], items: [], hasStale: false] }\nif (!rq.id) return fail('no such request')\nif (!(me && (idOf(rq.assignee) == me || myRoles.any { it in ADMIN_ROLES })))\n    return fail('Only the person this request is assigned to, or a legal admin, can email from it.')\nString conn = str(st.connectionId), mailbox = str(st.mailbox).toLowerCase()\nif (!conn) return fail('Outlook is not connected for this workspace yet.')\nList to = asList(p.to).collect { asMap(it) }.findAll { str(it.email) || str(it.name) }\nList noMail = to.findAll { !(str(it.email) ==~ /[^@\\s]+@[^@\\s]+\\.[^@\\s]+/) }\nif (!to) return fail('Pick at least one person to send it to.')\nif (noMail) return fail(noMail.collect { str(it.name) ?: 'Someone' }.join(', ') + (noMail.size() == 1 ? ' has' : ' have') + ' no email address.')\nif (!str(p.subject)) return fail('The subject is empty.')\nList asked = asList(p.attachments).collect { asMap(it) }.findAll { str(it.docId) }\nif (!asked) return fail('Attach at least one document.')\nList items = []\nfor (Map a : asked) {\n    Map d = docs.find { it.id == str(a.docId) }\n    if (!d) return fail('That document is not on this request.')\n    int n = (num(a.version) ?: 0) as int\n    Map v = versionsOf(d).find { ((num(it.n) ?: 0) as int) == n }\n    if (!v) return fail(titleOf(d) + ' has no version ' + n + '.')\n    items << [documentId: d.id, version: n, fileName: titleOf(d) + ' v' + n + '.docx', title: titleOf(d)]\n}\n// one handoff at a time for this request and document; a lock left by a run that died more than 2 minutes ago is cleared\nString docId = str(p.documentId) ?: str(items[0].documentId)\nString key = str(rq.id) + '|' + docId\nList live = busy.findAll { str(it.lockKey) == key && now - ((num(it.createdAt) ?: 0) as long) < 120000L }\nif (live) return fail('An email for this document is being handed to Outlook already. Try again in a moment.')\nList stale = busy.findAll { str(it.lockKey) == key }.collect { it.id }\nMap who = [userId: me, name: meName, email: meEmail]\nMap rowp = [requestId: rq.id, documentId: docId, to: to.collect { [name: str(it.name), email: str(it.email), userId: str(it.userId), kind: str(it.kind)] },\n            subject: str(p.subject), message: str(p.message), attachments: items.collect { [docId: it.documentId, version: it.version, title: it.title, fileName: it.fileName] },\n            status: 'pending', provider: 'microsoft_outlook', mailbox: mailbox, connectionId: conn, createdBy: who, createdAt: now, lockKey: key, replyIds: []]\nreturn [ok: true, error: '', row: rowp, stale: stale, hasStale: stale.size() > 0, items: items, conn: conn, mailbox: mailbox,\n        toCsv: to.collect { str(it.email) }.join(',')]",
           "captureStdOutput": false,
           "parameters": {
             "request": "{{ n_req.outputs }}",
@@ -1645,7 +1646,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 1,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
