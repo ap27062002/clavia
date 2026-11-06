@@ -5,12 +5,21 @@ name: "Legal Document | Compare"
 summary: "Callable automation behind Compare in a document's version menu: a redline between any two versions, kept as a new document or as the next version of the one document both sides belong to, with its PDF. The app calls it through the data source \"Legal Document Compare\", behind COMPARE_IN_VERSION_MENU, which is off (LB-194)."
 entities: [{"kind":"automation","name":"Legal Document | Compare"}]
 planIds: []
-updatedAt: "2026-11-05T21:00:00.000Z"
+updatedAt: "2026-11-06T12:00:00.000Z"
 ---
-Automation id `6add049d4c0e205463f2d4de`, saved version 8, deployed as version 7 on orbit UAT (2026-11-05, LB-480). Changed by LB-194 (v0 → v7) and LB-480 (v8), see below. Export: `backend/entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json`.
+Automation id `6add049d4c0e205463f2d4de`, saved version 10, deployed as version 9 on orbit UAT (2026-11-06, LB-492). Changed by LB-194 (v0 → v7), LB-480 (v8) and LB-492 (v9, v10), see below. Export: `backend/entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json`.
 
 **Data source.** "Legal Document Compare" (`e_6ae98fd4ae865d00f414d983`) on the Clavia Legal App's global page (`app-7d0745e1e831`), made on 2026-11-03 with Code Builder's `create_code_app_data_sources` (the application builder's `create_data_sources` refuses a code-builder app). Overridable inputs: `fromDocumentId`, `toDocumentId`, `fromVersion`, `toVersion`, `name`, `saveAs`. Its block is `LEGAL_DOCUMENT_COMPARE` in `app/src/data/callables.ts`, and `COMPARE_BINDING` (`app/src/data/compareBinding.ts`) points at it. Data sources belong to the app's global page and cannot be linked to the solution.
 
+
+## Draft v10 (2026-11-06, deployed as v9): LB-492, the Word file carries tracked changes
+
+legal-document.r.a-comparison-is-born-as-tracked-changes: Open in Word shows each difference as a change to accept or reject. Until v8 the file was `convert_html_to_docx` of the redline's HTML, so its differences were coloured strikethrough and underline that Word could not accept or reject.
+
+- **The file** (`n_word`, python): writes the Word file from the redline blocks itself, each `<ins>` a `w:ins` and each `<del>` a `w:del` with `w:author` and `w:date`, under the comparison's title. It returns the file as base64 with the number of changes; `n_wup` (`utility_by_unifyapps_upload_base_64_content`) stores it and `n_wfile` gives the file, or why there is none. `n_af7nm` (the asset) and `n_cfcbh` (the version's `file`) take `n_wfile`'s file where they took `n_dm1rg`'s, which is gone. The python node writes no file to disk: orbit's code-node blacklist (`e_black_listed_command`, since 2026-11-05) refuses `open(`.
+- **Who signs the changes** (`n_fnsgh`): new outputs `author` (the newer version's `by.name`, else "Clavia") and `at` (when that version was made).
+- **Each version read with its own marks made** (`n_fnsgh`'s `plain`, v10): an open tracked change already on either side is made before comparing, a deletion's words dropped and an insertion's kept, so no `<ins>`/`<del>` tag is compared as words.
+- Tested on orbit (2026-11-06, on a test request, deleted after): a comparison of two versions opened in LibreOffice with its 3 differences (2 insertions, 1 deletion) as tracked changes by the newer version's author, and in Word for the web as "Added …" and "Deleted …" with Accept and Reject on each.
 
 ## Draft v8 (2026-11-05, deployed as v7): LB-480, a comparison is a normal document
 

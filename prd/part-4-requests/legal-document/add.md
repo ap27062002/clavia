@@ -160,7 +160,7 @@ sources:
 is gone: `Legal Document | Add` takes a new version on a comparison like on any document, and
 `Legal Document | Compare` gives a new comparison an editable doc of its own (a new document holds the
 newer side's words; a new version names the document's own doc as that version) and compares a
-comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_8.json "a comparison is compared like any version once it has text"`).
+comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "a comparison is compared like any version once it has text"`).
 A comparison saved before that has no text to compare until its next version, and Compare refuses it
 saying so. The backend half of `f.2026-11-04-comparison-still-refused-a-new-version` in
 `prd-work/findings.md` is closed; the page's read-only line is the app's half. What the ruling did not settle is in
