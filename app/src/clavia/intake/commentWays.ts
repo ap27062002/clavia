@@ -41,9 +41,21 @@ export function wroteIt(c: Pick<CommentRow, 'who_user_id' | 'owner_user_id'>, me
   return isAuthor(me, c.who_user_id) || isAuthor(me, c.owner_user_id)
 }
 
-/** Reply: legal on any thread; anyone else on a thread that mentions them or that they wrote. */
+/**
+ * The thread reaches someone outside legal: it mentions them or they wrote it. This is what
+ * `List Comments (gated)` sends them today, so legal's preview of the requester view draws these.
+ */
+export function reachesNonLegal(c: Who, me: string | null | undefined): boolean {
+  return wroteIt(c, me) || c.mentions.some((m) => isAuthor(me, m.user_id))
+}
+
+/**
+ * Reply: legal on any thread; anyone else on a thread that mentions them or that they wrote. Not
+ * the thread's assignee on that alone: whether a Non-Legal assignee may read and reply is open with
+ * the PM (q.legal-comment-a-non-legal-assignee-may-reply, LB-523).
+ */
 export function mayReply(c: Who, legal: boolean, me: string | null | undefined): boolean {
-  return legal || wroteIt(c, me) || c.mentions.some((m) => isAuthor(me, m.user_id))
+  return legal || reachesNonLegal(c, me)
 }
 
 /** Resolve or reopen: legal on any thread; anyone else only on their own. */

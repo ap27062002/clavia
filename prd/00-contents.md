@@ -138,7 +138,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 16 | 0 | 1 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 16 | 0 | 25 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 17 | 1 | 27 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 9 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |

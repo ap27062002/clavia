@@ -724,6 +724,78 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.a-non-legal-assignee-may-read-and-reply · Whether a Non-Legal person a thread is assigned to reads it and may reply to it
+**Where** a thread is assigned to a Non-Legal person who is not mentioned in it, **the system shall** do what q.legal-comment-a-non-legal-assignee-may-reply decides; until the PM answers, a mention stays the one grant of sight and reply (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), and the assignee gets neither.
+
+```rule
+id: legal-comment.r.a-non-legal-assignee-may-read-and-reply
+ears: optional
+uses: [legal-comment.f.assignee, legal-comment.f.replies]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied]
+status: unknown
+decision: none
+questions: [q.legal-comment-a-non-legal-assignee-may-reply]
+examples: [legal-comment.x.a-non-legal-assignee-replies]
+proofs: []
+sources:
+  - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
+```
+
+**Why it is a question and not a ruling.** The PM's LB-523 words report that an assigned person
+cannot respond; they do not say whether the assignment itself should grant sight, and her 2026-11-01
+answers make a mention the one grant (pm:answers.md:185). Widening that, or turning an assignment into
+a mention, is a privacy and permission door, so it waits for her answer. Nothing is built for it:
+the app's reply gate (`mayReply` in `app/src/clavia/intake/commentWays.ts`) still tests the mention and
+the author only (`ours: no-code-yet`). Whatever she picks, the server half is
+`f.a-non-legal-assignee-cannot-reach-their-thread` in `prd-work/findings.md`:
+`Legal Intake | List Comments (gated)` v4 sends someone outside legal only the threads whose
+`mentions` hold their id, and `Legal Intake | Change Comment` v16 refuses their reply unless the
+thread names them or is theirs.
+
+```question
+id: q.legal-comment-a-non-legal-assignee-may-reply
+blocks: [legal-comment.r.a-non-legal-assignee-may-read-and-reply]
+ask: On LB-523 you said a Non-Legal person who is tagged or assigned cannot respond to a comment. A tagged (mentioned) person may already read and reply. A thread can also be assigned to a Non-Legal person without naming them, and today they cannot see it at all, because on 2026-11-01 you ruled that a Non-Legal reader sees only what they are tagged in (pm:answers.md:185 and :186), so a mention is the one grant of sight. How should an assignment reach them? Note: resolving a thread clears its assignee (pm:answers.md:173), and an assignee off the deal team cannot open the request at all.
+options: [assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign, and an assignee off the deal team is handled like a tag off the deal team: legal is asked to add them first, and if legal declines the assignment is not saved (recommended); the assignee field itself grants sight and reply but not resolve or reopen, widening the 2026-11-01 rule, and the thread leaves their view when legal resolves or reassigns it; no, an assignment is a label, and legal must also @mention the person by hand]
+recommended: assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign, and an assignee off the deal team is handled like a tag off the deal team: legal is asked to add them first, and if legal declines the assignment is not saved
+default_if_no_answer: no, an assignment is a label, and legal must also @mention the person by hand
+level: main
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-a-doc-comment-tag-outside-the-deal-team
+blocks: [legal-comment.f.mentions, legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned]
+ask: On LB-523 you said a tagged Non-Legal person cannot respond. One reason is that legal can @mention anyone in a document comment, but only legal, the person who asked and the deal team can open the request at all, so someone tagged while off the deal team gets "Request not found". A note on the request already asks legal to add such a person to the deal team before the tag lands (your answer of 2026-11-01). Should a document comment work the same way?
+options: [yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team (recommended); a tag in a document comment lets that person open the request and see that one comment, without joining the deal team; leave it as it is, and legal adds them to the deal team by hand]
+recommended: yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team
+default_if_no_answer: leave it as it is, and legal adds them to the deal team by hand
+level: main
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```example
+id: legal-comment.x.a-non-legal-assignee-replies
+rules: [legal-comment.r.a-non-legal-assignee-may-read-and-reply]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - Ana in legal has a thread on v2 of the Northwind NDA that names nobody outside legal
+  - Ana assigns it to Mei, a Non-Legal person on the request's deal team
+when: Mei opens her requester view
+then:
+  - if the PM picks the recommended option, the thread names Mei, she sees it under Messages, may reply with no Resolve or Reopen, and keeps it after Ana resolves it
+  - until then, Mei does not see the thread
+proof: none
+```
+
 #### legal-comment.r.the-request-page-carries-a-comments-tab · The request page carries a Comments tab, every thread on the request in one place
 **When** any document on a request has a comment, **the system shall** show a Comments tab on the request page, holding every thread on the request in one list — a document switcher saying how many open comments each document has, a status filter over Open, Replied and Resolved with counts, a person filter that includes Not assigned, and a text search — as section 8.8 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §8.8) describes it, which this rule points at rather than restates. What a reader sees inside it is legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags's slice, not everything.
 

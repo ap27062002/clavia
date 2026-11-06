@@ -438,7 +438,7 @@ every line. The requester view keeps, under Messages, only the lines that reach 
 note or reply whose mentions hold their user id, and their own answer to one of those. That test
 runs twice, in the read's own filter and in the Messages list, so a line that does not name them is
 not drawn even if a read ever sent it. Legal previewing the requester view sees what the person who
-asked would see, the way the Comments section above it already does.
+asked would see, the way it does for the doc comments drawn in the same Messages list (LB-523).
 
 A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v6 with
 the request, the words and `replyTo`, the id of the line being answered

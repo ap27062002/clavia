@@ -1,0 +1,64 @@
+{
+ "slice": "slice.legal-comment-lb-523-requester-view",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-06T13:04:04Z",
+ "seeds": [
+  "screen.requester-portal.comment-reply",
+  "screen.requester-portal.signed-in-as",
+  "legal-comment.r.a-non-legal-assignee-may-read-and-reply",
+  "legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags"
+ ],
+ "rows": [
+  {
+   "id": "legal-activity",
+   "kind": "thing",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "thing of legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags"
+   ]
+  },
+  {
+   "id": "legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-comment",
+   "kind": "thing",
+   "page": "part-4-requests/legal-comment/00-about.md",
+   "why": [
+    "thing of legal-comment.r.a-non-legal-assignee-may-read-and-reply"
+   ]
+  },
+  {
+   "id": "legal-comment.r.a-non-legal-assignee-may-read-and-reply",
+   "kind": "rule",
+   "page": "part-4-requests/legal-comment/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.requester-portal.comment-reply",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.requester-portal.signed-in-as",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

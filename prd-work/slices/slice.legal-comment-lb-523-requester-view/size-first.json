@@ -1,0 +1,37 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 12,
+ "rows that need no build": 0,
+ "rows to build": 12,
+ "proofs": 0,
+ "feature": "feat.intake-requester-view",
+ "depth": "medium",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 5,
+ "range": [
+  3,
+  12
+ ],
+ "moves": [
+  {
+   "range": [
+    3,
+    24
+   ],
+   "changed": {
+    "build items": [
+     1,
+     2
+    ],
+    "layers": [
+     1,
+     2
+    ]
+   },
+   "why": "the slice also holds the backend assignee and tag gates that wait on two PM questions, a second build item on a second layer"
+  }
+ ]
+}
