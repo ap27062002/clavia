@@ -16,11 +16,13 @@ A person reviews them. Nothing here is deleted: a finding is marked closed and m
 
 ## One finding
 
-    - **<word>** F-<yyyy-mm-dd>-<n> · <what, in one or two sentences> (<owners or notes file>)
+    - **<word>** F-<yyyy-mm-dd>-<6 digits> · <what, in one or two sentences> (<owners or notes file>)
 
 - `<word>`: bug, gap, mismatch, privacy, access, stale, book-error, code-quality, log.
-- `F-<yyyy-mm-dd>-<n>`: the date you wrote it, then the next free number for that date in this folder.
-  Search the folder for `F-<date>-` first.
+- The id: never write it by hand. Run `python3 <plugin>/scripts/add_finding.py --findings <this folder>
+  --file <file name> --word <word> --what "<what>"`. It makes the id from the finding's own words, so
+  two branches do not pick the same one, and it prints the id. The PR check refuses an id used twice.
+- Old ids that are used twice stay as they are, because other files cite them. Never renumber one.
 - `log` and `code-quality` bullets are not seeded as gaps; the other words are.
 - Put the detail (quotes, steps) in a sub-bullet or a notes file, not in the first line.
 
@@ -28,4 +30,5 @@ A person reviews them. Nothing here is deleted: a finding is marked closed and m
 
 Add ` (closed <yyyy-mm-dd>: <commit sha or ticket key>)` to the first line and move the bullet to
 `closed/<same file name>`. The commit or ticket must name the finding's id. lead-loop's
-`close_findings.py` refuses a close without that proof.
+`close_findings.py` refuses a close without that proof, and a close of an id on more than one open
+bullet. A person closes that one by hand.

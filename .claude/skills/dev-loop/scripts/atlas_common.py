@@ -314,13 +314,13 @@ def feature_of(gap_rows):
 def slices_on_feature(rows, feature):
     """The slice ids whose own scope row (`feature_of`) is on this feature page. A slice sits under
     one feature only. Its confirmed rows place it, because filing reads those; a slice with none
-    left is placed by all its rows."""
+    left is placed by all its rows. A slice whose rows name no feature is on `NO_FEATURE`."""
     by_slice = {}
     for r in rows:
         if r.get("slice"):
             by_slice.setdefault(r["slice"], []).append(r)
     return {sid for sid, rs in by_slice.items()
-            if feature_page(feature_of([r for r in rs if r.get("status") == "confirmed"] or rs)) == feature}
+            if (feature_page(feature_of([r for r in rs if r.get("status") == "confirmed"] or rs)) or NO_FEATURE) == feature}
 
 
 def slices_in_feature(work, feature, statuses=("confirmed",)):
@@ -328,6 +328,38 @@ def slices_in_feature(work, feature, statuses=("confirmed",)):
     so two feature runs never file the same slice twice."""
     mine = slices_on_feature(gaps_rows(work, statuses), feature)
     return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
+
+
+# The Book id of the one group ticket that holds slices whose rows name no feature
+# (`sync_atlas.py plan-feature --no-feature-group`). Not a book id: no feature page has it.
+NO_FEATURE = "no-feature"
+
+# scan-gaps' common.py, loaded by path: this folder has no common.py, but write-prd's might one day.
+_SCAN_GAPS_COMMON = os.path.join(SKILLS, "scan-gaps", "scripts", "common.py")
+_scan_gaps = None
+
+
+def _scan_gaps_common():
+    global _scan_gaps
+    if _scan_gaps is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("scan_gaps_common", _SCAN_GAPS_COMMON)
+        _scan_gaps = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_scan_gaps)
+    return _scan_gaps
+
+
+def slices_with_no_feature(work):
+    """{slice_id: [gap_row, ...]} for the slices no feature run files: no row of the slice names a
+    feature. Read from the list scan-gaps' check R3 prints (`rows_with_no_feature`), not found a
+    second way. A row with no feature inside a slice whose other rows name one is filed with them."""
+    rows = gaps_rows(work)
+    lost = set(_scan_gaps_common().rows_with_no_feature(rows))
+    by_slice = {}
+    for r in rows:
+        by_slice.setdefault(r["slice"], []).append(r)
+    mine = {sid for sid, rs in by_slice.items() if feature_of(rs) is None and any(r["id"] in lost for r in rs)}
+    return levels.ticket_slices([r for r in rows if r["slice"] in mine])
 
 
 def scope_title(scope_id):

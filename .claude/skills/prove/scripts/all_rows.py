@@ -206,7 +206,7 @@ def add_finding(work, part, date, pid, row, report_path):
     if os.path.exists(path) and key in open(path, encoding="utf-8").read():
         return False
     expected = re.sub(r"\s+", " ", (row.get("expected") or "").strip().strip('"'))
-    line = (f"- **bug** {FINDINGS._next_id(findings, date)} · {key} of {date}; proves "
+    line = (f"- **bug** {FINDINGS._new_id(findings, date, 'bug', key)} · {key} of {date}; proves "
             f"{row.get('proves', '').strip()}; expected {expected} ({report_path})")
     FINDINGS._append(path, line)
     return True

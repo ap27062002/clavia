@@ -9,6 +9,7 @@ Proof is a commit in this repo whose message names the finding's id, or a key in
 --done-tickets (a JSON list of Done ticket keys, read in the morning run). A closed bullet
 gets "(closed <date>: <ref>)" and moves, with its sub-lines, to closed/<same file>.
 Never deletes a finding. Closes at most --cap a run.
+An id on more than one open bullet is refused, because the proof cannot say which one it closes.
 --report adds the closed count to counts.findings_closed and each refusal to failures.
 """
 import argparse
@@ -37,10 +38,11 @@ def _commit_names(repo, ref, fid):
 
 
 def _find(findings_dir, fid):
-    """(path, start, end) of the open bullet with this id, or None.
+    """[(path, start, end)] of every open bullet with this id.
 
     Looks only at top-level .md files; os.path.isfile skips closed/ and logs/.
     """
+    found = []
     for name in sorted(os.listdir(findings_dir)):
         path = os.path.join(findings_dir, name)
         if not (name.endswith(".md") and name != "README.md" and os.path.isfile(path)):
@@ -51,8 +53,8 @@ def _find(findings_dir, fid):
                 j = i + 1
                 while j < len(lines) and lines[j].startswith((" ", "\t")):
                     j += 1
-                return path, i, j
-    return None
+                found.append((path, i, j))
+    return found
 
 
 def close(findings_dir, closes, date, repo, done_tickets, cap=50):
@@ -62,13 +64,17 @@ def close(findings_dir, closes, date, repo, done_tickets, cap=50):
             out["refused"].append({"id": fid, "why": f"over the cap of {cap}"})
             continue
         where = _find(findings_dir, fid)
-        if where is None:
+        if not where:
             out["refused"].append({"id": fid, "why": "no open finding with this id"})
+            continue
+        if len(where) > 1:
+            files = ", ".join(os.path.basename(p) for p, _i, _j in where)
+            out["refused"].append({"id": fid, "why": f"{len(where)} open findings use this id ({files}); a person closes the right one by hand"})
             continue
         if not (ref in done_tickets or _commit_names(repo, ref, fid)):
             out["refused"].append({"id": fid, "why": f"{ref} is not a Done ticket or a commit that names {fid}"})
             continue
-        path, i, j = where
+        path, i, j = where[0]
         lines = open(path, encoding="utf-8").read().splitlines()
         shown = ref[:12] if re.fullmatch(r"[0-9a-f]{7,40}", ref) else ref
         block = [lines[i] + f" (closed {date}: {shown})"] + lines[i + 1:j]
