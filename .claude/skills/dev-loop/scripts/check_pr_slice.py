@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """The PR check: a PR that changes code names its slice, ticks its path, and carries that path's files.
 
-    python3 <plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt [--author <login>] [--branch <name>]
+    python3 <plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt [--author <login>] [--branch <name>] [--base origin/main]
 
 Every bug and every feature enters the line through a slice (LINE.md, "One way in"). A PR that
 does slice work must show it. Slice work is a change to `<backend>/`, `<frontend>/`, the test rows
-in `tests/automations/`, or `<work>/gaps/gaps.json` (a gap row closed). The last two count because
+in `tests/automations/`, or a gap row closed in `<work>/gaps/gaps.json`. The last two count because
 a fix made straight on the tenant changes no exported file: PR #1298 of the first app changed only
-a test file and gaps.json. Such a PR must:
+a test file and gaps.json. A gap list change that closes no open row, such as a review adding new
+rows, is not slice work. When the list on the base cannot be read, any change to it counts. Such a
+PR must:
   1. name each slice it serves (`slice.<thing>-<slug>`, in "Book ids"),
   2. tick exactly one path, `- [x] short` or `- [x] full` (one PR is never mixed: batch_plan.py),
   3. commit, in `<work>/slices/<slice-id>/`, the files that path writes (size_slice.FILES_BY_PATH),
@@ -23,6 +25,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -43,6 +46,7 @@ SLICE_ID = re.compile(r"\bslice\.[a-z0-9][a-z0-9-]*[a-z0-9]")
 TICK = re.compile(r"^\s*[-*]\s*\[[xX]\]\s*\**\s*(short|full)\b", re.I | re.M)
 CODE_FOLDERS = ("backend", "frontend")
 TESTS_FOLDER = "tests/automations/"
+OPEN_STATUSES = ("candidate", "confirmed")
 
 HOW = ("Add this to the PR description, with one box ticked:\n"
        "  ## Slice path\n"
@@ -50,13 +54,27 @@ HOW = ("Add this to the PR description, with one box ticked:\n"
        "  - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)")
 
 
-def check(body, files, folders):
+def closes_a_gap_row(gaps, base):
+    """True when a row open on `base` is closed or gone in the working copy of `gaps`, or when either list cannot be read."""
+    try:
+        start = subprocess.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        before = subprocess.run(["git", "show", f"{start}:{gaps}"], capture_output=True, text=True, check=True).stdout
+        old_rows = json.loads(before)["rows"]
+        with open(gaps, encoding="utf-8") as fh:
+            new_status = {r["id"]: r.get("status") for r in json.load(fh)["rows"]}
+        return any(r.get("status") in OPEN_STATUSES and new_status.get(r["id"]) not in OPEN_STATUSES for r in old_rows)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+        return True
+
+
+def check(body, files, folders, base="origin/main"):
     """(problems, notes). `folders` maps backend, frontend and work to repo-relative paths."""
     prefixes = [folders[k].rstrip("/") + "/" for k in CODE_FOLDERS if folders.get(k)] + [TESTS_FOLDER]
     gaps = os.path.join(folders["work"], "gaps", "gaps.json")
-    work = [f for f in files if f == gaps or any(f.startswith(p) for p in prefixes)]
+    work = [f for f in files if any(f.startswith(p) for p in prefixes)
+            or (f == gaps and closes_a_gap_row(gaps, base))]
     if not work:
-        return [], ["changes no code, test rows or gap rows: no slice needed"]
+        return [], ["changes no code or test rows and closes no gap row: no slice needed"]
     problems, notes = [], [f"does slice work in {len(work)} file(s), e.g. {work[0]}"]
     slices = sorted(set(SLICE_ID.findall(body or "")))
     ticks = sorted({t.lower() for t in TICK.findall(body or "")})
@@ -90,6 +108,7 @@ def main():
     ap.add_argument("--files-file", required=True, help="one changed file path per line")
     ap.add_argument("--author", default="")
     ap.add_argument("--branch", default="")
+    ap.add_argument("--base", default="origin/main", help="the branch the PR merges into")
     args = ap.parse_args()
 
     body = open(args.body_file, encoding="utf-8").read()
@@ -100,7 +119,7 @@ def main():
         return 0
     s = settings.load(required=True)
     folders = {k: s.get("folders." + k) for k in CODE_FOLDERS + ("work",)}
-    problems, notes = check(body, files, folders)
+    problems, notes = check(body, files, folders, args.base)
     for n in notes:
         print(n)
     if problems:

@@ -37,7 +37,7 @@ The floor decision (the slug in `reference.floor_decision`) names the reference 
 ## One way in for bugs and features
 
 Every bug and every feature enters the line here, in this order. There is no other way in.
-The PR check's "slice path" job (`dev-loop/scripts/check_pr_slice.py`) holds every PR that changes code, test rows or gap rows to this: it names its slices, ticks the short or full path, and commits that path's files.
+The PR check's "slice path" job (`dev-loop/scripts/check_pr_slice.py`) holds every PR that changes code or test rows, or closes a gap row, to this: it names its slices, ticks the short or full path, and commits that path's files.
 `/next-step` with the person's words starts both: a feature goes to write-prd first, and a bug becomes a ticket that S1 classes.
 
 **A feature:**

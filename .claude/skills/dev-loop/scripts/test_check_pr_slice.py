@@ -39,6 +39,34 @@ def run(text, files, slice_files=(), decision="short", author="", slice_id="slic
         return p.returncode, p.stdout
 
 
+def run_gap_change(base_rows, new_rows, base_text=None):
+    """A PR that changes only the gap list, in a real git repo. `base_text` replaces the base list."""
+    def write(d, text):
+        with open(os.path.join(d, "work", "gaps", "gaps.json"), "w") as fh:
+            fh.write(text)
+
+    def git(d, *args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=d, check=True, capture_output=True)
+
+    with tempfile.TemporaryDirectory() as d:
+        shutil.copy(SETTINGS, os.path.join(d, "product-book.json"))
+        os.makedirs(os.path.join(d, "work", "gaps"))
+        git(d, "init", "-q", "-b", "main")
+        write(d, base_text if base_text is not None else json.dumps({"rows": base_rows}))
+        git(d, "add", ".")
+        git(d, "commit", "-qm", "base")
+        git(d, "switch", "-qc", "pr")
+        write(d, json.dumps({"rows": new_rows}))
+        git(d, "add", ".")
+        git(d, "commit", "-qm", "pr")
+        open(os.path.join(d, "body.md"), "w").write("no slice here")
+        open(os.path.join(d, "files.txt"), "w").write("work/gaps/gaps.json")
+        env = {k: v for k, v in os.environ.items() if k != "PRODUCT_BOOK_SETTINGS"}
+        p = subprocess.run([sys.executable, SCRIPT, "--body-file", "body.md", "--files-file", "files.txt", "--base", "main"],
+                           cwd=d, env=env, capture_output=True, text=True)
+        return p.returncode, p.stdout
+
+
 def main():
     fails = []
 
@@ -88,12 +116,31 @@ def main():
     rc, out = run(body(slices=("slice.task-archive", "slice.task-delete")), code, SHORT_FILES)
     check("fault: a second slice with no folder", rc == 1 and "slice.task-delete" in out, out)
 
+    a_open = {"id": "a", "status": "confirmed"}
+    a_closed = {"id": "a", "status": "dropped", "reason": "fixed"}
+    b_new = {"id": "b", "status": "confirmed"}
+
+    rc, out = run_gap_change([a_open], [a_open, b_new])
+    check("pass: a PR that only adds gap rows needs no slice", rc == 0 and "no slice needed" in out, out)
+
+    rc, out = run_gap_change([a_closed], [dict(a_closed, reason="fixed in PR 5"), b_new])
+    check("pass: a row closed before the PR stays closed", rc == 0, out)
+
+    rc, out = run_gap_change([a_open], [a_closed])
+    check("fault: a PR that closes an open gap row is slice work", rc == 1 and "names no slice" in out, out)
+
+    rc, out = run_gap_change([a_open, b_new], [b_new])
+    check("fault: a PR that removes an open gap row is slice work", rc == 1 and "names no slice" in out, out)
+
+    rc, out = run_gap_change([], [a_open], base_text="not json")
+    check("fault: a base list that cannot be read counts as slice work", rc == 1 and "names no slice" in out, out)
+
     if fails:
         print("FAILED:")
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print("check_pr_slice.py: all checks passed (13 cases)")
+    print("check_pr_slice.py: all checks passed (18 cases)")
 
 
 if __name__ == "__main__":
