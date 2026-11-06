@@ -261,10 +261,10 @@ def read_json(p):
 
 
 def gaps_rows(work, statuses=("confirmed",)):
-    """All rows of <work>/gaps/gaps.json, filtered to the statuses given."""
+    """All rows of <work>/gaps/gaps.json, filtered to the statuses given. None keeps every row."""
     p = os.path.join(work, "gaps", "gaps.json")
     data = read_json(p)
-    return [r for r in data["rows"] if r.get("status") in statuses]
+    return [r for r in data["rows"] if statuses is None or r.get("status") in statuses]
 
 
 def feature_of(gap_rows):
@@ -277,16 +277,23 @@ def feature_of(gap_rows):
     return max(sorted(counts), key=counts.get) if counts else None
 
 
-def slices_in_feature(work, feature, statuses=("confirmed",)):
-    """{slice_id: [gap_row, ...]} for the slices whose own scope row (`feature_of`) is on this
-    feature page. A slice keeps all its rows, and sits under one feature only, so two feature
-    runs never file the same slice twice."""
-    rows = gaps_rows(work, statuses)
+def slices_on_feature(rows, feature):
+    """The slice ids whose own scope row (`feature_of`) is on this feature page. A slice sits under
+    one feature only. Its confirmed rows place it, because filing reads those; a slice with none
+    left is placed by all its rows."""
     by_slice = {}
     for r in rows:
-        by_slice.setdefault(r["slice"], []).append(r)
-    mine = {sid for sid, rs in by_slice.items() if feature_page(feature_of(rs)) == feature}
-    return levels.ticket_slices([r for r in rows if r["slice"] in mine])
+        if r.get("slice"):
+            by_slice.setdefault(r["slice"], []).append(r)
+    return {sid for sid, rs in by_slice.items()
+            if feature_page(feature_of([r for r in rs if r.get("status") == "confirmed"] or rs)) == feature}
+
+
+def slices_in_feature(work, feature, statuses=("confirmed",)):
+    """{slice_id: [gap_row, ...]} for the slices on this feature page. A slice keeps all its rows,
+    so two feature runs never file the same slice twice."""
+    mine = slices_on_feature(gaps_rows(work, statuses), feature)
+    return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
 
 
 def scope_title(scope_id):
@@ -308,9 +315,8 @@ def slices_in_module(work, module, statuses=("confirmed",)):
     not). The slice then keeps ALL its rows, even one whose book id names another module, so
     two module runs build the same ticket body for the same slice.
     """
-    rows = gaps_rows(work, statuses)
-    mine = {r["slice"] for r in rows if module_of(r.get("book_id", "")) == module}
-    return levels.ticket_slices([r for r in rows if r["slice"] in mine])
+    mine = {r["slice"] for r in gaps_rows(work, statuses) if module_of(r.get("book_id", "")) == module}
+    return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
 
 
 def ticket_priority(level, severity):

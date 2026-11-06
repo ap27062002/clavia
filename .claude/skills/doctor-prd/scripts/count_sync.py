@@ -80,7 +80,8 @@ def count_sync(root, folders, issues, today):
         return _all_not_checked(CHECKS + ["total", "tickets_read", "awaiting_pm", "awaiting_pm_oldest_days",
                                           "by_status"])
     rows_now = rc.common.all_gaps_rows(work)
-    now = rc.build_report(None, rows_now, issues, {})
+    book = os.path.join(root, folders["book"])
+    now = rc.build_report(None, rows_now, issues, {}, book=book if os.path.isdir(book) else None)
     lists = {"missing_ticket": now["missing_in_atlas"], "ticket_no_gap_row": now["ticket_no_gap_row"],
              "drift_now": [f"{d['atlas_key']}: {d['rule']}" for d in now["status_drift"]]}
     main_text = common.show_on_main(root, f"{folders['work']}/gaps/gaps.json")
