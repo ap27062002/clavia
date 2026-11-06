@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 75. Rules: 690 (decided 311, removed 97, today 253, unknown 29). Ripple rows: 110. Part-way rows: 18. Questions: 386.
+Things: 19. Actions: 75. Rules: 692 (decided 312, removed 97, today 253, unknown 30). Ripple rows: 110. Part-way rows: 18. Questions: 388.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 19. Actions: 75. Rules: 690 (decided 311, removed 97, today 253, unknown
 | part-1-chat | 113 | 1 | 15 |
 | part-2-playbooks | 177 | 10 | 77 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 338 | 5 | 254 |
+| part-4-requests | 340 | 6 | 256 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -90,7 +90,7 @@ Things: 19. Actions: 75. Rules: 690 (decided 311, removed 97, today 253, unknown
 | part-4-requests/legal-document/download.md | 6 | 0 | 3 |
 | part-4-requests/legal-document/edit-in-place.md | 17 | 3 | 15 |
 | part-4-requests/legal-document/open-in-editor.md | 7 | 1 | 5 |
-| part-4-requests/legal-document/propose-edits-by-chat.md | 2 | 0 | 2 |
+| part-4-requests/legal-document/propose-edits-by-chat.md | 4 | 1 | 4 |
 | part-4-requests/legal-document/reclaim-as-version.md | 5 | 0 | 8 |
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
 | part-4-requests/legal-document/save-version.md | 7 | 0 | 4 |

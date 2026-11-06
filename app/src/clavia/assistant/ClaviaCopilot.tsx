@@ -14,6 +14,7 @@ import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
@@ -74,6 +75,8 @@ export default function ClaviaCopilot({
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <RequestChatBridge />
+        {/* Clavia's proposed edits open the request's own document beside the chat (LB-512) */}
+        <ProposedEditPanel />
         {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
         {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">

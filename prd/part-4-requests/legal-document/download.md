@@ -54,7 +54,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "publicAcl: false, accessScope: 'USER'"
   - fe:data/intakeActions.ts "only({ op: 'write', documentId: input.documentId, version: input.version })"
-  - fe:clavia/intake/RequestPage.tsx "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
+  - fe:clavia/intake/requestDocuments.ts "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
 ```
 
 **The platform file underneath is swept after a day.** Each press still makes a platform file. Since
@@ -139,8 +139,8 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "nothing to make: a signed copy, or a version with no file and no text"
-  - fe:clavia/intake/RequestPage.tsx "if (v.url) name = await saveFromUrl(v.url, base)"
-  - fe:clavia/intake/RequestPage.tsx "This version has no file and no text, so there is nothing to download."
+  - fe:clavia/intake/requestDocuments.ts "if (v.url) name = await saveFromUrl(v.url, base)"
+  - fe:clavia/intake/requestDocuments.ts "This version has no file and no text, so there is nothing to download."
 ```
 
 #### legal-document.download.r.a-refusal-is-shown-as-it-comes · A document that is gone, or a copy that could not be made, shows the server's reason
@@ -158,7 +158,7 @@ examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "return no + [error: 'no such document']"
-  - fe:clavia/intake/RequestPage.tsx "toast.error(result.error || 'Could not make the Word file. Try again.')"
+  - fe:clavia/intake/requestDocuments.ts "toast.error(result.error || 'Could not make the Word file. Try again.')"
 ```
 
 #### legal-document.download.r.one-copy-at-a-time · One copy at a time per page
@@ -175,8 +175,8 @@ questions: []
 examples: [legal-document.download.x.a-double-click-makes-one-copy]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx "const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))"
-  - fe:clavia/intake/RequestPage.tsx "disabled={wordGate.busy} onClick={() => download(doc, ver)}"
+  - fe:clavia/intake/requestDocuments.ts "const download = (d: IntakeDocument, v: LiveVersion) => void gate.run(() => wordFile(d, v))"
+  - fe:clavia/intake/RequestPage.tsx "disabled={wordBusy} onClick={() => download(doc, ver)}"
 ```
 
 ## 3. Examples

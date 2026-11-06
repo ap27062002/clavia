@@ -5,3 +5,4 @@ import { lazy } from 'react'
 export const PlaybookArtifactLazy = lazy(() => import('@/clavia/artifact/viewers/PlaybookArtifact'))
 export const RequestDraftArtifactLazy = lazy(() => import('@/clavia/artifact/viewers/RequestDraftArtifact'))
 export const ChatRequestArtifactLazy = lazy(() => import('@/clavia/artifact/viewers/ChatRequestArtifact'))
+export const RequestDocumentArtifactLazy = lazy(() => import('@/clavia/artifact/viewers/RequestDocumentArtifact'))

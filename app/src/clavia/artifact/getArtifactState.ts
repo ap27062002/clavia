@@ -7,6 +7,11 @@ export const playbookArtifact = (playbookKey: string): ArtifactState => ({ type:
 
 export const chatRequestArtifact = (): ArtifactState => ({ type: CanvasType.ChatRequest, props: {} })
 
+export const requestDocumentArtifact = (documentId: string, requestNumber: string, stamp: string): ArtifactState => ({
+  type: CanvasType.RequestDocument,
+  props: { documentId, requestNumber, stamp },
+})
+
 export const requestDraftArtifact = (draftId: string): ArtifactState => ({ type: CanvasType.RequestDraft, props: { draftId } })
 
 /**
@@ -37,5 +42,7 @@ export function getArtifactRemountKey(artifact: ArtifactState): string {
       return `${artifact.type}:${artifact.props.draftId}`
     case CanvasType.ChatRequest:
       return artifact.type
+    case CanvasType.RequestDocument:
+      return `${artifact.type}:${artifact.props.documentId}:${artifact.props.stamp}`
   }
 }

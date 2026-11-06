@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Open in Outlook" on Request page (target, no code yet: the footer of the modal's Review step).
+- **Started from:** "Email with Outlook (aria-label)" on A request's document beside a chat (the panel's header, drawn only for the request's assignee or a legal admin (the Admin app role)); "Open in Outlook" on Request page (target, no code yet: the footer of the modal's Review step).
 - **Where the code starts it:** `screen.request-page.email-review-open-in-outlook`.
 - **Its own rules:** 9 (8 decided, 1 removed).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the document's one SharePoint file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download)).
+- **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on A request's document beside a chat (the panel's header, drawn for a lawyer or a legal admin only); "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the document's one SharePoint file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download)).
 - **Where the code starts it:** `screen.request-page.open-in-word`.
 - **Its own rules:** 7 (6 decided, 1 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.

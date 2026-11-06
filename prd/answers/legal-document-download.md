@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Stakeholder (`actor.stakeholder`).
-- **Started from:** "Download (aria-label), and Download on the document's ⋯ menu for the newest version" on Request page (the toolbar of the document pane).
+- **Started from:** "Download (aria-label)" on A request's document beside a chat (the panel's header); "Download (aria-label), and Download on the document's ⋯ menu for the newest version" on Request page (the toolbar of the document pane).
 - **Where the code starts it:** `screen.request-page.download`.
 - **Its own rules:** 6 (6 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.

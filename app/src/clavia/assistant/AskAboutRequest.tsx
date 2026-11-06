@@ -29,6 +29,7 @@ import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
+import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 
@@ -201,6 +202,8 @@ export default function AskAboutRequest() {
               // cv-copilot: the ink brand, as every other Clavia chat has it (LB-349, LB-357)
               className="cv-copilot flex h-full min-h-0 flex-col"
             >
+              {/* Clavia's proposed edits open the request's own document beside the chat (LB-512) */}
+              <ProposedEditPanel />
               <AskOnce
                 question={asking}
                 host={host}
@@ -232,6 +235,7 @@ export default function AskAboutRequest() {
           <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="cv-copilot flex h-full min-h-0 flex-col">
+            <ProposedEditPanel />
             <div className="relative min-h-0 flex-1" data-own-composer="true">
               <CopilotChat />
             </div>
