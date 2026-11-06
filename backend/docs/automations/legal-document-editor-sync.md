@@ -5,9 +5,9 @@ name: "Legal Document | Editor Sync"
 summary: "Scheduled automation, every minute: counts non-removed legal documents, reads at most 20 pages of 500 (a clock-rotated window when there are more), calls Legal Document | SharePoint op sync for at most 50 sessions a run (live first, then closed not yet quiet, then at most 10 quiet closed ones synced over 30 minutes ago), stamps a failed one's try time, then calls Legal Document | Word Comments op sweep once."
 entities: [{"kind":"automation","name":"Legal Document | Editor Sync"}]
 planIds: []
-updatedAt: "2026-11-03T16:45:00.000Z"
+updatedAt: "2026-11-06T12:00:00.000Z"
 ---
-Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 6, deployed as version 2 on orbit UAT (2026-11-03, LB-422: every minute, was every 5). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with `solution locate --link` on 2026-11-02 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_6.json`.
+Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 7, deployed as version 3 on orbit UAT (2026-11-06, LB-507: every 30 seconds, was every minute). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with `solution locate --link` on 2026-11-02 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_7.json`.
 
 ## Book
 
@@ -18,7 +18,7 @@ Automation id `6ae81b0ba34aee0d4eefa93d`, saved version 6, deployed as version 2
 
 ## Trigger
 
-Schedule, `INTERVAL` every minute (every 5 until v6, LB-422), `sequential: true` (a run waits up to 10 minutes for the one before it to finish, so two runs never sync the same document at once). The schedule only fires once the automation is deployed.
+Schedule, `INTERVAL` every 30 seconds (every minute until v7, LB-507; every 5 until v6, LB-422), `sequential: true` (a run waits up to 10 minutes for the one before it to finish, so two runs never sync the same document at once). The schedule only fires once the automation is deployed. On orbit the scheduler starts a run about every 2 minutes whatever the interval: measured 6 Nov, gaps of 91 to 235 seconds both at 1 minute (11:23 to 12:36 IST) and at 30 seconds, with runs of 0 to 14 seconds.
 
 ## What it does
 

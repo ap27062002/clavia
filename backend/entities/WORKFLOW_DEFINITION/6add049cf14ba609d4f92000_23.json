@@ -3,26 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6add049cf14ba609d4f92000",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049cf14ba609d4f92000",
-  "version": 17,
-  "cachedAt": "2026-11-05T08:17:59.972Z",
-  "source": "build",
+  "version": 23,
+  "cachedAt": "2026-11-06T07:49:23.000Z",
+  "source": "LB-507 export",
   "ref": {
     "kind": "automation",
-    "id": "6add049cf14ba609d4f92000"
+    "id": "6add049cf14ba609d4f92000",
+    "name": "Legal Document | Add"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793182454741,
     "deleted": false,
-    "deployedVersion": 14,
+    "deployedVersion": 19,
     "deploymentState": {
-      "deployedAt": 1793866454279,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6aec3ad4a3092015b2688aa8",
-      "deploymentNotes": "LB-493 review fixes: Word sync (intoLiveDoc) snapshots typed text when the live doc moved since the Word file (liveRev), refuses a file older than the newest version (newer-version), answers no-text and not-allowed codes and the revision written, gates live/fromEditor to the timer or legal, ignores templateKey in live mode, skips tracked changes in live mode, one Word Activity line per person per document per 10 minutes. [nebula task t_e20046880fdc]",
+      "deployedAt": 1793948600365,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aed7bb70561842344d3d3a9",
+      "deploymentNotes": "LB-507: Add keeps Word's text as taken in (editorFile.wordBase, with its revision) and the clashes itself",
       "status": "DEPLOYED",
-      "version": 14,
-      "workflowVersion": 17
+      "version": 19,
+      "workflowVersion": 23
     },
     "description": "Add a document (a template's first draft filled from the request, or their file read as text with what they changed in Word kept beside it) or Upload a New Version: the text is written into the document's editable doc and named as the version. With intoLiveDoc (Legal Document | SharePoint only), a Word session's text goes onto the newest version's live doc and no version is made.",
     "edges": [
@@ -182,13 +183,6 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_mdtxt",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_8pxhb",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_8pxhb",
         "name": "yes",
         "priority": 0,
@@ -199,13 +193,6 @@
       {
         "fromNodeId": "n_8pxhb",
         "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_build",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_chg",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_build",
@@ -327,13 +314,6 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_outline",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_op",
-        "type": "next"
-      },
-      {
         "fromNodeId": "n_op",
         "priority": 0,
         "skip": false,
@@ -345,13 +325,6 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_ocwmc",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_ocwmc",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_55oei",
         "type": "next"
       },
       {
@@ -542,14 +515,116 @@
         "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_chg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_build",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mdtxt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dxB64",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dxB64",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dxMd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dxMd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8pxhb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_outline",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wcur",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_op",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wcur",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wbase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wbase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_op",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ocwmc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wnext",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wnext",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wsIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wsIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wsave",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wsIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_55oei",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wsave",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_55oei",
+        "type": "next"
       }
     ],
     "id": "6add049cf14ba609d4f92000",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793866454281,
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793948600366,
     "lcName": "legal document | add",
-    "modifiedTime": 1793866454281,
+    "modifiedTime": 1793948600366,
     "name": "Legal Document | Add",
     "nodes": [
       {
@@ -591,6 +666,11 @@
               },
               "versionN": {
                 "type": "integer"
+              },
+              "merge": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "LB-507, Word's text into the live doc: merged, items (the next base), clashes, counts"
               }
             },
             "required": [],
@@ -1379,6 +1459,91 @@
       },
       {
         "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_download_file_as_string",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zqbks@_rr-1@y",
+        "id": "n_dxB64",
+        "index": 19,
+        "inputs": {
+          "file": "{{ n_start.outputs.file }}",
+          "encoding": "base64"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "The Word file, for reading",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_python",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zqbks@_rr-1@y",
+        "id": "n_dxMd",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "markdown": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "integer"
+              },
+              "error": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "b64": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "configurationMode": "DEFAULT",
+          "code": "# A .docx as the live doc's markdown (LB-506): every run's words with their spaces, Word's own clause numbers as\n# text, headings, bold, italic and underline, tables, and the file's tracked changes as marks by author.\n# Standard library only.\nimport base64, io, re, zipfile\nfrom datetime import datetime\nfrom xml.etree import ElementTree as ET\n\nW = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'\nq = lambda t: W + t\n\n\ndef _on(el):\n    # a toggle such as <w:b/> or <w:b w:val=\"false\"/>\n    return el is not None and el.get(q('val'), 'true').lower() not in ('false', '0', 'none')\n\n\ndef _esc_attr(s):\n    return (s or '').replace('&', '&amp;').replace('\"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')\n\n\ndef _esc(s):\n    return re.sub(r'([\\\\`*_\\[\\]<>~|])', r'\\\\\\1', s)\n\n\ndef _plain(line):\n    m = re.match(r'^(\\d+)([.)])(\\s)', line)\n    if m:\n        return m.group(1) + '\\\\' + line[len(m.group(1)):]\n    return '\\\\' + line if re.match(r'^([-+]\\s|#{1,6}\\s)', line) else line\n\n\ndef _at(iso):\n    try:\n        return str(int(datetime.fromisoformat((iso or '').replace('Z', '+00:00')).timestamp() * 1000))\n    except Exception:\n        return ''\n\n\nclass Styles:\n    def __init__(self, root):\n        self.by = {}\n        if root is None:\n            return\n        for s in root.findall(q('style')):\n            ppr, rpr = s.find(q('pPr')), s.find(q('rPr'))\n            base = s.find(q('basedOn'))\n            name = s.find(q('name'))\n            nump = ppr.find(q('numPr')) if ppr is not None else None\n            self.by[s.get(q('styleId'))] = {\n                'name': (name.get(q('val')) if name is not None else '').lower(),\n                'base': base.get(q('val')) if base is not None else None,\n                'b': _on(rpr.find(q('b'))) if rpr is not None and rpr.find(q('b')) is not None else None,\n                'i': _on(rpr.find(q('i'))) if rpr is not None and rpr.find(q('i')) is not None else None,\n                'num': (nump.find(q('numId')).get(q('val')) if nump is not None and nump.find(q('numId')) is not None else None,\n                        int(nump.find(q('ilvl')).get(q('val'))) if nump is not None and nump.find(q('ilvl')) is not None else 0),\n                'outline': int(ppr.find(q('outlineLvl')).get(q('val'))) if ppr is not None and ppr.find(q('outlineLvl')) is not None else None,\n            }\n\n    def get(self, sid, key, seen=None):\n        seen = seen or set()\n        while sid and sid in self.by and sid not in seen:\n            seen.add(sid)\n            v = self.by[sid][key]\n            if v is not None and v != (None, 0):\n                return v\n            sid = self.by[sid]['base']\n        return None\n\n    def heading(self, sid):\n        name = self.by.get(sid, {}).get('name', '')\n        if name == 'title':\n            return 1\n        m = re.match(r'heading (\\d)', name)\n        if m:\n            return min(int(m.group(1)), 3)\n        return None\n\n\nclass Numbers:\n    FMT = {'lowerLetter': lambda n: _letters(n), 'upperLetter': lambda n: _letters(n).upper(),\n           'lowerRoman': lambda n: _roman(n), 'upperRoman': lambda n: _roman(n).upper()}\n\n    def __init__(self, root):\n        self.lvl, self.nums, self.count, self.started = {}, {}, {}, set()\n        if root is None:\n            return\n        for a in root.findall(q('abstractNum')):\n            aid = a.get(q('abstractNumId'))\n            for l in a.findall(q('lvl')):\n                g = lambda t: l.find(q(t))\n                self.lvl[(aid, int(l.get(q('ilvl'))))] = (\n                    int(g('start').get(q('val'))) if g('start') is not None else 1,\n                    g('numFmt').get(q('val')) if g('numFmt') is not None else 'decimal',\n                    g('lvlText').get(q('val')) if g('lvlText') is not None else '',\n                    g('isLgl') is not None)\n        for n in root.findall(q('num')):\n            over = {}\n            for o in n.findall(q('lvlOverride')):\n                so = o.find(q('startOverride'))\n                if so is not None:\n                    over[int(o.get(q('ilvl')))] = int(so.get(q('val')))\n            self.nums[n.get(q('numId'))] = (n.find(q('abstractNumId')).get(q('val')), over)\n\n    def label(self, num_id, ilvl):\n        if not num_id or num_id == '0' or num_id not in self.nums:\n            return None\n        aid, over = self.nums[num_id]\n        c = self.count.setdefault(aid, {})\n        if num_id not in self.started:\n            self.started.add(num_id)\n            for k, v in over.items():\n                c[k] = v - 1\n        start, fmt, text, legal = self.lvl.get((aid, ilvl), (1, 'decimal', '%%%d.' % (ilvl + 1), False))\n        c[ilvl] = c.get(ilvl, start - 1) + 1\n        for deeper in [k for k in c if k > ilvl]:\n            del c[deeper]\n        if fmt == 'bullet':\n            return '•'\n        if fmt == 'none' or not text:\n            return ''\n\n        def one(m):\n            k = int(m.group(1)) - 1\n            st, f, _, _ = self.lvl.get((aid, k), (1, 'decimal', '', False))\n            v = c.get(k, st)\n            if legal and k < ilvl:\n                f = 'decimal'\n            return self.FMT.get(f, str)(v) if f in self.FMT else str(v)\n        return re.sub(r'%(\\d)', one, text)\n\n\ndef _letters(n):\n    s = ''\n    while n > 0:\n        n, r = divmod(n - 1, 26)\n        s = chr(97 + r) + s\n    return s\n\n\ndef _roman(n):\n    out = ''\n    for v, s in ((1000, 'm'), (900, 'cm'), (500, 'd'), (400, 'cd'), (100, 'c'), (90, 'xc'), (50, 'l'), (40, 'xl'), (10, 'x'), (9, 'ix'), (5, 'v'), (4, 'iv'), (1, 'i')):\n        while n >= v:\n            out += s\n            n -= v\n    return out\n\n\nclass Doc:\n    def __init__(self, data, marks=True):\n        z = zipfile.ZipFile(io.BytesIO(data))\n        names = set(z.namelist())\n        rd = lambda p: ET.fromstring(z.read(p)) if p in names else None\n        self.body = rd('word/document.xml').find(q('body'))\n        self.styles = Styles(rd('word/styles.xml'))\n        self.numbers = Numbers(rd('word/numbering.xml'))\n        self.marks = marks\n        self.changes = 0\n\n    # ── runs ──────────────────────────────────────────────────────────\n    def _look(self, r, pstyle):\n        rpr = r.find(q('rPr'))\n        rs = rpr.find(q('rStyle')).get(q('val')) if rpr is not None and rpr.find(q('rStyle')) is not None else None\n\n        def flag(t):\n            if rpr is not None and rpr.find(q(t)) is not None:\n                return _on(rpr.find(q(t)))\n            v = self.styles.get(rs, t) if rs else None\n            if v is None:\n                v = self.styles.get(pstyle, t) if pstyle else None\n            return bool(v)\n        u = rpr.find(q('u')) if rpr is not None else None\n        return (flag('b'), flag('i'), u is not None and u.get(q('val'), 'single') != 'none')\n\n    def _run_text(self, r, deleted=False):\n        out = []\n        for c in r:\n            t = c.tag\n            if t == q('t') or (deleted and t == q('delText')):\n                out.append(c.text or '')\n            elif t == q('tab') or t == q('ptab'):\n                out.append(' ')\n            elif t in (q('br'), q('cr')):\n                if c.get(q('type'), 'textWrapping') == 'textWrapping':\n                    out.append('\\n')\n            elif t == q('noBreakHyphen'):\n                out.append('-')\n        return ''.join(out)\n\n    def _pieces(self, el, pstyle, mark=None):\n        # (text, (bold, italic, underline), mark) in reading order; mark is ('ins'|'del', author, at)\n        for c in el:\n            t = c.tag\n            if t == q('r'):\n                txt = self._run_text(c, deleted=bool(mark and mark[0] == 'del'))\n                if txt:\n                    yield txt, self._look(c, pstyle), mark\n            elif t in (q('ins'), q('moveTo')):\n                m = ('ins', c.get(q('author')) or '', _at(c.get(q('date'))))\n                if self.marks:\n                    self.changes += 1\n                yield from self._pieces(c, pstyle, m if self.marks else mark)\n            elif t in (q('del'), q('moveFrom')):\n                if self.marks:\n                    self.changes += 1\n                    yield from self._pieces(c, pstyle, ('del', c.get(q('author')) or '', _at(c.get(q('date')))))\n            elif t in (q('hyperlink'), q('smartTag'), q('fldSimple'), q('customXml')):\n                yield from self._pieces(c, pstyle, mark)\n            elif t == q('sdt'):\n                sc = c.find(q('sdtContent'))\n                if sc is not None:\n                    yield from self._pieces(sc, pstyle, mark)\n\n    def _inline(self, pieces):\n        # merge neighbouring pieces with the same look and mark, then write them\n        merged = []\n        for txt, look, mark in pieces:\n            if merged and merged[-1][1] == look and merged[-1][2] == mark:\n                merged[-1][0] += txt\n            else:\n                merged.append([txt, look, mark])\n        out = []\n        for txt, (b, i, u), mark in merged:\n            lead = re.match(r'^[ \\n]*', txt).group(0)\n            tail = re.search(r'[ \\n]*$', txt).group(0)\n            core = txt[len(lead):len(txt) - len(tail)] if tail else txt[len(lead):]\n            s = _esc(core).replace('\\n', '<br>')\n            if s:\n                if u:\n                    s = '<u>' + s + '</u>'\n                if i:\n                    s = '*' + s + '*'\n                if b:\n                    s = '**' + s + '**'\n            s = lead.replace('\\n', '<br>') + s + tail.replace('\\n', '<br>')\n            if mark and s.strip():\n                tag, who, at = mark\n                attrs = ' data-name=\"%s\"' % _esc_attr(who) if who else ''\n                attrs += ' data-at=\"%s\"' % at if at else ''\n                s = '<%s%s data-kind=\"person\">%s</%s>' % (tag, attrs, s, tag)\n            out.append(s)\n        return ''.join(out)\n\n    # ── blocks ────────────────────────────────────────────────────────\n    def _para(self, p):\n        ppr = p.find(q('pPr'))\n        pstyle = ppr.find(q('pStyle')).get(q('val')) if ppr is not None and ppr.find(q('pStyle')) is not None else None\n        nump = ppr.find(q('numPr')) if ppr is not None else None\n        num_id, ilvl = None, 0\n        if nump is not None:\n            num_id = nump.find(q('numId')).get(q('val')) if nump.find(q('numId')) is not None else None\n            ilvl = int(nump.find(q('ilvl')).get(q('val'))) if nump.find(q('ilvl')) is not None else 0\n        elif pstyle:\n            sn = self.styles.get(pstyle, 'num')\n            if sn:\n                num_id, ilvl = sn\n        text = self._inline(list(self._pieces(p, pstyle))).strip()\n        label = self.numbers.label(num_id, ilvl) if num_id else None\n        if not text:\n            return None\n        head = self.styles.heading(pstyle) if pstyle else None\n        if label == '•':\n            return ('li', text)\n        lead = (_esc(label) + ' ') if label else ''\n        if head:\n            # a heading is drawn bold already\n            return ('p', '#' * head + ' ' + lead + text.replace('**', ''))\n        # a paragraph whose first characters would read as a list or a heading stays a paragraph\n        return ('p', _plain(lead + text))\n\n    def _table(self, tbl):\n        rows = []\n        for tr in tbl.findall(q('tr')):\n            cells = []\n            for tc in tr.findall(q('tc')):\n                parts = [x for x in (self._para(p) for p in tc.findall('.//' + q('p'))) if x]\n                cells.append('<br>'.join(re.sub(r'^#+ ', '', v) for _, v in parts) or ' ')\n            if cells:\n                rows.append(cells)\n        if not rows:\n            return None\n        width = max(len(r) for r in rows)\n        rows = [r + [' '] * (width - len(r)) for r in rows]\n        out = ['| ' + ' | '.join(rows[0]) + ' |', '|' + ' --- |' * width]\n        out += ['| ' + ' | '.join(r) + ' |' for r in rows[1:]]\n        return '\\n'.join(out)\n\n    def markdown(self):\n        blocks, items = [], []\n\n        def flush():\n            if items:\n                blocks.append('\\n'.join('- ' + x for x in items))\n                items.clear()\n\n        def walk(parent):\n            for el in parent:\n                if el.tag == q('p'):\n                    got = self._para(el)\n                    if not got:\n                        continue\n                    if got[0] == 'li':\n                        items.append(got[1])\n                    else:\n                        flush()\n                        blocks.append(got[1])\n                elif el.tag == q('tbl'):\n                    flush()\n                    t = self._table(el)\n                    if t:\n                        blocks.append(t)\n                elif el.tag == q('sdt'):\n                    sc = el.find(q('sdtContent'))\n                    if sc is not None:\n                        walk(sc)\n        walk(self.body)\n        flush()\n        return '\\n\\n'.join(blocks)\n\n\ndef _run():\n    data = base64.b64decode(globals().get('b64') or '')\n    if not data:\n        return {\"markdown\": \"\", \"changes\": 0, \"error\": \"the file could not be read\"}\n    d = Doc(data, marks=str(globals().get('marks', 'true')).lower() != 'false')\n    md = d.markdown()\n    return {\"markdown\": md, \"changes\": d.changes, \"error\": \"\" if md else \"the file has no text\"}\n\n\ntry:\n    result = _run()\nexcept Exception as e:\n    result = {\"markdown\": \"\", \"changes\": 0, \"error\": \"could not read the file: %s\" % str(e)[:300]}\n",
+          "isAsync": false,
+          "python_version": "3.12",
+          "outputFilesGlob": "=\"\"",
+          "captureStdOutput": false,
+          "parameters": {
+            "b64": "{{ n_dxB64.outputs.fileContent }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Python",
+        "title": "Its words, numbers and changes",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
@@ -1388,7 +1553,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_zqbks@_rr-1@y",
         "id": "n_8pxhb",
-        "index": 19,
+        "index": 21,
         "inputs": {
           "filters": [
             {
@@ -1430,7 +1595,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_8pxhb@n_zqbks@_rr-1@y@y",
         "id": "n_chg",
-        "index": 20,
+        "index": 22,
         "inputs": {
           "file": "{{ n_start.outputs.file }}",
           "numParents": 1,
@@ -1458,7 +1623,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_build",
-        "index": 21,
+        "index": 23,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1569,12 +1734,15 @@
               },
               "caller": {
                 "type": "string"
+              },
+              "wordMarkdown": {
+                "type": "string"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nMap tpl = row(binding.hasVariable('template') ? template : null)\nString md = binding.hasVariable('markdown') ? str(markdown) : ''\nList changes = asList(binding.hasVariable('changes') ? changes : null).collect { asMap(it) }\nMap file = asMap(p.file)\nString requestId = str(p.requestId) ?: str(doc.requestId)\nMap out = [ok: false, error: '', title: '', name: '', whose: '', isNew: !doc.id, requestId: requestId, documentId: str(doc.id),\n           artifactId: str(doc.artifactId), markdown: '', hasText: false, needDoc: false, file: [:], changes: [], pdf: false, note: '', intoLive: false,\n           code: '', editorOk: false, cutoff: System.currentTimeMillis() - 600000L]\n// LB-493: a Word session's text goes onto the newest version's live doc, and no version is made; it needs a document\nboolean live = p.intoLiveDoc == true || str(p.intoLiveDoc) == 'true'\nout.intoLive = live\n// LB-493 who may: the editor timer (no signed-in person: no user, or the system user -1) or legal: an app user whose Legal\n// Brain role is Legal or Admin, the same test Legal Document | SharePoint makes. Anyone else: a Word sync is refused, and a\n// version marked fromEditor names nobody from the editor (Legal 6ae6e7c2bb03e47586493e1f; Admin 66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd)\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nString me = str(binding.hasVariable('caller') ? caller : null)\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\nboolean timer = me == '' || me == '-1' || me.toLowerCase() == 'null'\nout.editorOk = timer || (me != '' && myRoles.any { it in LEGAL_ROLES })\nif (live && !doc.id) { out.error = 'intoLiveDoc needs the documentId of a document'; out.code = 'no-document'; return out }\nif (doc.id && doc.removed == true) { out.error = 'that document was deleted'; return out }\nif (live) {\n    Map ef0 = asMap(doc.editorFile)\n    if (!out.editorOk) { out.error = \"Only the editor sync or legal can bring a Word file's text in.\"; out.code = 'not-allowed'; return out }\n    if (!str(ef0.uniqueId) || str(ef0.gone).toLowerCase() == 'true') { out.error = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '') + ' is not open in Word.'; out.code = 'not-allowed'; return out }\n    // an upload since the Word file was made: its text is older than the newest version, so it is not brought in\n    List dvs = asList(doc.versions)\n    long cur = num(doc.currentVersion) != null ? (num(doc.currentVersion) as long) : (long) dvs.size()\n    Double fv = num(ef0.version)\n    if (fv != null && cur > (fv as long)) {\n        out.error = 'v' + cur + ' was added after this Word file was made from v' + (fv as long) + \", so Word's edits were not brought in. They are still in the SharePoint file.\"\n        out.code = 'newer-version'; return out\n    }\n}\n// S-44 and S-32: signers sign exactly the version sent, and a signed document stays as it is\nif (doc.id && doc.locked == true) {\n    String sgState = str(asMap(doc.signing).state)\n    String dName = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\n    if (sgState == 'signed') { out.error = dName + ' is signed. Add a new document instead.'; return out }\n    if (sgState in ['out', 'expired']) {\n        Map sentEnv = asList(r.envelopes).collect { asMap(it) }.find { str(it.id) == str(asMap(doc.signing).envelopeId) } ?: [:]\n        Map sentDoc = asList(sentEnv.docs).collect { asMap(it) }.find { str(it.documentId) == str(doc.id) } ?: [:]\n        out.error = 'Signers sign exactly v' + (str(sentDoc.v) ?: str(doc.currentVersion)).replaceAll(/\\.0+$/, '') + '. To change it, void the signature request first.'\n        return out\n    }\n}\nif (!requestId) { out.error = 'which request? give requestId (or the documentId of one of its documents)'; return out }\nString title = '', name = str(p.name), whose = str(p.whose)\nif (tpl.id) {\n    // a template's first draft: each field from the request path in `from`, else from the form's `fields` under the placeholder key; what neither knows stays a blank to fill\n    def at = { Map m, String path -> path ? path.tokenize('.').inject((Object) m) { o, k -> asMap(o)[k] } : null }\n    Map given = asMap(r.fields)\n    Map vals = [:]\n    asList(tpl.fieldList).collect { asMap(it) }.each { Map f -> String k = str(f.key); vals[k] = [label: str(f.label), value: str(at(r, str(f.from))) ?: str(given[k])] }\n    def fill = { String t -> (t ?: '').replaceAll(/\\{\\{([a-z0-9_]+)\\}\\}/) { all, k -> Map hit = asMap(vals[k]); str(hit.value) ?: ('[' + (str(hit.label) ?: k) + ']') } }\n    title = str(tpl.title)\n    List lines = ['# ' + title]\n    asList(tpl.blocks).collect { asMap(it) }.each { Map b -> String t = str(b.t); lines << ((t ==~ /h[1-3]/ ? ('#' * (t.substring(1) as int) + ' ') : '') + fill(str(b.v))) }\n    out.markdown = lines.join('\\n\\n')\n    name = name ?: 'First draft'\n    whose = whose ?: 'clavia'\n} else if (str(file.source)) {\n    String fname = str(file.name)\n    title = doc.title ? str(doc.title) : fname.replaceAll(/\\.[A-Za-z0-9]+$/, '')\n    out.markdown = md.trim()\n    out.pdf = !out.markdown && fname.toLowerCase().endsWith('.pdf')\n    // what they changed in Word (the text above has their changes taken, as the design shows an upload): kept with the\n    // version, so \"what did they change\" has an answer\n    out.changes = changes.collect { Map c -> [type: str(c.changeType).toUpperCase().startsWith('INS') ? 'insert' : 'delete', text: str(c.text),\n        author: str(c.author), at: num(c.changeTimeMillis) != null ? (num(c.changeTimeMillis) as long) : null,\n        paragraph: num(asMap(c.position).paragraphNum), context: asList(c.parentText) ? str(asList(c.parentText)[0]).take(400) : ''] }\n    whose = whose ?: (str(r.paper) == 'theirs' ? 'theirs' : 'ours')\n    String cp = str(r.counterpartyName)\n    name = name ?: (doc.id ? (whose == 'theirs' ? ((cp ?: 'Their') + '’s markup') : 'Our revision') : (whose == 'theirs' ? ((cp ?: 'Their') + '’s draft') : 'Uploaded'))\n    if (out.changes) {\n        List who = out.changes.collect { it.author }.findAll { it }.unique()\n        out.note = out.changes.size() + ' tracked change' + (out.changes.size() == 1 ? '' : 's') + (who ? (' by ' + who.join(', ')) : '')\n    }\n    out.file = file\n} else { out.error = 'nothing to add: give templateKey or file'; return out }\nif (live && !out.markdown) { out.error = 'Word’s file gave no text to put on the live doc'; out.code = 'no-text'; return out }\nout.ok = true\nout.title = title\nout.name = name\nout.whose = whose\nout.hasText = out.markdown as boolean\nout.needDoc = out.hasText && !out.artifactId\nreturn out",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nMap tpl = row(binding.hasVariable('template') ? template : null)\n// a .docx upload is read by n_dxMd (LB-506): every space, Word's clause numbers and the file's tracked changes; the\n// converter's text is the fallback\nString wmd = str(binding.hasVariable('wordMarkdown') ? wordMarkdown : null)\n// a pill whose node did not run is never taken for the words\nif (wmd.startsWith('{{')) wmd = ''\nString md = wmd ?: (binding.hasVariable('markdown') ? str(markdown) : '')\nList changes = asList(binding.hasVariable('changes') ? changes : null).collect { asMap(it) }\nMap file = asMap(p.file)\nString requestId = str(p.requestId) ?: str(doc.requestId)\nMap out = [ok: false, error: '', title: '', name: '', whose: '', isNew: !doc.id, requestId: requestId, documentId: str(doc.id),\n           artifactId: str(doc.artifactId), markdown: '', hasText: false, needDoc: false, file: [:], changes: [], pdf: false, note: '', intoLive: false,\n           code: '', editorOk: false, cutoff: System.currentTimeMillis() - 600000L]\n// LB-493: a Word session's text goes onto the newest version's live doc, and no version is made; it needs a document\nboolean live = p.intoLiveDoc == true || str(p.intoLiveDoc) == 'true'\nout.intoLive = live\n// LB-493 who may: the editor timer (no signed-in person: no user, or the system user -1) or legal: an app user whose Legal\n// Brain role is Legal or Admin, the same test Legal Document | SharePoint makes. Anyone else: a Word sync is refused, and a\n// version marked fromEditor names nobody from the editor (Legal 6ae6e7c2bb03e47586493e1f; Admin 66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd)\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nString me = str(binding.hasVariable('caller') ? caller : null)\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\nboolean timer = me == '' || me == '-1' || me.toLowerCase() == 'null'\nout.editorOk = timer || (me != '' && myRoles.any { it in LEGAL_ROLES })\nif (live && !doc.id) { out.error = 'intoLiveDoc needs the documentId of a document'; out.code = 'no-document'; return out }\nif (doc.id && doc.removed == true) { out.error = 'that document was deleted'; return out }\nif (live) {\n    Map ef0 = asMap(doc.editorFile)\n    if (!out.editorOk) { out.error = \"Only the editor sync or legal can bring a Word file's text in.\"; out.code = 'not-allowed'; return out }\n    if (!str(ef0.uniqueId) || str(ef0.gone).toLowerCase() == 'true') { out.error = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '') + ' is not open in Word.'; out.code = 'not-allowed'; return out }\n    // an upload since the Word file was made: its text is older than the newest version, so it is not brought in\n    List dvs = asList(doc.versions)\n    long cur = num(doc.currentVersion) != null ? (num(doc.currentVersion) as long) : (long) dvs.size()\n    Double fv = num(ef0.version)\n    if (fv != null && cur > (fv as long)) {\n        out.error = 'v' + cur + ' was added after this Word file was made from v' + (fv as long) + \", so Word's edits were not brought in. They are still in the SharePoint file.\"\n        out.code = 'newer-version'; return out\n    }\n}\n// S-44 and S-32: signers sign exactly the version sent, and a signed document stays as it is\nif (doc.id && doc.locked == true) {\n    String sgState = str(asMap(doc.signing).state)\n    String dName = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\n    if (sgState == 'signed') { out.error = dName + ' is signed. Add a new document instead.'; return out }\n    if (sgState in ['out', 'expired']) {\n        Map sentEnv = asList(r.envelopes).collect { asMap(it) }.find { str(it.id) == str(asMap(doc.signing).envelopeId) } ?: [:]\n        Map sentDoc = asList(sentEnv.docs).collect { asMap(it) }.find { str(it.documentId) == str(doc.id) } ?: [:]\n        out.error = 'Signers sign exactly v' + (str(sentDoc.v) ?: str(doc.currentVersion)).replaceAll(/\\.0+$/, '') + '. To change it, void the signature request first.'\n        return out\n    }\n}\nif (!requestId) { out.error = 'which request? give requestId (or the documentId of one of its documents)'; return out }\nString title = '', name = str(p.name), whose = str(p.whose)\nif (tpl.id) {\n    // a template's first draft: each field from the request path in `from`, else from the form's `fields` under the placeholder key; what neither knows stays a blank to fill\n    def at = { Map m, String path -> path ? path.tokenize('.').inject((Object) m) { o, k -> asMap(o)[k] } : null }\n    Map given = asMap(r.fields)\n    Map vals = [:]\n    asList(tpl.fieldList).collect { asMap(it) }.each { Map f -> String k = str(f.key); vals[k] = [label: str(f.label), value: str(at(r, str(f.from))) ?: str(given[k])] }\n    def fill = { String t -> (t ?: '').replaceAll(/\\{\\{([a-z0-9_]+)\\}\\}/) { all, k -> Map hit = asMap(vals[k]); str(hit.value) ?: ('[' + (str(hit.label) ?: k) + ']') } }\n    title = str(tpl.title)\n    List lines = ['# ' + title]\n    asList(tpl.blocks).collect { asMap(it) }.each { Map b -> String t = str(b.t); lines << ((t ==~ /h[1-3]/ ? ('#' * (t.substring(1) as int) + ' ') : '') + fill(str(b.v))) }\n    out.markdown = lines.join('\\n\\n')\n    name = name ?: 'First draft'\n    whose = whose ?: 'clavia'\n} else if (str(file.source)) {\n    String fname = str(file.name)\n    title = doc.title ? str(doc.title) : fname.replaceAll(/\\.[A-Za-z0-9]+$/, '')\n    out.markdown = md.trim()\n    out.pdf = !out.markdown && fname.toLowerCase().endsWith('.pdf')\n    // what they changed in Word (the text above has their changes taken, as the design shows an upload): kept with the\n    // version, so \"what did they change\" has an answer\n    out.changes = changes.collect { Map c -> [type: str(c.changeType).toUpperCase().startsWith('INS') ? 'insert' : 'delete', text: str(c.text),\n        author: str(c.author), at: num(c.changeTimeMillis) != null ? (num(c.changeTimeMillis) as long) : null,\n        paragraph: num(asMap(c.position).paragraphNum), context: asList(c.parentText) ? str(asList(c.parentText)[0]).take(400) : ''] }\n    whose = whose ?: (str(r.paper) == 'theirs' ? 'theirs' : 'ours')\n    String cp = str(r.counterpartyName)\n    name = name ?: (doc.id ? (whose == 'theirs' ? ((cp ?: 'Their') + '’s markup') : 'Our revision') : (whose == 'theirs' ? ((cp ?: 'Their') + '’s draft') : 'Uploaded'))\n    if (out.changes) {\n        List who = out.changes.collect { it.author }.findAll { it }.unique()\n        out.note = out.changes.size() + ' tracked change' + (out.changes.size() == 1 ? '' : 's') + (who ? (' by ' + who.join(', ')) : '')\n    }\n    out.file = file\n} else { out.error = 'nothing to add: give templateKey or file'; return out }\nif (live && !out.markdown) { out.error = 'Word’s file gave no text to put on the live doc'; out.code = 'no-text'; return out }\nout.ok = true\nout.title = title\nout.name = name\nout.whose = whose\nout.hasText = out.markdown as boolean\nout.needDoc = out.hasText && !out.artifactId\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1593,7 +1761,8 @@
               "source": "{{ n_tf7ur.outputs.userRoles }}",
               "items": "{{ n_tf7ur.outputs.userRoles[0] }}"
             },
-            "caller": "{{ __RUN__.outputs.userId }}"
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "wordMarkdown": "{{ n_dxMd.outputs.result.markdown }}"
           }
         },
         "options": {
@@ -1617,7 +1786,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_hdhkg",
-        "index": 22,
+        "index": 24,
         "inputs": {
           "filters": [
             {
@@ -1651,7 +1820,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_av9l5",
-        "index": 23,
+        "index": 25,
         "inputs": {
           "filters": [
             {
@@ -1685,7 +1854,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
         "id": "n_be1jr",
-        "index": 24,
+        "index": 26,
         "inputs": {
           "filters": [
             {
@@ -1720,7 +1889,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@y",
         "id": "n_make",
-        "index": 25,
+        "index": 27,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1757,7 +1926,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_fsrao",
-        "index": 26,
+        "index": 28,
         "inputs": {
           "filters": [
             {
@@ -1791,7 +1960,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_fsrao@n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
         "id": "n_ep6ou",
-        "index": 27,
+        "index": 29,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1825,7 +1994,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_l07jz",
-        "index": 28,
+        "index": 30,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1859,7 +2028,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef ms = { Object v -> if (v instanceof Number) return ((Number) v).longValue(); String s = str(v); if (!s) return null\n    if (s ==~ /\\d+/) return s as long; try { return java.time.Instant.parse(s).toEpochMilli() } catch (Exception e) { return null } }\n// LB-459: someone typed in place since the newest version was made, so those words are named before an upload replaces the text\nMap d = asMap(binding.hasVariable('document') ? document : null)\nMap dp = asMap(d.properties)\nList vs = asList(dp.versions).collect { asMap(it) }\nMap le = asMap(dp.lastEdited)\nLong leAt = ms(le.at)\nMap last = vs ? (Map) vs[-1] : [:]\n// LB-493: Word's text goes onto the live doc. When the live doc moved since the Word file was last in step with it\n// (editorFile.liveRev; missing for a session opened before LB-493), what is on it now is named as a snapshot first and kept\n// on the newest version, as an upload does (LB-459): by is the last person who edited it in place, else who opened the file\nif (binding.hasVariable('live') && (live == true || str(live) == 'true')) {\n    Map ef = asMap(dp.editorFile)\n    Long rev = ms(asMap(binding.hasVariable('outline') ? outline : null).revision)\n    Long inStep = ms(ef.liveRev)\n    boolean moved = inStep == null || rev == null || rev != inStep\n    if (!str(dp.artifactId) || !vs || !moved) return [snap: false, edits: [:]]\n    Long closedAt = ms(ef.reclaimedAt) ?: 0L\n    List opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.userId) }.sort { ms(it.at) ?: 0L }\n    List people = opened.findAll { (ms(it.at) ?: 0L) > closedAt } ?: opened\n    Map by = str(le.userId) ? [userId: str(le.userId), name: str(le.name)] : (people ? [userId: str(people[-1].userId), name: str(people[-1].name)] : [:])\n    return [snap: true, edits: [n: ms(last.n), by: by, at: leAt ?: System.currentTimeMillis()]]\n}\nLong vAt = ms(last.at)\nboolean snap = str(dp.artifactId) && vs && leAt != null && vAt != null && leAt > vAt\nreturn [snap: snap, edits: snap ? [n: ms(last.n), by: [userId: str(le.userId), name: str(le.name)], at: leAt] : [:]]",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef ms = { Object v -> if (v instanceof Number) return ((Number) v).longValue(); String s = str(v); if (!s) return null\n    if (s ==~ /\\d+/) return s as long; try { return java.time.Instant.parse(s).toEpochMilli() } catch (Exception e) { return null } }\n// LB-459: someone typed in place since the newest version was made, so those words are named before an upload replaces the text\nMap d = asMap(binding.hasVariable('document') ? document : null)\nMap dp = asMap(d.properties)\nList vs = asList(dp.versions).collect { asMap(it) }\nMap le = asMap(dp.lastEdited)\nLong leAt = ms(le.at)\nMap last = vs ? (Map) vs[-1] : [:]\n// LB-493: Word's text goes onto the live doc. When the live doc moved since the Word file was last in step with it\n// (editorFile.liveRev; missing for a session opened before LB-493), what is on it now is named as a snapshot first and kept\n// on the newest version, as an upload does (LB-459): by is the last person who edited it in place, else who opened the file\nif (binding.hasVariable('live') && (live == true || str(live) == 'true')) {\n    Map ef = asMap(dp.editorFile)\n    // LB-507: a file whose starting revision is known has Word's text merged in by paragraph, so the page's words stay\n    if (ms(ef.liveRev) != null) return [snap: false, edits: [:]]\n    Long rev = ms(asMap(binding.hasVariable('outline') ? outline : null).revision)\n    Long inStep = ms(ef.liveRev)\n    boolean moved = inStep == null || rev == null || rev != inStep\n    if (!str(dp.artifactId) || !vs || !moved) return [snap: false, edits: [:]]\n    Long closedAt = ms(ef.reclaimedAt) ?: 0L\n    List opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.userId) }.sort { ms(it.at) ?: 0L }\n    List people = opened.findAll { (ms(it.at) ?: 0L) > closedAt } ?: opened\n    Map by = str(le.userId) ? [userId: str(le.userId), name: str(le.name)] : (people ? [userId: str(people[-1].userId), name: str(people[-1].name)] : [:])\n    return [snap: true, edits: [n: ms(last.n), by: by, at: leAt ?: System.currentTimeMillis()]]\n}\nLong vAt = ms(last.at)\nboolean snap = str(dp.artifactId) && vs && leAt != null && vAt != null && leAt > vAt\nreturn [snap: snap, edits: snap ? [n: ms(last.n), by: [userId: str(le.userId), name: str(le.name)], at: leAt] : [:]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1889,7 +2058,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_qmuwl",
-        "index": 29,
+        "index": 31,
         "inputs": {
           "filters": [
             {
@@ -1923,7 +2092,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_qmuwl@n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
         "id": "n_tlcei",
-        "index": 30,
+        "index": 32,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1960,7 +2129,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_outline",
-        "index": 31,
+        "index": 33,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1995,7 +2164,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_op",
-        "index": 32,
+        "index": 34,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2006,6 +2175,10 @@
               },
               "path": {
                 "type": "string"
+              },
+              "merge": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": [],
@@ -2023,18 +2196,37 @@
               "outline": {
                 "additionalProperties": true,
                 "type": "object"
+              },
+              "live": {
+                "type": "boolean"
+              },
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "current": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "baseDoc": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap o = asMap(asMap(binding.hasVariable('outline') ? outline : null).body)\nString md = str(binding.hasVariable('markdown') ? markdown : null)\nString aid = str(binding.hasVariable('artifactId') ? artifactId : null)\nList bl = asList(o.blocks).collect { asMap(it) }.findAll { str(it.id) }\nList ids = bl.collect { str(it.id) }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\n// the Doc API refuses a replace with no guard (missing_guard): target kind 'blocks', ifRev, and for one block its ifHash (LB-194)\nMap op = ids ? ([op: 'replace', target: [kind: 'blocks', ids: ids], with: [kind: 'markdown', content: md], ifRev: rev] + (ids.size() == 1 ? [ifHash: str(bl[0].hash)] : [:]))\n             : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\nreturn [path: '/api/doc/' + aid + '/ops', body: [readRevision: rev, ops: [op]]]",
+          "code": "import java.security.MessageDigest\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\n// a pill whose node did not run comes in as its own unresolved text, which starts with two braces\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap o = asMap(asMap(given('outline')).body)\nString md = str(given('markdown'))\nString aid = str(given('artifactId'))\nList bl = asList(o.blocks).collect { asMap(it) }.findAll { str(it.id) }\nList ids = bl.collect { str(it.id) }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\nString opsPath = '/api/doc/' + aid + '/ops'\nboolean live = given('live') == true || str(given('live')) == 'true'\nMap dp = asMap(asMap(given('document')).properties)\nMap ef = asMap(dp.editorFile)\n// LB-507: Word's text is merged paragraph by paragraph when the file's starting point is known (liveRev, set when the file was\n// made); a session opened before LB-493 has none, and its text replaces the live doc as before\nif (!live || num(ef.liveRev) == null) {\n    Map op = ids ? ([op: 'replace', target: [kind: 'blocks', ids: ids], with: [kind: 'markdown', content: md], ifRev: rev] + (ids.size() == 1 ? [ifHash: str(bl[0].hash)] : [:]))\n                 : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\n    return [path: opsPath, body: [readRevision: rev, ops: [op]], merge: [merged: false]]\n}\nString readPath = '/api/doc/' + aid + '/read'\nMap noWrite = [mode: 'outline']\ndef flat = { Map body -> List out = []; asList(asMap(body.doc).tabs).collect { asMap(it) }.each { Map t ->\n    asList(t.blocks).collect { asMap(it) }.each { Map b -> if (str(b.id)) out << [id: str(b.id), content: b.content == null ? '' : b.content.toString(), tabId: str(t.id)] } }; out }\nList cur = flat(asMap(given('current')))\nif (!cur) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc could not be read before merging Word\\'s text']]\n\n// the Doc API's own split of markdown into blocks (api MarkdownBlocks.split), so Word's paragraphs line up with the live doc's\ndef split = { String text ->\n    List chunks = []\n    if (!text || !text.trim()) return chunks\n    List lines = text.replace('\\r\\n', '\\n').replace('\\r', '\\n').split('\\n', -1) as List\n    StringBuilder buf = new StringBuilder(); String kind = null; String last = null; boolean blank = false\n    def flush = { -> if (buf.length() == 0) return last; chunks << buf.toString().replaceAll(/\\s+$/, ''); buf.setLength(0); return kind }\n    int i = 0\n    while (i < lines.size()) {\n        String line = lines[i]\n        if (line ==~ /^\\s*(```|~~~).*/) {\n            last = flush(); kind = null\n            String fence = line.trim().substring(0, 3); StringBuilder code = new StringBuilder(line); int j = i + 1\n            for (; j < lines.size(); j++) { code.append('\\n').append(lines[j]); if (lines[j].trim().startsWith(fence)) break }\n            chunks << code.toString(); last = null; blank = false; i = j + 1; continue\n        }\n        if (!line.trim()) { last = flush(); kind = null; blank = true; i++; continue }\n        if (line ==~ /^#{1,6}\\s+.*/ || line ==~ /^\\s*(?:-{3,}|\\*{3,}|_{3,})\\s*$/) { last = flush(); kind = null; chunks << line.trim(); last = null; blank = false; i++; continue }\n        String t = line.trim()\n        String lk = t.startsWith('|') ? 'TABLE' : (line ==~ /^\\s*(?:[-*+]|\\d+[.)])\\s+.*/) ? 'LIST' : (kind == 'LIST' && Character.isWhitespace(line.charAt(0))) ? 'LIST' :\n                    (line ==~ /^\\s*>.*/) ? 'QUOTE' : (kind == 'LIST' ? 'LIST' : 'PARAGRAPH')\n        if (kind != null && lk != kind) { last = flush(); kind = null }\n        if (kind == null) {\n            if (lk == 'LIST' && last == 'LIST' && blank) { buf.append(chunks.remove(chunks.size() - 1)).append('\\n\\n') }\n            kind = lk\n        } else { buf.append('\\n') }\n        buf.append(line); blank = false; i++\n    }\n    flush()\n    chunks\n}\ndef sha = { String s -> MessageDigest.getInstance('SHA-1').digest(s.getBytes('UTF-8')).encodeHex().toString().take(16) }\n// the words, not how they are written: tags, escapes, list and heading marks, typographic quotes and spaces do not count\ndef norm = { String s ->\n    String t = s.replaceAll(/<[^>]*>/, ' ').replaceAll(/\\\\(.)/, '$1')\n    t = t.replace('\\u2019', \"'\").replace('\\u2018', \"'\").replace('\\u201c', '\"').replace('\\u201d', '\"').replace('\\u00a0', ' ')\n    t = t.readLines().collect { it.replaceFirst(/^\\s*(?:[-*+\\u2022]|\\d+[.)])\\s+/, '').replaceFirst(/^\\s*#{1,6}\\s+/, '').replaceFirst(/^\\s*>\\s?/, '') }.join(' ')\n    t.replaceAll(/[*_~`|#>\\s]+/, '').toLowerCase()\n}\ndef drop = { String s, String tag -> s.replaceAll('(?s)<' + tag + '\\\\b[^>]*>.*?</' + tag + '>', '') }\n// a paragraph with tracked changes reads three ways: everything, the changes accepted, the changes rejected\ndef ways = { String s -> [norm(s), norm(drop(s, 'del')), norm(drop(s, 'ins'))].collect { sha(it) }.unique() }\ndef all = { String s -> sha(norm(s)) }\ndef words = { String s -> (s.replaceAll(/<[^>]*>/, ' ').toLowerCase().split(/[^\\p{L}\\p{N}]+/) as List).findAll { it } as Set }\ndef sim = { String a, String b -> Set x = words(a), y = words(b); if (!x && !y) return 1d; double u = (x + y).size(); u ? (x.intersect(y).size() / u) : 0d }\n\n// the base: Word's text as last taken in, per paragraph (editorFile.wordBase, written with liveRev after each merge); before the\n// first merge of a file, the live doc at the revision the file was made from\nMap wb = asMap(ef.wordBase)\nList base\nif (num(wb.liveRev) != null && (num(wb.liveRev) as long) == (num(ef.liveRev) as long) && wb.items instanceof List) {\n    base = asList(wb.items).collect { asMap(it) }.findAll { str(it.i) }.collect { [i: str(it.i), w: asList(it.w).collect { str(it) }, b: str(it.b), t: str(it.t)] }\n} else {\n    List then = flat(asMap(given('baseDoc')))\n    if (!then) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc as the Word file was made could not be read']]\n    base = then.collect { Map b -> [i: b.id, w: ways(b.content), b: all(b.content), t: b.content.take(80)] }\n}\nList W = split(md)\nList wW = W.collect { ways(it) }, wA = W.collect { all(it) }\nMap curById = [:]; cur.eachWithIndex { Map b, int k -> curById[b.id] = b + [k: k] }\nMap hashOf = [:]; bl.each { hashOf[str(it.id)] = str(it.hash) }\nString firstTab = str(cur[0].tabId)\n\n// line Word's paragraphs up with the base: the longest run of unchanged ones, then the rest of each gap paired by likeness\nint n = base.size(), m = W.size()\ndef same = { int i, int k -> !(base[i].w as Set).disjoint(wW[k] as Set) }\nint[][] L = new int[n + 1][m + 1]\nfor (int i = n - 1; i >= 0; i--) for (int k = m - 1; k >= 0; k--) L[i][k] = same(i, k) ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1])\nList steps = []\nList gB = [], gW = []\ndef closeGap = { ->\n    if (!gB && !gW) return\n    List pairs = []\n    if (gB.size() == gW.size()) { gB.eachWithIndex { int bi, int x -> pairs << [bi, gW[x]] } }\n    else {\n        int a = gB.size(), c = gW.size(); double[][] S = new double[a + 1][c + 1]\n        for (int x = a - 1; x >= 0; x--) for (int y = c - 1; y >= 0; y--) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80)); double take = s >= 0.3 ? S[x + 1][y + 1] + s : -1d\n            S[x][y] = Math.max(take, Math.max(S[x + 1][y], S[x][y + 1]))\n        }\n        int x = 0, y = 0\n        while (x < a && y < c) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80))\n            if (s >= 0.3 && Math.abs(S[x][y] - (S[x + 1][y + 1] + s)) < 1e-9) { pairs << [gB[x], gW[y]]; x++; y++ }\n            else if (S[x + 1][y] >= S[x][y + 1]) x++ else y++\n        }\n    }\n    Set pb = pairs.collect { it[0] } as Set, pw = pairs.collect { it[1] } as Set\n    // Word order: each Word paragraph where it stands, a base paragraph Word left out where it stood\n    int bi = 0\n    gW.each { int k ->\n        List pr = pairs.find { it[1] == k }\n        if (pr) {\n            while (bi < gB.size() && gB[bi] != pr[0]) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n            steps << [kind: 'changed', i: pr[0], k: k]; bi++\n        } else steps << [kind: 'new', k: k]\n    }\n    while (bi < gB.size()) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n    gB.clear(); gW.clear()\n}\nint i = 0, k = 0\nwhile (i < n && k < m) {\n    if (same(i, k) && L[i][k] == L[i + 1][k + 1] + 1) { closeGap(); steps << [kind: 'same', i: i, k: k]; i++; k++ }\n    else if (L[i + 1][k] >= L[i][k + 1]) { gB << i; i++ } else { gW << k; k++ }\n}\nwhile (i < n) { gB << i; i++ }\nwhile (k < m) { gW << k; k++ }\ncloseGap()\n\n// who edited in Word, for a clash: the latest opener since the session last closed\ndef ms = { Object v -> num(v) != null ? (num(v) as long) : 0L }\nList opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.name) }.sort { ms(it.at) }\nList since = opened.findAll { ms(it.at) > ms(ef.reclaimedAt) } ?: opened\nString by = since ? str(since[-1].name) : ''\nlong now = System.currentTimeMillis()\n\nList ops = [], plan = [], clashes = []\nSet settled = [] as Set\nString anchor = null           // the live paragraph Word's next new paragraph goes after (null: the start)\nList pending = []              // Word's new paragraphs waiting for their place, inserted last-first after the anchor\ndef flushNew = { ->\n    if (!pending) return\n    pending.reverse().each { int kk ->\n        Map op = anchor ? [op: 'insert', after: anchor, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n                        : [op: 'insert', at: 'start', tabId: firstTab, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n        ops << op\n        plan.find { it.k == kk && it.kind == 'new' }.op = ops.size() - 1\n    }\n    pending.clear()\n}\ndef clavia = { String s -> s.contains('data-kind=\"clavia\"') }\nsteps.each { Map s ->\n    Map b = s.i != null ? base[s.i as int] : null\n    Map c = b ? curById[b.i] : null\n    if (s.kind == 'same') {\n        plan << [kind: 'same', i: b.i, w: ((b.w as Set) + (wW[s.k] as Set)) as List, b: b.b, t: b.t]\n        if (c && all(c.content) == wA[s.k]) settled << b.i\n        if (c) { flushNew(); anchor = b.i }\n        return\n    }\n    if (s.kind == 'new') {\n        plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n        pending << (s.k as int)\n        return\n    }\n    flushNew()\n    if (s.kind == 'changed') {\n        Map next = [i: b.i, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n        if (!c) {\n            // the page took it out and Word changed it: Word's words are kept, as a new paragraph where it stood\n            plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n            pending << (s.k as int); flushNew()\n            return\n        }\n        boolean pageMoved = all(c.content) != b.b\n        if (pageMoved && all(c.content) == wA[s.k]) { plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t]; settled << b.i }\n        else if (pageMoved || clavia(c.content)) {\n            clashes << [blockId: b.i, word: W[s.k].take(4000), by: by, at: now]\n            plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t]\n        } else {\n            ops << [op: 'replace', target: [ids: [b.i]], with: [kind: 'markdown', content: W[s.k]], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n            plan << [kind: 'replace', op: ops.size() - 1, i: b.i, w: next.w, b: next.b, t: next.t, old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n        }\n        anchor = b.i\n        return\n    }\n    if (s.kind == 'gone') {\n        if (!c) { settled << b.i; return }\n        boolean pageMoved = all(c.content) != b.b\n        if (pageMoved || clavia(c.content)) { clashes << [blockId: b.i, word: '', by: by, at: now]; return }\n        ops << [op: 'delete', target: [ids: [b.i]], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n        plan << [kind: 'delete', op: ops.size() - 1, old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n    }\n}\nflushNew()\n// clashes still open: a new one replaces an older one on the same paragraph; one whose paragraph is gone, or whose words the\n// page and Word now agree on, is over\nSet fresh = clashes.collect { it.blockId } as Set\nasList(ef.clashes).collect { asMap(it) }.each { Map x ->\n    String id = str(x.blockId)\n    if (!fresh.contains(id) && curById[id] && !settled.contains(id) && all(curById[id].content) != all(str(x.word))) clashes << x\n}\nMap counts = [same: steps.count { it.kind == 'same' }, changed: steps.count { it.kind == 'changed' }, added: steps.count { it.kind == 'new' },\n              removed: steps.count { it.kind == 'gone' }, writes: ops.size(), clashes: clashes.size()]\nMap merge = [merged: true, plan: plan.collect { it.findAll { kk, v -> kk != 'k' } }, clashes: clashes, counts: counts]\nif (!ops) return [path: readPath, body: noWrite, merge: merge]\nreturn [path: opsPath, body: [readRevision: rev, ops: ops], merge: merge]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "artifactId": "{{ n_build.outputs.result.artifactId }}",
             "markdown": "{{ n_build.outputs.result.markdown }}",
-            "outline": "{{ n_outline.outputs }}"
+            "outline": "{{ n_outline.outputs }}",
+            "live": "{{ n_build.outputs.result.intoLive }}",
+            "document": "{{ n_doc.outputs.objects[0] }}",
+            "current": "{{ n_wcur.outputs.body }}",
+            "baseDoc": "{{ n_wbase.outputs.body }}"
           }
         },
         "options": {
@@ -2043,7 +2235,7 @@
           "stepError": "CONTINUE"
         },
         "skip": false,
-        "subTitle": "Groovy",
+        "subTitle": "Word's text merged by paragraph when the file's starting revision is known (LB-507), else replaced",
         "title": "Replace its text",
         "type": "ACTION"
       },
@@ -2059,7 +2251,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_apply",
-        "index": 33,
+        "index": 35,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -2093,7 +2285,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
         "id": "n_ocwmc",
-        "index": 34,
+        "index": 36,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2124,18 +2316,23 @@
               "made": {
                 "additionalProperties": true,
                 "type": "object"
+              },
+              "merge": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the doc just made, or the one the document has (its text just replaced); a refused call no longer stops the run\nString a = str(binding.hasVariable('existing') ? existing : null)\nMap made = asMap(binding.hasVariable('made') ? made : null)\nMap applied = asMap(binding.hasVariable('applied') ? applied : null)\nString b = str(asMap(made.body).artifactId)\nString err = made.containsKey('ok') && made.ok != true ? ('the doc could not be made: ' + str(made.error))\n           : applied.containsKey('ok') && applied.ok != true ? ('the text could not be written: ' + str(applied.error)) : ''\n// the ops call answers 200 even when it refuses an op: a refusal means the text was NOT written (LB-194)\nMap refused = asList(asMap(applied.body).results).collect { asMap(it) }.find { str(it.refused) }\nif (!err && refused) err = 'the text could not be written: ' + str(refused.refused) + (str(refused.reason) ? (' — ' + str(refused.reason)) : '')\n// a refused or failed doc call keeps no new artifact id: the document is still recorded, without an editable doc\nreturn [artifactId: err ? a : (a ?: b), ok: !err && (a ?: b) as boolean, error: err ?: ((a ?: b) ? '' : 'no doc')]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the doc just made, or the one the document has (its text just replaced); a refused call no longer stops the run\nString a = str(binding.hasVariable('existing') ? existing : null)\nMap made = asMap(binding.hasVariable('made') ? made : null)\nMap applied = asMap(binding.hasVariable('applied') ? applied : null)\nString b = str(asMap(made.body).artifactId)\nString err = made.containsKey('ok') && made.ok != true ? ('the doc could not be made: ' + str(made.error))\n           : applied.containsKey('ok') && applied.ok != true ? ('the text could not be written: ' + str(applied.error)) : ''\n// the ops call answers 200 even when it refuses an op: a refusal means the text was NOT written (LB-194)\nMap refused = asList(asMap(applied.body).results).collect { asMap(it) }.find { str(it.refused) }\nMap mg = asMap(binding.hasVariable('merge') ? merge : null)\n// LB-507: a merge that could not read the live doc writes nothing and says so; a merge's refused op (someone typed in that\n// paragraph a moment ago) is not a failure: its paragraph keeps Word's change pending and the next sync tries it again\nif (!err && str(mg.error)) err = 'Word\\'s text was not merged: ' + str(mg.error)\nif (!err && refused && mg.merged != true) err = 'the text could not be written: ' + str(refused.refused) + (str(refused.reason) ? (' — ' + str(refused.reason)) : '')\n// a refused or failed doc call keeps no new artifact id: the document is still recorded, without an editable doc\nreturn [artifactId: err ? a : (a ?: b), ok: !err && (a ?: b) as boolean, error: err ?: ((a ?: b) ? '' : 'no doc')]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "applied": "{{ n_apply.outputs }}",
             "existing": "{{ n_build.outputs.result.artifactId }}",
-            "made": "{{ n_make.outputs }}"
+            "made": "{{ n_make.outputs }}",
+            "merge": "{{ n_op.outputs.result.merge }}"
           }
         },
         "options": {
@@ -2159,7 +2356,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
         "id": "n_55oei",
-        "index": 35,
+        "index": 37,
         "inputs": {
           "filters": [
             {
@@ -2193,7 +2390,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_55oei@n_av9l5@n_hdhkg@_rr-1@y@y@y",
         "id": "n_jd7q2",
-        "index": 36,
+        "index": 38,
         "inputs": {
           "filters": [
             {
@@ -2227,7 +2424,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_jd7q2@n_55oei@n_av9l5@n_hdhkg@_rr-1@y@y@y@y",
         "id": "n_58g3a",
-        "index": 37,
+        "index": 39,
         "inputs": {
           "result": {
             "artifactId": "{{ n_build.outputs.result.artifactId }}",
@@ -2260,7 +2457,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_55oei@n_av9l5@n_hdhkg@_rr-1@y@y@n",
         "id": "n_xat1l",
-        "index": 38,
+        "index": 40,
         "inputs": {
           "filters": [
             {
@@ -2295,7 +2492,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_xat1l@n_55oei@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
         "id": "n_name",
-        "index": 39,
+        "index": 41,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -2331,7 +2528,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_ew0au",
-        "index": 40,
+        "index": 42,
         "inputs": {
           "filters": [
             {
@@ -2365,7 +2562,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_ew0au@n_hdhkg@_rr-1@y@y",
         "id": "n_5pn4s",
-        "index": 41,
+        "index": 43,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -2428,7 +2625,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_vrec",
-        "index": 42,
+        "index": 44,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2575,7 +2772,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_8v0h9",
-        "index": 43,
+        "index": 45,
         "inputs": {
           "filters": [
             {
@@ -2610,7 +2807,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v0h9@n_hdhkg@_rr-1@y@y",
         "id": "n_vupd",
-        "index": 44,
+        "index": 46,
         "inputs": {
           "recordId": "{{ n_vrec.outputs.result.documentId }}",
           "writeThroughSessionVariables": false,
@@ -2651,7 +2848,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_8v0h9@n_hdhkg@_rr-1@y@n",
         "id": "n_vnew",
-        "index": 45,
+        "index": 47,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_vrec.outputs.result.create }}",
@@ -2683,7 +2880,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_y24zh",
-        "index": 46,
+        "index": 48,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -2717,7 +2914,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_vid",
-        "index": 47,
+        "index": 49,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -2772,7 +2969,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_ndak",
-        "index": 48,
+        "index": 50,
         "inputs": {
           "output": {
             "type": "object",
@@ -2845,7 +3042,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_ndaIf",
-        "index": 49,
+        "index": 51,
         "inputs": {
           "filters": [
             {
@@ -2880,7 +3077,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_ndaIf@n_hdhkg@_rr-1@y@y",
         "id": "n_ndaW",
-        "index": 50,
+        "index": 52,
         "inputs": {
           "recordId": "{{ n_ndak.outputs.result.requestId }}",
           "writeThroughSessionVariables": false,
@@ -2920,7 +3117,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_l2y47",
-        "index": 51,
+        "index": 53,
         "inputs": {
           "filters": [
             {
@@ -2962,7 +3159,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_l2y47@n_hdhkg@_rr-1@y@y",
         "id": "n_wcR",
-        "index": 52,
+        "index": 54,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}",
           "runtimeConnections": {},
@@ -2997,7 +3194,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@y",
         "id": "n_stop",
-        "index": 53,
+        "index": 55,
         "inputs": {
           "result": {
             "artifactId": "{{ n_ocwmc.outputs.result.artifactId }}",
@@ -3007,7 +3204,8 @@
             "ok": true,
             "revision": "{{ n_vrec.outputs.result.revision }}",
             "title": "{{ n_build.outputs.result.title }}",
-            "versionN": "{{ n_vrec.outputs.result.versionN }}"
+            "versionN": "{{ n_vrec.outputs.result.versionN }}",
+            "merge": "{{ n_wnext.outputs.result.merge }}"
           }
         },
         "options": {
@@ -3031,7 +3229,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hdhkg@_rr-1@n",
         "id": "n_pg0lg",
-        "index": 54,
+        "index": 56,
         "inputs": {
           "result": {
             "code": "{{ n_build.outputs.result.code }}",
@@ -3048,6 +3246,253 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n",
+        "id": "n_wIf",
+        "index": 57,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_build.outputs.result.intoLive }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            },
+            {
+              "property": "{{ n_doc.outputs.objects[0].properties.editorFile.liveRev }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Word's text merged by paragraph? (LB-507: the file's starting revision is known)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wIf@n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
+        "id": "n_wcur",
+        "index": 58,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "/api/doc/{{ n_build.outputs.result.artifactId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The live doc now",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wIf@n_be1jr@n_av9l5@n_hdhkg@_rr-1@y@y@n@y",
+        "id": "n_wbase",
+        "index": 59,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "/api/doc/{{ n_build.outputs.result.artifactId }}?atRev={{ n_doc.outputs.objects[0].properties.editorFile.liveRev }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The live doc as the Word file was made",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
+        "id": "n_wnext",
+        "index": 60,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "merge": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "merge": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "applied": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n// LB-507: Word's text as now taken in, per paragraph, for the next merge. A write the Doc API refused keeps the paragraph's old\n// entry, so the next sync finds Word's change again and retries it; a new paragraph takes the id the Doc API gave it\nMap m = asMap(given('merge'))\nif (m.merged != true) return [merge: [merged: false, error: str(m.error)]]\nMap ap = asMap(given('applied'))\nif (ap.ok != true) return [merge: [merged: false, error: 'the merge could not be written: ' + str(ap.error)]]\nList res = asList(asMap(ap.body).results).collect { asMap(it) }\nList items = []\nint wrote = 0, refused = 0\nasList(m.plan).collect { asMap(it) }.each { Map e ->\n    Map r = e.op != null && (e.op as int) < res.size() ? res[e.op as int] : [:]\n    boolean ok = r.ok == true\n    if (e.op != null) { if (ok) wrote++ else refused++ }\n    Map keep = [i: str(e.i), w: asList(e.w), b: str(e.b), t: str(e.t)]\n    switch (str(e.kind)) {\n        case 'same': items << keep; break\n        case 'replace': items << (ok ? keep : asMap(e.old)); break\n        case 'delete': if (!ok) items << asMap(e.old); break\n        case 'new': List nid = asList(r.newIds); if (ok && nid) items << (keep + [i: str(nid[0])]); break\n    }\n}\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\nLong rev = num(asMap(ap.body).revision)\n// kept on the document with the revision it belongs to: the sync records that same revision as liveRev, and a base whose revision\n// is not liveRev (a new file, a session from before) is never used\nList updates = rev == null ? [] : [[actionType: 'SET', fieldName: 'properties.editorFile.wordBase', setValue: [liveRev: rev, items: items]],\n                                   [actionType: 'SET', fieldName: 'properties.editorFile.clashes', setValue: asList(m.clashes)]]\nreturn [merge: [merged: true, items: items, clashes: asList(m.clashes), counts: asMap(m.counts) + [wrote: wrote, refused: refused]], updates: updates]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "merge": "{{ n_op.outputs.result.merge }}",
+            "applied": "{{ n_apply.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-507: the next merge's base, with the ids new paragraphs got",
+        "title": "Word's text as taken in",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_av9l5@n_hdhkg@_rr-1@y@y",
+        "id": "n_wsIf",
+        "index": 61,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_wnext.outputs.result.merge.merged }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Word's text merged? (LB-507)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wsIf@n_av9l5@n_hdhkg@_rr-1@y@y@y",
+        "id": "n_wsave",
+        "index": 62,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": true,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_wnext.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_wnext.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_wnext.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_wnext.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-507: editorFile.wordBase and clashes",
+        "title": "Keep Word's text as taken in",
+        "type": "ACTION"
       }
     ],
     "ownerUserId": 86073,
@@ -3064,7 +3509,6 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 17,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 23
   }
 }

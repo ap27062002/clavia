@@ -5,9 +5,9 @@ name: "Legal Document | Add"
 summary: "Callable automation that adds a document to a request (a template's first draft, or a Word file) or a new version to a document, writes its text into the document's editable doc, records the version with who made it, and adds one Activity line."
 entities: [{"kind":"automation","name":"Legal Document | Add"},{"kind":"object","name":"legal_document"},{"kind":"object","name":"legal_activity"},{"kind":"object","name":"legal_request"}]
 planIds: []
-updatedAt: "2026-11-05T22:00:00.000Z"
+updatedAt: "2026-11-06T12:00:00.000Z"
 ---
-Automation id `6add049cf14ba609d4f92000`, saved version 17, deployed as version 14 on orbit UAT (2026-11-05, LB-493 review fixes). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back with `solution locate --link` on 2026-11-05). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_17.json` (draft v17, the deployed one).
+Automation id `6add049cf14ba609d4f92000`, saved version 23, deployed as version 19 on orbit UAT (2026-11-06, LB-507: Word's text merged by paragraph). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back with `solution locate --link` on 2026-11-05). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_23.json` (draft v23, the deployed one).
 
 Callers: the app's upload (a new document or a new version), Clavia's agent tools, and `Legal Document | SharePoint` when a Word session's text comes back (`intoLiveDoc`: onto the live doc, no version, since LB-493).
 
@@ -38,6 +38,28 @@ Callers: the app's upload (a new document or a new version), Clavia's agent tool
 | out | `ok`, `error`, `documentId`, `artifactId`, `title`, `versionN` | | |
 | out | `code` | string | LB-493: `""`, or why a call was refused: `not-allowed`, `newer-version`, `no-text`, `write-failed`, `no-document` |
 | out | `revision` | integer | LB-493, live mode: the live doc's revision after the write |
+
+## Draft v23 (2026-11-06, deployed as v19): LB-507, Word's text merged by paragraph
+
+Since #391 the request page can be typed into while Word has the document open, so `intoLiveDoc` no longer replaces the
+whole live doc. When the file's starting revision is known (`editorFile.liveRev`, written when Open in Word made the
+file), Word's text is merged paragraph by paragraph (`legal-document-word-merge.md`). A session opened before LB-493 has
+no `liveRev` and is replaced as before, with the LB-459 snapshot.
+
+- New `n_wIf` (live and `liveRev` present) runs `n_wcur` (`GET /api/doc/<artifactId>`, the live doc now) and `n_wbase`
+  (`GET /api/doc/<artifactId>?atRev=<liveRev>`, the live doc as the file was made) before `n_op`.
+- `n_op` merges: Word's markdown is split as the Doc API splits it (`MarkdownBlocks.split`), lined up with Word's text as
+  last taken in, and each paragraph is written as its own guarded op (`replace` / `delete` with `ifRev` + `ifHash`,
+  `insert` after its neighbour). A paragraph only Word changed takes Word's words; one only the page changed keeps the
+  page's; one both changed keeps the page's and becomes a clash. Nothing changed writes nothing (a `/read`, no op).
+- `n_wnext` (new) turns the write's results into the next base: a refused op keeps the paragraph's old entry, so the next
+  sync retries it; a new paragraph takes the id the Doc API gave it. `n_wsIf` / `n_wsave` (new) store it on the
+  document: `editorFile.wordBase {liveRev, items}` and `editorFile.clashes`. The sync's `n_move` records the same
+  revision as `liveRev`, so a base is only used while the two agree.
+- `n_l07jz`: no LB-459 snapshot when merging (the page's words stay on the live doc).
+- `n_ocwmc`: a merge's refused op is not a failed write (it is retried); a merge that could not read the live doc is.
+- The result carries `merge {merged, items, clashes, counts}` (START result schema and `n_stop`).
+- Tests: 27 offline cases of the merge and base steps, and live on orbit (see `legal-document-word-merge.md`).
 
 ## Draft v17 (2026-11-05, deployed as v14): LB-493 review fixes
 

@@ -1,0 +1,672 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aed7e12a3092015b2a682ee",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aed7e12a3092015b2a682ee",
+  "version": 0,
+  "cachedAt": "2026-11-06T07:49:23.000Z",
+  "source": "LB-507 export",
+  "ref": {
+    "kind": "automation",
+    "id": "6aed7e12a3092015b2a682ee",
+    "name": "Legal Document | Word Clash"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793949202328,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793949202917,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aed7e12a3092015b2a682fe",
+      "deploymentNotes": "LB-507: settle a paragraph Word and the page both changed",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "LB-507: settles a paragraph Word and the request page both changed. keep word puts Word's words on it, keep page leaves the page's; the clash leaves editorFile.clashes. Legal only.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_roles",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_roles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_check",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_check",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_okIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_okIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wordIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_okIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wordIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_read",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wordIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fin",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_read",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ops",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ops",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_write",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_write",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fin",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fin",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopOk",
+        "type": "next"
+      }
+    ],
+    "id": "6aed7e12a3092015b2a682ee",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793949202918,
+    "lcName": "legal document | word clash",
+    "modifiedTime": 1793949202918,
+    "name": "Legal Document | Word Clash",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "clashes": {
+                "type": "array"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "documentId",
+              "blockId",
+              "keep"
+            ],
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "title": "Document"
+              },
+              "blockId": {
+                "type": "string",
+                "title": "Paragraph",
+                "description": "The clash's blockId, from editorFile.clashes"
+              },
+              "keep": {
+                "type": "string",
+                "title": "Keep",
+                "description": "word: Word's words go onto the paragraph; page: the page's words stay"
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_roles",
+        "index": 3,
+        "inputs": {
+          "applicationId": "app-7d0745e1e831",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "The caller's roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_check",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "artifactId": {
+                "type": "string"
+              },
+              "useWord": {
+                "type": "boolean"
+              },
+              "word": {
+                "type": "string"
+              },
+              "left": {
+                "type": "array"
+              },
+              "readPath": {
+                "type": "string"
+              },
+              "writePath": {
+                "type": "string"
+              },
+              "readBody": {
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "doc": {},
+              "caller": {},
+              "roles": {},
+              "blockId": {},
+              "keep": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString bid = str(given('blockId')), keep = str(given('keep')).toLowerCase()\nMap ef = asMap(d.editorFile)\nList clashes = asList(ef.clashes).collect { asMap(it) }\nMap out = [ok: false, error: '', artifactId: str(d.artifactId), useWord: false, word: '', left: clashes]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(keep in ['word', 'page'])) { out.error = 'Say which words stay: keep is word or page.'; return out }\nMap c = clashes.find { str(it.blockId) == bid }\nif (!c) { out.error = 'That paragraph has no change from Word waiting.'; return out }\nout.left = clashes.findAll { str(it.blockId) != bid }\nif (keep == 'word') {\n    String sg = str(asMap(d.signing).state)\n    if (d.locked == true || sg in ['signed', 'out', 'expired']) { out.error = 'Out for signature or signed, so it is read only.'; out.left = clashes; return out }\n    if (!out.artifactId) { out.error = 'This document has no live doc to write into.'; out.left = clashes; return out }\n    out.useWord = true\n    out.word = str(c.word)\n    out.readPath = '/api/doc/' + out.artifactId + '/read'\n    out.writePath = '/api/doc/' + out.artifactId + '/ops'\n    out.readBody = [mode: 'blocks', ids: [bid]]\n}\nout.ok = true\nreturn out",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_doc.outputs }}",
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_roles.outputs.userRoles }}",
+              "items": "{{ n_roles.outputs.userRoles[0] }}"
+            },
+            "blockId": "{{ n_start.outputs.blockId }}",
+            "keep": "{{ n_start.outputs.keep }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "May this clash be settled",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_okIf",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_check.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_wordIf",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_check.outputs.result.useWord }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wordIf@n_okIf@_rr-1@y@y",
+        "id": "n_read",
+        "index": 7,
+        "inputs": {
+          "automationId": "6adf4d01dc9159704c386e3d",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "POST",
+            "path": "{{ n_check.outputs.result.readPath }}",
+            "body": "{{ n_check.outputs.result.readBody }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The paragraph now",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wordIf@n_okIf@_rr-1@y@y",
+        "id": "n_ops",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "check": {},
+              "read": {},
+              "blockId": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap rb = asMap(asMap(given('read')).body)\nString bid = str(given('blockId'))\nMap blk = asList(rb.blocks).collect { asMap(it) }.find { str(it.id) == bid }\nif (!blk) return [ok: false, error: 'That paragraph is not in the document any more.', body: [readRevision: 0, ops: []]]\nObject rv = rb.revision\nlong rev = rv instanceof Number ? ((Number) rv).longValue() : (str(rv) ==~ /\\d+/ ? (str(rv) as long) : 0L)\nString w = str(chk.word)\n// Word took the paragraph out: Use Word's takes it out too\nMap op = w ? [op: 'replace', target: [ids: [bid]], with: [kind: 'markdown', content: w], ifRev: rev, ifHash: str(blk.hash)]\n           : [op: 'delete', target: [ids: [bid]], ifRev: rev, ifHash: str(blk.hash)]\nreturn [ok: true, error: '', body: [readRevision: rev, ops: [op]]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "check": "{{ n_check.outputs.result }}",
+            "read": "{{ n_read.outputs }}",
+            "blockId": "{{ n_start.outputs.blockId }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Word's words onto it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wordIf@n_okIf@_rr-1@y@y",
+        "id": "n_write",
+        "index": 9,
+        "inputs": {
+          "automationId": "6adf4d01dc9159704c386e3d",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "POST",
+            "path": "{{ n_check.outputs.result.writePath }}",
+            "body": "{{ n_ops.outputs.result.body }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Write it",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_fin",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "clashes": {
+                "type": "array"
+              },
+              "updates": {
+                "type": "array"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "check": {},
+              "ops": {},
+              "write": {},
+              "doc": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap ops = asMap(given('ops'))\nMap wr = asMap(given('write'))\nboolean wrote = chk.useWord == true\nString err = ''\nif (wrote) {\n    Map r = asList(asMap(wr.body).results).collect { asMap(it) }.find { true } ?: [:]\n    err = str(ops.error) ?: (wr.ok != true ? ('the document did not take it: ' + str(wr.error)) :\n          (r.ok == true ? '' : (str(r.refused).contains('guard') ? 'Someone changed this paragraph a moment ago. Look at it again, then choose.' :\n          'the document did not take it' + (str(r.refused) ? ' (' + str(r.refused) + ')' : ''))))\n}\n// a write that did not land leaves the clash as it was, so the page can offer it again\nList left = err ? asList(asMap(asMap(asMap(given('doc')).properties).editorFile).clashes) : asList(chk.left)\nObject rv = asMap(wr.body).revision\nreturn [ok: !err, error: err, revision: rv instanceof Number ? ((Number) rv).longValue() : null, clashes: left,\n        updates: [[actionType: 'SET', fieldName: 'properties.editorFile.clashes', setValue: left]]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "check": "{{ n_check.outputs.result }}",
+            "ops": "{{ n_ops.outputs.result }}",
+            "write": "{{ n_write.outputs }}",
+            "doc": "{{ n_doc.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "What changed",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_save",
+        "index": 11,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_fin.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_fin.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_fin.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_fin.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The clashes still waiting",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_okIf@_rr-1@y",
+        "id": "n_stopOk",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_fin.outputs.result.ok }}",
+            "error": "{{ n_fin.outputs.result.error }}",
+            "revision": "{{ n_fin.outputs.result.revision }}",
+            "clashes": "{{ n_fin.outputs.result.clashes }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stopE",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_check.outputs.result.error }}",
+            "clashes": "{{ n_check.outputs.result.left }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 0
+  }
+}

@@ -5,9 +5,9 @@ name: "Legal Document | SharePoint"
 summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
 entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
-updatedAt: "2026-11-05T09:30:00.000Z"
+updatedAt: "2026-11-06T12:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 19, deployed as version 13 on orbit UAT (2026-11-05, LB-493 review fixes). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED), read back with `solution locate --link` on 2026-11-05 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_19.json` (draft v19, the deployed one).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 22, deployed as version 14 on orbit UAT (2026-11-06, LB-507). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED), read back with `solution locate --link` on 2026-11-05 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_22.json` (draft v22, the deployed one).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -35,6 +35,23 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 ## op sync (not called by the app)
 
 Editor Sync calls it every minute. When a live session's file changed in SharePoint, its Word comments are read back at that sync (new comments become threads, replies and resolves carry over); its new text, if any, waits until nobody has touched the file for `idleMinutes` (default 10) and then goes onto the newest version's live doc (no version is made since LB-493), which also closes the session. Clavia's comment changes are written into the file when Word has not changed it since the last read. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v22 (2026-11-06, deployed as v14): LB-507, Word and the page together
+
+- **Idle in seconds** (`n_e37o5`): `idleSeconds` in the call or in `legal_intake_settings.sharepoint`, else an
+  `idleMinutes` setting, else 30 seconds (the PM's 5 Nov answer; was 10 minutes).
+- **`mergeEveryChange`** (setting, off): with it, a live session's changed file is taken in on every sync, not only once
+  idle. Off until the request page updates paragraphs in place; today each take-in redraws an open editor.
+- **A merge while Word is in use keeps the session open** (`n_move`): Add answered `merge.merged`, the session is live and
+  not idle, so no `reclaimedAt`; the answer is `merged from Word`. The base and clashes are Add's to store.
+- **The comment writer returns base64** (`n_xwrite`), and a new `n_xfile` (`utility_by_unifyapps_upload_base_64_content`)
+  stores it for `n_ugsb7`. The platform's code blocklist (`e_black_listed_command`, added 5 Nov 13:05 UTC) refuses
+  `open(` and `import os` in a python step, so v19 could not be deployed again; the unused `import os` is gone too.
+- **The timer skips the roles fetch** (`n_rolIf`): `n_9oa6v` fails for the Editor Sync's user -1 (and `n_spick` lets the
+  timer through without roles), which ended every timer run `COMPLETED_WITH_FAILURE`. Orbit, 6 Nov: 64 of 64 timer runs
+  before the deploy, 0 of 12 after.
+- Tested on orbit: a comment added in Clavia still reaches the Word file (`word/comments.xml`); the merge rounds in
+  `legal-document-word-merge.md` ran through this version.
 
 ## Draft v19 (2026-11-05, deployed as v13): LB-493 review fixes
 
