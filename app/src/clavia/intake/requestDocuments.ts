@@ -9,6 +9,7 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   ENTITY,
   SHAREPOINT_NOT_SET_UP,
+  editorFileBehind,
   failureMessage,
   lastOpenedAt,
   liveEditorFile,
@@ -100,8 +101,11 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
               ),
             ],
             error: d.editorFile.syncError || undefined,
+            behind: editorFileBehind(d.editorFile),
           }
         : undefined,
+      wordClosedAt: d.editorFile?.reclaimedAt,
+      wordRebuiltAt: d.editorFile?.rebuiltAt,
       wordClashes: readClashes(d.editorFile?.clashes),
       versions: mine.length ? mine.map(asVersion) : [],
     }
@@ -112,7 +116,7 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
  * The pane's Download and Open in Word, one Word file at a time
  * (dec.2026-10-29.one-call-at-a-time-per-control). `busy` is true while one runs.
  */
-export function useDocumentFiles() {
+export function useDocumentFiles(onWordBehind?: (d: IntakeDocument) => void) {
   const refresh = useRefresh()
   const { writeWordFile } = useWordFile()
   const { openInWord } = useOpenInWord()
@@ -197,6 +201,8 @@ export function useDocumentFiles() {
         toast.dismiss(toastId)
         if (result.ok && result.url) {
           sendTab(tab, result.url)
+          // joined a session whose file lacks the page's newest words: they reach Word after everyone closes it (LB-514)
+          if (result.behind === true) onWordBehind?.(d)
           // the row's "Editing in Word" line comes from the editorFile this call just wrote
           refresh(ENTITY.legalDocument)
           return

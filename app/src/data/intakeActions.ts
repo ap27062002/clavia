@@ -1258,6 +1258,10 @@ export interface OpenInWordResult {
   code?: string
   /** Word for the web; a view link while out for signature or signed */
   url?: string
+  /** `uploaded` on the first open, `rebuilt` when the file was made again from the page, `opened` otherwise (LB-514) */
+  action?: string
+  /** the file does not have every word on the page yet: someone is in Word, or it could not be made again (LB-514) */
+  behind?: boolean
 }
 
 /** The refusal that means "no SharePoint in this workspace": fall back to Download. */

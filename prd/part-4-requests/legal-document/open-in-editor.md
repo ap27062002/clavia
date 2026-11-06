@@ -174,6 +174,31 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor)"
 ```
 
+#### legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later · While Word has the file, the page says its changes reach Word after everyone closes it
+**While** somebody has a document open in Word and the shared `editor-file` does not have every word on the page yet, **the system shall** show "Changes made here reach Word after everyone closes it." above the latest version on the request page, and **shall** make the file again from the page at the next Open in Word after everyone has closed it, reading any Word text not read yet first, so nothing typed on either side is lost and nobody thinks Word already has the page's newest words. The file is behind when `editor-file.behind` is set, when Open in Word answers `behind`, or when a save lands on the page during the session.
+
+```rule
+id: legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later
+ears: state
+uses: [legal-document.f.editor-file]
+cases: [changed-while-open]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it]
+proofs: []
+sources:
+  - pm:answers.md "Edits made in the app while someone has it open in Word reach Word at the next open, after everyone closes it. The band says “Changes made here reach Word after everyone closes it.”"
+  - pm:answers.md "Word's unread edits are read first, then the file is made again, so nothing typed in Word is lost"
+```
+
+Where the words show is the developers' reading of "the band": a note above the latest version in
+the document pane, where the page is typed into, the same place the read-only reason shows, and
+to the legal side only, since nobody else types into the page. The
+document row's "Editing in Word since … by …" line is unchanged. Why a file was not made again
+(`editor-file.rebuildError`) is not shown yet: q.legal-document-word-rebuild-error-shown asks.
+
 ## 3. Examples
 
 ```example
@@ -278,6 +303,22 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it
+rules: [legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later]
+case: changed-while-open
+states: []
+given:
+  - Roger has the Northwind NDA open in Word
+  - Ana has v3, the latest version, open on RQ-1052's page
+when: Ana types a new sentence into v3 on the page
+then:
+  - the page says "Changes made here reach Word after everyone closes it." above v3
+  - Roger's Word window does not get the sentence while he has it open
+  - read back: once Roger closes Word and the session closes, Ana presses Open in Word, and the file holds her sentence and anything Roger typed; the note is gone
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -309,6 +350,7 @@ drive — so each gets its own row rather than a blanket "none".
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
+| legal-document.open-in-editor.t.word-gets-it-later | screen.request-page.open-in-word | "Changes made here reach Word after everyone closes it." | the shared Word file lacks words on the page while somebody is in Word; the next open after everyone closes it makes it again from the page | legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later | yes |
 | legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | opens the document's one SharePoint file in a new tab, a view link when locked; with no SharePoint in the workspace, the Word copy (legal-document.download) | legal-document.open-in-editor.r.a-locked-document-opens-read-only | yes |
 
 ## 8. Open questions
@@ -371,7 +413,33 @@ ask: While a document is open in Word, Word's text and comments come back into C
 options: [yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks (recommended); yes: only when the window gets focus again; no: the person reloads the page]
 recommended: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
 default_if_no_answer: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
-door: two-way
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: edge
+```
+
+```question
+id: q.legal-document-word-gets-page-changes-after-close
+blocks: [legal-document.open-in-editor.k.changed-while-open]
+ask: Open in Word made the SharePoint file once and reused it after, so edits made on the page after the first open never reached Word. While someone has the file open in Word, SharePoint refuses a new file over it. When do edits made on the page reach Word, and what does the page say meanwhile?
+options: [at the next open, after everyone closes it, and the band says "Changes made here reach Word after everyone closes it." (recommended); at once, by keeping the file closed to Word while the page is typed into]
+recommended: at the next open, after everyone closes it, and the band says "Changes made here reach Word after everyone closes it."
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes — pm:answers.md "Edits made in the app while someone has it open in Word reach Word at the next open, after everyone closes it", and Word's text is read first, pm:answers.md "so nothing typed in Word is lost". Carried by legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later
+```
+
+```question
+id: q.legal-document-word-rebuild-error-shown
+blocks: [legal-document.open-in-editor.k.changed-while-open]
+ask: Open in Word sometimes cannot make the Word file again from the page: Word's copy has tracked changes the page does not have (for example an upload read before LB-506, with 44 of them), or SharePoint did not take the new file. The file then opens as it is, and `editorFile.rebuildError` says why. Should the request page show that reason, and where?
+options: [yes: after "Changes made here reach Word after everyone closes it." the note adds the reason in plain words, for legal only (recommended); yes: as the note's tooltip only, as Word's sync error is today; no: the note alone is enough]
+recommended: yes: after "Changes made here reach Word after everyone closes it." the note adds the reason in plain words, for legal only
+default_if_no_answer: no: the note alone is enough
+door: one-way
 who: the PM, Apoorva Ankit
 status: open
 level: edge
