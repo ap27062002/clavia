@@ -1,0 +1,1126 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6add049f4c0e205463f2d4f5",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6add049f4c0e205463f2d4f5",
+  "version": 4,
+  "cachedAt": "2026-11-06T10:08:23.000Z",
+  "source": "LB-514 export",
+  "ref": {
+    "kind": "automation",
+    "id": "6add049f4c0e205463f2d4f5",
+    "name": "Legal Document | Export"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182459697,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1793958783494,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aeda37ea3092015b2b00326",
+      "deploymentNotes": "LB-514: Word export with real tracked changes",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 4
+    },
+    "description": "A version as Word or PDF, made from its text (a comparison keeps its red and green), or the file it came in as.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "id": "next@n_settings@n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "id": "next@n_doc@n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "id": "next@n_pick@n_ok",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ok",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ok",
+        "id": "if@n_ok@n_isFile",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isFile",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ok",
+        "id": "next@n_ok@n_stopE",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isFile",
+        "id": "if@n_isFile@n_stopF",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopF",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isFile",
+        "id": "next@n_isFile@n_isText",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isText",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isText",
+        "id": "if@n_isText@n_read",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_read",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isText",
+        "id": "next@n_isText@n_html",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_html",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_read",
+        "id": "next@n_read@n_html",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_html",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_html",
+        "id": "next@n_html@n_htmlOk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_htmlOk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_htmlOk",
+        "id": "if@n_htmlOk@n_pdfQ",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pdfQ",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_htmlOk",
+        "id": "next@n_htmlOk@n_stopR",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pdfQ",
+        "id": "if@n_pdfQ@n_pdf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pdf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pdf",
+        "id": "next@n_pdf@n_stopP",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopP",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_docx",
+        "id": "next@n_docx@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pdfQ",
+        "id": "next@n_pdfQ@n_wIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "id": "if@n_wIf@n_wdoc",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wdoc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wIf",
+        "id": "next@n_wIf@n_docx",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_docx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wdoc",
+        "id": "next@n_wdoc@n_wdIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wdIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wdIf",
+        "id": "if@n_wdIf@n_wup",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wup",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wdIf",
+        "id": "next@n_wdIf@n_docx",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_docx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wup",
+        "id": "next@n_wup@n_stopW",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopW",
+        "type": "next"
+      }
+    ],
+    "id": "6add049f4c0e205463f2d4f5",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793958783495,
+    "lcName": "legal document | export",
+    "modifiedTime": 1793958783495,
+    "name": "Legal Document | Export",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "file": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "format": {
+                "description": "docx (default) | pdf | original",
+                "title": "Format",
+                "type": "string"
+              },
+              "version": {
+                "description": "Default the latest",
+                "title": "Version",
+                "type": "integer"
+              },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "title": "Signers to mark",
+                "description": "Legal Intake | DocuSign: [{n, side, name, org}]; marks each one's signature block with hidden DocuSign anchors"
+              }
+            },
+            "required": [
+              "documentId"
+            ],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (automation ids)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "file": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "redline": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef pickVersion = { Map d, Object nRaw ->\n    List vs = asList(d.versions).collect { asMap(it) }\n    if (!vs) return [ok: false, error: (str(d.title) ?: 'the document') + ' has no versions yet']\n    int latest = vs.size()\n    int n = num(nRaw) ? (num(nRaw) as int) : latest\n    if (n < 1 || n > latest) return [ok: false, error: 'no version ' + n + ' of ' + str(d.title) + ' (it has ' + latest + ')']\n    Map v = vs[n - 1]\n    boolean text = num(v.docVersion) != null && str(d.artifactId)\n    // the latest text version is the doc as it is now, typing included; an older one is the doc as it was named\n    boolean newestText = text && !(n < latest && ((n..<latest).any { int k -> num(asMap(vs[k]).docVersion) != null }))\n    String path = !text ? '' : ('/api/doc/' + str(d.artifactId) + (newestText ? '' : ('/snapshot?entityVersion=' + (num(v.docVersion) as long))))\n    [ok: true, n: n, version: v, isText: text, path: path, isRedline: asList(v.redline) as boolean]\n}\ndef tabBlocks = { Object body -> List tabs = asList(asMap(asMap(body).doc).tabs); tabs ? asList(asMap(tabs[0]).blocks) : [] }\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap d = row(binding.hasVariable('document') ? document : null)\nString fmt = str(p.format).toLowerCase() ?: 'docx'\ndef fail = { String e -> [ok: false, error: e, mode: '', path: '', file: [:], title: '', fileName: '', format: fmt, n: 0, redline: []] }\nif (!d.id) return fail('no such document')\nif (!(fmt in ['docx', 'pdf', 'original'])) return fail('format must be docx, pdf or original')\nMap pk = pickVersion(d, p.version)\nif (!pk.ok) return fail(pk.error)\nMap v = asMap(pk.version)\nString title = (str(d.title) ?: 'Document').replaceAll(/\\.\\w+$/, '') + ' v' + pk.n\nString fileName = title + (fmt == 'pdf' ? '.pdf' : '.docx')\n// the file as it came in (their upload, a signed copy, a comparison's PDF) when that is what is asked or all there is\nboolean hasFile = asMap(v.file).source as boolean\nif (fmt == 'original' || (!pk.isText && !pk.isRedline)) {\n    if (!hasFile) return fail('v' + pk.n + ' has no file of its own' + (fmt == 'original' ? ': download it as Word or PDF' : ''))\n    return [ok: true, error: '', mode: 'file', path: '', file: v.file, title: title, fileName: str(asMap(v.file).name), format: fmt, n: pk.n, redline: []]\n}\nif (pk.isRedline) return [ok: true, error: '', mode: 'redline', path: '', file: [:], title: title, fileName: fileName, format: fmt, n: pk.n, redline: asList(v.redline)]\nreturn [ok: true, error: '', mode: 'text', path: pk.path, file: [:], title: title, fileName: fileName, format: fmt, n: pk.n, redline: []]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_doc.outputs.objects[0] }}",
+            "params": "{{ n_start.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "What to export",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_ok",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pick.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Exportable?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@y",
+        "id": "n_isFile",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "file"
+              },
+              "property": "{{ n_pick.outputs.result.mode }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Its own file?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isFile@n_ok@_rr-1@y@y",
+        "id": "n_stopF",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "error": "",
+            "file": "{{ n_pick.outputs.result.file }}",
+            "fileName": "{{ n_pick.outputs.result.fileName }}",
+            "ok": true
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isFile@n_ok@_rr-1@y@n",
+        "id": "n_isText",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "text"
+              },
+              "property": "{{ n_pick.outputs.result.mode }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Its text to read?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isText@n_isFile@n_ok@_rr-1@y@n@y",
+        "id": "n_read",
+        "index": 9,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "{{ n_pick.outputs.result.path }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The text",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isFile@n_ok@_rr-1@y@n",
+        "id": "n_html",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "pick": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "read": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!<>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\n// LB-522: the marks Legal Document | Add writes into a Word upload's text (LB-506), a tracked change by its author\n// (<ins>/<del>) and an underline (<u>), are drawn as the app draws them, never printed as their tag; a \"<\" typed in\n// the text comes escaped (\\<), so only an unescaped tag is a mark\ndef inline = { String t -> List kept = []\n    String s = (t ?: '').replaceAll(/(?<!\\\\)<(\\/?)(ins|del|u)(?=[\\s>\\/])[^<>]*>/) { List m -> kept << ('<' + m[1] + m[2] + '>'); '@@UATAG' + (kept.size() - 1) + '@@' }\n    esc(unesc(s)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>').replaceAll(/&lt;br\\s*\\/?&gt;/, '<br/>')\n        .replaceAll(/@@UATAG(\\d+)@@/) { List m -> kept[m[1] as int] } }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\n// S-12: hidden DocuSign anchors on each signer's own signature block, /uabsN/ to sign and /uabdN/ for the date, when\n// Legal Intake | DocuSign passes `signers` [{n, side, name, org}] (n is the DocuSign recipient id). A block is a table cell\n// or a paragraph with a signature label; it belongs to the signer named in it, else to the party named in it or just above\n// it, else (only when the counts match) to the signer still without one. Without `signers` nothing here runs.\nList signersIn = asList(binding.hasVariable('signers') ? binding.getVariable('signers') : null).collect { asMap(it) }.findAll { num(it.n) != null }\nList marks = []\ndef low = { String t -> bare(str(t)).toLowerCase().replaceAll(/[^\\p{L}\\p{N}]+/, ' ').trim() }\nSet ORG_NOISE = ['the', 'ltd', 'limited', 'inc', 'incorporated', 'llc', 'llp', 'lp', 'corp', 'corporation', 'co', 'company', 'plc', 'gmbh', 'ag', 'sa', 'bv', 'nv', 'pte', 'pvt', 'private', 'group', 'holdings'] as Set\ndef orgWord = { String org -> low(org).split(' ').find { it && !ORG_NOISE.contains(it) } ?: '' }\ndef says = { String text, String words -> words && (' ' + low(text) + ' ').contains(' ' + words + ' ') }\nString SIG = /(?i)\\[\\s*(?:signature|signed by|sign here)\\s*\\]|\\b(?:signature|signed by|sign here)\\s*:|\\b(?:signature|signed by)\\b(?=\\s*(?:\\\\?_){3,})/\nString DATE = /(?i)\\[\\s*date\\s*\\]|\\bdate\\s*:|\\bdate\\b(?=\\s*(?:\\\\?_){3,})/\ndef markBlocks = { List ls ->\n    if (!signersIn) return []\n    List units = []\n    ls.eachWithIndex { Object lo, int li ->\n        Map l = asMap(lo)\n        if (str(l.t) in ['tr', 'th']) {\n            asList(l.cells).eachWithIndex { Object cell, int ci ->\n                if (!(str(cell) =~ SIG).find()) return\n                List above = []\n                for (int k = li - 1; k >= 0 && k >= li - 3 && str(asMap(ls[k]).t) in ['tr', 'th']; k--) above << str(asList(asMap(ls[k]).cells)[ci])\n                units << [li: li, ci: ci, text: str(cell), ctx: (above.reverse() + [str(cell)]).join(' ')]\n            }\n        } else if ((str(l.v) =~ SIG).find()) {\n            List before = []\n            for (int k = li - 1; k >= 0 && k >= li - 2 && !(str(asMap(ls[k]).t) in ['tr', 'th']); k--) before << str(asMap(ls[k]).v)\n            units << [li: li, ci: -1, text: str(l.v), ctx: (before.reverse() + [str(l.v)]).join(' ')]\n        }\n    }\n    if (!units) return []\n    String usWord = orgWord(str(asMap(signersIn.find { str(it.side) == 'us' }).org))\n    String themWord = orgWord(str(asMap(signersIn.find { str(it.side) == 'them' }).org))\n    units.each { Map u ->\n        List named = signersIn.findAll { str(it.name) && says(str(u.ctx), low(str(it.name))) }\n        u.byName = named.size() == 1 ? (num(named[0].n) as int) : null\n        boolean us = says(str(u.ctx), usWord), them = says(str(u.ctx), themWord)\n        u.side = us && !them ? 'us' : (them && !us ? 'them' : '')\n    }\n    Map placed = [:]\n    units.each { Map u -> if (u.byName != null && !placed.containsKey(u.byName)) { placed[u.byName] = u; u.taken = true } }\n    ['them', 'us'].each { String side ->\n        List free = units.findAll { !it.taken && it.side == side }\n        signersIn.findAll { str(it.side) == side && !placed.containsKey(num(it.n) as int) }.each { Map s ->\n            if (free) { Map u = free.remove(0); u.taken = true; placed[num(s.n) as int] = u } }\n    }\n    List leftS = signersIn.findAll { !placed.containsKey(num(it.n) as int) }\n    List leftU = units.findAll { !it.taken && !it.side }\n    if (leftS && leftS.size() == leftU.size()) leftS.eachWithIndex { Map s, int i -> leftU[i].taken = true; placed[num(s.n) as int] = leftU[i] }\n    List got = []\n    placed.each { Object key, Object val ->\n        int sn = key as int\n        Map u = asMap(val)\n        String text = str(u.text)\n        def sm = text =~ SIG\n        if (!sm.find()) return\n        String head = text.substring(0, sm.end()) + '@@UAMARKs' + sn + '@@'\n        String rest = text.substring(sm.end())\n        got << ('s' + sn)\n        def dm = rest =~ DATE\n        if (dm.find()) { rest = rest.substring(0, dm.end()) + '@@UAMARKd' + sn + '@@' + rest.substring(dm.end()); got << ('d' + sn) }\n        else {\n            // the date line may follow the signature line: the next paragraphs, or the same column of the next rows, up to the next signature\n            int li0 = u.li as int, ci0 = u.ci as int\n            for (int k = li0 + 1; k < ls.size() && k <= li0 + 4; k++) {\n                Map nx = asMap(ls[k])\n                boolean row = str(nx.t) in ['tr', 'th']\n                if (row != (ci0 >= 0)) break\n                String t2 = row ? str(asList(nx.cells)[ci0]) : str(nx.v)\n                if ((t2 =~ SIG).find()) break\n                def dn = t2 =~ DATE\n                if (!dn.find()) continue\n                String withD = t2.substring(0, dn.end()) + '@@UAMARKd' + sn + '@@' + t2.substring(dn.end())\n                if (row) { List c2 = asList(nx.cells).collect { it }; c2[ci0] = withD; nx.cells = c2; nx.v = c2.join(' | ') } else nx.v = withD\n                got << ('d' + sn)\n                break\n            }\n        }\n        Map l = asMap(ls[u.li as int])\n        if ((u.ci as int) >= 0) { List cells = asList(l.cells).collect { it }; cells[u.ci as int] = head + rest; l.cells = cells; l.v = cells.join(' | ') }\n        else l.v = head + rest\n    }\n    got\n}\ndef unmark = { String pg -> pg.replaceAll(/@@UAMARK([sd])(\\d+)@@/) { List m -> '<span style=\"color:#ffffff;font-size:6pt\">/uab' + m[1] + m[2] + '/</span>' } }\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap rd = asMap(binding.hasVariable('read') ? read : null)\nString title = str(pk.title)\nString body = ''\nif (str(pk.mode) == 'redline') body = asList(pk.redline).collect { Map b = asMap(it); String t = str(b.t) ==~ /h[1-3]/ ? str(b.t) : 'p'; '<' + t + '>' + str(b.v) + '</' + t + '>' }.join('')\nelse {\n    List tabs = asList(asMap(asMap(rd.body).doc).tabs)\n    List docLs = docLines(tabs ? asList(asMap(tabs[0]).blocks) : [])\n    marks = markBlocks(docLs)\n    body = linesHtml(docLs)\n}\nreturn [marks: marks, html: unmark(page(title, body)), ok: str(pk.mode) == 'redline' || rd.ok == true, error: rd.ok == true || str(pk.mode) == 'redline' ? '' : ('the text could not be read: ' + str(rd.error))]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_pick.outputs.result }}",
+            "read": "{{ n_read.outputs }}",
+            "signers": "{{ n_start.outputs.signers }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "As a page",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isFile@n_ok@_rr-1@y@n",
+        "id": "n_htmlOk",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_html.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Read?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y",
+        "id": "n_pdfQ",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "pdf"
+              },
+              "property": "{{ n_pick.outputs.result.format }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "PDF?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "utility_by_unifyapps_convert_html_to_pdf",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@y",
+        "id": "n_pdf",
+        "index": 13,
+        "inputs": {
+          "fileName": "{{ n_pick.outputs.result.fileName }}",
+          "usePlaywright": false,
+          "keepExactFileName": true,
+          "htmlString": "{{ n_html.outputs.result.html }}"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "As PDF",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@y",
+        "id": "n_stopP",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "error": "",
+            "file": "{{ n_pdf.outputs.fileDetails }}",
+            "fileName": "{{ n_pick.outputs.result.fileName }}",
+            "ok": true,
+            "marks": "{{ n_html.outputs.result.marks }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "utility_by_unifyapps_convert_html_to_docx",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n",
+        "id": "n_docx",
+        "index": 15,
+        "inputs": {
+          "fileName": "{{ n_pick.outputs.result.fileName }}",
+          "keepExactFileName": true,
+          "htmlString": "{{ n_html.outputs.result.html }}",
+          "option": "htmlString"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "As Word",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n",
+        "id": "n_stop",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "error": "",
+            "file": "{{ n_docx.outputs.fileDetails }}",
+            "fileName": "{{ n_pick.outputs.result.fileName }}",
+            "ok": true,
+            "marks": "{{ n_html.outputs.result.marks }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_htmlOk@n_isFile@n_ok@_rr-1@y@n@n",
+        "id": "n_stopR",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "error": "{{ n_html.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ok@_rr-1@n",
+        "id": "n_stopE",
+        "index": 18,
+        "inputs": {
+          "result": {
+            "error": "{{ n_pick.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n",
+        "id": "n_wIf",
+        "index": 19,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "text"
+              },
+              "property": "{{ n_pick.outputs.result.mode }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A text version? (LB-514: its marks become Word's tracked changes)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_python",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wIf@n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n@y",
+        "id": "n_wdoc",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "b64": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "configurationMode": "DEFAULT",
+          "code": "# LB-514: Legal Document | Export as Word. The live doc's markdown (or the version's snapshot) becomes the Word file\n# directly, with every <ins>/<del> mark a real Word tracked change (w:ins / w:del, its author and date) that Review >\n# Accept / Reject works on; plain edits are plain text. The writer is the one Clean Copy and Compare use (LB-518, LB-492).\n# Standard library + python-docx only; the file goes back as base64, as the code blacklist asks of every python step.\nimport base64 as _b64\n# A Word file made from the live doc's markdown, or from a comparison's redline, with every <ins>/<del> as a real\n# Word tracked change (w:ins / w:del, author and date) that Review › Accept / Reject works on (LB-492, LB-518).\nimport html as _html\nimport io as _io\nimport itertools as _it\nimport re as _re\nfrom datetime import datetime as _dt, timezone as _tz\n\n_WW_TAG = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>'\n                   r'|\\*\\*|__|\\\\[\\\\`*_{}\\[\\]()#+\\-.!~<>|]|`[^`]*`|\\[[^\\]]*\\]\\([^)\\s]*\\)|\\*)')\n_WW_TAG_ONLY = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>)')\n\n\ndef _ww_attr(tag, name):\n    m = _re.search(r'\\b%s=\"([^\"]*)\"' % name, tag)\n    return _html.unescape(m.group(1)) if m else ''\n\n\ndef _ww_iso(ms):\n    try:\n        return _dt.fromtimestamp(int(ms) / 1000, _tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n    except Exception:\n        return _dt.now(_tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\n\ndef _ww_pieces(text, markdown=True, author='', at=None):\n    \"\"\"The inline text as (words, bold, italic, underline, mark) pieces; a line break is the words '\\\\n'.\"\"\"\n    out, b, i, u, mark = [], False, False, False, None\n    for tok in _re.split(_WW_TAG if markdown else _WW_TAG_ONLY, text or '', flags=_re.I):\n        if not tok:\n            continue\n        low = tok.lower()\n        if low.startswith('<ins') or low.startswith('<del'):\n            mark = ('ins' if low.startswith('<ins') else 'del', _ww_attr(tok, 'data-name') or\n                    ('Clavia' if _ww_attr(tok, 'data-kind') == 'clavia' else (author or 'Unknown')),\n                    _ww_iso(_ww_attr(tok, 'data-at')) if _ww_attr(tok, 'data-at').isdigit() else (at or _ww_iso(None)))\n        elif low in ('</ins>', '</del>'):\n            mark = None\n        elif low == '<u>' or low == '</u>':\n            u = low == '<u>'\n        elif low.startswith('<br'):\n            out.append(('\\n', b, i, u, mark))\n        elif low.startswith('<span') or low in ('</span>', '<mark>', '</mark>'):\n            continue\n        elif markdown and tok in ('**', '__'):\n            b = not b\n        elif markdown and tok == '*':\n            i = not i\n        elif markdown and tok.startswith('\\\\') and len(tok) == 2:\n            out.append((tok[1], b, i, u, mark))\n        elif markdown and tok.startswith('`') and tok.endswith('`') and len(tok) >= 2:\n            out.append((tok[1:-1], b, i, u, mark))\n        elif markdown and tok.startswith('[') and '](' in tok:\n            out.append((tok[1:tok.index('](')], b, i, u, mark))\n        else:\n            out.append((_html.unescape(tok), b, i, u, mark))\n    return out\n\n\nclass _WWriter:\n    def __init__(self, author='', at=None):\n        import docx\n        from docx.oxml import OxmlElement\n        from docx.oxml.ns import qn\n        self.docx, self.E, self.qn = docx, OxmlElement, qn\n        self.doc = docx.Document()\n        self.ids = _it.count(1)\n        self.author, self.at = author or '', at\n        self.changes = 0\n\n    def _run(self, words, b, i, u, deleted):\n        E, qn = self.E, self.qn\n        r = E('w:r')\n        if b or i or u:\n            rpr = E('w:rPr')\n            if b:\n                rpr.append(E('w:b'))\n            if i:\n                rpr.append(E('w:i'))\n            if u:\n                ul = E('w:u')\n                ul.set(qn('w:val'), 'single')\n                rpr.append(ul)\n            r.append(rpr)\n        parts = words.split('\\n')\n        for k, part in enumerate(parts):\n            if k:\n                r.append(E('w:br'))\n            if part:\n                t = E('w:delText' if deleted else 'w:t')\n                t.set(qn('xml:space'), 'preserve')\n                t.text = part\n                r.append(t)\n        return r\n\n    def fill(self, par_el, pieces):\n        \"\"\"Each piece as a run; a marked piece inside w:ins / w:del with its author and date.\"\"\"\n        E, qn = self.E, self.qn\n        group, gkey = None, None\n        for words, b, i, u, mark in pieces:\n            if mark:\n                if group is None or gkey != mark:\n                    group = E('w:' + mark[0])\n                    group.set(qn('w:id'), str(next(self.ids)))\n                    group.set(qn('w:author'), mark[1])\n                    group.set(qn('w:date'), mark[2])\n                    par_el.append(group)\n                    gkey = mark\n                    self.changes += 1\n                group.append(self._run(words, b, i, u, mark[0] == 'del'))\n            else:\n                group, gkey = None, None\n                par_el.append(self._run(words, b, i, u, False))\n\n    def para(self, text, style=None, markdown=True, look=''):\n        p = self.doc.add_paragraph(style=style) if style else self.doc.add_paragraph()\n        if look:\n            from docx.enum.text import WD_ALIGN_PARAGRAPH\n            from docx.shared import Pt\n            al = _re.search(r'text-align:\\s*(left|center|right|justify)', look)\n            if al:\n                p.paragraph_format.alignment = {'left': WD_ALIGN_PARAGRAPH.LEFT, 'center': WD_ALIGN_PARAGRAPH.CENTER,\n                                                'right': WD_ALIGN_PARAGRAPH.RIGHT, 'justify': WD_ALIGN_PARAGRAPH.JUSTIFY}[al.group(1)]\n            ml = _re.search(r'margin-left:\\s*([\\d.]+)(pt|px)', look)\n            if ml:\n                p.paragraph_format.left_indent = Pt(float(ml.group(1)) * (0.75 if ml.group(2) == 'px' else 1))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n        return p\n\n    def heading(self, text, level, markdown=True):\n        p = self.doc.add_heading('', level=max(1, min(int(level), 6)))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n\n    def table(self, rows, markdown=True):\n        width = max(len(r) for r in rows)\n        t = self.doc.add_table(rows=len(rows), cols=width)\n        try:\n            t.style = 'Table Grid'\n        except Exception:\n            pass\n        for ri, r in enumerate(rows):\n            for ci in range(width):\n                self.fill(t.cell(ri, ci).paragraphs[0]._p, _ww_pieces(r[ci] if ci < len(r) else '', markdown, self.author, self.at))\n\n    def bytes(self):\n        out = _io.BytesIO()\n        self.doc.save(out)\n        return out.getvalue()\n\n\ndef _ww_cells(line):\n    s = line.strip()\n    s = s[1:] if s.startswith('|') else s\n    s = s[:-1] if s.endswith('|') and not s.endswith('\\\\|') else s\n    return [c.strip() for c in _re.split(r'(?<!\\\\)\\|', s)]\n\n\ndef docx_from_markdown(md, title='', author='', at=None):\n    \"\"\"The live doc's markdown (blocks split by a blank line) as a Word file: headings, paragraphs (their alignment and\n    left indent from <p style>), lists, tables, bold, italic, underline, line breaks, and tracked changes.\"\"\"\n    w = _WWriter(author, at)\n    for block in _re.split(r'\\n\\s*\\n', (md or '').replace('\\r\\n', '\\n')):\n        block = block.strip('\\n')\n        if not block.strip():\n            continue\n        lines = block.split('\\n')\n        look = ''\n        m = _re.match(r'^<p\\s+style=\"([^\"]*)\">([\\s\\S]*)</p>$', block.strip())\n        if m:\n            look, block = m.group(1), m.group(2)\n            lines = block.split('\\n')\n        h = _re.match(r'^(#{1,6})\\s+([\\s\\S]*)$', block.strip())\n        if h and len(lines) == 1:\n            w.heading(h.group(2), len(h.group(1)))\n        elif len(lines) > 1 and all(l.strip().startswith('|') for l in lines) and _re.match(r'^\\|?\\s*:?-{2,}', lines[1].strip()):\n            w.table([_ww_cells(l) for k, l in enumerate(lines) if k != 1])\n        elif all(_re.match(r'^\\s*[-*+]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*[-*+]\\s+', '', l), style='List Bullet')\n        elif all(_re.match(r'^\\s*\\d+[.)]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*\\d+[.)]\\s+', '', l), style='List Number')\n        else:\n            w.para('<br>'.join(l.strip() for l in lines), look=look)\n    return w.bytes()\n\n\n\n\ndef _ex_markdown(body):\n    tabs = ((body or {}).get('doc') or {}).get('tabs') or []\n    blocks = (tabs[0] or {}).get('blocks') if tabs else []\n    out = []\n    for b in blocks or []:\n        c = (b or {}).get('content')\n        c = c if isinstance(c, str) else str((b or {}).get('text') or '')\n        if c.strip():\n            out.append(c)\n    return '\\n\\n'.join(out)\n\n\ndef _ex_run():\n    body = globals().get('body') or {}\n    name = str(globals().get('name') or 'Document.docx')\n    md = _ex_markdown(body)\n    if not md.strip():\n        return {\"ok\": False, \"error\": \"the text could not be read\", \"b64\": \"\", \"name\": name, \"changes\": 0}\n    data = docx_from_markdown(md)\n    changes = len(_re.findall(r'<(?:ins|del)\\b', md, flags=_re.I))\n    return {\"ok\": True, \"error\": \"\", \"b64\": _b64.b64encode(data).decode('ascii'), \"name\": name, \"changes\": changes}\n\n\ntry:\n    result = _ex_run()\nexcept Exception as e:\n    result = {\"ok\": False, \"error\": \"the Word file could not be made: %s\" % str(e)[:300], \"b64\": \"\", \"name\": str(globals().get('name') or ''), \"changes\": 0}\n",
+          "isAsync": false,
+          "python_version": "3.12",
+          "outputFilesGlob": "=\"\"",
+          "captureStdOutput": false,
+          "parameters": {
+            "body": "{{ n_read.outputs.body }}",
+            "name": "{{ n_pick.outputs.result.fileName }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Python",
+        "title": "As Word, with tracked changes (LB-514)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wIf@n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n@y",
+        "id": "n_wdIf",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_wdoc.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Made?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_upload_base_64_content",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wdIf@n_wIf@n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n@y@y",
+        "id": "n_wup",
+        "index": 22,
+        "inputs": {
+          "fileName": "{{ n_pick.outputs.result.fileName }}",
+          "base64ContentFormat": "STANDARD",
+          "uniqueFilePath": false,
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "content": "{{ n_wdoc.outputs.result.b64 }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "Stored",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wdIf@n_wIf@n_pdfQ@n_htmlOk@n_isFile@n_ok@_rr-1@y@n@y@n@y@y",
+        "id": "n_stopW",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "error": "",
+            "file": "{{ n_wup.outputs.fileDetails }}",
+            "fileName": "{{ n_pick.outputs.result.fileName }}",
+            "ok": true,
+            "marks": "{{ n_html.outputs.result.marks }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 4
+  }
+}

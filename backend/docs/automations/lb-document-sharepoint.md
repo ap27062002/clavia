@@ -5,9 +5,9 @@ name: "Legal Document | SharePoint"
 summary: "Callable automation behind Open in Word: one SharePoint file per document, made on the first open with every thread and reused after (op open, legal only), and the sync that brings Word's changes and comments back (op sync). The app's Open in Word calls op open."
 entities: [{"kind":"automation","name":"Legal Document | SharePoint"}]
 planIds: []
-updatedAt: "2026-11-06T12:00:00.000Z"
+updatedAt: "2026-11-06T16:00:00.000Z"
 ---
-Automation id `6ae5fdc8bd879d1920878b09`, saved version 22, deployed as version 14 on orbit UAT (2026-11-06, LB-507). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED), read back with `solution locate --link` on 2026-11-05 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_22.json` (draft v22, the deployed one).
+Automation id `6ae5fdc8bd879d1920878b09`, saved version 25, deployed as version 16 on orbit UAT (2026-11-06, LB-514). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01 (link state COMPLETED), read back with `solution locate --link` on 2026-11-05 (`in-this-solution`). Export: `backend/entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_25.json` (draft v25, the deployed one).
 
 The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713780e482fce`, `app/src/data/callables.ts`). Data sources belong to the app's global page and cannot be linked to the solution.
 
@@ -17,7 +17,7 @@ The app reaches it through the data source `LEGAL_SHAREPOINT` (`e_6ae70a8b417713
 |---|---|---|---|
 | in | `op` | string | `open` |
 | in | `documentId` | string | the `legal_document` row id |
-| out | `ok`, `url`, `desktopUrl`, `readOnly: false`, `action` | | `action: "uploaded"` on the first open (the file is made from the current version with every thread), `"opened"` after; `url` opens Word for the web |
+| out | `ok`, `url`, `desktopUrl`, `readOnly: false`, `action`, `behind` | | `action: "uploaded"` on the first open (the file is made from the current version with every thread), `"rebuilt"` when a re-open made it again from the page (LB-514), `"opened"` otherwise; `behind: true` when the file does not have every word on the page yet; `url` opens Word for the web |
 | out | `ok`, `url`, `desktopUrl: ""`, `readOnly: true` | | out for signature or signed: a view link |
 | out | `ok: false`, `code: "not-legal"`, `error: "Only legal can open a document in Word."` | | someone who is not legal; when no role could be read at all the error adds "If you are in legal, your role could not be read: try again." |
 | out | `ok: false`, `code: "no-sharepoint"`, `error: "SharePoint is not set up…"` | | the app saves the Word copy instead |
@@ -35,6 +35,26 @@ The file lives in `<library>/<RQ-number> <request title>/<document>.docx`. The d
 ## op sync (not called by the app)
 
 Editor Sync calls it every minute. When a live session's file changed in SharePoint, its Word comments are read back at that sync (new comments become threads, replies and resolves carry over); its new text, if any, waits until nobody has touched the file for `idleMinutes` (default 10) and then goes onto the newest version's live doc (no version is made since LB-493), which also closes the session. Clavia's comment changes are written into the file when Word has not changed it since the last read. Nothing is taken back while the document is out for signature or signed.
+
+## Draft v25 (2026-11-06, deployed as v16; drafts v23 and v24 were tested, not deployed alone): LB-514, a re-open catches up
+
+The feature, the guard and the proof: `legal-document-open-in-word-catches-up.md`.
+
+- **Op open with the file already up, nobody in Word, not read only** (`n_opick` `check`): new `n_bkIf` → `n_bsync`
+  (this automation's op sync, so Word's unread text is taken in first) → `n_bdoc` (the document again) → `n_bout` (the
+  live doc) → `n_bdl` → `n_bstr` → `n_brev` (python: Word's copy's tracked changes) → `n_bdec`. `n_dc3e6` now asks
+  `n_bdec.have`: behind and safe to make again goes down the first open's own path (`n_wk5xo` … `n_up` → `n_orec`), which
+  uploads over the same file. Not made again when the sync failed, the live doc could not be read, or Word's copy has
+  tracked changes the page does not have (`editorFile.rebuildError`). A live session is joined as before.
+- `n_opick`'s stamps are field by field (`editorFile.openedBy`, `openedAt`), so the sync just before keeps what it wrote;
+  on the have path it also gives the file's folder and name and the current version for a rebuild.
+- `n_orec`: every file made records `revisions: true`, `behind: false` and `wordBase` (the page it was made from, read
+  as Add reads a paragraph; `n_wk5xo` now reads the whole live doc, not its outline). A rebuild keeps the open clashes and
+  `rebuiltAt`; when SharePoint does not take the new file it opens the old one with `behind: true` and the reason.
+- `n_move` writes `editorFile.behind` from Add's `merge.inStep` after Word's text is taken in.
+- `n_jsnke` and `n_mtxl3` hash Word's text with its revisions (`textHash` `r2:…`, and `hash1` the old reading);
+  `n_pdec` compares a hash stored before LB-514 with `hash1`, so no file looks changed because of the new hash.
+- `n_stopUp` answers `n_orec`'s `action` and `behind`; `n_stopHave` answers `behind`; the result schema has `behind`.
 
 ## Draft v22 (2026-11-06, deployed as v14): LB-507, Word and the page together
 
