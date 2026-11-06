@@ -5,9 +5,9 @@ name: "Legal Document | Add"
 summary: "Callable automation that adds a document to a request (a template's first draft, or a Word file) or a new version to a document, writes its text into the document's editable doc, records the version with who made it, and adds one Activity line."
 entities: [{"kind":"automation","name":"Legal Document | Add"},{"kind":"object","name":"legal_document"},{"kind":"object","name":"legal_activity"},{"kind":"object","name":"legal_request"}]
 planIds: []
-updatedAt: "2026-11-06T12:00:00.000Z"
+updatedAt: "2026-11-06T16:00:00.000Z"
 ---
-Automation id `6add049cf14ba609d4f92000`, saved version 23, deployed as version 19 on orbit UAT (2026-11-06, LB-507: Word's text merged by paragraph). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back with `solution locate --link` on 2026-11-05). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_23.json` (draft v23, the deployed one).
+Automation id `6add049cf14ba609d4f92000`, saved version 25, deployed as version 21 on orbit UAT (2026-11-06, LB-514: Word's tracked changes come back, an accept or a reject in Word settles). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`, link state COMPLETED, read back with `solution locate --link` on 2026-11-05). Export: `backend/entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_25.json` (draft v25, the deployed one).
 
 Callers: the app's upload (a new document or a new version), Clavia's agent tools, and `Legal Document | SharePoint` when a Word session's text comes back (`intoLiveDoc`: onto the live doc, no version, since LB-493).
 
@@ -38,6 +38,21 @@ Callers: the app's upload (a new document or a new version), Clavia's agent tool
 | out | `ok`, `error`, `documentId`, `artifactId`, `title`, `versionN` | | |
 | out | `code` | string | LB-493: `""`, or why a call was refused: `not-allowed`, `newer-version`, `no-text`, `write-failed`, `no-document` |
 | out | `revision` | integer | LB-493, live mode: the live doc's revision after the write |
+
+## Draft v25 (2026-11-06, deployed as v21; draft v24 was deployed as v20): LB-514, marks count in the merge
+
+`n_op` (the merge) and `n_wnext`; see `legal-document-word-merge.md` and `legal-document-open-in-word-catches-up.md`.
+
+- Word's paragraph is read with its marks (`exact`: an inserted or deleted run keeps its words and which it is). Before,
+  a Word tracked change on a paragraph nobody else touched was dropped: its rejected reading was the old paragraph.
+- A file made with real revisions (`editorFile.revisions`) is compared exactly, so an accept or a reject in Word is a
+  change, and Clavia's marks no longer force a clash; a file made before keeps the three readings and the guard.
+- `restore`: Word's copy of a mark the page made gets the page's attributes back (`data-by`, Clavia's `data-kind`),
+  matched by kind of mark, words and name.
+- `merge.inStep` and `merge.behind` (the paragraphs where the page kept words Word lacks); `n_wnext` sets `inStep`
+  false when the Doc API refused a write. SharePoint stores it as `editorFile.behind`.
+- The base: when the revision the file was made from cannot be read (the Doc API keeps only named versions) and the
+  page has not moved since, the page is the base (draft v25).
 
 ## Draft v23 (2026-11-06, deployed as v19): LB-507, Word's text merged by paragraph
 
