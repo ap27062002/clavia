@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import sample from './__fixtures__/propose-edit-message.json'
+import { latestProposal, proposalKey, proposalOf, proposalsIn, requestDocumentHref, type ChatMessage } from './proposeEdit'
+
+// the real message propose_edit posted on RQ-1971 (fetchConversation, 2026-11-06)
+const real = sample.message as ChatMessage
+
+const withInputs = (m: ChatMessage, patch: Record<string, unknown>, id = m.messageId, at = m.createdTime): ChatMessage => {
+  const pd = m.previewDetails as { canvas: { type: string; props: { pageInputs: Record<string, unknown> } } }
+  return {
+    ...m,
+    messageId: id,
+    createdTime: at,
+    previewDetails: { ...pd, canvas: { ...pd.canvas, props: { ...pd.canvas.props, pageInputs: { ...pd.canvas.props.pageInputs, ...patch } } } },
+  }
+}
+
+describe('proposalOf', () => {
+  it('reads the document and request from the real message', () => {
+    expect(proposalOf(real)).toEqual({
+      documentId: 'e_6aedd04f8650c21ecc74e0b8',
+      requestNumber: 'RQ-1971',
+      requestId: 'e_6aec2c4000c509147d9effe9',
+      title: 'QA test only - LB-480 comparison',
+      artifactId: 'e_6aedd04f8650c21ecc74e0ad',
+      version: 1,
+      count: 1,
+    })
+  })
+  it('is not another canvas, another action, or one that names no document or request', () => {
+    const pd = real.previewDetails as { canvas: { type: string } }
+    expect(proposalOf({ ...real, previewDetails: { ...pd, canvas: { ...pd.canvas, type: 'playbook_viewer' } } })).toBeNull()
+    expect(proposalOf(withInputs(real, { action: 'accepted' }))).toBeNull()
+    expect(proposalOf(withInputs(real, { documentId: '' }))).toBeNull()
+    expect(proposalOf(withInputs(real, { requestNumber: '<b>x</b>' }))).toBeNull()
+    expect(proposalOf({ messageId: 'x', text: 'Done — proposed as a tracked change' })).toBeNull()
+  })
+})
+
+describe('proposalsIn', () => {
+  it('orders by time, not by place in the list (read back newest first)', () => {
+    const later = withInputs(real, { documentId: 'e_later0001' }, 'm2', 2000)
+    const earlier = withInputs(real, {}, 'm1', 1000)
+    const found = proposalsIn([later, { messageId: 'p', messageType: 'Fan', text: 'change it' }, earlier])
+    expect(found.map((f) => f.messageId)).toEqual(['m1', 'm2'])
+    expect(latestProposal([later, earlier])?.doc.documentId).toBe('e_later0001')
+    expect(latestProposal([])).toBeUndefined()
+  })
+  it('a key per proposal', () => {
+    expect(proposalKey(proposalsIn([real])[0]!)).toBe('e_6aedd20f7ab98023021fd977:e_6aedd04f8650c21ecc74e0b8')
+  })
+})
+
+describe('requestDocumentHref', () => {
+  it('opens the request with the document on show', () => {
+    expect(requestDocumentHref('RQ-1971', 'e_1')).toBe('/intake/RQ-1971?doc=e_1')
+  })
+})

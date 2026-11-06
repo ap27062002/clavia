@@ -36,6 +36,17 @@ change, and writes them with the same paragraph guards an edit on the page uses,
 changed in the meantime is refused, never overwritten. It adds no version. Only the legal side may ask
 (q.legal-document-chat-edits-who-may-ask).
 
+When it proposed something, the tool posts one message into the chat: a `legal_document` canvas whose
+inputs name the request and the document (`requestNumber`, `documentId`, `action: "proposed"`, `count`), and
+an inline card with the document's title and "Clavia proposed <n> change, for legal to accept or reject"
+(fe:data/__fixtures__/propose-edit-message.json "Clavia proposed 1 change, for legal to accept or reject").
+The copilot draws that card, but it has no viewer for the canvas. So once Clavia's reply ends, the app reads
+the conversation back, finds the canvas and opens that document beside the chat, in the request page's own
+editor with Show changes on, and with the request page's Download, Email with Outlook and Open in Word
+(fe:clavia/chat/ProposedEditPanel.tsx, fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx, LB-512). Open
+RQ-… goes to the request with that document on show. A refusal posts no canvas, so nothing opens, and Clavia
+says why in its reply. A chat reopened from History opens the document of its newest proposal.
+
 ## 2. Rules
 
 #### legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats · Clavia's edits from either chat arrive as tracked changes in its name
@@ -77,6 +88,45 @@ sources:
   - pm:request-2026-11-04-doc-toolbar-track-changes.md "these are needed when we edit docuemnt by chat"
   - pm:answers.md "1> Recommended: legal only."
   - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "Only the legal team edits this document."
+```
+
+#### legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat · The request's own document opens beside the chat
+**When** Clavia's proposal from New Chat or the request page's Ask chat writes changes into a request's document, **the system shall** open that document's newest version beside the chat in the request page's own editor, with Show changes on so each change can be accepted or rejected (legal-document.accept-reject-change), with Download, with Email with Outlook for the request's assignee or a legal admin (legal-email.create), with Open in Word for the legal side (legal-document.open-in-editor), and with Open <request number>, which goes to the request with that document on show; **if** the proposal wrote nothing, **then** the system **shall** open nothing, and Clavia says why in the chat (legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats).
+
+```rule
+id: legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat
+ears: complex
+uses: [legal-document.f.artifact-id]
+cases: [outside]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-chat-edits-the-panel-is-the-request-editor]
+examples: [legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda, legal-document.propose-edits-by-chat.x.a-refusal-opens-nothing]
+proofs: []
+sources:
+  - pm:answers.md "the artifact which opens in the right should be the same editing engine we have inside request with the same open in word, download , email with outlook options"
+  - fe:data/proposeEdit.ts "if (!inputs || inputs.action !== PROPOSED) return null"
+  - fe:clavia/chat/ProposedEditPanel.tsx "if (newest) openDocument(newest)"
+  - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "{r && canEmail(signedIn, r.assignee_user_id) && ("
+```
+
+#### legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel · What the panel shows once the document is gone
+**When** the panel opens for a proposal whose document is no longer on the request (a chat reopened after the document was deleted), **the system shall** do what q.legal-document-chat-edits-panel-document-gone decides.
+
+```rule
+id: legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel
+ears: event
+uses: []
+cases: [deleted-link]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-document-chat-edits-panel-document-gone]
+examples: [legal-document.propose-edits-by-chat.x.a-deleted-document-reopened]
+proofs: []
+sources:
+  - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "This document is no longer on the request"
 ```
 
 ## 3. Examples
@@ -122,6 +172,47 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda
+rules: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA says "two years"
+when: Ana asks Clavia in New Chat "change the Northwind NDA's term on RQ-1750 to three years", and the reply ends
+then:
+  - beside the chat, the Northwind NDA opens in the request page's editor, v<n> of RQ-1750, with Show changes on and Clavia's change listed with Accept and Reject
+  - the panel's toolbar has Download, Email with Outlook, Open in Word and Open RQ-1750
+  - read back: Open RQ-1750 opens the request with the Northwind NDA on show
+proof: none
+```
+
+```example
+id: legal-document.propose-edits-by-chat.x.a-refusal-opens-nothing
+rules: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat]
+case: outside
+states: [legal-document.s.signed]
+given:
+  - the Northwind NDA is signed
+when: Ana asks Clavia in the Ask chat of RQ-1750 to change its term, and the reply ends
+then:
+  - no panel opens, and Clavia says in the chat that the document is out for signature or signed, so it is read only
+proof: none
+```
+
+```example
+id: legal-document.propose-edits-by-chat.x.a-deleted-document-reopened
+rules: [legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel]
+case: deleted-link
+states: []
+given:
+  - Clavia proposed a change to the Northwind NDA from a New Chat, and the NDA was later deleted from RQ-1750
+when: Ana reopens that chat from History
+then:
+  - what q.legal-document-chat-edits-panel-document-gone decides
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -139,14 +230,43 @@ None: a proposal puts nobody into a wait; it waits for legal in Show changes.
 | legal-document.propose-edits-by-chat.k.who-may | who-may | q.legal-document-chat-edits-who-may-ask |
 | legal-document.propose-edits-by-chat.k.time | time | n/a: a proposal waits for legal with no limit |
 | legal-document.propose-edits-by-chat.k.empty-input | empty-input | n/a: a chat message that asks for no change proposes nothing |
-| legal-document.propose-edits-by-chat.k.deleted-link | deleted-link | n/a: a deleted document is not offered to Clavia; it is gone from the request |
+| legal-document.propose-edits-by-chat.k.deleted-link | deleted-link | legal-document.propose-edits-by-chat.x.a-deleted-document-reopened |
 | legal-document.propose-edits-by-chat.k.input-while-busy | input-while-busy | n/a: the chat takes the next message after Clavia answers |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
+| legal-document.propose-edits-by-chat.t.panel-open-request | screen.request-document-artifact.open-request | Open <request number> | goes to the request page with this document on show (`?doc=<id>`) | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | yes |
+| legal-document.propose-edits-by-chat.t.panel-email | screen.request-document-artifact.email-outlook | Email with Outlook (aria-label) | opens the request page's Email with Outlook modal, this document first; drawn for the request's assignee or a legal admin only | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-document-chat-edits-the-panel-is-the-request-editor
+blocks: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat]
+ask: When Clavia edits a request's document from a chat, what opens in the panel beside the chat?
+options: [the request's own document in the request page's editor, with Open in Word, Download and Email with Outlook (recommended); the chat's own document viewer]
+recommended: the request's own document in the request page's editor, with Open in Word, Download and Email with Outlook
+default_if_no_answer: the request's own document in the request page's editor
+door: two-way
+who: Apoorva Ankit, PM for Intake
+status: answered
+answer: the recommended option — pm:answers.md "the artifact which opens in the right should be the same editing engine we have inside request with the same open in word, download , email with outlook options". Apoorva Ankit's comment on LB-512. legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat carries it
+level: main
+```
+
+```question
+id: q.legal-document-chat-edits-panel-document-gone
+blocks: [legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel]
+ask: A chat where Clavia proposed edits is reopened after that document was deleted from the request. What does the panel beside the chat show?
+options: [it says This document is no longer on the request, It was removed from RQ-n, with Open RQ-n (recommended); no panel opens at all]
+recommended: it says This document is no longer on the request, It was removed from RQ-n, with Open RQ-n
+default_if_no_answer: it says This document is no longer on the request, with Open RQ-n, as built
+door: two-way
+who: Apoorva Ankit, PM for Intake
+status: open
+level: main
+```
 
 ```question
 id: q.legal-document-chat-edits-which-chats

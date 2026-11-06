@@ -1,0 +1,249 @@
+// A request's own document, in the canvas beside a chat (LB-512,
+// legal-document.propose-edits-by-chat). Clavia's propose_edit writes its change into the
+// document's live doc as tracked changes; this panel is the request page's document pane for that
+// document: the same editor (LiveDocEditor, with Show changes, Accept and Reject), and the same
+// toolbar actions (Download, Email with Outlook, Open in Word) under the same who-may gates, from
+// the same code (requestDocuments.ts). Open RQ-… goes to the request with this document on show.
+//
+// It shows the newest version only: that is the one Clavia proposes into and the one edited in
+// place. Comments, the version list and the document menu stay on the request page.
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
+import { isComparisonDoc, isRedlineVersion } from '@/clavia/intake/CompareDialog'
+import EmailWithOutlook from '@/clavia/intake/EmailWithOutlook'
+import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
+import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, useDocumentFiles, wordLabel, type LiveVersion } from '@/clavia/intake/requestDocuments'
+import EmptyState from '@/clavia/shared/EmptyState'
+import { Tip } from '@/clavia/shared/Tip'
+import word from '@/clavia/icons/brand/word.svg'
+import outlook from '@/clavia/icons/brand/outlook.svg'
+import {
+  ENTITY,
+  canEmail,
+  editBlockedBy,
+  failureMessage,
+  isLegalUser,
+  useDocumentVersions,
+  useEmailCreate,
+  useEmailWhatChanged,
+  useIntakeSettings,
+  usePeople,
+  useRefresh,
+  useRequest,
+  useRequestDocuments,
+  useSignedInUser,
+} from '@/data'
+import { restartKey } from '@/data/restartApproval'
+import { requestDocumentHref } from '@/data/proposeEdit'
+
+const DOWN_D = '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/>'
+
+export default function RequestDocumentArtifact({ documentId, requestNumber }: { documentId: string; requestNumber: string }) {
+  const expanded = useArtifactStore((s) => s.expanded)
+  const { close, setExpanded } = useArtifactStore.getState()
+  const navigate = useNavigate()
+  const signedIn = useSignedInUser()
+  const legal = isLegalUser(signedIn.roleIds)
+  const refresh = useRefresh()
+  const people = usePeople()
+  const { data: found, loading, error } = useRequest(requestNumber)
+  const r = found?.[0]
+  const { data: docRows, loading: docsLoading, error: docsError } = useRequestDocuments(r?.id)
+  const { data: versionRows } = useDocumentVersions(docRows)
+  const docs = useMemo(() => readDocuments(docRows ?? [], versionRows ?? []), [docRows, versionRows])
+  const doc = docs.find((d) => d.id === documentId) ?? null
+  const at = doc ? doc.versions.length - 1 : -1
+  const ver: LiveVersion | null = doc && at >= 0 ? (doc.versions[at] as LiveVersion) : null
+  const { download, openWord, busy } = useDocumentFiles()
+  const { data: settingsRows } = useIntakeSettings()
+  const mailFrom = settingsRows?.[0]?.outlook
+  const { whatChanged } = useEmailWhatChanged()
+  const { emailCreate } = useEmailCreate()
+  const [emailing, setEmailing] = useState(false)
+  // opened for a proposal, so its changes are what the panel shows first (Accept and Reject)
+  const [changes, setChanges] = useState(true)
+  const [saveLine, setSaveLine] = useState('')
+  const [unreadable, setUnreadable] = useState(false)
+
+  const cpName = r?.counterparty_info?.name ?? null
+  const title = doc ? shortTitle(doc, cpName) : 'Document'
+  const editWhy =
+    doc && ver
+      ? editBlockedBy({
+          legal,
+          latest: true,
+          artifactId: doc.artifactId,
+          locked: doc.locked,
+        })
+      : null
+  const typesHere = !!doc?.artifactId && !!ver && editWhy === null
+  // not typed into here (outside legal, or locked): the live doc read only, its tracked changes on
+  // show, as the request page shows it outside legal (LB-76 step 1)
+  const readsLive = !typesHere && !signedIn.loading && !!doc?.artifactId && !!ver && !isComparisonDoc(doc) && !isRedlineVersion(ver) && !unreadable
+  const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') && !ver.redline?.length ? ver.url : undefined
+  const goToRequest = () => navigate(requestDocumentHref(requestNumber, documentId))
+
+  // A save that wrote words is kept as the request page keeps it, so opening the request asks
+  // to restart a waiting approval (legal-document.edit-in-place.r.leaving-after-edits-asks-to-
+  // restart-an-approval): this panel cannot ask, so the request page does, on its next opening.
+  const wrote = () => {
+    if (!doc || !ver || !signedIn.userId) return
+    try {
+      window.localStorage.setItem(restartKey(signedIn.userId, { docId: doc.id, version: ver.position ?? at + 1 }), String(Date.now()))
+    } catch {
+      // storage refused: the edit is saved; only the later question is lost
+    }
+  }
+
+  const body = (() => {
+    if (error || docsError) {
+      return <EmptyState size="box" tone="error" title="This document could not be loaded" line={failureMessage(error ?? docsError, 'Try again in a moment.')} />
+    }
+    if (loading || docsLoading || (r && !docRows) || signedIn.loading) return <div className="pbv-gone">Opening…</div>
+    // q.legal-document-chat-edits-panel-document-gone: built as the recommended option
+    if (!r || !doc || !ver) {
+      return (
+        <EmptyState
+          size="box"
+          icon="search"
+          title="This document is no longer on the request"
+          line={r ? `It was removed from ${r.request_key}.` : `There is no request numbered “${requestNumber}”.`}
+          actions={r ? [{ label: `Open ${r.request_key}`, onClick: goToRequest, primary: true }] : undefined}
+        />
+      )
+    }
+    if (typesHere && doc.artifactId) {
+      return (
+        <LiveDocEditor
+          key={`${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+          artifactId={doc.artifactId}
+          documentId={doc.id}
+          docxUrl={docxUrl}
+          onActivity={() => refresh(ENTITY.legalActivity)}
+          onSaveLine={setSaveLine}
+          onWrote={wrote}
+          userId={signedIn.userId}
+          userName={signedIn.name}
+          canResolve={legal}
+          showChanges={changes}
+          onShowChanges={setChanges}
+        />
+      )
+    }
+    if (readsLive && doc.artifactId) {
+      return (
+        <LiveDocEditor
+          key={`ro:${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+          readOnly
+          artifactId={doc.artifactId}
+          documentId={doc.id}
+          docxUrl={docxUrl}
+          userId={signedIn.userId}
+          showChanges={changes}
+          onShowChanges={setChanges}
+          onUnavailable={() => setUnreadable(true)}
+        />
+      )
+    }
+    // a document this panel cannot draw (a comparison, no live doc, a live doc that cannot be
+    // read): the request page draws every kind, so it says why and goes there
+    return (
+      <EmptyState
+        size="box"
+        title={editWhy ?? 'This document is shown on the request page'}
+        actions={[{ label: `Open ${r.request_key}`, onClick: goToRequest, primary: true }]}
+      />
+    )
+  })()
+
+  return (
+    <div className="deck-view" data-kind="request-document" data-banner="false">
+      <header className="deck-top">
+        <div className="deck-top-l">
+          <div className="deck-title">
+            <span className="deck-title-name">{title}</span>
+            {ver && <span className="deck-title-sub">{`${requestNumber} · v${at + 1}`}</span>}
+          </div>
+        </div>
+        <div className="deck-top-actions rqp-bar-r">
+          {typesHere && saveLine && (
+            <span className="rqp-save-line" aria-live="polite">
+              {saveLine}
+            </span>
+          )}
+          {doc && ver && (
+            <>
+              <Tip label="Download">
+                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={busy} onClick={() => download(doc, ver)}>
+                  <Ic d={DOWN_D} />
+                </button>
+              </Tip>
+              {/* the request's assignee or a legal admin only (legal-email.create.r.who-may) */}
+              {r && canEmail(signedIn, r.assignee_user_id) && (
+                <Tip label="Email with Outlook">
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" onClick={() => setEmailing(true)}>
+                    <img src={outlook} alt="" />
+                  </button>
+                </Tip>
+              )}
+              {/* legal only (legal-document.open-in-editor.r.who-may) */}
+              {legal && (
+                <Tip label={pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
+                  <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc, ver)} disabled={busy || pdfComparison(ver)} onClick={() => openWord(doc, ver)}>
+                    <img src={word} alt="" />
+                    <span className="rqp-tool-t">{wordLabel(doc, ver)}</span>
+                  </button>
+                </Tip>
+              )}
+            </>
+          )}
+          <Tip label={`Open ${requestNumber}`}>
+            <Link className="rqp-tool" to={requestDocumentHref(requestNumber, documentId)}>
+              {`Open ${requestNumber}`}
+            </Link>
+          </Tip>
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={() => setExpanded(!expanded)}>
+            <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
+          </button>
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={close}>
+            <Ic d={CLOSE_D} />
+          </button>
+        </div>
+      </header>
+      <div className="rqp-right lb-rqdoc">
+        <div className="rqp-docbody">
+          <div className="rqp-scroll">
+            {editWhy && (typesHere || readsLive) && (
+              <div className="rqp-live-bar is-ro" role="note">
+                <span>{editWhy}</span>
+              </div>
+            )}
+            {body}
+          </div>
+        </div>
+      </div>
+      {emailing && doc && r && (
+        <EmailWithOutlook
+          docs={docs}
+          docId={doc.id}
+          at={at}
+          // the draft goes to the workspace's one Outlook mailbox, as on the request page
+          from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
+          cpName={cpName}
+          requestKey={r.request_key}
+          shortTitle={(d) => shortTitle(d, cpName)}
+          whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
+          create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}
+          onDone={(say) => {
+            toast.success(say)
+            refresh(ENTITY.legalActivity)
+          }}
+          onClose={() => setEmailing(false)}
+        />
+      )}
+    </div>
+  )
+}
