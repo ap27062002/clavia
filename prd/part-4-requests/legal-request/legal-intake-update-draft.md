@@ -914,6 +914,19 @@ a defect for the developers rather than a choice for the product owner. The ques
 request stores sit on [00-about.md](00-about.md).
 
 ```question
+id: q.legal-request-the-submit-with-ai-greeting-goes
+blocks: [screen.intake-list.new-with-ai]
+ask: In Submit with AI, Clavia's written greeting ("Tell me what you need from legal, in your own words…") stays as the first message after the person sends; the suggestions and their box go. LB-475 asked for it to stay, to match the prototype. Should it stay?
+options: [keep the greeting at the top, and only the suggestions and their box go (recommended); remove the greeting after the first message too, which undoes LB-475]
+recommended: keep the greeting at the top, and only the suggestions and their box go
+default_if_no_answer: keep the greeting at the top, and only the suggestions and their box go
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the second option, not the recommended one — pm:answers.md "Remove the greeting after the first message too. This undoes LB-475. It is a one-line change." Carried by screen.intake-list.new-with-ai under dec.2026-11-06.submit-with-ai-greeting-goes-after-the-first-message
+```
+
+```question
 id: q.legal-request-update-draft-same-time
 blocks: [legal-request.legal-intake-update-draft.k.same-time]
 ask: `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen?

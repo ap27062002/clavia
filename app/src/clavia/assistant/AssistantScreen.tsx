@@ -7,7 +7,8 @@
 // message, which is not the prototype's opening. So until the person sends something, this
 // screen draws the opening itself and keeps the copilot mounted but hidden: its sendMessage
 // works only once `<CopilotChat />` has mounted. The first message, typed or picked, goes
-// through the copilot, and from then on the copilot's own thread is shown.
+// through the copilot, and from then on the copilot's own thread is shown. The greeting goes
+// with the opening and does not come back in the thread (LB-485, Apoorva Ankit's answer).
 //
 // The request card is the Shell's artifact panel (ChatRequestArtifact), outside the copilot's
 // provider; assistantBridge carries the chat id, a send function and a reply counter to it.
@@ -26,7 +27,6 @@ import { useFoldedRail } from '@/clavia/railStore'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT, CLAVIA_REPLY_ACTIONS } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
-import RequestGreeting from '@/clavia/assistant/RequestGreeting'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
@@ -324,8 +324,6 @@ export default function AssistantScreen({ chatId }: {
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
-          {/* the greeting the opening showed stays first in the thread (LB-475) */}
-          <RequestGreeting root={chatBox} text={GREETING} />
           <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} />
           <RequestChatCard root={chatBox} />
