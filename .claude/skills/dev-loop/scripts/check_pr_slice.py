@@ -8,8 +8,9 @@ does slice work must show it. Slice work is a change to `<backend>/`, `<frontend
 in `tests/automations/`, or a gap row closed in `<work>/gaps/gaps.json`. The last two count because
 a fix made straight on the tenant changes no exported file: PR #1298 of the first app changed only
 a test file and gaps.json. A gap list change that closes no open row, such as a review adding new
-rows, is not slice work. When the list on the base cannot be read, any change to it counts. Such a
-PR must:
+rows, is not slice work. Neither is a row lead-loop's close_done.py closed: its ticket's own PR did
+the work, and the row's reason says so ("fixed: <ticket key> (<date>)"). When the list on the base
+cannot be read, any change to it counts. Such a PR must:
   1. name each slice it serves (`slice.<thing>-<slug>`, in "Book ids"),
   2. tick exactly one path, `- [x] short` or `- [x] full` (one PR is never mixed: batch_plan.py),
   3. commit, in `<work>/slices/<slice-id>/`, the files that path writes (size_slice.FILES_BY_PATH),
@@ -47,6 +48,7 @@ TICK = re.compile(r"^\s*[-*]\s*\[[xX]\]\s*\**\s*(short|full)\b", re.I | re.M)
 CODE_FOLDERS = ("backend", "frontend")
 TESTS_FOLDER = "tests/automations/"
 OPEN_STATUSES = ("candidate", "confirmed")
+CLOSED_BY_TICKET = re.compile(r"^fixed: [A-Z][A-Z0-9]*-\d+ \(\d{4}-\d{2}-\d{2}\)$")
 
 HOW = ("Add this to the PR description, with one box ticked:\n"
        "  ## Slice path\n"
@@ -55,14 +57,20 @@ HOW = ("Add this to the PR description, with one box ticked:\n"
 
 
 def closes_a_gap_row(gaps, base):
-    """True when a row open on `base` is closed or gone in the working copy of `gaps`, or when either list cannot be read."""
+    """True when a row open on `base` is closed or gone in the working copy of `gaps`, other than by close_done.py, or when either list cannot be read."""
     try:
         start = subprocess.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         before = subprocess.run(["git", "show", f"{start}:{gaps}"], capture_output=True, text=True, check=True).stdout
         old_rows = json.loads(before)["rows"]
         with open(gaps, encoding="utf-8") as fh:
-            new_status = {r["id"]: r.get("status") for r in json.load(fh)["rows"]}
-        return any(r.get("status") in OPEN_STATUSES and new_status.get(r["id"]) not in OPEN_STATUSES for r in old_rows)
+            new_rows = {r["id"]: r for r in json.load(fh)["rows"]}
+        for row in old_rows:
+            new = new_rows.get(row["id"])
+            if row.get("status") not in OPEN_STATUSES:
+                continue
+            if new is None or (new.get("status") not in OPEN_STATUSES and not CLOSED_BY_TICKET.match(new.get("reason") or "")):
+                return True
+        return False
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
         return True
 
