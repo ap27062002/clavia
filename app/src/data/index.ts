@@ -136,3 +136,4 @@ export {
 } from '@/lib/data'
 export type { StorageBinding, UseDataResult, WriteOptions } from '@/lib/data'
 export * from './liveDoc'
+export * from './liveSync'

@@ -706,6 +706,8 @@ export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
   const people = usePeople()
+  // a platform user id's name, for the names on the paragraphs of an open document (LB-507)
+  const nameOf = useCallback((userId: string) => personName(people, userId), [people])
   // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
@@ -3189,10 +3191,10 @@ export default function RequestPage() {
                   />
                 ) : typesHere && doc.artifactId ? (
                   <LiveDocEditor
-                    // a new version (an upload) or Word's text landing (no new version since LB-493,
-                    // so `wordMark` moves instead) replaces the live doc's words: the editor is drawn
-                    // again from them; unsaved typing is sent as the old one closes
-                    key={`${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+                    // a new version (an upload) replaces the live doc's words: the editor is drawn again
+                    // from them, and unsaved typing is sent as the old one closes. Word's text landing
+                    // is not in the key (LB-507): it reaches the open page paragraph by paragraph
+                    key={`${doc.id}:${doc.versions.length}`}
                     artifactId={doc.artifactId}
                     documentId={doc.id}
                     docxUrl={docxUrl}
@@ -3210,10 +3212,13 @@ export default function RequestPage() {
                       if (on) setCmtPane(false)
                     }}
                     changesSlot={chgSlot}
+                    wordClashes={doc.wordClashes}
+                    nameOf={nameOf}
+                    onRemoteChange={() => refresh(ENTITY.legalDocument)}
                   />
                 ) : readsLive && doc.artifactId ? (
                   <LiveDocEditor
-                    key={`ro:${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+                    key={`ro:${doc.id}:${doc.versions.length}`}
                     readOnly
                     artifactId={doc.artifactId}
                     documentId={doc.id}

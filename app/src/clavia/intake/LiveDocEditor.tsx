@@ -16,8 +16,24 @@
 //
 // The markdown is tenant data: `blockToHtml` escapes everything it does not turn into one of a
 // handful of tags, so a document cannot put script or markup of its own on the page.
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { isConflict, readOutline, useDocApi, useRecordEdit } from '@/data'
+import { Fragment, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { isConflict, readOutline, useDocApi, usePresence, useRecordEdit, useWordClash, NOT_CONNECTED } from '@/data'
+import {
+  clashLine,
+  namesByBlock,
+  nextSyncDelay,
+  planRemote,
+  presenceParameters,
+  readBlocks,
+  readClashes,
+  readOthers,
+  readSince,
+  revisionAfter,
+  PRESENCE_TAB,
+  SYNC_EVERY_MS,
+  type Presence,
+  type WordClash,
+} from '@/data/liveSync'
 import {
   blockToHtml,
   elementToMd,
@@ -214,6 +230,9 @@ export default function LiveDocEditor({
   showChanges: showChangesProp,
   onShowChanges,
   changesSlot,
+  wordClashes,
+  nameOf,
+  onRemoteChange,
 }: {
   artifactId: string
   /** the legal_document row: who last edited it, and its Activity line, are recorded on it */
@@ -250,6 +269,12 @@ export default function LiveDocEditor({
    * to draw the list beside the page inside the editor.
    */
   changesSlot?: HTMLElement | null
+  /** paragraphs Word and the page both changed (`editorFile.clashes`): settled on the paragraph, by legal */
+  wordClashes?: WordClash[]
+  /** a platform user id's name in this app, or null (`personName`) */
+  nameOf?: (userId: string) => string | null
+  /** the sync took someone else's change: the document row is read again (its clashes, its Word line) */
+  onRemoteChange?: () => void
 }) {
   const { callDoc } = useDocApi()
   const { recordEdit } = useRecordEdit()
@@ -295,6 +320,20 @@ export default function LiveDocEditor({
   const emptyAtDraw = useRef<Set<string>>(new Set())
   const unavailable = useRef(readOnly ? onUnavailable : undefined)
   unavailable.current = readOnly ? onUnavailable : undefined
+  // ── in step with everyone else (LB-507) ──
+  // blocks someone else changed that this page has not taken yet: typed into here, the caret in
+  // them, or held in a clash; read again on every round until they can be
+  const pending = useRef<Set<string>>(new Set())
+  // blocks to take as they are now even with the caret in them (Use Word's)
+  const force = useRef<Set<string>>(new Set())
+  // the service could not say which blocks moved: the page is read again once nothing is unsaved
+  const needFull = useRef(false)
+  // where the caret was before a quiet reload, put back once the page is drawn again
+  const caretAfterDraw = useRef(-1)
+  const remoteChange = useRef(onRemoteChange)
+  remoteChange.current = onRemoteChange
+  // the notes on paragraphs (a change from Word, who else is there) are placed again on this
+  const [marksAt, setMarksAt] = useState(0)
 
   // the toolbar's state (LB-76 step 1)
   const [tracking, setTracking] = useState(readTracking)
@@ -359,8 +398,13 @@ export default function LiveDocEditor({
     [artifactId, callDoc],
   )
 
-  const reload = useCallback(async () => {
-    setLoad({ k: 'loading' })
+  /**
+   * Reads the whole document and draws it again. `quiet` (a sync that cannot say which paragraphs
+   * moved): the page stays up while it reads, and a failure is the sync's to retry, not a failure
+   * line over the page, and it draws nothing (false) when the person typed while it read.
+   */
+  const reload = useCallback(async (quiet = false): Promise<boolean> => {
+    if (!quiet) setLoad({ k: 'loading' })
     try {
       await leaving.get(artifactId)?.catch(() => undefined)
       const [full, outlineBody, paras] = await Promise.all([
@@ -372,6 +416,8 @@ export default function LiveDocEditor({
       const blocks = readFullDoc(full)
       const outline = readOutline(outlineBody)
       if (!blocks || !outline) throw new Error('The document service answered something that is not a document.')
+      // typed into, or saving, while it read: those words are never drawn over
+      if (quiet && (dirty.current || saving.current || held.current.size)) return false
       const hashes = new Map(outline.blocks.map((b) => [b.id, b.hash]))
       revision.current = outline.revision
       const kinds = new Map(outline.blocks.map((b) => [b.id, { type: b.type, text: b.text, level: b.level }]))
@@ -380,16 +426,20 @@ export default function LiveDocEditor({
       base.current = blocks.map((b) => ({ id: b.id, hash: hashes.get(b.id) ?? '', md: '' }))
       held.current = new Set()
       gone.current = new Set()
+      pending.current = new Set()
       dirty.current = false
       stale.current = false
       hist.current = { undo: [], redo: [], at: 0, kind: '' }
       syncSteps()
       setEpoch((n) => n + 1)
       setLoad({ k: 'ready' })
+      return true
     } catch (failure) {
+      if (quiet) throw failure
       setLoad({ k: 'failed', why: failureMessage(failure, 'The document could not be read.') })
       // a reader who only reads it is shown the Word file instead of a failure
       unavailable.current?.()
+      return false
     }
   }, [artifactId, callDoc])
 
@@ -410,6 +460,12 @@ export default function LiveDocEditor({
     // the blocks drawn empty (spacer lines in the Word file): Accept all and Reject all keep these
     emptyAtDraw.current = new Set(page.flatMap((p) => (p.id && !p.md ? [p.id] : [])))
     setChanges(pageChanges(el))
+    if (caretAfterDraw.current >= 0) {
+      el.focus({ preventScroll: true })
+      placeCaret(el, caretAfterDraw.current)
+      caretAfterDraw.current = -1
+    }
+    setMarksAt((n) => n + 1)
   }, [epoch, load.k])
 
   const saveNow = useRef<() => Promise<boolean>>(async () => true)
@@ -616,6 +672,288 @@ export default function LiveDocEditor({
     }
   }, [])
 
+  /** The id of the block the caret is in, or undefined when the caret is not in the page. */
+  const caretBlock = useCallback((): string | undefined => {
+    const el = root.current
+    const sel = window.getSelection()
+    if (!el || !sel?.rangeCount) return undefined
+    let n: Node | null = sel.getRangeAt(0).startContainer
+    if (!el.contains(n)) return undefined
+    while (n && n.parentNode !== el) n = n.parentNode
+    return n instanceof HTMLElement ? n.dataset.id || undefined : undefined
+  }, [])
+
+  /**
+   * One round of keeping the page in step (LB-507, legal-document.edit-in-place.r.others-saved-words-reach-the-page):
+   * what changed since this page's revision is read, and each changed paragraph the person is not
+   * in, and has not typed into, takes its new words in place (`planRemote`). Nothing is redrawn
+   * around the caret. A round that meets a save, or a page drawn again, under it stops and
+   * leaves its work to the next round.
+   */
+  const syncRound = useCallback(async (): Promise<void> => {
+    const el = root.current
+    if (!el || lostNow.current || saving.current || stale.current) return
+    const from = revision.current
+    // the page or a save moved while the calls ran: this round's answer is old
+    const moved = () => saving.current !== null || root.current !== el || revision.current !== from
+    if (needFull.current) {
+      // never over unsaved words or a clash the reader has not settled
+      if (held.current.size || dirty.current) return
+      caretAfterDraw.current = document.activeElement === el ? caretOf(el) : -1
+      let drew = false
+      try {
+        drew = await reload(true)
+      } finally {
+        if (!drew) caretAfterDraw.current = -1
+      }
+      if (!drew) return
+      needFull.current = false
+      remoteChange.current?.()
+      return
+    }
+    const since = readSince(await callDoc({ method: 'GET', path: `/api/doc/${artifactId}?sinceRev=${from}` }))
+    if (!since) throw new Error('The document service answered something that is not a document.')
+    if (moved()) return
+    if (since.full) {
+      needFull.current = true
+      return syncRound()
+    }
+    const removed = new Set(since.removed)
+    const want = [...new Set([...since.changed, ...pending.current])].filter((id) => !removed.has(id))
+    if (!want.length && !removed.size) {
+      revision.current = Math.max(revision.current, since.revision)
+      return
+    }
+    // the answer carries each changed block whole; only bare ids (and blocks still waiting from
+    // a round whose answer did not carry them) are read
+    const carried = new Map(since.blocks.map((b) => [b.id, b]))
+    const toRead = want.filter((id) => !carried.has(id))
+    const fetched = toRead.length
+      ? readBlocks(await callDoc({ method: 'POST', path: `/api/doc/${artifactId}/read`, body: { mode: 'blocks', ids: toRead } }))
+      : []
+    if (!fetched) throw new Error('The document service answered something that is not a document.')
+    const read = [...want.flatMap((id) => (carried.has(id) ? [carried.get(id)!] : [])), ...fetched]
+    // a block still waiting from an earlier round that the service no longer has was removed then
+    const got = new Set(read.map((b) => b.id))
+    for (const id of toRead) if (pending.current.has(id) && !got.has(id)) removed.add(id)
+    const known = new Set(base.current.map((b) => b.id))
+    const order = read.some((b) => !known.has(b.id))
+      ? (readOutline(await callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }))?.blocks.map((b) => b.id) ?? [])
+      : []
+    if (moved()) return
+    const { els, page } = readPage(el)
+    const plan = planRemote(
+      {
+        els: page.flatMap((p) => (p.id ? [{ id: p.id, md: p.md }] : [])),
+        base: new Map(base.current.map((b) => [b.id, { hash: b.hash, md: b.md }])),
+        caretId: caretBlock(),
+        held: held.current,
+        force: force.current,
+      },
+      read,
+      [...removed],
+      order,
+    )
+    const elOf = new Map(els.flatMap((e) => (e.dataset.id ? [[e.dataset.id, e] as const] : [])))
+    const caretWas = caretBlock()
+    const make = (id: string, md: string): HTMLElement | null => {
+      // `blockToHtml` escapes the tenant's words: only its own handful of tags reach the page
+      const t = document.createElement('template')
+      t.innerHTML = blockToHtml(id, md)
+      return t.content.childElementCount === 1 ? (t.content.firstElementChild as HTMLElement) : null
+    }
+    const setBase = (id: string, hash: string, md: string) => {
+      base.current = [...base.current.filter((b) => b.id !== id), { id, hash, md }]
+    }
+    let took = 0
+    // a change the page could not put down: the revision stays, so the next round names it again
+    let missed = 0
+    for (const b of plan.replace) {
+      const old = elOf.get(b.id)
+      const next = make(b.id, b.content)
+      if (!old || !next) {
+        missed++
+        continue
+      }
+      old.replaceWith(next)
+      setBase(b.id, b.hash, elementToMd(next as unknown as MiniNode))
+      if (b.id === caretWas) setCaret(next, 0)
+      took++
+    }
+    for (const b of plan.insert) {
+      const next = make(b.id, b.content)
+      if (!next) {
+        missed++
+        continue
+      }
+      const prev: HTMLElement | null = b.after ? el.querySelector<HTMLElement>(`:scope > [data-id="${CSS.escape(b.after)}"]`) : null
+      if (prev) prev.after(next)
+      else if (b.after) {
+        missed++
+        continue
+      } else el.prepend(next)
+      setBase(b.id, b.hash, elementToMd(next as unknown as MiniNode))
+      took++
+    }
+    for (const id of plan.remove) {
+      elOf.get(id)?.remove()
+      base.current = base.current.filter((b) => b.id !== id)
+      took++
+    }
+    pending.current = new Set(plan.pending)
+    force.current = new Set([...force.current].filter((id) => plan.pending.includes(id)))
+    revision.current = revisionAfter(revision.current, since.revision, plan, missed)
+    if (!took) return
+    // an undo step from before holds the old words of a paragraph someone else changed: putting
+    // it back would quietly write over theirs, so the history starts again here
+    hist.current = { undo: [], redo: [], at: 0, kind: '' }
+    syncSteps()
+    setChanges(pageChanges(el))
+    setMarksAt((n) => n + 1)
+    remoteChange.current?.()
+  }, [artifactId, callDoc, caretBlock, reload, syncSteps])
+  const syncNow = useRef(syncRound)
+  syncNow.current = syncRound
+
+  // ── who else is in which paragraph (LB-507, legal-document.edit-in-place.r.names-on-paragraphs) ──
+  const { tell, connected: presenceOn } = usePresence()
+  const [others, setOthers] = useState<Presence[]>([])
+  // the paragraph this tab told Presence last; undefined before the first call
+  const toldBlock = useRef<string | undefined>(undefined)
+  const presenceFails = useRef({ n: 0, next: 0 })
+  const hereRound = useCallback(async () => {
+    if (readOnly || !presenceOn) return
+    const f = presenceFails.current
+    if (Date.now() < f.next) return
+    const blockId = caretBlock() ?? ''
+    try {
+      const res = await tell(presenceParameters({ documentId, tab: PRESENCE_TAB, op: 'here', blockId, last: toldBlock.current }))
+      toldBlock.current = blockId
+      presenceFails.current = { n: 0, next: 0 }
+      setOthers(readOthers(res.others))
+    } catch {
+      // names that can no longer be read are not shown as if they were still true
+      presenceFails.current = { n: f.n + 1, next: Date.now() + nextSyncDelay(f.n + 1) }
+      setOthers([])
+    }
+  }, [caretBlock, documentId, presenceOn, readOnly, tell])
+  const hereNow = useRef(hereRound)
+  hereNow.current = hereRound
+  // closing the editor says so, so the name leaves the paragraph at once rather than in 15 seconds
+  const leaveNow = useRef(() => undefined as void)
+  leaveNow.current = () => {
+    if (readOnly || !presenceOn || toldBlock.current === undefined) return
+    const blockId = toldBlock.current
+    toldBlock.current = undefined
+    void tell(presenceParameters({ documentId, tab: PRESENCE_TAB, op: 'leave', blockId })).catch(() => undefined)
+  }
+
+  // Every ~5 seconds while the tab is in view, and at once when it comes back into view: one
+  // sync round and one Presence call. Failures wait longer each time (up to a minute); a hidden
+  // tab makes no calls, and closing the editor stops them.
+  const ready = load.k === 'ready'
+  useEffect(() => {
+    if (!ready) return
+    let stop = false
+    let running = false
+    let fails = 0
+    let timer: number | undefined
+    const later = (ms: number) => {
+      window.clearTimeout(timer)
+      if (!stop && !document.hidden) timer = window.setTimeout(() => void round(), ms)
+    }
+    const round = async () => {
+      if (stop || running || document.hidden) return
+      running = true
+      const [sync] = await Promise.allSettled([syncNow.current(), hereNow.current()])
+      running = false
+      fails = sync.status === 'rejected' ? fails + 1 : 0
+      later(fails ? nextSyncDelay(fails) : SYNC_EVERY_MS)
+    }
+    const onView = () => {
+      if (document.hidden) window.clearTimeout(timer)
+      else void round()
+    }
+    later(SYNC_EVERY_MS)
+    void hereNow.current()
+    document.addEventListener('visibilitychange', onView)
+    return () => {
+      stop = true
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onView)
+      leaveNow.current()
+    }
+  }, [ready])
+
+  // ── a paragraph Word changed too (LB-507, legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it) ──
+  const { settle, connected: clashOn } = useWordClash()
+  // the clashes as the last Use Word's / Keep this answered them, until the document row is read again
+  const [settled, setSettled] = useState<{ from: WordClash[] | undefined; list: WordClash[] } | null>(null)
+  const clashList = settled && settled.from === wordClashes ? settled.list : (wordClashes ?? [])
+  const [settling, setSettling] = useState<string | null>(null)
+  const settleClash = async (c: WordClash, keep: 'word' | 'page') => {
+    if (settling) return
+    if (!clashOn) {
+      toast.error(NOT_CONNECTED)
+      return
+    }
+    setSettling(c.blockId)
+    try {
+      // what is typed is saved first, so the choice is made on the words as they stand
+      if (!(await flush())) return
+      const res = await settle(documentId, c.blockId, keep)
+      setSettled({ from: wordClashes, list: readClashes(res.clashes) })
+      if (keep === 'word') {
+        force.current.add(c.blockId)
+        pending.current.add(c.blockId)
+        await syncNow.current().catch(() => undefined)
+      }
+      remoteChange.current?.()
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'The paragraph could not be settled.'))
+    } finally {
+      setSettling(null)
+    }
+  }
+
+  // where each note sits: beside its paragraph, read off the page after it is drawn or changes
+  const wrapRef = useRef<HTMLDivElement | null>(null)
+  const names = namesByBlock(others, userId, nameOf ?? (() => null))
+  const showClashes = !readOnly && canResolve ? clashList : []
+  const [marks, setMarks] = useState<{ id: string; top: number; height: number; left: number; width: number }[]>([])
+  const markIds = [...new Set([...showClashes.map((c) => c.blockId), ...names.keys()])].sort().join('\u0000')
+  useLayoutEffect(() => {
+    const el = root.current
+    const wrap = wrapRef.current
+    if (!el || !wrap || !ready || !markIds) {
+      setMarks((m) => (m.length ? [] : m))
+      return
+    }
+    const w = wrap.getBoundingClientRect()
+    const next = markIds.split('\u0000').flatMap((id) => {
+      const p = el.querySelector(`:scope > [data-id="${CSS.escape(id)}"]`)
+      if (!p) return []
+      const r = p.getBoundingClientRect()
+      return [{ id, top: r.top - w.top, height: r.height, left: r.left - w.left, width: r.width }]
+    })
+    setMarks(next)
+  }, [markIds, marksAt, ready, clean])
+  // typing and the window's width move the paragraphs: the notes follow, once a frame
+  const markFrame = useRef(0)
+  const placeMarks = useCallback(() => {
+    window.cancelAnimationFrame(markFrame.current)
+    markFrame.current = window.requestAnimationFrame(() => setMarksAt((n) => n + 1))
+  }, [])
+  const placeMarksNow = useRef(placeMarks)
+  placeMarksNow.current = markIds ? placeMarks : () => undefined
+  useEffect(() => {
+    const el = root.current
+    if (!el || !ready || !markIds) return
+    const ro = new ResizeObserver(() => placeMarksNow.current())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ready, markIds])
+
   // the Show changes list, read again once per frame while it is open
   const listFrame = useRef(0)
   const relist = useCallback(() => {
@@ -633,6 +971,7 @@ export default function LiveDocEditor({
     timer.current = window.setTimeout(() => void save(), SAVE_AFTER_MS)
     setStatus((s) => (s.k === 'conflict' ? s : { k: 'idle' }))
     relist()
+    placeMarksNow.current()
   }
   const changedNow = useRef(changed)
   changedNow.current = changed
@@ -1120,7 +1459,6 @@ export default function LiveDocEditor({
     void flush()
   }
 
-  const ready = load.k === 'ready'
   const panel = (
     <ChangesPanel
       changes={changes}
@@ -1133,7 +1471,7 @@ export default function LiveDocEditor({
     />
   )
   return (
-    <div className="rqp-live-wrap">
+    <div className="rqp-live-wrap" ref={wrapRef}>
       {ready && (
         <DocToolbar
           readOnly={readOnly}
@@ -1254,6 +1592,42 @@ export default function LiveDocEditor({
         )}
         {showChanges && ready && changesSlot && createPortal(panel, changesSlot)}
       </div>
+      {/* room above a paragraph Word changed too, for its note; the page's own markup is not touched */}
+      {showClashes.length > 0 && ready && (
+        <style>
+          {showClashes
+            .map((c) => `.rqp-live > [data-id="${CSS.escape(c.blockId)}"] { margin-top: 44px; box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }`)
+            .join('\n')}
+        </style>
+      )}
+      {marks.length > 0 && (
+        <div className="rqp-live-marks">
+          {marks.map((m) => {
+            const c = showClashes.find((x) => x.blockId === m.id)
+            const who = names.get(m.id)
+            return (
+              <Fragment key={m.id}>
+                {who && (
+                  <div className="rqp-live-here" style={{ top: m.top, left: m.left - 64, height: m.height }} title={who.join(', ')}>
+                    <span>{who.join(', ')}</span>
+                  </div>
+                )}
+                {c && (
+                  <div className="rqp-live-word" role="group" aria-label={clashLine(c, nameOf ?? (() => null))} style={{ top: m.top - 38, left: m.left, width: m.width }}>
+                    <span>{clashLine(c, nameOf ?? (() => null))}</span>
+                    <button className="mx-link" type="button" disabled={!!settling} onMouseDown={(e) => e.preventDefault()} onClick={() => void settleClash(c, 'word')}>
+                      Use Word's
+                    </button>
+                    <button className="mx-link" type="button" disabled={!!settling} onMouseDown={(e) => e.preventDefault()} onClick={() => void settleClash(c, 'page')}>
+                      Keep this
+                    </button>
+                  </div>
+                )}
+              </Fragment>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

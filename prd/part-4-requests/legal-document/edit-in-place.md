@@ -300,18 +300,101 @@ sources:
   - pm:answers.md "While someone has the document open in Word it may also be typed into on the request page"
 ```
 
-**The lock half is closed; the merge half is open.** Until LB-507 the app enforced the old
-read-only state: while a Word session was open, a legal reader lost the editor and saw the
-version's uploaded file instead, so the document looked gone on coming back from Word (Apoorva
-Ankit, LB-507: "Document editor disappears after navigating back from word"). The page's edit gate
-no longer counts a Word session (`fe:data/liveDoc.ts "A Word session is not a reason: the page and Word edit at once"`),
-so the editor stays and the row keeps its "Editing in Word since … by …" line; that closed
-`f.2026-11-05-page-still-read-only-while-in-word` in `prd-work/findings.md`. The merge is not
-built: Word's text, when it lands, still replaces the live doc, and words typed here since the
-Word file was last in step are kept as "v<n> with edits" rather than merged
-(`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`). How the merge resolves a paragraph the
-Word copy and the app's typing both touched she did not say: the per-paragraph clash offer is the
-natural shape, and the mechanics are the developers' (q.legal-document-edit-in-place-while-in-word's answer).
+**Both halves are built.** Until LB-507 the app enforced the old read-only state: while a Word
+session was open, a legal reader lost the editor and saw the version's uploaded file instead, so
+the document looked gone on coming back from Word (Apoorva Ankit, LB-507: "Document editor
+disappears after navigating back from word"). The page's edit gate no longer counts a Word session
+(`fe:data/liveDoc.ts "A Word session is not a reason: the page and Word edit at once"`), so the
+editor stays and the row keeps its "Editing in Word since … by …" line; that closed
+`f.2026-11-05-page-still-read-only-while-in-word` in `prd-work/findings.md`. Since LB-507's
+backend (#406, orbit 2026-11-06) Word's text is merged into the live doc paragraph by paragraph
+(`Legal Document | Add`, `backend/docs/automations/legal-document-word-merge.md`): the page's own
+edits stay, and a paragraph both sides changed waits as a clash on `editorFile.clashes`
+(legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it). The open page takes
+the merged paragraphs in place within seconds and is no longer drawn again when Word's text lands
+(legal-document.edit-in-place.r.others-saved-words-reach-the-page), which closed
+`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`. A Word session opened before LB-493 has
+no starting revision, so its text still replaces the live doc as before.
+
+#### legal-document.edit-in-place.r.others-saved-words-reach-the-page · Other people's saved words and Word's merged text reach the open page within seconds
+**While** a document is open on the request page and its browser tab is in view, **the system shall** about every 5 seconds take in each paragraph someone else saved since (another person on the page, Clavia, or Word's text merged in) where it stands, without drawing the page again; it **shall not** write over the paragraph the reader's caret is in, nor one they typed into and have not saved: those keep the reader's words, and their save then meets the clash of legal-document.edit-in-place.r.a-clash-asks-whose-words-stay. When the service cannot say which paragraphs moved, the page **shall** be read again whole, keeping the caret, once nothing typed is unsaved.
+
+```rule
+id: legal-document.edit-in-place.r.others-saved-words-reach-the-page
+ears: state
+uses: [legal-document.f.artifact-id, legal-document.f.editor-file]
+cases: [same-time, changed-while-open, call-fails]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.edit-in-place.x.roger-sees-anas-clause-arrive]
+proofs: []
+sources:
+  - pm:answers.md "Recommended: this plus names on paragraphs."
+  - pm:answers.md "Inside the app, other people's saved changes will show within a few seconds."
+  - fe:data/liveSync.ts "export const SYNC_EVERY_MS = 5000"
+  - fe:data/liveSync.ts "export function planRemote(page: SyncPage, read: ReadBlock[], removed: string[], order: string[] = []): RemotePlan {"
+  - fe:clavia/intake/RequestPage.tsx "key={`${doc.id}:${doc.versions.length}`}"
+```
+
+A tab out of view asks nothing and catches up at once when it comes back. A round that fails waits
+twice as long before the next, up to a minute. Undo starts again after someone else's paragraph
+lands, so an undo never puts back words over theirs.
+
+#### legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it · A paragraph Word and the page both changed is settled on that paragraph
+**When** Word's text is merged into a document and a paragraph was changed both in Word and on the page, **the system shall** keep the page's words and show, on that paragraph, "Changed in Word by <name>" with Use Word's (Word's words go on the paragraph, or it is taken out when Word took it out) and Keep this (the page's words stay); the choice is saved through `Legal Document | Word Clash`, and the line goes once it is made. Only the legal side sees the line and may choose.
+
+```rule
+id: legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it
+ears: event
+uses: [legal-document.f.editor-file]
+cases: [same-time, who-may, call-fails]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.edit-in-place.x.word-and-ana-change-the-term-clause]
+proofs: []
+sources:
+  - pm:answers.md "when two people change the same paragraph the page asks whose words stay"
+  - pm:request-2026-11-05-concurrent-editing.md "The alternative on the table is both-at-once with the Word copy merged back"
+  - fe:data/liveSync.ts "return by ? `Changed in Word by ${by}` : 'Changed in Word'"
+  - fe:clavia/intake/LiveDocEditor.tsx "Use Word's"
+  - fe:clavia/intake/LiveDocEditor.tsx "Keep this"
+```
+
+The words of the line and its two choices are the backend's spec on LB-507 (Naman Kumar); the PM
+confirmed the behaviour. The automation refuses a reader outside legal, a locked or signed
+document, and a paragraph typed into a moment ago ("Someone changed this paragraph a moment ago.
+Look at it again, then choose."), and the line stays. Until the automation has a data source in the
+app, both choices say "This is not connected in this app yet."
+
+#### legal-document.edit-in-place.r.names-on-paragraphs · Each paragraph shows who else is editing it
+**While** two or more of the legal side have the same document open on the request page, **the system shall** show beside each paragraph the names of the others whose cursor is in it, and **shall** take a name away when that person moves on, closes the document, or stops being seen for 15 seconds. The reader's own name is never shown, nor a person the app has no name for. Only the legal side is counted and sees the names.
+
+```rule
+id: legal-document.edit-in-place.r.names-on-paragraphs
+ears: state
+uses: [legal-document.f.artifact-id]
+cases: [same-time, who-may, call-fails]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.edit-in-place.x.ana-sees-roger-in-the-term-clause]
+proofs: []
+sources:
+  - pm:answers.md "Recommended: this plus names on paragraphs."
+  - fe:data/liveSync.ts "export function namesByBlock(others: Presence[], me: string | undefined, nameOf: (userId: string) => string | null): Map<string, string[]> {"
+  - fe:clavia/intake/LiveDocEditor.tsx "op: 'leave'"
+  - be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json "15 s per session"
+```
+
+Who is where comes from `Legal Document | Presence` (`backend/docs/automations/legal-document-presence.md`),
+called on the same 5-second round with the paragraph the cursor is in, and with `leave` when the
+editor closes. When it cannot be read, no names are shown. Live typing with other people's cursors
+is not built (pm:answers.md "Live typing with cursors (like Google Docs) is not planned.").
 
 #### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
 **When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" in the version menu and **shall** open, read only, as "v<n> with edits". Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
@@ -585,8 +668,55 @@ when: Ana opens it on the request page and fixes the notice period while Roger r
 then:
   - Ana types into the page as she would with no Word session open, and her words save as usual
   - when Roger's Word copy comes back, it is merged with what Ana typed; had both changed one paragraph, Ana would be offered Use theirs or Keep mine on it
-  - today Ana's typing saves and the editor stays while Roger's session is open (LB-507); the merge is not built, so Roger's copy replaces the live doc when it comes back and Ana's words are kept as "v<n> with edits", which is the open gap and not the rule
+  - Ana's typing saves and the editor stays while Roger's session is open (LB-507), and Roger's term clause reaches her open page within seconds of being merged, with no redraw
   - read back: the request page, reopened after Roger's copy comes back, shows one document carrying both Ana's notice period and Roger's term clause
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.roger-sees-anas-clause-arrive
+rules: [legal-document.edit-in-place.r.others-saved-words-reach-the-page]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Ana and Roger both have the Northwind NDA's newest version open on the request page
+  - Roger's caret is in the notices clause, where he is typing
+when: Ana changes the term clause to "three years", and it saves
+then:
+  - within about 5 seconds Roger's page shows "three years" in the term clause, and his caret and his words in the notices clause are untouched
+  - had Ana changed the notices clause instead, Roger's words there would stay, and his save would offer Use theirs or Keep mine
+  - read back: Roger reloads the page, and the term clause reads "three years"
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.word-and-ana-change-the-term-clause
+rules: [legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Roger has the Northwind NDA open in Word and changes the term clause to "eighteen months"
+  - Ana changes the same clause to "three years" on the request page, and it saves
+when: Roger's Word text is merged
+then:
+  - the term clause keeps "three years", and shows "Changed in Word by Roger" with Use Word's and Keep this
+  - Use Word's puts "eighteen months" on the clause; Keep this leaves "three years"; either way the line goes
+  - read back: after a reload the line is gone and the clause reads what Ana chose
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.ana-sees-roger-in-the-term-clause
+rules: [legal-document.edit-in-place.r.names-on-paragraphs]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Ana and Roger, both lawyers, have the Northwind NDA's newest version open
+when: Roger clicks into the term clause
+then:
+  - within about 5 seconds Ana's page shows "Roger" beside the term clause, and Roger's shows no name of his own
+  - when Roger moves to the notices clause, his name moves with him; when he closes the document, it goes
+  - read back: a requester reading the same document sees no names
 proof: none
 ```
 
@@ -696,6 +826,8 @@ are never sent words that changed under them.
 |---|---|---|---|---|---|
 | legal-document.edit-in-place.t.save-line | screen.request-page.live-doc | Saving… while words are sent and Saved once written, quietly in the page's corner; nothing at rest | the words go to the live doc only; no version is made until Save as Version | legal-document.edit-in-place.r.typing-makes-no-version | yes |
 | legal-document.edit-in-place.t.clash | screen.request-page.live-doc-clash | "Someone else changed a paragraph you were editing. Your words are still on the page." with Use theirs and Keep mine | Keep mine writes over the other person's words; Use theirs drops this person's | legal-document.edit-in-place.r.a-clash-asks-whose-words-stay | yes |
+| legal-document.edit-in-place.t.word-clash | screen.request-page.live-doc-word-clash | "Changed in Word by <name>" with Use Word's and Keep this, on the paragraph | Use Word's puts Word's words on the paragraph (or takes it out); Keep this leaves the page's words | legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it | yes |
+| legal-document.edit-in-place.t.names | screen.request-page.live-doc-names | the names of the others whose cursor is in a paragraph, beside it | nothing is written; who is where is read every 5 seconds | legal-document.edit-in-place.r.names-on-paragraphs | yes |
 | legal-document.edit-in-place.t.lost | screen.request-page.live-doc | "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost." or "This document was deleted while you were editing, so the words typed since the last save are lost." | the page stops taking typing; the words are not kept | legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost | yes |
 | legal-document.edit-in-place.t.restart-approval | screen.request-page.restart-approval-prompt | "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it | Restart approval withdraws the waiting ask, telling the approvers, then asks the same people again on the same version; Keep it changes nothing | legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval | no |
 | legal-document.edit-in-place.t.edited-in-place | screen.request-page.version-menu-item | "Edited in place by <name>" under a version whose typed words were kept, and "v<n> with edits" when it is opened | the version's number is unchanged; "v<n> with edits" shows the kept words, read only | legal-document.edit-in-place.r.typed-text-stays-on-its-version | no |
@@ -783,6 +915,20 @@ who: the PM, Vinay Khatri
 status: answered
 answer: yes, both at once — the alternative, not the recommended option. Answered by the PM, Apoorva Ankit, on 2026-11-05: pm:request-2026-11-05-concurrent-editing.md "The alternative on the table is both-at-once with the Word copy merged back". The read-only state and its line go, and the app's lock today is the developers' gap (f.2026-11-05-page-still-read-only-while-in-word in prd-work/findings.md). How the merge resolves a paragraph both sides touched she did not say: the per-paragraph clash offer is the natural shape, the mechanics the developers'. Carried by legal-document.edit-in-place.r.word-and-the-page-edit-at-once
 level: edge
+```
+
+```question
+id: q.legal-document-live-sync-and-names-on-paragraphs
+blocks: [legal-document.edit-in-place.r.others-saved-words-reach-the-page, legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it, legal-document.edit-in-place.r.names-on-paragraphs]
+ask: Word's edits now reach the page within about 30 seconds to 2 minutes, a paragraph both sides changed asks whose words stay, and inside the app other people's saved changes show within a few seconds. Is that enough for "just like native Word", or should each paragraph also show who is editing it? Live typing with cursors is not planned.
+options: [this plus names on paragraphs (recommended); this alone]
+recommended: this plus names on paragraphs
+default_if_no_answer: this alone
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: this plus names on paragraphs, the recommended option — pm:answers.md "Recommended: this plus names on paragraphs." Asked by Naman Kumar and answered on Atlas LB-507 on 2026-11-06. Carried by legal-document.edit-in-place.r.others-saved-words-reach-the-page, legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it and legal-document.edit-in-place.r.names-on-paragraphs
+level: main
 ```
 
 ```question

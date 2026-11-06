@@ -325,6 +325,11 @@ export interface LegalEditorFile {
   liveRev?: number
   /** why Word's edits are not coming back (an upload newer than the file, or repeated failures); cleared when they do (LB-493) */
   syncError?: string
+  /**
+   * paragraphs Word and the page both changed: the page's words stayed, Word's wait here
+   * (`word` empty when Word took the paragraph out) until legal settles each (LB-507)
+   */
+  clashes?: { blockId?: string; word?: string; by?: string; at?: number }[]
 }
 
 /** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */

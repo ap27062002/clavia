@@ -91,11 +91,12 @@ import {
   LEGAL_WORD_COMMENTS,
   LEGAL_INTAKE_UPDATE_DRAFT,
 } from './callables'
-import { type AutomationOutcome, internals, useCallable } from './callable'
+import { type AutomationOutcome, type CallableBinding, internals, useCallable } from './callable'
 import { cardEditFields, cardEditRefusal, type UpdateDraftResult } from './draftCardEdit'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
 import { ENTITY } from './bindings'
 import { COMPARE_BINDING } from './compareBinding'
+import { PRESENCE_BINDING, WORD_CLASH_BINDING, type PresenceResult, type WordClashResult } from './liveSync'
 import { readsFrom } from '@/lib/data'
 
 /** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
@@ -1453,8 +1454,9 @@ export function useDocApi() {
 
   const callDoc = useCallback(
     async (input: LegalDocumentDocApiInput): Promise<Record<string, unknown>> => {
-      // the doc, its outline, its ops, or one saved snapshot of it (LB-459: `snapshot?entityVersion=<n>`)
-      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops)|\/snapshot\?entityVersion=\d{1,12})?$/.test(input.path)) {
+      // the doc, its outline, its ops, one saved snapshot of it (LB-459: `snapshot?entityVersion=<n>`),
+      // what changed since a revision and those blocks read (LB-507: `?sinceRev=<n>`, `/read`)
+      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops|read)|\/snapshot\?entityVersion=\d{1,12}|\?sinceRev=\d{1,12})?$/.test(input.path)) {
         throw new Error('That is not a document address the app reads or writes.')
       }
       const envelope = await mutateAsync({
@@ -1478,6 +1480,58 @@ export function useDocApi() {
   )
 
   return { callDoc, isPending }
+}
+
+/**
+ * Calls one of the live-sync automations (`Legal Document | Word Clash`, `Legal Document |
+ * Presence`) through its data source, or throws when it has none yet (`./liveSync`). Both answer
+ * `ok` and, on a refusal, an `error` written for a person.
+ */
+function useLiveSyncCall<T extends { ok?: boolean; error?: string }>(binding: CallableBinding | null, fallback: string) {
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (parameters: Record<string, unknown>): Promise<T> => {
+      if (!binding) throw new Error(NOT_CONNECTED)
+      const envelope = await mutateAsync({
+        data: {
+          context: binding.context,
+          id: binding.id,
+          inputs: { ...(binding.storedInputs as Record<string, unknown>), parameters: { __internals__: internals(), ...only(parameters) } },
+          options: {},
+        },
+      })
+      const result = responseOf<T>(envelope)
+      if (notOk(result)) throw new Error(result.error || fallback)
+      return result
+    },
+    [binding, fallback, mutateAsync],
+  )
+}
+
+/** Why a live-sync call could not be made: its automation has no data source in this app yet. */
+export const NOT_CONNECTED = 'This is not connected in this app yet.'
+
+/**
+ * Settles a paragraph Word and the page both changed (LB-507,
+ * legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it): `keep: 'word'`
+ * puts Word's words on it, `'page'` leaves the page's. Legal only, on the server.
+ */
+export function useWordClash() {
+  const call = useLiveSyncCall<WordClashResult>(WORD_CLASH_BINDING, 'The paragraph could not be settled.')
+  const settle = useCallback(
+    (documentId: string, blockId: string, keep: 'word' | 'page') => call({ documentId, blockId, keep }),
+    [call],
+  )
+  return { settle, connected: !!WORD_CLASH_BINDING }
+}
+
+/**
+ * Says which paragraph this tab's cursor is in, and answers who else is in the document
+ * (LB-507, legal-document.edit-in-place.r.names-on-paragraphs). Legal only, on the server.
+ */
+export function usePresence() {
+  const call = useLiveSyncCall<PresenceResult>(PRESENCE_BINDING, 'Who else is here could not be read.')
+  return { tell: call, connected: !!PRESENCE_BINDING }
 }
 
 /**

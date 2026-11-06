@@ -22,6 +22,7 @@ import {
 import { isLatestVersion } from '@/data/intakeRecords'
 import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import { versionName } from './versionName'
+import { readClashes } from '@/data/liveSync'
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
 export type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[]; certificate?: string }
@@ -101,7 +102,7 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
             error: d.editorFile.syncError || undefined,
           }
         : undefined,
-      wordMark: d.editorFile ? String(d.editorFile.liveRev ?? d.editorFile.textHash ?? '') : undefined,
+      wordClashes: readClashes(d.editorFile?.clashes),
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
