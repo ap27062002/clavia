@@ -25,7 +25,7 @@ refused — see obj-lb-request-activity.c.postable-kind.
 reads this list is no longer the one the app runs: `Legal Intake | Add Note` writes `legal_activity`
 and knows a reply and a note only (`fe:data/intakeActions.ts "Those are the only two kinds the automation knows"`),
 so **Comment cannot be posted at all**, and a kind outside the two is not refused but written as a
-note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note'"`).
+note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "ev: open ? 'reply' : 'note'"`).
 The whole of this list is therefore the record of a superseded layer, kept here under
 chg.2026-10-29.intake-moves-to-legal-objects. It is still declared on the stored object, the object
 still exists, and nothing the app calls reads either of them.
