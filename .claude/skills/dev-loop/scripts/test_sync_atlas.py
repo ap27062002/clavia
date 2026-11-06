@@ -8,7 +8,6 @@ assertion (the test imports the module and calls it directly, in-process, so a p
 is a wrong constant or a wrong branch, not a subprocess exit code).
 """
 import contextlib
-import hashlib
 import io
 import json
 import os
@@ -260,7 +259,7 @@ def main():
                     customFields={f["field"]: f["value"] for f in c["customFields"]})
                for n, c in enumerate(fresh["creates"], 1) if field(c, "ATLAS_BOOK_ID_FIELD") != clone_book_id]
     parent_row = next(r for r in as_read if r["customFields"]["Book id"] == parent_book_id)
-    parent_row["description"] = "**2 slices, 3 confirmed gaps.**\n\n**Notes**\nKeep this note."
+    parent_row["description"] = sync_atlas.with_notes("**2 slices, 3 confirmed gaps.**", "**Notes**\nKeep this note.")
     one_new = sync_atlas.plan_calls("widget", result, as_read, "proj-1", "test", gaps_by_id)
     check(f"planted: 2 unchanged slices and 1 new one give 1 create and 1 parent update "
           f"({len(one_new['creates'])} creates, {len(one_new['updates'])} updates)",
@@ -274,17 +273,21 @@ def main():
     # ---- #197: a ticket's text never loses what a person wrote -------------------------------
     delete_book_id = common.book_id_of("slice", "slice.widget-delete")
     new_body = next(c for c in fresh["creates"] if field(c, "ATLAS_BOOK_ID_FIELD") == delete_book_id)["description"]
-    book_text, _, _ = new_body.partition("\n\n**Notes**")
-    check("a new ticket ends with the Notes part, under the book's text",
-          new_body.endswith("\n\n" + sync_atlas.NOTES_PART) and "**Who starts**" in book_text)
+    book_text = next(sync_atlas.slice_description("widget", one, gaps_by_id) for one in result["slices"]
+                     if one["slice"] == "slice.widget-delete")
+    check("a new ticket ends with the Notes part, under the book's text and its version line",
+          new_body == f"{book_text}\n\nBook text version: {sync_atlas.book_text_version(book_text)}\n\n{sync_atlas.NOTES_PART}"
+          and "**Who starts**" in book_text)
     plan_for = lambda stored, **kw: sync_atlas.plan_calls(
         "widget", result, [dict(ticket("TB-7", delete_book_id), **stored)], "proj-1", "test", gaps_by_id, **kw)
     text_of = lambda plan: [u.get("description") for u in plan["updates"] if u["issue"] == "TB-7"]
     change_of = lambda plan: next((c for c in plan["text_changes"] if c["issue"] == "TB-7"), None)
+    no_write = lambda plan: text_of(plan) in ([], [None]) and change_of(plan) is None
+    old_text = "An old line of the book."
 
     person = "Ana: do not start before the customer call on Friday."
     noted = plan_for({"description": book_text + "\n" + person})
-    check("planted: a person's note on a ticket with no Notes part is shown as lost",
+    check("planted: a person's note on a ticket with no version line is shown as lost",
           change_of(noted)["lost"] == [person] and change_of(noted)["sent"] is False)
     check("planted: and the ticket is not rewritten", text_of(noted) in ([], [None]))
     told = plan_for({"description": book_text + "\n" + person}, rewrite={"TB-7"})
@@ -294,17 +297,88 @@ def main():
     check("told to rewrite another ticket, this one stays",
           text_of(plan_for({"description": book_text + "\n" + person}, rewrite={"TB-8"})) in ([], [None]))
 
-    kept = plan_for({"description": "An old line of the book.\n\n**Notes**\n" + person})
-    check("planted: a ticket with a Notes part gets the new text and keeps the note, with no one asked",
-          text_of(kept) == [book_text + "\n\n**Notes**\n" + person] and change_of(kept)["lost"] == ["An old line of the book."])
-    same = plan_for({"description": book_text + "\n\n**Notes**\n" + person})
-    check("a note alone is no change: no update, nothing to read", text_of(same) in ([], [None]) and change_of(same) is None)
+    kept = plan_for({"description": sync_atlas.with_notes(old_text, "**Notes**\n" + person)})
+    check("planted: the book changed and the ticket still holds its version: new text, the note stays, no one asked",
+          text_of(kept) == [sync_atlas.with_notes(book_text, "**Notes**\n" + person)] and change_of(kept)["lost"] == [old_text])
+    same = plan_for({"description": sync_atlas.with_notes(book_text, "**Notes**\n" + person)})
+    check("a note in the Notes part alone is no change: no update, nothing to read", no_write(same))
     old_same = plan_for({"description": book_text})
-    check("an old ticket whose text is the same is left alone, with no update only to add the Notes part",
-          text_of(old_same) in ([], [None]) and change_of(old_same) is None)
+    check("an old ticket whose text is the same is left alone, with no update only to add the Notes part", no_write(old_same))
     only_adds = plan_for({"description": book_text.split("\n")[0]})
     check("an old ticket whose update only adds lines is sent, with the Notes part",
           text_of(only_adds) == [new_body] and change_of(only_adds)["lost"] == [])
+
+    # A person's note above the Notes part. Only the version line can tell it from the book's own text.
+    above = lambda text: sync_atlas.with_notes(text).replace("\n\nBook text version", f"\n{person}\n\nBook text version")
+    book_same = plan_for({"description": above(book_text)})
+    check("planted: a note above the Notes part, book unchanged: nothing is written and the note stays", no_write(book_same))
+    book_moved = plan_for({"description": above(old_text)})
+    check("planted: a note above the Notes part, book changed: not sent, and the note is in the lost lines",
+          text_of(book_moved) in ([], [None]) and change_of(book_moved)["sent"] is False and person in change_of(book_moved)["lost"])
+    check("told to, that one is rewritten", text_of(plan_for({"description": above(old_text)}, rewrite={"TB-7"})) == [new_body])
+    no_version = plan_for({"description": "An old line of the book.\n\n**Notes**\n" + person})
+    check("planted: a Notes part with no version line cannot say whose lines they are: not sent",
+          text_of(no_version) in ([], [None]) and change_of(no_version)["lost"] == [old_text])
+    # A line that says only `Notes` above the version line is the book's text or a person's line, not the Notes part.
+    with_notes_line = book_text + "\nNotes\nThe task card keeps its colour."
+    check("planted: a `Notes` line in the book's own text, book unchanged: nothing is written",
+          sync_atlas.text_change({"description": sync_atlas.with_notes(with_notes_line)}, with_notes_line) is None)
+    mid_note = sync_atlas.text_change({"description": sync_atlas.with_notes(with_notes_line, "**Notes**\n" + person)}, book_text)
+    check("planted: and when the book changes, only what is under the version line stays in the Notes part",
+          mid_note["body"] == sync_atlas.with_notes(book_text, "**Notes**\n" + person) and mid_note["same_version"] is True)
+    no_part = sync_atlas.with_notes(with_notes_line).rsplit("\n\n", 1)[0]
+    check("a ticket whose Notes part was removed has none, whatever line above says Notes",
+          sync_atlas.split_notes(no_part) == (no_part, ""))
+    wrong_version = plan_for({"description": sync_atlas.with_notes(old_text).replace(sync_atlas.book_text_version(old_text), "0" * 12)})
+    check("planted: a version line that is not the text's own is not trusted: not sent",
+          text_of(wrong_version) in ([], [None]) and change_of(wrong_version)["sent"] is False)
+
+    # The tracker gives text back in its own markup. A rerun with no change still writes nothing.
+    no_markup = lambda body: "\n\n".join(line.replace("**", "").replace("`", "").removeprefix("- ")
+                                         for line in body.splitlines() if line.strip()) + "\n"
+    check("planted: a body given back with no markup is no change", no_write(plan_for({"description": no_markup(new_body)})))
+    check("planted: the book's own text given back with no markup is no change, with no version line either",
+          no_write(plan_for({"description": no_markup(book_text)})))
+    check("and a note in such a body is kept out of the way, with no write",
+          no_write(plan_for({"description": no_markup(new_body) + person})))
+    stored, writes = no_markup(sync_atlas.with_notes(old_text)), 0
+    for _ in range(4):
+        sent = text_of(plan_for({"description": stored}))
+        if sent and sent[0]:
+            writes += 1
+            stored = no_markup(sent[0])
+    check(f"planted: a tracker that drops markup: a changed book gives 1 write in 4 reruns ({writes})", writes == 1)
+    check("a blank line before a list and a final newline are the same version",
+          sync_atlas.book_text_version("**Head**\n\n- x\n") == sync_atlas.book_text_version("**Head**\n- x"))
+    check("two lines joined into one are the same version",
+          sync_atlas.book_text_version("**Head** x") == sync_atlas.book_text_version("**Head**\nx"))
+    check("a changed word is a new version",
+          sync_atlas.book_text_version("**Head**\n- x") != sync_atlas.book_text_version("**Head**\n- y"))
+
+    # Rich text: the same words, in the other form the tracker has.
+    rich = lambda body: {"type": "doc", "content": [
+        {"type": "paragraph", "content": [{"type": "text", "text": line.replace("**", "").replace("`", "").removeprefix("- ")}]}
+        for line in body.splitlines() if line.strip()]}
+    check("planted: a body given as rich text is read, not called a hash, and is no change",
+          no_write(plan_for({"description": rich(new_body)})))
+    # A rich-text Notes part can hold a link's address and an image, and its words alone do not.
+    rich_notes = rich(sync_atlas.with_notes(old_text, "**Notes**\nthe spec"))
+    rich_notes["content"][-1]["content"][0]["marks"] = [{"type": "link", "attrs": {"href": "https://taskboard.test/spec"}}]
+    rich_notes["content"].append({"type": "imageNode", "attrs": {"src": "https://taskboard.test/board.png"}})
+    moved_rich = plan_for({"description": rich_notes})
+    check("planted: a changed book over rich text is not sent, so a link and an image in its Notes stay",
+          text_of(moved_rich) in ([], [None]) and "list_issues" in change_of(moved_rich)["why"])
+    check("not even when told to: a rewrite from its words would lose them",
+          text_of(plan_for({"description": rich_notes}, rewrite={"all"})) in ([], [None]))
+    check("and an unchanged book over the same rich text is no change", no_write(plan_for({"description": dict(
+        rich_notes, content=rich(sync_atlas.with_notes(book_text))["content"] + rich_notes["content"][-2:])})))
+    as_markdown = sync_atlas.with_notes(old_text, "**Notes**\n[the spec](https://taskboard.test/spec)\n![](https://taskboard.test/board.png)")
+    check("read as markdown, the same ticket gets its update, and the link and the image stay",
+          text_of(plan_for({"description": as_markdown})) == [sync_atlas.with_notes(
+              book_text, "**Notes**\n[the spec](https://taskboard.test/spec)\n![](https://taskboard.test/board.png)")])
+    unknown = plan_for({"description": {"something": "else"}}, rewrite={"all"})
+    check("planted: a form no one can read is not rewritten, not even when told to, and does not say hash",
+          text_of(unknown) in ([], [None]) and "hash" not in change_of(unknown)["why"] and "None" not in change_of(unknown)["why"])
 
     unread = plan_for({})
     check("planted: a ticket read with no description is not rewritten, and says why",
@@ -314,18 +388,26 @@ def main():
     hashed = {"length": 2400, "sha256": "0" * 64, "head": book_text[:200]}
     long_text = plan_for({"description": hashed})
     check("planted: a long text the tracker gave only as a hash is not rewritten, and names the way to read it",
-          text_of(long_text) in ([], [None]) and "fullValues" in change_of(long_text)["why"])
-    for name, body in (("the book's text", book_text), ("the body with its Notes part", new_body)):
-        same_hash = dict(hashed, sha256=hashlib.sha256(body.encode()).hexdigest())
-        check(f"a hash of {name} is no change", change_of(plan_for({"description": same_hash})) is None)
+          text_of(long_text) in ([], [None]) and "fullValues" in change_of(long_text)["why"]
+          and "2400" in change_of(long_text)["why"])
+    check("the whole read of that same long ticket, in the tracker's own markup, shows no change",
+          no_write(plan_for({"description": new_body.replace("**\n- ", "**\n\n- ") + "\n"})))
 
     shown = io.StringIO()
-    many = {"issue": "TB-7", "sent": False, "why": "it has no Notes part", "lost": [person] + [f"line {n}" for n in range(7)],
+    many = {"issue": "TB-7", "sent": True, "why": "", "lost": [person] + [f"line {n}" for n in range(7)],
             "added": ["x" * 300]}
-    sync_atlas.say_text_changes([many, {"issue": "TB-8", "sent": False, "why": "read it whole", "lost": [], "added": []}], shown)
-    check("the list is short: each ticket, its lost and added lines, cut to a few, and the way to send them",
+    sync_atlas.say_text_changes([many, {"issue": "TB-8", "sent": False, "why": "read it whole", "lost": [], "added": [],
+                                        "unread": True}], shown)
+    check("the list is short: each ticket, its lost and added lines, cut to a few",
           f"  - {person}" in shown.getvalue() and "  - and 3 more" in shown.getvalue()
-          and "  + " + "x" * 100 + "\n" in shown.getvalue() and "--rewrite TB-7\n" in shown.getvalue())
+          and "  + " + "x" * 100 + "\n" in shown.getvalue())
+    held_back = io.StringIO()
+    long_note = "Ana: " + "y" * 300
+    sync_atlas.say_text_changes([dict(many, sent=False, why="a person may have written", lost=[f"line {n}" for n in range(7)] + [long_note])], held_back)
+    check("planted: a ticket held back shows every lost line whole, so a person's note is never cut off the list",
+          f"  - {long_note}\n" in held_back.getvalue() and "more" not in held_back.getvalue().split("+")[0]
+          and "--rewrite TB-7\n" in held_back.getvalue())
+    check("a text not read never says it changes", "TB-8: text not read; NOT sent: read it whole\n" in shown.getvalue())
 
     # ---- #69: a list-tool row (status name, field by name) is read the same as before ----
     check("planted: a list-tool row with status 'Dev Todo' reads as dev-todo",
@@ -872,10 +954,25 @@ def main():
     check("the ticket's team and project come from product-book.json",
           item["team"] == "fake-team-1" and item["project"] == "fake-project-1")
     body = item["description"]
-    check("the body starts with why it matters, and the book ids come last",
-          body.startswith(sync_atlas.WHY_HEAD) and body.rstrip().endswith("`widget.delete.r.in-use-locks`"))
+    check("the body starts with why it matters, the book ids come last, then the version line and the Notes part",
+          body.startswith(sync_atlas.WHY_HEAD) and body == sync_atlas.with_notes(sync_atlas.ticket_body(good))
+          and sync_atlas.ticket_body(good).rstrip().endswith("`widget.delete.r.in-use-locks`"))
+    as_read = {"key": "TB-9", "description": body}
     check("a ticket with an issue key becomes an update, still in the app's project",
-          sync_atlas.ticket_call(dict(good, issue="TB-9"))["args"]["updates"][0]["project"] == "fake-project-1")
+          sync_atlas.ticket_call(dict(good, issue="TB-9"), row=as_read)["args"]["updates"][0]["project"] == "fake-project-1")
+    check("an update whose text is the same sends no text", "description" not in sync_atlas.ticket_call(
+        dict(good, issue="TB-9"), row=as_read)["args"]["updates"][0])
+    check("planted: an update with no read of the ticket is refused, so its text is never replaced unseen",
+          "--existing" in refused(dict(good, issue="TB-9")))
+    hand_note = "Ana: the customer wants this before Friday."
+    changes = []
+    item_noted = sync_atlas.ticket_call(dict(good, issue="TB-9", why=good["why"] + " And more."), rewrite=(), changes=changes,
+                                        row={"key": "TB-9", "description": body.replace("\n\nBook text version", f"\n{hand_note}\n\nBook text version")})
+    check("planted: an update by hand over a person's line is not sent, and shows the line",
+          "description" not in item_noted["args"]["updates"][0] and hand_note in changes[0]["lost"])
+    item_told = sync_atlas.ticket_call(dict(good, issue="TB-9", why=good["why"] + " And more."), rewrite={"TB-9"},
+                                       row={"key": "TB-9", "description": body.replace("\n\nBook text version", f"\n{hand_note}\n\nBook text version")})
+    check("told to, it is sent", hand_note not in item_told["args"]["updates"][0]["description"])
     check("a ticket cannot pick its own project", "project" not in good and
           sync_atlas.ticket_call(dict(good, project="other"))["args"]["issues"][0]["project"] == "fake-project-1")
 
@@ -900,7 +997,8 @@ def main():
     left = sync_atlas.ticket_left_out(bare, sync_atlas.ticket_call(bare))
     check("a ticket with no feature, part or book id lists the 3 it leaves out",
           len(left) == 3 and any("assignees" in x for x in left))
-    upd = sync_atlas.ticket_call({"issue": "TB-9", **{k: v for k, v in good.items() if k not in ("type", "dev_category", "severity")}})
+    upd = sync_atlas.ticket_call({"issue": "TB-9", **{k: v for k, v in good.items() if k not in ("type", "dev_category", "severity")}},
+                                 row={"key": "TB-9", "description": ""})
     upd_item = upd["args"]["updates"][0]
     check("an update sets no default: no Type, Dev Category, Severity, status or people it was not given",
           field(upd_item, "ATLAS_CATEGORY_FIELD") is None and field(upd_item, "ATLAS_DEV_CATEGORY_FIELD") is None
@@ -945,6 +1043,11 @@ def main():
              "description": sync_atlas.ticket_body(dict(good, book=["widget.delete.r.live"]))},
         ]
         report = sync_atlas.audit_tickets(rows, book=book)
+        as_rich = lambda row: dict(row, description={"type": "doc", "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": line.replace("**", "").replace("`", "")}]}
+            for line in row["description"].splitlines() if line.strip()]})
+        check("planted: audit reads rich text as the words it holds: the same problems as the markdown",
+              sync_atlas.audit_tickets([as_rich(r) for r in rows], book=book) == report)
         long_row = dict(rows[-1], key="TB-5", description={"length": 2400, "sha256": "0" * 64,
                                                            "head": rows[-1]["description"][:200]})
         check("audit reads the start of a long text the tracker gave as a hash, never a crash",
@@ -1122,6 +1225,24 @@ def main():
         sent = [u for call in json.loads(plan.stdout) for u in call["args"].get("updates", []) if u["issue"] == "TB-7"]
         check("told to, the plan command prints the rewrite, with the Notes part",
               len(sent) == 1 and sent[0]["description"].endswith(sync_atlas.NOTES_PART))
+        with open(paths["existing"], "w", encoding="utf-8") as fh:
+            json.dump([ticket("TB-7", common.book_id_of("slice", "slice.taskboard-one"), description=sent[0]["description"].replace(
+                "\n\nBook text version", f"\n{note}\n\nBook text version"))], fh)
+        plan = run(*cli)
+        sent = [u for call in json.loads(plan.stdout) for u in call["args"].get("updates", []) if u["issue"] == "TB-7"]
+        check("planted: the plan command leaves a note above the Notes part alone when the book is unchanged",
+              plan.returncode == 0 and all("description" not in u for u in sent) and note not in plan.stderr)
+        hand = os.path.join(td, "hand.json")
+        with open(hand, "w", encoding="utf-8") as fh:
+            json.dump({"kind": "build", "title": "Fix the sort on the board", "issue": "TB-7", "why": "A dev loses the order they set.",
+                       "change": ["Keep the order when the board opens again."], "done_when": ["The order stays when the board opens again."]}, fh)
+        by_hand = run("sync_atlas.py", "ticket", "--ticket", hand)
+        check("planted: the ticket command refuses an update with no read of the ticket, and names --existing",
+              by_hand.returncode != 0 and "--existing" in by_hand.stderr)
+        by_hand = run("sync_atlas.py", "ticket", "--ticket", hand, "--existing", paths["existing"])
+        check("planted: the ticket command does not send over a person's line, and shows it",
+              by_hand.returncode == 0 and f"  - {note}" in by_hand.stderr
+              and "description" not in json.loads(by_hand.stdout)["args"]["updates"][0])
 
     print()
     if FAILS:

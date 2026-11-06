@@ -61,7 +61,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table. | `build`, before it starts; `test`, after the browser check |
 | `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
-| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed. | `review`, before ready or merge |
+| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed, or one whose `first` or `second` names a run that does not exist or did not pass. | `review`, before ready or merge |
 | `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan` takes `slices_for.py`'s output for a module and prints the tracker calls. A ticket's text keeps what a person wrote: see lead-loop's stage 2; `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
 
@@ -420,7 +420,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
       the first record), run it once before that key exists, and once after.
     Screenshots go to the Atlas ticket, never git.
   - **A backend guard keyed on an id** has no browser run, so it gets two test rows: one that calls it before
-    that id exists, and one after. Name both in `evidence.md`'s `first use` row.
+    that id exists, and one after. Name both in `evidence.md`'s `first use` row, as `row <id>`.
   - **An AI agent change** (the ticket's parent is the ticket in `atlas.ai_agent_parent`): run the `agent-test` skill, not
     `run_tests.py` -- the agent is not an automation with test rows, and its answers are not
     comparable by equality. The skill writes its results in the shape `prove` already uses, so
@@ -432,7 +432,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     text, word for word. When a Test Studio case ran the row, add its id in a last column, `test case`.
     Every ticket also adds a state table, `| state | what | first | second | seen | result |`, with at
     least one row for `first use`, and a UI change one for `selector` too. `first` and `second` are the two
-    runs: for an AI agent, the first message of a new conversation and a later one. A state
+    runs, and each must exist: `row <id>` for a test row, a case id from `suites.md` for an AI agent (the first
+    message of a new conversation and a later one), and words only for a browser run. An AI agent ticket needs
+    no result lines here: `check_review.py` reads `agent-test-results.md`. A state
     that does not apply says why: `none: <why>` in `what`.
 - **Writes:** `evidence.md` (and, through `record_runs.py`, the `last run` and `test case` cells of the ticket's rows); Atlas status -> **Dev Testing** while it runs.
 - **Judged by:** `run_tests.py` exit 0 for every changed automation (exit 2, nothing ran, is a
@@ -494,7 +496,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   ready or merge, save the PR thread (`gh pr view <n> --comments > <work>/pr-thread.txt`, not
   committed) and run
   `python3 <plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <each ticket's slice dir> --results <work>/test-runs/latest/results.json --thread <work>/pr-thread.txt --changed <each file in gh pr diff --name-only>`.
-  It fails a committed `evidence.md` with no result, or one that disagrees with the newest run, or one with no `first use` row;
+  It fails a committed `evidence.md` with no result, or one that disagrees with the newest run, or one with no `first use` row, or a `first use` row naming a run no result holds;
   a result the thread states that no committed note states (copy it into `evidence.md`); two
   notes giving one row two results (keep one standing per row); a changed script whose
   default path is in the home folder; and an `other-package-names:` line with no test that reads

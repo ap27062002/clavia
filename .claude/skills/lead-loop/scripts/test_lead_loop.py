@@ -322,6 +322,13 @@ def main():
     check("build_report wires ticket_text_drift into the full reconcile report, keyed by "
           "the issue's own Atlas key",
           drift_report["ticket_text_drift"] == [{"atlas_key": "TB-920", **stale_drift}])
+    hash_report = reconcile.build_report(
+        "widget", common.all_gaps_rows(fresh_work()),
+        [{"key": "TB-921", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-ghost-2"},
+          "description": {"length": 2400, "sha256": "0" * 64, "head": "The start."}}],
+        {}, book=FIXTURE_BOOK,
+    )
+    check("planted: a long text given only as a hash is unchecked, never a crash", hash_report["ticket_text_drift"] == [])
     no_book_report = reconcile.build_report(
         "widget", common.all_gaps_rows(fresh_work()),
         [{"key": "TB-921", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-ghost-3"},

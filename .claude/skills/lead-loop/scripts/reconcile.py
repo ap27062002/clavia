@@ -405,7 +405,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
     if book:
         for issue in atlas_issues:
             text = issue.get("description")
-            if not text:
+            if not text or not isinstance(text, str):  # a long text comes back as {length, sha256, head}: unchecked
                 continue
             drift = ticket_text_drift_of(text, book)
             if drift:

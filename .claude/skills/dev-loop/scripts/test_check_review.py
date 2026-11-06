@@ -14,7 +14,7 @@ import check_review  # noqa: E402
 FIRST_USE = """
 | state | what | first | second | seen | result |
 |---|---|---|---|---|---|
-| first use | the id of the last request | row guard-first-message | row guard-later-message | not cancelled | pass |
+| first use | the id of the last request | row project-delete-blocked | row project-delete-still-works | not cancelled | pass |
 """
 
 
@@ -90,9 +90,14 @@ UI = """# Evidence: TB-14
 |---|---|---|---|---|---|
 | sr1 | /projects/P1 | Project deleted | Project deleted | pass | atlas:TB-14/1 |
 """
-code, said = run("--slice-dir", slice_dir(UI))
+IN_WORDS = """
+| state | what | first | second | seen | result |
+|---|---|---|---|---|---|
+| first use | the task id | first comment, no id yet | second comment, id set | both saved | pass |
+"""
+code, said = run("--slice-dir", slice_dir(UI, states=IN_WORDS))
 assert code == 0, said
-code, said = run("--slice-dir", slice_dir(UI), "--slice-dir", slice_dir(UI.replace("| pass |", "| fail |")))
+code, said = run("--slice-dir", slice_dir(UI, states=IN_WORDS), "--slice-dir", slice_dir(UI.replace("| pass |", "| fail |"), states=IN_WORDS))
 assert code == 1 and "sr1" in said, said
 print("ok    a UI-only note's screen table counts as its result")
 
@@ -130,7 +135,7 @@ code, said = run("--slice-dir", slice_dir(GOOD, states=""), "--results", newest)
 assert code == 1 and "first use: evidence.md's state table has no row" in said, said
 print("ok    planted: a ticket with no first use row is refused, whatever it changed")
 
-later_only = FIRST_USE.replace("row guard-first-message", "")
+later_only = FIRST_USE.replace("row project-delete-blocked", "")
 code, said = run("--slice-dir", slice_dir(GOOD, states=later_only), "--results", newest)
 assert code == 1 and "only one run recorded" in said, said
 print("ok    planted: a guard that needs a non-empty id, tested only on a later message, is reported as missing a first case")
@@ -139,5 +144,119 @@ no_key = "\n| state | what | first | second | seen | result |\n|---|---|---|---|
 code, said = run("--slice-dir", slice_dir(GOOD, states=no_key), "--results", newest)
 assert code == 0, said
 print("ok    a ticket that reads no such key says so")
+
+
+HEAD = "\n| state | what | first | second | seen | result |\n|---|---|---|---|---|---|\n"
+SCREEN_TABLE = """
+| row | address | expected | seen | result | attachment |
+|---|---|---|---|---|---|
+| proof.task-rename | /tasks | screen: Renamed | Renamed | pass | none |
+"""
+
+made_up = HEAD + "| first use | the id of the last request | zzz | qqq | not cancelled | pass |\n"
+code, said = run("--slice-dir", slice_dir(GOOD, states=made_up), "--results", newest)
+assert code == 1 and "first `zzz` is no run" in said and "second `qqq` is no run" in said, said
+print("ok    planted: first and second that name rows no result holds are refused")
+
+code, said = run("--slice-dir", slice_dir(GOOD, states=made_up))
+assert code == 1 and "first `zzz` is no run" in said, said
+print("ok    planted: and with no newest run to read, the note's own rows are the only runs")
+
+code, said = run("--slice-dir", slice_dir(GOOD, states=FIRST_USE))
+assert code == 0, said
+print("ok    two test rows the note itself holds with a pass are runs")
+
+bare = FIRST_USE.replace("row project-delete", "project-delete")
+code, said = run("--slice-dir", slice_dir(GOOD, states=bare), "--results", newest)
+assert code == 0, said
+print("ok    a test row's id with no `row` in front is the same run")
+
+failed = results([("project-delete-blocked", "fail"), ("project-delete-still-works", "pass")])
+code, said = run("--slice-dir", slice_dir(GOOD, states=FIRST_USE), "--results", failed)
+assert code == 1 and "first `row project-delete-blocked` says FAIL" in said, said
+print("ok    planted: a first use row that names a test row which failed is refused")
+
+in_words = HEAD + "| first use | the task id | first comment, no id yet | second comment, id set | both saved | pass |\n"
+code, said = run("--slice-dir", slice_dir(SCREEN_TABLE, states=in_words))
+assert code == 0, said
+print("ok    a ticket with a browser run may describe its runs in words")
+
+code, said = run("--slice-dir", slice_dir(GOOD, states=in_words), "--results", newest)
+assert code == 1 and "is no run" in said, said
+print("ok    planted: a ticket with no browser run may not")
+
+named_wrong = in_words.replace("first comment, no id yet", "row zzz")
+code, said = run("--slice-dir", slice_dir(SCREEN_TABLE, states=named_wrong))
+assert code == 1 and "first `row zzz` is no run" in said, said
+print("ok    planted: `row <id>` is checked on a ticket with a browser run too")
+
+agent = slice_dir("PASS   agent-suite  agent.answer.r.grounded\n",
+                  states=HEAD + "| first use | the conversation id | case.first-message | case.later-message | both answered | pass |\n")
+open(os.path.join(agent, "suites.md"), "w").write(
+    "| id | check | kind | ask | expect | bar |\n|---|---|---|---|---|---|\n"
+    "| case.first-message | C2 | grounding | hello | answers | 1 of 1 |\n"
+    "| case.later-message | C2 | grounding | and then | answers | 1 of 1 |\n")
+code, said = run("--slice-dir", agent)
+assert code == 0, said
+print("ok    an agent ticket's first use names two cases of its suites.md")
+
+open(os.path.join(agent, "suites.md"), "w").write(
+    "| id | check | kind | ask | expect | bar |\n|---|---|---|---|---|---|\n| case.other | C2 | grounding | hello | answers | 1 of 1 |\n")
+code, said = run("--slice-dir", agent)
+assert code == 1 and "first `case.first-message` is no run" in said, said
+print("ok    planted: a case its suites.md does not hold is refused")
+
+same_run = HEAD + "| first use | the id | project-delete-blocked | row project-delete-blocked | not cancelled | pass |\n"
+code, said = run("--slice-dir", slice_dir(GOOD, states=same_run), "--results", newest)
+assert code == 1 and "only one run" in said, said
+print("ok    planted: one test row named twice, once with `row` in front, is one run")
+
+words_like_row = HEAD + "| first use | the id | row hidden before the id | row shown after the id | both right | pass |\n"
+code, said = run("--slice-dir", slice_dir(SCREEN_TABLE, states=words_like_row))
+assert code == 0, said
+print("ok    planted: browser words that start with `row` are words, not a test row's id")
+
+code, said = run("--slice-dir", slice_dir(GOOD, states=words_like_row), "--results", newest)
+assert code == 1 and "is no run" in said, said
+print("ok    planted: on a ticket with no browser run those words are still no run")
+
+RESULTS_HEAD = "| check | suite | round | result | bar | measured | evidence | bug |\n|---|---|---|---|---|---|---|---|\n"
+agent_only = slice_dir("# Evidence: TB-12\n", states=HEAD + "| first use | the conversation id | case.first-message | case.later-message | both answered | pass |\n")
+open(os.path.join(agent_only, "suites.md"), "w").write(
+    "| id | check | kind | ask | expect | bar |\n|---|---|---|---|---|---|\n"
+    "| case.first-message | C2 | grounding | hello | answers | 1 of 1 |\n"
+    "| case.later-message | C2 | grounding | and then | answers | 1 of 1 |\n")
+open(os.path.join(agent_only, "agent-test-results.md"), "w").write(
+    "## 2. Results\n\n" + RESULTS_HEAD + "| C2 | suite-a | 1 | todo | 1 of 1 | | | |\n")
+code, said = run("--slice-dir", agent_only)
+assert code == 1 and "no result" in said and "agent-test" in said, said
+print("ok    planted: an agent ticket whose agent-test has run nothing has no result, and the message names the way on")
+
+open(os.path.join(agent_only, "agent-test-results.md"), "w").write(
+    "## 2. Results\n\n" + RESULTS_HEAD + "| C2 | suite-a | 1 | pass | 1 of 1 | 1 of 1 | evidence/c2.md | |\n")
+code, said = run("--slice-dir", agent_only)
+assert code == 0, said
+print("ok    planted: an agent ticket with only suites.md and agent-test results needs no test line")
+
+# A state row has six columns too, so a reader by position took its `seen` for a result.
+state_only = HEAD + "| first use | the id | row a | row b | pass | pass |\n"
+code, said = run("--slice-dir", slice_dir("# Evidence: TB-12\nNo run yet.\n", states=state_only))
+assert code == 1 and "no result; copy" in said, said
+print("ok    planted: a state row whose seen says pass is not a test result")
+
+two = [slice_dir(GOOD, states=HEAD + "| first use | a key | row project-delete-blocked | row project-delete-still-works | pass | pass |\n"),
+       slice_dir(GOOD, states=HEAD + "| first use | a key | row project-delete-blocked | row project-delete-still-works | fail | pass |\n")]
+code, said = run("--slice-dir", two[0], "--slice-dir", two[1])
+assert code == 0, said
+print("ok    planted: two tickets' state rows never read as one row with two results")
+
+code, said = run("--slice-dir", slice_dir(SCREEN_TABLE, states=FIRST_USE.replace("row project-delete-blocked", "none")
+                                          .replace("row project-delete-still-works", "the id is set")))
+assert code == 0, said
+print("ok    a browser run's first may say none: the key has no value yet")
+
+code, said = run("--slice-dir", slice_dir(GOOD, states=FIRST_USE.replace("row project-delete-blocked", "none")), "--results", newest)
+assert code == 1 and "first `none` is no run" in said and "only one run" not in said, said
+print("ok    planted: on a ticket with no browser run, `none` is refused for the true reason")
 
 print("all check_review tests passed")

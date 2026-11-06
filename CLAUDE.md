@@ -175,7 +175,7 @@ The skills' home is `unify-apps/product-book`, not this repo. They are shared wi
 - Anything app-specific goes in `product-book.json`, never in a skill.
 
 <!-- product-book:start. Written by copy_to_app.py; do not edit by hand. -->
-## Working with the product book (from product-book 0.46.0)
+## Working with the product book (from product-book 0.47.0)
 
 This part is written by the product-book skills and updated with each new version. Do not edit
 it here. Change `templates/claude-md.md` in `unify-apps/product-book`. Write this app's own
