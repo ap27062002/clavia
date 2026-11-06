@@ -216,6 +216,25 @@ def main():
           set(common.levels.ticket_slices([rejected_main, move_edge], ("confirmed",))) == {"slice.widget-move"})
     check("planted: an edge ticket already filed still holds the edge row after the main row is dropped as never real",
           common.levels.slice_rows([rejected_main, move_edge], "slice.widget-move-edge") == [move_edge])
+    on_file = {"slice.widget-move", "slice.widget-move-edge"}
+    for main_row in (move_main, fixed_main, rejected_main):
+        for name in ("edge row open", "edge row closed"):
+            edge_row = move_edge if name == "edge row open" else dict(move_edge, status="dropped", reason="fixed: W-2 (d)")
+            rows = [main_row, edge_row]
+            held = [common.levels.slice_rows(rows, t, filed=on_file) for t in sorted(on_file)]
+            check(f"planted: with both tickets on file, each row is on one ticket ({main_row['status']}, {name}, got {held})",
+                  held == [[main_row], [edge_row]])
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "gaps"))
+        with open(os.path.join(td, "gaps", "gaps.json"), "w") as fh:
+            json.dump({"rows": [rejected_main, move_edge]}, fh)
+        try:
+            slices_for.slices_from_ids(td, sorted(on_file))
+            said = "both tickets got the row"
+        except SystemExit as stop:
+            said = str(stop)
+        check(f"planted: slices_for asked for both tickets never gives the row to both (got {said})",
+              "slice.widget-move'" in said)
     with tempfile.TemporaryDirectory() as td:
         os.makedirs(os.path.join(td, "gaps"))
         with open(os.path.join(td, "gaps", "gaps.json"), "w") as fh:

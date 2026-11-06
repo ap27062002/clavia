@@ -495,6 +495,65 @@ def main():
     ok(f"planted: an edge ticket still finds its open row after the main row closes (got {ungrouped_edge})",
        not any("gap rows found" in u["reason"] for u in ungrouped_edge))
 
+    # ------------------------------------- a main row dropped as "same as" after both tickets were filed
+    work_both = gaps_dir_with([
+        dict(gap("slice.widget-move", "widget.save.r.keep-name"), level="main", status="dropped",
+             reason="same as rule-differs:widget.delete.r.confirm"),
+        dict(gap("slice.widget-move", "widget.delete.r.confirm"), level="edge"),
+    ])
+    plain_ticket = {"ticket": "W-PLAIN", "slice": "slice.widget-move"}
+    edge_ticket = {"ticket": "W-EDGE", "slice": "slice.widget-move-edge"}
+
+    def rows_given(batch_groups):
+        return sorted((g["ticket"], g["book_id"]) for group in batch_groups for g in group["gaps"])
+
+    def batch_of(tickets, **more):
+        return pick.build_batch(tickets, work_both, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {},
+                                ("confirmed",), **more)
+
+    groups_both, ungrouped_both = batch_of([plain_ticket, edge_ticket])
+    ok(f"planted: with both tickets in one batch, the row goes to the edge ticket only "
+       f"(got {rows_given(groups_both)}, {ungrouped_both})",
+       rows_given(groups_both) == [("W-EDGE", "widget.delete.r.confirm")]
+       and [u["ticket"] for u in ungrouped_both] == ["W-PLAIN"])
+    groups_both, ungrouped_both = batch_of([plain_ticket], filed={"slice.widget-move-edge"})
+    ok(f"planted: an edge ticket in progress keeps the row from the plain ticket (got {ungrouped_both})",
+       not groups_both and [u["ticket"] for u in ungrouped_both] == ["W-PLAIN"])
+    held, _ = pick.in_progress_items([plain_ticket], work_both, actions_by_id, automations_by_id, {})
+    _, ungrouped_both = batch_of([edge_ticket], in_progress=held)
+    ok(f"a plain ticket already in progress may be building the row, so the edge ticket waits for it "
+       f"(got {ungrouped_both})",
+       [u["ticket"] for u in ungrouped_both] == ["W-EDGE"] and "W-PLAIN" in ungrouped_both[0]["reason"])
+    groups_both, _ = batch_of([plain_ticket])
+    ok(f"with no edge ticket on file, the plain ticket holds the edge row, as filing gave it (got {rows_given(groups_both)})",
+       rows_given(groups_both) == [("W-PLAIN", "widget.delete.r.confirm")])
+
+    # ------------------------------------- the same, on a UI row: no backend item to wait on, but still one row
+    def ui_row(book_id):
+        return dict(gap("slice.widget-move", book_id, source='fe:app/src/widgets.tsx "move"'), level="edge")
+
+    work_ui = gaps_dir_with([dict(gap("slice.widget-move", "widget.save.r.keep-name"), level="main", status="dropped",
+                                  reason="same as x"), ui_row("screen.widgets.c.move")])
+    held, _ = pick.in_progress_items([plain_ticket], work_ui, actions_by_id, automations_by_id, {})
+    groups_ui, ungrouped_ui = pick.build_batch([edge_ticket], work_ui, actions_by_id, automations_by_id, BOOK_TEXT,
+                                               tests_dir, {}, ("confirmed",), in_progress=held)
+    ok(f"planted: a plain ticket in progress may be building a UI row, so the edge ticket waits for it too "
+       f"(got {rows_given(groups_ui)}, {ungrouped_ui})",
+       not groups_ui and [u["ticket"] for u in ungrouped_ui] == ["W-EDGE"] and "W-PLAIN" in ungrouped_ui[0]["reason"]
+       and "None" not in ungrouped_ui[0]["reason"] and "In QA" not in ungrouped_ui[0]["reason"])
+    work_ui = gaps_dir_with([dict(gap("slice.widget-move", "widget.save.r.keep-name",
+                                      source='fe:app/src/widgets.tsx "keep"'), level="main"),
+                             ui_row("screen.widgets.c.move"),
+                             dict(gap("slice.widget-other", "screen.widgets.c.other",
+                                      source='fe:app/src/widgets.tsx "other"'))])
+    held, _ = pick.in_progress_items([plain_ticket], work_ui, actions_by_id, automations_by_id, {})
+    groups_ui, ungrouped_ui = pick.build_batch(
+        [edge_ticket, {"ticket": "W-OTHER", "slice": "slice.widget-other"}], work_ui, actions_by_id, automations_by_id,
+        BOOK_TEXT, tests_dir, {}, ("confirmed",), in_progress=held)
+    ok(f"a UI row waits only on its own row: tickets on other rows of one frontend file both go ahead "
+       f"(got {rows_given(groups_ui)}, {ungrouped_ui})",
+       not ungrouped_ui and sorted(t for t, _ in rows_given(groups_ui)) == ["W-EDGE", "W-OTHER"])
+
     # ---------------------------------------------------------------- fix 9 (BLOCKING): a
     # missing-action row never lands in the UI group, and a be: ENTITY_TYPE row that names no
     # automation lands in its own object group instead of staying unplaced
@@ -835,15 +894,15 @@ def main():
                 "```rule\nid: widget.save.r.keep-name\nstatus: today\n"
                 "sources:\n  - fe:fake.ts \"keep the name\"\n```\n"
             )
-        cli = [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
-               "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
-               "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir")]
-        rc = subprocess.run(cli, capture_output=True, text=True)
-        ok("#187: a run that does not say what is being built elsewhere is refused, never run blind",
-           rc.returncode == 2 and "--in-progress" in rc.stderr)
         nothing_path = os.path.join(d, "nothing_in_progress.json")
         with open(nothing_path, "w") as f:
             json.dump([], f)
+        cli = [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
+               "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
+               "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir"), "--filed", nothing_path]
+        rc = subprocess.run(cli, capture_output=True, text=True)
+        ok("#187: a run that does not say what is being built elsewhere is refused, never run blind",
+           rc.returncode == 2 and "--in-progress" in rc.stderr)
         rc = subprocess.run(cli + ["--in-progress", nothing_path], capture_output=True, text=True)
         ok(f"the CLI runs end to end and exits 0 (stderr: {rc.stderr.strip()[-300:]})", rc.returncode == 0)
         batch = json.load(open(out_path))
@@ -857,12 +916,7 @@ def main():
         in_progress_path = os.path.join(d, "in_progress.json")
         with open(in_progress_path, "w") as f:
             json.dump([{"ticket": "OTHER-1", "slice": "slice.widget-delete"}], f)
-        rc = subprocess.run(
-            [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
-             "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
-             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir"), "--in-progress", in_progress_path],
-            capture_output=True, text=True,
-        )
+        rc = subprocess.run(cli + ["--in-progress", in_progress_path], capture_output=True, text=True)
         held = {u["ticket"]: u["reason"] for u in json.load(open(out_path))["ungrouped"]}
         ok(f"#791: --in-progress holds back W-SAVE, whose automation OTHER-1 holds (stderr: {rc.stderr.strip()[-200:]})",
            rc.returncode == 0 and "held by OTHER-1" in held.get("W-SAVE", ""))
@@ -884,6 +938,41 @@ def main():
         ok("planted: a ticket with no Book id goes on, and both batch.json and stderr name it",
            rc.returncode == 0 and [u["ticket"] for u in batch["in_progress_unknown"]] == ["OTHER-4"]
            and "OTHER-4" in rc.stderr)
+
+        # ---------------------------------- an edge ticket in no list of the batch: In QA, or waiting elsewhere
+        filed_path = os.path.join(d, "filed.json")
+        plain_tickets_path = os.path.join(d, "plain_tickets.json")
+        with open(plain_tickets_path, "w") as f:
+            json.dump([{"key": "W-PLAIN", "customFields": {"Book id": "slice.widget-move"}}], f)
+
+        def pick_filed(filed_rows, tickets=plain_tickets_path, work_folder=work_both):
+            with open(filed_path, "w") as f:
+                json.dump(filed_rows, f)
+            return subprocess.run(
+                [*cli, "--in-progress", nothing_path, "--filed", filed_path, "--tickets", tickets, "--work", work_folder],
+                capture_output=True, text=True)
+
+        for status in ("In QA", "Done", "Dev Todo"):
+            rc = pick_filed([{"key": "W-EDGE", "status": status, "customFields": {"Book id": "slice.widget-move-edge"}}])
+            batch = json.load(open(out_path))
+            ok(f"planted: an edge ticket {status} keeps the row from the plain ticket "
+               f"(rc {rc.returncode}, {rc.stderr.strip()[-160:]}, got {rows_given(batch.get('groups', []))})",
+               rc.returncode == 0 and not batch["groups"] and [u["ticket"] for u in batch["ungrouped"]] == ["W-PLAIN"])
+        rc = pick_filed([{"key": "W-PLAIN", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-move"}}])
+        batch = json.load(open(out_path))
+        ok(f"with no edge ticket in --filed, the plain ticket holds the edge row (got {rows_given(batch['groups'])})",
+           rc.returncode == 0 and rows_given(batch["groups"]) == [("W-PLAIN", "widget.delete.r.confirm")])
+        rc = pick_filed([{"key": "OTHER-5", "status": "In QA", "customFields": {"Book id": "slice.widget-delete"}}],
+                        tickets_path, work)
+        batch = json.load(open(out_path))
+        ok(f"a ticket in --filed holds no backend item: only --in-progress does (got {batch['ungrouped']})",
+           rc.returncode == 0 and not any("held by" in u["reason"] for u in batch["ungrouped"]))
+        rc = pick_filed([{"key": "OTHER-6", "status": "In QA"}])
+        ok("planted: a --filed row read with no customFields stops the run, naming the ticket",
+           rc.returncode == 2 and "OTHER-6" in rc.stderr and "customFields" in rc.stderr)
+        no_filed = [c for c in cli if c not in ("--filed", nothing_path)]
+        rc = subprocess.run(no_filed + ["--in-progress", nothing_path], capture_output=True, text=True)
+        ok("a run that does not say which tickets are on file is refused", rc.returncode == 2 and "--filed" in rc.stderr)
 
     print(f"all pick tests passed ({checks} checks)")
 

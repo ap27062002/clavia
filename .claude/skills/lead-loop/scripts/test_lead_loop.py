@@ -382,6 +382,9 @@ def main():
     test_not_filed_yet_has_no_ticket()
     test_ticket_holds_what_filing_gave_it()
     test_close_only_rows_older_than_done()
+    test_row_opened_on_slice_after_done()
+    test_row_reached_a_branch_late()
+    test_history_cannot_be_read()
     test_new_app()
 
     print()
@@ -581,6 +584,214 @@ def test_close_only_rows_older_than_done():
     out = close_done.run(work, [done], "2026-11-06")
     check(f"planted: a row with no commit yet joined after the last commit, so it stays open (got {out['newer_than_done']})",
           "loose" in [n["row"] for n in out["newer_than_done"]] and out["closed"] == [])
+
+
+def test_row_opened_on_slice_after_done():
+    """The row id joined the list in January and the ticket reached Done in March. What counts is when
+    the row opened on this slice: a row that opened here in April was not fixed by that ticket."""
+    done = ticket("TB-1", "slice.c", "Done", doneAt="2026-03-15T00:00:00Z")
+    open_row = gap("r", "slice.c")
+    closed_row = dict(open_row, status="dropped", reason="fixed: TB-0 (2026-02-01)")
+    newer = [("moved from another slice", [("2026-01-10", gap("r", "slice.other")), ("2026-04-10", open_row)]),
+             ("changed from rejected to confirmed",
+              [("2026-01-10", dict(open_row, status="dropped", reason="same as other")), ("2026-04-10", open_row)]),
+             ("found again after a fix before Done",
+              [("2026-01-10", open_row), ("2026-02-01", closed_row), ("2026-04-10", open_row)]),
+             ("found again after a fix after Done",
+              [("2026-01-10", open_row), ("2026-04-01", closed_row), ("2026-04-10", open_row)]),
+             ("moved away and back after Done",
+              [("2026-01-10", open_row), ("2026-04-01", gap("r", "slice.other")), ("2026-04-10", open_row)])]
+    for name, history in newer:
+        work = fresh_work()
+        for day, row in history:
+            write_rows(work, [row])
+            commit_all(work, day + "T00:00:00Z")
+        report = reconcile.build_report(None, common.all_gaps_rows(work), [done], {}, work=work)
+        check(f"planted: {name}: reconcile says it needs its own ticket (got {report['needs_own_ticket']})",
+              [n["row"] for n in report["needs_own_ticket"]] == ["r"] and report["status_drift"] == [])
+        out = close_done.run(work, [done], "2026-11-06")
+        check(f"planted: {name}: the row stays open (got {out['closed']}, {out['newer_than_done']})",
+              out["closed"] == [] and [n["row"] for n in out["newer_than_done"]] == ["r"])
+
+    older = [("open on this slice since January", [("2026-01-10", open_row), ("2026-04-10", open_row)]),
+             ("moved here before Done", [("2026-01-10", gap("r", "slice.other")), ("2026-02-10", open_row)])]
+    for name, history in older:
+        work = fresh_work()
+        for day, row in history:
+            write_rows(work, [row])
+            commit_all(work, day + "T00:00:00Z")
+        out = close_done.run(work, [done], "2026-11-06")
+        check(f"{name}: the ticket closes the row (got {out['closed']})", [c["row"] for c in out["closed"]] == ["r"])
+
+
+def test_row_reached_a_branch_late():
+    """A row on main in January, Done in March, and a person who branched earlier merges main in April. The
+    row was open on main at Done, so the ticket could have fixed it. A row that joined main only after Done
+    is still newer, however old its commit on a side branch."""
+    done = ticket("TB-1", "slice.c", "Done", doneAt="2026-03-15T00:00:00Z")
+    row = gap("r", "slice.c")
+
+    def git(work, when, *args):
+        env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=work, env=env,
+                              capture_output=True, text=True)
+
+    def main_and_person(default="main"):
+        main = fresh_work()
+        git(main, "2026-10-01T00:00:00Z", "branch", "-M", default)
+        person = main + "-person"
+        git(os.path.dirname(main), "2026-10-01T00:00:00Z", "clone", "-q", "file://" + main, person)
+        git(person, "2026-10-01T00:00:00Z", "checkout", "-q", "-b", "person")
+        return main, person
+
+    def merge_main(person, when, default="main", rows=None):
+        """The person's `git pull` with a merge. `rows` settles a clash in the list, as a person would."""
+        git(person, when, "fetch", "-q", "origin")
+        git(person, when, "merge", "-q", "--no-ff", "--no-commit", f"origin/{default}")
+        if rows:
+            write_rows(person, rows)
+        commit_all(person, when)
+
+    def on_main_in_january(default):
+        main, person = main_and_person(default)
+        write_rows(main, [row])
+        commit_all(main, "2026-01-10T00:00:00Z")
+        merge_main(person, "2026-04-10T00:00:00Z", default)
+        return person
+
+    def person_changed_the_list_too():
+        main, person = main_and_person()
+        write_rows(person, [gap("mine", "slice.other")])
+        commit_all(person, "2026-02-10T00:00:00Z")
+        write_rows(main, [row])
+        commit_all(main, "2026-01-10T00:00:00Z")
+        merge_main(person, "2026-04-10T00:00:00Z", rows=[row, gap("mine", "slice.other")])
+        return person
+
+    for name, make in [("the person never touched the list", lambda: on_main_in_january("main")),
+                       ("a default branch with another name", lambda: on_main_in_january("trunk")),
+                       ("the person changed the list in February", person_changed_the_list_too)]:
+        person = make()
+        report = reconcile.build_report(None, common.all_gaps_rows(person), [done], {}, work=person)
+        check(f"planted: {name}: a row on main before Done needs no new ticket, and shows as drift "
+              f"(got {report['needs_own_ticket']}, {report['status_drift']})",
+              report["needs_own_ticket"] == [] and [d["atlas_key"] for d in report["status_drift"]] == ["TB-1"])
+        out = close_done.run(person, [done], "2026-11-06")
+        check(f"planted: {name}: the ticket closes the row (got {out['closed']}, {out['newer_than_done']})",
+              [c["row"] for c in out["closed"]] == ["r"] and out["newer_than_done"] == [])
+
+    def side_branch_merged_after_done():
+        main, person = main_and_person()
+        git(main, "2026-01-10T00:00:00Z", "checkout", "-q", "-b", "side")
+        write_rows(main, [row])
+        commit_all(main, "2026-01-10T00:00:00Z")
+        git(main, "2026-04-10T00:00:00Z", "checkout", "-q", "main")
+        git(main, "2026-04-10T00:00:00Z", "merge", "-q", "--no-ff", "--no-edit", "side")
+        merge_main(person, "2026-05-10T00:00:00Z")
+        return main, person
+
+    def moved_here_on_main_after_done():
+        main, person = main_and_person()
+        write_rows(main, [gap("r", "slice.other")])
+        commit_all(main, "2026-01-10T00:00:00Z")
+        write_rows(main, [row])
+        commit_all(main, "2026-04-10T00:00:00Z")
+        merge_main(person, "2026-05-10T00:00:00Z")
+        return main, person
+
+    for name, make in [("a row that joined main from a side branch after Done", side_branch_merged_after_done),
+                       ("a row moved to this slice on main after Done", moved_here_on_main_after_done)]:
+        for where, work in zip(("main", "the person's branch"), make()):
+            out = close_done.run(work, [done], "2026-11-06")
+            check(f"{name}, read on {where}: it stays open and is newer (got {out['closed']}, {out['newer_than_done']})",
+                  out["closed"] == [] and [n["row"] for n in out["newer_than_done"]] == ["r"])
+
+
+def test_history_cannot_be_read():
+    """When git cannot show the row's history, "I could not read it" is not "this row is newer". A row
+    from January must not get a new ticket, so it is not closed and not called newer."""
+    done = ticket("TB-1", "slice.c", "Done", doneAt="2026-03-15T00:00:00Z")
+    row = gap("r", "slice.c")
+
+    def january_work():
+        work = fresh_work()
+        write_rows(work, [row])
+        return work
+
+    def no_git():
+        work = january_work()
+        shutil.rmtree(os.path.join(work, ".git"))
+        return work
+
+    def ignored_folder():
+        work = no_git()
+        with open(os.path.join(work, ".gitignore"), "w", encoding="utf-8") as fh:
+            fh.write("gaps/\n")
+        commit_all(work, "2026-01-10T00:00:00Z")
+        return work
+
+    def one_commit_clone():
+        work = january_work()
+        commit_all(work, "2026-01-10T00:00:00Z")
+        write_rows(work, [row, gap("other", "slice.other")])
+        commit_all(work, "2026-04-10T00:00:00Z")
+        clone = work + "-clone"
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + work, clone], check=True, capture_output=True)
+        return clone
+
+    def folder_moved():
+        work = no_git()
+        repo = os.path.dirname(work)
+        commit_all(repo, "2026-01-10T00:00:00Z")
+        moved = os.path.join(repo, "moved")
+        os.rename(work, moved)
+        commit_all(repo, "2026-04-10T00:00:00Z")
+        return moved
+
+    def not_committed():
+        work = fresh_work()   # its last commit is from October
+        write_rows(work, [row])
+        return work
+
+    def broken_commit():
+        work = january_work()
+        commit_all(work, "2026-01-10T00:00:00Z")
+        with open(os.path.join(work, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+            fh.write("<<<<<<< a merge left in the file")
+        commit_all(work, "2026-04-10T00:00:00Z")
+        write_rows(work, [row])
+        commit_all(work, "2026-04-11T00:00:00Z")
+        return work
+
+    done_in_november = dict(done, doneAt="2026-11-01T00:00:00Z")
+    for name, make, ticket_done in [("no git repo", no_git, done), ("an ignored gaps folder", ignored_folder, done),
+                                    ("a depth-1 clone", one_commit_clone, done),
+                                    ("a work folder moved after Done", folder_moved, done),
+                                    ("a commit whose list cannot be read", broken_commit, done),
+                                    ("a row with no commit and no commit after Done", not_committed, done_in_november)]:
+        work = make()
+        out = close_done.run(work, [ticket_done], "2026-11-06")
+        check(f"planted: {name}: the row is not closed and not called newer, and the report says why "
+              f"(got {out['closed']}, {out['newer_than_done']}, {out['needs_row_history']})",
+              out["closed"] == [] and out["newer_than_done"] == []
+              and [n["row"] for n in out["needs_row_history"]] == ["r"] and out["needs_row_history"][0]["why"])
+        report = reconcile.build_report(None, common.all_gaps_rows(work), [ticket_done], {}, work=work)
+        check(f"planted: {name}: reconcile asks for no new ticket, and it still shows as drift "
+              f"(got {report['needs_own_ticket']}, {report['status_drift']})",
+              report["needs_own_ticket"] == [] and [d["atlas_key"] for d in report["status_drift"]] == ["TB-1"])
+
+    clone = one_commit_clone()
+    write_rows(clone, [row, gap("other", "slice.other"), gap("later", "slice.c")])
+    out = close_done.run(clone, [done], "2026-11-06")
+    check(f"in a depth-1 clone, a row its one commit does not hold is still newer, and the other row is still unread "
+          f"(got {out['newer_than_done']}, {out['needs_row_history']})",
+          [n["row"] for n in out["newer_than_done"]] == ["later"] and [n["row"] for n in out["needs_row_history"]] == ["r"])
+
+    clone = one_commit_clone()
+    subprocess.run(["git", "fetch", "-q", "--unshallow"], cwd=clone, check=True, capture_output=True)
+    out = close_done.run(clone, [done], "2026-11-06")
+    check(f"with the full history fetched, the same row closes (got {out['closed']})",
+          [c["row"] for c in out["closed"]] == ["r"])
 
 
 def test_new_app():
