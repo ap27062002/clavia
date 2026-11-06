@@ -129,6 +129,12 @@ def main():
     rc, out = run_gap_change([a_open], [a_closed])
     check("fault: a PR that closes an open gap row is slice work", rc == 1 and "names no slice" in out, out)
 
+    rc, out = run_gap_change([a_open], [dict(a_closed, reason="fixed: TB-12 (2026-11-06)")])
+    check("pass: a row close_done.py closed needs no slice", rc == 0 and "no slice needed" in out, out)
+
+    rc, out = run_gap_change([a_open], [dict(a_closed, reason="fixed by hand, TB-12")])
+    check("fault: a row closed with any other reason is slice work", rc == 1 and "names no slice" in out, out)
+
     rc, out = run_gap_change([a_open, b_new], [b_new])
     check("fault: a PR that removes an open gap row is slice work", rc == 1 and "names no slice" in out, out)
 
@@ -140,7 +146,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print("check_pr_slice.py: all checks passed (18 cases)")
+    print("check_pr_slice.py: all checks passed (20 cases)")
 
 
 if __name__ == "__main__":
