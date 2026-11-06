@@ -325,6 +325,12 @@ export interface LegalEditorFile {
   liveRev?: number
   /** why Word's edits are not coming back (an upload newer than the file, or repeated failures); cleared when they do (LB-493) */
   syncError?: string
+  /** the file does not have every word on the page yet: it catches up at the next open after everyone closes it (LB-514) */
+  behind?: boolean
+  /** why the last open did not make the file again from the page (Word's copy has tracked changes the page lacks, or SharePoint did not take it) (LB-514) */
+  rebuildError?: string
+  /** epoch ms: when an open last made the file again from the page; the file is then a fresh one (LB-514) */
+  rebuiltAt?: number
   /**
    * paragraphs Word and the page both changed: the page's words stayed, Word's wait here
    * (`word` empty when Word took the paragraph out) until legal settles each (LB-507)
@@ -1782,6 +1788,9 @@ export const liveEditorFile = (f: LegalEditorFile | undefined): f is LegalEditor
   if (!f || !f.uniqueId || String(f.gone).toLowerCase() === 'true') return false
   return !f.reclaimedAt || (f.openedAt ?? 0) > f.reclaimedAt
 }
+
+/** `editorFile.behind`, read as the stored flag may come back: `true` or the string "true" (LB-514). */
+export const editorFileBehind = (f: LegalEditorFile | undefined): boolean => String(f?.behind).toLowerCase() === 'true'
 
 // The automation keeps a version's text as the markdown its file was read into; the pane
 // draws plain paragraphs, so the heading, emphasis and list marks are taken off here.

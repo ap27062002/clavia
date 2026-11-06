@@ -146,7 +146,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 20 | 3 | 16 |
-| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 7 | 1 | 5 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 8 | 1 | 7 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 4 | 1 | 4 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 5 | 0 | 8 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
@@ -300,6 +300,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every row of a draft's request card can be changed by hand](decisions/dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand.md) | dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
 | [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
+| [The Word-is-behind note shows above the latest version in the document pane, only where the page can be typed into](decisions/dec.2026-11-06.word-behind-band-place.md) | dec.2026-11-06.word-behind-band-place | decision | agreed | 0 | 0 | 0 |
+| [Edits made on the page while someone is in Word reach Word at the next open after everyone closes it, and the page says so](decisions/dec.2026-11-06.word-gets-page-changes-after-close.md) | dec.2026-11-06.word-gets-page-changes-after-close | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

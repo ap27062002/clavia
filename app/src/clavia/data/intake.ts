@@ -50,7 +50,13 @@ export interface IntakeDocument {
     /** the version the Word file holds (`editorFile.version`) */
     version?: number
     error?: string
+    /** `editorFile.behind`: the file lacks words on the page; they reach Word after everyone closes it (LB-514) */
+    behind?: boolean
   }
+  /** `editorFile.reclaimedAt`: when the last Word session closed, which names the next one (`wordSessionKey`) */
+  wordClosedAt?: number
+  /** `editorFile.rebuiltAt`: when an open last made the file again, which also names a session (`wordSessionKey`) */
+  wordRebuiltAt?: number
   /**
    * paragraphs Word and the page both changed, waiting to be settled (`editorFile.clashes`, LB-507).
    * Word's text itself reaches the open page paragraph by paragraph (`LiveDocEditor`'s sync), so
