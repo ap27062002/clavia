@@ -39,8 +39,10 @@ opened the file as the last editor and adds one Activity line "edited <title> in
 stamps the close (`f.2026-11-05-editor-sync-still-makes-a-version` in `prd-work/findings.md`, fixed).
 When the live doc moved since the Word file was last in step with it (typing on the page after a
 close), what is on it is first kept as a snapshot on the newest version, the shape an upload keeps
-(legal-document.edit-in-place.r.typed-text-stays-on-its-version); the two are not merged
-(`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`). A file made from an older version than
+(legal-document.edit-in-place.r.typed-text-stays-on-its-version). Since LB-507 (#406) a session
+with a starting revision is merged paragraph by paragraph instead, a paragraph both sides changed
+waiting as a clash (legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it;
+`f.2026-11-05-word-text-replaces-the-live-doc-wholesale`, fixed). A file made from an older version than
 the newest (an upload since the open) is not brought in: the session closes with the reason. A file
 with no text closes the session without writing. A write the live doc refuses leaves the session
 open for the next sync, and after 5 failures in a row the reason is kept for the screen. Google Docs has no

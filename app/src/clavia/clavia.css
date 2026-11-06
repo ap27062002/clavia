@@ -3025,6 +3025,12 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live .rqp-live-fixed th { font-weight: 600; background: #F6F4F0; }
 .rqp-live-note { color: var(--text-soft); }
 .rqp-live-wrap { position: relative; }
+/* notes on paragraphs (LB-507): who else is in one, and a paragraph Word changed too */
+.rqp-live-marks { position: absolute; inset: 0; pointer-events: none; }
+.rqp-live-here { position: absolute; width: 58px; display: flex; justify-content: flex-end; align-items: flex-start; box-shadow: inset -2px 0 0 #5B7DB1; padding-right: 6px; }
+.rqp-live-here > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.6; color: #3E5F92; }
+.rqp-live-word { position: absolute; display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 10px; border-radius: 8px; background: #FBF7EE; color: #6B5320; font-size: 12.5px; pointer-events: auto; }
+.rqp-live-word > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rqp-save-line { align-self: center; margin-right: 6px; font-size: 12.5px; color: var(--text-faint, #9a958c); white-space: nowrap; }
 .rqp-live-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: max(240px, calc(100vh - 106px)); color: var(--text-soft); font-size: 13.5px; }
 .rqp-live-spin { animation: rqpLiveSpin 0.9s linear infinite; }

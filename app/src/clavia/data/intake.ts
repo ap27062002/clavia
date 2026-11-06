@@ -4,6 +4,8 @@
 // evaluated once in Node so the seed is exactly what the reference shows.
 // Document blocks carry the reference's inline HTML (<mark>, <ins>, <del>).
 
+import type { WordClash } from '@/data/liveSync'
+
 export type IntakeStatus = 'new' | 'progress' | 'waiting' | 'done' | 'cancelled'
 
 export interface DocBlock {
@@ -49,8 +51,12 @@ export interface IntakeDocument {
     version?: number
     error?: string
   }
-  /** moves each time Word's text lands on the live doc, which adds no version (LB-493): the live doc is drawn again on it */
-  wordMark?: string
+  /**
+   * paragraphs Word and the page both changed, waiting to be settled (`editorFile.clashes`, LB-507).
+   * Word's text itself reaches the open page paragraph by paragraph (`LiveDocEditor`'s sync), so
+   * nothing here redraws the editor.
+   */
+  wordClashes?: WordClash[]
   /** the editable doc behind it (`legal_document.artifactId`); absent for one added before /api/doc answered */
   artifactId?: string
   versions: DocVersion[]

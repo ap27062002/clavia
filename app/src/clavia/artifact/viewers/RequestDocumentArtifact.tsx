@@ -118,7 +118,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
     if (typesHere && doc.artifactId) {
       return (
         <LiveDocEditor
-          key={`${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+          key={`${doc.id}:${doc.versions.length}`}
           artifactId={doc.artifactId}
           documentId={doc.id}
           docxUrl={docxUrl}
@@ -136,7 +136,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
     if (readsLive && doc.artifactId) {
       return (
         <LiveDocEditor
-          key={`ro:${doc.id}:${doc.versions.length}:${doc.wordMark ?? ''}`}
+          key={`ro:${doc.id}:${doc.versions.length}`}
           readOnly
           artifactId={doc.artifactId}
           documentId={doc.id}
