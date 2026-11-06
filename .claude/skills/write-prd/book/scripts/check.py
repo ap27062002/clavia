@@ -47,13 +47,15 @@ from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
-                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
+                   READ_CAP_CASES, SERVER_CHECK_CASES,
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
               ("INV3", "every inventory json id path has a link row on its holder's thing page"),
               ("INV4", "every inventory thing has a folder or a not-written row")]
-DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is answered by a person: a decision by a person, "
+DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is answered by a person: a decision by a person "
+                       "(not an agent, not a delegated pick), "
                        "or a pm: answer row (levels.py: a feature at depth small opens main only)"),
                ("D2", "every decision changes at least one row (a floor decision with 'reference:' is carried by its rules)"),
                ("D3", "every PM answer row names a question of the book, and that question is answered"),
@@ -298,6 +300,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     out = {}
 
     def add(cid, name, fn, blocking=True):
+        if cid in out:   # two PRs that land the same day can pick the same next free id
+            raise ValueError(f"check id {cid} is used twice: give one of them the next free id")
         if only is not None and cid not in only:
             out[cid] = {"name": name, "blocking": blocking, "items": [], "skipped": True,
                         "skip_reason": "not requested (--only)"}
@@ -918,7 +922,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         writers = own_thing_writers()
         for a, x in actions.items():
             needed = [c for c in CASE_KINDS
-                      if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES | EVERY_PAGE_CASES]
+                      if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES | EVERY_PAGE_CASES
+                      | READ_CAP_CASES | SERVER_CHECK_CASES]
             if len(stored_things_written(a, x)) > 1:
                 needed += sorted(MULTI_WRITE_ONLY_CASES)
             if x["verb"] == "read":
@@ -960,6 +965,21 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K77", "every live action answers empty-input and deleted-link (a rule, example, question or n/a: reason)",
         lambda: [f"{a}.k.{c} missing" for a in sorted(live_actions(B)) for c in sorted(EVERY_PAGE_CASES)
                  if f"{a}.k.{c}" not in cases])
+
+    def k82():
+        bad = []
+        for a, x in sorted(live.items()):
+            needed = []
+            if x["verb"] == "read" or x["reads"]:
+                needed += sorted(READ_CAP_CASES)
+            who = cases.get(f"{a}.k.who-may")
+            if who and not is_na(who["rule, example or reason"].strip()):
+                needed += sorted(SERVER_CHECK_CASES)
+            bad += [f"{a}.k.{c} missing" for c in needed if f"{a}.k.{c}" not in cases]
+        return bad
+    add("K82", "a live read, or an action whose 'reads' names a thing, answers read-cap (its read stops at N rows: "
+               "what the person sees past N); a live action whose who-may is answered answers server-check (who-may "
+               "is checked on the server, not only in the browser)", k82)
 
     def k78():
         homes, bad = live_features(B), []
@@ -1419,7 +1439,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         sc = B["screen_cases"]
         for sid in sorted(B["screens"]):
-            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES]
+            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES]
             pieces = sc.get(f"{sid}.k.loads-in-pieces")
             if pieces and not is_na(pieces["rule, example or reason"].strip()):
                 needed += [c for c in SCREEN_CASE_KINDS if c in PIECES_ONLY_CASES]
@@ -1431,9 +1451,97 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 bad.append(f"{k} case column '{r['case']}'")
             if sid not in B["screens"]:
                 bad.append(f"{k} names a screen the screens table does not have")
+            if case in SPEED_CASES:
+                continue   # K83 judges a speed row: it names targets
             if not (is_na(v) or v in rules or v in examples or v in questions):
                 bad.append(f"{k} '{v}' is not a rule, example, question or n/a: reason")
         return bad
+
+    def k83():
+        bad = []
+        sc = B["screen_cases"]
+        named = {t for ts in B["feature_targets"].values() for t in ts}
+        for sid in sorted(B["screens"]):
+            row = sc.get(f"{sid}.k.speed")
+            if not row:
+                bad.append(f"{sid}.k.speed missing")
+                continue
+            v = row["rule, example or reason"].strip()
+            if is_na(v):
+                continue
+            for t in [x.strip().strip("`") for x in re.split(r"[;,]", v) if x.strip()]:
+                if t in questions:
+                    continue
+                if t not in B["targets"]:
+                    bad.append(f"{sid}.k.speed '{t}' is not a target of the Targets table, a question or n/a: reason")
+                elif t not in named:
+                    bad.append(f"{sid}.k.speed names {t}, and no feature page names it under '5. Targets', so the "
+                               f"proofs step never asks it a row")
+        return bad
+    add("K83", "every screen has a speed row: the targets one load must meet (target ids, each named by a feature "
+               "page's '5. Targets'), a question, or n/a: reason", k83)
+
+    # An engineer asks these numbers before picking a design. A request like "edit emails" says none of them,
+    # so without a home here the design is chosen before anyone asks.
+    FEATURE_NUMBERS = {"load": ("how many people use it at once, and how many times a day it runs", ("target",)),
+                       "cost": ("what one call may cost", ("target", "cost"))}
+
+    def k86():
+        bad = []
+        out = {r["feature"].strip() for rel, fm in B["pages"].items() if fm.get("id") == "book.features"
+               for tb in md.tables(B["files"][rel]) if "in or out" in tb["header"]
+               for r in tb["rows"] if r["in or out"].strip().startswith("out")}
+        for fid, p in sorted(levels.feature_pages(B).items()):
+            if p.get("status") == "removed" or fid in out:
+                continue
+            for key, (asks, shapes) in FEATURE_NUMBERS.items():
+                v = (p.get(key) or "").strip()
+                if not v:
+                    bad.append(f"{fid} has no '{key}:' in its front matter: {asks}. Name the targets, "
+                               f"a main question that asks it, or n/a: <reason>")
+                    continue
+                if is_na(v):
+                    continue
+                for x in [i.strip().strip("`") for i in v.strip("[]").split(",") if i.strip()]:
+                    if shape(x) == "question":
+                        if x not in questions:
+                            bad.append(f"{fid} {key}: {x} is not a question of the book")
+                        elif levels.question_level(questions[x]) != "main":
+                            bad.append(f"{fid} {key}: {x} is level edge, so a feature at depth small never asks it")
+                    elif shape(x) not in shapes:
+                        bad.append(f"{fid} {key}: '{x}' is not a {' or '.join(shapes)} id, a question or n/a: reason")
+                    elif shape(x) == "cost" and x not in B["defs"]:
+                        bad.append(f"{fid} {key}: {x} is not a row of the Cost table")
+                    elif shape(x) == "target" and x not in B["targets"]:
+                        bad.append(f"{fid} {key}: {x} is not a row of the Targets table")
+                    elif shape(x) == "target" and x not in B["feature_targets"].get(fid, []):
+                        bad.append(f"{fid} {key}: {x} is not under its own '5. Targets', so the proofs step "
+                                   f"never asks it a row")
+        return bad
+    add("K86", "every feature that is in says its load (people at once, runs a day) and its cost (one call) in its "
+               "front matter: targets under its '5. Targets' (cost may name a Cost row), a main question, or "
+               "n/a: reason", k86)
+    def k85():
+        # A decision that says `replaces: [<old decision id>]` ends the old one. A live page that still
+        # cites the old id may still say the old value: carrying a decision fixes the rows it lists,
+        # and front matter, prose and conflict rows on the same pages were left behind.
+        replaced = {}
+        for d, x in sorted(decisions.items()):
+            for old in md.as_list(x.get("replaces")):
+                replaced.setdefault(old.strip(), d)
+        if not replaced:
+            return []
+        bad = []
+        for rel, text in sorted(B["files"].items()):
+            fm = B["pages"].get(rel, {})
+            if (fm.get("kind") == "decision" or fm.get("status") == "removed" or rel in ("00-contents.md", "CHANGES.md")
+                    or rel.split("/")[0] in ("answers", "generated", "changes", "decisions")):
+                continue   # decision pages and change notes keep history; built pages follow their sources
+            for old, new_ in sorted(replaced.items()):
+                if re.search(r"(?<![\w.-])" + re.escape(old) + r"(?![\w-])", text):
+                    bad.append(f"{rel} cites {old}, which {new_} replaced: carry {new_} into the whole page")
+        return bad
+    add("K85", "live pages that still cite a decision another decision replaced (replaces:)", k85)
     # `ours: no-code-yet` means the product cannot do this yet; `status: today` means the code does it now
     def k75():
         bad = []
@@ -1881,7 +1989,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                     named = ids_in(" ".join(v for k, v in rows[c].items() if not k.startswith("_") and k != "source"))
                 else:
                     continue
-                others = [i for i in named if shape(i) == "decision" and i != d]
+                others = [i for i in named if shape(i) == "decision" and i != d
+                          and d not in md.as_list(decisions.get(i, {}).get("replaces"))]   # a newer one took it over
                 if others and d not in named:
                     out_.append(f"{d} changes {c}, whose row names {others[0]}, not {d}")
         return out_
@@ -1894,6 +2003,23 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "('; step: recommended | reference | bug fix | safest for people's data | owner rule: <rule>')",
         lambda: sorted(f"{d} decided_by '{x.get('decided_by', '')[:60]}'" for d, x in decisions.items()
                        if not delegated_step_ok(x.get("decided_by", ""))), blocking=False)
+    add("K84", "no decision on a one-way door is an agent's pick: a decided_by that says 'delegat...' or starts "
+               "with 'agent' may settle a two-way door only (SKILL.md, Who decides)",
+        lambda: sorted(f"{d} settles a one-way door, and decided_by '{x.get('decided_by', '')[:60]}' is an agent's pick: "
+                       f"leave the question open for a person" for d, x in decisions.items()
+                       if x.get("door", "").strip() == "one-way" and not decided_by_person(x.get("decided_by", ""))))
+
+    def r38():
+        out_, by_day = [], {}
+        for d, x in sorted(decisions.items()):
+            for rid in md.as_list(x.get("changes")):
+                by_day.setdefault((x.get("date", "").strip(), rid), []).append(d)
+        for (day, rid), ds in sorted(by_day.items()):
+            if day and len(ds) > 1:
+                out_.append(f"{rid} is changed by {len(ds)} decisions on {day}: {', '.join(ds)} -- check they agree")
+        return out_
+    add("R38", "rows that two or more decisions of one day change (they may undo each other unseen)", r38,
+        blocking=False)
 
     def r20():
         out_ = []
@@ -2145,6 +2271,13 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("R34", "a source quotes a definition saved ahead of the one deployed: the words are on the line, "
                "and the running code may be the older version", r34, blocking=False)
 
+    def r39():
+        cap = levels.TICKET_RULES_CAP
+        return [f"{a} has {n} main rules, and one ticket may reach {cap}: split it into one action per trigger"
+                for a, n in levels.too_big_actions(B).items()]
+    add("R39", "actions with more main rules than one ticket may reach (levels.TICKET_RULES_CAP): "
+               "split each into one action per trigger", r39, blocking=False)
+
     # ---- journeys: journeys.md and the reads and undoes keys (the words live in journeys.py).
     # With no journeys.md, J1 to J4 find nothing and R37 says so, so an old book does not fail.
     for cid, name in journeys.J_CHECKS + journeys.J_REPORTS:
@@ -2159,7 +2292,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 continue
             ans = d.get("answer", "")
             decs = [i for i in ids_in(ans) if i in decisions]
-            by_person = [i for i in decs if not re.match(r"agent\b", decisions[i].get("decided_by", "").strip().lower())]
+            by_person = [i for i in decs if decided_by_person(decisions[i].get("decided_by", ""))]
             if d.get("status") != "answered":
                 bad.append(f"{q} is a one-way door with no answer")
             elif not by_person and not re.search(r'\bpm:\S+ "', ans):
@@ -2308,6 +2441,13 @@ def _reference_step():
 
 STEPS = tuple(x for x in ("recommended", "reference", _reference_step(), "bug fix",
                           "safest for people's data", "owner rule: ") if x)
+
+
+def decided_by_person(decided_by):
+    """A person decided: decided_by does not start with 'agent' and records no delegation. A pick an agent made
+    for a person ('<owner> (delegated ...); step: recommended') is not a person's decision on a one-way door."""
+    v = decided_by.strip().lower()
+    return bool(v) and not re.match(r"agent\b", v) and "delegat" not in v
 
 
 def delegated_step_ok(decided_by):

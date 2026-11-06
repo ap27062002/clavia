@@ -7,6 +7,10 @@
 Given one done/<part>.json, it takes the book, as-built book and inventory from candidates.json
 beside done/, and checks only that file's rows. A confirm agent runs it before join.py.
 
+Given gaps.json, G14 also runs join.py on a copy of candidates.json and done/ in a temp folder,
+and blocks when gaps.json or gaps.md is not what join.py writes. A row closed by hand fails it:
+close a row in its done/<part>.json and run join.py.
+
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
 --draft turns G7 (rows still to check) into a report, for use between steps.
 --full prints every failing item under its line.
@@ -14,7 +18,11 @@ Exit code 1 when any blocking check counts more than 0.
 """
 import argparse
 import os
+import shutil
 import sys
+import tempfile
+
+import join
 
 from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
                     quote_found, row_problems)
@@ -44,6 +52,48 @@ def load(path):
             head = load_json(p)
             return {k: v for k, v in head.items() if k != "rows"}, rows
     sys.exit(f"{path}: no candidates.json or gaps.json in {gaps_dir}, so the book is not known. Run find.py first.")
+
+
+def join_differs(gaps_path):
+    """G14: how gaps.json and gaps.md differ from what join.py builds from candidates.json and done/.
+    Only for a gaps.json with candidates.json beside it; a done/<part>.json alone has nothing to join."""
+    gaps_dir = os.path.dirname(os.path.abspath(gaps_path))
+    cand = os.path.join(gaps_dir, "candidates.json")
+    if os.path.basename(gaps_path) != "gaps.json" or not os.path.exists(cand):
+        return []
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copy(cand, tmp)
+        if os.path.isdir(os.path.join(gaps_dir, "done")):
+            shutil.copytree(os.path.join(gaps_dir, "done"), os.path.join(tmp, "done"))
+        join.join(tmp)
+        want = load_json(os.path.join(tmp, "gaps.json"))
+        with open(os.path.join(tmp, "gaps.md")) as fh:
+            want_md = fh.read()
+    have = load_json(gaps_path)
+    out = []
+    head_keys = sorted(k for k in set(have) | set(want) if k != "rows" and have.get(k) != want.get(k))
+    if head_keys:
+        out.append(f"gaps.json: {', '.join(head_keys)} differ from join.py's output")
+    have_rows = {r.get("id"): r for r in have.get("rows", [])}
+    want_rows = {r["id"]: r for r in want["rows"]}
+    for rid in sorted(set(have_rows) | set(want_rows), key=str):
+        h, w = have_rows.get(rid), want_rows.get(rid)
+        if w is None:
+            out.append(f"{rid}: in gaps.json, but join.py does not make it")
+        elif h is None:
+            out.append(f"{rid}: join.py makes it, but gaps.json does not have it")
+        elif h != w:
+            keys = sorted(k for k in set(h) | set(w) if h.get(k) != w.get(k))
+            said = [f"status '{h.get('status')}' in gaps.json, '{w.get('status')}' from join.py"] if "status" in keys else []
+            out.append(f"{rid}: {', '.join(said + [k for k in keys if k != 'status'])} differ from join.py's output")
+    md = os.path.join(gaps_dir, "gaps.md")
+    if not os.path.exists(md):
+        out.append("gaps.md: missing")
+    else:
+        with open(md) as fh:
+            if fh.read() != want_md:
+                out.append("gaps.md: differs from join.py's output")
+    return out
 
 
 def run(gaps_path, draft=False):
@@ -129,6 +179,9 @@ def run(gaps_path, draft=False):
                       "blank lets the row's kind decide)",
          [f"{r.get('id')}: level '{r.get('level')}'" for r in rows
           if (r.get("level") or "").strip() not in ("",) + LEVELS]),
+        ("G14", True, "gaps.json and gaps.md are what join.py builds from candidates.json and done/: nobody edits "
+                      "them by hand; to close or change a row, change it in its done/<part>.json and run join.py",
+         join_differs(gaps_path)),
         ("R2", False, r2_name, r2_items),
         ("R3", False, "confirmed rows with no feature key, from before rows named a feature: confirm them again to "
                       "give each one", [r["id"] for r in conf if "feature" not in r]),

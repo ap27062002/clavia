@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""The PR check: a PR that changes code names its slice, ticks its path, and carries that path's files.
+
+    python3 <plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt [--author <login>] [--branch <name>]
+
+Every bug and every feature enters the line through a slice (LINE.md, "One way in"). A PR that
+does slice work must show it. Slice work is a change to `<backend>/`, `<frontend>/`, the test rows
+in `tests/automations/`, or `<work>/gaps/gaps.json` (a gap row closed). The last two count because
+a fix made straight on the tenant changes no exported file: PR #1298 of the first app changed only
+a test file and gaps.json. Such a PR must:
+  1. name each slice it serves (`slice.<thing>-<slug>`, in "Book ids"),
+  2. tick exactly one path, `- [x] short` or `- [x] full` (one PR is never mixed: batch_plan.py),
+  3. commit, in `<work>/slices/<slice-id>/`, the files that path writes (size_slice.FILES_BY_PATH),
+  4. for `short`, carry `size.json` whose decision is `short`. `full` needs no size.json: doing
+     the full line on a short-sized slice is allowed, the other way round never is.
+
+Prints each problem and exits 1, or prints what it checked and exits 0. It skips the PRs
+pr_answer.py skips (a bot, the skills copy, a PR that changes only .claude/), and a PR that
+changes no code.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKILLS = os.path.dirname(os.path.dirname(HERE))
+PLUGIN = os.path.dirname(SKILLS)
+sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
+sys.path.insert(0, HERE)
+import settings  # noqa: E402
+from size_slice import FILES_BY_PATH  # noqa: E402
+
+# By file path: improve-loop's scripts folder has its own common.py, which would hide make-decisions'.
+_spec = importlib.util.spec_from_file_location(
+    "pr_answer", os.path.join(SKILLS, "improve-loop", "scripts", "pr_answer.py"))
+pr_answer = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(pr_answer)
+
+SLICE_ID = re.compile(r"\bslice\.[a-z0-9][a-z0-9-]*[a-z0-9]")
+TICK = re.compile(r"^\s*[-*]\s*\[[xX]\]\s*\**\s*(short|full)\b", re.I | re.M)
+CODE_FOLDERS = ("backend", "frontend")
+TESTS_FOLDER = "tests/automations/"
+
+HOW = ("Add this to the PR description, with one box ticked:\n"
+       "  ## Slice path\n"
+       "  - [ ] **short**: size_slice.py said short; S1 ran (today.md, chg.md, size.json)\n"
+       "  - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)")
+
+
+def check(body, files, folders):
+    """(problems, notes). `folders` maps backend, frontend and work to repo-relative paths."""
+    prefixes = [folders[k].rstrip("/") + "/" for k in CODE_FOLDERS if folders.get(k)] + [TESTS_FOLDER]
+    gaps = os.path.join(folders["work"], "gaps", "gaps.json")
+    work = [f for f in files if f == gaps or any(f.startswith(p) for p in prefixes)]
+    if not work:
+        return [], ["changes no code, test rows or gap rows: no slice needed"]
+    problems, notes = [], [f"does slice work in {len(work)} file(s), e.g. {work[0]}"]
+    slices = sorted(set(SLICE_ID.findall(body or "")))
+    ticks = sorted({t.lower() for t in TICK.findall(body or "")})
+    if not slices:
+        problems.append("names no slice. List each slice id (slice.<thing>-<slug>) under Book ids.")
+    if len(ticks) != 1:
+        problems.append(f"ticks {len(ticks)} paths ({', '.join(ticks) or 'none'}); tick exactly one.\n{HOW}")
+    if problems:
+        return problems, notes
+    path = ticks[0]
+    for sid in slices:
+        folder = os.path.join(folders["work"], "slices", sid)
+        missing = [f for f in FILES_BY_PATH[path] if not os.path.isfile(os.path.join(folder, f))]
+        if missing:
+            problems.append(f"{sid}: the {path} path's files are not committed in {folder}/: "
+                            f"{', '.join(missing)}")
+            continue
+        if path == "short":
+            decision = json.load(open(os.path.join(folder, "size.json"))).get("decision")
+            if decision != "short":
+                problems.append(f"{sid}: ticked short, but size_slice.py said {decision!r} "
+                                f"({folder}/size.json). Run S1 to S5, then tick full.")
+                continue
+        notes.append(f"{sid}: {path} path, files present")
+    return problems, notes
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--body-file", required=True)
+    ap.add_argument("--files-file", required=True, help="one changed file path per line")
+    ap.add_argument("--author", default="")
+    ap.add_argument("--branch", default="")
+    args = ap.parse_args()
+
+    body = open(args.body_file, encoding="utf-8").read()
+    files = [x.strip() for x in open(args.files_file, encoding="utf-8") if x.strip()]
+    why = pr_answer.skip_reason(args.author, files, args.branch)
+    if why:
+        print(f"skipped: {why}")
+        return 0
+    s = settings.load(required=True)
+    folders = {k: s.get("folders." + k) for k in CODE_FOLDERS + ("work",)}
+    problems, notes = check(body, files, folders)
+    for n in notes:
+        print(n)
+    if problems:
+        print("\nThis PR does not show its slice path:")
+        for p in problems:
+            print(f"- {p}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

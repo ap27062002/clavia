@@ -69,6 +69,12 @@ def book_count(h):
     return 1 if block is None else block
 
 
+def too_big_count(h):
+    """Actions R39 lists as too big for one ticket (doctor-prd reads them from write-prd's levels.py)."""
+    actions = (h.get("book") or {}).get("too_big_actions")
+    return len(actions) if isinstance(actions, list) else 0
+
+
 def gaps_count(h):
     gaps, unknown, sync = h.get("gaps") or {}, h.get("unknown") or {}, h.get("sync") or {}
     if not gaps.get("made_at"):
@@ -95,6 +101,10 @@ STEPS = [
     {"step": "book", "count": book_count, "person": False, "needs_book": False, "for": None,
      "skill": "write-prd", "stage": "the start that fits the repo (its 'Pick your start' table)",
      "why": "the book is missing or its check has blocking lines"},
+    {"step": "split", "count": too_big_count, "person": False, "needs_book": True, "for": None,
+     "skill": "write-prd", "stage": "Way 3, one change note per action in book.too_big_actions: split it into "
+                                    "one action per trigger, then a fresh reviewer",
+     "why": "actions with more main rules than one ticket may reach (check R39): split, each trigger gets its own slice"},
     {"step": "proofs", "count": lambda h: len((h.get("proofs") or {}).get("features_to_write") or []),
      "person": False, "needs_book": True, "for": None,
      "skill": "write-proofs", "stage": "feature mode, once per feature in proofs.features_to_write",

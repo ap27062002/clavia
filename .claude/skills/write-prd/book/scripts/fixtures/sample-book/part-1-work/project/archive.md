@@ -121,6 +121,8 @@ proof: none
 | project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
 | project.archive.k.empty-input | empty-input | n/a: Archive takes no input; it acts on the open project |
 | project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
+| project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
+| project.archive.k.server-check | server-check | project.r.who-may |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

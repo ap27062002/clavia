@@ -9,6 +9,10 @@ small opens main only; medium, full or unknown open main and edge. So nothing is
 book that never set a depth below full.
 
 check.py (K79, D1) and pm-loop's next_questions.py read these three rules from here, never a copy.
+
+The last part holds the two rules a ticket must meet before a developer gets it: it reaches at most
+TICKET_RULES_CAP book rules, and no open one-way question blocks them. slices_for.py, sync_atlas.py,
+pick.py, check.py (R39) and doctor-prd's make_health.py all read them from here.
 """
 import glob
 import os
@@ -70,6 +74,12 @@ def is_open(B, q, pages=None):
     """True when the question's level is open for its home feature."""
     pages = pages if pages is not None else feature_pages(B)
     return question_level(q) in open_levels(B, question_feature(B, q, pages), pages)
+
+
+def waiting_door(B, q, pages=None):
+    """True when the question is a one-way door nobody has answered, at a level open for its feature.
+    A rule it blocks cannot be built until a person answers it."""
+    return q.get("door") == "one-way" and q.get("status") != "answered" and is_open(B, q, pages)
 
 
 # ---- gap rows and tickets (scan-gaps' gaps.json): a slice's main rows build while its edge rows wait
@@ -155,3 +165,53 @@ def features_ready_for_edge(depths, open_main_by_feature):
     once the main questions are answered, not once the main gaps are fixed (agreed 2026-11-03), so edge
     proof rows can be written before any code. /next-step then asks to open edge."""
     return [page for page in features_main_decided(depths, open_main_by_feature) if depths[page] in MAIN_ONLY_DEPTHS]
+
+
+# ---- what one ticket reaches: its book rules, and the questions that hold them
+
+# First guess: the p95 of the first real app's tickets. Change it from what one Headless plan finishes.
+TICKET_RULES_CAP = 10
+
+
+def is_edge_rule(rule):
+    """True when the rule names level edge. A rule with no level counts as main."""
+    return (rule.get("level") or "").strip() == "edge"
+
+
+def action_main_rules(B, aid):
+    """The main rules of one action, sorted. scan-gaps folds these into the action's missing-action row;
+    each edge rule gets a row of its own."""
+    return sorted(rid for rid, d in B["rules"].items() if action_of(rid) == aid and not is_edge_rule(d))
+
+
+def too_big_actions(B):
+    """{action id: main rules} for each live action with more main rules than one ticket may reach.
+    check.py R39 lists them; doctor-prd puts them in health.json, and /next-step's split step splits
+    each into one action per trigger."""
+    counts = {a: len(action_main_rules(B, a)) for a, x in B["actions"].items() if x.get("status") != "removed"}
+    return {a: n for a, n in sorted(counts.items()) if n > TICKET_RULES_CAP}
+
+
+def slice_rules(B, rows):
+    """The sorted book ids a ticket's gap rows reach. A missing-action row on an action reaches that
+    action's main rules; with no such rules, or any other row, it reaches its own book id."""
+    reached = set()
+    for r in rows:
+        bid = r.get("book_id", "")
+        folded = action_main_rules(B, bid) if r.get("kind") == "missing-action" and bid in B["actions"] else []
+        reached.update(folded or ([bid] if bid else []))
+    return sorted(reached)
+
+
+def _same_or_inside(a, b):
+    """True when a and b are the same id, or one is a part of the other (task.remind holds task.remind.r.x)."""
+    return a == b or a.startswith(b + ".") or b.startswith(a + ".")
+
+
+def slice_waits_on(B, rows):
+    """The sorted ids of the waiting questions (waiting_door) that block a rule the ticket reaches."""
+    reached = slice_rules(B, rows)
+    pages = feature_pages(B)
+    return sorted(qid for qid, q in B["questions"].items()
+                  if waiting_door(B, q, pages)
+                  and any(_same_or_inside(r, b) for b in md.as_list(q.get("blocks")) for r in reached))

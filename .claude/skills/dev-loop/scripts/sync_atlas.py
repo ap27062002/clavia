@@ -37,6 +37,11 @@ Book -> Atlas, by feature (`plan-feature`, `titles`, `fill`):
   <work>/gaps/titles.json (agent `agents/ticket-titler.md` writes them; `titles --check` checks it). A new parent's key is
   only known once its call answers, so a child carries `{{key:<idempotencyKey>}}` and `fill`
   swaps it for the real key before the child's call is sent.
+  The feature ticket and each work ticket list the targets the feature page names under "5. Targets",
+  each with its number (`common.feature_targets`), so the person who builds it knows the numbers.
+  A slice that waits on an open one-way question (`waits_on` in slices_for.py's output) is filed as
+  Awaiting Customer, and its body has a "Waits on the PM" section that lists the questions. A slice in
+  `too_big` is never filed: each command prints it on stderr with the reason (`common.too_big_words`).
 
 Atlas -> book (`decision`):
     python3 sync_atlas.py decision --book <book> --slice <slice-id> --question q.<id> \
@@ -363,6 +368,15 @@ def slice_description(module, s, gaps_by_id, book=None, plain=False):
             lines.append(f"{opt['letter']}. {opt['text']}")
         lines.append("")
 
+    if s.get("waits_on"):
+        asks = common.parsed_book(book)["questions"] if book else {}
+        lines.append("**Waits on the PM**")
+        lines.append("The PM answers these in /next-step. A dev cannot start before.")
+        for qid in s["waits_on"]:
+            ask = _plain((asks.get(qid) or {}).get("ask"))
+            lines.append(f"- `{qid}`" + (f": {ask}" if ask else ""))
+        lines.append("")
+
     lines.append("**How to check it**")
     checks = how_to_check(rows, book) if plain and book else []
     if checks:
@@ -382,6 +396,14 @@ def slice_description(module, s, gaps_by_id, book=None, plain=False):
         )
     lines.append("")
 
+    targets = common.feature_targets(book, common.feature_of(rows))
+    if targets:
+        lines.append("**Targets**")
+        lines.append("The feature this ticket touches promises these numbers. Do not make one worse; "
+                     f"the proof rows in `{common.book_folder_name()}/proofs.md` that name them measure them.")
+        lines += common.target_lines(targets, plain)
+        lines.append("")
+
     lines.append("**Screen**")
     screens = sorted({r["book_id"] for r in rows if _id_shape_or_none(r["book_id"]) in common.SCREEN_ID_SHAPES})
     if screens:
@@ -399,6 +421,8 @@ def slice_description(module, s, gaps_by_id, book=None, plain=False):
     lines.append(f"`{s['slice']}` · " + ", ".join(f"`{p}`" for p in paths))
     if plain:
         lines.append("Rules: " + ", ".join(f"`{r['book_id']}`" for r in rows))
+        if targets:
+            lines.append("Targets: " + ", ".join(f"`{t}`" for t, _ in targets))
 
     return "\n".join(lines)
 
@@ -611,8 +635,9 @@ def titles_todo(slices, gaps_by_id, titles):
     return todo
 
 
-def tree_parent_description(slices, titles):
-    """A feature or scope ticket's body: its work tickets by their titles, PM waits first."""
+def tree_parent_description(slices, titles, targets=()):
+    """A feature or scope ticket's body: its work tickets by their titles, PM waits first, then the
+    feature's targets (common.feature_targets)."""
     waiting = [s for s in slices if s["needs_pm"]]
     ready = [s for s in slices if not s["needs_pm"]]
     gap_count = sum(len(s["gaps"]) for s in slices)
@@ -623,6 +648,10 @@ def tree_parent_description(slices, titles):
             lines.append(head)
             lines += [f"- {titles[s['slice']]}" for s in group]
             lines.append("")
+    if targets:
+        lines.append("**Targets**")
+        lines += common.target_lines(targets)
+        lines.append("")
     lines.append(f"Built from `{common.work_folder_name()}/gaps/gaps.json` by `sync_atlas.py plan-feature`.")
     return "\n".join(lines)
 
@@ -717,6 +746,17 @@ def ticket_title(label, scope, where, what):
     return " | ".join(x for x in (label, scope_name, where, what) if x)
 
 
+# a feature ticket's priority by how many of its work tickets are urgent: at least this many
+FEATURE_PRIORITY_BY_URGENT = [(10, "urgent"), (5, "high"), (1, "medium"), (0, "low")]
+
+
+def feature_priority(slices):
+    """The feature ticket's priority, from the count of its work tickets that are urgent. Taking
+    the highest child's priority would make nearly every feature urgent, which ranks nothing."""
+    urgent = sum(1 for s in slices if common.ticket_priority(s.get("level", "main"), s["severity"]) == "urgent")
+    return next(p for least, p in FEATURE_PRIORITY_BY_URGENT if urgent >= least)
+
+
 def feature_label(feature):
     return common.ATLAS_FEATURE_OPTION.get(feature) or common.module_title(feature.split(".", 1)[-1])
 
@@ -726,6 +766,8 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     """{"creates": [...], "updates": [...]} for one feature page: the feature ticket, and one work
     ticket per slice under it, titled `Feature | Scope | Screen › Control | What` (`ticket_title`).
     A ticket is matched by its Book id field (the feature id, or `slice.<id>`), so a rerun updates.
+    A new feature ticket gets a priority from how many of its work tickets are urgent
+    (`feature_priority`); a rerun leaves an existing one alone.
     Refuses (ShapeError) while any slice has no good title in `titles`, and names them."""
     missing = titles_todo(result["slices"], gaps_by_id, titles)
     if missing:
@@ -754,13 +796,16 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     rows_of = {s["slice"]: [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id] for s in result["slices"]}
     all_rows = [r for rs in rows_of.values() for r in rs]
     owners = common.assignees_for([{"feature": feature}])
-    feature_ref = file({
+    top = {
         "project": project_id,
         "title": feature_label(feature),
-        "description": tree_parent_description(result["slices"], titles),
+        "description": tree_parent_description(result["slices"], titles, common.feature_targets(book, feature)),
         "customFields": _fields(ATLAS_BOOK_ID_FIELD=feature, ATLAS_FEATURE_FIELD=label,
                                 ATLAS_AREA_FIELD=common.area_option_for(all_rows)),
-    }, feature, None, owners)
+    }
+    if feature not in by_book_id:  # set once; a person may rank the feature by hand later
+        top["priority"] = feature_priority(result["slices"])
+    feature_ref = file(top, feature, None, owners)
 
     for s in sorted(result["slices"], key=lambda s: (common.feature_of(rows_of[s["slice"]]) or "", s["slice"])):
         book_id = common.book_id_of("slice", s["slice"])
@@ -1170,6 +1215,7 @@ def cmd_plan(args):
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
         sys.exit("pass --slices-json (output of slices_for.py)")
+    say_too_big(result)
     not_live = common.settings_not_live(read_json(args.live_fields))
     if not_live:
         sys.exit("refused: product-book.json names what the tracker does not hold now. Fix the settings "
@@ -1328,7 +1374,16 @@ def read_titles(path):
 
 def feature_result(args):
     slices_for = __import__("slices_for")
-    return slices_for.to_result(args.feature, common.slices_in_feature(args.work, args.feature), book=args.book)
+    return say_too_big(slices_for.to_result(args.feature, common.slices_in_feature(args.work, args.feature),
+                                            book=args.book))
+
+
+def say_too_big(result):
+    """Print each slice slices_for.py set aside as too big, so nobody wonders why it has no ticket.
+    Returns the result, so a command can wrap the call that read it."""
+    for t in result.get("too_big", []):
+        print(f"{t['slice']}: {common.too_big_words(t['rules'])}", file=sys.stderr)
+    return result
 
 
 def cmd_plan_feature(args):

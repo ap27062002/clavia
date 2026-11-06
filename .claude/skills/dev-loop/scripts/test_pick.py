@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "..", "fixtures", "taskboard.product-book.json")
 sys.path.insert(0, HERE)
 import pick  # noqa: E402
+import taskboard_book as tb  # noqa: E402
 
 AID = "a" * 24   # "Widget CRUD"
 BID = "b" * 24   # "Gadget move"
@@ -23,7 +24,7 @@ EID = "e" * 24   # an automation id named only in a callable's source text, foun
 
 class FakeBookText:
     """Stands in for hand-to-nebula's real BookText (which parses a whole book folder) -- pick.py
-    only ever calls `.has`, `.quote`, `.status.get` and reads `.B["old_ids"|"pages"|"actions"]`
+    only ever calls `.has`, `.quote`, `.status.get` and reads `.B["old_ids"|"pages"|"actions"|"rules"|"questions"]`
     the same shape write-prd's `parse()` returns, so this fake carries that too. `known` is kept
     separate from `texts` so a test can model an id the book truly has no page for (has() False)
     apart from one that is defined but genuinely blank."""
@@ -32,7 +33,7 @@ class FakeBookText:
         self._texts = texts
         self.status = statuses
         self._known = known if known is not None else set(texts)
-        self.B = book or {"old_ids": {}, "pages": {}, "actions": {}}
+        self.B = {"old_ids": {}, "pages": {}, "actions": {}, "rules": {}, "questions": {}, **(book or {})}
 
     def has(self, i):
         return i in self._known
@@ -715,6 +716,38 @@ def main():
     g_ver2 = find_group(groups_f6b, "automation", AID)
     ok("fix 6: with no workflow dir to read, the inventory version is used and not relabeled",
        g_ver2["version"] == 3 and "inventory_version" not in g_ver2)
+
+    # ---------------------------------------------------------- a ticket that waits on the PM, or is too big
+    def pick_one(edits, row):
+        """build_batch over the sample book (with these edits) for one ticket of one gap row.
+        Returns (the ticket's ungrouped reason or None, whether a group holds it)."""
+        book_text = pick.BookText(tb.copy_book(edits))
+        work_t = gaps_dir_with([dict(row, slice="slice.taskboard-one")])
+        groups_t, ungrouped_t = pick.build_batch(
+            [{"ticket": "T-ONE", "slice": "slice.taskboard-one"}], work_t, actions_by_id, automations_by_id,
+            book_text, tests_dir, {}, ("confirmed",))
+        reason = next((u["reason"] for u in ungrouped_t if u["ticket"] == "T-ONE"), None)
+        return reason, any("T-ONE" in g["tickets"] for g in groups_t)
+
+    rule_row = gap("", "task.remind.r.mail-fails", source="fe:web/Reminders.tsx \"retry\"")
+    reason, grouped_t = pick_one([tb.ONE_WAY_QUESTION], rule_row)
+    ok("a ticket whose rule an open main one-way question blocks is held back, naming the question",
+       reason is not None and "waits on the PM: q.remind-retry" in reason and "/next-step" in reason and not grouped_t)
+    ok("the same rule with a two-way question is picked", pick_one([tb.TWO_WAY_QUESTION], rule_row) == (None, True))
+    ok("an answered one-way question does not hold the ticket back",
+       pick_one([tb.ONE_WAY_QUESTION, tb.ANSWERED], rule_row) == (None, True))
+    label_row = gap("", "label.l.source", source="fe:web/LabelAdmin.tsx \"source\"")
+    ok("an edge one-way question on a feature at depth small does not hold the ticket back",
+       pick_one([tb.LABEL_ONE_WAY_EDGE], label_row) == (None, True))
+
+    action_row = gap("", "task.remind", source="fe:web/Reminders.tsx \"send\"", kind="missing-action")
+    reason, grouped_t = pick_one(tb.more_main_rules(9), action_row)
+    ok("a missing-action row on an action with 11 main rules is too big: held back with the cap and the fix",
+       reason == "too big: reaches 11 book rules, at most 10. /next-step's split step splits its action into one action per trigger (check R39)."
+       and not grouped_t)
+    ok("an action with 10 main rules is not too big", pick_one(tb.more_main_rules(8), action_row) == (None, True))
+    reason, _ = pick_one(tb.more_main_rules(9) + [tb.ONE_WAY_QUESTION], action_row)
+    ok("a ticket that waits and is also too big is told it waits first", reason and reason.startswith("waits on the PM"))
 
     # ---------------------------------------------------------- the whole CLI, end to end
     with tempfile.TemporaryDirectory() as d:

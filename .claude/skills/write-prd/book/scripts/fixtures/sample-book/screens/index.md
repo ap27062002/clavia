@@ -46,9 +46,12 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.project-list.k.figures | figures | n/a: the list shows names only, no number or total |
 | screen.project-list.k.before-first-answer | before-first-answer | n/a: the list draws one layout, and fills its rows when the read answers |
 | screen.project-list.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every project |
+| screen.project-list.k.speed | speed | n/a: one read of a team's projects, and a team holds a few dozen |
 | screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |
 | screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
+| screen.task-board.k.speed | speed | n/a: one read returns every task of one project |
 | screen.label-admin.k.figures | figures | n/a: the page shows label names only |
 | screen.label-admin.k.before-first-answer | before-first-answer | n/a: the page has one layout |
 | screen.label-admin.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every label |
+| screen.label-admin.k.speed | speed | n/a: one read returns every label, and a project holds at most 50 |

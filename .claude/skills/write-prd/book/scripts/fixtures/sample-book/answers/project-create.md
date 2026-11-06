@@ -54,6 +54,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **empty-input**: [project.create.r.name-required](../part-1-work/project/create.md) · A project needs a name (today).
 - **outside**: n/a, nothing leaves the app.
 - **same-time**: n/a, two creates make two projects; nothing is shared.
+- **server-check**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 - **time**: n/a, nothing waits for a clock.
 - **who-may**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 

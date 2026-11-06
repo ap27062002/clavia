@@ -14,8 +14,9 @@ must record **an act of authority by a person**. Two shapes do:
   decided_by: project owner (delegated in chat 2026-10-18: apply...) -- a role, with the
                                                                        delegation and its date
 
-111 pages of this book use the second shape, so it is the established pattern and is reported,
-not failed. What fails is a role with NO recorded delegation -- "the product team, relayed in
+Here the second shape is reported, not failed: this script only asks that a decision records
+some act of authority. check.py K84 is stricter: a delegated pick may not settle a one-way door,
+and K84 blocks it (a book that already has some lists K84 in known-faults.json). What fails is a role with NO recorded delegation -- "the product team, relayed in
 chat" names nobody and records no authority, which is the failure item 7 exists to catch. An
 agent wrote exactly that twice on 2026-10-20 and both pages were cited by two plans.
 
@@ -143,6 +144,6 @@ if __name__ == "__main__":
         print("FAIL:", p)
     if delegated:
         print(f"report {len(delegated)}: one-way doors decided by a delegated role rather than a "
-              f"named person -- the established pattern of this book, not blocking")
+              f"named person -- check.py K84 blocks these")
     print("OK" if not probs else f"{len(probs)} problem(s)")
     sys.exit(1 if probs else 0)

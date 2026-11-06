@@ -24,7 +24,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
-from levels import LEVELS  # noqa: E402,F401  (write-prd: main and edge)
+from levels import LEVELS, is_edge_rule  # noqa: E402,F401  (write-prd: main and edge)
 from parse import SRC, live_features, parse, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))

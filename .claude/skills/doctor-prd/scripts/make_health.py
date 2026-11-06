@@ -31,7 +31,7 @@ count_unknown = _load("count_unknown")
 count_sync = _load("count_sync")
 
 SOURCES = {
-    "book": "<book>/generated/coverage.md, <book>/generated/questions.md, write-prd check.py",
+    "book": "<book>/generated/coverage.md, <book>/generated/questions.md, write-prd check.py and levels.py",
     "features": "<book>/part-0-front/features.md, each feature page, gaps.json, tracker.json",
     "gaps": "<work>/gaps/gaps.json",
     "findings": "<work>/findings/*.md",
@@ -127,6 +127,17 @@ def decided_features(root, folders, open_main_by_feature):
     return ready, fp.features_to_write(B, rows, [f for f in decided if f in levels.feature_pages(B)])
 
 
+def too_big_actions(root, folders):
+    """The actions with more main rules than one ticket may reach, from write-prd's levels.py: the list
+    check.py R39 shows. /next-step's split step splits each one. [] with no book yet."""
+    book = os.path.join(root, folders["book"])
+    if not os.path.isdir(book):
+        return []
+    fp = common.load("doctor_prd_feature_proofs", os.path.join(common.SKILLS, "write-proofs", "scripts", "feature_proofs.py"))
+    levels = common.load("doctor_prd_levels", os.path.join(common.SKILLS, "write-prd", "book", "scripts", "levels.py"))
+    return sorted(levels.too_big_actions(fp.parse(book)))
+
+
 def make_health(root, folders, today, tracker_path, check_output, skill_version):
     work_dir = os.path.join(root, folders["work"])
     issues, fetched_at, why = count_sync.read_tracker(tracker_path)
@@ -134,7 +145,7 @@ def make_health(root, folders, today, tracker_path, check_output, skill_version)
     book = count_book.count_book(root, folders, check_output, gap_rows(work_dir), issues)
     unknown = count_unknown.count_unknown(root, folders, today, work["gaps"]["made_at"])
     sync = count_sync.count_sync(root, folders, issues, today)
-    b = book["book"]
+    b = dict(book["book"], too_big_actions=too_big_actions(root, folders))
     tiles = {
         "one_way_doors_open": b["one_way_open"],
         "rules_unknown_or_conflict": add_up(b["rules_unknown"], b["rules_conflict"]),

@@ -67,7 +67,9 @@ History types it writes, and the triggers that listen to them:
 - **deleted-link**: n/a, projects are archived, never deleted; the archived case has its own rule.
 - **empty-input**: n/a, the Add task form keeps Add turned off while the title is blank.
 - **outside**: n/a, nothing leaves the app when a task is added.
+- **read-cap**: n/a, the label picker reads the labels of one project, and a project holds at most 50 labels.
 - **same-time**: n/a, two adds make two tasks.
+- **server-check**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 - **time**: [task.create.r.reminder-set](../part-1-work/task/create.md) · A due date sets a reminder (today).
 - **who-may**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 

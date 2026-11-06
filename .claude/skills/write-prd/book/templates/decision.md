@@ -20,11 +20,14 @@ status: agreed
          safest for people's data     the option that keeps the least personal data
          owner rule: <the rule>       a rule the person gave for a group of questions
        Example: decided_by: project owner (delegated in chat 2026-01-15); step: bug fix
-     An agent may decide a two-way door only; a one-way door needs a person.
+     An agent may decide a two-way door only; a one-way door needs a person. A delegated pick on a
+     one-way door is still an agent's pick: check K84 blocks it, and the question stays open.
      Optional keys:
        reference: [<aliases>]   a floor decision ("the PM team confirms", "the reference docs are the floor").
                                 Every rule that names it quotes one of these aliases (check K46).
                                 It needs no changes list: its rules carry it.
+       replaces: [<decision ids>]   the older decisions this one ends. No live page may still cite one (check K85):
+                                search each changed page and its thing's 00-about.md for the old value and the old id.
        searched: [<terms or pages>]   when the reason says the reference is silent, list 2 or more
                                 things you searched for (check K52). A wrong "silent" hid real answers.
      A PM's answer: quote its row in the reason, like pm:answers.md "<words of the answer>".

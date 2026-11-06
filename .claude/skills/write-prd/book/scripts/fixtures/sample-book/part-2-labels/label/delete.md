@@ -80,6 +80,8 @@ None: no person waits on a label.
 | label.delete.k.time | time | n/a: the delete takes effect at once |
 | label.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the label it sits on |
 | label.delete.k.deleted-link | deleted-link | n/a: a task deleted before the label has no tag left to remove |
+| label.delete.k.read-cap | read-cap | n/a: the delete clears the tag with one update by label id; no read returns rows |
+| label.delete.k.server-check | server-check | project.r.who-may |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

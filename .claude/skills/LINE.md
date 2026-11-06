@@ -19,6 +19,7 @@ Run commands from the app repo root.
 - **As-built book**: what the code does today, `<as-built>/`. Never edited.
 - **Work folder**: `<work>/`. Not part of the book.
 - **Slice**: one trigger, by one actor, with one result you can see. Example: "a member completes a task, and the people who follow the task get a note".
+  A slice becomes a ticket only when it reaches at most 10 book rules and waits on no open one-way question (`levels.py`), and `pick.py` refuses one that does not. /next-step's split step splits a too-big action (check R39) into one action per trigger.
 - **Gap**: a place where the code does not do what the target book says. Listed by `scan-gaps`.
 
 ## Before the line: a book that is done
@@ -36,6 +37,7 @@ The floor decision (the slug in `reference.floor_decision`) names the reference 
 ## One way in for bugs and features
 
 Every bug and every feature enters the line here, in this order. There is no other way in.
+The PR check's "slice path" job (`dev-loop/scripts/check_pr_slice.py`) holds every PR that changes code, test rows or gap rows to this: it names its slices, ticks the short or full path, and commits that path's files.
 `/next-step` with the person's words starts both: a feature goes to write-prd first, and a bug becomes a ticket that S1 classes.
 
 **A feature:**

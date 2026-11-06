@@ -13,7 +13,18 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 SCRIPT = os.path.join(HERE, "size_slice.py")
 
 
-def run(slice_id, gaps, chg_text=None, severity=None):
+SHARED, ALONE = "a" * 24, "b" * 24
+INVENTORY = {
+    "automations": [{"id": SHARED, "name": "Task CRUD", "version": 3, "calls": []},
+                    {"id": ALONE, "name": "Task archive", "version": 1, "calls": []},
+                    {"id": "c" * 24, "name": "Board sync", "version": 1, "calls": [SHARED + ":update"]}],
+    "screen_controls": [{"id": "screen.task.save", "calls": SHARED, "also_calls": []},
+                        {"id": "screen.task.archive", "calls": ALONE, "also_calls": []}],
+    "actions": [],
+}
+
+
+def run(slice_id, gaps, chg_text=None, severity=None, inventory=INVENTORY):
     with tempfile.TemporaryDirectory() as d:
         gaps_path = os.path.join(d, "gaps.json")
         with open(gaps_path, "w") as f:
@@ -24,6 +35,11 @@ def run(slice_id, gaps, chg_text=None, severity=None):
             with open(chg_path, "w") as f:
                 f.write(chg_text)
         cmd = [sys.executable, SCRIPT, slice_id, "--gaps", gaps_path]
+        if inventory is not None:
+            inv_path = os.path.join(d, "inventory.json")
+            with open(inv_path, "w") as f:
+                json.dump(inventory, f)
+            cmd += ["--inventory", inv_path]
         if chg_path:
             cmd += ["--chg", chg_path]
         if severity:
@@ -32,8 +48,9 @@ def run(slice_id, gaps, chg_text=None, severity=None):
         return p.returncode, p.stdout.strip(), p.stderr
 
 
-def one_gap(slug, severity="normal", status="confirmed"):
-    return {"slice": slug, "severity": severity, "status": status}
+def one_gap(slug, severity="normal", status="confirmed", kind="rule-differs", automation=None):
+    source = f"be:entities/WORKFLOW_DEFINITION/{automation}_3.json" if automation else ""
+    return {"slice": slug, "severity": severity, "status": status, "kind": kind, "source": source}
 
 
 def main():
@@ -103,6 +120,26 @@ def main():
                      + block.format("list.share.r.owner-only"))
     check("pass: a change block with only a rule is still short", rc == 0 and out == "short")
 
+    # --- planted fault 9: an access gap row is full even at severity normal (Email CRUD, 2026-11-03)
+    rc, out, err = run("slice.k", [one_gap("slice.k", kind="access")], chg_text="rename a label")
+    check("fault: an access gap row must be full", rc == 1 and out == "full" and "access" in err)
+
+    # --- planted fault 10: a privacy gap row is full too
+    rc, out, _ = run("slice.l", [one_gap("slice.l", kind="privacy")], chg_text="rename a label")
+    check("fault: a privacy gap row must be full", rc == 1 and out == "full")
+
+    # --- planted fault 11: an automation with 2 callers (a screen and another automation) is full
+    rc, out, err = run("slice.m", [one_gap("slice.m", automation=SHARED)], chg_text="rename a label")
+    check("fault: an automation with 2 callers must be full", rc == 1 and out == "full" and "Task CRUD" in err)
+
+    # --- must pass: an automation with 1 caller stays short
+    rc, out, _ = run("slice.n", [one_gap("slice.n", automation=ALONE)], chg_text="rename a label")
+    check("pass: an automation with 1 caller is still short", rc == 0 and out == "short")
+
+    # --- planted fault 12: no inventory means the callers were not counted, so never short
+    rc, out, _ = run("slice.o", [one_gap("slice.o")], chg_text="rename a label", inventory=None)
+    check("fault: no inventory must not say short", rc == 1 and out == "full")
+
     # --- --out saves the real decision to disk, so a plan's own claim can be checked
     # against it instead of trusted from memory.
     with tempfile.TemporaryDirectory() as d:
@@ -111,8 +148,10 @@ def main():
         chg_path = os.path.join(d, "chg.md")
         open(chg_path, "w").write("rename a label")
         out_path = os.path.join(d, "size.json")
+        inv_path = os.path.join(d, "inventory.json")
+        json.dump(INVENTORY, open(inv_path, "w"))
         rc = subprocess.run([sys.executable, SCRIPT, "slice.g", "--gaps", gaps_path, "--chg", chg_path,
-                              "--out", out_path]).returncode
+                              "--inventory", inv_path, "--out", out_path]).returncode
         saved = json.load(open(out_path))
         check("--out writes the real decision", rc == 0 and saved["decision"] == "short")
         check("--out writes the gap row ids this decision actually counted",
@@ -123,7 +162,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print(f"size_slice.py: all checks passed (17 cases)")
+    print(f"size_slice.py: all checks passed (22 cases)")
 
 
 if __name__ == "__main__":

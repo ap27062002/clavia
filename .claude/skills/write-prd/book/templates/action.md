@@ -127,7 +127,12 @@ proof: none
      follows, and how much it reads: the page in hand, or the whole result up to N rows. When started_from names a screen control, also: changed-while-open
      if another action writes fields of this thing (what the open screen shows after that write,
      with and without unsaved edits), and input-while-busy if the outside case is not n/a (what
-     the screen does with new input while the call still runs). Each names a rule, an example, a question, or "n/a: <reason>". Add
+     the screen does with new input while the call still runs).
+     read-cap, when the verb is read or `reads` names a thing (check K82): the read behind this list or
+     picker stops at N rows; what the person sees past N ("load more", "500+", a search that reaches the rest),
+     or n/a with why it never reaches N.
+     server-check, when who-may is answered (check K82): who-may is checked on the server for every call, not
+     only by hiding a control in the browser. Each names a rule, an example, a question, or "n/a: <reason>". Add
      "<action>.k.fires-again" when a trigger listens to a history row this action writes (check
      F1). EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |
@@ -141,6 +146,8 @@ proof: none
 | project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
 | project.archive.k.empty-input | empty-input | n/a: Archive takes no input; it acts on the open project |
 | project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
+| project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
+| project.archive.k.server-check | server-check | project.r.who-may |
 
 ## 7. Screen text that must match
 <!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->

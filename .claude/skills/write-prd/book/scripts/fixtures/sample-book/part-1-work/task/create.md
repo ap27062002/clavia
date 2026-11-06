@@ -113,6 +113,8 @@ None: no reach row names this thing. A new task with a due date starts to wait; 
 | task.create.k.time | time | task.create.r.reminder-set |
 | task.create.k.empty-input | empty-input | n/a: the Add task form keeps Add turned off while the title is blank |
 | task.create.k.deleted-link | deleted-link | n/a: projects are archived, never deleted; the archived case has its own rule |
+| task.create.k.read-cap | read-cap | n/a: the label picker reads the labels of one project, and a project holds at most 50 labels |
+| task.create.k.server-check | server-check | project.r.who-may |
 
 ## 7. Screen text that must match
 None: the screen says Add task and promises nothing more.

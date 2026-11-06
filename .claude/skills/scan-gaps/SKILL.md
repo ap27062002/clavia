@@ -71,6 +71,8 @@ All in `<work>/gaps/`:
 
 Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<part>.json` and run `join.py`.
 
+**A person closes a row the same way.** Find the `done/<part>.json` file that holds the row, set its `status` to `dropped` and its `reason` to why (for example `fixed: <what> (<date>)`). A row in no `done/` file goes in `done/by-hand.json`, as a list of rows. Then run `join.py`. Never close a row in `gaps.json`: the next join opens it again, with no word. `check.py` G14 blocks it.
+
 ## The gap row
 
 ```json
@@ -254,6 +256,7 @@ A scoped run in a scratch folder (`find.py --out <scratch>`) is joined alone, bu
 | G11 | yes | every checked `<screen>.not-ok-answer` row answers `refused:`, `failed:`, `no status:`, `new scope:` and `dialog input:` in its `reason` or `code_does` (`n/a: <why>` is an answer) |
 | G12 | yes | every confirmed row with a `feature` key names a row marked `in` on a live feature page, and every row of one slice names the same one |
 | G13 | yes | every row's `level` is `main`, `edge` or blank |
+| G14 | yes | `gaps.json` and `gaps.md` are what `join.py` builds from `candidates.json` and `done/`. It runs the join in a temp folder and names each row that differs. A row closed or added by hand fails it. Not run on one `done/<part>.json` alone |
 | R1 | report | source quotes not found again in their file |
 | R2 | report | suggested slices the target book's `slices.md` does not have yet. A book with no `slices.md` (a new target book) reports 0: the suggested ids are the slice ids until write-back adds the file (`skills/LINE.md`) |
 | R3 | report | confirmed rows with no `feature` key, from a gap list made before rows had one. Confirm them again to give each one |
