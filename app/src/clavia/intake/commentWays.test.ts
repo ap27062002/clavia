@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   RESOLVED_WHILE_IN_WORD,
   heldByWord,
-  isAuthor, mayChangeStatus, mayReply, replyWays, statusSavedMessage,
+  isAuthor, mayChangeStatus, mayReply, reachesNonLegal, replyWays, statusSavedMessage,
   threadWays,
   withoutPosition,
   wordVersionOf,
@@ -64,6 +64,17 @@ describe('what someone outside legal may do on a thread', () => {
     expect(wroteIt(own, '116459')).toBe(true)
     expect(mayReply(own, false, '116459')).toBe(true)
     expect(mayChangeStatus(own, false, '116459')).toBe(true)
+  })
+  // LB-523: an assignment alone grants nothing until q.legal-comment-a-non-legal-assignee-may-reply is answered
+  it('gives a Non-Legal assignee who is not mentioned no reply yet', () => {
+    const assigned = { ...thread, mentions: [], assignee: '116052' }
+    expect(mayReply(assigned, false, '116052')).toBe(false)
+    expect(mayChangeStatus(assigned, false, '116052')).toBe(false)
+  })
+  it('keeps legal\'s preview to what the gated read sends: a mention or their own, not an assignment', () => {
+    expect(reachesNonLegal(thread, '116459')).toBe(true)
+    const assigned = { ...thread, mentions: [], assignee: '116459' }
+    expect(reachesNonLegal(assigned, '116459')).toBe(false)
   })
   it('never matches a missing id', () => {
     const blank = { who_user_id: undefined, owner_user_id: undefined, mentions: [{ user_id: undefined, name: 'x' }] }

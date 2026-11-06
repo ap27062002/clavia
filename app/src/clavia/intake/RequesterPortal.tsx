@@ -21,7 +21,9 @@
 // THE COMMENTS THAT MENTION THEM. `legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned`:
 // the gated read (`Legal Intake | List Comments (gated)`) sends someone outside legal only the
 // threads that mention them, never the rest, and they may reply to those here. They never start
-// one: only legal does (`only legal can start a comment thread`).
+// one: only legal does (`only legal can start a comment thread`). They are drawn under Messages,
+// in one list with the lines (LB-523, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags):
+// there is no Comments section of its own.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -51,7 +53,8 @@ import {
   type CommentRow,
 } from '@/data'
 import { CommentCard } from './CommentsPane'
-import { mayChangeStatus, mayReply } from './commentWays'
+import { mayChangeStatus, mayReply, reachesNonLegal } from './commentWays'
+import { linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 import { whoHasIt } from './whoHasIt'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -300,10 +303,13 @@ export default function RequesterPortal() {
   // This view is what the person who asked sees. Legal is let in to preview it, and the gated
   // read gives legal every thread — so legal is shown only the threads that would reach the
   // person who asked (the ones that mention them or that they wrote), not legal's own.
-  const comments = (commentRows ?? []).filter((c) => !isLegal || mayReply(c, false, r?.submitter_user_id))
+  const comments = (commentRows ?? []).filter((c) => !isLegal || reachesNonLegal(c, r?.submitter_user_id))
+  // "no longer on the request" only once the documents read has answered without it: while it
+  // loads or has failed, the name is simply not known yet
   const docName = (c: CommentRow) => {
     const d = docRows.find((x) => x.id === c.document)
-    return d ? (d.title ?? d.document_key).replace(/\.docx?$/i, '') : 'A document no longer on the request'
+    if (d) return (d.title ?? d.document_key).replace(/\.docx?$/i, '')
+    return docsShow === 'loading' || docsShow === 'failed' ? 'A document' : 'A document no longer on the request'
   }
   const afterComment = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
   const replyTo = (c: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null) =>
@@ -363,6 +369,89 @@ export default function RequesterPortal() {
       }
     })
 
+  // one comment thread under Messages, under its document's name and version
+  const commentThread = (c: CommentRow) => (
+    <div key={c.id} className="rqo-cmt">
+      <div className="rqo-cmt-doc">
+        {docName(c)}
+        {c.version ? ` · v${c.version}` : ''}
+        {c.quote ? <span className="rqo-cmt-q">“{c.quote}”</span> : null}
+      </div>
+      <CommentCard
+        comment={c}
+        people={people}
+        open={openThread === c.id}
+        elsewhere={false}
+        replying={replyGate.busy}
+        changingStatus={statusGate.busy}
+        onOpen={() => setOpenThread(c.id)}
+        onReply={replyTo(c)}
+        onResolve={() => setStatus(c, 'resolve')}
+        onReopen={() => setStatus(c, 'reopen')}
+        canReply={mayReply(c, isLegal, meId)}
+        canChangeStatus={mayChangeStatus(c, isLegal, meId)}
+      />
+    </div>
+  )
+
+  // one message line under Messages, with the answers under it and its Reply
+  const lineThread = (a: (typeof said)[number]) => {
+    // only the person a line names may answer it: Add Note refuses anyone else, legal
+    // previewing this view included
+    const mayAnswer = namesUser(a, meId)
+    const open = replyingTo === a.id
+    return (
+      <div key={a.id} className="rqo-msg-thread">
+        {message(a)}
+        {(answers.get(a.id) ?? []).length > 0 && (
+          <div className="rqo-msg-replies">{(answers.get(a.id) ?? []).map(message)}</div>
+        )}
+        {mayAnswer && !open && (
+          <button
+            className="pb-btn rqo-msg-reply"
+            type="button"
+            disabled={msgGate.busy}
+            onClick={() => {
+              setReplyingTo(a.id)
+              setReplyText('')
+            }}
+          >
+            Reply
+          </button>
+        )}
+        {mayAnswer && open && (
+          <div className="rqo-msg-replybox">
+            <textarea
+              className="mx-rqf-in mx-rqf-ta rqo-box"
+              rows={2}
+              placeholder="Your reply"
+              aria-label="Your reply"
+              autoFocus
+              value={replyText}
+              readOnly={msgGate.busy}
+              onChange={(e) => setReplyText(e.target.value)}
+            />
+            <div className="rqo-ask-foot">
+              <button className="pb-btn" type="button" disabled={msgGate.busy} onClick={() => setReplyingTo(null)}>
+                Cancel
+              </button>
+              <button className="pb-btn pb-btn--primary" type="button" disabled={!replyText.trim() || msgGate.busy} onClick={() => sendReply(a.id)}>
+                {msgGate.busy ? 'Sending…' : 'Send Reply'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // the comments and the message threads in one list, newest first (LB-523)
+  const feed = oneFeed(
+    comments,
+    [...said].reverse().filter((a) => !answered.has(a.id)),
+    linesReachBack(activityRows, !!moreActivity, !!activityError),
+  )
+
   return (
     <div className="cv-app rqo" style={{ minHeight: '100vh', overflow: 'auto' }}>
       <header className="rqo-bar">
@@ -370,7 +459,9 @@ export default function RequesterPortal() {
           <ClaviaQuill tone="paper" className="rqo-q" />
           <span>Lumen Legal</span>
         </span>
-        <span className="rqo-as">Signed in as {submitter ?? 'the requester'}</span>
+        {/* the person signed in, never the request's submitter (LB-523): legal previewing this
+            view, or a stakeholder, is not the person who asked */}
+        <span className="rqo-as">Signed in as {signedInAs(me)}</span>
         {/* Only Legal has a legal view to go back to (LB-442): anyone else would be sent straight
             back here, so they are not offered the way out */}
         {onLegalTeam(me) && (
@@ -482,45 +573,14 @@ export default function RequesterPortal() {
           </div>
         </section>
         <section>
-          <h2 className="rqo-h">Comments</h2>
-          {/* `rqp-cpanel` gives the cards the request page's comment styles; `rqo-cmts` puts the panel back in the page flow. */}
-          <div className="rqp-cpanel rqo-cmts">
-            {commentsError ? (
-              <EmptyState size="box" tone="error" title="The comments could not be loaded" line={failureMessage(commentsError, 'Try again in a moment.')} />
-            ) : commentsLoading && comments.length === 0 ? (
-              <p className="rqo-none">Loading the comments…</p>
-            ) : comments.length === 0 ? (
-              <EmptyState size="box" icon="chat" title="No comments for you" line="When legal mentions you in a comment on a document, it shows here and you can reply." />
-            ) : (
-              comments.map((c) => (
-                <div key={c.id} className="rqo-cmt">
-                  <div className="rqo-cmt-doc">
-                    {docName(c)}
-                    {c.version ? ` · v${c.version}` : ''}
-                    {c.quote ? <span className="rqo-cmt-q">“{c.quote}”</span> : null}
-                  </div>
-                  <CommentCard
-                    comment={c}
-                    people={people}
-                    open={openThread === c.id}
-                    elsewhere={false}
-                    replying={replyGate.busy}
-                    changingStatus={statusGate.busy}
-                    onOpen={() => setOpenThread(c.id)}
-                    onReply={replyTo(c)}
-                    onResolve={() => setStatus(c, 'resolve')}
-                    onReopen={() => setStatus(c, 'reopen')}
-                    canReply={mayReply(c, isLegal, meId)}
-                    canChangeStatus={mayChangeStatus(c, isLegal, meId)}
-                  />
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-        <section>
           <h2 className="rqo-h">Messages</h2>
-          <div className="rqo-talk">
+          {/* ONE LIST (LB-523): the document comments that reach this person and the lines that
+              reach them, newest first. `rqp-cpanel` gives the comment cards the request page's
+              comment styles, and `rqo-cmts` keeps the panel in the page flow. */}
+          <div className="rqo-talk rqp-cpanel rqo-cmts">
+            {!!commentsError && (
+              <EmptyState size="box" tone="error" title="The comments could not be loaded" line={failureMessage(commentsError, 'Try again in a moment.')} />
+            )}
             {!!activityError && said.length === 0 ? (
               <EmptyState
                 size="box"
@@ -529,60 +589,20 @@ export default function RequesterPortal() {
                 line="Try again in a moment."
                 actions={[{ label: 'Try again', onClick: retryMessages }]}
               />
-            ) : !activityRows || (said.length === 0 && (activityLoading || autoPending)) ? (
+            ) : !activityRows || (said.length === 0 && (activityLoading || autoPending)) || (commentsLoading && comments.length === 0 && !commentsError) ? (
               <p className="rqp-empty">Loading the messages…</p>
             ) : (
-              said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you, and notes that mention you, will show here." />
-            )}
-            {[...said].reverse().filter((a) => !answered.has(a.id)).map((a) => {
-              // only the person a line names may answer it: Add Note refuses anyone else, legal
-              // previewing this view included
-              const mayAnswer = namesUser(a, meId)
-              const open = replyingTo === a.id
-              return (
-                <div key={a.id} className="rqo-msg-thread">
-                  {message(a)}
-                  {(answers.get(a.id) ?? []).length > 0 && (
-                    <div className="rqo-msg-replies">{(answers.get(a.id) ?? []).map(message)}</div>
-                  )}
-                  {mayAnswer && !open && (
-                    <button
-                      className="pb-btn rqo-msg-reply"
-                      type="button"
-                      disabled={msgGate.busy}
-                      onClick={() => {
-                        setReplyingTo(a.id)
-                        setReplyText('')
-                      }}
-                    >
-                      Reply
-                    </button>
-                  )}
-                  {mayAnswer && open && (
-                    <div className="rqo-msg-replybox">
-                      <textarea
-                        className="mx-rqf-in mx-rqf-ta rqo-box"
-                        rows={2}
-                        placeholder="Your reply"
-                        aria-label="Your reply"
-                        autoFocus
-                        value={replyText}
-                        readOnly={msgGate.busy}
-                        onChange={(e) => setReplyText(e.target.value)}
-                      />
-                      <div className="rqo-ask-foot">
-                        <button className="pb-btn" type="button" disabled={msgGate.busy} onClick={() => setReplyingTo(null)}>
-                          Cancel
-                        </button>
-                        <button className="pb-btn pb-btn--primary" type="button" disabled={!replyText.trim() || msgGate.busy} onClick={() => sendReply(a.id)}>
-                          {msgGate.busy ? 'Sending…' : 'Send Reply'}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+              feed.length === 0 &&
+              !commentsError && (
+                <EmptyState
+                  size="box"
+                  icon="chat"
+                  title="No messages yet"
+                  line="Legal's replies to you, and notes and document comments that mention you, will show here."
+                />
               )
-            })}
+            )}
+            {feed.map((f) => (f.kind === 'comment' ? commentThread(f.item) : lineThread(f.item)))}
             {/* newest first, so the older messages are asked for at the foot of the list */}
             {!!activityError && said.length > 0 && (
               <div className="rqx-fail">
