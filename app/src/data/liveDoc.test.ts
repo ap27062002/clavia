@@ -48,10 +48,6 @@ describe('editBlockedBy', () => {
     expect(editBlockedBy({ ...ok, legal: false })).toBe('Only the legal team edits this document.')
     expect(editBlockedBy({ ...ok, latest: false })).toMatch(/older version/)
     expect(editBlockedBy({ ...ok, locked: true })).toMatch(/signature/)
-    expect(editBlockedBy({ ...ok, comparison: true })).toMatch(/comparison/)
-    expect(editBlockedBy({ ...ok, redlineLatest: true })).toBe('The newest version is a comparison. Upload a new version to edit the document again.')
-    // an older version says so first, even when the newest is a comparison
-    expect(editBlockedBy({ ...ok, latest: false, redlineLatest: true })).toMatch(/older version/)
     expect(editBlockedBy({ ...ok, artifactId: undefined })).toMatch(/added before editing was ready/)
   })
   it('names who they are before what the document is', () => {

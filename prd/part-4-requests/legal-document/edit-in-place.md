@@ -148,10 +148,10 @@ sources:
 
 A comparison earned a line here until 2026-11-04, when the PM ruled comparisons editable like any
 document (legal-document.add.r.a-comparison-takes-new-versions, answering
-q.legal-document-comparisons-stay-editable). The code still shows that line today (`fe:data/liveDoc.ts
-"A comparison is not edited. Edit one of the documents it compares."`), which is part of the same
-developers' gap, `f.2026-11-04-comparison-still-refused-a-new-version` in `prd-work/findings.md`; its backend half was
-closed on 2026-11-05 (LB-480), and this line is the app's half.
+q.legal-document-comparisons-stay-editable). Its backend half was closed on 2026-11-05 and the page's
+line came out the same day (LB-480): legal types into a comparison like any document, and the line
+above it is the first of the four reasons that applies, as for any document (`fe:data/liveDoc.ts "no
+reason for a comparison: it is edited like any document"`).
 So did a document open in Word, until the PM's 2026-11-05 answer took that lock out
 (legal-document.edit-in-place.r.word-and-the-page-edit-at-once); the app dropped it in LB-507.
 

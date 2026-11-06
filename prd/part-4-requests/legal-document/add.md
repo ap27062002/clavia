@@ -163,7 +163,7 @@ newer side's words; a new version names the document's own doc as that version) 
 comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "a comparison is compared like any version once it has text"`).
 A comparison saved before that has no text to compare until its next version, and Compare refuses it
 saying so. The backend half of `f.2026-11-04-comparison-still-refused-a-new-version` in
-`prd-work/findings.md` is closed; the page's read-only line is the app's half. What the ruling did not settle is in
+`prd-work/findings.md` is closed, and so is its app half (LB-480, 2026-11-05): the page offers Upload a New Version on a comparison, types into one, and lists one in Compare once it has text. What the ruling did not settle is in
 q.legal-document-comparisons-stay-editable's answer: who may edit a comparison is the same as any
 document, and the generated redline does not regenerate — a comparison's later versions are
 whatever a person saves, the mechanics the developers'.
