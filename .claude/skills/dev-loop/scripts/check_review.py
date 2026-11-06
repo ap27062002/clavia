@@ -11,7 +11,8 @@ only. This checks these things and names each one it finds:
 
   1. Each `evidence.md` holds at least one result: a `run_tests.py` table line
      (`PASS   <row id>  <rule>`) or a row of the screen table (`| row | address | expected |
-     seen | result | attachment |`). A note with no result says nothing anyone can check.
+     seen | result | attachment |`). A note with no result says nothing anyone can check. An AI agent
+     ticket has neither: its results are in `agent-test-results.md`, next to the note.
   2. Each of those lines agrees with the newest run (`--results`, `run_tests.py`'s own
      results.json) for every row that run has.
   3. Each result the PR thread states (`--thread`, the text of `gh pr view <n> --comments`) is
@@ -28,10 +29,15 @@ only. This checks these things and names each one it finds:
      workaround stops working with no error, which looks like a bug in the app.
   6. Each `evidence.md` has a state table with a `first use` row, whatever the ticket changed (the table
      `check_ui_evidence.py` reads). A guard needs a test before its key exists, and a backend guard or an
-     AI agent has no browser run to show it. For a backend guard, `first` and `second` are two test rows;
-     for an agent, the first message of a new conversation and a later one. `none: <why>` says it has no
-     such key. A guard once cancelled the first message of every chat for a week, because it was only
-     ever tested on a later message.
+     AI agent has no browser run to show it. `none: <why>` says it has no such key. A guard once cancelled
+     the first message of every chat for a week, because it was only ever tested on a later message.
+     `first` and `second` must each be a run that exists:
+       - `row <id>` is a test row. It must have a pass, here or in the newest run, on any ticket.
+       - a ticket with no screen table has no other kind of run. For a backend guard each cell is a test row;
+         for an agent it is the id of a case in `suites.md`: the first message of a new conversation, and a
+         later one. So a name no run has is refused.
+       - a ticket with a screen table may describe a browser run in words, and `seen` says what it showed. A
+         script cannot check those words: the fresh reviewer does.
 And: two committed notes (or two lines in one note) never give one row two results. One
 `evidence.md` per ticket is the one current standing.
 
@@ -44,7 +50,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from check_ui_evidence import state_faults  # noqa: E402
+from check_ui_evidence import cell, run_id, screen_runs, state_faults, state_rows, state_run  # noqa: E402
+import md  # noqa: E402  (write-prd, put on the path by check_ui_evidence)
 
 RESULT_LINE = re.compile(r"\b(PASS|FAIL|ERROR)\s{2,}([\w.\-]+)")
 HOME_PATH = re.compile(r"""["']((?:~/|/Users/|/home/|[A-Za-z]:\\\\Users\\\\)[^"']*)["']""")
@@ -94,23 +101,67 @@ def result_lines(text):
 
 def screen_results(text):
     """[(row id, status), ...] from the screen table's rows (the table `check_ui_evidence.py` reads; `row` is a proof id)."""
-    out = []
-    for line in text.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 6 and cells[4].lower() in ("pass", "fail"):
-            out.append((cells[0], cells[4].lower()))
-    return out
+    runs = [(cell(r, "row"), cell(r, "result").lower()) for r in screen_runs(text)]
+    return [run for run in runs if run[1] in ("pass", "fail")]
+
+
+def suite_cases(slice_dir):
+    """The ids of the cases in a slice's `suites.md` (agent-test), the runs an agent ticket has."""
+    path = os.path.join(slice_dir, "suites.md")
+    if not os.path.isfile(path):
+        return set()
+    text = open(path, encoding="utf-8").read()
+    return {cell(r, "id") for tb in md.tables(text) if "id" in tb["header"] and "ask" in tb["header"] for r in tb["rows"]}
+
+
+def agent_test_ran(slice_dir):
+    """True when a slice's `agent-test-results.md` holds a pass or a fail. An AI agent ticket's results live
+    there, not in `evidence.md`. Whether they are good is agent-test's `check.py`."""
+    path = os.path.join(slice_dir, "agent-test-results.md")
+    if not os.path.isfile(path):
+        return False
+    text = open(path, encoding="utf-8").read()
+    return any(cell(r, "result").lower() in ("pass", "fail")
+               for tb in md.tables(text) if "check" in tb["header"] and "result" in tb["header"] for r in tb["rows"])
+
+
+def first_use_run_faults(slice_dir, text, newest):
+    """A `first use` row that names a run no one can find: see 6 at the top of this file."""
+    results = {**dict(result_lines(text) + screen_results(text)), **newest}
+    cases, has_screen_table = suite_cases(slice_dir), bool(screen_runs(text))
+    faults = []
+    for r in state_rows(text):
+        what = cell(r, "what")
+        if cell(r, "state").lower() != "first use" or not what or what.lower().startswith("none:"):
+            continue
+        for column in ("first", "second"):
+            run = state_run(r, column)
+            row_id = run_id(run)
+            if not run or (has_screen_table and row_id == run):
+                continue
+            if row_id in cases:
+                continue
+            if row_id not in results:
+                faults.append(f"first use {what}: {column} `{run}` is no run: no test row has that id with a result. "
+                              "Name a test row as `row <id>`, and run it")
+            elif results[row_id] != "pass":
+                faults.append(f"first use {what}: {column} `{run}` says {results[row_id].upper()}; "
+                              "a failed state goes back to the build")
+    return faults
 
 
 def check(slice_dirs, results=None, thread=None, changed=(), root="."):
     problems, committed = [], {}
+    newest = {r["id"]: r["status"] for r in json.load(open(results, encoding="utf-8")).get("results", [])} if results else {}
     for d in slice_dirs:
         path = os.path.join(d, "evidence.md")
         text = open(path, encoding="utf-8").read()
         lines = result_lines(text) + screen_results(text)
-        if not lines:
-            problems.append(f"{path}: no result; copy run_tests.py's table lines or the screen table into it")
+        if not lines and not agent_test_ran(d):
+            problems.append(f"{path}: no result; copy run_tests.py's table lines or the screen table into it, or run "
+                            "agent-test for an AI agent. A ticket with none of these has run nothing: add a test row")
         problems += [f"{path}: {fault}" for fault in state_faults(text, states=("first use",))]
+        problems += [f"{path}: {fault}" for fault in first_use_run_faults(d, text, newest)]
         for row, status in lines:
             seen = committed.setdefault(row, {})
             seen[status] = path
@@ -120,7 +171,6 @@ def check(slice_dirs, results=None, thread=None, changed=(), root="."):
             problems.append(f"{row}: committed notes disagree ({where}); keep one current standing per row")
 
     if results:
-        newest = {r["id"]: r["status"] for r in json.load(open(results, encoding="utf-8")).get("results", [])}
         for row, statuses in committed.items():
             for status, path in statuses.items():
                 if row in newest and newest[row] != status:

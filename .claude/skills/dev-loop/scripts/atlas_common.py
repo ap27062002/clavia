@@ -206,6 +206,40 @@ def ticket_book_id(row):
     return ticket_field(row, "ATLAS_BOOK_ID_FIELD")
 
 
+def tiptap_text(node):
+    """Plain text of one Tiptap JSON description or comment (atlas-data-conventions: "Tiptap
+    JSON, and the links are often the content"). Every `text` node, in the order written;
+    a paragraph, list item or hard break becomes one line break. Accepts a dict, a JSON string,
+    or None (an empty description, per the same skill, renders as no text, not `{}`)."""
+    if node is None:
+        return ""
+    if isinstance(node, str):
+        try:
+            node = json.loads(node)
+        except (json.JSONDecodeError, TypeError):
+            return node
+
+    out = []
+
+    def walk(n):
+        if isinstance(n, dict):
+            if n.get("type") == "text":
+                out.append(n.get("text", ""))
+            elif n.get("type") == "hardBreak":
+                out.append("\n")
+            for child in n.get("content", []) or []:
+                walk(child)
+            if n.get("type") in ("paragraph", "listItem"):
+                out.append("\n")
+        elif isinstance(n, list):
+            for item in n:
+                walk(item)
+
+    walk(node)
+    text = "".join(out)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def work_folder_name():
     """The work folder's name from product-book.json (`folders.work`), for messages."""
     return _settings.load().get("folders.work") or "prd-work"

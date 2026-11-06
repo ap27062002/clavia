@@ -68,10 +68,13 @@ gap list must never reach Atlas.
    (the scope and the screen are left out when they repeat the feature or no row reaches a screen).
    It refuses while a slice has no good title.
 3. Read stderr before you send anything. It lists each ticket whose text changes, with the lines lost and added.
-   Every new ticket ends with a **Notes** part, and an update keeps what people wrote there. An older ticket with
-   no such part may hold a person's words anywhere, so an update that would lose a line is not sent. Show those
-   lines to a person; `--rewrite TB-7,TB-9` (or `all`) sends the ones they agree to. A text over 2000 characters
+   Every new ticket ends with a line that says the version of the book's text, then a **Notes** part. While the
+   book's text is that version, nothing is sent, so a line a person wrote anywhere stays. When the book's text
+   changes, a ticket that still holds the version it names gets the new text and keeps its Notes part. Any other
+   ticket may hold a person's words anywhere, so an update that would lose a line is not sent. Show those lines
+   to a person; `--rewrite TB-7,TB-9` (or `all`) sends the ones they agree to. A text over 2000 characters
    comes back as a hash: read `--existing` again with `fullValues`, using the paths in the reply's `shortened`.
+   A ticket given as rich text and a changed book are not sent either: read it with `list_issues`, which gives markdown.
 4. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
    <earlier replies...>` swaps each `{{key:...}}` parent for the key Atlas gave it.
 

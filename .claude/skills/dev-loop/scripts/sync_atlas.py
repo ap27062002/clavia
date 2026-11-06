@@ -55,16 +55,23 @@ names only the fields that differ from the ticket as read, and an unchanged tick
 update at all. `decision` refuses to overwrite a decision file that already exists unless
 --force is given.
 
-A ticket's text never loses what a person wrote (`plan` and `plan-feature`). Every body the plan writes
-ends with a **Notes** part: the book owns the text above it, people own the text under it, and an update
-keeps that part as it is. Before any call, stderr shows a short list of each ticket's changed lines:
-  - a ticket with a Notes part gets its new text, and its notes stay;
-  - a ticket with no Notes part (filed before there was one) may hold a person's words anywhere. An update
-    that only adds lines is sent. One that would lose a line is not sent, until a person has read those
-    lines and says so: `--rewrite TB-7,TB-9`, or `--rewrite all`;
-  - a ticket whose text the plan could not read is not sent, because nobody can say what it would lose.
-    The tracker gives a text over 2000 characters as {length, sha256, head}: when that hash is not the
-    new text's, read the ticket whole (`fullValues`, with the paths in the reply's `shortened`).
+A ticket's text never loses what a person wrote (`plan`, `plan-feature` and `ticket`). Every body this
+script writes ends with a line that says which version of the book's text it wrote, then a **Notes** part
+that belongs to people. On an update, stderr first shows a short list of each ticket's changed lines:
+  - the book's text is still the version on the ticket: nothing is sent, whatever the ticket holds now. So a
+    line a person wrote anywhere stays, and a rerun with no change writes nothing, however the tracker
+    gave the text back;
+  - the book's text changed and the ticket still holds the version it names: the new text is sent, and the
+    Notes part stays;
+  - the book's text changed and the ticket's text is not that version, or it names none (filed before there
+    was a version line): a person may have written anywhere. An update that only adds lines is sent. One that
+    would lose a line is not sent, until a person has read those lines and says so: `--rewrite TB-7,TB-9`,
+    or `--rewrite all`;
+  - a ticket whose text the plan could not read is not sent. The tracker gives a text over 2000 characters
+    as {length, sha256, head}. That hash is over the tracker's own markdown, which this script cannot
+    make again, so read the ticket whole (`fullValues`, with the paths in the reply's `shortened`).
+    Rich text can tell that nothing changed, but its words alone cannot make a new body, because a link's
+    address and an image are not words. So a changed book needs it read as markdown (`list_issues`).
 
 Every sub-issue `plan` prints -- create or update -- is a team-ready ticket on its own, never a
 thin stub someone has to rewrite by hand before a Dev or PM can start from it (the cost
@@ -77,11 +84,12 @@ shape back without a planted test noticing.
 One ticket by hand (`ticket`): every other ticket a skill files (a finding, a fix, a question
 found while building) goes through here too. No skill writes a ticket's text straight into
 the tracker.
-    python3 sync_atlas.py ticket --ticket ticket.json [--book <book>]
+    python3 sync_atlas.py ticket --ticket ticket.json [--book <book>] [--existing <rows> [--rewrite <keys>]]
   ticket.json holds: kind (build or question), title, why (who it is for and what goes wrong
   for them), change (build) or question and options (question), done_when, and optionally
   now (where it stands), details (for the developer), book (book ids), parent, priority,
-  issue (to update instead of create) and key (its idempotency key). The tracker fields:
+  issue (to update instead of create; then --existing must hold the ticket as read, and its text
+  is decided as above) and key (its idempotency key). The tracker fields:
   type (a key of atlas.options.category, needed on a create), dev_category (a key of
   atlas.options.dev_category, needed on a build create; a question is Product), severity
   (default normal), status (a key of atlas.statuses; default awaiting-pm for a question,
@@ -118,6 +126,7 @@ import plain_english  # noqa: E402  (<plugin>/scripts, put on the path by common
 
 
 NOTES_PART = "**Notes**\nAdd your notes here. An update from the book keeps them."
+BOOK_TEXT_VERSION = "Book text version: "
 TEXT_LINES_SHOWN = 5
 TEXT_LINE_CHARS = 100
 
@@ -478,6 +487,11 @@ def _plain(text):
     return " ".join((text or "").split())
 
 
+LINE_START = re.compile(r"^\s*(?:[-+*>]\s+|#+\s+|\d+\.\s+)+")
+LINE_MARKUP = re.compile(r"\*+|`|~~|\\(?=[^\w\s]|$)")
+TABLE_OR_RULE_LINE = re.compile(r"[\s|:\-]*")
+
+
 def _project_of(row):
     p = row.get("project")
     return p.get("id") if isinstance(p, dict) else p
@@ -507,43 +521,84 @@ def changed_fields(row, want):
     return out
 
 
-def with_notes(text):
-    """The body the plan writes: the book's text, then the part that belongs to people."""
-    return f"{text}\n\n{NOTES_PART}"
+def _bare(line):
+    """One line with its markup off, so it reads the same however the tracker gives it back: as the plan
+    wrote it, as other markdown, or as rich text with no markup at all."""
+    line = LINE_MARKUP.sub("", LINE_START.sub("", line))
+    return "" if TABLE_OR_RULE_LINE.fullmatch(line) else _plain(line)
+
+
+def _lines(text):
+    return [_plain(line) for line in text.splitlines() if _bare(line)]
+
+
+def book_text_version(text):
+    """The version of a text: a hash of its words, so a change of markup or line breaks is not a new version."""
+    words = " ".join(_bare(line) for line in _lines(text))
+    return hashlib.sha256(words.encode()).hexdigest()[:12]
+
+
+def with_notes(text, notes=NOTES_PART):
+    """The body this script writes: the book's text, the line that says its version, then the part that
+    belongs to people."""
+    return f"{text}\n\n{BOOK_TEXT_VERSION}{book_text_version(text)}\n\n{notes}"
 
 
 def split_notes(text):
     """(the book's text, the Notes part or '') of one stored body. The first line that says only
-    `Notes`, in any emphasis, starts it, so a person's own notes heading counts too."""
+    `Notes`, in any emphasis, starts it, so a person's own notes heading counts too. On a body with a
+    version line, only a line under it counts: above it is the book's text."""
     lines = text.splitlines()
-    for n, line in enumerate(lines):
+    start = next((n for n, line in enumerate(lines) if _bare(line).startswith(BOOK_TEXT_VERSION)), 0)
+    for n, line in enumerate(lines[start:], start):
         if line.strip(" *_#").lower() == "notes":
             return "\n".join(lines[:n]), "\n".join(lines[n:])
     return text, ""
 
 
-def _lines(text):
-    return [_plain(line) for line in text.splitlines() if line.strip()]
+def split_version(text):
+    """(the text with no version line, the version it names or None)."""
+    lines, version = [], None
+    for line in text.splitlines():
+        bare = _bare(line)
+        if bare.startswith(BOOK_TEXT_VERSION):
+            version = bare[len(BOOK_TEXT_VERSION):]
+        else:
+            lines.append(line)
+    return "\n".join(lines), version
+
+
+def stored_text(description):
+    """One stored description as text, in any form the tracker gives it: markdown, rich text (Tiptap), or
+    nothing. None for a form with no whole text to read, such as a long text given as a hash."""
+    if isinstance(description, dict):
+        return common.tiptap_text(description) if description.get("type") == "doc" else None
+    return description or ""
 
 
 def text_change(row, text):
-    """How the book's `text` differs from the ticket as read. None when it does not. Else either
-    {"unread": why} when the stored text cannot be compared, or {"lost", "added", "has_notes", "body"}."""
+    """How the book's `text` differs from the ticket as read. None when there is nothing to send. Else
+    either {"unread": why} when the stored text cannot be read, or {"lost", "added", "same_version", "body"}."""
     if "description" not in row:
         return {"unread": "it was read with no description"}
-    stored = row["description"]
-    if isinstance(stored, dict):
-        hashes = {hashlib.sha256(t.encode()).hexdigest() for t in (text, with_notes(text))}
-        if stored.get("sha256") in hashes:
-            return None
-        return {"unread": f"the tracker gave only a hash of its {stored.get('length')} characters; "
-                          "read it whole with `fullValues`"}
-    old, notes = split_notes(stored or "")
-    if _plain(old) == _plain(text):
+    stored = stored_text(row["description"])
+    if stored is None:
+        if "sha256" in row["description"]:
+            return {"unread": f"the tracker gave only a hash of its {row['description'].get('length')} characters; "
+                              "read it whole with `fullValues`"}
+        return {"unread": "the tracker gave its text in a form this script does not read; read it as markdown"}
+    above, notes = split_notes(stored)
+    old, version = split_version(above)
+    new_version = book_text_version(text)
+    if new_version in (version, book_text_version(old)):
         return None
+    if isinstance(row["description"], dict):
+        return {"unread": "the tracker gave rich text, and a body built from its words would lose a link or an image in it; "
+                          "read it as markdown with `list_issues`"}
     new_lines, old_lines = _lines(text), _lines(old)
-    return {"lost": [l for l in old_lines if l not in new_lines], "added": [l for l in new_lines if l not in old_lines],
-            "has_notes": bool(notes), "body": f"{text}\n\n{notes}" if notes else with_notes(text)}
+    new_bare, old_bare = {_bare(l) for l in new_lines}, {_bare(l) for l in old_lines}
+    return {"lost": [l for l in old_lines if _bare(l) not in new_bare], "added": [l for l in new_lines if _bare(l) not in old_bare],
+            "same_version": version == book_text_version(old), "body": with_notes(text, notes or NOTES_PART)}
 
 
 def text_update(row, text, rewrite, changes):
@@ -552,25 +607,30 @@ def text_update(row, text, rewrite, changes):
     if change is None:
         return {}
     if "unread" in change:
-        changes.append({"issue": row["key"], "sent": False, "why": change["unread"], "lost": [], "added": []})
+        changes.append({"issue": row["key"], "sent": False, "why": change["unread"], "lost": [], "added": [], "unread": True})
         return {}
     told = row["key"] in rewrite or "all" in rewrite
-    sent = not change["lost"] or change["has_notes"] or told
-    why = "" if sent else "it has no Notes part, so a person may have written a line it would lose"
+    sent = not change["lost"] or change["same_version"] or told
+    why = "" if sent else "its text is not the version this script wrote, so a person may have written a line it would lose"
     changes.append({"issue": row["key"], "sent": sent, "why": why, "lost": change["lost"], "added": change["added"]})
     return {"description": change["body"]} if sent else {}
 
 
 def say_text_changes(changes, out=None):
-    """Each ticket's changed lines, cut short, before any call goes out. Stdout stays only the calls."""
+    """Each ticket's changed lines, before any call goes out, cut short except the lines a person must read to
+    say yes: those of a ticket held back, where their own line may be any one of them. Stdout stays only the calls."""
     out = out or sys.stderr
     for c in changes:
+        if c.get("unread"):
+            print(f"{c['issue']}: text not read; NOT sent: {c['why']}", file=out)
+            continue
         verdict = "sent" if c["sent"] else f"NOT sent: {c['why']}"
         print(f"{c['issue']}: text changes, {len(c['lost'])} line(s) lost, {len(c['added'])} added; {verdict}", file=out)
         for mark, lines in (("-", c["lost"]), ("+", c["added"])):
-            for line in lines[:TEXT_LINES_SHOWN]:
-                print(f"  {mark} {line[:TEXT_LINE_CHARS]}", file=out)
-            if len(lines) > TEXT_LINES_SHOWN:
+            whole = mark == "-" and not c["sent"]
+            for line in lines if whole else lines[:TEXT_LINES_SHOWN]:
+                print(f"  {mark} {line if whole else line[:TEXT_LINE_CHARS]}", file=out)
+            if not whole and len(lines) > TEXT_LINES_SHOWN:
                 print(f"  {mark} and {len(lines) - TEXT_LINES_SHOWN} more", file=out)
     held = [c["issue"] for c in changes if not c["sent"] and c["lost"]]
     if held:
@@ -1165,20 +1225,22 @@ def ticket_choices(t, create):
     return out
 
 
-def ticket_call(t, book=None):
+def ticket_call(t, book=None, row=None, rewrite=(), changes=None):
     """The one create_issues or update_issues call for ticket t. Team and project always come
     from product-book.json, never from t, so a ticket cannot land outside the app's project.
     A create sets every field the settings name: status, priority, the Book id, Severity, Area,
     Dev Category and Type fields, the feature's assignees, the watchers, and links to the book
-    pages of its book ids."""
+    pages of its book ids. An update needs `row`, the ticket as read: `text_update` decides its text."""
     check_ticket(t, book=book)
     body = ticket_body(t)
     if len(body) > BODY_MAX_CHARS:
         raise ShapeError(f"{t['title']}: body is {len(body)} characters, over {BODY_MAX_CHARS}")
     create = not t.get("issue")
+    if not create and row is None:
+        raise ShapeError(f"{t['issue']}: an update replaces the ticket's text, so pass --existing with the ticket as read")
     picked = ticket_choices(t, create)
-    item = {"title": t["title"], "description": body,
-            "project": common.atlas_setting("PM_LOOP_PROJECT_ID")}
+    item = {"title": t["title"], "project": common.atlas_setting("PM_LOOP_PROJECT_ID")}
+    item.update({"description": with_notes(body)} if create else text_update(row, body, rewrite, [] if changes is None else changes))
     for k in ("priority", "parent"):
         if t.get(k):
             item[k] = t[k]
@@ -1224,7 +1286,11 @@ def ticket_left_out(t, call):
 def cmd_ticket(args):
     try:
         t = read_json(args.ticket)
-        call = ticket_call(t, book=args.book)
+        rows = read_json(args.existing) if args.existing else []
+        changes = []
+        call = ticket_call(t, book=args.book, row=next((r for r in rows if r.get("key") == t.get("issue")), None),
+                           rewrite=keys_named(args.rewrite), changes=changes)
+        say_text_changes(changes)
         for line in ticket_left_out(t, call):
             print(f"left out: {line}", file=sys.stderr)
         print(json.dumps(call, indent=2))
@@ -1255,6 +1321,8 @@ def cmd_comment(args):
 # ---- keeping the project's tickets true -----------------------------------------------------
 
 CLOSED = {"completed", "canceled"}
+REWRITE_HELP = ("ticket keys, comma separated, or all: send a new text that would lose a line of a ticket whose text "
+                "is not the version this script wrote, once a person has read those lines")
 
 
 def _key_of(ref):
@@ -1276,16 +1344,17 @@ def audit_tickets(rows, book=None):
     problems, moves = [], []
     for r in rows:
         found = []
-        desc = r.get("description") or ""
-        desc = desc.get("head", "") if isinstance(desc, dict) else desc  # a long text comes back as {length, sha256, head}
+        desc = stored_text(r.get("description"))
+        desc = r["description"].get("head", "") if desc is None else desc  # a long text comes back as {length, sha256, head}
         if _project_of(r) != project:
             found.append("not in the app's project")
             moves.append({"issue": r["key"], "project": project})
-        if r.get("statusCategory") not in CLOSED and WHY_HEAD not in desc:
+        lines = [_bare(ln) for ln in desc.splitlines()]
+        if r.get("statusCategory") not in CLOSED and _bare(WHY_HEAD) not in lines:
             found.append("not in the ticket shape; rewrite it through `sync_atlas.py ticket`")
         if book and r.get("statusCategory") not in CLOSED:
-            line = next((ln for ln in desc.splitlines() if ln.startswith("**Book:**")), "")
-            for bid in re.findall(r"`([^`]+)`", line):
+            line = next((ln for ln in lines if ln.startswith("Book:")), "")
+            for bid in re.findall(r"[\w-]+(?:\.[\w-]+)+", line):
                 status = book_id_status(book, bid)
                 if status in ("missing", "removed"):
                     found.append(f"points at {bid}, which is {status} in the book")
@@ -1546,8 +1615,7 @@ def main():
     p.add_argument("--update", action="store_true",
                     help="also move an existing ticket's status, while it is still one plan "
                          "sets on its own -- see the module docstring")
-    p.add_argument("--rewrite", help="ticket keys, comma separated, or all: send a new text that would lose a line of a ticket "
-                         "with no Notes part, once a person has read those lines")
+    p.add_argument("--rewrite", help=REWRITE_HELP)
     p.set_defaults(func=cmd_plan)
 
     f = sub.add_parser("plan-feature", help="book -> Atlas, by feature: the feature ticket and a work ticket per slice under it")
@@ -1561,8 +1629,7 @@ def main():
     f.add_argument("--titles", help="the slice titles file; default <work>/gaps/titles.json")
     f.add_argument("--idempotency-prefix")
     f.add_argument("--update", action="store_true")
-    f.add_argument("--rewrite", help="ticket keys, comma separated, or all: send a new text that would lose a line of a ticket "
-                         "with no Notes part, once a person has read those lines")
+    f.add_argument("--rewrite", help=REWRITE_HELP)
     f.set_defaults(func=cmd_plan_feature)
 
     ti = sub.add_parser("titles", help="the feature's slices with no good title, or --check the titles file")
@@ -1581,6 +1648,8 @@ def main():
     t = sub.add_parser("ticket", help="one ticket by hand: print its create or update call, or refuse")
     t.add_argument("--ticket", required=True, help="the ticket as JSON; the fields are in the module docstring")
     t.add_argument("--book", help="the book path; when given, every book id must still be live there")
+    t.add_argument("--existing", help="for an update: rows from the list tool, whole (`fullValues`), one of them this ticket")
+    t.add_argument("--rewrite", help=REWRITE_HELP)
     t.set_defaults(func=cmd_ticket)
 
     c = sub.add_parser("comment", help="a short progress comment: print its call, or refuse")

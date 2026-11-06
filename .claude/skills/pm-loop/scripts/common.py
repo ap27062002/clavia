@@ -3,14 +3,13 @@
 pm-loop never reads Atlas facts a second way: it imports dev-loop's `atlas_common.py` for the
 team id, status names and custom field names (all read from product-book.json) (the book rules "one fact, one home"), the same ids
 dev-loop already keeps in step with `fetch_teams` / `fetch_statuses` / `fetch_custom_fields`.
-This file only adds what pm-loop needs on top: the project id (from product-book.json) and a
-Tiptap description turned into plain text. A ticket row is read with atlas_common's one reader
-(`ticket_book_id`), never a second one.
+This file only adds what pm-loop needs on top: the project id (from product-book.json). A ticket
+row and a Tiptap description are read with atlas_common's one reader of each (`ticket_book_id`,
+`tiptap_text`), never a second one.
 """
 import importlib.util
 import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -74,6 +73,7 @@ fix_group_sync_atlas = _load_fix_group_sync_atlas()
 # Atlas key stops with a plain message where it is needed.
 DOOR_SEVERITIES = fix_group_common.DOOR_SEVERITIES
 ticket_book_id = fix_group_common.ticket_book_id  # one list-tool row's Book id, or None
+tiptap_text = fix_group_common.tiptap_text  # one Tiptap description as plain text
 _FROM_FIX_GROUP = {
     "ATLAS_TEAM_ID", "ATLAS_STATUS", "ATLAS_BOOK_ID_FIELD", "ATLAS_SEVERITY_FIELD",
     "ATLAS_SEVERITY_OPTION", "ATLAS_DEV_CATEGORY_FIELD", "ATLAS_DEV_CATEGORY_OPTION",
@@ -90,37 +90,3 @@ def __getattr__(name):  # module-level, read when first used (PEP 562)
 def read_json(path):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def tiptap_text(node):
-    """Plain text of one Tiptap JSON description or comment (atlas-data-conventions: "Tiptap
-    JSON, and the links are often the content"). Every `text` node, in the order written;
-    a paragraph, list item or hard break becomes one line break. Accepts a dict, a JSON string,
-    or None (an empty description, per the same skill, renders as no text, not `{}`)."""
-    if node is None:
-        return ""
-    if isinstance(node, str):
-        try:
-            node = json.loads(node)
-        except (json.JSONDecodeError, TypeError):
-            return node
-
-    out = []
-
-    def walk(n):
-        if isinstance(n, dict):
-            if n.get("type") == "text":
-                out.append(n.get("text", ""))
-            elif n.get("type") == "hardBreak":
-                out.append("\n")
-            for child in n.get("content", []) or []:
-                walk(child)
-            if n.get("type") in ("paragraph", "listItem"):
-                out.append("\n")
-        elif isinstance(n, list):
-            for item in n:
-                walk(item)
-
-    walk(node)
-    text = "".join(out)
-    return re.sub(r"\n{3,}", "\n\n", text).strip()

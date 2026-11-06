@@ -140,6 +140,18 @@ code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + LATER_O
 assert code == 1 and "first use task id in the cancel guard: only one run recorded; run it once before the key exists" in out, out
 print("ok    planted: a guard on an id, tested only on a later message, is reported as missing its first case")
 
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_COMMENT.replace("first comment, no id yet", "none"))
+assert code == 0, out
+print("ok    planted: `none` in first is a run (the key has no value yet), not a missing one")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_COMMENT.replace("first comment, no id yet", "none").replace("second comment, id set", "None"))
+assert code == 1 and "only one run recorded" in out, out
+print("ok    planted: `none` in both is one run")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_COMMENT.replace("both comments saved", "none"))
+assert code == 1 and "records nothing seen" in out, out
+print("ok    planted: `none` in seen is still nothing seen")
+
 code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_COMMENT)
 assert code == 0, out
 print("ok    a guard run once before the key exists and once after passes")

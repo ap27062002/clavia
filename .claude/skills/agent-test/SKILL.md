@@ -131,8 +131,8 @@ A later round: `--round <n>`. It keeps the earlier rounds' rows, as `prove` does
 **The first message.** An agent or its tools can read a key the first message does not have yet: a
 conversation id, the last answer. So when the change reads such a key, `suites.md` has one case that runs as
 the first message of a new conversation, and one that runs later in it. A guard once cancelled the first
-message of every chat for a week, because it was only ever tested on a later message. The two results go in
-`evidence.md`'s `first use` row, which dev-loop's `check_review.py` reads.
+message of every chat for a week, because it was only ever tested on a later message. The two case ids go in
+`first` and `second` of `evidence.md`'s `first use` row. Dev-loop's `check_review.py` refuses an id `suites.md` does not hold.
 
 Start one tester agent with `agents/tester.md`. Brief:
 

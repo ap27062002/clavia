@@ -33,8 +33,10 @@ It has at least one row for each of two states:
   - `first use`: a key the change reads that can be empty (an id from the last request, the first
     record). `first` is the run before the key exists, `second` the run after it does.
 When a state does not apply, `what` says why, as `none: <why>`, and the other cells stay empty. A named
-row needs two different runs, what was seen, and a pass: a failed state goes back to the build. A ticket
-with no page still has a first use: `check_review.py` reads the `first use` row of every ticket.
+row needs two different runs, what was seen, and a pass: a failed state goes back to the build. `none` in
+`first` or `second` is a run like any other (the filter value None, the key with no value), and only an
+empty cell or `-` is no run. A ticket with no page still has a first use: `check_review.py` reads the
+`first use` row of every ticket.
 
 --done is for the later re-check of a Done ticket. A ticket that closed before this table was asked for
 has none, and nothing can go back and run it. So --done passes a missing table and says so. A table
@@ -47,6 +49,7 @@ step. Exit 1 names every fault. Exit 0 otherwise.
 import argparse
 import importlib.util
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -97,9 +100,13 @@ def row_faults(found):
     return faults
 
 
+def screen_runs(evidence_text):
+    """The rows of evidence.md's screen table, found by its header. The state table has six columns too."""
+    return [r for tb in md.tables(evidence_text) if "row" in tb["header"] and "seen" in tb["header"] for r in tb["rows"]]
+
+
 def evidence_faults(rows, evidence_text):
-    runs = {cell(r, "row"): r for tb in md.tables(evidence_text) if "row" in tb["header"] and "seen" in tb["header"]
-            for r in tb["rows"]}
+    runs = {cell(r, "row"): r for r in screen_runs(evidence_text)}
     faults = []
     for pid, row in rows.items():
         run = runs.get(pid)
@@ -123,6 +130,19 @@ def state_rows(evidence_text):
             for r in tb["rows"]]
 
 
+def state_run(row, column):
+    """What a state row names in `first` or `second`, or '' for no run."""
+    value = squeeze((row.get(column) or "").strip().strip("`"))
+    return "" if value == "-" else value
+
+
+def run_id(run):
+    """The test row a state row's run names as `row <id>`, else the run as written. More words after `row`
+    are a browser run told in words."""
+    m = re.fullmatch(r"row\s+`?([\w.\-]+)`?", run, re.I)
+    return m.group(1) if m else run
+
+
 def state_faults(evidence_text, states=tuple(STATES)):
     """What the state table leaves unproved: a state with no row, or a named state run only one way."""
     rows = state_rows(evidence_text)
@@ -141,8 +161,8 @@ def state_faults(evidence_text, states=tuple(STATES)):
             if not what:
                 faults.append(f"{state}: a row names nothing; name it, or write none: <why>")
                 continue
-            first, second = squeeze(cell(r, "first")), squeeze(cell(r, "second"))
-            if not first or not second or first.lower() == second.lower():
+            first, second = state_run(r, "first"), state_run(r, "second")
+            if not first or not second or run_id(first).lower() == run_id(second).lower():
                 faults.append(f"{state} {what}: only one run recorded; {fix}")
             elif not squeeze(cell(r, "seen")):
                 faults.append(f"{state} {what}: evidence.md records nothing seen")
