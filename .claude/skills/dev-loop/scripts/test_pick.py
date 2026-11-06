@@ -621,14 +621,71 @@ def main():
     groups_791, ungrouped_791 = pick.build_batch(
         [{"ticket": "T-A1", "slice": "slice.widget-a1"}, {"ticket": "T-B1", "slice": "slice.gadget-b1"}],
         work_791, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",),
-        in_dev={AID: ["MAR-296"]})
+        in_progress={AID: ["TB-296"]})
     held = next((u for u in ungrouped_791 if u["ticket"] == "T-A1"), None)
-    ok("#791: a ticket on an automation another person's In Dev ticket builds is held back, naming that ticket",
-       held is not None and f"automation {AID} is In Dev on MAR-296" in held["reason"]
+    ok("#791: a ticket on an automation another person's ticket in progress holds is held back, naming that ticket",
+       held is not None and f"automation {AID} is held by TB-296" in held["reason"]
        and find_group(groups_791, "automation", AID) is None)
     ok("#791: a ticket on another automation is still grouped",
        find_group(groups_791, "automation", BID) is not None
        and find_group(groups_791, "automation", BID)["tickets"] == ["T-B1"])
+
+    # #187: a ticket being built in another batch holds the item, whoever holds the ticket and whatever the item is
+    groups_187, ungrouped_187 = pick.build_batch(
+        [{"ticket": "T-A1", "slice": "slice.widget-a1"}, {"ticket": "T-A2", "slice": "slice.widget-a1"}],
+        work_791, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",),
+        in_progress={AID: ["T-A1", "T-A2"]})
+    ok("#187: two tickets of one batch, both In Dev, do not hold each other back",
+       ungrouped_187 == [] and sorted(find_group(groups_187, "automation", AID)["tickets"]) == ["T-A1", "T-A2"])
+
+    work_object = gaps_dir_with([gap("slice.tag-a", "tag.save.r.x", source="be:entities/ENTITY_TYPE/tb_tag_3.json \"x\""),
+                                 gap("slice.tag-b", "tag.move.r.y", source="be:entities/ENTITY_TYPE/tb_tag_3.json \"y\"")])
+    in_progress_object, _ = pick.in_progress_items([{"ticket": "T-TAG-B", "slice": "slice.tag-b"}], work_object,
+                                                   actions_by_id, automations_by_id, {})
+    _, ungrouped_object = pick.build_batch(
+        [{"ticket": "T-TAG-A", "slice": "slice.tag-a"}], work_object, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",), in_progress=in_progress_object)
+    ok("#187: a ticket on an object another batch is building is held back too, naming that ticket",
+       len(ungrouped_object) == 1 and "object tb_tag is held by T-TAG-B" in ungrouped_object[0]["reason"])
+
+    work_mixed = gaps_dir_with([gap("slice.widget-mixed", "widget.save.r.keep-name", source="be:x.ts \"x\""),
+                                gap("slice.widget-mixed", "widget.odd.r.z", source="docs:nowhere.md \"z\"")])
+    in_progress_mixed, unknown_mixed = pick.in_progress_items([{"ticket": "T-MIXED", "slice": "slice.widget-mixed"}],
+                                                              work_mixed, actions_by_id, automations_by_id, {})
+    ok("#187: a ticket build_batch would hold back still has its items open",
+       in_progress_mixed.get(AID) == ["T-MIXED"])
+    ok("planted: the row of it that names no item is said out loud, not read as holding nothing",
+       [u["ticket"] for u in unknown_mixed] == ["T-MIXED"] and "widget.odd.r.z" in unknown_mixed[0]["reason"])
+
+    # A ticket holds its items until In QA. At Dev Review its PR is open, so write-back has closed its rows,
+    # and its saved version may not be deployed yet.
+    work_review = gaps_dir_with([dict(gap("slice.widget-review", "widget.save.r.keep-name", source="be:x.ts \"x\""),
+                                      status="dropped", reason="fixed in PR #1, not yet verified on the deployed version")])
+    in_progress_review, unknown_review = pick.in_progress_items([{"ticket": "T-REVIEW", "slice": "slice.widget-review"}],
+                                                                work_review, actions_by_id, automations_by_id, {})
+    ok("planted: a ticket at Dev Review, whose gap rows closed when its PR opened, still holds its automation",
+       in_progress_review.get(AID) == ["T-REVIEW"] and unknown_review == [])
+
+    # "Cannot tell" never reads as "holds nothing".
+    work_module = gaps_dir_with([gap("slice.widget-a1", "widget.save.r.keep-name", source="be:x.ts \"x\""),
+                                 gap("slice.gadget-b1", "gadget.move.r.x", source="be:y.ts \"y\"")])
+    in_progress_module, unknown_module = pick.in_progress_items([{"key": "T-MOD", "book_id": "module.widget"}], work_module,
+                                                                actions_by_id, automations_by_id, {})
+    ok("planted: a module ticket in progress holds what its module's rows name, and no other module's",
+       in_progress_module == {AID: ["T-MOD"]} and unknown_module == [])
+    _, unknown_none = pick.in_progress_items(
+        [{"key": "T-HAND", "customFields": {}}, {"key": "T-TYPO", "book_id": "slice.no-such-slice"},
+         {"key": "T-EMPTY", "book_id": "module.no-such-module"}],
+        work_module, actions_by_id, automations_by_id, {})
+    ok("planted: a ticket filed by hand, or a Book id no gap row has, is listed as unknown",
+       [u["ticket"] for u in unknown_none] == ["T-HAND", "T-TYPO", "T-EMPTY"])
+    ok("planted: a row read with no customFields is a wrong read, naming the ticket",
+       "T-BARE was read with no customFields" in " ".join(pick.in_progress_problems([{"key": "T-BARE", "status": "In Dev"}])))
+    ok("planted: a file that is not a list of ticket rows is a wrong read",
+       pick.in_progress_problems({"key": "T-BARE"}) != [] and pick.in_progress_problems(["T-BARE"]) != [])
+    ok("the shapes pick.py documents, and an empty list, are good reads",
+       pick.in_progress_problems([]) == [] and pick.in_progress_problems(
+           [{"key": "T-1", "customFields": {}}, {"ticket": "T-2", "slice": "slice.x"}, {"key": "T-3", "book_id": "x"}]) == [])
 
     # #743: the confirmer's keep_near guards reach the group's gaps, so the brief and the review can name them
     guard = "fe:widgetUi.tsx \"if (!widget.ownerId) return\""
@@ -778,12 +835,16 @@ def main():
                 "```rule\nid: widget.save.r.keep-name\nstatus: today\n"
                 "sources:\n  - fe:fake.ts \"keep the name\"\n```\n"
             )
-        rc = subprocess.run(
-            [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
-             "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
-             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir")],
-            capture_output=True, text=True,
-        )
+        cli = [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
+               "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
+               "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir")]
+        rc = subprocess.run(cli, capture_output=True, text=True)
+        ok("#187: a run that does not say what is being built elsewhere is refused, never run blind",
+           rc.returncode == 2 and "--in-progress" in rc.stderr)
+        nothing_path = os.path.join(d, "nothing_in_progress.json")
+        with open(nothing_path, "w") as f:
+            json.dump([], f)
+        rc = subprocess.run(cli + ["--in-progress", nothing_path], capture_output=True, text=True)
         ok(f"the CLI runs end to end and exits 0 (stderr: {rc.stderr.strip()[-300:]})", rc.returncode == 0)
         batch = json.load(open(out_path))
         ok("the written batch.json has the same shape build_batch returned directly",
@@ -793,18 +854,36 @@ def main():
         ok("fix 10: the written batch.json carries no unplaced_rows field any more -- an "
            "unplaced row now holds its WHOLE ticket back in ungrouped instead",
            "unplaced_rows" not in batch)
-        in_dev_path = os.path.join(d, "in_dev.json")
-        with open(in_dev_path, "w") as f:
+        in_progress_path = os.path.join(d, "in_progress.json")
+        with open(in_progress_path, "w") as f:
             json.dump([{"ticket": "OTHER-1", "slice": "slice.widget-delete"}], f)
         rc = subprocess.run(
             [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
              "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
-             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir"), "--in-dev", in_dev_path],
+             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir"), "--in-progress", in_progress_path],
             capture_output=True, text=True,
         )
         held = {u["ticket"]: u["reason"] for u in json.load(open(out_path))["ungrouped"]}
-        ok(f"#791: --in-dev holds back W-SAVE, whose automation OTHER-1 builds (stderr: {rc.stderr.strip()[-200:]})",
-           rc.returncode == 0 and "In Dev on OTHER-1" in held.get("W-SAVE", ""))
+        ok(f"#791: --in-progress holds back W-SAVE, whose automation OTHER-1 holds (stderr: {rc.stderr.strip()[-200:]})",
+           rc.returncode == 0 and "held by OTHER-1" in held.get("W-SAVE", ""))
+
+        def pick_with(in_progress_rows):
+            with open(in_progress_path, "w") as f:
+                json.dump(in_progress_rows, f)
+            return subprocess.run(cli + ["--in-progress", in_progress_path], capture_output=True, text=True)
+
+        rc = pick_with([{"key": "OTHER-2", "status": "In Dev"}])
+        ok("planted: a row read with no customFields stops the run, naming the ticket and the fix",
+           rc.returncode == 2 and "OTHER-2" in rc.stderr and "customFields" in rc.stderr)
+        rc = pick_with([{"key": "OTHER-3", "status": "In Dev", "book_id": "module.widget"}])
+        held = {u["ticket"]: u["reason"] for u in json.load(open(out_path))["ungrouped"]}
+        ok("planted: a module ticket in progress holds back W-SAVE, whose automation its module's rows name",
+           rc.returncode == 0 and "held by OTHER-3" in held.get("W-SAVE", ""))
+        rc = pick_with([{"key": "OTHER-4", "status": "In Dev", "customFields": {}}])
+        batch = json.load(open(out_path))
+        ok("planted: a ticket with no Book id goes on, and both batch.json and stderr name it",
+           rc.returncode == 0 and [u["ticket"] for u in batch["in_progress_unknown"]] == ["OTHER-4"]
+           and "OTHER-4" in rc.stderr)
 
     print(f"all pick tests passed ({checks} checks)")
 

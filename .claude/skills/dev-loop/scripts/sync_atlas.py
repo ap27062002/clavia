@@ -55,6 +55,17 @@ names only the fields that differ from the ticket as read, and an unchanged tick
 update at all. `decision` refuses to overwrite a decision file that already exists unless
 --force is given.
 
+A ticket's text never loses what a person wrote (`plan` and `plan-feature`). Every body the plan writes
+ends with a **Notes** part: the book owns the text above it, people own the text under it, and an update
+keeps that part as it is. Before any call, stderr shows a short list of each ticket's changed lines:
+  - a ticket with a Notes part gets its new text, and its notes stay;
+  - a ticket with no Notes part (filed before there was one) may hold a person's words anywhere. An update
+    that only adds lines is sent. One that would lose a line is not sent, until a person has read those
+    lines and says so: `--rewrite TB-7,TB-9`, or `--rewrite all`;
+  - a ticket whose text the plan could not read is not sent, because nobody can say what it would lose.
+    The tracker gives a text over 2000 characters as {length, sha256, head}: when that hash is not the
+    new text's, read the ticket whole (`fullValues`, with the paths in the reply's `shortened`).
+
 Every sub-issue `plan` prints -- create or update -- is a team-ready ticket on its own, never a
 thin stub someone has to rewrite by hand before a Dev or PM can start from it (the cost
 of an older loader: about 110 content tickets rewritten by hand
@@ -93,6 +104,7 @@ one `plan` sets on its own (Dev Todo or Awaiting Customer), and only when that s
 another step. A ticket a person moved on is never moved back.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -103,6 +115,11 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import atlas_common as common  # noqa: E402
 import plain_english  # noqa: E402  (<plugin>/scripts, put on the path by common)
+
+
+NOTES_PART = "**Notes**\nAdd your notes here. An update from the book keeps them."
+TEXT_LINES_SHOWN = 5
+TEXT_LINE_CHARS = 100
 
 
 class ShapeError(Exception):
@@ -475,13 +492,12 @@ def status_moves(row, status_key):
 
 def changed_fields(row, want):
     """The part of `want` (one ticket as plan would write it) that differs from `row`, the
-    ticket as the list tool read it. A field the row does not hold counts as changed."""
+    ticket as the list tool read it. A field the row does not hold counts as changed. The text is
+    not one of these: `text_update` decides it."""
     out = {}
     for k in ("title", "priority", "status"):
         if k in want and row.get(k) != want[k]:
             out[k] = want[k]
-    if "description" in want and ("description" not in row or _plain(row["description"]) != _plain(want["description"])):
-        out["description"] = want["description"]
     if "project" in want and _project_of(row) != want["project"]:
         out["project"] = want["project"]
     have = row.get("customFields") or {}
@@ -489,6 +505,77 @@ def changed_fields(row, want):
     if fields:
         out["customFields"] = fields
     return out
+
+
+def with_notes(text):
+    """The body the plan writes: the book's text, then the part that belongs to people."""
+    return f"{text}\n\n{NOTES_PART}"
+
+
+def split_notes(text):
+    """(the book's text, the Notes part or '') of one stored body. The first line that says only
+    `Notes`, in any emphasis, starts it, so a person's own notes heading counts too."""
+    lines = text.splitlines()
+    for n, line in enumerate(lines):
+        if line.strip(" *_#").lower() == "notes":
+            return "\n".join(lines[:n]), "\n".join(lines[n:])
+    return text, ""
+
+
+def _lines(text):
+    return [_plain(line) for line in text.splitlines() if line.strip()]
+
+
+def text_change(row, text):
+    """How the book's `text` differs from the ticket as read. None when it does not. Else either
+    {"unread": why} when the stored text cannot be compared, or {"lost", "added", "has_notes", "body"}."""
+    if "description" not in row:
+        return {"unread": "it was read with no description"}
+    stored = row["description"]
+    if isinstance(stored, dict):
+        hashes = {hashlib.sha256(t.encode()).hexdigest() for t in (text, with_notes(text))}
+        if stored.get("sha256") in hashes:
+            return None
+        return {"unread": f"the tracker gave only a hash of its {stored.get('length')} characters; "
+                          "read it whole with `fullValues`"}
+    old, notes = split_notes(stored or "")
+    if _plain(old) == _plain(text):
+        return None
+    new_lines, old_lines = _lines(text), _lines(old)
+    return {"lost": [l for l in old_lines if l not in new_lines], "added": [l for l in new_lines if l not in old_lines],
+            "has_notes": bool(notes), "body": f"{text}\n\n{notes}" if notes else with_notes(text)}
+
+
+def text_update(row, text, rewrite, changes):
+    """The ticket's `description` field for an update, {} when none is sent. Adds what it decided to `changes`."""
+    change = text_change(row, text)
+    if change is None:
+        return {}
+    if "unread" in change:
+        changes.append({"issue": row["key"], "sent": False, "why": change["unread"], "lost": [], "added": []})
+        return {}
+    told = row["key"] in rewrite or "all" in rewrite
+    sent = not change["lost"] or change["has_notes"] or told
+    why = "" if sent else "it has no Notes part, so a person may have written a line it would lose"
+    changes.append({"issue": row["key"], "sent": sent, "why": why, "lost": change["lost"], "added": change["added"]})
+    return {"description": change["body"]} if sent else {}
+
+
+def say_text_changes(changes, out=None):
+    """Each ticket's changed lines, cut short, before any call goes out. Stdout stays only the calls."""
+    out = out or sys.stderr
+    for c in changes:
+        verdict = "sent" if c["sent"] else f"NOT sent: {c['why']}"
+        print(f"{c['issue']}: text changes, {len(c['lost'])} line(s) lost, {len(c['added'])} added; {verdict}", file=out)
+        for mark, lines in (("-", c["lost"]), ("+", c["added"])):
+            for line in lines[:TEXT_LINES_SHOWN]:
+                print(f"  {mark} {line[:TEXT_LINE_CHARS]}", file=out)
+            if len(lines) > TEXT_LINES_SHOWN:
+                print(f"  {mark} and {len(lines) - TEXT_LINES_SHOWN} more", file=out)
+    held = [c["issue"] for c in changes if not c["sent"] and c["lost"]]
+    if held:
+        print(f"{len(held)} ticket(s) keep their old text. Read the lines above. To send them: "
+              f"--rewrite {','.join(held)}", file=out)
 
 
 def people_fields(assignees, watchers, row=None):
@@ -514,9 +601,9 @@ def people_fields(assignees, watchers, row=None):
 
 
 def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
-               update=False, book=None):
-    """{"creates": [...], "updates": [...]}: the create_issues and update_issues items that
-    bring Atlas in step with this module's slices.
+               update=False, book=None, rewrite=()):
+    """{"creates": [...], "updates": [...], "text_changes": [...]}: the create_issues and update_issues
+    items that bring Atlas in step with this module's slices, and what `text_update` decided per ticket.
 
     `existing_rows` are the project's tickets as the list tool returns them (with
     description, customFields and project). A ticket is matched by its Book id field. An
@@ -530,12 +617,13 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
     """
     by_book_id = {common.ticket_book_id(r): r for r in existing_rows if common.ticket_book_id(r)}
     slices = result["slices"]
-    creates, updates = [], []
+    creates, updates, text_changes = [], [], []
 
     watchers = common.atlas_setting("ATLAS_WATCHERS")
 
     def keep(want, row, assignees=()):
-        diff = dict(changed_fields(row, want), **people_fields(assignees, watchers, row))
+        diff = dict(changed_fields(row, want), **text_update(row, want["description"], rewrite, text_changes),
+                    **people_fields(assignees, watchers, row))
         if diff:
             updates.append(dict(issue=row["key"], **diff))
 
@@ -553,7 +641,8 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
         keep(parent, parent_row)
         parent_ref = parent_row["key"]
     else:
-        creates.append(dict(parent, team=common.ATLAS_TEAM_ID, **people_fields((), watchers),
+        creates.append(dict(parent, description=with_notes(parent["description"]), team=common.ATLAS_TEAM_ID,
+                            **people_fields((), watchers),
                             idempotencyKey=f"{idempotency_prefix}:{parent_book_id}"))
         parent_ref = NEW_PARENT
 
@@ -589,10 +678,10 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
             links = common.book_links(sorted({common.book_path_for_row(r) for r in slice_rows}), book)
             if links:
                 want["links"] = links
-            creates.append(dict(want, team=common.ATLAS_TEAM_ID, parent=parent_ref,
+            creates.append(dict(want, description=with_notes(want["description"]), team=common.ATLAS_TEAM_ID, parent=parent_ref,
                                 **people_fields(assignees, watchers),
                                 idempotencyKey=f"{idempotency_prefix}:{book_id}"))
-    return {"creates": creates, "updates": updates}
+    return {"creates": creates, "updates": updates, "text_changes": text_changes}
 
 
 # ---- by feature: the feature ticket, then one work ticket per slice under it ----------------
@@ -762,8 +851,8 @@ def feature_label(feature):
 
 
 def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
-                       titles, update=False, book=None):
-    """{"creates": [...], "updates": [...]} for one feature page: the feature ticket, and one work
+                       titles, update=False, book=None, rewrite=()):
+    """{"creates": [...], "updates": [...], "text_changes": [...]} for one feature page: the feature ticket, and one work
     ticket per slice under it, titled `Feature | Scope | Screen › Control | What` (`ticket_title`).
     A ticket is matched by its Book id field (the feature id, or `slice.<id>`), so a rerun updates.
     A new feature ticket gets a priority from how many of its work tickets are urgent
@@ -777,17 +866,19 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
     by_book_id = {common.ticket_book_id(r): r for r in existing_rows if common.ticket_book_id(r)}
     watchers = common.atlas_setting("ATLAS_WATCHERS")
     label = common.ATLAS_FEATURE_OPTION.get(feature)
-    creates, updates = [], []
+    creates, updates, text_changes = [], [], []
 
     def file(want, book_id, parent, assignees):
         row = by_book_id.get(book_id)
         if row:
-            diff = dict(changed_fields(row, want), **people_fields(assignees, watchers, row))
+            diff = dict(changed_fields(row, want), **text_update(row, want["description"], rewrite, text_changes),
+                        **people_fields(assignees, watchers, row))
             if diff:
                 updates.append(dict(issue=row["key"], **diff))
             return row["key"]
         key = f"{idempotency_prefix}:{book_id}"
-        item = dict(want, team=common.ATLAS_TEAM_ID, idempotencyKey=key, **people_fields(assignees, watchers))
+        item = dict(want, description=with_notes(want["description"]), team=common.ATLAS_TEAM_ID, idempotencyKey=key,
+                    **people_fields(assignees, watchers))
         if parent:
             item["parent"] = parent
         creates.append(item)
@@ -835,7 +926,7 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
             if links:
                 want["links"] = links
         file(want, book_id, feature_ref, common.assignees_for(rows))
-    return {"creates": creates, "updates": updates}
+    return {"creates": creates, "updates": updates, "text_changes": text_changes}
 
 
 def tree_batches(plan):
@@ -1186,6 +1277,7 @@ def audit_tickets(rows, book=None):
     for r in rows:
         found = []
         desc = r.get("description") or ""
+        desc = desc.get("head", "") if isinstance(desc, dict) else desc  # a long text comes back as {length, sha256, head}
         if _project_of(r) != project:
             found.append("not in the app's project")
             moves.append({"issue": r["key"], "project": project})
@@ -1211,6 +1303,11 @@ def cmd_audit(args):
     print(json.dumps(audit_tickets(read_json(args.tickets), book=args.book), indent=2))
 
 
+def keys_named(rewrite):
+    """The ticket keys in a `--rewrite` value, or {"all"}."""
+    return {key.strip() for key in (rewrite or "").split(",") if key.strip()}
+
+
 def cmd_plan(args):
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
@@ -1232,9 +1329,10 @@ def cmd_plan(args):
         # The "fix-group:" key prefix stays: tickets already filed carry it, and a retry must match.
         plan = plan_calls(result["module"] or args.module, result, existing, args.project_id,
                           args.idempotency_prefix or f"fix-group:{result['module'] or args.module}",
-                          gaps_by_id, update=args.update, book=args.book)
+                          gaps_by_id, update=args.update, book=args.book, rewrite=keys_named(args.rewrite))
     except ShapeError as e:
         sys.exit(f"refused: {e}")
+    say_text_changes(plan["text_changes"])
     print(json.dumps(batch_calls(plan), indent=2))
 
 
@@ -1396,7 +1494,9 @@ def cmd_plan_feature(args):
     try:
         plan = plan_feature_calls(args.feature, feature_result(args), existing, args.project_id,
                                   args.idempotency_prefix or f"feature:{args.feature}", gaps_by_id,
-                                  read_titles(titles_path(args)), update=args.update, book=args.book)
+                                  read_titles(titles_path(args)), update=args.update, book=args.book,
+                                  rewrite=keys_named(args.rewrite))
+        say_text_changes(plan["text_changes"])
         print(json.dumps(tree_batches(plan), indent=2))
     except ShapeError as e:
         sys.exit(f"refused: {e}")
@@ -1438,7 +1538,7 @@ def main():
     p.add_argument("--project-id", required=True)
     p.add_argument("--existing",
                     help="the project's tickets as the list tool returns them, read with "
-                         "fields description, customFields and project")
+                         "fields description, customFields and project, whole (`fullValues`)")
     p.add_argument("--live-fields", required=True,
                    help="the tracker's custom-fields read for the team (every page, as one reply or a list); "
                         "every field and option name in product-book.json must be live in it")
@@ -1446,6 +1546,8 @@ def main():
     p.add_argument("--update", action="store_true",
                     help="also move an existing ticket's status, while it is still one plan "
                          "sets on its own -- see the module docstring")
+    p.add_argument("--rewrite", help="ticket keys, comma separated, or all: send a new text that would lose a line of a ticket "
+                         "with no Notes part, once a person has read those lines")
     p.set_defaults(func=cmd_plan)
 
     f = sub.add_parser("plan-feature", help="book -> Atlas, by feature: the feature ticket and a work ticket per slice under it")
@@ -1454,11 +1556,13 @@ def main():
     f.add_argument("--feature", required=True, help="a feature page id, such as feat.emails")
     f.add_argument("--project-id", required=True)
     f.add_argument("--existing", help="the project's tickets as the list tool returns them, read with "
-                                      "fields description, customFields and project")
+                                      "fields description, customFields and project, whole (`fullValues`)")
     f.add_argument("--live-fields", required=True)
     f.add_argument("--titles", help="the slice titles file; default <work>/gaps/titles.json")
     f.add_argument("--idempotency-prefix")
     f.add_argument("--update", action="store_true")
+    f.add_argument("--rewrite", help="ticket keys, comma separated, or all: send a new text that would lose a line of a ticket "
+                         "with no Notes part, once a person has read those lines")
     f.set_defaults(func=cmd_plan_feature)
 
     ti = sub.add_parser("titles", help="the feature's slices with no good title, or --check the titles file")

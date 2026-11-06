@@ -137,7 +137,7 @@ An agent that thinks an action is missing from the inventory writes it in its no
 ### Step 5. Write kinds, screens and front pages (wave 3)
 
 In one message, start:
-- each part's action-page writer again (same card) for its `kinds-<list>.md` and `screens/<menu area>.md`, with a `Screen cases` row for each thing a screen works out for itself (K72);
+- each part's action-page writer again (same card) for its `kinds-<list>.md` and `screens/<menu area>.md`, with a `Screen cases` row for each thing a screen works out for itself (K72), and for how the records it names open (K87);
 - one front-pages writer for `part-0-front/`, `README.md`, and every `feature-<name>.md`.
 
 The front-pages writer asks the person the depth and in-or-out of each feature (see its card).
@@ -336,11 +336,13 @@ The book from code (Way 1) says what the app does today. The target book says wh
 3. **Add the alias.** Add the docs folder to the README alias table, for example `mk` for `<reference-docs>/`, and list it in `reference.aliases`.
 4. **Rewrite every page as if for the first time,** in the same waves as Way 1. One agent per part, same owners, same ids. The agent reads the reference docs for each thing and action first, then the as-built page.
    - A rule the reference states: status `decided`, `decision:` the reference decision id, and a source quote from the reference docs.
-   - A rule only our app has (no reference page covers it): keep it, add `ours: yes`, and keep its code source. Status stays `today`.
-   - The reference is silent and our code does something: keep the as-built rule, status `today`. It is a candidate for a question, not a fact of the target.
+   - The reference does not state it, and it is only ours (a data check, our own detail): keep it, add `ours: yes`, and keep its code source. Status stays `today`.
+   - The reference does not state it, and it says what the product has, counts or where it puts things ("type B has no filter", "this figure counts Y"): `unknown`, with a question and our code's way as the recommended option. A backend refusal is not a fact about the product. A label alone is not a definition.
    - The reference and our code disagree: the target rule follows the reference. Do not copy the code's behaviour. The as-built copy keeps the old behaviour, so the gap scan finds it.
    - An action the reference has and our code lacks: write its page. `started_from` names a screen control the book defines on the screens page, with `ours: no-code-yet`.
    - Never invent what the reference does. No quote, no `decided`.
+   - K88 blocks a rule that is none of these. Words cannot tell a claim about the product from a data check, so the mark says which it is. A rule's numbers are in its quotes, or it says `ours: yes`.
+   - **Copy the screen too.** Each screen and control row's `where` cell says what the reference shows: one actions menu or loose buttons, and a sub-list in place or on its own page. Its source quotes it, the cell starts `ours: ` when only our app has it, or the cell names a question (K88).
    - After the action pages, write journeys for the target book, as in Way 1 step 5b.
 5. **Build and check without `--inventory`.** The target book has actions the code does not have yet.
 6. **Review against the reference.** The reviewer opens every reference quote. It looks hardest for reference features with no page, and for target rules that silently copy the code's behaviour.
@@ -378,6 +380,9 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A read never says which scope it reads in, or reads the first value of a many-valued scope field | 2, found after merge | K26 asks `scope` of every read |
 | A read started from a paged or filtered list never says which filters it follows, or if it reads one page or the whole result | 1, found after merge | K26 asks the scope answer of such a read to name either |
 | A screen works out a state from what it reads (a count, the layout before the first answer, what is open when data comes in pieces), and no rule says it | 3, found after merge | K72 asks each screen's cases |
+| A rule says what the reference has or counts ("type X has no filter", "this figure counts Y"), from a backend refusal or a label, with a guessed value | 2, found after merge | K88 asks each rule for a quote from outside the code that holds its numbers, `ours: yes`, or `unknown` |
+| A record page's actions are booked, and not where they sit: loose buttons in the code, one menu in the reference. A sub-list opens in the wrong place | 1, found after merge | K88 asks each `where` cell where it comes from; scan-gaps compares it |
+| A screen prints a record's name and id, right, with no way to open it | 1, found after merge | K87 asks `how-records-open`; scan-gaps asks it of each screen |
 | A choice field decides another field's shape, and the book gives the shape for some values only | 1, found after merge | K73 asks every value |
 | A rule id moved to `old_ids`, and gap rows still cite it; scan-gaps blocks later, far from the rename | 5 rows looked up by hand | K74 blocks; old_ids names the live id |
 | A write is checked only where it was made, never where it is shown again | 3, found after merge | K76 asks each write rule's example for a `read back:` line |

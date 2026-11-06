@@ -20,6 +20,14 @@ status: draft
      refused). Always also speed (check K83): the targets one load of the screen must meet, as target ids
      split by ", " (calls, rows or bytes per load beat a clock), or n/a: <reason>. Each target is named under
      "5. Targets" of a feature page, so the proofs step writes its row.
+     Always also (check K87) how-records-open: each record this screen names, and how a person opens it (a link and
+     the screen it goes to), or "n/a: <reason>" when it cannot be opened. A name with no way to open it is a dead
+     end, even when the name is right.
+     The where cell is the one place that says where a thing sits. A control's says how a person reaches it: a loose
+     button, the one actions menu, a row menu. A screen's says how it opens: in place, a side panel, its own page.
+     A sub-list that opens on its own gets its own screen row. In a book with a reference product (check K88), the
+     source quotes what the reference shows, or the where cell starts "ours: " when only our app has it, or it
+     names a question.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index
@@ -47,3 +55,4 @@ Every screen control, with the one action it calls. Find the words you see in th
 | screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
 | screen.task-board.k.speed | speed | target.board-one-read |
+| screen.task-board.k.how-records-open | how-records-open | task.r.assignee-opens-profile |

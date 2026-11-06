@@ -54,15 +54,15 @@ not a separate `claude -p` process):
 
 | script | what it does | in which stage |
 |---|---|---|
-| `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
-| `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. | `build`, before the briefs and after each save |
+| `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --in-progress <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
+| `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. The export holds only the deployed version, so an automation's line also names a saved version that is not deployed: "entities +0" then does not mean nothing was built. | `build`, before the briefs and after each save |
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
 | `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code or test rows, or closes a gap row, names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them) | CI, on every PR |
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
-| `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. | `build`, before it starts; `test`, after the browser check |
+| `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table. | `build`, before it starts; `test`, after the browser check |
 | `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
-| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. | `review`, before ready or merge |
-| `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan` takes `slices_for.py`'s output for a module and prints the tracker calls; `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
+| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed. | `review`, before ready or merge |
+| `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan` takes `slices_for.py`'s output for a module and prints the tracker calls. A ticket's text keeps what a person wrote: see lead-loop's stage 2; `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
 
 ## Test rows: `tests/automations/` and `scripts/run_tests.py`
@@ -87,7 +87,11 @@ python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --ticket TB-1
 - Rules for a row: every book rule the ticket touches gets at least one row; a row that makes a
   record names it `QA ${run} ...` and deletes it in `cleanup`; a row checks the answer's fields, never
   only `status: ok`; a refusal row checks the reason's words.
-- A run that checked 0 rows exits 2 and never counts as a pass.
+- A run that checked 0 rows exits 2 and never counts as a pass. So does a row of the wrong shape, such
+  as `leaks` given as a string; the refusal names the row.
+- **An automation no one calls** (a timer, an event) answers null, because its finishing step takes no
+  output. A call step on it names the step that decides, `"answer_node": "<step name>"`, and the row
+  checks that step's output. So a tick is tested by the script, not checked by hand.
 - **Shared setups** (`tests/automations/_setups.json`): test data made the same way every time,
   for example `approved-email-template` or `landing-page-using-snippet` (`needs: sid`). A row uses
   `{"setup": "<name>"}`; the setup's saved values join the row and its cleanup runs after the
@@ -170,14 +174,26 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   4. A ticket is Dev Todo work when `atlas_common.ticket_status_key` reads its status as `dev-todo`;
      an old status in `OLD_STATUS_KEYS` counts, so list by that key, never by one status name.
      Save the tickets' rows (`list_issues` with `fields: [customFields]`) to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
-     batch.json --in-dev <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
+     batch.json --in-progress <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
      `batch_plan.py` (Batch mode, step 1) splits the tickets into batches, run `pick.py` again on
      each batch's own tickets: each batch gets its own `batch.json`, so a group never mixes
      tickets from two batches (a door ticket is always its own batch). Every
      later stage reads its group from `batch.json`; no agent looks up the automation, rule text,
      action value, call shape or test rows by hand. A ticket in `ungrouped` leaves the batch whole,
-     with its reason, and stays in Dev Todo. `--in-dev` is a file of the Atlas rows of every ticket In Dev
-     with another person: a ticket whose automation one of them builds is held back, naming that ticket. Each group's `work` says who builds it:
+     with its reason, and stays in Dev Todo. `--in-progress` is required: a file of the Atlas rows, read the same way with
+     `fields: [customFields]`, of every ticket In Dev, Dev Testing, Dev Blocked or Dev Review, whoever holds it, your
+     other runs too (`[]` when there are none). Read it fresh for each call. A row read with no customFields stops `pick.py`.
+     A ticket whose automation or object one of them holds is held back, naming that ticket, because two builders
+     on one item at once collide, and one ticket's unfinished steps can stop the other's deploy.
+     **A ticket holds its backend items until In QA,** because its saved version may not be deployed before that.
+     A blocked ticket that saved nothing gives them back by moving to Dev Todo.
+     A batch with a `wait_for` starts only when those tickets have reached In QA.
+     `batch.json`'s `in_progress_unknown` lists each ticket in progress that `pick.py` cannot fully read (filed by
+     hand with no Book id, or a Book id no gap row has). Put them in the final report, and in every backend
+     brief: a save conflict or a refused deploy may come from one of them.
+     **Right after a batch's `pick.py`, assign each ticket left in it to the developer picking it up and
+     move it to In Dev, before any more work.** In Dev is how every other run sees what this one builds.
+     Each group's `work` says who builds it:
      - `automation`: a UnifyApps Headless automation builder changes that automation;
      - `object`: a UnifyApps Headless object builder (`ua:fde-agent`) changes that object;
      - `new backend item`: the automation or object does not exist yet; a UnifyApps Headless builder makes it;
@@ -190,8 +206,6 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      trusting an agent's memory of what the script said). **short**: run `check-today` (S1) only — write `today.md` and `chg.md`
      for real, through its own `check.py`, 0 blocking, then `write_short_slice.py` (see "Writes (short path)"). **full**: run check-today through
      plan-tasks (S1-S5) for real, each through its own `check.py`, in order.
-  7. Assign each ticket left in the batch to the developer picking it up; move Atlas status to
-     **In Dev**.
 - **Writes:** `today.md`, `chg.md`, `size.json` (always); `cases.md`, `hard-parts.md`,
   `decisions-review.md`, `questions.md`, `tasks.md` (full line only); Atlas assignee
   + status; `batch.json` (pick.py's own grouping, already saved as step 4's first action).
@@ -317,6 +331,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     3. *Check order*: if the change adds a refusal, where it sits among the existing ones, and
        which refusal the book says wins when two apply.
     4. *Empty and top level*: a missing optional input, a move to the top level, an empty list.
+       A guard keyed on an id says what it does before that id exists (the first message, the first
+       record), and one test case runs it then. A chat's first message was once cancelled for a week,
+       because the guard was only ever tested on a later message.
     5. *What it must not change*: the paths the brief did not name still behave as before. List every
        `keep_near` line of the group's gap rows (a guard, early return or why-comment near the quoted line)
        and say it is still there.
@@ -334,12 +351,14 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   - **One builder per automation at a time, and re-open before save.** Two builds of
     Project CRUD from different versions both saved; the later one silently dropped the other's
     deployed fix. Inside a batch, `pick.py` makes one group per automation,
-    and one group gets one builder. Across people, `pick.py --in-dev` holds back a ticket whose
-    automation is In Dev with someone else. The real fix is UnifyApps Headless issue #389 (refuse a save made
+    and one group gets one builder. Between batches of one run, `batch_plan.py`'s `wait_for` puts them in
+    order. Across runs and people, `pick.py --in-progress` holds back a ticket whose
+    item another ticket holds. The real fix is UnifyApps Headless issue #389 (refuse a save made
     from an old version). Every build
     brief says: just before `compile_and_save_workflow`, run
     `open_workflow` again; if the saved version is newer than the one you started from, stop and
-    re-apply your change on top of it.
+    re-apply your change on top of it. If a deploy is refused for a step this ticket did not change, stop.
+    Name that step in the report, and do not fix or guess at another ticket's work.
   - **Test writers copy the app's own call.** A test row calls an automation with the input shape
     the app sends (`<frontend>/src/data/*.ts`), never a guessed one: once a row sent
     `page_snippet_ids` where the app sends `body.page_snippet_refs`, and cost a builder round.
@@ -388,7 +407,16 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     - Set the window to a desktop width before the first read; a narrow window hides side panes.
     - Read the page text for the expected value; do not click to find your way. Click only the
       one control the row must open.
+    - **Switch the page's selector.** A run sees only the state it started in. If the page has a control
+      that picks what a changed read shows (a workspace, an account, a filter the page sets), switch it
+      to a different value and check every read the change touches again. That includes reopening a
+      saved item made under the other value. A read tied to a fixed value once passed its check and
+      shipped; a person found it by switching workspace, and then 2 more such reads the same way.
+    - **Run the first use.** If the change reads a key that can be empty (an id from the last request,
+      the first record), run it once before that key exists, and once after.
     Screenshots go to the Atlas ticket, never git.
+  - **A backend guard keyed on an id** has no browser run, so it gets two test rows: one that calls it before
+    that id exists, and one after. Name both in `evidence.md`'s `first use` row.
   - **An AI agent change** (the ticket's parent is the ticket in `atlas.ai_agent_parent`): run the `agent-test` skill, not
     `run_tests.py` -- the agent is not an automation with test rows, and its answers are not
     comparable by equality. The skill writes its results in the shape `prove` already uses, so
@@ -398,11 +426,16 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     table `| row | address | expected | seen | result | attachment |` with a line per screen row.
     `row` is the proof id from the book. `seen` is the text the page showed, copied from the page
     text, word for word. When a Test Studio case ran the row, add its id in a last column, `test case`.
+    Every ticket also adds a state table, `| state | what | first | second | seen | result |`, with at
+    least one row for `first use`, and a UI change one for `selector` too. `first` and `second` are the two
+    runs: for an AI agent, the first message of a new conversation and a later one. A state
+    that does not apply says why: `none: <why>` in `what`.
 - **Writes:** `evidence.md` (and, through `record_runs.py`, the `last run` and `test case` cells of the ticket's rows); Atlas status -> **Dev Testing** while it runs.
 - **Judged by:** `run_tests.py` exit 0 for every changed automation (exit 2, nothing ran, is a
   fail); for UI, `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` exit 0:
   every screen row has a run with its start address and the text seen, and a pass whose seen text
-  does not hold the row's `screen:` part is a FAIL;
+  does not hold the row's `screen:` part is a FAIL. A state table with no row for a state, or a named
+  state run only one way, is a FAIL too. A fresh reviewer checks each `none:` against the page and the diff;
   for an AI agent change, `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>` exit 0 -- it
   re-reads the evidence rather than trusting the results file, and its A07 and A13 are the agent
   equivalents of the exit-2 rule above: A07 fails a pass recorded against an empty result (an agent
@@ -426,6 +459,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   touched rule, is a blocking finding. So is a diff that removes a line a gap row's `keep_near` names
   (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included.
   A report whose test data set a stored field directly, instead of calling its writer, is blocking too.
+  So is a `none:` in `evidence.md`'s state table that the page, the diff or the test rows contradict: a script can see
+  that the answer is there, but only a reader can see that it is true.
   **Words must match the code.** A test title, a PR description or a code comment that says how the
   app behaves is a claim. A PR once said a page turn dims the rows, but the branch ran only while a
   flag was true that is always false at that moment, and the comment beside it said the same wrong
@@ -455,14 +490,15 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   ready or merge, save the PR thread (`gh pr view <n> --comments > <work>/pr-thread.txt`, not
   committed) and run
   `python3 <plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <each ticket's slice dir> --results <work>/test-runs/latest/results.json --thread <work>/pr-thread.txt --changed <each file in gh pr diff --name-only>`.
-  It fails a committed `evidence.md` with no result, or one that disagrees with the newest run;
+  It fails a committed `evidence.md` with no result, or one that disagrees with the newest run, or one with no `first use` row;
   a result the thread states that no committed note states (copy it into `evidence.md`); two
   notes giving one row two results (keep one standing per row); a changed script whose
   default path is in the home folder; and an `other-package-names:` line with no test that reads
   the installed package and names each name. The reviewer also treats code that matches another
   package's own names with no `other-package-names:` line as blocking. A correction written only in prose in the thread is the
   reviewer's to carry into the files. On no blocking finding: mark the PR ready, run `write-back` (S9) for the slice, comment on Atlas with the PR link
-  and `evidence.md`, and move the ticket to **Dev Review**.
+  and `evidence.md`, and move the ticket to **Dev Review**. A ticket here still holds its backend items, so
+  no other ticket builds on a draft that is not deployed (`pick.py --in-progress`).
 - **Gap rows close when the PR opens, as "fixed, not yet verified".**
   `write-back` drops each gap row this PR fixes with the reason `fixed in PR #<n>, not yet
   verified on the deployed version`, so no picker offers it again. It also drops every OTHER
@@ -479,7 +515,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Judged by:** zero blocking findings from the fresh reviewer; `check_review.py` and
   `check_rule_sources.py` exit 0; CI green on the current head.
 - **Must ask:** a blocking finding routes back to `build`, never silently fixed by the reviewer.
-- **After merge** (a person merges): a backend ticket moves to **In QA**; a UI-only ticket to
+- **After merge** (a person merges): a backend ticket moves to **In QA** once its change is deployed, and
+  not before, because this move is what lets the next ticket build on its items. `sync_items.py`'s line for
+  each item must name no saved version that is not deployed. A UI-only ticket moves to
   **Done**, since its browser check already ran in Dev Testing.
 
 ### `qa` — bulk, for tickets in In QA
@@ -592,7 +630,9 @@ passed with evidence; or, for an AI agent change, `agent-test`'s own check exits
 for its slice (every book row it proves has a pass with evidence); the PR has a
 review with no blocking finding and green CI; `write-back`
 closed the gap row; the book's `check.py` is 0 blocking. A ticket is Done when `qa` (backend) passed
-on the deployed version, or when its UI-only PR merged. A fresh agent re-checks 1 in 10 Done tickets , re-running `test`'s steps against the saved evidence.
+on the deployed version, or when its UI-only PR merged. A fresh agent re-checks 1 in 10 Done tickets, re-running `test`'s steps against the saved evidence. It runs
+`check_ui_evidence.py` with `--done`: a ticket that closed before the state table was asked for has none, and a
+missing table is then no fault.
 
 ## Decides alone / must ask, for the skill as a whole
 
@@ -672,6 +712,12 @@ run through the same batch machinery so there is only one code path, not two). `
 prints every batch and the reason it was made or split, to stdout as JSON for `pick` to act on
 and to stderr in plain words for the person running it to read.
 
+Splitting tickets apart does not make them safe to build at once. A door ticket, a full-path ticket or a
+sixth ticket can each be split from a ticket that names the same file. So each batch has a `wait_for`:
+the tickets of earlier batches that name one of its backend files, at any version. Start the batch only when those
+tickets have reached In QA, because a ticket holds its backend items until its change is deployed. A shared
+frontend file makes no wait: git shows that conflict. Batches with a door come last, so easy work never waits on a door's sign-off.
+
 **Thinking example.** Three Projects tickets, same module, same backend automation file: a plain
 grouping rule would put all three in one PR just because they share a file. But if one of them
 turned out to add a unique key to the `project` object (a stored-data-shape door), `batch_plan.py`
@@ -747,3 +793,5 @@ covers everyone in it. "Evidence file" here is each ticket's one `evidence.md`, 
   ticket still appears in exactly one chunk — none silently dropped.
 - Two tickets in different modules with no shared file split apart; the same two tickets, given
   one shared code file, batch together even across modules — the file match is enough on its own.
+- A door ticket and a normal ticket that name one file go in two batches, and the door's batch waits
+  for the other. They never start together.

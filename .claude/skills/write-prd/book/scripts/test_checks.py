@@ -16,6 +16,7 @@ Run: python3 test_checks.py      Exit code 1 when anything is wrong.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -940,6 +941,146 @@ PASSES = [
 ]
 
 
+# #107: how a record a screen names opens. It has its own row, so a book that never says it is caught; K72 is not
+# made stricter (README, "Changing a skill").
+OPENS_BOARD = "| screen.task-board.k.how-records-open | how-records-open | n/a: a card shows the task itself, and names no other record |"
+FAULTS["K87"] = [(SC, OPENS_BOARD + "\n", "")]
+EXTRA_FAULTS.append(("K72", "a how-records-open row names something that is not a rule, example, question or n/a: reason",
+                     [(SC, OPENS_BOARD, "| screen.task-board.k.how-records-open | how-records-open | a link |")]))
+
+# #158, #182: a book with a reference product. Each sample rule, screen and control quotes only code, so K88 lists
+# them all here. test_reference_book marks them first, then looks at one change at a time.
+FLOOR = [("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| mk | ../sample-src/pm |\n"),
+         ("decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, mk]")]
+FAULTS["K88"] = FLOOR
+CODE_ONLY = 'app:server/tasks.py "Tasks live in one project."'
+
+
+def rule_on_complete(slug, title, sentence, source=CODE_ONLY, status="today", questions="[]", more=""):
+    """One whole rule and its example on the Mark done page."""
+    rule = (f"#### task.complete.r.{slug} · {title}\n{sentence}\n\n"
+            f"```rule\nid: task.complete.r.{slug}\nears: state\nuses: [task.f.done]\ncases: []\nstates: []\n"
+            f"status: {status}\ndecision: none\nquestions: {questions}\n{more}examples: [task.complete.x.{slug}]\n"
+            f"proofs: []\nsources:\n  - {source}\n```\n\n")
+    example = (f"```example\nid: task.complete.x.{slug}\nrules: [task.complete.r.{slug}]\ngiven:\n  - a done task T1\n"
+               f"when: Ana opens the task board\nthen:\n  - the board shows T1\n  - read back: the task board, opened again, shows T1\nproof: none\n```\n\n")
+    return (T + "complete.md", "## 3. Examples\n\n", rule + "## 3. Examples\n\n" + example)
+
+
+def said(words):
+    return f"**While** a task is done, **the system shall** {words}."
+
+
+def helps(text, name="help.md"):
+    """A page of the reference product, and the source that quotes it."""
+    return (f"NEW:../sample-src/pm/{name}", f"{text}\n", ""), f'mk:{name} "{text}"'
+
+
+LAST_30, QUOTE_30 = helps("Done tasks stay for the last 30 days.")
+LAST_30_WORD, QUOTE_30_WORD = helps("Done tasks stay for the last thirty days.")
+MANY, QUOTE_MANY = helps("A board holds up to 1,000 cards.")
+NO_NUMBER, QUOTE_NO_NUMBER = helps("Done tasks stay on the board for a while.")
+MENU, QUOTE_MENU = helps("Mark done sits in the task's actions menu.")
+REPORT_FAULTS += [
+    ("R22", "a rule says 3 and its quote says 30",
+     FLOOR + [LAST_30, rule_on_complete("keep", "Done tasks stay", said("keep it for the last 3 days"), QUOTE_30, status="decided")]),
+    ("R26", "a title says 3 and its sentence says 30",
+     FLOOR + [LAST_30, rule_on_complete("keep", "Done tasks stay 3 days", said("keep it for the last 30 days"), QUOTE_30, status="decided")]),
+]
+FIG_ONLY = [("decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, fig]"),
+            ("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| fig | ../sample-src/pm |\n")]
+MARK_DONE = 'app:web/TaskBoard.tsx "Mark done"'
+MARK_DONE_OURS = "| Mark done | ours: each task card |"
+FIGURE_ROW = (SC, "| n/a: the board shows cards only, no count |", "| task.complete.x.keep |")
+
+# (what the book says, what changes after every sample row is marked, the ids K88 must list)
+REFERENCE_CASES = [
+    ("#158: 'has no filter', from a backend refusal", [rule_on_complete("no-filter", "A done task has no filter", said("offer no filter"))],
+     ["task.complete.r.no-filter"]),
+    ("#158: the same claim in other words", [rule_on_complete("lacks", "A done task lacks a filter", said("hide the filter")),
+                                             rule_on_complete("no-drop", "A done task has no dropdown", said("offer no dropdown"))],
+     ["task.complete.r.lacks", "task.complete.r.no-drop"]),
+    ("a data check that quotes only code, with no mark, is not sorted yet",
+     [rule_on_complete("columns", "A list that has no fields cannot be sent", said("refuse a task list that has no columns"))],
+     ["task.complete.r.columns"]),
+    ("a data check that says it is ours passes, whatever its words",
+     [rule_on_complete("columns", "A list that has no fields cannot be sent", said("refuse a task list that has no columns"), more="ours: yes\n")], []),
+    ("a figure row names an example, and the example's rule guesses from code", [
+        rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days")), FIGURE_ROW], ["task.complete.r.keep"]),
+    ("a second figure rule on one screen, which no row can name, guesses a number",
+     [NO_NUMBER, rule_on_complete("second", "Done tasks stay", said("keep it for the last 30 days"), QUOTE_NO_NUMBER)], ["task.complete.r.second"]),
+    ("a rule says one menu, from code", [rule_on_complete("in-menu", "Actions sit in one menu", said("put its actions in one actions menu"))],
+     ["task.complete.r.in-menu"]),
+    ("the rule says 3 and the quote says 30", [LAST_30, rule_on_complete("keep", "Done tasks stay", said("keep it for the last 3 days"), QUOTE_30)],
+     ["task.complete.r.keep"]),
+    ("the number is only in the code quote",
+     [NO_NUMBER, ("NEW:../sample-src/keep.py","KEEP_DAYS = 30\n", ""),
+      rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days"),
+                       QUOTE_NO_NUMBER + '\n  - app:keep.py "KEEP_DAYS = 30"')], ["task.complete.r.keep"]),
+    ("the quote holds the number", [LAST_30, rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days"), QUOTE_30)], []),
+    ("the quote writes the number as a word", [LAST_30_WORD, rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days"), QUOTE_30_WORD)], []),
+    ("the rule writes 1000 and the quote 1,000", [MANY, rule_on_complete("cap", "A board has a cap", said("stop at 1000 cards"), QUOTE_MANY)], []),
+    ("a figure's 0 for an empty list is no guess", [NO_NUMBER, rule_on_complete("zero", "Empty shows 0", said("show 0 when none stay"), QUOTE_NO_NUMBER)], []),
+    ("a number marked ours", [rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days"), more="ours: yes\n")], []),
+    ("unknown, with its question", [rule_on_complete("no-filter", "A done task has no filter", said("offer no filter"),
+                                                     status="unknown", questions="[q.done-while-sending]")], []),
+    ("#182: the where cell of a control comes from code, and the book says nothing else",
+     [(SC, MARK_DONE_OURS, "| Mark done | each task card |")], ["screen.task-board.mark-done"]),
+    ("#182: the where cell of a screen comes from code", [(SC, "| Task board | ours: one project's page |", "| Task board | one project's page |")], ["screen.task-board"]),
+    ("#182: a control quotes what the reference shows", [MENU, (SC, MARK_DONE_OURS, "| Mark done | the task's actions menu |"), (SC, MARK_DONE, MARK_DONE + " · " + QUOTE_MENU)], []),
+    ("#182: a control waits on a question",
+     [(SC, MARK_DONE_OURS, "| Mark done | q.done-while-sending |")], []),
+]
+
+
+def mark_every_row_ours(book):
+    """A sorted target book: each sample rule, screen and control says only our app has it."""
+    for folder, _, names in os.walk(book):
+        for name in names:
+            if not name.endswith(".md"):
+                continue
+            p = os.path.join(folder, name)
+            with open(p) as f:
+                text = f.read()
+            done = re.sub(r"(```rule\n(?:(?!```).*\n)*?status: (?:today|decided)\n)", r"\1ours: yes\n", text)
+            if name == "index.md" and os.path.basename(folder) == "screens":
+                done = re.sub(r'^(\| screen\.[^|]*\|[^|]*\| )([^|]*\|[^\n]*" \|)$', r"\1ours: \2", done, flags=re.M)
+            if done != text:
+                with open(p, "w") as f:
+                    f.write(done)
+
+
+def test_reference_book():
+    """K88 asks each row to say where it comes from, and reads no words. Old K88 read a word list and named rows."""
+    errs = []
+    for name, edits, want in [("a sorted book", [], [])] + REFERENCE_CASES:
+        tmp, book, inv = copy_book()
+        try:
+            mark_every_row_ours(book)
+            err = apply(name, book, inv, FLOOR + edits)
+            if err:
+                errs.append(err)
+                continue
+            build.build(book)
+            res = check.run(book, inv)
+            got = [i.split()[0] for i in res["K88"]["items"]]
+            others = {k: v for k, v in blocking_counts(res).items() if v and k != "K88"}
+            ok = got == want and not others
+            print(f"K88   {'ok' if ok else 'WRONG'}   {name}")
+            if not ok:
+                errs.append(f"K88 on '{name}': wanted {want}, got {res['K88']['items'][:4]}; other checks fired: {others}")
+        finally:
+            shutil.rmtree(tmp)
+    for name, faults in (("a book whose only reference is the PM team has no reference product", []),
+                         ("a floor of frames only has no product behind its rules", FIG_ONLY)):
+        counts, err = plant(name, faults, rebuild=True)
+        fired = err or {k: v for k, v in counts.items() if v and check_is_blocking(k)}
+        print(f"K88   {'ok' if not fired else 'WRONG'}   {name}")
+        if fired:
+            errs.append(f"K88 on '{name}': {fired}")
+    return errs
+
+
 def copy_book():
     tmp = tempfile.mkdtemp()
     dst = os.path.join(tmp, "fixtures")
@@ -1537,6 +1678,7 @@ def main():
             errs.append(f"{cid} did not fire on: {name}")
     errs += test_reports(clean)
     errs += test_passes()
+    errs += test_reference_book()
     errs += test_build_missing()
     errs += test_narrow()
     errs += test_narrow_page_with_no_id()

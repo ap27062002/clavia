@@ -68,10 +68,15 @@ SERVER_CHECK_CASES = {"server-check"}
 #   (`target.<slug>`, split by ", "), or n/a with why. A screen that only reads has no action page, so its
 #   screen row is the one place in the book that is about it. The target holds the number, so a proof row can
 #   fail it; a count (calls, rows or bytes per load) beats a clock.
+# "how-records-open" (check.py's K87, its own id, so an app's copy lists it as a new check that warns): each record
+#   the screen names, and how a person opens it. A right name with no way to open the record is a dead end, and a
+#   check on the name never sees it.
+# Where a thing sits on a screen is no case: each screen and control row has a `where` cell for it.
 SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared",
-                     "partly-loaded", "piece-fails", "speed"]
+                     "partly-loaded", "piece-fails", "speed", "how-records-open"]
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
 SPEED_CASES = {"speed"}
+RECORD_CASES = {"how-records-open"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 # A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.

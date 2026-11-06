@@ -33,6 +33,8 @@ Take the rows in your list in order. For each one:
    - `new scope:` for a screen that reads in a scope (a workspace, a project, a filter): what shows while the new scope loads. Never the old scope's values with controls that still write.
    - `dialog input:` for a dialog with typed input: it stays open, with the input, after a failed or unclear answer.
    Write `n/a: <why>` for a question that does not apply. Confirm the row when any answer is wrong, and write every answer in `code_does`. Drop it when all are right, and write every answer in `reason`. `check.py` G11 blocks a row that skips one.
+   For a `<screen>.where-actions-sit` row, read the screen file. Does each control sit where `target_says` says, and does the screen open that way? Loose buttons where the book says one menu is a gap, and so is a sub-list inside the page where the book says its own page. Quote the line that draws it.
+   For a `<screen>.how-records-open` row, find every record name or id the screen draws. Each one opens that record's own screen: quote the link or its handler. A name and a bare id with no link is a gap, even when the name is right. So is a link to the wrong screen. Drop the row when each one opens, or when a record has no screen of its own.
 3. **Compare.** Does the code do what the target says, for every case the target names? A gap is a difference a user, a customer or a person in the data would notice. A different word in a log is not a gap.
 4. **Write the row.**
    - Keep near: if your 20-line read shows a guard, an early return or a comment saying why, that the quoted line does not explain, add it to `keep_near` as `alias:path "quote"`. It may be a fix someone made on purpose. A builder who reads only the quoted line could undo it.

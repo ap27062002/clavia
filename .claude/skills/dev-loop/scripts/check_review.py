@@ -7,7 +7,7 @@
 The fresh reviewer judges the diff against the book rule. It never looked at how the committed
 files stand next to the newest run, so after merge a note still said FAIL after the checks
 passed, a re-run posted in the PR thread never reached a file, and a script ran on one laptop
-only. This checks four things and names each one it finds:
+only. This checks these things and names each one it finds:
 
   1. Each `evidence.md` holds at least one result: a `run_tests.py` table line
      (`PASS   <row id>  <rule>`) or a row of the screen table (`| row | address | expected |
@@ -26,6 +26,12 @@ only. This checks four things and names each one it finds:
      package and every one of those names, and read the installed package (`node_modules`,
      `require.resolve`, `importlib`, ...). Without it, a package update removes a name and the
      workaround stops working with no error, which looks like a bug in the app.
+  6. Each `evidence.md` has a state table with a `first use` row, whatever the ticket changed (the table
+     `check_ui_evidence.py` reads). A guard needs a test before its key exists, and a backend guard or an
+     AI agent has no browser run to show it. For a backend guard, `first` and `second` are two test rows;
+     for an agent, the first message of a new conversation and a later one. `none: <why>` says it has no
+     such key. A guard once cancelled the first message of every chat for a week, because it was only
+     ever tested on a later message.
 And: two committed notes (or two lines in one note) never give one row two results. One
 `evidence.md` per ticket is the one current standing.
 
@@ -36,6 +42,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from check_ui_evidence import state_faults  # noqa: E402
 
 RESULT_LINE = re.compile(r"\b(PASS|FAIL|ERROR)\s{2,}([\w.\-]+)")
 HOME_PATH = re.compile(r"""["']((?:~/|/Users/|/home/|[A-Za-z]:\\\\Users\\\\)[^"']*)["']""")
@@ -101,6 +110,7 @@ def check(slice_dirs, results=None, thread=None, changed=(), root="."):
         lines = result_lines(text) + screen_results(text)
         if not lines:
             problems.append(f"{path}: no result; copy run_tests.py's table lines or the screen table into it")
+        problems += [f"{path}: {fault}" for fault in state_faults(text, states=("first use",))]
         for row, status in lines:
             seen = committed.setdefault(row, {})
             seen[status] = path

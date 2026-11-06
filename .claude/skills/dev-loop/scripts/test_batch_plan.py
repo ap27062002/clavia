@@ -127,6 +127,80 @@ def main():
     check("pass: a true single ticket gets its own batch with a reason",
           b40 is not None and b40["tickets"] == ["TB-40"] and b40["reason"])
 
+    # --- #187: two batches that name one file must not both start
+    shared = ["be:entities/WORKFLOW_DEFINITION/abc_8.json"]
+    rc, batches, said = run([
+        ticket("TB-50", "slice.a", "form", severity="one-way-door", files=shared),
+        ticket("TB-51", "slice.b", "form", files=shared),
+    ])
+    b50, b51 = batch_with(batches, "TB-50"), batch_with(batches, "TB-51")
+    check("#187: the batch with no door starts first", b51["wait_for"] == [])
+    check("#187: a door ticket that names the same file waits for the other batch", b50["wait_for"] == ["TB-51"])
+    check("#187: the plain words name the wait", "waits for TB-51" in said)
+
+    rc, batches, _ = run([
+        ticket("TB-52", "slice.a", "form", path="short", files=shared),
+        ticket("TB-53", "slice.b", "form", path="full", files=shared),
+    ])
+    check("#187: a short and a full ticket on one file never start together",
+          batch_with(batches, "TB-53")["wait_for"] == ["TB-52"])
+
+    many = [ticket(f"TB-6{i}", f"slice.x{i}", "form", files=shared) for i in range(7)]
+    rc, batches, _ = run(many)
+    second = batches[1]
+    check("#187: the second chunk of one big group waits for the first",
+          len(second["tickets"]) == 2 and second["wait_for"] == batches[0]["tickets"])
+
+    rc, batches, _ = run([
+        ticket("TB-70", "slice.a", "form", pm_open=True, files=shared),
+        ticket("TB-71", "slice.b", "form", files=shared),
+    ])
+    check("#187: nothing waits for a ticket with an open PM question", batch_with(batches, "TB-71")["wait_for"] == [])
+
+    rc, batches, _ = run([
+        ticket("TB-72", "slice.a", "form", severity="privacy", files=["fe:app/src/a.tsx"]),
+        ticket("TB-73", "slice.b", "form", files=["fe:app/src/b.tsx"]),
+    ])
+    check("#187: two batches with no shared file do not wait", all(b["wait_for"] == [] for b in batches))
+
+    rc, batches, _ = run([
+        ticket("TB-74", "slice.a", "form", files=["be:entities/WORKFLOW_DEFINITION/abc_7.json"]),
+        ticket("TB-75", "slice.b", "email", files=["be:entities/WORKFLOW_DEFINITION/abc_8.json"]),
+    ])
+    check("#187: one item quoted at two versions is one shared file",
+          set(batch_with(batches, "TB-74")["tickets"]) == {"TB-74", "TB-75"})
+    check("the reason names the item, not a file that does not exist",
+          "be:entities/WORKFLOW_DEFINITION/abc'" in batch_with(batches, "TB-74")["reason"])
+
+    # --- only a backend export file has a version in its name
+    rc, batches, _ = run([
+        ticket("TB-76", "slice.a", "form", files=["fe:app/fixtures/case_1.json"]),
+        ticket("TB-77", "slice.b", "email", files=["fe:app/fixtures/case_2.json"]),
+    ])
+    check("planted: case_1.json and case_2.json in two modules are two files, so two batches",
+          batch_with(batches, "TB-76")["tickets"] == ["TB-76"] and batch_with(batches, "TB-77")["tickets"] == ["TB-77"])
+    rc, batches, _ = run([
+        ticket("TB-78", "slice.a", "form", files=["be:scripts/case_1.json"]),
+        ticket("TB-79", "slice.b", "email", files=["be:scripts/case_2.json"]),
+    ])
+    check("planted: a backend file outside the export folder keeps its whole name too",
+          batch_with(batches, "TB-78")["tickets"] == ["TB-78"])
+
+    # --- a wait is about a backend item, the one thing a run shares on the tenant
+    front = ["fe:app/src/shared.tsx"]
+    rc, batches, _ = run([
+        ticket("TB-80", "slice.a", "form", severity="privacy", files=front),
+        ticket("TB-81", "slice.b", "form", files=front),
+    ])
+    check("a shared frontend file makes no wait: git shows that conflict", all(b["wait_for"] == [] for b in batches))
+
+    # --- the same fault as a string `leaks`: a string here would be read one letter at a time
+    bad = os.path.join(tempfile.mkdtemp(), "tickets.json")
+    json.dump([ticket("TB-82", "slice.a", "form", files="be:entities/X/a_1.json")], open(bad, "w"))
+    rc = subprocess.run([sys.executable, SCRIPT, "--tickets", bad], capture_output=True, text=True)
+    check("planted: `files` given as a string is refused, naming the ticket",
+          rc.returncode != 0 and "TB-82: files must be a list" in rc.stderr)
+
     if fails:
         print("FAILED:")
         for f in fails:

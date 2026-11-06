@@ -67,7 +67,12 @@ gap list must never reach Atlas.
    then one work ticket per slice right under it, titled `Feature | Scope | Screen › Control | What`
    (the scope and the screen are left out when they repeat the feature or no row reaches a screen).
    It refuses while a slice has no good title.
-3. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
+3. Read stderr before you send anything. It lists each ticket whose text changes, with the lines lost and added.
+   Every new ticket ends with a **Notes** part, and an update keeps what people wrote there. An older ticket with
+   no such part may hold a person's words anywhere, so an update that would lose a line is not sent. Show those
+   lines to a person; `--rewrite TB-7,TB-9` (or `all`) sends the ones they agree to. A text over 2000 characters
+   comes back as a hash: read `--existing` again with `fullValues`, using the paths in the reply's `shortened`.
+4. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
    <earlier replies...>` swaps each `{{key:...}}` parent for the key Atlas gave it.
 
 By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
@@ -75,7 +80,7 @@ By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/sk
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
 never only in the title). `--existing` is the project's tickets as `list_issues` returns them,
 with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
-created again, and an unchanged ticket gets no update. Every lead-loop script reads a ticket
+created again, an unchanged ticket gets no update, and its stderr lists text changes as in step 3 above. Every lead-loop script reads a ticket
 row the same way, through dev-loop's `ticket_status_key` and `ticket_book_id`.
 **One-file rule**: before any of these scripts run, `python3 <plugin>/skills/dev-loop/scripts/one_version.py`
 runs if that script exists (keeps one version of a slice's working files in flight); if
