@@ -114,13 +114,13 @@ gone, and the wrapper takes `reply` or `note` only
 `fe:clavia/intake/RequestPage.tsx "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "ev: reply ? 'reply' : 'note'"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "ev: open ? 'reply' : 'note'"`),
 so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "an empty note"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "an empty note"`).
 
 **That silent fallback fails safe, and it is worth saying which way.** The flag that decides who may
 read a row is computed from the very same boolean as the kind
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`), in one
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "internal: !open"`), in one
 expression, so the kind and the flag can never disagree. A row is marked for the requester **only**
 when the kind asked for is exactly `reply`; every other value — a mislabelled kind, a typo, a kind
 from the old nine, an empty one — lands as a note and is therefore held back from the person who asked.
@@ -238,16 +238,16 @@ sources:
 **The gap opened, was closed, and is open again.** When the re-point landed, `Legal Intake | Add Note`
 was seven nodes — work out the row, ask whether there is anything to post, write it, stamp the
 request, answer — and the only question it asked before writing was whether there were any words:
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "an empty note"`. It did not
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "an empty note"`. It did not
 read the request it was posting on, so it could not ask who may touch it. LB-84 put the read and a
 member-and-role test back in version 4. Version 5 took the test out again under
-dec.2026-10-31.intake-people-are-platform-users, which the run's deployment note records
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "LB-84 waits for the roles work"`): the run still reads
+dec.2026-10-31.intake-people-are-platform-users, which the run's own comment records
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "no role is checked; roles come later"`): the run still reads
 the request and still branches on a verdict before composing, but the verdict asks only whether
 somebody is signed in and whether the request could be read
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_start.outputs.id }}"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.verdict }}"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.message }}"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "{{ n_start.outputs.id }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "{{ n_3ba3q.outputs.result.verdict }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "{{ n_3ba3q.outputs.result.message }}"`).
 
 The author is still overwritten rather than refused: the run takes the signed-in user from the
 platform and ignores any actor the caller passes
@@ -281,14 +281,14 @@ sources:
 
 **What the code does instead, named exactly.** `Legal Intake | Add Note` decides whether the caller
 may act before it composes anything, and refuses without writing when they may not
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "verdict: mayAct ? 'allow' : 'deny'"`
-and `be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "{{ n_3ba3q.outputs.result.message }}"`);
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "verdict: mayAct ? 'allow' : 'deny'"`
+and `be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "{{ n_3ba3q.outputs.result.message }}"`);
 only then does its write node post the row
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "legal_activity"`). What it
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "legal_activity"`). What it
 measures is only whether somebody is signed in. LB-84 had made it a member-and-role test in version 4,
 and version 5 took that out again under dec.2026-10-31.intake-people-are-platform-users: no member row
 is read and no role is checked, so any signed-in user may post on any request
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "You are not signed in, so nothing was recorded."`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "You are not signed in, so nothing was recorded."`).
 
 **So none of the four the rule names is what the code tests.** Nothing compares the caller with the
 request's submitter, assignee or `dealTeam` list, or asks whether they are legal, so the deal team is
@@ -451,7 +451,7 @@ spelling of it.
 activity object holds, the mark is only ever true or missing, and never false, so no row that reached
 the page before is held back now. It also means the Messages area shows nothing at all until somebody
 posts a reply, because a reply is the one thing that writes the mark false
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`). The
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "internal: !open"`). The
 boundary is in the right place and barely exercised.
 
 **"Never sent" holds for the page, not for a person who writes the call by hand, and LB-109 found
@@ -650,7 +650,7 @@ sources:
 This rule survived the re-point with only the call under it changed: the requester view's one send
 still asks for a reply and for nothing else, now through `Legal Intake | Add Note` rather than
 `LB | intake.post_activity`. It is the one kind of the two that automation knows which marks the row
-for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "internal: !reply"`),
+for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "internal: !open"`),
 so a requester still cannot post anything the requester cannot then read.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row · A failed stamp never takes a post back

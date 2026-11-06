@@ -8,7 +8,7 @@ planIds: []
 updatedAt: "2026-11-06T00:00:00.000Z"
 ---
 Automation id `6add009cf14ba609d4f88640`, draft version 16, deployed as version 11 on orbit (2026-11-06).
-Export: `backend/entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_16.json`. Already linked to the Legal Brain
+Export: `backend/entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json` (version 18 adds LB-523's mentions on reply, see `legal-intake-lb-523-reply-and-assign-reach.md`). Already linked to the Legal Brain
 solution.
 
 ## What changed in v16
