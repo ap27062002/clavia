@@ -54,7 +54,7 @@ NOT read from the tenant: the automation column is a name match against this sol
 | Skill | Id | Enabled | What it is for |
 |---|---|---|---|
 | intake-drafting | `clavia_intake_drafting_skill` (record v27) | yes | Building a new legal request in a chat, one question at a time, with the form beside the chat. |
-| request-assistant | `clavia_request_assistant_skill` (record v6) | yes | Answering about a legal request and working on its documents, comments and details. |
+| request-assistant | `clavia_request_assistant_skill` (record v7) | yes | Answering about a legal request and working on its documents, comments and details. |
 | word-add-in | `clavia_word_addin_skill` (record v3) | yes | Working inside Microsoft Word with the legal team on the open contract. |
 | document-review | `clavia_document_review_skill` (record v3) | yes | Full review of a counterparty's tracked changes, one clause card per substantive change. |
 | clause-guidance | `clavia_clause_guidance_skill` (record v3) | yes | Ad hoc guidance on one highlighted or named clause, as a chat answer or one clause card. |
@@ -77,7 +77,8 @@ Not attached: **playbook** (the instructions tell the agent to load it to build 
 | request-assistant | comment | `6add009cf14ba609d4f88640` Legal Intake \| Change Comment |
 | request-assistant | update_request | `6adca4097922217b4163b717` Legal Intake \| Update Field |
 | request-assistant | add_note | `6add009a4c0e205463f23018` Legal Intake \| Add Note |
-| request-assistant | read_doc, edit_doc, finish_doc | from the editable-docs skill, which is not attached |
+| request-assistant | propose_edit | `6aed5648ad938653b0173d49` Legal Document \| Propose Edit (LB-512, row `e_6aed59bddb79c46320a36416`) |
+| request-assistant | read_doc | from the editable-docs skill, which is not attached; since v7 the skill uses it to read only, and never edit_doc or finish_doc on a request's document |
 | word-add-in | List playbooks, Get playbook, Clause card | not settled (possibly `6ae661adbd879d1920bebfd9` Ask Clavia \| Get playbook by name); the Word document tools come from the add-in itself |
 | document-review | List playbooks, Get playbook, clause card | same as word-add-in |
 | clause-guidance | List playbooks, Get playbook, Clause card | same as word-add-in |

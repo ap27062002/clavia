@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** Clavia (agent).
 - **Where the code starts it:** `screen.request-page.ask-clavia`, `screen.home-screen.send`.
-- **Its own rules:** 2 (1 decided, 1 unknown).
+- **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -27,8 +27,10 @@ tracked changes in its own name, never as plain words. The changes show on the d
 Clavia's, and in Show changes, where the legal side accepts or rejects them
 (legal-document.accept-reject-change). Clavia says in the chat what it proposed.
 
-**Nothing does this today.** It needs a new automation that writes tracked changes through
-`Legal Document | Doc API`, and a tool on Clavia's agent that calls it. Who may ask for it is open
+`Legal Document | Propose Edit` does it, as the `propose_edit` tool of Clavia's request-assistant skill
+(LB-512). It reads the document's live doc through `Legal Document | Doc API`, marks only the words that
+change, and writes them with the same paragraph guards an edit on the page uses, so a paragraph somebody
+changed in the meantime is refused, never overwritten. It adds no version. Only the legal side may ask
 (q.legal-document-chat-edits-who-may-ask).
 
 (from [part-4-requests/legal-document/propose-edits-by-chat.md](../part-4-requests/legal-document/propose-edits-by-chat.md))
@@ -42,9 +44,9 @@ Clavia's, and in Show changes, where the legal side accepts or rejects them
 - Example legal-document.propose-edits-by-chat.x.a-signed-document: Given the Northwind NDA is signed. When Ana asks Clavia in New Chat to change its term. Then Clavia says the document is out for signature or signed, so it is read only, and writes nothing.
 
 #### legal-document.propose-edits-by-chat.r.who-may-ask · Who may ask Clavia to propose an edit
-**When** a person who is not on the legal side asks Clavia to change a request's document, **the system shall** do what q.legal-document-chat-edits-who-may-ask decides.
-- Status: unknown; open: q.legal-document-chat-edits-who-may-ask.
-- Example legal-document.propose-edits-by-chat.x.a-requester-asks: Given Priya asked for RQ-1750 and has no Legal role. When Priya asks Clavia in New Chat to change the Northwind NDA's term to three years. Then what happens waits on q.legal-document-chat-edits-who-may-ask.
+**When** a person who is not on the legal side asks Clavia to change a request's document, **the system shall** write nothing, and Clavia **shall** say that only the legal team edits this document.
+- Status: decided; open: q.legal-document-chat-edits-who-may-ask.
+- Example legal-document.propose-edits-by-chat.x.a-requester-asks: Given Priya asked for RQ-1750 and has no Legal role. When Priya asks Clavia in New Chat to change the Northwind NDA's term to three years. Then Clavia says only the legal team edits this document, and the document is unchanged.
 
 ## 3. What happens to linked things
 
@@ -89,6 +91,6 @@ None: no row on its page says the screen and the system disagree.
 ## 10. Open questions on the way
 
 - [q.legal-document-chat-edits-which-chats](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, answered): From which chat may Clavia propose edits to a request's document? If no answer: wait.
-- [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, open): Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them. If no answer: wait.
+- [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, answered): Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them. If no answer: wait.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
