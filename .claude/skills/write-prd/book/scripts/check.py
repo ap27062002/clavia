@@ -43,7 +43,7 @@ import journeys  # noqa: E402
 import levels  # noqa: E402
 import md  # noqa: E402
 import prose  # noqa: E402
-from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
+from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
@@ -67,8 +67,25 @@ NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
 # They give screens, controls, started_from and screen text, never a behaviour rule alone (SKILL.md)
 SCREEN_ONLY = {"fig", "proto"}
 SILENT = re.compile(r"\b(?:is|are|was) silent\b|\b(?:docs?|reference) (?:does|do) not say\b|\bsays nothing\b", re.I)
-NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
-                "nine": "9", "ten": "10", "twelve": "12", "twenty": "20", "thirty": "30", "sixty": "60", "ninety": "90"}
+NUMBER_WORDS = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                           "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+NUMBER_WORDS.update({w: 10 * n for n, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)})
+NUMBER_SCALES = {"thousand": 1000, "million": 1000000}
+# One number in words, by the order English says it: "twenty-five", "two hundred and five", "two thousand and five".
+# Only that order joins, so "two-three days" stays 2 numbers, and the words of a range never add up.
+_WORD_UNDER_20 = "|".join(w for w, n in NUMBER_WORDS.items() if n < 20)
+_WORD_ONE_DIGIT = "|".join(w for w, n in NUMBER_WORDS.items() if 0 < n < 10)
+_WORD_TENS = "|".join(w for w, n in NUMBER_WORDS.items() if n >= 20)
+_JOIN = r"(?:\s+and\s+|[\s-]+)"
+_UNDER_100 = rf"(?:(?:{_WORD_TENS})(?:[\s-]+(?:{_WORD_ONE_DIGIT}))?|{_WORD_UNDER_20})"
+_UNDER_1000 = rf"(?:(?:a\s+|{_UNDER_100}[\s-]+)hundred(?:{_JOIN}{_UNDER_100})?|{_UNDER_100})"
+_SCALED = rf"(?:(?:a\s+|{_UNDER_1000}[\s-]+)(?:{'|'.join(NUMBER_SCALES)}))"
+WRITTEN_NUMBER = re.compile(rf"\b(?:{_SCALED}(?:{_JOIN}{_SCALED})*(?:{_JOIN}{_UNDER_1000})?|{_UNDER_1000})\b", re.I)
+NUMBER_SHORT = {**NUMBER_SCALES, "k": 1000, "K": 1000, "M": 1000000}
+# The letters that may touch a number as its unit. Any others make a name. Case counts: 5m is minutes, 5M is a million.
+# A number with a unit not listed here is not read, so K89 misses it and stops nothing.
+TOUCHING_UNIT = "ms|s|secs?|m|mins?|h|hrs?|d|w|wks?|mos?|y|yrs?|am|pm|AM|PM|[kKmMgGtT][bB]|[kKmMgG]?bps|fps|[kKmM]?[hH]z|px|dp|x|p"
+WHOLE_NUMBER = re.compile(rf"\b(\d(?:[\d,.]*\d)?)(?:\s*({'|'.join(NUMBER_SHORT)})\b|(?:{TOUCHING_UNIT})?(?!\w|[.,]\d))")
 REFUSE = re.compile(r"\brefuse|\bis refused\b|\bcannot\b|\bshall not\b|\bblocks?\b", re.I)
 CLICK = re.compile(r"^\s*(?:navigate|click|select|go to|drag|open|make sure|note|tip|do not)\b"
                    r"|\b(?:drop-down|dropdown|appears?|button|menu|tab|dialog)\b", re.I)
@@ -84,12 +101,35 @@ DEPENDS = {"K20": {"K19"}, "R07": {"F1"}, "R08": {"F3"}, "R14": {"F2"}}
 
 
 def numbers_in(text):
-    """Each number as a whole token, so the 3 of "last 3 days" is not found inside "last 30 days". 1,000 is 1000."""
-    return [re.sub(r"(?<=\d),(?=\d{3}\b)", "", n) for n in re.findall(r"\b\d[\d,.]*\b", text)]
+    """Each number as a whole token, so the 3 of "last 3 days" is not found inside "last 30 days". 1,000 is 1000, and so
+    are 1k and 1 thousand. A unit may touch it: 3d is 3, 500ms is 500. A 3rd, 5xx, step 2a or k8s is a name, no number."""
+    def whole(m):
+        n = re.sub(r"(?<=\d),(?=\d{3}\b)", "", m.group(1))
+        if m.group(2) and n.replace(".", "", 1).isdigit():
+            return str(round(float(n) * NUMBER_SHORT[m.group(2)]))
+        return n
+    return [whole(m) for m in WHOLE_NUMBER.finditer(text)]
 
 
 def number_words_as_digits(text):
-    return re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda m: NUMBER_WORDS[m.group(1).lower()], text, flags=re.I)
+    """Each number written in words, as digits: "fifty cards" is 50 cards, "two hundred and five" is 205."""
+    def digits(m):
+        total = part = 0
+        for word in re.findall(r"[a-z]+", m.group(0).lower()):
+            if word == "hundred":
+                part = (part or 1) * 100
+            elif word in NUMBER_SCALES:
+                total, part = total + (part or 1) * NUMBER_SCALES[word], 0
+            else:
+                part += NUMBER_WORDS.get(word, 0)   # "a" and "and" add nothing
+        return str(total + part)
+    return WRITTEN_NUMBER.sub(digits, text)
+
+
+def floor_aliases(decision):
+    """The aliases a floor decision names: `reference: [mk]`. make-decisions keeps one pick's own quote or
+    `silent: <why>` under the same key. That is no alias, and it does not say the book copies a product."""
+    return [a for a in md.as_list(decision.get("reference")) if re.fullmatch(r"[a-z]+", a) and a != "silent"]
 
 
 def expand_only(ids):
@@ -1068,7 +1108,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         for rid, d in sorted(rules.items()):
             dec = decisions.get(d.get("decision", "").strip())
-            want = md.as_list(dec.get("reference")) if dec else []
+            want = floor_aliases(dec) if dec else []
             if want and not [s for s in rule_srcs(d) if alias_of(s) in want]:
                 bad.append(f"{rid} names {d['decision']}, whose rules must quote {want}; it quotes none")
         return bad
@@ -1635,7 +1675,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         links_into[r["to"].strip()].append(lid)
 
     # kind 2: a renamed or rewritten rule keeps old text around it
-    ref_aliases = NOT_CODE | {a for d in decisions.values() for a in md.as_list(d.get("reference"))}
+    floors = {a for d in decisions.values() for a in floor_aliases(d)}
+    ref_aliases = NOT_CODE | floors
 
     def code_quoted(rid):
         return any(alias_of(s) and alias_of(s) not in ref_aliases for s in rule_srcs(rules[rid]))
@@ -1649,34 +1690,55 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     # In a target book a rule is one of 3 things (SKILL.md, Way 4): the reference says it, only our app has it
     # (`ours: yes`), or nobody knows yet (`unknown`, with a question). Words cannot tell a claim about the product
-    # from our own data check, so K88 reads none. The writer says which it is. A rule with only code behind it and
+    # from our own data check, so K89 reads none. The writer says which it is. A rule with only code behind it and
     # no such mark has not been sorted: that is how a backend refusal became "type B has no filter".
+    # A frame shows screens, not behaviour (K67), so a rule cannot rest on one here, while a screen or control can.
     # A screen or control row makes the same kind of claim in its where cell, and answers in that cell or its source.
-    def k88():
-        if not {a for d in decisions.values() for a in md.as_list(d.get("reference"))} - {"pm"} - SCREEN_ONLY:
+    # Field, link and state rows are not read: they say what our store holds, which docs do not say, and what they
+    # do goes through rules. This check was K88. Its own id keeps the stricter parts a warning (README).
+    def k89():
+        if not floors - {"pm"} - SCREEN_ONLY:
             return []                 # no reference product: the code and the PM team are the only truth
+        rule_aliases = ref_aliases - SCREEN_ONLY
         bad = []
         for rid, d in sorted(rules.items()):
             if d.get("status") in ("unknown", "conflict", "removed") or d.get("ours") == "yes":
                 continue
-            if not any(alias_of(s) in ref_aliases for s in rule_srcs(d)):
-                bad.append(f"{rid} has no quote from outside the code; quote the reference, say ours: yes if only our "
-                           f"app has it, or make it unknown with a question")
+            if not any(alias_of(s) in rule_aliases for s in rule_srcs(d)):
+                bad.append(f"{rid} has no quote from outside the code that can give a behaviour (a frame cannot); quote "
+                           f"the reference, say ours: yes if only our app has it, or make it unknown with a question")
                 continue
             bad += [f"{rid} says {n}, and no quote from outside the code holds it; quote where it comes from, "
                     f"say ours: yes if the number is only ours, or make it unknown with a question"
-                    for n in numbers_no_quote_holds(d, ref_aliases) if n != "0"][:1]
+                    for n in numbers_no_quote_holds(d, rule_aliases) if n != "0"][:1]
         for rid, r in sorted({**B["screens"], **controls}.items()):
             where = r.get("where", "").strip()
-            if where.startswith("ours: ") or any(shape(i) == "question" for i in ids_in(where)):
+            if where.startswith("ours: ") or any(questions.get(i, {}).get("status") == "open" for i in ids_in(where)):
                 continue
             if not any(m.group(1) in ref_aliases for m in SRC.finditer(r.get("source", ""))):
                 bad.append(f"{rid} says it sits at '{where}', with no quote from outside the code; quote what the "
-                           f"reference shows, start the where cell with 'ours: ' if only our app has it, or name a "
-                           f"question there")
+                           f"reference shows, start the where cell with 'ours: ' if only our app has it, or name an "
+                           f"open question there")
         return bad
-    add("K88", "in a book with a reference product, each live rule, screen and control quotes something other than code, "
-               "or says ours: yes, or waits on a question; a rule's numbers are in those quotes", k88)
+    add("K89", "in a book with a reference product, each live rule quotes something other than code or a frame, and each "
+               "screen and control quotes something other than code, or says ours, or waits on an open question; "
+               "a rule's numbers are in those quotes", k89)
+
+    # A where cell with only a question in it says no place of its own. Once that question is answered the cell still says
+    # none, so nothing can compare it with the code. A cell with other words says its place, and a script cannot judge them:
+    # reviewer pass 11b reads them. A cell that names the decision too has carried it (K57). A case row may point at an
+    # answered question: the question block holds the answer, and the answers page shows it.
+    def k90():
+        bad = []
+        for rid, r in sorted({**B["screens"], **controls}.items()):
+            where = r.get("where", "")
+            named = ids_in(where)
+            qs = [i for i in named if i in questions]
+            says_more = re.search(r"[a-z]", re.sub(r"^\s*ours:", "", FIND.sub(" ", where)), re.I)
+            if qs and all(answered(q) for q in qs) and not any(i in decisions for i in named) and not says_more:
+                bad.append(f"{rid} says it sits at {', '.join(qs)}, which is answered; write the place in the where cell")
+        return bad
+    add("K90", "no where cell still waits on a question that is answered (carry the answer in)", k90)
 
     def k56():
         bad = []
@@ -1917,7 +1979,6 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def plain_words(text):
         """The words of a cell without its ids, so 'duty.erase-on-request' does not read as 'erase'.
         A person or user delete id stays: it names an erase."""
-        from ids import FIND
         return FIND.sub(lambda m: m.group(0) if re.match(r"(?:person|user)\.delete\b", m.group(0)) else " ",
                         strip_code(text))
 
@@ -2705,9 +2766,10 @@ def save_known(root, known):
 
 
 def drop_fixed_known(root, res, known):
-    """In a full run, a listed check that fails nothing leaves the list, so it blocks from now on."""
-    fixed = [c for c in known if c in res and not res[c].get("skipped")
-             and not res[c]["items"] and not res[c].get("warned")]
+    """In a full run, a listed check that fails nothing leaves the list, so it blocks from now on. So does a
+    listed id this check.py no longer runs (K88 became K89)."""
+    fixed = [c for c in known if c not in res or (not res[c].get("skipped")
+             and not res[c]["items"] and not res[c].get("warned"))]
     if fixed:
         save_known(root, {c: n for c, n in known.items() if c not in fixed})
     return fixed
@@ -2871,7 +2933,8 @@ def main(argv=None):
     apply_known(res, known)
     if full_run:
         for cid in drop_fixed_known(root, res, known):
-            print(f"{cid} reached 0: taken off {KNOWN_FILE}, so it blocks from now on", file=sys.stderr)
+            print(f"{cid} reached 0: taken off {KNOWN_FILE}, so it blocks from now on" if cid in res
+                  else f"{cid} is no longer a check: taken off {KNOWN_FILE}", file=sys.stderr)
     show(res, a.full)
     return 1 if any(r["blocking"] and r["items"] for r in res.values()) else 0
 

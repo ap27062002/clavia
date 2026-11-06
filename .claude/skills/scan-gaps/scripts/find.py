@@ -851,8 +851,8 @@ class Finder:
         where the code puts things, so loose buttons passed a book with one menu, and a name with no
         link passed too. A script cannot see a screen, so each row holds the book's words for the
         confirmer. The `where` cells are the one home for a place, so their row is always listed,
-        less any cell that waits on a question. A how-records-open case that says n/a, or names a
-        question or an open rule, has no target."""
+        less any cell that waits on an open question. A how-records-open case that says n/a, or names
+        an open question or an open rule, has no target."""
         for sid, s in sorted(self.T["screens"].items()):
             controls = {c: v for c, v in sorted(self.T["controls"].items()) if c.startswith(sid + ".")}
             acts = [a for v in controls.values() for a in re.findall(r"[a-z][\w-]*\.[\w-]+", v.get("action", ""))]
@@ -861,16 +861,23 @@ class Finder:
             first = next(iter(controls), sid)
             places = [("This screen", s)] + [(v.get("control (words shown)", c), v) for c, v in controls.items()]
             sits = "; ".join(f"{name}: {v.get('where', '')}" for name, v in places
-                             if v.get("where") and not re.search(r"\bq\.[\w-]+", v["where"]))
+                             if v.get("where") and not self.waits_on_question(v["where"]))
             if sits:
                 self.screen_row(sid, s, first, f"Where each thing sits, as a person sees it: {sits}.", "where-actions-sit")
             said = (self.T["screen_cases"].get(f"{sid}.k.how-records-open") or {}).get("rule, example or reason", "").strip()
             rule = self.T["rules"].get(said)
-            if said.lower().startswith(("n/a", "q.")) or (rule and rule.get("status") in ("unknown", "conflict")):
+            if said.lower().startswith("n/a") or self.waits_on_question(said) \
+                    or (rule and rule.get("status") in ("unknown", "conflict")):
                 continue
             says = (self.rule_says(rule) if rule else f"see {said}." if said else
                     "Each record this screen names opens: a link and the screen it goes to, or the page says why it cannot.")
             self.screen_row(sid, s, said if rule else first, says, "how-records-open")
+
+    def waits_on_question(self, cell):
+        """A cell has no target yet while a question it names is open. Once answered it is listed again,
+        so a cell nobody carried the answer into is not hidden for good (write-prd K90 blocks it too)."""
+        return any(self.T["questions"].get(q, {}).get("status") != "answered"
+                   for q in re.findall(r"\bq\.[\w-]+", cell))
 
     def screen_row(self, sid, s, first, says, case):
         kind = "rule-differs"

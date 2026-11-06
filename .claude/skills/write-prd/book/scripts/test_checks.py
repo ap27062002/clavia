@@ -808,6 +808,8 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("K90: a where cell says the place and names the answered question that settled it",
+     [(SC, "| Mark done | each task card |", "| Mark done | each task card, as q.archive-while-sending settled |")], []),
     ("K86: a feature's load names a target listed under its own '5. Targets'",
      [(GOALS, "| target.remind-on-time |", AT_ONCE_TARGET + "| target.remind-on-time |"),
       (FEATURE_TASKS, "| target.remind-on-time | reminders", "| target.tasks-at-once | a whole team works on one board |\n| target.remind-on-time | reminders"),
@@ -948,11 +950,23 @@ FAULTS["K87"] = [(SC, OPENS_BOARD + "\n", "")]
 EXTRA_FAULTS.append(("K72", "a how-records-open row names something that is not a rule, example, question or n/a: reason",
                      [(SC, OPENS_BOARD, "| screen.task-board.k.how-records-open | how-records-open | a link |")]))
 
-# #158, #182: a book with a reference product. Each sample rule, screen and control quotes only code, so K88 lists
-# them all here. test_reference_book marks them first, then looks at one change at a time.
+# #158, #182: a book with a reference product. Each sample rule, screen and control quotes only code, so K89 lists
+# them all here. test_reference_book marks them first, then looks at one change at a time. K89 was K88. It took a new
+# id when it got stricter, so an app's copy lists it as a warning (README, "Changing a skill").
 FLOOR = [("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| mk | ../sample-src/pm |\n"),
          ("decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, mk]")]
-FAULTS["K88"] = FLOOR
+FAULTS["K89"] = FLOOR
+# A where cell that names an answered question says no place, in any book.
+ANSWERED_Q = "q.archive-while-sending"
+FAULTS["K90"] = [(SC, "| Mark done | each task card |", f"| Mark done | {ANSWERED_Q} |")]
+EXTRA_FAULTS += [
+    ("K90", "a screen's where cell names an answered question",
+     [(SC, "| Task board | one project's page |", f"| Task board | {ANSWERED_Q} |")]),
+    ("K90", "a where cell says ours, and then only an answered question",
+     [(SC, "| Mark done | each task card |", f"| Mark done | ours: {ANSWERED_Q} |")]),
+    ("K90", "a where cell names 2 answered questions and no place",
+     [(SC, "| Mark done | each task card |", f"| Mark done | {ANSWERED_Q}, {ANSWERED_Q} |")]),
+]
 CODE_ONLY = 'app:server/tasks.py "Tasks live in one project."'
 
 
@@ -987,13 +1001,21 @@ REPORT_FAULTS += [
     ("R26", "a title says 3 and its sentence says 30",
      FLOOR + [LAST_30, rule_on_complete("keep", "Done tasks stay 3 days", said("keep it for the last 30 days"), QUOTE_30, status="decided")]),
 ]
+FIG_ROW = ("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| fig | ../sample-src/pm |\n")
+FRAME = ("NEW:../sample-src/pm/f.md", "Filter\nKeep for 30 days\n", "")
 FIG_ONLY = [("decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, fig]"),
-            ("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| fig | ../sample-src/pm |\n")]
+            FIG_ROW]
 MARK_DONE = 'app:web/TaskBoard.tsx "Mark done"'
 MARK_DONE_OURS = "| Mark done | ours: each task card |"
 FIGURE_ROW = (SC, "| n/a: the board shows cards only, no count |", "| task.complete.x.keep |")
 
-# (what the book says, what changes after every sample row is marked, the ids K88 must list)
+def quote_holds(rule_words, quote_text):
+    """A rule that says rule_words, on a reference page that says quote_text."""
+    page, quote = helps(quote_text)
+    return [page, rule_on_complete("keep", "Done tasks stay", said(rule_words), quote)]
+
+
+# (what the book says, what changes after every sample row is marked, the ids K89 must list)
 REFERENCE_CASES = [
     ("#158: 'has no filter', from a backend refusal", [rule_on_complete("no-filter", "A done task has no filter", said("offer no filter"))],
      ["task.complete.r.no-filter"]),
@@ -1030,6 +1052,43 @@ REFERENCE_CASES = [
     ("#182: a control quotes what the reference shows", [MENU, (SC, MARK_DONE_OURS, "| Mark done | the task's actions menu |"), (SC, MARK_DONE, MARK_DONE + " · " + QUOTE_MENU)], []),
     ("#182: a control waits on a question",
      [(SC, MARK_DONE_OURS, "| Mark done | q.done-while-sending |")], []),
+    # a frame shows screens, not behaviour (SKILL.md), so it can back a control and never a rule
+    ("a code quote plus a frame says 'offer no filter'",
+     [FIG_ROW, FRAME, rule_on_complete("no-filter", "A done task has no filter", said("offer no filter"), CODE_ONLY + '\n  - fig:f.md "Filter"')],
+     ["task.complete.r.no-filter"]),
+    ("a number is held only by a frame",
+     [FIG_ROW, FRAME, NO_NUMBER, rule_on_complete("keep", "Done tasks stay", said("keep it for the last 30 days"),
+                                                  QUOTE_NO_NUMBER + '\n  - fig:f.md "Keep for 30 days"')], ["task.complete.r.keep"]),
+    ("a frame shows where a control sits",
+     [FIG_ROW, FRAME, (SC, MARK_DONE_OURS, "| Mark done | beside the filter |"), (SC, MARK_DONE, MARK_DONE + ' · fig:f.md "Filter"')], []),
+    # a unit may touch a number, on either side
+    ("a rule says 3d and the quote says 30 days", quote_holds("keep it for the last 3d", "Done tasks stay for the last 30 days."), ["task.complete.r.keep"]),
+    ("a rule says 500ms and the quote says 100ms", quote_holds("open within 500ms", "A board opens within 100ms."), ["task.complete.r.keep"]),
+    ("a rule says 3 and the quote says 3d", quote_holds("keep it for the last 3 days", "Done tasks stay for the last 3d."), []),
+    ("a rule says 100ms and the quote says 100ms", quote_holds("open within 100ms", "A board opens within 100ms."), []),
+    # a quote may write any number in words
+    ("a rule says 50 and the quote says fifty", quote_holds("show 50 cards", "A board shows fifty cards."), []),
+    ("a rule says 15 and the quote says fifteen", quote_holds("show 15 cards", "A board shows fifteen cards."), []),
+    ("a rule says 100 and the quote says one hundred", quote_holds("show 100 cards", "A board shows one hundred cards."), []),
+    ("a rule says 100 and the quote says a hundred", quote_holds("show 100 cards", "A board shows a hundred cards."), []),
+    ("a rule says 205 and the quote says two hundred and five", quote_holds("show 205 cards", "A board shows two hundred and five cards."), []),
+    ("a rule says 25 and the quote says twenty-five", quote_holds("show 25 cards", "A board shows twenty-five cards."), []),
+    ("a rule says 2000 and the quote says two thousand", quote_holds("show 2000 cards", "A board shows two thousand cards."), []),
+    ("a rule says 50 and the quote says fifteen", quote_holds("show 50 cards", "A board shows fifteen cards."), ["task.complete.r.keep"]),
+    # a range is 2 numbers, and it does not add up
+    ("a rule says 3 and the quote says two-three", quote_holds("keep it for the last 3 days", "Done tasks stay for two-three days."), []),
+    ("a rule says 5 and the quote says two-three", quote_holds("keep it for the last 5 days", "Done tasks stay for two-three days."), ["task.complete.r.keep"]),
+    # a number may be written short or with its scale, on either side
+    ("a rule says 10k and the quote says 10,000", quote_holds("stop at 10k cards", "A board holds 10,000 cards."), []),
+    ("a rule says 10,000 and the quote says 10k", quote_holds("stop at 10,000 cards", "A board holds 10k cards."), []),
+    ("a rule says 10k and the quote says ten thousand", quote_holds("stop at 10k cards", "A board holds ten thousand cards."), []),
+    ("a rule says 10,000 and the quote says 10 thousand", quote_holds("stop at 10,000 cards", "A board holds 10 thousand cards."), []),
+    ("a rule says 5M and the quote says 5 million", quote_holds("stop at 5M cards", "A board holds 5 million cards."), []),
+    ("a rule says 10k and the quote says 1,000", quote_holds("stop at 10k cards", "A board holds 1,000 cards."), ["task.complete.r.keep"]),
+    # not a number at all
+    ("letters that are no unit make no number", quote_holds("show the error page on a 5xx, ask for 2FA and go back to step 2a", "A board shows an error page."), []),
+    ("a place in a line, a name and a code are no numbers",
+     quote_holds("send the 3rd reminder through k8s", "A task gets reminders."), []),
 ]
 
 
@@ -1050,8 +1109,17 @@ def mark_every_row_ours(book):
                     f.write(done)
 
 
+# make-decisions keeps one pick's own quote, or "silent: <why>", under `reference:`. Neither is a floor: they do not make
+# a PM-only book a target book, and a rule under such a decision need not quote an alias of that name (K46).
+ONE_PICK = (DEC_PATH, "may_change_if: people often miss due dates", "may_change_if: people often miss due dates\nreference: {}")
+ONE_PICK_VALUES = [("a pm: quote", 'pm:answers.md "yes, one email may still go"'),
+                   ("silent:", "silent: what the reference does when two reminders go at once"),
+                   ("the word silent", "silent"),
+                   ("a docs quote", 'mk:help.md "A task gets reminders."')]
+
+
 def test_reference_book():
-    """K88 asks each row to say where it comes from, and reads no words. Old K88 read a word list and named rows."""
+    """K89 asks each row to say where it comes from, and reads no words. The first version read a word list and named rows."""
     errs = []
     for name, edits, want in [("a sorted book", [], [])] + REFERENCE_CASES:
         tmp, book, inv = copy_book()
@@ -1063,21 +1131,58 @@ def test_reference_book():
                 continue
             build.build(book)
             res = check.run(book, inv)
-            got = [i.split()[0] for i in res["K88"]["items"]]
-            others = {k: v for k, v in blocking_counts(res).items() if v and k != "K88"}
+            got = [i.split()[0] for i in res["K89"]["items"]]
+            others = {k: v for k, v in blocking_counts(res).items() if v and k != "K89"}
             ok = got == want and not others
-            print(f"K88   {'ok' if ok else 'WRONG'}   {name}")
+            print(f"K89   {'ok' if ok else 'WRONG'}   {name}")
             if not ok:
-                errs.append(f"K88 on '{name}': wanted {want}, got {res['K88']['items'][:4]}; other checks fired: {others}")
+                errs.append(f"K89 on '{name}': wanted {want}, got {res['K89']['items'][:4]}; other checks fired: {others}")
         finally:
             shutil.rmtree(tmp)
-    for name, faults in (("a book whose only reference is the PM team has no reference product", []),
-                         ("a floor of frames only has no product behind its rules", FIG_ONLY)):
+    pm_only = [("a book whose only reference is the PM team has no reference product", []),
+               ("a floor of frames only has no product behind its rules", FIG_ONLY)]
+    pm_only += [(f"a PM-only book with one decision that holds {what} under reference:",
+                 [(ONE_PICK[0], ONE_PICK[1], ONE_PICK[2].format(value))]) for what, value in ONE_PICK_VALUES]
+    for name, faults in pm_only:
         counts, err = plant(name, faults, rebuild=True)
         fired = err or {k: v for k, v in counts.items() if v and check_is_blocking(k)}
-        print(f"K88   {'ok' if not fired else 'WRONG'}   {name}")
+        print(f"K89   {'ok' if not fired else 'WRONG'}   {name}")
         if fired:
-            errs.append(f"K88 on '{name}': {fired}")
+            errs.append(f"K89 on '{name}': {fired}")
+    # an answered question is no wait: K89 asks the row again, and K90 says to carry the answer in
+    tmp, book, inv = copy_book()
+    try:
+        mark_every_row_ours(book)
+        err = apply("answered", book, inv, FLOOR + [(SC, MARK_DONE_OURS, f"| Mark done | {ANSWERED_Q} |")])
+        build.build(book)
+        res = check.run(book, inv)
+        got = {c: [i.split()[0] for i in res[c]["items"]] for c in ("K89", "K90") if c in res}
+        want = ["screen.task-board.mark-done"]
+        print(f"K89   {'ok' if not err and got == {'K89': want, 'K90': want} else 'WRONG'}   a control names an answered question")
+        if err or got != {"K89": want, "K90": want}:
+            errs.append(f"a control names an answered question: wanted K89 and K90 on {want}, got {got} {err or ''}")
+    finally:
+        shutil.rmtree(tmp)
+    return errs
+
+
+def test_number_reader():
+    """Each number whole, with or without a unit, and written in digits or in words."""
+    cases = [("last 3 days", ["3"]), ("last 3d", ["3"]), ("500ms", ["500"]), ("4.5min", ["4.5"]), ("1,000 cards", ["1000"]),
+             ("10-20 rows", ["10", "20"]), ("50%", ["50"]), ("the 3rd and 21st", []), ("k8s and mp3", []), ("3f2a and 1a2b", []),
+             ("ends at 3.", ["3"]),
+             ("10k", ["10000"]), ("10K", ["10000"]), ("1.5k", ["1500"]), ("5M", ["5000000"]), ("5m", ["5"]), ("5MB", ["5"]), ("60fps", ["60"]),
+             ("10 thousand", ["10000"]), ("2.5 million", ["2500000"]), ("5xx", []), ("step 2a", []), ("2FA and 3D", []), ("step 1.2a", []),
+             ("8am", ["8"])]
+    words = [("fifty cards", "50 cards"), ("Fifteen", "15"), ("one hundred", "100"), ("a hundred", "100"), ("twenty-five", "25"),
+             ("two hundred and five", "205"), ("two thousand", "2000"), ("ninety nine", "99"), ("one or two", "1 or 2"),
+             ("two-three days", "2-3 days"), ("one two three", "1 2 3"), ("ten twenty", "10 20"), ("twenty thirty", "20 30"),
+             ("two hundred thousand", "200000"), ("two thousand and five", "2005"), ("two million three hundred thousand five", "2300005"),
+             ("a task and one label", "a task and 1 label"), ("someone", "someone"), ("often", "often")]
+    errs = [f"numbers_in({t!r}) gave {check.numbers_in(t)}, wanted {w}" for t, w in cases if check.numbers_in(t) != w]
+    errs += [f"number_words_as_digits({t!r}) gave {check.number_words_as_digits(t)!r}, wanted {w!r}"
+             for t, w in words if check.number_words_as_digits(t) != w]
+    print(f"nums  {'ok' if not errs else 'WRONG'}   each number, whole")
     return errs
 
 
@@ -1420,6 +1525,21 @@ def test_known_faults():
             errs.append("PLANTED FAULT: a check that reached 0 warned again instead of blocking")
         edit(where, new, old)
 
+        # K88 became K89. A book that listed K88 forgets it, and lists K89 as any other new check, so it warns.
+        check.save_known(book, {"K88": 3})
+        code, out = cli()
+        if code != 0 or "K88" in check.read_known(book):
+            errs.append(f"a listed id check.py no longer runs stayed on the list, or blocked: {check.read_known(book)}")
+        for floor_edit in FAULTS["K89"]:
+            edit(*floor_edit)
+        build.build(book)
+        if cli()[0] != 1:
+            errs.append("PLANTED FAULT: K89 did not block a target book before it was listed")
+        count = len(check.run(book, inv)["K89"]["items"])
+        code, out = cli("--write-known", "K89")
+        if code != 0 or check.read_known(book) != {"K89": count} or f"K89 warn {count} " not in out:
+            errs.append(f"--write-known K89 did not make K89 warn with its count, {count}: {check.read_known(book)}")
+
         with open(os.path.join(book, check.KNOWN_FILE), "w") as f:
             json.dump({"K22": ["an item"]}, f)
         code, out = cli()
@@ -1647,6 +1767,7 @@ def main():
     errs = test_self_tests()
     errs += test_templates()
     errs += test_known_faults()
+    errs += test_number_reader()
     clean_errs, clean = test_clean()
     errs += clean_errs
     blocking = [k for k, r in clean.items() if r["blocking"]]
