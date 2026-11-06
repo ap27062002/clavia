@@ -132,7 +132,9 @@ proof: none
      picker stops at N rows; what the person sees past N ("load more", "500+", a search that reaches the rest),
      or n/a with why it never reaches N.
      server-check, when who-may is answered (check K82): who-may is checked on the server for every call, not
-     only by hiding a control in the browser. Each names a rule, an example, a question, or "n/a: <reason>". Add
+     only by hiding a control in the browser. outside-value, when outside is answered (check K91): where each
+     value sent out comes from: read from that system, a setting, or fixed on every install.
+     Each names a rule, an example, a question, or "n/a: <reason>". Add
      "<action>.k.fires-again" when a trigger listens to a history row this action writes (check
      F1). EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |
@@ -148,6 +150,7 @@ proof: none
 | project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
+| project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
 
 ## 7. Screen text that must match
 <!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->

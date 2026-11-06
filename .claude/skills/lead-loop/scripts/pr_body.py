@@ -124,7 +124,9 @@ def body(report, after_merge=None):
     if nw:
         lines += ["**Seen, not written**", ""]
         lines += [f"- {n.get('id', '?')}: {n.get('why', '')}"
-                  + (f" · {n['code_does']} ({n.get('source', '')})" if n.get("code_does") else "") for n in nw] + [""]
+                  + (f" · {n['code_does']} ({n.get('source', '')})" if n.get("code_does") else "")
+                  + (f" · severity: {n['severity']}" if n.get("severity") else "")
+                  + (f" · impact: {n['user_impact']}" if n.get("user_impact") else "") for n in nw] + [""]
     lines += [f"Cost: {report.get('agent_runs', 0)} agent runs, {report.get('minutes', 0)} minutes."]
     lines += ["", f"**Found or missed:** found. The nightly review (lead-loop --mode nightly, {feature}) found every row in this PR."]
     return title, "\n".join(lines), draft

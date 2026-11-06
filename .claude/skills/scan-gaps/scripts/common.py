@@ -25,7 +25,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
 from levels import LEVELS, is_edge_rule  # noqa: E402,F401  (write-prd: main and edge)
-from parse import SRC, live_features, parse, sections  # noqa: E402,F401  (write-prd)
+from parse import SRC, ids_in, live_features, parse, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
 from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
@@ -65,7 +65,8 @@ KINDS = {
     "sibling-differs": "two actions of the same verb on sibling things answer a cross-cutting "
                         "concern differently: one page settles it and the other never mentions it",
     "reader-misses-shape": "a stored value has more than one shape (a mode field picks which field "
-                           "holds the content), a writer makes one shape, and a reader handles only another",
+                           "holds the content), a writer makes one shape, and a reader handles only another; "
+                           "or a reader reads a stored field no writer sets any more",
 }
 # worst first; gaps.md lists rows in this order
 SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
@@ -146,6 +147,40 @@ def row_problems(r):
                                                      and len(reason) > len(ONE_WAY_REASON) + 3):
         out["G10"] = "a one-way-door row's reason must say 'cannot undo: <what is sent or lost for good>'"
     return out
+
+
+def home_feature(T, book_id):
+    """The one home feature the book gives a row on this id, a scope row id, or "" when it gives none.
+    An action part takes its action's `feature`. A control or a screen takes the first it calls that
+    names one, and any other id takes the first action of its thing that names one. find.py and
+    code_findings.py both read it, so every writer of a gap row gets a home the same way."""
+    book_id = book_id or ""
+    homes = live_features(T)
+    if book_id in homes:
+        return book_id
+    if book_id.startswith("screen."):
+        screen = ".".join(book_id.split(".")[:2]) + "."
+        rows = [T["controls"][book_id]] if book_id in T["controls"] else \
+            [c for cid, c in sorted(T["controls"].items()) if cid.startswith(screen)]
+        acts = [a for c in rows for a in ids_in(c.get("action") or "") if a in T["actions"]]
+    else:
+        act = action_of(book_id)
+        acts = [act] if act in T["actions"] else \
+            sorted(a for a in T["actions"] if thing_of(a) == thing_of(book_id))
+    for a in acts:
+        v = T["actions"][a]
+        if v.get("feature") in homes and v.get("status") != "removed":
+            return v["feature"]
+    return ""
+
+
+def slice_home(T, slice_id):
+    """The home feature of a slice in slices.md: its trigger's. "" for a slice slices.md does not hold."""
+    for tb in md.tables(T["files"].get("slices.md", "")):
+        for r in tb["rows"]:
+            if r.get("id") == slice_id:
+                return home_feature(T, r.get("trigger", "").strip())
+    return ""
 
 
 def load_json(path):

@@ -391,6 +391,8 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A list read silently stops at a fixed row count; permission is checked only by hiding a button | 7 of 23 slice bugs in one app were permission checked only in the browser | K82 asks `read-cap` of a read and `server-check` of an action whose who-may is answered |
 | An action names no feature, or 2 or 3, so its tickets have no one place to go | 81 of 536 actions with none, 24 with 2 or 3 | K78 asks each live action for one `feature:` scope row |
 | A rule says "only when X changes" and never says what remembers the old X, or for how long; it acts again on every reload | 1, found after merge | K80 asks `remembers: ..., until ...` |
+| A status label proved on one install of an outside system was sent as a fixed word | 1 PR, would have failed on the first other install | K91 asks `outside-value` of an action whose `outside` case is answered |
+| Screen rows say only the mouse way, so no proof asks about focus, arrows, Tab or Escape | 2 PRs, each found after a person or a browser check saw it | K92 asks `keyboard` of every screen |
 | A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |

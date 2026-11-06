@@ -22,7 +22,7 @@ STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
 CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done", "call-fails",
               "changed-while-open", "input-while-busy", "scope", "empty-input", "deleted-link",
-              "read-cap", "server-check"]
+              "read-cap", "server-check", "outside-value"]
 # Two cases asked of every live action page (check.py's K77, not K26, so a book that already lists
 # K26 faults as known can list these on their own):
 # "empty-input": what happens when an input is empty, blank or missing (no title, no file, no choice).
@@ -55,6 +55,10 @@ READ_ONLY_CASES = {"scope"}
 #   Asked of an action whose who-may case is answered (not n/a). A call made without the screen skips the browser.
 READ_CAP_CASES = {"read-cap"}
 SERVER_CHECK_CASES = {"server-check"}
+# "outside-value" (check.py's K91, its own id): where each value this action sends out comes from: read from
+#   that system, a setting, or fixed on every install. Asked of an action whose outside case is answered. A
+#   status label proved on one install and written as a fixed value is wrong on every other install.
+OUTSIDE_VALUE_CASES = {"outside-value"}
 # What a screen works out for itself from what it reads, one row per screen and case (check.py's K72):
 # "figures": every number or total it shows: which rows it counts, which it leaves out, its cap,
 #   and what it shows when a value or its default is missing.
@@ -72,11 +76,14 @@ SERVER_CHECK_CASES = {"server-check"}
 #   the screen names, and how a person opens it. A right name with no way to open the record is a dead end, and a
 #   check on the name never sees it.
 # Where a thing sits on a screen is no case: each screen and control row has a `where` cell for it.
+# "keyboard" (check.py's K92, its own id): the keyboard way to use the screen's menus, popovers, grids and lists:
+#   open, move, pick, close, and where focus goes back. A rule, so it gets a proof row like any other, or n/a with why.
 SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared",
-                     "partly-loaded", "piece-fails", "speed", "how-records-open"]
+                     "partly-loaded", "piece-fails", "speed", "how-records-open", "keyboard"]
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
 SPEED_CASES = {"speed"}
 RECORD_CASES = {"how-records-open"}
+KEYBOARD_CASES = {"keyboard"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 # A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.

@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # the Taskboard sample
@@ -164,8 +165,8 @@ def main():
         homes = {i: r.get("feature") for i, r in rows.items() if i not in SCREEN_ROWS}
         expect(homes == {"rule-differs:invoice.create.r.due-in-30": "feat.billing.scope.invoices",
                          "missing-action:invoice.void": "feat.billing.scope.invoices",
-                         "stale-code:customer.merge": ""},
-               f"each gap gets its action's home feature; a gap whose action the book lacks gets none (got {homes})")
+                         "stale-code:customer.merge": "feat.billing.scope.customers"},
+               f"each gap gets its action's home feature; a gap whose action the book lacks gets its thing's (got {homes})")
         levels = {i: r.get("level") for i, r in rows.items() if i not in SCREEN_ROWS}
         expect(levels == {"rule-differs:invoice.create.r.due-in-30": "edge", "missing-action:invoice.void": "",
                           "stale-code:customer.merge": ""},
@@ -185,8 +186,6 @@ def main():
                 done.append(dict(r, status="dropped", reason=SCREEN_ANSWERS, found_by="test-agent"))
                 continue
             r = dict(r, status="confirmed", source=src[rid], found_by="test-agent")
-            if not r["feature"]:                  # the book has no customer.merge page: the confirmer picks
-                r["feature"] = "feat.billing.scope.customers"
             if r["kind"] == "missing-action":
                 r["code_does"] = "invoice statuses are open and paid only; nothing voids an invoice"
                 r["severity"] = "money"
@@ -309,23 +308,31 @@ def main():
         with open(done_path, "w") as fh:
             json.dump(old_rows, fh, indent=1)
         code, out = run("check.py", done_path)
-        expect(code == 0 and check_line(out, "G12") == 0 and check_line(out, "R3") == 3,
-               "a row with no feature key, confirmed before rows had one, is listed by R3 and not blocked", out)
+        expect(code == 0 and check_line(out, "G12") == 0 and check_line(out, "R3") == 0,
+               "a done row with no feature key takes its candidate's, as join.py does", out)
         run("join.py", gaps)
         with open(os.path.join(gaps, "gaps.json")) as fh:
             joined = {r["id"]: r for r in json.load(fh)["rows"]}
         expect(joined["missing-action:invoice.void"].get("feature") == "feat.billing.scope.invoices",
                "join.py takes the candidate's feature when the done row has none")
+        # #198: rows and candidates with no feature key, as on an app's old list
         cand_path = os.path.join(gaps, "candidates.json")
         with open(cand_path) as fh:
             cand_data = json.load(fh)
         with open(cand_path, "w") as fh:
             json.dump(dict(cand_data, rows=[{k: v for k, v in r.items() if k != "feature"} for r in cand_data["rows"]]),
                       fh, indent=1)
+        code, out = run("check.py", done_path)
+        expect(code == 1 and check_line(out, "G12") == 3 and "no feature key" in out,
+               "#198: PLANTED FAULT caught: a row being written with no feature key fails G12 on its done file", out)
         run("join.py", gaps)
         code, out = run("check.py", gaps)
-        expect(code == 0 and check_line(out, "R3") == 3,
-               "an old gap list, rows and candidates with no feature key, still joins and passes; R3 lists its rows", out)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            joined = {r["id"]: r for r in json.load(fh)["rows"]}
+        expect(code == 0 and check_line(out, "G12") == 0 and check_line(out, "G14") == 0 and check_line(out, "R3") == 3,
+               "#198: an old list with no feature keys blocks nothing, so a copy adds no block: R3 lists its rows", out)
+        expect(all("feature" not in joined[i] for i in ("stale-code:customer.merge", "missing-action:invoice.void")),
+               f"#198: join.py writes no guess on an old row (got {joined['stale-code:customer.merge']})")
         with open(cand_path, "w") as fh:
             json.dump(cand_data, fh, indent=1)
         with open(done_path, "w") as fh:
@@ -401,6 +408,13 @@ def main():
     test_false_effect_severity()
     test_second_press()
     test_hazards()
+    test_known_traps()
+    test_long_lines()
+    test_reads_no_writer()
+    test_decided_differently()
+    test_decided_differently_on_a_listed_field()
+    test_home_feature()
+    test_uneven_pre_checks()
     test_join_also()
     test_old_versions()
     test_id_gone()
@@ -1209,6 +1223,557 @@ def test_stored_shapes():
         expect(got == [], f"#32: a book with no mode field gives no rows (got {got})", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def plant(tmp, rel, text):
+    """One sample code file in the Taskboard fixture's code root."""
+    path = os.path.join(tmp, "sample-src", rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        fh.write(text)
+
+
+def hazard_rows(gaps, name):
+    return {r["source"].split('"')[0].strip(): r for i, r in cand(gaps).items() if i.startswith(f"seed:hazard-{name}@")}
+
+
+def scan_with(files, name):
+    """find.py over the sample book plus these code files; the rows of one built-in hazard."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        for rel, text in files.items():
+            plant(tmp, rel, text)
+        code, out = run(*find)
+        return hazard_rows(gaps, name), out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+MOCK_MENU = """export function RowMenu() {
+  return <Menu>
+    {IS_MOCK && <MenuItem onClick={archive}>Archive</MenuItem>}
+    <MenuItem onClick={open}>Open</MenuItem>
+  </Menu>
+}
+"""
+LIVE_MENU = """export function RowMenu() {
+  return <Menu><MenuItem onClick={archive}>Archive</MenuItem></Menu>
+}
+// the demographic split is drawn elsewhere
+const demographic = isReady ? rows : []
+"""
+CAPPED_READ = """def find_oldest(workspace):
+    rows = db.read(FOLDERS, {"workspace": workspace}, limit=2000, offset=0)
+    return min(rows, key=lambda r: r["created_at"])
+"""
+PAGED_READ = """def read_all(workspace):
+    rows, offset = [], 0
+    while True:
+        page = db.read(FOLDERS, {"workspace": workspace}, limit=2000, offset=offset)
+        rows += page
+        offset += len(page)
+        if not page:
+            return rows
+"""
+CAPPED_AUTOMATION = '{"nodes": [{"code": "const rows = read(\\"folders\\", {\\"limit\\": 1000, \\"offset\\": 0})"}]}\n'
+BODY_MENU = """export function RowMenu({ items }) {
+  return createPortal(<ul role="menu">{items.map(i => <li onClick={i.run}>{i.label}</li>)}</ul>, document.body)
+}
+"""
+KEYED_MENU = """export function RowMenu({ items, trigger }) {
+  const onKeyDown = e => {
+    if (e.key === 'Escape') trigger.current.focus()
+    if (e.key === 'ArrowDown') next.current.focus()
+  }
+  useEffect(() => { first.current.focus() }, [])
+  return createPortal(<ul role="menu" onKeyDown={onKeyDown}>{items.map(i => <li>{i.label}</li>)}</ul>, document.body)
+}
+"""
+CLICK_GRID = """export function PeopleGrid({ rows }) {
+  return <table>{rows.map(r => <tr onClick={() => pick(r.id)}><td>{r.name}</td></tr>)}</table>
+}
+"""
+KEYED_GRID = """export function PeopleGrid({ rows }) {
+  const onKeyDown = e => { if (e.key === 'ArrowDown') moveOrPick(e) }
+  return <table onKeyDown={onKeyDown}>{rows.map(r => <tr onClick={() => pick(r.id)}><td>{r.name}</td></tr>)}</table>
+}
+"""
+LOGS_EVERY_KEY = """def save_invoice(invoice_id, changes):
+    changes["title_sort"] = changes["title"].lower()
+    db.update(INVOICES, invoice_id, changes)
+    for key, value in changes.items():
+        db.insert("invoice_history", {"invoice": invoice_id, "field": key, "value": value})
+"""
+LOGS_NAMED = """def save_invoice(invoice_id, title):
+    db.update(INVOICES, invoice_id, {"title": title, "title_sort": title.lower()})
+    db.insert("invoice_history", {"invoice": invoice_id, "field": "Title", "value": title})
+"""
+NO_HISTORY_LOOP = """def total(rows):
+    return sum(r["amount"] for r in rows)
+"""
+OUTSIDE_ROW = "| invoice.create.k.outside | outside | invoice.create.x.due-date |\n"
+
+
+def test_known_traps():
+    """#164 (mock gate, capped read, history), #177 (keys) and #178 (a value per install): a trap any app can
+    fall in, listed from the code. Before this, no pass read the code for them, so each was found by a person."""
+    found, out = scan_with({"web/RowMenu.tsx": MOCK_MENU}, "mock-gate")
+    expect("app:web/RowMenu.tsx" in found and found["app:web/RowMenu.tsx"]["part"] == "unplaced",
+           f"#164: a menu item behind a mock flag is reported (got {sorted(found)})", out)
+    found, out = scan_with({"web/RowMenu.tsx": LIVE_MENU, "web/RowMenu.test.tsx": MOCK_MENU}, "mock-gate")
+    expect(not found, f"#164: no mock flag, a word like demographic, or a test file gives no row (got {sorted(found)})", out)
+
+    found, out = scan_with({"server/folders.py": CAPPED_READ, "automations/folders_3.json": CAPPED_AUTOMATION}, "capped-read")
+    expect({"app:server/folders.py", "app:automations/folders_3.json"} <= set(found),
+           f"#164: a read with a fixed limit and no paging is reported, in code and in a saved automation (got {sorted(found)})", out)
+    found, out = scan_with({"server/folders.py": PAGED_READ}, "capped-read")
+    expect(not found, f"#164: a read that pages until there is no more gives no row (got {sorted(found)})", out)
+
+    found, out = scan_with({"web/RowMenu.tsx": BODY_MENU}, "floating-menu-keys")
+    expect("app:web/RowMenu.tsx" in found and "Where does focus" in found["app:web/RowMenu.tsx"]["target_says"],
+           f"#177: a menu drawn on the page body with no key handler raises the focus questions (got {sorted(found)})", out)
+    found, out = scan_with({"web/RowMenu.tsx": KEYED_MENU}, "floating-menu-keys")
+    expect(not found, f"#177: a menu that moves focus in and returns it gives no row (got {sorted(found)})", out)
+    found, out = scan_with({"web/PeopleGrid.tsx": CLICK_GRID}, "grid-pick-keys")
+    expect("app:web/PeopleGrid.tsx" in found, f"#177: a grid whose rows pick only on click is reported (got {sorted(found)})", out)
+    found, out = scan_with({"web/PeopleGrid.tsx": KEYED_GRID}, "grid-pick-keys")
+    expect(not found, f"#177: a grid with a key handler gives no row (got {sorted(found)})", out)
+
+    found, out = scan_with({"server/save.py": LOGS_EVERY_KEY}, "history-every-key")
+    expect("app:server/save.py" in found and "not logged" in found["app:server/save.py"]["target_says"],
+           f"#164: a history writer that loops over every key, with a derived sort copy, is reported (got {sorted(found)})", out)
+    found, out = scan_with({"server/save.py": LOGS_NAMED, "server/total.py": NO_HISTORY_LOOP}, "history-every-key")
+    expect(not found, f"#164: a writer that logs named fields, or a loop with no history, gives no row (got {sorted(found)})", out)
+
+    test_more_trap_cases()
+    test_outside_values()
+
+
+def rows_of(files, name):
+    found, out = scan_with(files, name)
+    return sorted(found), out
+
+
+# Each: what, code, the file name, the trap, True when it must give a row.
+TRAP_CASES = (
+    # the reviewer's faults: a word somewhere in the file used to clear the mark
+    ("#164: conn.cursor() does not page", 'def read(conn):\n    c = conn.cursor()\n    c.execute("select * from folders limit 2000")\n    return c.fetchall()\n',
+     "server/folders.py", "capped-read", True),
+    ("#164: CSS cursor does not page", "const box = { cursor: 'pointer' }\nconst rows = read({ limit: 2000 })\n", "web/rows.ts", "capped-read", True),
+    ("#164: a paging loop far away does not page this read",
+     "const rows = read({ limit: 2000 })\n" + "// more\n" * 30 + "function all() { while (res.has_more) { res = next() } }\n", "web/two.ts", "capped-read", True),
+    ("#164: a limit held in a constant is a capped read", "const rows = read({ limit: PAGE_SIZE })\n", "web/k.ts", "capped-read", True),
+    ("#164: a limit beside its paging loop gives no row", "while (res.has_more) {\n  res = read({ limit: 2000 })\n}\n", "web/p.ts", "capped-read", False),
+    ("#164: a game's style top: 120 is not a read", "const hud = { top: 120, left: 300 }\n", "game/hud.ts", "capped-read", False),
+    # mock names
+    ("#164: mockEnabled && gates a control", "{mockEnabled && <Item/>}\n", "web/a.tsx", "mock-gate", True),
+    ("#164: shouldMock gates a control", "if (shouldMock) { show() }\n", "web/b.tsx", "mock-gate", True),
+    ("#164: isMocked() gates a control", "return isMocked() ? <Item/> : null\n", "web/c.tsx", "mock-gate", True),
+    ("#164: a mock word split from its test by a line", "const a = useMockApi\n  ? <Item/>\n  : null\n", "web/d.tsx", "mock-gate", True),
+    ("#164: mockup and demographic are not a mock flag", "const a = isReady ? mockup : demographics\n", "web/e.tsx", "mock-gate", False),
+    # keys
+    ("#177: a <tr with onClick on a later line", 'return <tr\n  key={r.id}\n  className={cn(() => "row")}\n  onClick={() => pick(r.id)}>\n</tr>\n',
+     "web/g.tsx", "grid-pick-keys", True),
+    ("#177: a button in a cell is not a row click", "return <tr><td><button onClick={go}/></td></tr>\n", "web/h.tsx", "grid-pick-keys", False),
+    ("#177: a text box's key handler does not give a grid keys", "<tr onClick={pick}/>\n<input onKeyDown={send}/>\n", "web/i.tsx", "grid-pick-keys", True),
+    ("#177: a search box's keys and focus do not give a menu keys",
+     "createPortal(<ul role='menu'/>, document.body)\n<input onKeyDown={search} />\nbox.current.focus()\n", "web/j.tsx", "floating-menu-keys", True),
+    ("#177: a menu appended to the page body", "document.body.appendChild(menuEl)\n", "web/k.js", "floating-menu-keys", True),
+    ("game: a canvas on the page body is no menu", "document.body.appendChild(canvas)\n", "game/start.js", "floating-menu-keys", False),
+    # history: a loop over keys, not any loop
+    ("chatbot: a loop over messages is not a loop over keys", "chat_history = load()\nfor m in messages:\n    send(m)\n", "server/chat.py", "history-every-key", False),
+    ("video: a loop over clips is not a loop over keys", "const timeline = make()\nfor (const clip of clips) { draw(clip) }\n", "web/video.ts", "history-every-key", False),
+    ("game: a loop over moves is not a loop over keys", "const moveHistory = []\nfor (const m of moves) { play(m) }\n", "game/board.ts", "history-every-key", False),
+    ("#164: Object.entries beside a history write", "for (const [k, v] of Object.entries(changes)) { auditLog.add(k, v) }\n", "server/save.ts", "history-every-key", True),
+    ("#164: a loop item named k that writes history", "for k in changes: audit_rows.append(k)\n", "server/k1.py", "history-every-key", True),
+    ("#164: the same over 2 lines", "for k in changes:\n    audit_rows.append(k)\n", "server/k2.py", "history-every-key", True),
+    ("#164: the same in a script", "for (const k in changes) {\n  auditRows.push(k)\n}\n", "server/k3.js", "history-every-key", True),
+    ("#164: the same with forEach", "changes.forEach(k => auditRows.push(k))\n", "server/k4.js", "history-every-key", True),
+    ("#164: the same inside a list", "audit_rows.extend(k for k in changes)\n", "server/k5.py", "history-every-key", True),
+    ("chatbot: a loop that reads the history writes none", "for m in chat_history:\n    send(m)\n", "server/chat2.py", "history-every-key", False),
+    ("game: a loop over a history with forEach writes none", "moveHistory.forEach(m => play(m))\n", "game/replay.js", "history-every-key", False),
+    # a clear reads the marked line's own function
+    ("#164: another function's next_cursor above does not page this read",
+     "def all_rows():\n    while res['next_cursor']:\n        res = read()\n\ndef some_rows():\n    return list({'limit': 2000})\n",
+     "server/up.py", "capped-read", True),
+    ("#164: and below", "function some() {\n  return list({limit: 2000})\n}\nfunction all() {\n  return res.next_cursor\n}\n", "web/down.js", "capped-read", True),
+    ("#164: and in an arrow function", "export const all = async () => {\n  return res.next_cursor\n}\nconst some = () => {\n  return list({limit: 2000})\n}\n",
+     "web/arrow.js", "capped-read", True),
+    ("#164: and in a method", "class Rows {\n  async all() {\n    return res.next_cursor\n  }\n  async some() {\n    return list({limit: 2000})\n  }\n}\n",
+     "web/method.js", "capped-read", True),
+    ("#164: paging in a function inside this one clears it",
+     "function all() {\n  const step = async () => {\n    return res.next_cursor\n  }\n  return list({limit: 2000})\n}\n", "web/inner.js", "capped-read", False),
+    ("#164: an if block is not a function", "function all() {\n  if (res.has_more) {\n    more()\n  }\n  return list({limit: 2000})\n}\n", "web/block.js", "capped-read", False),
+    ("#177: another function's keys do not give a menu keys",
+     "function Search() {\n  const k = e => { if (e.key === 'ArrowDown' || e.key === 'Escape') box.current.focus() }\n  return <input onKeyDown={k}/>\n}\n"
+     "function Menu() {\n  return createPortal(<ul role='menu'/>, document.body)\n}\n", "web/two.jsx", "floating-menu-keys", True),
+)
+
+
+def test_more_trap_cases():
+    """The cases a reviewer proved on the first version of these traps, and wrong leads on 3 very different
+    kinds of app. All of them run in one find.py, each in its own file."""
+    for name in {c[3] for c in TRAP_CASES}:
+        cases = [c for c in TRAP_CASES if c[3] == name]
+        found, out = rows_of({c[2]: c[1] for c in cases}, name)
+        for what, _, rel, _, want in cases:
+            expect((f"app:{rel}" in found) == want, f"{what} (got {found})", out)
+
+
+def test_outside_values():
+    """#178: a value that differs per install may sit in a helper, a constant or an argument, so no text
+    pattern finds it. The question is asked of each built action that sends something out."""
+    rid = "rule-differs:invoice.create.outside-values"
+    for what, has_outside, want in (("an action that sends something out is asked where each value comes from", True, True),
+                                    ("an action that stays inside the app is not asked", False, False)):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            if has_outside:
+                edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+                     "| invoice.create.k.time | time |", OUTSIDE_ROW + "| invoice.create.k.time | time |")
+            _, out = run(*find)
+            rows = cand(gaps)
+            expect((rid in rows) == want, f"#178: {what} (got {sorted(i for i in rows if 'outside-values' in i)})", out)
+            if want and rid in rows:
+                r = rows[rid]
+                expect("same on every install" in r["target_says"] and r["book_id"] == "invoice.create" and r["feature"]
+                       and r["part"] != "unplaced", f"#178: the row asks the question and is placed on its action (got {r})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+SYNC_FIELD = ('| invoice.f.sync-state | sync state | `sync_state` | text | no | no | n/a: not an id | {meaning} | '
+              'app:server/billing.py "status" |\n')
+SYNC_CARD = """// The card of one invoice.
+export function InvoiceCard({ invoice }: { invoice: { sync_state: string } }) {
+  return <Row label="Sync">{invoice.sync_state}</Row>
+}
+"""
+SYNC_WRITER = """def mark_synced(invoice_id):
+    db.update(INVOICES, invoice_id, {"sync_state": "synced"})
+"""
+
+
+LONG_LINE = 350_000
+# A generated file can hold 350 KB on one line. Each of these takes at most 2.5 seconds, so 10 does not flake on a slow
+# machine, and those a fix changed most took over 16 before it. 30 seconds stops a run that has gone wrong, so a fault fails fast.
+LONG_LINE_LIMIT, LONG_LINE_STOP = 10, 30
+
+
+def long_line(unit, size=LONG_LINE):
+    return (unit * (size // len(unit) + 1))[:size]
+
+
+URL = '"https://cdn.taskboard.example/a/b/c.png?w=1&h=2",'
+LONG_LINE_FILES = (
+    ("a JSON list of URLs with ?", "web/urls.json", "[" + long_line(URL) + '""]\n'),
+    ("the same list, with a mock word and a history word in it", "web/urls.json", '["demo","history",' + long_line(URL) + '""]\n'),
+    ("a minified script that names history", "web/app.min.js", "var history=1;" + long_line("x.map(e=>e.id),") + "\n"),
+    ("a minified script with branches", "web/app.min.js", long_line("if(a&&b){x.map(function(e){return e.id?1:0})};") + "\n"),
+    ("capped reads a paging word at the end clears", "web/app.min.js", long_line("q({limit:100}),") + "hasMore\n"),
+    ("menus the key words at the end clear", "web/app.min.js", long_line("createPortal(a),") + "keydown .focus( ArrowUp Escape\n"),
+    ("loop words with no colon, in a file that names history", "server/gen.py", "history = 1\n" + long_line("for a in b ") + "\n"),
+    ("reads of a stored key, 8 times the size", "web/app.min.js", long_line("e.status,e.name,", 8 * LONG_LINE) + "\n"),
+    ("tests of a stored key, 4 times the size", "web/app.min.js", long_line('if(e.status==="a"||e.status==="b");', 4 * LONG_LINE) + "\n"),
+    ("open brackets, in a file that names a stored key", "web/app.min.js", "e.status;" + long_line("a[") + "\n"),
+    ("the 25,000 lines of a lock file, each setting a key of a field's name", "package-lock.json", long_line('"status": "x",\n')),
+)
+# Each trap still finds its mark on such a line: the time must not come from reading less of the line's end.
+LONG_LINE_MARKS = (
+    ("mock-gate", "web/urls.json", "[" + long_line(URL) + '""];if(isDemo&&x){y()}\n'),
+    ("capped-read", "web/urls.json", "[" + long_line(URL) + '{"limit":500}]\n'),
+    ("history-every-key", "web/app.min.js", long_line("a=b+1,") + ";x.map(e=>{writeHistory(e)})\n"),
+    ("floating-menu-keys", "web/app.min.js", long_line("a=b+1,") + ";createPortal(m,d)\n"),
+)
+
+
+def timed_scan(rel, text):
+    """(seconds, gaps folder's rows or None if it was stopped) for find.py over the sample book plus one file."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        plant(tmp, rel, text)
+        plant(tmp, "web/show.ts", "show(row.status)\n")    # a reader, so find.py looks for this key's writer
+        began = time.time()
+        try:
+            subprocess.run([sys.executable, *find], cwd=HERE, capture_output=True, text=True, timeout=LONG_LINE_STOP)
+        except subprocess.TimeoutExpired:
+            return time.time() - began, None
+        return time.time() - began, cand(gaps)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_long_lines():
+    """One long line in a generated file must not stop a scan. Each pattern reads a line once, not once per mark."""
+    for what, rel, text in LONG_LINE_FILES:
+        took, rows = timed_scan(rel, text)
+        expect(rows is not None and took < LONG_LINE_LIMIT, f"a file of {what} takes under {LONG_LINE_LIMIT} seconds (took {took:.1f})")
+    for name, rel, text in LONG_LINE_MARKS:
+        took, rows = timed_scan(rel, text)
+        got = [i for i in rows or {} if i == f"seed:hazard-{name}@app:{rel}"]
+        expect(bool(got) and took < LONG_LINE_LIMIT, f"{name} still finds its mark at the end of a 350 KB line (took {took:.1f}, got {got})")
+
+
+def test_reads_no_writer():
+    """#108: a card row reads a stored copy no writer sets any more, and shows an old or empty value with no error."""
+    rid = "reader-misses-shape:invoice.f.sync-state.no-writer"
+    marker = "| invoice.f.status |"
+    cases = ((("the last sync result",), {"web/InvoiceCard.tsx": SYNC_CARD}, True, "a card row reading a field no writer sets is reported"),
+             (("the last sync result",), {"web/InvoiceCard.tsx": SYNC_CARD, "server/sync.py": SYNC_WRITER}, False,
+              "a field a writer sets is not reported"),
+             (("filled by an outside system",), {"web/InvoiceCard.tsx": SYNC_CARD}, False,
+              "a field the book says is filled from outside is not reported"),
+             (("the last sync result",), {"web/InvoiceCard.test.tsx": SYNC_CARD}, False, "a read in a test file is not reported"),
+             (("the last sync result",), {"web/Card.tsx": "const sync_state = invoice.sync_state\n"}, True,
+              "a local name set from a read is a read, not a write"),
+             (("the last sync result",), {"server/card.py": 'sync_state = row["sync_state"]\n'}, True,
+              "the same in Python"),
+             (("the last sync result",), {"web/Card.tsx": "const { sync_state = 'Not synced' } = invoice\n"}, True,
+              "a default in a destructure is a read"),
+             (("the last sync result",), {"web/Card.tsx": "const { sync_state: state } = invoice\n"}, True,
+              "a renamed destructure is a read"),
+             (("the last sync result",), {"web/Card.tsx": "<Badge sync_state={invoice.sync_state}/>\n"}, True,
+              "a screen part's prop is not a write"),
+             (("the last sync result",), {"web/Card.tsx": "{rows.map(r => <Badge sync_state={r.sync_state}/>)}\n"}, True,
+              "nor is a prop inside a call"),
+             (("the last sync result",), {"web/Card.tsx": "type Row = {\n  sync_state: SyncState;\n}\nshow(row.sync_state)\n"}, True,
+              "a type line with a named type is not a write"),
+             (("the last sync result",), {"web/Types.ts": "interface Invoice { sync_state?: string }\n"}, False,
+              "a file with only a type line reads nothing"),
+             (("the last sync result",), {"web/Types.ts": "// sync_state is shown on the card\n"}, False,
+              "a comment reads nothing"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.py": "def mark(invoice):\n    invoice.sync_state = 'done'\n"}, False,
+              "an assignment to a member is a write"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/pay.py": "payments.send({'sync_state': 'x'})\n"}, True,
+              "a key sent to something else, in a file that names neither the thing nor its table, is not a write"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/out.js": "payments.send({sync_state: x})\n"}, True,
+              "the same in a script"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "schema/rows.json": '{"table": "invoices", "sync_state": {"type": "text"}}\n'}, True,
+              "a schema that describes the field is not a write, even when it names the table"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "automations/mark_2.json": '{"table": "invoices", "set": {"sync_state": "done"}}\n'}, False,
+              "a saved automation that sets the field is a write"),
+             (("the last sync result",), {"server/card.py": "sync_state: Optional[str]\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: Optional[str]"),
+             (("the last sync result",), {"server/card.py": "sync_state: List[str]\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: List[str]"),
+             (("the last sync result",), {"server/card.py": "sync_state: Optional[List[str]] = None\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: Optional[List[str]] = None"),
+             (("the last sync result",), {"server/card.py": "sync_state: str = ''\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: str = ''"),
+             (("the last sync result",), {"server/card.py": "sync_state: list[str]\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: list[str]"),
+             (("the last sync result",), {"server/card.py": "sync_state: Dict[str, Any]\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: Dict[str, Any]"),
+             (("the last sync result",), {"server/card.py": "sync_state: str | None\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: str | None"),
+             (("the last sync result",), {"server/card.py": "def show(sync_state: Optional[str]):\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: def show(sync_state: Optional[str]):"),
+             (("the last sync result",), {"server/card.py": "sync_state: Array<string>;\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: Array<string>;"),
+             (("the last sync result",), {"server/card.py": "sync_state: Record<string, Row>;\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: Record<string, Row>;"),
+             (("the last sync result",), {"server/card.py": "sync_state: string[];\nshow(row.sync_state)\n"}, True,
+              "a type line is not a write: sync_state: string[];"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { sync_state: Status.DONE })\n"}, False,
+              "a value is a write: sync_state: Status.DONE"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { sync_state: compute(x) })\n"}, False,
+              "a value is a write: sync_state: compute(x)"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { sync_state: x })\n"}, False,
+              "a value is a write: sync_state: x"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { sync_state: 'done' })\n"}, False,
+              "a value is a write: sync_state: 'done'"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { sync_state: DONE })\n"}, False,
+              "a value is a write: sync_state: DONE"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.js": "save(invoice, { 'sync_state': Status })\n"}, False,
+              "a value is a write: 'sync_state': Status"),
+             (("the last sync result",), {"web/Card.tsx": SYNC_CARD, "server/sync.py": "Invoice(sync_state='done').save()\n"}, False,
+              "a keyword argument is a write"))
+    for (meaning,), files, want, what in cases:
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), marker,
+                 SYNC_FIELD.format(meaning=meaning) + marker)
+            for rel, text in files.items():
+                plant(tmp, rel, text)
+            _, out = run(*find)
+            rows = cand(gaps)
+            expect((rid in rows) == want, f"#108: {what} (got {sorted(i for i in rows if 'no-writer' in i)})", out)
+            if want and rid in rows:
+                expect(rows[rid]["book_id"] == "invoice.f.sync-state" and rows[rid]["source"].split(" ")[0][len("app:"):] in files,
+                       f"#108: the row names the field and the reader (got {rows[rid]})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+PARENT_FIELD = ('| invoice.f.parent | parent | `parent_id` | id | no | no | n/a: not an id | the folder it sits in | '
+                'app:server/billing.py "status" |\n')
+AREA_VIEW_A = """const inTopArea = (invoice) => invoice.parent_id == null
+"""
+AREA_VIEW_B = """const inTopArea = (invoice) => invoice.parent_id == null || invoice.parent_id === 'legacy-root'
+"""
+STATUS_VIEWS = {"web/OpenList.tsx": "const show = (i) => i.parent_id === 'open-folder'\n",
+                "web/PaidList.tsx": "const show = (i) => i.parent_id === 'paid-folder'\n"}
+AREA_VIEW_SPLIT = """const inTopArea = (invoice) =>
+  invoice.parent_id == null
+    || invoice.parent_id === 'legacy-root'
+"""
+AREA_VIEW_HELPER = "const inTopArea = (invoice, x) => invoice.parent_id == null || isRoot(x) || invoice.parent_id === 'legacy-root'\n"
+AREA_VIEW_HELPER_PY = "def in_top(invoice, x):\n    return invoice.parent_id is None or is_root(x) or invoice.parent_id == 'legacy-root'\n"
+TWO_TESTS_JS = "const top = (i) => i.parent_id == null\nconst legacy = (x, i) => isRoot(x) || i.parent_id === 'legacy-root'\n"
+TWO_TESTS_PY = "if invoice.parent_id is None:\n    y = x or z\nif invoice.parent_id == 'legacy-root':\n    pass\n"
+AREA_VIEW_LIST = "const inTopArea = (invoice) => [null, 'legacy-root'].includes(invoice.parent_id)\n"
+AREA_VIEW_PY = "def in_top_area(invoice):\n    return invoice.parent_id in (None, 'legacy-root')\n"
+EDIT_AND_DELETE = {"web/CanEdit.tsx": "const canEdit = (i) => i.parent_id === 'draft' || i.parent_id === 'open'\n",
+                   "web/CanDelete.tsx": "const canDelete = (i) => i.parent_id === 'draft'\n"}
+
+
+def test_decided_differently():
+    """#154: two list views decide a record's area with different tests, and one treats a sentinel parent id
+    as the other area. The scan must raise one gap row, and none for tests that ask two different things."""
+    rid = "rule-differs:invoice.f.parent.decided-differently"
+    marker = "| invoice.f.status |"
+    for files, want, what in (({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": AREA_VIEW_B}, True, "two tests that differ on a sentinel raise one row"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": AREA_VIEW_A}, False, "two readers with one test raise nothing"),
+                              (STATUS_VIEWS, False, "tests that share no value ask two things, and raise nothing"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": AREA_VIEW_SPLIT}, True, "a test split over 3 lines is one test"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": AREA_VIEW_HELPER}, True, "a test with a helper call in the middle is one test"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "server/top.py": AREA_VIEW_HELPER_PY}, True, "the same in Python"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": TWO_TESTS_JS}, False, "two statements are two tests"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "server/two.py": TWO_TESTS_PY}, False, "the same in Python"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "web/ListB.tsx": AREA_VIEW_LIST}, True, "a test against a list is one test"),
+                              ({"web/ListA.tsx": AREA_VIEW_A, "server/area.py": AREA_VIEW_PY}, True, "so is a Python test against a tuple"),
+                              (EDIT_AND_DELETE, False, "edit and delete asking two things of ordinary values raise nothing")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), marker, PARENT_FIELD + marker)
+            for rel, text in files.items():
+                plant(tmp, rel, text)
+            _, out = run(*find)
+            rows = cand(gaps)
+            got = [i for i in rows if i.endswith(".decided-differently")]
+            expect(got == ([rid] if want else []), f"#154: {what} (got {got})", out)
+            if want and rid in rows:
+                expect("legacy-root" in rows[rid]["code_does"] and "web/ListA.tsx" in rows[rid]["code_does"]
+                       and any(rows[rid]["source"].split('"')[1] in text for text in files.values()),
+                       f"#154: the row names both readers and the value they differ on (got {rows[rid]['code_does']})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_decided_differently_on_a_listed_field():
+    """#154: when the book lists a field's values, a word outside the list is a stand-in, and a word on it is not."""
+    rid = "rule-differs:invoice.f.status.decided-differently"
+    both = "const a = (i) => i.status === 'open'\n"
+    for other, want, what in (("const b = (i) => i.status === 'open' || i.status === 'old-open'\n", True, "a word the book does not list raises a row"),
+                              ("const b = (i) => i.status === 'open' || i.status === 'paid'\n", False, "two words the book lists raise nothing")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+                 "| invoice.f.status | status | `status` | choice |", "| invoice.f.status | status | `status` | choice: open, paid |")
+            plant(tmp, "web/A.tsx", both)
+            plant(tmp, "web/B.tsx", other)
+            _, out = run(*find)
+            got = [i for i in cand(gaps) if i.endswith(".decided-differently")]
+            expect(got == ([rid] if want else []), f"#154: {what} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_home_feature():
+    """#198: a row on a thing or a screen has no action of its own, so it had no feature, and tickets by
+    feature never reached it. find.py gives it the book's home. A row being written with no key fails G12 on
+    its done file. join.py guesses for no old row, and an old row blocks no later PR, because a copy may not
+    add blocking items (README, "Changing a skill")."""
+    sys.path.insert(0, HERE)
+    import common
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        T = common.parse(book)
+        for bid, want, what in (("invoice.create.r.due-in-30", "feat.billing.scope.invoices", "a rule takes its action's"),
+                                ("invoice.void", "feat.billing.scope.invoices", "an action the book has no page for takes its thing's"),
+                                ("customer.f.name", "feat.billing.scope.customers", "a field takes its thing's"),
+                                ("screen.customer-list", "feat.billing.scope.customers", "a screen takes what its controls call"),
+                                ("feat.billing.scope.invoices", "feat.billing.scope.invoices", "a scope row is its own"),
+                                ("feat.billing.scope.refunds", "", "a scope row marked out is no home"),
+                                ("nothing.at.all", "", "an id on no page has none")):
+            got = common.home_feature(T, bid)
+            expect(got == want, f"#198: {what} (got {got!r})")
+
+        run(*find)
+        os.makedirs(os.path.join(gaps, "done"), exist_ok=True)
+        keep = {"id": "rule-differs:customer.f.name", "kind": "rule-differs", "book_id": "customer.f.name", "part": "part-1-billing",
+                "target_says": "a", "code_does": "b", "source": 'app:server/billing.py "status"', "severity": "normal",
+                "slice": "slice.customer-name", "status": "confirmed", "reason": "", "found_by": "by-hand", "hint": ""}
+        out_of_scope = dict(keep, id="rule-differs:feat.billing.scope.refunds", book_id="feat.billing.scope.refunds", slice="slice.billing-refunds")
+        by_hand = dict(keep, id="rule-differs:invoice.f.status", book_id="invoice.f.status", slice="slice.billing-mixed", feature="feat.billing.scope.invoices")
+        no_key = dict(keep, id="rule-differs:customer.f.email", book_id="customer.f.email", slice="slice.billing-mixed")
+        done_file = os.path.join(gaps, "done", "by-hand.json")
+        with open(done_file, "w") as fh:
+            json.dump([keep, out_of_scope, by_hand, no_key], fh)
+        code, out = run("check.py", done_file, "--draft")
+        expect(code == 1 and check_line(out, "G12") == 3 and out_of_scope["id"] in out,
+               "#198: PLANTED FAULT caught: a row written with no feature key fails G12 on its done file, on a thing, a screen or an out row", out)
+        run("join.py", gaps)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            joined = {r["id"]: r for r in json.load(fh)["rows"]}
+        expect("feature" not in joined[keep["id"]] and "feature" not in joined[no_key["id"]],
+               f"#198: join.py writes no guess: a row with no key keeps none (got {joined[no_key['id']]})")
+        expect(joined[by_hand["id"]]["feature"] == "feat.billing.scope.invoices",
+               "#198: a feature chosen by hand in a done file stays")
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 0 and check_line(out, "G12") == 0 and check_line(out, "G14") == 0 and check_line(out, "R3") == 3 and out_of_scope["id"] in out,
+               "#198: a row with no key on an out row, on the whole list, is listed by R3 and blocks no PR", out)
+        with open(done_file, "w") as fh:
+            json.dump([dict(r, feature="feat.billing.scope.customers") for r in (keep, no_key)], fh)
+        code, out = run("check.py", done_file, "--draft")
+        expect(code == 0 and check_line(out, "G12") == 0, "#198: a done row that names its feature passes G12", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def needs_rule(tail, field, words):
+    return (f"#### invoice.create.r.{tail} · An invoice needs {tail}\n"
+            f"**If** {words}, **then the system shall** refuse the invoice.\n\n"
+            f"```rule\nid: invoice.create.r.{tail}\nears: unwanted\nuses: [{field}]\ncases: []\nstates: []\n"
+            f"status: today\ndecision: none\nquestions: []\nexamples: []\nproofs: []\nsources:\n"
+            f"  - app:server/billing.py \"status\"\n```\n\n")
+
+
+PRE_CHECK_TWO = """export function InvoiceList() {
+  const save = () => {
+    if (!form.customer_id) return setError('Pick a customer')
+    if (!form.amount) return setError('Type an amount')
+    api.createInvoice(form)
+  }
+  return <Button disabled={busy} onClick={save}>New invoice</Button>
+}
+"""
+PRE_CHECK_ALL = PRE_CHECK_TWO.replace("    api.createInvoice", "    if (!form.status) return setError('Pick a status')\n    api.createInvoice")
+
+
+def test_uneven_pre_checks():
+    """#164: an action with three required-field rules, and a screen that checks two of them before the call.
+    The third reaches the person only as the server's refusal, after a save."""
+    rid = "rule-differs:invoice.create.uneven-pre-check"
+    for screen, words, want, what in (
+            (PRE_CHECK_TWO, "the status is missing", True, "a screen that pre-checks 2 of 3 is reported"),
+            (PRE_CHECK_ALL, "the status is missing", False, "a screen that pre-checks all 3 is not reported"),
+            (PRE_CHECK_TWO, "the status is missing, which is server only because the status list can change", False,
+             "a rule that says it is left to the server is not counted")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            rules = (needs_rule("customer", "invoice.f.customer", "the customer is missing")
+                     + needs_rule("amount", "invoice.f.amount", "the amount is empty")
+                     + needs_rule("a-status", "invoice.f.status", words))
+            edit(os.path.join(book, "part-1-billing", "invoice", "create.md"), "## 3. Examples\n", rules + "## 3. Examples\n")
+            plant(tmp, "web/InvoiceList.tsx", screen)
+            _, out = run(*find)
+            rows = cand(gaps)
+            expect((rid in rows) == want, f"#164: {what} (got {sorted(i for i in rows if 'pre-check' in i)})", out)
+            if want and rid in rows:
+                expect("invoice.create.r.a-status" in rows[rid]["code_does"], f"#164: the row names the rule left out (got {rows[rid]['code_does']})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 def add_void_page(book, rule_status="decided"):

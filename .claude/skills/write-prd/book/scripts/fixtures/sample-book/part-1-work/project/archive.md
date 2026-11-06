@@ -123,6 +123,7 @@ proof: none
 | project.archive.k.deleted-link | deleted-link | n/a: a task deleted before the archive has no reminder left to cancel |
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
+| project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

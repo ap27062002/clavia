@@ -6,6 +6,7 @@
 
 Given one done/<part>.json, it takes the book, as-built book and inventory from candidates.json
 beside done/, and checks only that file's rows. A confirm agent runs it before join.py.
+G12 is stricter here than on gaps.json: a row being written must name its feature.
 
 Given gaps.json, G14 also runs join.py on a copy of candidates.json and done/ in a temp folder,
 and blocks when gaps.json or gaps.md is not what join.py writes. A row closed by hand fails it:
@@ -39,18 +40,22 @@ def old_id_hint(T, i):
 
 
 def load(path):
-    """(head, rows). A gaps.json holds both. A done/<part>.json holds rows only (a list, or {"rows": [...]});
-    its head comes from candidates.json (or gaps.json) in the gaps folder above done/."""
+    """(head, rows, one_part). A gaps.json holds both. A done/<part>.json holds rows only (a list, or
+    {"rows": [...]}); its head comes from candidates.json (or gaps.json) in the gaps folder above done/.
+    A done row with no feature key takes its candidate's, the same as in join.py."""
     got = load_json(path)
     if isinstance(got, dict) and "book" in got:
-        return got, got.get("rows", [])
+        return got, got.get("rows", []), False
     rows = got.get("rows", []) if isinstance(got, dict) else got
     gaps_dir = os.path.dirname(os.path.dirname(os.path.abspath(path)))
     for name in ("candidates.json", "gaps.json"):
         p = os.path.join(gaps_dir, name)
         if os.path.exists(p):
             head = load_json(p)
-            return {k: v for k, v in head.items() if k != "rows"}, rows
+            found = {r.get("id"): r for r in head.get("rows", []) if "feature" in r}
+            rows = [dict(r, feature=found[r.get("id")]["feature"]) if "feature" not in r and r.get("id") in found else r
+                    for r in rows]
+            return {k: v for k, v in head.items() if k != "rows"}, rows, True
     sys.exit(f"{path}: no candidates.json or gaps.json in {gaps_dir}, so the book is not known. Run find.py first.")
 
 
@@ -97,7 +102,7 @@ def join_differs(gaps_path):
 
 
 def run(gaps_path, draft=False):
-    data, rows = load(gaps_path)
+    data, rows, one_part = load(gaps_path)
     T = parse(data["book"])
     A = parse(data["as_built"]) if data.get("as_built") else None
     inv = load_json(data["inventory"]) if data.get("inventory") else {}
@@ -112,11 +117,14 @@ def run(gaps_path, draft=False):
     def blank(v):
         return (v or "").strip().lower() in BLANK or (v or "").strip().lower().startswith("unknown:")
 
-    # A row with no feature key at all was confirmed before rows named a feature: R3 lists it, G12 skips it.
+    # A row with no feature key on the whole list is old, and R3 lists it: a copy may not add blocking items to an
+    # app's list (README, "Changing a skill"). In one done file it is a row being written, so it must name one (#198).
     homes = live_features(T)
     g12, features_of = [], {}
     for r in conf:
         if "feature" not in r:
+            if one_part:
+                g12.append(f"{r['id']}: no feature key: name its home feature")
             continue
         f = (r["feature"] or "").strip()
         if not f:
@@ -174,7 +182,8 @@ def run(gaps_path, draft=False):
                       "(refused:, failed:, no status:, new scope:, dialog input:; n/a with why is an answer)",
          [f"{r['id']}: skips {', '.join(not_ok_skipped(r))}" for r in rows if not_ok_skipped(r)]),
         ("G12", True, "every confirmed row names its home feature: a row marked in, in the In and out table of a "
-                      "live feature page; every row of one slice names the same one", g12),
+                      "live feature page; every row of one slice names the same one; on one done file, a row with no "
+                      "feature key fails too", g12),
         ("G13", True, "every row's level is main, edge or blank (find.py copies it from the row's rule; "
                       "blank lets the row's kind decide)",
          [f"{r.get('id')}: level '{r.get('level')}'" for r in rows

@@ -471,6 +471,10 @@ FAULTS.update({
     "K83": [("screens/index.md", "| screen.task-board.k.speed | speed | n/a: one read returns every task of one project |\n", "")],
     # who-may is answered, and nothing says the server checks it: a hidden button is the only guard
     "K82": [(T + "create.md", "| task.create.k.server-check | server-check | project.r.who-may |\n", "")],
+    # #178: an action sends a value out, and nothing says where that value comes from
+    "K91": [(T + "remind.md", "| task.remind.k.outside-value | outside-value | n/a: the reminder sends only the task's own title and due date |\n", "")],
+    # #177: a screen that never says the keyboard way to use its menus and lists
+    "K92": [("screens/index.md", "| screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |\n", "")],
     # a feature that never says how many people use it at once: the design is picked before anyone asks
     "K86": [(FEATURE_TASKS, TASKS_LOAD, "")],
     # a target with no number: no proof row can fail it

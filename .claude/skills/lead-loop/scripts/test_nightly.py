@@ -82,13 +82,118 @@ def nightly_work():
     return work
 
 
+def night_book():
+    """The sample book of the night's fixtures, as code_findings.py reads it."""
+    return load("code_findings")._scan_common().parse(os.path.join(FIX, "repo", "prd"))
+
+
+def test_code_findings_home_feature():
+    """#198: a gap row from the night had no feature, so G12 blocked the PR that changed the list."""
+    cf = load("code_findings")
+    with open(os.path.join(FIX, "judged.json")) as fh:
+        gap = json.load(fh)[0]
+    alias_map = {"fe": os.path.join(FIX, "repo", "app")}
+    B = night_book()
+    home = B["actions"]["task.task-delete"]["feature"]
+    got = cf.route([gap, dict(gap, id="t1", book_id="task.f.none-such", slice="slice.task-t1"),
+                    dict(gap, id="c1", book_id="nothing.at.all", slice="slice.nothing-c1"),
+                    dict(gap, id="c2", book_id="nothing.at.all.two", slice="slice.nothing-c2", feature=home),
+                    dict(gap, id="c3", book_id="nothing.at.all.three", slice="slice.nothing-c3", feature="feat.tasks.scope.gone")],
+                   nightly_work(), "part-2-tasks", "2026-10-27", alias_map, B)
+    rows = {r["id"].rsplit(":", 1)[-1]: r for r in got["gap_rows"]}
+    why = {r["id"]: r["why"] for r in got["refused"]}
+    check(f"planted: a finding on an action page gets that page's feature ({rows.get('n1', {}).get('feature')})",
+          bool(home) and rows.get("n1", {}).get("feature") == home)
+    check("planted: a finding on a thing gets its thing's feature", rows.get("t1", {}).get("feature") == home)
+    check(f"planted: a finding the book gives no home is refused, not written to block the list later ({why.get('c1')})",
+          "G12" in why.get("c1", "") and "c1" not in rows)
+    check("planted: the judge may name the feature of a finding the book gives no home", rows.get("c2", {}).get("feature") == home)
+    check(f"planted: a feature that is not a live row is refused ({why.get('c3')})", "G12" in why.get("c3", ""))
+
+
+def test_code_findings_one_home_per_slice():
+    """A night row took its home from its book id, and a slice's other rows from the slice's trigger. So the list
+    named 2 features for one slice, and G12 stopped the next run. The whole path: route, join.py, check.py."""
+    cf = load("code_findings")
+    sc = cf._scan_common()
+    td = tempfile.mkdtemp(prefix="nightly-slice-")
+    book, work = os.path.join(td, "prd"), os.path.join(td, "prd-work")
+    shutil.copytree(os.path.join(SKILLS, "write-prd", "book", "scripts", "fixtures", "sample-book"), book)
+    os.makedirs(os.path.join(work, "gaps", "done"))
+    os.makedirs(os.path.join(td, "src"))
+    with open(os.path.join(td, "src", "x.ts"), "w") as fh:
+        fh.write("completeTask(id)\n")
+    with open(os.path.join(book, "slices.md"), "a") as fh:
+        fh.write("| slice.project-archive | project.archive | actor.member | an archived project leaves the list "
+                 "| project.archive, task.complete |  | ready |\n")
+    B = sc.parse(book)
+    trigger_home, own_home = sc.home_feature(B, "project.archive"), sc.home_feature(B, "task.complete")
+    source = 'fe:x.ts "completeTask(id)"'
+    first = sc.row("missing-action", "project.archive", "part-1-work", "a", "b", source=source, slice_="slice.project-archive",
+                   status="confirmed", feature=trigger_home, rid="missing-action:project.archive")
+    old = sc.row("rule-differs", "task.remind", "part-1-work", "a", "b", source=source, slice_="slice.task-reminders",
+                 status="confirmed", feature=own_home, rid="rule-differs:task.remind")
+    sc.save_json(os.path.join(work, "gaps", "candidates.json"),
+                 {"book": book, "as_built": None, "inventory": None, "made_at": "2026-11-06", "rows": [first, old]})
+    subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
+
+    def gap(fid, book_id, slice_, **more):
+        return dict({"id": fid, "verdict": "kept", "route": "gap", "kind": "rule-differs", "book_id": book_id, "slice": slice_,
+                     "target_says": "a", "code_does": "b", "source": source, "why": "w", "fix_size": "small",
+                     "touches": ["x.ts"], "user_impact": "u"}, **more)
+
+    got = cf.route([gap("s1", "task.complete", "slice.project-archive"),
+                    gap("s2", "task.complete", "slice.project-archive", feature=own_home),
+                    gap("s3", "project.archive", "slice.made-up"), gap("s4", "task.complete", "slice.made-up"),
+                    gap("s5", "project.archive", "slice.task-reminders")],
+                   work, "part-1-work", "2026-11-06", {"fe": os.path.join(td, "src")}, B)
+    homes = {r["id"].rsplit(":", 1)[-1]: r["feature"] for r in got["gap_rows"]}
+    check(f"the sample's 2 actions have 2 homes ({trigger_home}, {own_home})", trigger_home != own_home and trigger_home and own_home)
+    check(f"planted: a night row in a slices.md slice takes its trigger's feature ({homes.get('s1')})", homes.get("s1") == trigger_home)
+    check(f"planted: so does one the judge named another feature for ({homes.get('s2')})", homes.get("s2") == trigger_home)
+    check(f"planted: 2 night rows in one made-up slice name one feature ({homes.get('s3')}, {homes.get('s4')})",
+          homes.get("s3") == trigger_home and homes.get("s4") == trigger_home)
+    check(f"planted: a night row in a slice the list already holds takes that slice's feature ({homes.get('s5')})", homes.get("s5") == own_home)
+    check(f"nothing is refused for its home ({got['refused']})", got["refused"] == [])
+    subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
+    done = subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "check.py"), os.path.join(work, "gaps")],
+                          capture_output=True, text=True)
+    g12 = next((ln for ln in done.stdout.splitlines() if ln.startswith("G12 ")), "")
+    check(f"check.py passes G12 on the joined list ({g12[:120]})", g12.startswith("G12 block 0 "))
+    shutil.rmtree(td, ignore_errors=True)
+
+
+def test_refused_finding_keeps_how_bad_it_is():
+    """judged.json is never committed, so the PR line is all that is left of a refused finding. With no severity,
+    a privacy finding the book gives no home looks like any other."""
+    cf, pb = load("code_findings"), load("pr_body")
+    with open(os.path.join(FIX, "judged.json")) as fh:
+        gap = json.load(fh)[0]
+    alias_map = {"fe": os.path.join(FIX, "repo", "app")}
+    got = cf.route([dict(gap, id="p1", book_id="nothing.at.all", slice="slice.nothing-send-log", severity="privacy",
+                         code_does="The send log copies each person's email address.", user_impact="Every send keeps an address for good."),
+                    {k: v for k, v in dict(gap, id="p2", severity="law").items() if k != "user_impact"},
+                    dict(gap, id="p3", severity=5)],
+                   nightly_work(), "part-2-tasks", "2026-10-27", alias_map, night_book())
+    refused = {r["id"]: r for r in got["refused"]}
+    check(f"planted: a refused finding keeps its severity and user impact ({refused.get('p1')})",
+          refused.get("p1", {}).get("severity") == "privacy" and refused.get("p1", {}).get("user_impact") == "Every send keeps an address for good.")
+    check(f"planted: a severity that is not text is refused, not a crash ({refused.get('p3', {}).get('why')})", "G4" in refused.get("p3", {}).get("why", ""))
+    _t, body, _d = pb.body({"not_written": [dict(r, why="refused: " + r["why"]) for r in got["refused"]]})
+    line = next((ln for ln in body.splitlines() if ln.startswith("- p1:")), "")
+    check(f"planted: its PR line says how bad it is and what goes wrong ({line})",
+          "severity: privacy" in line and "impact: Every send keeps an address for good." in line)
+    line = next((ln for ln in body.splitlines() if ln.startswith("- p2:")), "")
+    check(f"planted: a finding with no impact gives its severity and no empty impact ({line})", "severity: law" in line and "impact:" not in line)
+
+
 def test_code_findings():
     cf = load("code_findings")
     work = nightly_work()
     with open(os.path.join(FIX, "judged.json")) as fh:
         judged = json.load(fh)
     alias_map = {"fe": os.path.join(FIX, "repo", "app")}
-    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     check("a proven gap becomes one gap row", [r["book_id"] for r in got["gap_rows"]] == ["task.task-delete.r.confirm"])
     done = os.path.join(work, "gaps", "done", "part-2-tasks-nightly-2026-10-27.json")
     check("the gap row is written to done/, for join.py", os.path.exists(done))
@@ -99,7 +204,7 @@ def test_code_findings():
     cq = open(os.path.join(work, "findings", "code-quality.md")).read()
     check("a code-quality finding goes to code-quality.md", "copy the same Delete button" in cq)
     many = [dict(judged[2], id=f"q{i}", code_does=f"Copy number {i}.") for i in range(40)]
-    got2 = cf.route(many, nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
+    got2 = cf.route(many, nightly_work(), "part-2-tasks", "2026-10-27", alias_map, night_book())
     check(f"planted: 40 kept findings, all 40 written, none lost to a cap ({len(got2['code_quality'])})",
           len(got2["code_quality"]) == 40 and got2["not_written"] == [])
     check("the gap row carries fix_size, touches and user_impact",
@@ -120,7 +225,7 @@ def test_code_findings_bad_input():
     bad_route = dict(judged[1], id="r1", route="mystery")
     no_src = {k: v for k, v in judged[1].items() if k != "source"}
     no_src["id"] = "m2"
-    got = cf.route([judged[1], dict(no_id, id="m1"), bad_slice, bad_route, no_src], work, "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route([judged[1], dict(no_id, id="m1"), bad_slice, bad_route, no_src], work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     why = {r["id"]: r["why"] for r in got["refused"]}
     check("a finding missing book_id is refused, not a crash", why.get("m1") == "missing book_id")
     check("a finding missing source is refused", why.get("m2") == "missing source")
@@ -130,7 +235,7 @@ def test_code_findings_bad_input():
     no_size = {k: v for k, v in dict(judged[1], id="f1").items() if k != "fix_size"}
     got = cf.route([no_size, dict(judged[1], id="f2", fix_size="huge"), dict(judged[1], id="f3", touches="app/pages/tasks.tsx"),
                     {k: v for k, v in dict(judged[1], id="f4").items() if k != "user_impact"}], nightly_work(),
-                   "part-2-tasks", "2026-10-27", alias_map)
+                   "part-2-tasks", "2026-10-27", alias_map, night_book())
     why = {r["id"]: r["why"] for r in got["refused"]}
     check(f"planted: a finding with no fix_size is refused ({why.get('f1')})", why.get("f1") == "missing fix_size")
     check(f"planted: a fix_size that is not small, medium or large is refused ({why.get('f2')})", "huge" in why.get("f2", ""))
@@ -139,7 +244,7 @@ def test_code_findings_bad_input():
     check("a refused finding keeps its line, so the PR can list it", all(r.get("source") for r in got["refused"]))
     judged[1]["code_does"] = "line one\nline two"
     w2 = nightly_work()
-    cf.route([judged[1]], w2, "part-2-tasks", "2026-10-27", alias_map)
+    cf.route([judged[1]], w2, "part-2-tasks", "2026-10-27", alias_map, night_book())
     check("newlines in code_does become spaces", "line one line two" in open(os.path.join(w2, "findings", "part-2-tasks.md")).read())
 
 
@@ -157,7 +262,7 @@ def test_code_findings_rows_pass_the_gap_check():
         dict(gap, id="q1", book_id="task.task-delete.r.q1", source='fe:pages/tasks.tsx "<span title="Delete task">"'),
         dict(gap, id="v1", severity="urgent", book_id="task.task-delete.r.v1"),
     ]
-    got = cf.route(findings, nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route(findings, nightly_work(), "part-2-tasks", "2026-10-27", alias_map, night_book())
     why = {r["id"]: r["why"] for r in got["refused"]}
     written = {r["id"].rsplit(":", 1)[-1]: r for r in got["gap_rows"]}
     check(f"planted: a kind not on scan-gaps' list is refused ({why.get('k1')})", "G3" in why.get("k1", ""))
@@ -168,7 +273,7 @@ def test_code_findings_rows_pass_the_gap_check():
     check(f"planted: a finding quoting a line with a double quote is kept ({why.get('q1')})",
           "q1" in written and '"' not in written["q1"]["source"].split(" ", 1)[1][1:-1])
     sc = cf._scan_common()
-    check("every written row passes scan-gaps' own row checks", all(not cf.row_problems(r, sc) for r in got["gap_rows"]))
+    check("every written row passes scan-gaps' own row checks", all(not cf.row_problems(r, sc, night_book()) for r in got["gap_rows"]))
 
 
 def test_code_findings_twice():
@@ -177,11 +282,11 @@ def test_code_findings_twice():
         judged = json.load(fh)
     alias_map = {"fe": os.path.join(FIX, "repo", "app")}
     work = nightly_work()
-    cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     p = os.path.join(work, "findings", "part-2-tasks.md")
     q = os.path.join(work, "findings", "code-quality.md")
     before = (open(p).read(), open(q).read())
-    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     check("a second run adds no bullets", (open(p).read(), open(q).read()) == before)
     check("a second run says already written", sorted(r["why"] for r in got["not_written"]).count("already written") == 3)
 
@@ -198,7 +303,7 @@ def test_not_in_book():
     found = next(f for f in judged if f.get("kind") == "not-in-book")
     alias_map = {"fe": os.path.join(FIX, "repo", "app")}
     work = nightly_work()
-    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     night = os.path.join(work, "nightly", "2026-10-27", "not-in-book.json")
     listed = json.load(open(night))
     check(f"the not-in-book finding is listed for N3 ({listed})",
@@ -209,12 +314,12 @@ def test_not_in_book():
     check("it is also a book-error bullet with its missed_by step",
           f"**book-error** {listed[0]['finding_id']} · Deleting a task emails its owner" in part_text and "pass 5" in part_text)
     check("only the not-in-book finding is listed, not the other book error", len(got["not_in_book"]) == 1)
-    again = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map)
+    again = cf.route(judged, work, "part-2-tasks", "2026-10-27", alias_map, night_book())
     check("a re-run lists it again, under the same id, as not new",
           json.load(open(night)) == listed and [f["new"] for f in again["not_in_book"]] == [False])
     w2 = nightly_work()
     bad = cf.route([dict(found, id="g1", route="gap"), {k: v for k, v in dict(found, id="m1").items() if k != "missed_by"},
-                    dict(found, id="q1", source='fe:pages/tasks.tsx "notifyEveryone("')], w2, "part-2-tasks", "2026-10-27", alias_map)
+                    dict(found, id="q1", source='fe:pages/tasks.tsx "notifyEveryone("')], w2, "part-2-tasks", "2026-10-27", alias_map, night_book())
     why = {r["id"]: r["why"] for r in bad["refused"]}
     check(f"planted: a not-in-book finding routed as a gap is refused ({why.get('g1')})", "route book-error" in why.get("g1", ""))
     check("planted: a not-in-book finding with no missed_by is refused", why.get("m1") == "missing missed_by")
@@ -222,7 +327,7 @@ def test_not_in_book():
     many = [dict(found, id=f"e{i}", code_does=f"Sends email number {i}.") for i in range(25)]
     others = [dict(judged[2], id=f"c{i}", code_does=f"Copy number {i}.") for i in range(15)]
     w3 = nightly_work()
-    got3 = cf.route(many + others, w3, "part-2-tasks", "2026-10-27", alias_map)
+    got3 = cf.route(many + others, w3, "part-2-tasks", "2026-10-27", alias_map, night_book())
     check(f"planted: 25 not-in-book findings, all 25 go to N3 ({len(got3['not_in_book'])})",
           len(got3["not_in_book"]) == 25 and got3["not_written"] == [])
     check("and the other 15 are all written too", len(got3["code_quality"]) == 15)
@@ -763,7 +868,7 @@ def test_code_findings_no_id():
         judged = json.load(fh)
     alias_map = {"fe": os.path.join(FIX, "repo", "app")}
     no_id = {k: v for k, v in judged[1].items() if k != "id"}
-    got = cf.route([no_id, judged[2]], nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
+    got = cf.route([no_id, judged[2]], nightly_work(), "part-2-tasks", "2026-10-27", alias_map, night_book())
     check("planted: a kept finding with no id is refused, not a crash",
           [(r["id"], r["why"]) for r in got["refused"]] == [("?", "missing id")])
     check("the rest are still written", len(got["code_quality"]) == 1)
@@ -816,6 +921,10 @@ def test_one_night():
         r2 = run_cli(repo, *cf)
         r2b = run_cli(repo, *cf)
         check("one night: N2 runs twice with no crash", r2.returncode == 0 and r2b.returncode == 0)
+        with open(rep) as fh:
+            refused = [n for n in json.load(fh)["not_written"] if n["id"] == "n5"]
+        check(f"one night: report.json keeps a refused finding's severity and impact ({refused})",
+              len(refused) == 1 and refused[0].get("severity") == "normal" and refused[0].get("user_impact") == "planted")
         r51 = run_cli(repo, s("close_findings.py"), "--findings", os.path.join(work, "findings"), "--date", date,
                       "--close", f"F-2026-10-18-2={sha}", "--report", rep)
         check("one night: N5.1 closes a split-style bullet with spaces in its bold part", r51.returncode == 0 and "1 closed" in r51.stdout)
