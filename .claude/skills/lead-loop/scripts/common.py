@@ -129,14 +129,6 @@ def rows_by_slice(rows):
     return out
 
 
-def filed_rows(rows, ticket_id, filed):
-    """The rows one filed ticket holds, given the slice ids of every ticket read. Once a slice has an
-    edge ticket on file, its plain ticket holds main rows only, even if every main row was dropped."""
-    if ticket_id + levels.EDGE_TICKET in filed:
-        return [r for r in rows if r.get("slice") == ticket_id and levels.gap_level(r) == "main"]
-    return slice_rows(rows, ticket_id)
-
-
 def parse_time(text):
     """An ISO time as a datetime with a time zone (UTC when it names none), or None."""
     try:
@@ -152,22 +144,73 @@ def done_time(issue):
     return parse_time(issue.get("doneAt"))
 
 
-def first_committed(work, row_id):
-    """When this gap row id first joined gaps.json in git, or None: not committed yet, or no git here."""
-    try:
-        got = subprocess.run(["git", "log", "--reverse", "--format=%cI", f'-S"{row_id}"', "--", "gaps/gaps.json"],
-                             cwd=work, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    lines = got.stdout.split()
-    return parse_time(lines[0]) if got.returncode == 0 and lines else None
+OLDER, NEWER, UNREAD = "older", "newer", "unread"
+LIST_IN_GIT = "gaps/gaps.json"
 
 
-def is_newer_than_done(work, row_id, done_at):
-    """True unless git shows this row joined before the ticket reached Done. A ticket can only have
-    fixed a row that existed then, and a row with no commit joined after the last commit."""
-    joined = first_committed(work, row_id)
-    return joined is None or joined > done_at
+class RowHistory:
+    """What git holds of one work folder's gap list. A ticket can only have fixed a row that was open on
+    its slice when it reached Done and has stayed open there since, so this reads the row's status and
+    slice in each commit. Each commit is read once per run, newest first, and only when asked."""
+
+    def __init__(self, work):
+        self.work = work
+        self.commits = {}
+        self.rows_by_commit = {}
+        self.default_line = (self._git("symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "origin/main").strip()
+
+    def _git(self, *args):
+        """git's output, or None when git cannot answer: no git, no repo, no such commit."""
+        try:
+            got = subprocess.run(["git", *args], cwd=self.work, capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return got.stdout if got.returncode == 0 else None
+
+    def _all_commits(self, line):
+        """[(time, commit)], newest first, along one line of work and not inside a merged branch: a merge
+        is when its rows joined that line."""
+        if line not in self.commits:
+            out = self._git("log", "--first-parent", "--format=%H %cI", line, "--", LIST_IN_GIT) or ""
+            pairs = [text.split() for text in out.splitlines()]
+            self.commits[line] = [(parse_time(when), commit) for commit, when in pairs]
+        return self.commits[line]
+
+    def _rows_at(self, commit):
+        """{row id: (status, slice)} in that commit, or None when its list cannot be read."""
+        if commit not in self.rows_by_commit:
+            try:
+                rows = json.loads(self._git("show", f"{commit}:./{LIST_IN_GIT}") or "")["rows"]
+                self.rows_by_commit[commit] = {r["id"]: (r.get("status"), r.get("slice")) for r in rows}
+            except (ValueError, KeyError, TypeError):
+                self.rows_by_commit[commit] = None
+        return self.rows_by_commit[commit]
+
+    def against_done(self, row, done_at):
+        """This branch's answer, unless the default branch says OLDER: a branch can get a row late, by
+        merging the default branch, and the ticket saw the row there. See _along for the answers."""
+        answer = self._along("HEAD", row, done_at)
+        if answer[0] != OLDER and self._along(self.default_line, row, done_at)[0] == OLDER:
+            return OLDER, ""
+        return answer
+
+    def _along(self, line, row, done_at):
+        """(OLDER, "") when this open row was open on its slice at done_at and in every commit since.
+        (NEWER, "") when it opened there after done_at: new, moved here, confirmed late or found again.
+        (UNREAD, why) when git cannot say, which is never read as newer: no copy of the list from before
+        done_at (no git, an ignored folder, a shallow clone, a moved folder), or a row with no commit yet
+        and no commit after done_at to show it was not there."""
+        for place, (when, commit) in enumerate(self._all_commits(line)):
+            rows = self._rows_at(commit)
+            if rows is None:
+                return UNREAD, f"git cannot read {LIST_IN_GIT} in commit {commit[:8]}"
+            if rows.get(row["id"]) != ("confirmed", row.get("slice")):
+                if place == 0 and when <= done_at:
+                    return UNREAD, "this row is not committed yet: commit the list, then run again"
+                return NEWER, ""
+            if when <= done_at:
+                return OLDER, ""
+        return UNREAD, f"git holds no copy of {LIST_IN_GIT} from before this ticket reached Done"
 
 
 def slice_of_book_id(book_id):

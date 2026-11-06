@@ -98,7 +98,7 @@ status (`unchecked` when none matches), and the book's own slice row (`unchecked
 `slices.md` has no row for it yet — true for most slices before write-back has run on them). Reports, never writes:
 - `missing_in_atlas` — a ticket filing would make from the confirmed rows, with no matching Atlas issue. A slice whose rows are all dropped (fixed, or rejected by scan-gaps) is not listed. Without `--book` depth is not known, so every edge ticket counts as open, the same as filing without it.
 - `not_filed_yet` (with `--book`) — a ticket with no Atlas issue that filing holds back on purpose: `later` (an edge ticket whose feature is still at depth small) or `too big` (split it in the book first).
-- `needs_own_ticket` — an open row first committed after its ticket reached Done (the ticket's `doneAt`, stage 4), so that ticket did not fix it. Give the row a new slice id in the `done/<part>.json` that holds it, run `join.py`, and sync again. With no `doneAt` the row stays `status_drift`.
+- `needs_own_ticket` — an open row that opened on its slice after its ticket reached Done (the ticket's `doneAt`, stage 4), so that ticket did not fix it. It may be new, moved from another slice, confirmed late, or found again after a fix. Give the row a new slice id in the `done/<part>.json` that holds it, run `join.py`, and sync again. With no `doneAt`, or when git cannot show the row's history (`needs_row_history`, stage 4), the row stays `status_drift` and needs no new ticket yet.
 - `ticket_no_gap_row` — an Atlas issue whose `book_id` names a slice with zero gap rows ever,
   not even a dropped one (a ticket closed by hand, with no code change behind it).
 - `status_drift` — the gap row and the Atlas ticket disagree, most importantly *Atlas says
@@ -134,7 +134,8 @@ reruns `scan-gaps`'s own `join.py` to rebuild `gaps.json`/`gaps.md` — never a 
 `gaps.json` itself (the book rules: "nothing edits gaps.json by hand").
 
 - **Never closes a row whose ticket is not Done.** Reported in `skipped_not_done`.
-- **Never closes a row newer than the ticket's Done time.** A row first committed after `doneAt`, or not committed yet, stays open and is reported in `newer_than_done`. The ticket cannot have fixed it.
+- **Never closes a row newer than the ticket's Done time.** A row closes only when each commit of `gaps/gaps.json` from `doneAt` on shows it open on this slice. A row that opened there later (new, moved from another slice, confirmed late, or found again after a fix) stays open and is reported in `newer_than_done`. The ticket cannot have fixed it. Git reads this on the current branch, then on the default branch, so a row on the default branch before `doneAt` still closes when this branch merged it later.
+- **Never guesses a row's history.** When git cannot say, the row stays open and is reported in `needs_row_history`, with why. Git has no copy of the list from before `doneAt` when there is no repo, `gaps/` is ignored, the clone is shallow, or the folder moved after Done. Fetch the full history or commit the list, and run again. If the history is gone for good, a person reads the row and the ticket, then closes the row or gives it a new slice id in its `done/<part>.json`. Never give it a new slice id only because it is listed here: the work may already be done.
 - **Never guesses a Done time.** A Done ticket with open rows and no `doneAt` closes nothing and is reported in `needs_done_time`.
 - **Idempotent.** A row already closed by this ticket is reported in `already_closed`, not
   re-closed, and a second run of the same input changes nothing.

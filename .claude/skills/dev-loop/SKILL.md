@@ -54,7 +54,7 @@ not a separate `claude -p` process):
 
 | script | what it does | in which stage |
 |---|---|---|
-| `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --in-progress <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
+| `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --in-progress <rows.json> --filed <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
 | `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. The export holds only the deployed version, so an automation's line also names a saved version that is not deployed: "entities +0" then does not mean nothing was built. | `build`, before the briefs and after each save |
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
 | `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code or test rows, or closes a gap row, names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them) | CI, on every PR |
@@ -174,7 +174,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   4. A ticket is Dev Todo work when `atlas_common.ticket_status_key` reads its status as `dev-todo`;
      an old status in `OLD_STATUS_KEYS` counts, so list by that key, never by one status name.
      Save the tickets' rows (`list_issues` with `fields: [customFields]`) to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
-     batch.json --in-progress <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
+     batch.json --in-progress <file> --filed <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
      `batch_plan.py` (Batch mode, step 1) splits the tickets into batches, run `pick.py` again on
      each batch's own tickets: each batch gets its own `batch.json`, so a group never mixes
      tickets from two batches (a door ticket is always its own batch). Every
@@ -183,8 +183,12 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      with its reason, and stays in Dev Todo. `--in-progress` is required: a file of the Atlas rows, read the same way with
      `fields: [customFields]`, of every ticket In Dev, Dev Testing, Dev Blocked or Dev Review, whoever holds it, your
      other runs too (`[]` when there are none). Read it fresh for each call. A row read with no customFields stops `pick.py`.
+     `--filed` is required too: the rows, read the same way, of every ticket of the team, whatever its status (the list
+     this step already reads). A plain ticket whose edge ticket is on file holds main rows only, so `pick.py` must see an
+     edge ticket that is In QA, Done or outside this batch. One read serves every `pick.py` call of a run.
      A ticket whose automation or object one of them holds is held back, naming that ticket, because two builders
-     on one item at once collide, and one ticket's unfinished steps can stop the other's deploy.
+     on one item at once collide, and one ticket's unfinished steps can stop the other's deploy. A UI row waits only
+     on a ticket that holds that same row.
      **A ticket holds its backend items until In QA,** because its saved version may not be deployed before that.
      A blocked ticket that saved nothing gives them back by moving to Dev Todo.
      A batch with a `wait_for` starts only when those tickets have reached In QA.

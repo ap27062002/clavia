@@ -138,12 +138,17 @@ def ticket_slices(rows, statuses=None):
     return {t: mine for t, mine in kept.items() if mine}
 
 
-def slice_rows(rows, slice_id, statuses=None):
+def slice_rows(rows, slice_id, statuses=None, filed=()):
     """The gap rows one ticket's slice id holds (see ticket_slices, and pass every row, as there).
-    '<slice id>-edge' always holds that slice's edge rows, so a ticket already filed keeps them."""
+    '<slice id>-edge' always holds that slice's edge rows, so a ticket already filed keeps them.
+    `filed` is the slice ids of the tickets the caller read. Once it names a slice's edge ticket, the
+    plain ticket holds main rows only, so no row is on both. A script that reads no tickets leaves it
+    out, and gets filing's answer for a slice with no edge ticket."""
     if not any(r.get("slice") == slice_id for r in rows) and slice_id.endswith(EDGE_TICKET):
         base = slice_id[: -len(EDGE_TICKET)]
         held = [r for r in rows if r.get("slice") == base and gap_level(r) == "edge"]
+    elif slice_id + EDGE_TICKET in filed:
+        held = [r for r in rows if r.get("slice") == slice_id and gap_level(r) == "main"]
     else:
         held = ticket_slices([r for r in rows if r.get("slice") == slice_id]).get(slice_id, [])
     return [r for r in held if statuses is None or r.get("status") in statuses]

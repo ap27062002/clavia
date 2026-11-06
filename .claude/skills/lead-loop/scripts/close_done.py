@@ -28,13 +28,17 @@ Rules, each with its own planted-fault test in `test_lead_loop.py`:
   with no code change behind it) is never silently treated as closed: it is listed in
   `no_gap_rows`, the exact drift case lead-loop.md's stage 4 was built for.
 - **Never closes a row newer than the ticket's Done time.** A ticket can only have fixed a row
-  that existed when it reached Done. A row first committed after that, or not committed yet,
+  that was open on its slice when it reached Done and has stayed open there since. A row that
+  opened there later (new, moved from another slice, confirmed late, or found again after a fix)
   stays open and is listed in `newer_than_done`; reconcile lists it as needing its own ticket.
+- **Never guesses a row's history.** When git cannot say, the row stays open and is listed in
+  `needs_row_history` with why. It is not called newer, so it never gets a second ticket by mistake.
 - **Never guesses a Done time.** A Done ticket with open rows and no `doneAt` closes nothing and
   is listed in `needs_done_time`.
 
 Prints one JSON report: `{closed: [...], already_closed: [...], skipped_not_done: [...],
-no_gap_rows: [...], newer_than_done: [...], needs_done_time: [...], missing_owner: [...]}`.
+no_gap_rows: [...], newer_than_done: [...], needs_done_time: [...], needs_row_history: [...],
+missing_owner: [...]}`.
 Exit 0 always — a locked-out slice is a report, never a crash.
 """
 import argparse
@@ -123,8 +127,9 @@ def run(work, atlas_issues, date):
     all_rows = common.all_gaps_rows(work)
 
     closed, already_closed, skipped_not_done, no_gap_rows = [], [], [], []
-    missing_owner_report, newer_than_done, needs_done_time = [], [], []
+    missing_owner_report, newer_than_done, needs_done_time, needs_row_history = [], [], [], []
     filed = {common.ticket_book_id(i) for i in atlas_issues}
+    history = common.RowHistory(work)
 
     for issue in atlas_issues:
         bid = common.ticket_book_id(issue)
@@ -138,7 +143,7 @@ def run(work, atlas_issues, date):
             skipped_not_done.append(key)
             continue
 
-        rows = common.filed_rows(all_rows, sid, filed)
+        rows = common.slice_rows(all_rows, sid, filed=filed)
         if not rows:
             no_gap_rows.append(key)
             continue
@@ -146,7 +151,7 @@ def run(work, atlas_issues, date):
         to_close = []
         for r in rows:
             if r.get("status") == "confirmed":
-                to_close.append(r["id"])
+                to_close.append(r)
             elif already_closed_by(r, key):
                 already_closed.append({"slice": sid, "key": key, "row": r["id"]})
             # a row dropped for any other reason (confirmed-but-dropped by scan-gaps itself,
@@ -157,12 +162,18 @@ def run(work, atlas_issues, date):
         if to_close and not done_at:
             needs_done_time.append(key)
             continue
-        newer = [rid for rid in to_close if common.is_newer_than_done(work, rid, done_at)]
-        newer_than_done.extend({"slice": sid, "key": key, "row": rid} for rid in newer)
-        to_close = [rid for rid in to_close if rid not in newer]
+        older = []
+        for r in to_close:
+            answer, why = history.against_done(r, done_at)
+            if answer == common.OLDER:
+                older.append(r["id"])
+            elif answer == common.NEWER:
+                newer_than_done.append({"slice": sid, "key": key, "row": r["id"]})
+            else:
+                needs_row_history.append({"slice": sid, "key": key, "row": r["id"], "why": why})
 
-        if to_close:
-            changed, missing_owner = close_rows(gaps_dir, to_close, key, date)
+        if older:
+            changed, missing_owner = close_rows(gaps_dir, older, key, date)
             closed.extend({"slice": sid, "key": key, "row": rid} for rid in changed)
             missing_owner_report.extend({"slice": sid, "key": key, "row": rid} for rid in missing_owner)
 
@@ -176,6 +187,7 @@ def run(work, atlas_issues, date):
         "no_gap_rows": no_gap_rows,
         "newer_than_done": newer_than_done,
         "needs_done_time": needs_done_time,
+        "needs_row_history": needs_row_history,
         "missing_owner": missing_owner_report,
     }
 

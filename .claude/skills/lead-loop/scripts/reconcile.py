@@ -32,9 +32,10 @@ Prints one JSON report to stdout (and to --out, if given):
       "not_filed_yet":      [with --book: ticket slice ids with no Atlas issue that filing holds
                               back on purpose, each with why: "later" (edge, its feature still at
                               depth small) or "too big" (split it in the book first)],
-      "needs_own_ticket":   [{"row", "slice", "atlas_key"}: an open row first committed after its
-                              ticket reached Done, so that ticket did not fix it. Needs the
-                              ticket's `doneAt` and --work; with no `doneAt` it stays status_drift],
+      "needs_own_ticket":   [{"row", "slice", "atlas_key"}: an open row that opened on its slice
+                              after its ticket reached Done, so that ticket did not fix it. Needs
+                              the ticket's `doneAt` and --work. With no `doneAt`, or when git
+                              cannot show the row's history, it stays status_drift],
       "rows_with_no_slice": [gap row ids with no slice id: they belong to no slice, so they
                               are listed here and never counted as a slice in `rows`],
       "ticket_no_gap_row":  [Atlas issue keys whose book_id names a slice with no real gap
@@ -354,9 +355,10 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
     ticket_no_gap_row = []
     status_drift = []
     needs_own_ticket = []
+    history = common.RowHistory(work) if work else None
 
     for sid in sorted(all_slice_ids):
-        gap_rows = common.filed_rows(gaps_all_rows, sid, atlas_by_slice)
+        gap_rows = common.slice_rows(gaps_all_rows, sid, filed=atlas_by_slice)
         g_status = gaps_status_of(gap_rows)
         issues = atlas_by_slice.get(sid, [])
         book_status = book_slices.get(sid, "unchecked")
@@ -376,9 +378,9 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, fe
         rule = None
         if issues and g_status in ("open", "closed"):
             done_at = common.done_time(issues[0]) if atlas_status == "done" and work else None
-            open_rows = [r["id"] for r in gap_rows if r.get("status") == "confirmed"]
-            newer = [rid for rid in open_rows if done_at and common.is_newer_than_done(work, rid, done_at)]
-            needs_own_ticket.extend({"row": rid, "slice": sid, "atlas_key": atlas_key} for rid in newer)
+            open_rows = [r for r in gap_rows if r.get("status") == "confirmed"]
+            newer = [r for r in open_rows if done_at and history.against_done(r, done_at)[0] == common.NEWER]
+            needs_own_ticket.extend({"row": r["id"], "slice": sid, "atlas_key": atlas_key} for r in newer)
             if atlas_status == "done" and g_status == "open" and open_rows != newer:
                 rule = "atlas says Done, the gap row is still open"
                 status_drift.append({
