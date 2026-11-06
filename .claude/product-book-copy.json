@@ -1,6 +1,6 @@
 {
-  "claude_md": "4066af412e7e2fdd194f815ee929944a3e4d78a12197c5f83ae89753c3d87f5c",
-  "commit": "8282b65be2d1808b577c1c2b9f488403b10ee0fb",
+  "claude_md": "72c8de17daa0e81628aee5d93320d26ab790128b5745ce62de13031ccf17c7c2",
+  "commit": "c55b36a04a2e6596a4370a59b72b1c6a09c211fe",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "036eea7d0ba0ab4b91d63114bda21ea5dd24e05235acd59fa472cd1e05030013",
@@ -14,7 +14,7 @@
     "scripts/test_copy_to_app.py": "eb750acec2ac3a8b141472ab548e51ca763e081c36c3b55b4544d245a574cfc1",
     "scripts/test_plain_english.py": "9d1b1cc00b01b18815b48b7730a653cf7f53ecb724e1702751228d9e6a7cf14a",
     "scripts/test_report_copy_run.py": "029f34ca0aa092619f50bf0100c69081bf219e1e5d7558b54941534ad79fe10a",
-    "skills/LINE.md": "ce3631f35212ac47845dc2d5c671faef4445e7f71b8e297e294467e549cc048d",
+    "skills/LINE.md": "4f917b951c02d64b77124a1c9d31040b79921f4e6b4976bab434a1eb862f1ae9",
     "skills/agent-test/SKILL.md": "4313a995d601ff2b8b2484b7c35ac80af4f5d217bbb6666e7ae9b93f7e9972dd",
     "skills/agent-test/agents/grader.md": "f9a8201a9ec4f9f57e89f5d377af7bc55ddc61d71f2dab5bf68a8ff1bffc7e5a",
     "skills/agent-test/agents/tester.md": "4003763d8cee8867658a1f9a881e0ee4940a6267355a4bbd84e8b7aa9212c192",
@@ -155,7 +155,7 @@
     "skills/decide-cases/templates/cases.md": "a3ff66ed4e064458c99e2d3ec4f942238f3b715665c24f62d08f59f45a2725ce",
     "skills/decide-cases/templates/finder.md": "24d9e0d0fdc35152be1d4fbb74db4100ea5e79add1fa831306c4f61990390cbe",
     "skills/decide-cases/templates/hard-parts.md": "d937a29df17238ae8c70f684570d3470512ab8929bfb0924325f785f35025092",
-    "skills/dev-loop/SKILL.md": "706b16cb67c54b64c1c522d5c4b67b48497e0bb6182435ef1bf7fed09aca01b7",
+    "skills/dev-loop/SKILL.md": "3ed4c7f6cff38ee1516555723ee867d57de0d7e2058db0fe7986e51a09e05bbe",
     "skills/dev-loop/agents/ticket-titler.md": "294d241130dcb4c910bf840e8725f100bea22340e0907dd39df04142c9ff6d14",
     "skills/dev-loop/fixtures/sync-atlas/book/decisions/dec.fixture.widget-in-use-live.md": "e4843f63af4c49b6ef6a8d785d5a50cb818ff0ef87021942e984dcf41133a3f5",
     "skills/dev-loop/fixtures/sync-atlas/book/decisions/dec.fixture.widget-privacy-agent.md": "53ea71867994ee4daaed135ab7533a4979576d5964dc50e2464faabf6f43f2ba",
@@ -171,7 +171,7 @@
     "skills/dev-loop/scripts/check_evidence.py": "618b16af689e32a5a98bbe873abe27833ff54a18ef2a35121b8abcf3809051f8",
     "skills/dev-loop/scripts/check_pick.py": "cd9db5c06e3b4e72cd00ceb1a13ac3b0728acaaea1c02e4f9b0363a436e0cb14",
     "skills/dev-loop/scripts/check_plan.py": "a7a9480e87c19a6f68e7b248fa2229939dd75f8f8fe35c9000f6603ee76750f6",
-    "skills/dev-loop/scripts/check_pr_slice.py": "081b95c04b0a072acbe1c12aeb6986828fc53db4661246a9b36516849a2253dc",
+    "skills/dev-loop/scripts/check_pr_slice.py": "09572733263ee51371c2748439079fe8e31c297f9d4dca48954f9e86efb05dd5",
     "skills/dev-loop/scripts/check_review.py": "96415ca64b21277829134fef3ec5fcde319e955341b5c9b9873281d70ba107c7",
     "skills/dev-loop/scripts/check_rule_sources.py": "6c3d5f25f6d9d2566be66530acaf3554f8ef07d017a91a9918ffab66a8ebad4b",
     "skills/dev-loop/scripts/check_scope.py": "be61b7a5f3915074df6674444ccc7681c298461d996e416645a568f681bf756d",
@@ -192,7 +192,7 @@
     "skills/dev-loop/scripts/test_batch_plan.py": "96ae50886c8c0e0443170af2e31e734f9ba1dc313e041a105f7ef387f04ae801",
     "skills/dev-loop/scripts/test_build_brief.py": "7c11e508d962411a8045c09a611d13b8d6a50d92447f1a46da697c4999baf90a",
     "skills/dev-loop/scripts/test_check_pick.py": "3adef47c8649db23a09848fd6eced66861a0726f93820c9036d7447466e74690",
-    "skills/dev-loop/scripts/test_check_pr_slice.py": "225494e01b31bbd29bdd11bf1e28afe878e4180cdff18876bd396e3f66c01f27",
+    "skills/dev-loop/scripts/test_check_pr_slice.py": "6d9bd7b4619232fe36a37bc27178a5648011e0d7c0e4fbdc73ea2eeb05e11f2f",
     "skills/dev-loop/scripts/test_check_review.py": "a6fbcf6878fc54b6f879a7a58821082e3edef6526424261a0cba8bb319f6ae82",
     "skills/dev-loop/scripts/test_check_rule_sources.py": "ce610e38d9bb7455b93da4715b43348d9c9ceebacfca17df33fc6ea4cc00480f",
     "skills/dev-loop/scripts/test_check_ui_evidence.py": "7a68f91397e13f21b7ab0cd6f7c935b47e51e9d24ea238d8c7638cf4711ec213",
@@ -764,8 +764,8 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.43.0",
+  "version": "0.43.1",
   "workflows": {
-    ".github/workflows/product-book-check.yml": "b981217ca7925d9d1f1b9b990ebf93bf0fd82dec003ccacd31cbee19eb745232"
+    ".github/workflows/product-book-check.yml": "0158b13583bd675460a80330488b2ce384a9eee01c83a90379410260bcb6125f"
   }
 }

@@ -23,7 +23,7 @@
 #      join.py in a temp folder and blocks a gap list that differs from it, such as a row closed by
 #      hand in gaps.json instead of in done/<part>.json; G8 blocks a status not on the list
 #
-# A second job, "slice path", runs on every PR: a PR that changes code, test rows or gap rows names
+# A second job, "slice path", runs on every PR: a PR that changes code or test rows, or closes a gap row, names
 # its slices, ticks "short" or "full", and commits that path's files in each slice folder
 # (dev-loop/scripts/check_pr_slice.py). The app's .gitignore must keep those files.
 #
