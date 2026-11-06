@@ -132,6 +132,34 @@ def test_count_work():
     check("STATUS.md is out of date (planted)", stale.get("prd-work/STATUS.md", {}).get("commits_since") == 1)
 
 
+def test_count_sync_reads_edge_tickets():
+    """Doctor must see an edge ticket with no issue, and must not count one filing holds back on purpose."""
+    root, tracker = make_repo()
+    cs = _load("doctor_prd_count_sync", os.path.join(HERE, "count_sync.py"))
+    issues, _, _ = cs.read_tracker(tracker)
+    gaps = os.path.join(root, "prd-work", "gaps", "gaps.json")
+    with open(gaps) as fh:
+        data = json.load(fh)
+    edge = {"id": "g-edge", "kind": "rule-differs", "book_id": "task.create.r.edge", "part": "part-2-tasks",
+            "severity": "normal", "slice": "slice.task-edge", "level": "edge", "status": "confirmed", "reason": "",
+            "feature": "feat.tasks.scope.create"}
+    data["rows"].append(edge)
+    with open(gaps, "w") as fh:
+        json.dump(data, fh)
+    out = cs.count_sync(root, FOLDERS, issues, TODAY)
+    check(f"planted: an edge ticket with no issue is a book gap with no ticket (got {out['missing_ticket_first']})",
+          "slice.task-edge" in out["missing_ticket_first"])
+    page = os.path.join(root, "prd", "part-2-tasks", "feature-tasks.md")
+    with open(page) as fh:
+        lines = [line for line in fh.read().splitlines() if not line.startswith("depth:")]
+    lines.insert(1, "depth: small")
+    with open(page, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    out = cs.count_sync(root, FOLDERS, issues, TODAY)
+    check(f"planted: an edge ticket held back at depth small is not counted as missing (got {out['missing_ticket_first']})",
+          "slice.task-edge" not in out["missing_ticket_first"])
+
+
 def test_count_unknown():
     root, _ = make_repo()
     cu = _load("doctor_prd_count_unknown", os.path.join(HERE, "count_unknown.py"))

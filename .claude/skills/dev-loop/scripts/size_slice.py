@@ -115,7 +115,7 @@ def gap_rows_for_slice(gaps_path, slice_id):
                 rows.append(v)
             elif isinstance(v, list):
                 rows.extend(v)
-    return levels.slice_rows([r for r in rows if isinstance(r, dict) and r.get("status") == "confirmed"], slice_id)
+    return levels.slice_rows([r for r in rows if isinstance(r, dict)], slice_id, ("confirmed",))
 
 
 def chg_text(chg_path):

@@ -53,9 +53,9 @@ def slices_from_module(work, module):
 
 def slices_from_ids(work, slice_ids):
     out = {}
-    all_rows = common.gaps_rows(work)
+    all_rows = common.gaps_rows(work, None)
     for sid in slice_ids:
-        rows = common.levels.slice_rows(all_rows, sid)
+        rows = common.levels.slice_rows(all_rows, sid, ("confirmed",))
         if not rows:
             sys.exit(f"no confirmed gaps for slice {sid!r} in {work}/gaps/gaps.json")
         out[sid] = rows

@@ -13,7 +13,10 @@ It never hand-edits `gaps.json`: like every other scan-gaps write, it changes th
 
 issues.json: the same rows `reconcile.py` reads: the tickets as the tracker's list tool
 returns them (`list_issues` with field customFields), each with a `key`, a `status` name and
-its Book id custom field.
+its Book id custom field. A Done ticket also needs `doneAt`, the ISO time it last reached Done.
+The list tool does not return it: run once, read `issue_history` for each ticket in
+`needs_done_time`, add `doneAt` to issues.json, and run again. A first run lists only Done
+tickets that have open rows, so it saves reading every ticket's history.
 
 Rules, each with its own planted-fault test in `test_lead_loop.py`:
 - **Never closes a row whose ticket is not Done.** An issue whose status is anything else is
@@ -24,9 +27,15 @@ Rules, each with its own planted-fault test in `test_lead_loop.py`:
 - **A Done ticket with no gap row at all** (not even a dropped one — a ticket closed by hand,
   with no code change behind it) is never silently treated as closed: it is listed in
   `no_gap_rows`, the exact drift case lead-loop.md's stage 4 was built for.
+- **Never closes a row newer than the ticket's Done time.** A ticket can only have fixed a row
+  that existed when it reached Done. A row first committed after that, or not committed yet,
+  stays open and is listed in `newer_than_done`; reconcile lists it as needing its own ticket.
+- **Never guesses a Done time.** A Done ticket with open rows and no `doneAt` closes nothing and
+  is listed in `needs_done_time`.
 
 Prints one JSON report: `{closed: [...], already_closed: [...], skipped_not_done: [...],
-no_gap_rows: [...]}`. Exit 0 always — a locked-out slice is a report, never a crash.
+no_gap_rows: [...], newer_than_done: [...], needs_done_time: [...], missing_owner: [...]}`.
+Exit 0 always — a locked-out slice is a report, never a crash.
 """
 import argparse
 import glob
@@ -114,7 +123,8 @@ def run(work, atlas_issues, date):
     all_rows = common.all_gaps_rows(work)
 
     closed, already_closed, skipped_not_done, no_gap_rows = [], [], [], []
-    missing_owner_report = []
+    missing_owner_report, newer_than_done, needs_done_time = [], [], []
+    filed = {common.ticket_book_id(i) for i in atlas_issues}
 
     for issue in atlas_issues:
         bid = common.ticket_book_id(issue)
@@ -128,7 +138,7 @@ def run(work, atlas_issues, date):
             skipped_not_done.append(key)
             continue
 
-        rows = common.slice_rows(all_rows, sid)
+        rows = common.filed_rows(all_rows, sid, filed)
         if not rows:
             no_gap_rows.append(key)
             continue
@@ -143,6 +153,14 @@ def run(work, atlas_issues, date):
             # or fixed by an earlier, different ticket) is never reopened or reclaimed here --
             # close-done only ever adds "fixed", it never removes one.
 
+        done_at = common.done_time(issue)
+        if to_close and not done_at:
+            needs_done_time.append(key)
+            continue
+        newer = [rid for rid in to_close if common.is_newer_than_done(work, rid, done_at)]
+        newer_than_done.extend({"slice": sid, "key": key, "row": rid} for rid in newer)
+        to_close = [rid for rid in to_close if rid not in newer]
+
         if to_close:
             changed, missing_owner = close_rows(gaps_dir, to_close, key, date)
             closed.extend({"slice": sid, "key": key, "row": rid} for rid in changed)
@@ -156,6 +174,8 @@ def run(work, atlas_issues, date):
         "already_closed": already_closed,
         "skipped_not_done": skipped_not_done,
         "no_gap_rows": no_gap_rows,
+        "newer_than_done": newer_than_done,
+        "needs_done_time": needs_done_time,
         "missing_owner": missing_owner_report,
     }
 

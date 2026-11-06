@@ -105,29 +105,48 @@ def gap_level(row):
     return "main"
 
 
-def ticket_slices(rows):
-    """{ticket slice id: rows}. A slice with rows of both levels becomes two tickets: the slice id for
-    its main rows, and '<slice id>-edge' for its edge rows. A slice with one level keeps its id."""
+def is_fixed_drop(row):
+    """True for a dropped row that was real gap work and is now closed, by close_done.py
+    (`fixed: <ticket> (<date>)`) or by write-back (`fixed: <proof id> (<chg id>)`). False for a row
+    scan-gaps dropped as never a real gap (`same as <other row>` and the like)."""
+    return row.get("status") == "dropped" and (row.get("reason") or "").startswith("fixed:")
+
+
+def is_real_gap(row):
+    """True for a row that is gap work or was: still confirmed, or closed as fixed."""
+    return row.get("status") == "confirmed" or is_fixed_drop(row)
+
+
+def ticket_slices(rows, statuses=None):
+    """{ticket slice id: rows}. A slice whose real rows hold both levels becomes two tickets: the slice
+    id for its main rows, and '<slice id>-edge' for its edge rows. Any other slice keeps its id.
+    Pass every row of a slice, whatever its status, so a row closing never moves another row to a
+    different ticket. `statuses` then keeps only those rows, and leaves out a ticket with none."""
     by_slice = {}
     for r in rows:
         by_slice.setdefault(r.get("slice"), []).append(r)
     out = {}
     for sid, mine in by_slice.items():
-        main = [r for r in mine if gap_level(r) == "main"]
-        edge = [r for r in mine if gap_level(r) == "edge"]
-        if main and edge:
-            out[sid], out[sid + EDGE_TICKET] = main, edge
+        if {gap_level(r) for r in mine if is_real_gap(r)} == set(LEVELS):
+            out[sid] = [r for r in mine if gap_level(r) == "main"]
+            out[sid + EDGE_TICKET] = [r for r in mine if gap_level(r) == "edge"]
         else:
             out[sid] = mine
-    return out
+    if statuses is None:
+        return out
+    kept = {t: [r for r in mine if r.get("status") in statuses] for t, mine in out.items()}
+    return {t: mine for t, mine in kept.items() if mine}
 
 
-def slice_rows(rows, slice_id):
-    """The gap rows one ticket's slice id holds (see ticket_slices)."""
-    if any(r.get("slice") == slice_id for r in rows):
-        return ticket_slices([r for r in rows if r.get("slice") == slice_id]).get(slice_id, [])
-    base = slice_id[: -len(EDGE_TICKET)] if slice_id.endswith(EDGE_TICKET) else slice_id
-    return ticket_slices([r for r in rows if r.get("slice") == base]).get(slice_id, [])
+def slice_rows(rows, slice_id, statuses=None):
+    """The gap rows one ticket's slice id holds (see ticket_slices, and pass every row, as there).
+    '<slice id>-edge' always holds that slice's edge rows, so a ticket already filed keeps them."""
+    if not any(r.get("slice") == slice_id for r in rows) and slice_id.endswith(EDGE_TICKET):
+        base = slice_id[: -len(EDGE_TICKET)]
+        held = [r for r in rows if r.get("slice") == base and gap_level(r) == "edge"]
+    else:
+        held = ticket_slices([r for r in rows if r.get("slice") == slice_id]).get(slice_id, [])
+    return [r for r in held if statuses is None or r.get("status") in statuses]
 
 
 def ticket_level(slice_id, rows):

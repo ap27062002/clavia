@@ -1,7 +1,7 @@
 [
   {"key": "TB-900", "title": "[module.widget] widget", "status": "In Dev", "customFields": {"Book id": "module.widget"}},
-  {"key": "TB-901", "title": "[slice.widget-delete] widget delete", "status": "Done", "customFields": {"Book id": "slice.widget-delete"}},
-  {"key": "TB-903", "title": "[slice.widget-archive] widget archive", "status": "Done", "customFields": {"Book id": "slice.widget-archive"}},
+  {"key": "TB-901", "doneAt": "2026-10-18T10:00:00Z", "title": "[slice.widget-delete] widget delete", "status": "Done", "customFields": {"Book id": "slice.widget-delete"}},
+  {"key": "TB-903", "doneAt": "2026-10-18T10:00:00Z", "title": "[slice.widget-archive] widget archive", "status": "Done", "customFields": {"Book id": "slice.widget-archive"}},
   {"key": "TB-904", "title": "[slice.widget-export] widget export", "status": "In Dev", "customFields": {"Book id": "slice.widget-export"}},
-  {"key": "TB-905", "title": "[slice.widget-rename] widget rename", "status": "Done", "customFields": {"Book id": "slice.widget-rename"}}
+  {"key": "TB-905", "doneAt": "2026-10-18T10:00:00Z", "title": "[slice.widget-rename] widget rename", "status": "Done", "customFields": {"Book id": "slice.widget-rename"}}
 ]

@@ -22,8 +22,8 @@ In three sentences:
 ## Job
 
 Keep `<book>/`, `<work>/gaps/gaps.json` and Atlas saying the same thing about every slice, for
-one module (`--module`) or every module (nightly), with no person reading three files by hand
-to check.
+one feature (`--feature`), one module (`--module`) or every feature (nightly), with no person reading
+three files by hand to check.
 
 ## Stages, in order
 
@@ -31,7 +31,7 @@ to check.
 |---|---|---|---|
 | 0 | after merge | `scripts/after_merge.py` (`--mode now` only) | **new** |
 | 1 | rescan | `scan-gaps` (`../scan-gaps/scripts/find.py`, `join.py`, `check.py`) | reused, unchanged |
-| 2 | sync | `../dev-loop/scripts/sync_atlas.py plan` (and `plan --update` for old tickets) | reused; the only ticket loader |
+| 2 | sync | `../dev-loop/scripts/sync_atlas.py plan-feature` (or `plan`, the older shape by module) | reused; the only ticket loader |
 | 3 | reconcile | `scripts/reconcile.py` | **new** |
 | 4 | close-done | `scripts/close_done.py` | **new** |
 | 5 | dispatch | `scripts/dispatch.py` | **new**, thin |
@@ -84,17 +84,23 @@ the report — it never fails the whole run over a sibling skill that is still i
 
 ### Stage 3 — reconcile
 
-`python3 <plugin>/skills/lead-loop/scripts/reconcile.py --work <work> --module <name> --atlas-issues issues.json
-[--book-slices <book>/generated/slices.md] [--book <book>/] [--check-report check.json]`. Builds one
-row per slice (a `<slice>-edge` ticket is matched to its slice's edge rows): the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
+`python3 <plugin>/skills/lead-loop/scripts/reconcile.py --work <work> --feature <feat.x> --atlas-issues issues.json
+--book <book>/ [--book-slices <book>/generated/slices.md] [--check-report check.json]`, with the tickets under
+that feature in `issues.json`. For tickets filed by module, pass `--module <name>` and the tickets under its parent.
+Use the shape stage 2 filed in: both ask filing's own code which slices belong to the run. Builds one
+row per ticket (write-prd `levels.ticket_slices`, the same answer filing reads; a `<slice>-edge` ticket is matched to its slice's edge rows): the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
 status (`unchecked` when none matches), and the book's own slice row (`unchecked` when
 `slices.md` has no row for it yet — true for most slices before write-back has run on them). Reports, never writes:
-- `missing_in_atlas` — a slice with a confirmed gap row but no matching Atlas issue. A slice whose rows are all dropped (fixed, or rejected by scan-gaps) is not listed.
+- `missing_in_atlas` — a ticket filing would make from the confirmed rows, with no matching Atlas issue. A slice whose rows are all dropped (fixed, or rejected by scan-gaps) is not listed. Without `--book` depth is not known, so every edge ticket counts as open, the same as filing without it.
+- `not_filed_yet` (with `--book`) — a ticket with no Atlas issue that filing holds back on purpose: `later` (an edge ticket whose feature is still at depth small) or `too big` (split it in the book first).
+- `needs_own_ticket` — an open row first committed after its ticket reached Done (the ticket's `doneAt`, stage 4), so that ticket did not fix it. Give the row a new slice id in the `done/<part>.json` that holds it, run `join.py`, and sync again. With no `doneAt` the row stays `status_drift`.
 - `ticket_no_gap_row` — an Atlas issue whose `book_id` names a slice with zero gap rows ever,
   not even a dropped one (a ticket closed by hand, with no code change behind it).
 - `status_drift` — the gap row and the Atlas ticket disagree, most importantly *Atlas says
   Done, the gap row is still open* (the exact case stage 4 exists to fix), and the opposite
   (the gap is closed, Atlas never reached Done — someone fixed the gap outside the line).
+  An open plain ticket with closed main rows, open edge rows and no edge ticket is not drift:
+  older filing put edge rows on the plain ticket, and nothing here tells the two apart.
 - `ticket_text_drift` (with `--book`, and only for an issue whose `description` is given) — a
   ticket's own frozen text falling behind the book it was filed from: a rule id it
   cites that the book now carries only in a page's `old_ids:` (reported with that page's live
@@ -113,7 +119,9 @@ straight (the book rules "one fact, one home") — never a second way of detecti
 
 ### Stage 4 — close-done
 
-`python3 <plugin>/skills/lead-loop/scripts/close_done.py --work <work> --atlas-issues issues.json --date <today>`. For every
+`python3 <plugin>/skills/lead-loop/scripts/close_done.py --work <work> --atlas-issues issues.json --date <today>`. Run it
+once, read `issue_history` for each ticket it lists in `needs_done_time`, add that ticket's last move to Done to
+`issues.json` as `doneAt` (an ISO time), and run it again. For every
 issue whose status is Done: marks the `confirmed` gap rows its ticket holds `dropped` (a slice's main
 rows, or its edge rows for a `<slice>-edge` ticket, write-prd `levels.slice_rows`), with reason
 `fixed: <ticket key> (<date>)`, through the `done/<part>.json` file that owns each row, then
@@ -121,6 +129,8 @@ reruns `scan-gaps`'s own `join.py` to rebuild `gaps.json`/`gaps.md` — never a 
 `gaps.json` itself (the book rules: "nothing edits gaps.json by hand").
 
 - **Never closes a row whose ticket is not Done.** Reported in `skipped_not_done`.
+- **Never closes a row newer than the ticket's Done time.** A row first committed after `doneAt`, or not committed yet, stays open and is reported in `newer_than_done`. The ticket cannot have fixed it.
+- **Never guesses a Done time.** A Done ticket with open rows and no `doneAt` closes nothing and is reported in `needs_done_time`.
 - **Idempotent.** A row already closed by this ticket is reported in `already_closed`, not
   re-closed, and a second run of the same input changes nothing.
 - **A Done ticket with no gap row at all** is reported in `no_gap_rows`, never silently

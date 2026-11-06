@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Stage 3 of lead-loop: reconcile. Compares three copies of the same fact for every slice —
 the book's own slice ids (from the book's `slices.md`, once write-back has added one), the gap
-rows in `<work>/gaps/gaps.json`, and the Atlas sub-issues for a module — and reports where
+rows in `<work>/gaps/gaps.json`, and the Atlas tickets of one feature or module — and reports where
 they disagree. It never picks a winner and never writes a file (same rule as other reconcile loops).
 
 Atlas is given as a small JSON file an agent fetched (`list_issues`), never read live by
 this script, so a run is fully testable offline.
 
-    python3 reconcile.py --work <work> --module <name> --atlas-issues issues.json \
-        [--book-slices <book>/generated/slices.md] [--out drift.json]
+    python3 reconcile.py --work <work> (--feature <feat.x> | --module <name>) --atlas-issues issues.json \
+        [--book-slices <book>/generated/slices.md] [--book <book>] [--out drift.json]
+
+Use the shape the tickets were filed in: `--feature` for `sync_atlas.py plan-feature`, `--module`
+for `sync_atlas.py plan`. Both ask filing's own code which slices and tickets belong to the run, so
+a slice filed under another feature is never reported as missing from this one.
 
 issues.json: the tickets as the tracker's list tool returns them (`list_issues` with field
 customFields): `{"key": "TB-901", "title": "...", "status": "Done", "customFields": {"Book id":
@@ -20,9 +24,17 @@ difference" rule as everything else this script cannot read.
 Prints one JSON report to stdout (and to --out, if given):
     {
       "module": "...",
-      "missing_in_atlas":   [slice ids with a confirmed (open) gap row and no matching
-                              Atlas issue -- load candidates; a slice whose rows are all
-                              dropped is never listed],
+      "feature": "...",
+      "missing_in_atlas":   [ticket slice ids that filing would make from the confirmed rows and
+                              no Atlas issue matches -- load candidates; a slice whose rows are
+                              all dropped is never listed. Without --book, depth is not known, so
+                              every edge ticket counts as open, the same as filing without it],
+      "not_filed_yet":      [with --book: ticket slice ids with no Atlas issue that filing holds
+                              back on purpose, each with why: "later" (edge, its feature still at
+                              depth small) or "too big" (split it in the book first)],
+      "needs_own_ticket":   [{"row", "slice", "atlas_key"}: an open row first committed after its
+                              ticket reached Done, so that ticket did not fix it. Needs the
+                              ticket's `doneAt` and --work; with no `doneAt` it stays status_drift],
       "rows_with_no_slice": [gap row ids with no slice id: they belong to no slice, so they
                               are listed here and never counted as a slice in `rows`],
       "ticket_no_gap_row":  [Atlas issue keys whose book_id names a slice with no real gap
@@ -96,15 +108,6 @@ def book_slice_statuses(path):
     return out
 
 
-def is_fixed_drop(row):
-    """True for a dropped row that was once real, confirmed gap work and is now closed --
-    either by close_done.py (`fixed: <ticket> (<date>)`) or by write-back's own path
-    (`fixed: <proof id> (<chg id>)`, see write-back/SKILL.md). False for a row scan-gaps
-    itself dropped as never a real gap (`same as <other row>`, "code does what the target
-    says", etc.) -- those never were gap work, and must never be treated as closed work."""
-    return row.get("status") == "dropped" and row.get("reason", "").startswith("fixed:")
-
-
 def gaps_status_of(rows):
     """One slice's gap rows -> 'open' (at least one still confirmed), 'closed' (every row
     that was ever real gap work is now fixed-closed), 'rejected' (every row scan-gaps itself
@@ -122,7 +125,7 @@ def gaps_status_of(rows):
         return "no-rows"
     if any(r.get("status") == "confirmed" for r in rows):
         return "open"
-    if any(is_fixed_drop(r) for r in rows):
+    if any(common.levels.is_fixed_drop(r) for r in rows):
         return "closed"
     return "rejected"
 
@@ -285,8 +288,35 @@ def blocking_report(check_report_path, book=None):
     return {"checked": True, "blocking_count": data.get("blocking_count", len(items)), "items": items}
 
 
-def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
+def slices_in_scope(rows, module, feature):
+    """The slice ids a run covers, chosen the way filing chooses them for that shape."""
+    if feature:
+        return common.slices_on_feature(rows, feature)
+    if module:
+        return {r["slice"] for r in rows if r.get("slice") and common.module_of(r.get("book_id", "")) == module}
+    return {r["slice"] for r in rows if r.get("slice")}
+
+
+def tickets_to_file(rows, module, feature, book):
+    """Filing's own answer for this run: slices_for's result for the confirmed rows in scope."""
+    confirmed = [r for r in rows if r.get("status") == "confirmed" and r.get("slice")]
+    mine = slices_in_scope(confirmed, module, feature)
+    grouped = common.levels.ticket_slices([r for r in rows if r.get("slice") in mine], ("confirmed",))
+    return common.slices_for.to_result(module or feature, grouped, book)
+
+
+def holds_edge_rows_from_older_filing(rows, ticket_id, filed):
+    """True when an open plain ticket may hold the slice's edge rows: its main rows are closed, its edge
+    rows are open, and no edge ticket is on file. Filing used to put them there, so the plain ticket
+    reads as a main ticket with a closed row only once an edge ticket exists. Until then, not drift."""
+    edge_id = ticket_id + common.levels.EDGE_TICKET
+    return edge_id not in filed and bool(common.slice_rows(rows, edge_id, ("confirmed",)))
+
+
+def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None, feature=None, work=None):
     gaps_by_slice = common.rows_by_slice(gaps_all_rows)
+    filing = tickets_to_file(gaps_all_rows, module, feature, book)
+    to_file = [s["slice"] for s in filing["slices"]]
 
     atlas_by_slice = {}
     for issue in atlas_issues:
@@ -295,37 +325,38 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
         if sid:
             atlas_by_slice.setdefault(sid, []).append(issue)
 
-    # A slice still needs a ticket only when gaps_status_of says 'open'. 'closed' work is
-    # done (no sync will make a ticket for it), 'rejected' (every row a scan-gaps candidate it
-    # dropped itself, never confirmed) and 'no-rows' are not work at all. reconcile keeps them
-    # apart (see gaps_status_of's own docstring for the real run this fixes).
+    # 'closed' work is done (no sync will make a ticket for it), 'rejected' (every row a
+    # scan-gaps candidate it dropped itself, never confirmed) and 'no-rows' are not work at all.
+    # reconcile keeps them apart (see gaps_status_of's own docstring for the real run this fixes).
     real_work_slices = {sid for sid, rs in gaps_by_slice.items() if gaps_status_of(rs) in ("open", "closed")}
     rejected_slices = {sid for sid, rs in gaps_by_slice.items() if gaps_status_of(rs) == "rejected"}
 
     # rejected_slices are kept in the universe (so a person can see "this was considered and
     # rejected, not forgotten"), but never counted in missing_in_atlas, ticket_no_gap_row or
     # status_drift below -- see gaps_status_of's own docstring for the real bug this fixes.
-    all_slice_ids = real_work_slices | rejected_slices | set(atlas_by_slice) | set(book_slices)
-    if module:
+    all_slice_ids = real_work_slices | rejected_slices | set(atlas_by_slice) | set(book_slices) | set(to_file)
+    if module or feature:
         # A slice's module comes from its gap rows' own book_id (the dotted thing name,
         # e.g. "form-fill.x" -> module "form-fill"), never from a string match on the slice
         # id itself: "slice.form-fill-x" and "slice.form-rename" both start with
-        # "slice.form-", but form-fill is its own module. A slice with zero gap rows (the
-        # ticket_no_gap_row case) has no book_id to read -- it is kept only when the atlas
-        # issue list itself was already scoped to this module (the normal case: the caller
-        # fetched the module's own parent's children), so it still shows up as a finding
-        # rather than silently vanishing.
-        in_module = {sid for sid in (real_work_slices | rejected_slices)
-                     if any(common.module_of(r.get("book_id", "")) == module for r in gaps_by_slice[sid])}
-        all_slice_ids = {s for s in all_slice_ids if s in in_module or s not in gaps_by_slice}
+        # "slice.form-", but form-fill is its own module. A ticket with zero gap rows (the
+        # ticket_no_gap_row case) has nothing to place it by -- it is kept only when the atlas
+        # issue list itself was already scoped to this run (the normal case: the caller fetched
+        # the tickets under the feature or the module's parent), so it still shows up as a
+        # finding rather than silently vanishing.
+        mine = slices_in_scope(gaps_all_rows, module, feature)
+        edge = common.levels.EDGE_TICKET
+        all_slice_ids = {s for s in all_slice_ids
+                         if s in mine or s.removesuffix(edge) in mine or not common.slice_rows(gaps_all_rows, s)}
 
     rows = []
-    missing_in_atlas = []
+    missing_in_atlas = sorted(t for t in to_file if t not in atlas_by_slice)
     ticket_no_gap_row = []
     status_drift = []
+    needs_own_ticket = []
 
     for sid in sorted(all_slice_ids):
-        gap_rows = common.slice_rows(gaps_all_rows, sid)
+        gap_rows = common.filed_rows(gaps_all_rows, sid, atlas_by_slice)
         g_status = gaps_status_of(gap_rows)
         issues = atlas_by_slice.get(sid, [])
         book_status = book_slices.get(sid, "unchecked")
@@ -333,8 +364,6 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
         if not issues:
             atlas_status = "unchecked"
             atlas_key = None
-            if g_status == "open":
-                missing_in_atlas.append(sid)
         else:
             # one slice should map to exactly one live issue; sync_atlas.py's own sync is what
             # keeps that true -- reconcile only reports when it is not, never merges them.
@@ -346,13 +375,18 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
 
         rule = None
         if issues and g_status in ("open", "closed"):
-            if atlas_status == "done" and g_status == "open":
+            done_at = common.done_time(issues[0]) if atlas_status == "done" and work else None
+            open_rows = [r["id"] for r in gap_rows if r.get("status") == "confirmed"]
+            newer = [rid for rid in open_rows if done_at and common.is_newer_than_done(work, rid, done_at)]
+            needs_own_ticket.extend({"row": rid, "slice": sid, "atlas_key": atlas_key} for rid in newer)
+            if atlas_status == "done" and g_status == "open" and open_rows != newer:
                 rule = "atlas says Done, the gap row is still open"
                 status_drift.append({
                     "slice": sid, "atlas_key": atlas_key, "atlas_status": atlas_status,
                     "gaps_status": g_status, "rule": rule,
                 })
-            elif atlas_status != "done" and g_status == "closed":
+            elif (atlas_status != "done" and g_status == "closed"
+                  and not holds_edge_rows_from_older_filing(gaps_all_rows, sid, atlas_by_slice)):
                 rule = "the gap row is closed, Atlas has not reached Done"
                 status_drift.append({
                     "slice": sid, "atlas_key": atlas_key, "atlas_status": atlas_status,
@@ -376,11 +410,16 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
                 ticket_text_drift.append({"atlas_key": issue.get("key"), **drift})
 
     rows_with_no_slice = sorted(r["id"] for r in gaps_all_rows if not r.get("slice")
-                                and (not module or common.module_of(r.get("book_id", "")) == module))
+                                and (not module or common.module_of(r.get("book_id", "")) == module)
+                                and (not feature or common.fix_group_common.feature_page(r.get("feature")) == feature))
     return {
         "module": module,
+        "feature": feature,
         "rows_with_no_slice": rows_with_no_slice,
         "missing_in_atlas": missing_in_atlas,
+        "not_filed_yet": [{"slice": t, "why": "later"} for t in filing["later"] if t not in atlas_by_slice]
+                         + [{"slice": t["slice"], "why": "too big"} for t in filing["too_big"] if t["slice"] not in atlas_by_slice],
+        "needs_own_ticket": needs_own_ticket,
         "ticket_no_gap_row": ticket_no_gap_row,
         "status_drift": status_drift,
         "rows": rows,
@@ -391,7 +430,9 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", required=True)
-    ap.add_argument("--module")
+    shape = ap.add_mutually_exclusive_group()
+    shape.add_argument("--module", help="tickets filed by `sync_atlas.py plan`")
+    shape.add_argument("--feature", help="tickets filed by `sync_atlas.py plan-feature`")
     ap.add_argument("--atlas-issues", required=True)
     ap.add_argument("--book-slices")
     ap.add_argument("--book", help="the book folder (`folders.book`) -- enables ticket_text_drift (#795): "
@@ -407,7 +448,8 @@ def main():
     atlas_issues = common.read_json(args.atlas_issues)
     book_slices = book_slice_statuses(args.book_slices)
 
-    report = build_report(args.module, gaps_all, atlas_issues, book_slices, book=args.book)
+    report = build_report(args.module, gaps_all, atlas_issues, book_slices, book=args.book, feature=args.feature,
+                          work=args.work)
     if args.check_report:
         report["blocking_check"] = blocking_report(args.check_report, book=args.book)
     text = json.dumps(report, indent=2)

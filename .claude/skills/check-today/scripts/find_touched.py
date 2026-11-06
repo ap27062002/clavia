@@ -31,8 +31,7 @@ SKIP_DIRS = "node_modules,dist,build,docs,records,plans,specs,notes,fixtures,__t
 
 def seeds_from_gaps(path, slice_id):
     data = load_json(path)
-    confirmed = [r for r in data.get("rows", []) if r.get("status") == "confirmed" and r.get("book_id")]
-    return [r["book_id"] for r in levels.slice_rows(confirmed, slice_id)]
+    return [r["book_id"] for r in levels.slice_rows(data.get("rows", []), slice_id, ("confirmed",)) if r.get("book_id")]
 
 
 class Finder:

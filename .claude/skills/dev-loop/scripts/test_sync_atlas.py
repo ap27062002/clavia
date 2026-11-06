@@ -203,6 +203,29 @@ def main():
               [s["slice"] for s in small["slices"]] == ["slice.widget-move"] and small["later"] == ["slice.widget-move-edge"])
     check("a slice whose rows are all one level keeps its own id, so no old ticket is left behind",
           set(common.levels.ticket_slices([move_edge])) == {"slice.widget-move"})
+    fixed_main = dict(move_main, status="dropped", reason="fixed: TB-1 (2026-11-01)")
+    rejected_main = dict(move_main, status="dropped", reason="same as rule-differs:widget.x")
+    check("planted: after a main row closes as fixed, the edge row keeps its edge ticket, so it never lands on the Done main ticket",
+          {k: [r["id"] for r in v] for k, v in common.levels.ticket_slices([fixed_main, move_edge], ("confirmed",)).items()}
+          == {"slice.widget-move-edge": [move_edge["id"]]})
+    check("planted: an edge ticket still finds its open row after the main row closes",
+          common.levels.slice_rows([fixed_main, move_edge], "slice.widget-move-edge", ("confirmed",)) == [move_edge]
+          and common.levels.slice_rows([fixed_main, move_edge], "slice.widget-move", ("confirmed",)) == [])
+    check("planted: a main row dropped as never real has no say, so the edge row keeps the plain id",
+          set(common.levels.ticket_slices([rejected_main, move_edge], ("confirmed",))) == {"slice.widget-move"})
+    check("planted: an edge ticket already filed still holds the edge row after the main row is dropped as never real",
+          common.levels.slice_rows([rejected_main, move_edge], "slice.widget-move-edge") == [move_edge])
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "gaps"))
+        with open(os.path.join(td, "gaps", "gaps.json"), "w") as fh:
+            json.dump({"rows": [dict(fixed_main, feature="feat.widgets.scope.move"), move_edge]}, fh)
+        check("planted: filing by feature gives the open edge row its edge ticket after the main row closes",
+              set(common.slices_in_feature(td, "feat.widgets")) == {"slice.widget-move-edge"})
+        check("planted: filing by module gives the open edge row its edge ticket after the main row closes",
+              set(common.slices_in_module(td, "widget")) == {"slice.widget-move-edge"})
+        check("planted: slices_for finds an edge ticket's open row after the main row closes",
+              [r["id"] for r in slices_for.slices_from_ids(td, ["slice.widget-move-edge"])["slice.widget-move-edge"]]
+              == [move_edge["id"]])
     rule_edge = dict(move_main, id="rule-differs:widget.move.r.limit", book_id="widget.move.r.limit", level="edge")
     check("a plain rule row that scan-gaps gave its rule's level edge goes to the edge ticket",
           {k: [r["id"] for r in v] for k, v in common.levels.ticket_slices([move_main, rule_edge]).items()}

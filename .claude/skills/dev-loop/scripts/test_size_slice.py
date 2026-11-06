@@ -55,6 +55,10 @@ def one_gap(slug, severity="normal", status="confirmed", kind="rule-differs", au
 
 def main():
     fails = []
+    fixed_main = dict(one_gap("slice.task-move", status="dropped"), level="main", reason="fixed: TB-1 (2026-11-01)")
+    _, _, edge_err = run("slice.task-move-edge", {"rows": [fixed_main, dict(one_gap("slice.task-move"), level="edge")]})
+    if "1 confirmed gap row" not in edge_err:
+        fails.append(f"planted: an edge ticket still finds its open row after the main row closes (got {edge_err})")
 
     def check(name, cond):
         if not cond:

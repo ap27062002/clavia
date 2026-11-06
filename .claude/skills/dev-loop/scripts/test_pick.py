@@ -483,6 +483,18 @@ def main():
     ok("a ticket with zero gap rows for its slice is reported, never silently skipped",
        not groups3 and ungrouped3 == [{"ticket": "W-EMPTY", "reason": "no confirmed gap rows found for slice slice.nothing-here"}])
 
+    # ---------------------------------------------------------- an edge ticket after its main row closed
+    work_edge = gaps_dir_with([
+        dict(gap("slice.widget-move", "widget.save.r.keep-name"), level="main", status="dropped",
+             reason="fixed: W-1 (2026-11-01)"),
+        dict(gap("slice.widget-move", "widget.delete.r.confirm"), level="edge"),
+    ])
+    _, ungrouped_edge = pick.build_batch(
+        [{"ticket": "W-EDGE", "slice": "slice.widget-move-edge"}], work_edge, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",))
+    ok(f"planted: an edge ticket still finds its open row after the main row closes (got {ungrouped_edge})",
+       not any("gap rows found" in u["reason"] for u in ungrouped_edge))
+
     # ---------------------------------------------------------------- fix 9 (BLOCKING): a
     # missing-action row never lands in the UI group, and a be: ENTITY_TYPE row that names no
     # automation lands in its own object group instead of staying unplaced
