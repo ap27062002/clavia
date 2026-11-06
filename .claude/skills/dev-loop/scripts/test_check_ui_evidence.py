@@ -22,9 +22,17 @@ STORED = ROW.format(pid="proof.untag-stored", proves="label.delete.r.untag", sta
                     expected="stored: 0 task rows name Urgent; fail if: T3 loses Later")
 EVIDENCE_HEAD = "| row | address | expected | seen | result | attachment |\n|---|---|---|---|---|---|\n"
 GOOD_RUN = "| proof.untag | http://localhost:5173/labels | no Urgent tag | the board shows T1 and T2 with no Urgent tag | pass | atlas:1 |\n"
+STATE_HEAD = "\n## States\n\n| state | what | first | second | seen | result |\n|---|---|---|---|---|---|\n"
+NO_SELECTOR = "| selector | none: the labels page has no switcher | - | - | - | - |\n"
+NO_FIRST_USE = "| first use | none: the change reads no key that can be empty | - | - | - | - |\n"
+SWITCHED = "| selector | board switcher | Home board | Work board | the list held only Work labels after the switch | pass |\n"
+NEVER_SWITCHED = "| selector | board switcher | Home board | - | the list held Home labels | pass |\n"
+SAME_VALUE = "| selector | board switcher | Home board | home board | the list held Home labels | pass |\n"
+FIRST_COMMENT = "| first use | task id in the cancel guard | first comment, no id yet | second comment, id set | both comments saved | pass |\n"
+LATER_ONLY = "| first use | task id in the cancel guard | - | second comment, id set | the second comment saved | pass |\n"
 
 
-def run(rows, evidence=None, *extra):
+def run(rows, evidence=None, *extra, states=NO_SELECTOR + NO_FIRST_USE):
     root = tempfile.mkdtemp(prefix="ui-evidence-test-")
     book = os.path.join(root, "book")
     shutil.copytree(SAMPLE_BOOK, book)
@@ -37,7 +45,7 @@ def run(rows, evidence=None, *extra):
         "---\nslice: slice.label-delete\n---\n```change\nid: chg.2026-11-03.label-delete\n"
         "added: []\nchanged: [label.delete.r.untag]\nremoved: []\ndecisions: []\n```\n")
     if evidence is not None:
-        open(os.path.join(sdir, "evidence.md"), "w").write("## Screen\n\n" + evidence)
+        open(os.path.join(sdir, "evidence.md"), "w").write("## Screen\n\n" + evidence + (STATE_HEAD + states if states else ""))
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         code = check_ui_evidence.main(["--book", book, "--slice-dir", sdir, *extra])
@@ -98,4 +106,54 @@ code, out = run([STORED], None, "--before-build")
 assert code == 0, out
 print("ok    before the build, agreed rows pass for a ticket with no screen, and no evidence.md is needed")
 
+# #125: a page has a switcher, and a read wired to a fixed value passes every run that never moves it.
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=None)
+assert code == 1 and "selector: evidence.md's state table has no row" in out and "first use: evidence.md's state table has no row" in out, out
+print("ok    planted: evidence with no state table fails, naming both states")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NEVER_SWITCHED + NO_FIRST_USE)
+assert code == 1 and "selector board switcher: only one run recorded; switch it" in out, out
+print("ok    planted: a page with a switcher, tested on one value, fails")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=SAME_VALUE + NO_FIRST_USE)
+assert code == 1 and "selector board switcher: only one run recorded" in out, out
+print("ok    planted: the same value written twice is not a switch")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=SWITCHED + NO_FIRST_USE)
+assert code == 0, out
+print("ok    a switcher moved to a second value and checked again passes")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=SWITCHED.replace("| pass |", "| fail |") + NO_FIRST_USE)
+assert code == 1 and "selector board switcher: did not pass" in out, out
+print("ok    planted: a read that did not follow the switch fails the check")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=SWITCHED.replace("the list held only Work labels after the switch", "") + NO_FIRST_USE)
+assert code == 1 and "selector board switcher: evidence.md records nothing seen" in out, out
+print("ok    planted: a switch with no text seen fails")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states="| selector | none: | - | - | - | - |\n" + NO_FIRST_USE)
+assert code == 1 and "selector: `none:` needs its reason" in out, out
+print("ok    planted: `none:` with no reason fails")
+
+# #111: a guard that needs a non-empty id, tested only on a later message, never met the first one.
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + LATER_ONLY)
+assert code == 1 and "first use task id in the cancel guard: only one run recorded; run it once before the key exists" in out, out
+print("ok    planted: a guard on an id, tested only on a later message, is reported as missing its first case")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_COMMENT)
+assert code == 0, out
+print("ok    a guard run once before the key exists and once after passes")
+
 print("all check_ui_evidence tests passed")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, "--done", states=None)
+assert code == 0 and "no state table" in out, out
+print("ok    planted: the re-check of a ticket that closed before the state table passes, and says so")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("http://localhost:5173/labels", ""), "--done", states=None)
+assert code == 1 and "records no address" in out, out
+print("ok    the re-check still checks the rest of the old evidence")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, "--done", states="| selector | workspace | Europe | Europe | seen | pass |\n")
+assert code == 1 and "only one run recorded" in out, out
+print("ok    the re-check still checks a state table that is there")

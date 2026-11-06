@@ -845,6 +845,41 @@ class Finder:
                          feature=self.feature_of(first),
                          rid=f"{kind}:{sid}{NOT_OK_SUFFIX}"))
 
+    def screen_places(self):
+        """Two rows per screen (#182, #107): where it and its controls sit, and how each record it
+        names opens. The book said what each action does and that a name is right. Nothing compared
+        where the code puts things, so loose buttons passed a book with one menu, and a name with no
+        link passed too. A script cannot see a screen, so each row holds the book's words for the
+        confirmer. The `where` cells are the one home for a place, so their row is always listed,
+        less any cell that waits on a question. A how-records-open case that says n/a, or names a
+        question or an open rule, has no target."""
+        for sid, s in sorted(self.T["screens"].items()):
+            controls = {c: v for c, v in sorted(self.T["controls"].items()) if c.startswith(sid + ".")}
+            acts = [a for v in controls.values() for a in re.findall(r"[a-z][\w-]*\.[\w-]+", v.get("action", ""))]
+            if acts and all(a in self.missing for a in acts):
+                continue                    # not built: the missing-action rows cover the screen
+            first = next(iter(controls), sid)
+            places = [("This screen", s)] + [(v.get("control (words shown)", c), v) for c, v in controls.items()]
+            sits = "; ".join(f"{name}: {v.get('where', '')}" for name, v in places
+                             if v.get("where") and not re.search(r"\bq\.[\w-]+", v["where"]))
+            if sits:
+                self.screen_row(sid, s, first, f"Where each thing sits, as a person sees it: {sits}.", "where-actions-sit")
+            said = (self.T["screen_cases"].get(f"{sid}.k.how-records-open") or {}).get("rule, example or reason", "").strip()
+            rule = self.T["rules"].get(said)
+            if said.lower().startswith(("n/a", "q.")) or (rule and rule.get("status") in ("unknown", "conflict")):
+                continue
+            says = (self.rule_says(rule) if rule else f"see {said}." if said else
+                    "Each record this screen names opens: a link and the screen it goes to, or the page says why it cannot.")
+            self.screen_row(sid, s, said if rule else first, says, "how-records-open")
+
+    def screen_row(self, sid, s, first, says, case):
+        kind = "rule-differs"
+        self.add(row(kind, sid, self.part_of(first), says,
+                     "not read yet: find.py cannot see where a screen puts things",
+                     source=s.get("source", ""), severity=self.guess_severity(kind, first, ""),
+                     slice_=self.slice_of(first, kind), feature=self.feature_of(first),
+                     rid=f"{kind}:{sid}.{case}"))
+
     def stored_shapes(self):
         """A reader that handles one shape of a stored value, when a writer makes another.
 
@@ -915,6 +950,7 @@ class Finder:
         self.stored_shapes()
         self.second_press()
         self.not_ok_answers()
+        self.screen_places()
         self.ids_gone()
         self.hazard_lines()
         if self.A:

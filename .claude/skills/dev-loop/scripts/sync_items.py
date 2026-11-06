@@ -39,6 +39,12 @@ and after the sync, not from that output). Any quote `repoint_quotes.py --fix` c
 because the code it quoted really changed, is printed again at the very end under its own
 heading, so it is never buried mid-output.
 
+The export holds an automation's DEPLOYED version. A change saved but not deployed is in no export
+file, so "entities +0, -0" says nothing about it. So each automation's line also says when its saved
+version is not the deployed one, read with `open_workflow` (the same read `run_tests.py` uses). This
+only reports: it never changes the exit code and never deploys. If that read fails, the line says the
+draft was not checked. Only automations get this: no other kind has a read this repo knows for it.
+
 Each `entity read` retries, with a short backoff, if a deploy made moments earlier in this
 same session has not yet reached the export pipeline this read draws from (todo.51, todo.64):
 the retry stops the moment a new export file appears for any of this call's ids, or after three
@@ -67,6 +73,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -280,6 +287,25 @@ def export_behind(item_id, reported, files):
     return f"{item_id}: the tenant reports version {reported}, but the highest export on disk is {disk}"
 
 
+def undeployed_draft_note(call, nebula_mjs, backend_dir, item_id):
+    """Words to add to an automation's line when its saved version is not the deployed one, else ''.
+    The export this script reads holds only the deployed version, so a saved change never shows in it."""
+    tool = os.path.join(os.path.dirname(nebula_mjs), "tool-calls.mjs")
+    args = {"workflowId": item_id, "outFile": os.path.join(tempfile.gettempdir(), f"sync_items-{item_id}.ts")}
+    code, out, err = call(["node", tool, "automation-code", "open_workflow", json.dumps(args)], backend_dir)
+    try:
+        seen = json.loads(out)
+        saved = seen["version"]
+    except (ValueError, KeyError, TypeError):
+        return f"; saved draft not checked: {(err or out).strip()[:120]}"
+    deployment = seen.get("deployment") or {}
+    deployed = deployment.get("definitionVersion") if deployment.get("status") == "DEPLOYED" else None
+    if deployed == saved:
+        return ""
+    now = f"deployed version {deployed}" if deployed is not None else "no deployed version"
+    return f"; saved version {saved} is not deployed ({now}), so no export holds that draft"
+
+
 def run_fixup(call, root, script_name, scope_ids=None):
     """Run one fix-up script's --fix from repo root. Returns (code, stdout, stderr).
 
@@ -399,8 +425,9 @@ def main(argv=None, call=None, node_on_path=None):
     after_assets = snapshot_assets(assets_root, all_ids)
     for kind in sorted(groups):
         for item_id in groups[kind]:
+            note = undeployed_draft_note(call, nebula_mjs, backend_dir, item_id) if kind == "automation" else ""
             print(f"{kind} {item_id}: " + describe_change(
-                item_id, before_entities[kind], after_entities[kind], before_assets, after_assets))
+                item_id, before_entities[kind], after_entities[kind], before_assets, after_assets) + note)
 
     behind = []
     for kind in sorted(k for k in groups if k in KIND_FOLDER):

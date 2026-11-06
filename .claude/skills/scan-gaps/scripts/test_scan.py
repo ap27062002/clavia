@@ -30,7 +30,8 @@ FIX = os.path.join(HERE, "fixtures")
 PLANTED = {"missing-action:invoice.void", "stale-code:customer.merge", "rule-differs:invoice.create.r.due-in-30"}
 # One row per screen that calls something, always (#91): a script cannot see what a screen shows
 # when an answer is not a plain success, so the confirmer answers each question.
-SCREEN_ROWS = {"rule-differs:screen.customer-list.not-ok-answer", "rule-differs:screen.invoice-list.not-ok-answer"}
+SCREEN_ROWS = {f"rule-differs:screen.{s}.{case}" for s in ("customer-list", "invoice-list")
+               for case in ("not-ok-answer", "where-actions-sit")}
 SCREEN_ANSWERS = ("refused: the screen shows the refusal's reason; failed: an error line; "
                   "no status: treated as failed; new scope: n/a, the screen reads no scope; dialog input: n/a, no dialog")
 
@@ -172,7 +173,7 @@ def main():
         expect(all(r["part"] == "part-1-billing" for r in rows.values()), "every planted gap is put in its part")
         expect(os.path.isfile(os.path.join(gaps, "todo", "part-1-billing.json")), "todo file written for the part")
         code, out = run("check.py", gaps)
-        expect(code == 1 and check_line(out, "G7") == 5, "check fails while 3 candidates and 2 screen rows are left (G7)", out)
+        expect(code == 1 and check_line(out, "G7") == 7, "check fails while 3 candidates and 4 screen rows are left (G7)", out)
 
         # 3. confirm the 3, as an agent would
         src = {"missing-action:invoice.void": "app:server/billing.py \"INVOICE_STATUSES = [\"",
@@ -404,6 +405,8 @@ def main():
     test_old_versions()
     test_id_gone()
     test_not_ok_answers()
+    test_where_actions_sit()
+    test_how_records_open()
     test_slice_feature()
     test_no_code()
     test_list_matches_join()
@@ -428,6 +431,7 @@ def fresh_book():
     return tmp, book, built, inv, gaps, find
 
 
+INVOICE_OPENS = "| screen.invoice-list.k.how-records-open | how-records-open | n/a: each row shows the invoice itself, and names no other record |"
 ALWAYS_RULE = (
     "## 9. Always-true rules\n\n"
     "#### invoice.r.always-numbered · Every invoice has a number\n"
@@ -1631,7 +1635,7 @@ def test_not_ok_answers():
         expect("rule-differs:screen.customer-list.not-ok-answer" not in cand(gaps),
                "#91: a screen that calls nothing gets no row", out)
 
-        rows = list(cand(gaps).values())
+        rows = [cand(gaps)["rule-differs:screen.invoice-list.not-ok-answer"]]
         empty_table = dict(rows[0], status="confirmed", found_by="test-agent",
                            source="app:web/InvoiceList.tsx \"New invoice\"",
                            code_does="refused: a refused read shows as an empty table, not the reason; "
@@ -1658,6 +1662,67 @@ def test_not_ok_answers():
         expect(code == 0 and check_line(out, "G11") == 0, "#91: a screen row that answers every question passes", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def edit_file(path, old, new):
+    with open(path) as fh:
+        text = fh.read()
+    assert old in text, f"{old!r} not in {path}"
+    with open(path, "w") as fh:
+        fh.write(text.replace(old, new, 1))
+
+
+def test_where_actions_sit():
+    """Issue #182: the reference puts two actions in one menu, and the code shows two loose buttons.
+    The book's where cells hold the place and nothing compared them with the code. A script cannot
+    see a screen, so find.py lists the where cells for the confirmer to read against the code. An
+    earlier version let a row that said n/a hide them, so the fuller book got less checking."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        screens = os.path.join(book, "screens", "index.md")
+        code, out = run(*find)
+        plain = cand(gaps).get("rule-differs:screen.invoice-list.where-actions-sit") or {}
+        says = plain.get("target_says", "")
+        expect("New invoice: top of the list" in says, f"#182: the row holds each control's where cell (got {says!r})", out)
+        expect("This screen:" in says, f"#182: and the screen's own, which says how a sub-list opens (got {says!r})", out)
+        expect(plain.get("book_id") == "screen.invoice-list" and "not read yet" in plain.get("code_does", ""),
+               f"#182: the row names the screen, and says the code is not read yet (got {plain})")
+
+        edit_file(screens, INVOICE_OPENS, INVOICE_OPENS +
+                  "\n| screen.invoice-list.k.where-actions-sit | where-actions-sit | n/a: no shared menu and no sub-list |")
+        code, out = run(*find)
+        again = cand(gaps).get("rule-differs:screen.invoice-list.where-actions-sit") or {}
+        expect(again.get("target_says") == says, f"#182: a row that says n/a hides nothing (got {again})", out)
+
+        edit_file(screens, "| New invoice | top of the list |", "| New invoice | q.invoice-menu |")
+        code, out = run(*find)
+        says = (cand(gaps).get("rule-differs:screen.invoice-list.where-actions-sit") or {}).get("target_says", "")
+        expect("New invoice" not in says and "This screen:" in says,
+               f"#182: a cell that waits on a question has no target to compare yet (got {says!r})", out)
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_how_records_open():
+    """Issue #107: a panel prints a record's name and id, with no link. The name is right, so no
+    check saw the dead end. Unless the book says why not, the confirmer is asked how each one opens."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        screens = os.path.join(book, "screens", "index.md")
+        edit_file(screens, INVOICE_OPENS + "\n", "")
+        edit_file(screens, "| screen.invoice-list | Invoice list |",
+                  "| screen.customer-panel | Customer panel | the side of the invoice list | app:web/CustomerList.tsx \"export function CustomerList\" |\n"
+                  "| screen.invoice-list | Invoice list |")
+        code, out = run(*find)
+        got = cand(gaps)
+        for sid in ("screen.invoice-list", "screen.customer-panel"):
+            r = got.get(f"rule-differs:{sid}.how-records-open") or {}
+            expect("opens" in r.get("target_says", "") and "link" in r.get("target_says", ""),
+                   f"#107: {sid} names records and the book is silent, so the row asks how each opens (got {r})", out)
+        expect("rule-differs:screen.customer-list.how-records-open" not in got,
+               "#107: a screen whose page says n/a gets no row", out)
+    finally:
+        shutil.rmtree(tmp)
 
 
 def test_slice_feature():

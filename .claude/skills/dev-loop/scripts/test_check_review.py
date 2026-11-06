@@ -11,9 +11,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_review  # noqa: E402
 
 
-def slice_dir(evidence):
+FIRST_USE = """
+| state | what | first | second | seen | result |
+|---|---|---|---|---|---|
+| first use | the id of the last request | row guard-first-message | row guard-later-message | not cancelled | pass |
+"""
+
+
+def slice_dir(evidence, states=FIRST_USE):
     d = tempfile.mkdtemp()
-    open(os.path.join(d, "evidence.md"), "w").write(evidence)
+    open(os.path.join(d, "evidence.md"), "w").write(evidence + states)
     return d
 
 
@@ -116,5 +123,21 @@ open(names_test, "w").write("const dist = readFileSync('node_modules/taskboard-u
 code, said = run("--slice-dir", slice_dir(GOOD), "--changed", menu, "--root", repo)
 assert code == 0, said
 print("ok    a test that reads the installed package and names every marker passes")
+
+
+# #111: a backend guard has no browser run, so the first use is checked from the note every ticket has.
+code, said = run("--slice-dir", slice_dir(GOOD, states=""), "--results", newest)
+assert code == 1 and "first use: evidence.md's state table has no row" in said, said
+print("ok    planted: a ticket with no first use row is refused, whatever it changed")
+
+later_only = FIRST_USE.replace("row guard-first-message", "")
+code, said = run("--slice-dir", slice_dir(GOOD, states=later_only), "--results", newest)
+assert code == 1 and "only one run recorded" in said, said
+print("ok    planted: a guard that needs a non-empty id, tested only on a later message, is reported as missing a first case")
+
+no_key = "\n| state | what | first | second | seen | result |\n|---|---|---|---|---|---|\n| first use | none: this change reads no key | | | | |\n"
+code, said = run("--slice-dir", slice_dir(GOOD, states=no_key), "--results", newest)
+assert code == 0, said
+print("ok    a ticket that reads no such key says so")
 
 print("all check_review tests passed")

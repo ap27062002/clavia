@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dev-loop pick: turn a list of tickets into one batch.json, grouped by work item.
 
-    python3 <plugin>/skills/dev-loop/scripts/pick.py --tickets tickets.json [--out batch.json]
+    python3 <plugin>/skills/dev-loop/scripts/pick.py --tickets tickets.json --in-progress in-progress.json [--out batch.json]
 
 `tickets.json` is a JSON array. pick.py never calls Atlas itself; the caller passes rows it
 already read, in any of these shapes:
@@ -54,13 +54,30 @@ rows are frontend-sourced.
 A ticket with even one row that is not placed goes to `ungrouped` WHOLE, with every row's own
 reason listed, so a ticket is never half-entered into a batch (some rows grouped, others
 silently dropped). A ticket with zero gap rows for its slice, or a bad Book id, also goes to
-`ungrouped`. So does a ticket with a row on an automation that another person's In Dev ticket
-also builds (`--in-dev`, rows the caller read from Atlas), naming that ticket: two builds of one
-automation from two versions overwrite each other. So does a ticket whose rules an open one-way
-question blocks (the PM answers it in /next-step first), and a ticket that reaches more book rules
-than one plan can finish (`levels.py`: `slice_waits_on`, `TICKET_RULES_CAP`). The real fix is on the platform (UnifyApps Headless
-issue #389: refuse a save made from an old version); until then this is the only guard across
-people.
+`ungrouped`. So does a ticket with a row on a backend item that a ticket in progress elsewhere also
+builds, naming that ticket: two builds of one item from two versions overwrite each other, and one
+ticket's unfinished steps can stop the other's deploy. `--in-progress` is required, and holds the rows the
+caller read from Atlas, with customFields, of every ticket In Dev, Dev Testing, Dev Blocked or Dev Review,
+whoever holds it, the caller's other runs too. A ticket holds its items until In QA, because its saved
+version may not be deployed before that. Its gap rows close when its PR opens, so closed rows count too.
+An empty list is a real answer: nothing else is in progress. Atlas status is the one record of who is
+building what: every run and every person can read it, and a ticket gives its items back when it
+moves on, with no lock file to clean up. A ticket named in `--tickets` never holds back another
+one there: those are the same batch, and one group gets one builder. The real fix is on the platform
+(UnifyApps Headless issue #389: refuse a save made from an old version); until then this is the only
+guard across runs and people.
+
+A ticket in progress holds what its rows name. A module ticket (`module.<name>`) holds what its module's
+rows name. "Cannot tell" never reads as "holds nothing":
+  - a row read with no customFields says nothing about the ticket, and the whole read may be wrong, so
+    pick.py stops (exit 2);
+  - a ticket with no Book id (filed by hand), a Book id no gap row has, or a row that names no item is a
+    real ticket that pick.py cannot read. It goes in batch.json's `in_progress_unknown` and on stderr, and
+    the run goes on: every other ticket on the board should not stop for it. Each backend brief names it.
+
+Also held back in `ungrouped`: a ticket whose rules an open one-way question blocks (the PM answers it
+in /next-step first), and a ticket that reaches more book rules than one plan can finish (`levels.py`:
+`slice_waits_on`, `TICKET_RULES_CAP`).
 
 Each group also carries: its rules' book text and status (`hand-to-nebula`'s `BookText`), the
 app's own call shape for the automation (`run_tests.py`'s `app_data_sources()`), and the
@@ -74,7 +91,7 @@ it"). Instead it gets blank text and a note pointing at its gap row's own `targe
 `code_does`, which every `gaps` entry on a group carries for exactly this reason.
 
 Exit 0 once batch.json is written (an "ungrouped" ticket is a reported outcome, not a script
-failure). Exit 2 on a bad or empty `--tickets` file.
+failure). Exit 2 on a bad or empty `--tickets` file, or a bad `--in-progress` file.
 """
 import argparse
 import importlib.util
@@ -110,6 +127,8 @@ CALLABLE_NAME = re.compile(r"\bconst\s+([A-Z][A-Z0-9_]{2,})\b|\b([A-Z][A-Z0-9_]{
 CALLABLE_BINDING = re.compile(r'export const ([A-Z][A-Z0-9_]*) = \{\s*id: "e_[0-9a-f]{24}",\s*context: \{[^}]*\},'
                               r'\s*automationId: "([0-9a-f]{24})"')
 MISSING = "missing automation "
+# A ticket's gap rows close when its PR opens, and it holds its items after that. "open" rows have no ticket.
+HOLDING_ROW_STATUSES = ("confirmed", "dropped")
 # a kind that says the backend item itself does not exist yet -- a "new backend item" job, no
 # matter what its source line says (it is typically `fe:`, the caller, since the thing being
 # called is exactly what is missing).
@@ -168,11 +187,15 @@ def _slice_id_or_problem(raw, key):
     return f"slice.{raw}", None
 
 
+def ticket_key(record):
+    return record.get("key") or record.get("ticket") or record.get("identifier")
+
+
 def ticket_identity(record):
     """(key, slice id, problem) for one ticket record, in whichever of pick.py's input shapes
     it came in. `problem` is None on success, else the reason this record is unusable."""
     # 1. the plain shape pick.py documents: {"key"|"ticket"|"identifier": ..., "book_id"|"slice": ...}
-    key = record.get("key") or record.get("ticket") or record.get("identifier")
+    key = ticket_key(record)
     raw = record.get("book_id") or record.get("slice")
     if key and raw:
         return (key,) + _slice_id_or_problem(raw, key)
@@ -273,13 +296,61 @@ def automation_id_for(row, callables):
     return None, None
 
 
-def automation_of(work, key):
-    """The automation id a placed row builds, existing or still missing; None for an object or UI row."""
-    if work == "automation":
-        return key
-    if work == "new backend item" and key.startswith(MISSING):
-        return key[len(MISSING):]
-    return None
+def item_of(work, key):
+    """The backend item a placed row builds: an automation id, existing or still missing, an object's
+    name, or a new item's action id. None for a UI row: two branches on one frontend file meet in git,
+    where a conflict shows, not in one shared saved copy on the tenant."""
+    if work == "ui":
+        return None
+    return key[len(MISSING):] if key.startswith(MISSING) else key
+
+
+def in_progress_problems(records):
+    """Why the `--in-progress` file cannot be trusted, one line each. A row with no customFields, Book id
+    or slice was read without the field: it says nothing about the ticket, and pick.py would find nothing."""
+    if not isinstance(records, list):
+        return ["it must be a JSON list of ticket rows ([] when nothing is in progress)"]
+    problems = []
+    for record in records:
+        if not isinstance(record, dict) or not ticket_key(record):
+            problems.append(f"{json.dumps(record)[:60]} names no ticket key")
+        elif not any(field in record for field in ("customFields", "book_id", "slice")):
+            problems.append(f"{ticket_key(record)} was read with no customFields, so pick.py cannot see what it "
+                            "builds; read the rows with `fields: [customFields]`")
+    return problems
+
+
+def rows_held_by(record, work):
+    """(the gap rows one ticket in progress holds, why there are none). A module ticket holds its module's."""
+    key, slice_id, problem = ticket_identity(record)
+    raw = record.get("book_id") or record.get("slice") or fix_group_common.ticket_book_id(record) or ""
+    if raw.startswith("module."):
+        slices = fix_group_common.slices_in_module(work, raw[len("module."):], HOLDING_ROW_STATUSES)
+        return [row for rows in slices.values() for row in rows], f"no gap rows found for {raw}"
+    if problem:
+        return [], problem
+    return levels.slice_rows(gaps_rows(work, HOLDING_ROW_STATUSES), slice_id), f"no gap rows found for {slice_id}"
+
+
+def in_progress_items(records, work, actions_by_id, automations_by_id, callables):
+    """({backend item: [tickets in progress that hold it]}, [{ticket, reason}] for each ticket pick.py cannot
+    fully read) from the `--in-progress` rows. Read row by row, never through build_batch: a ticket
+    build_batch would hold back still has its items open."""
+    items, unknown = {}, []
+    for record in records:
+        key = ticket_key(record)
+        rows, why_none = rows_held_by(record, work)
+        if not rows:
+            unknown.append({"ticket": key, "reason": why_none})
+        for row in rows:
+            automation, _how, _action = resolve_automation(row, actions_by_id, automations_by_id, callables)
+            w, gkey = work_for_row(row, automation, callables)
+            if w is None:
+                unknown.append({"ticket": key, "reason": f"{row.get('book_id', '')} ({_unplaced_reason(row)})"})
+            item = item_of(w, gkey) if w else None
+            if item and key not in items.setdefault(item, []):
+                items[item].append(key)
+    return items, unknown
 
 
 def _backend_item_key(book_id):
@@ -433,18 +504,19 @@ def _unplaced_reason(row):
 
 # ---------------------------------------------------------------- the grouping itself
 def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, tests_dir, data_sources, statuses,
-                 workflow_dir=None, callables=None, in_dev=None):
+                 workflow_dir=None, callables=None, in_progress=None):
     """Every gap row is given one piece of work (`work_for_row`). A ticket enters a group only
     when EVERY one of its rows found a place -- a ticket with even one unplaced row goes to
     `ungrouped` whole, with every row's own reason, rather than some of its rows landing in
     groups and the rest silently vanishing. A ticket that waits on the PM or reaches too many book rules
-    (`levels.py`) is held back whole before any row is placed. `in_dev` maps an automation id to the In Dev
-    tickets (another person's) that build it; a row on one of those automations holds its ticket
-    back too."""
+    (`levels.py`) is held back whole before any row is placed. `in_progress` maps a backend item to the
+    tickets in progress that hold it (`in_progress_items`); a row on one of those items holds its ticket
+    back too, unless the ticket holding it is one of `tickets`."""
     callables = callables or {}
-    in_dev = in_dev or {}
+    in_progress = in_progress or {}
     groups = {}         # (work, key) -> group dict
     ungrouped = []
+    this_batch = {ticket_identity(record)[0] for record in tickets}
 
     def group_for(w, key, automation):
         gid = (w, key)
@@ -483,10 +555,10 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
             if w is None:
                 stuck.append(f"{row.get('book_id', '')} ({_unplaced_reason(row)})")
                 continue
-            busy = [t for t in in_dev.get(automation_of(w, gkey), []) if t != key]
+            busy = [t for t in in_progress.get(item_of(w, gkey), []) if t not in this_batch]
             if busy:
-                stuck.append(f"{row.get('book_id', '')} (automation {automation_of(w, gkey)} is In Dev on "
-                             f"{', '.join(busy)}; wait for its deploy)")
+                stuck.append(f"{row.get('book_id', '')} ({w} {item_of(w, gkey)} is held by "
+                             f"{', '.join(busy)}; wait until it reaches In QA, so its change is deployed)")
                 continue
             placements.append((w, gkey, automation, action_id, row))
 
@@ -562,8 +634,10 @@ def main(argv=None):
         help="the code reader's inventory.json (default: <work>/inventory.json, where write-prd's reader writes it)")
     p.add_argument("--tests-dir", default=os.path.join(ROOT, "tests", "automations"))
     p.add_argument("--app-data", default=os.path.join(str(_S.folder("frontend")), "src", "data"))
-    p.add_argument("--in-dev", help="JSON file: other people's In Dev ticket rows, same shapes as --tickets; "
-                   "a ticket on an automation one of them builds is held back")
+    p.add_argument("--in-progress", required=True,
+                   help="JSON file: the rows, with customFields, of every ticket In Dev, Dev Testing, Dev Blocked or "
+                   "Dev Review, whoever holds it, same shapes as --tickets, [] when there are none; a ticket on a "
+                   "backend item one of them holds is held back")
     p.add_argument("--workflow-dir", default=os.path.join(str(_S.folder("backend")), "entities", "WORKFLOW_DEFINITION"),
                    help="where WORKFLOW_DEFINITION/<id>_<n>.json files live, read for the real version")
     args = p.parse_args(argv)
@@ -583,25 +657,25 @@ def main(argv=None):
     data_sources = app_data_sources(args.app_data)
     callables = callable_ids(args.app_data)
 
-    in_dev = {}
-    if args.in_dev:
-        try:
-            in_dev_rows = read_json(args.in_dev)
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"pick: cannot read {args.in_dev!r}: {exc}", file=sys.stderr)
-            return 2
-        in_dev_groups, _ = build_batch(in_dev_rows, args.work, actions_by_id, automations_by_id, book_text,
-                                       args.tests_dir, data_sources, statuses, None, callables)
-        for g in in_dev_groups:
-            aid = automation_of(g["work"], g["automation"] or g["action"] or "")
-            if aid:
-                in_dev.setdefault(aid, []).extend(g["tickets"])
+    try:
+        in_progress_rows = read_json(args.in_progress)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"pick: cannot read {args.in_progress!r}: {exc}", file=sys.stderr)
+        return 2
+    problems = in_progress_problems(in_progress_rows)
+    if problems:
+        for problem in problems:
+            print(f"pick: {args.in_progress!r}: {problem}", file=sys.stderr)
+        return 2
+    in_progress, unknown = in_progress_items(in_progress_rows, args.work, actions_by_id, automations_by_id, callables)
+    this_batch = {ticket_identity(record)[0] for record in tickets}
+    unknown = [u for u in unknown if u["ticket"] not in this_batch]
 
     groups, ungrouped = build_batch(tickets, args.work, actions_by_id, automations_by_id, book_text,
-                                     args.tests_dir, data_sources, statuses, args.workflow_dir, callables, in_dev)
+                                     args.tests_dir, data_sources, statuses, args.workflow_dir, callables, in_progress)
 
     batch = {"made_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "statuses": list(statuses),
-             "groups": groups, "ungrouped": ungrouped}
+             "groups": groups, "ungrouped": ungrouped, "in_progress_unknown": unknown}
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(batch, fh, indent=2)
         fh.write("\n")
@@ -618,6 +692,8 @@ def main(argv=None):
               file=sys.stderr)
     for u in ungrouped:
         print(f"  ungrouped: {u['ticket']}: {u['reason']}", file=sys.stderr)
+    for u in unknown:
+        print(f"  in progress, cannot see all it builds: {u['ticket']}: {u['reason']}", file=sys.stderr)
     return 0
 
 

@@ -66,7 +66,7 @@ def refuse_no_question(identifier):
     sys.exit(
         f"refused: {identifier or '?'} names no question with lettered options "
         "`pm_question.py` can read back. Its question must be a book question first: write "
-        "it as a `question` block on the rule's page, and `sync_atlas.py plan --update` writes "
+        "it as a `question` block on the rule's page, and `sync_atlas.py plan --update --rewrite <ticket>` writes "
         "the lettered options onto the ticket. The PM then answers it on the session cards."
     )
 
@@ -118,7 +118,7 @@ def refuse_if_two_decisions(book, text, question, identifier):
         f"{len(settled_by)} decisions: {named}."
         + (f" They are not even decided by the same person: {whos}." if len(whos) > 1 else "")
         + " One pick would write one reason for all of them. Split it into one PM question "
-        "per row (`sync_atlas.py plan --update` rewrites the ticket that way), then ask each "
+        "per row (`sync_atlas.py plan --update --rewrite <ticket>` rewrites the ticket that way), then ask each "
         "on its own."
     )
 

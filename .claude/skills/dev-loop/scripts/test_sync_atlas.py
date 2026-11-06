@@ -8,6 +8,7 @@ assertion (the test imports the module and calls it directly, in-process, so a p
 is a wrong constant or a wrong branch, not a subprocess exit code).
 """
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -240,7 +241,7 @@ def main():
                     customFields={f["field"]: f["value"] for f in c["customFields"]})
                for n, c in enumerate(fresh["creates"], 1) if field(c, "ATLAS_BOOK_ID_FIELD") != clone_book_id]
     parent_row = next(r for r in as_read if r["customFields"]["Book id"] == parent_book_id)
-    parent_row["description"] = "**2 slices, 3 confirmed gaps.**"
+    parent_row["description"] = "**2 slices, 3 confirmed gaps.**\n\n**Notes**\nKeep this note."
     one_new = sync_atlas.plan_calls("widget", result, as_read, "proj-1", "test", gaps_by_id)
     check(f"planted: 2 unchanged slices and 1 new one give 1 create and 1 parent update "
           f"({len(one_new['creates'])} creates, {len(one_new['updates'])} updates)",
@@ -248,6 +249,64 @@ def main():
           and [u["issue"] for u in one_new["updates"]] == [parent_row["key"]])
     check("the parent update changes only its slice list (the description)",
           set(one_new["updates"][0]) == {"issue", "description"})
+    check("the parent update keeps the Notes part as it was", one_new["updates"][0]["description"].endswith(
+        "\n\n**Notes**\nKeep this note.") and "2 slices, 3 confirmed gaps" not in one_new["updates"][0]["description"])
+
+    # ---- #197: a ticket's text never loses what a person wrote -------------------------------
+    delete_book_id = common.book_id_of("slice", "slice.widget-delete")
+    new_body = next(c for c in fresh["creates"] if field(c, "ATLAS_BOOK_ID_FIELD") == delete_book_id)["description"]
+    book_text, _, _ = new_body.partition("\n\n**Notes**")
+    check("a new ticket ends with the Notes part, under the book's text",
+          new_body.endswith("\n\n" + sync_atlas.NOTES_PART) and "**Who starts**" in book_text)
+    plan_for = lambda stored, **kw: sync_atlas.plan_calls(
+        "widget", result, [dict(ticket("TB-7", delete_book_id), **stored)], "proj-1", "test", gaps_by_id, **kw)
+    text_of = lambda plan: [u.get("description") for u in plan["updates"] if u["issue"] == "TB-7"]
+    change_of = lambda plan: next((c for c in plan["text_changes"] if c["issue"] == "TB-7"), None)
+
+    person = "Ana: do not start before the customer call on Friday."
+    noted = plan_for({"description": book_text + "\n" + person})
+    check("planted: a person's note on a ticket with no Notes part is shown as lost",
+          change_of(noted)["lost"] == [person] and change_of(noted)["sent"] is False)
+    check("planted: and the ticket is not rewritten", text_of(noted) in ([], [None]))
+    told = plan_for({"description": book_text + "\n" + person}, rewrite={"TB-7"})
+    check("told to, by key, it is rewritten", text_of(told) == [new_body] and change_of(told)["sent"] is True)
+    check("told to, by all, it is rewritten",
+          text_of(plan_for({"description": book_text + "\n" + person}, rewrite={"all"})) == [new_body])
+    check("told to rewrite another ticket, this one stays",
+          text_of(plan_for({"description": book_text + "\n" + person}, rewrite={"TB-8"})) in ([], [None]))
+
+    kept = plan_for({"description": "An old line of the book.\n\n**Notes**\n" + person})
+    check("planted: a ticket with a Notes part gets the new text and keeps the note, with no one asked",
+          text_of(kept) == [book_text + "\n\n**Notes**\n" + person] and change_of(kept)["lost"] == ["An old line of the book."])
+    same = plan_for({"description": book_text + "\n\n**Notes**\n" + person})
+    check("a note alone is no change: no update, nothing to read", text_of(same) in ([], [None]) and change_of(same) is None)
+    old_same = plan_for({"description": book_text})
+    check("an old ticket whose text is the same is left alone, with no update only to add the Notes part",
+          text_of(old_same) in ([], [None]) and change_of(old_same) is None)
+    only_adds = plan_for({"description": book_text.split("\n")[0]})
+    check("an old ticket whose update only adds lines is sent, with the Notes part",
+          text_of(only_adds) == [new_body] and change_of(only_adds)["lost"] == [])
+
+    unread = plan_for({})
+    check("planted: a ticket read with no description is not rewritten, and says why",
+          text_of(unread) in ([], [None]) and "no description" in change_of(unread)["why"])
+    told_unread = plan_for({}, rewrite={"all"})
+    check("not even when told to: nobody has seen what it would lose", text_of(told_unread) in ([], [None]))
+    hashed = {"length": 2400, "sha256": "0" * 64, "head": book_text[:200]}
+    long_text = plan_for({"description": hashed})
+    check("planted: a long text the tracker gave only as a hash is not rewritten, and names the way to read it",
+          text_of(long_text) in ([], [None]) and "fullValues" in change_of(long_text)["why"])
+    for name, body in (("the book's text", book_text), ("the body with its Notes part", new_body)):
+        same_hash = dict(hashed, sha256=hashlib.sha256(body.encode()).hexdigest())
+        check(f"a hash of {name} is no change", change_of(plan_for({"description": same_hash})) is None)
+
+    shown = io.StringIO()
+    many = {"issue": "TB-7", "sent": False, "why": "it has no Notes part", "lost": [person] + [f"line {n}" for n in range(7)],
+            "added": ["x" * 300]}
+    sync_atlas.say_text_changes([many, {"issue": "TB-8", "sent": False, "why": "read it whole", "lost": [], "added": []}], shown)
+    check("the list is short: each ticket, its lost and added lines, cut to a few, and the way to send them",
+          f"  - {person}" in shown.getvalue() and "  - and 3 more" in shown.getvalue()
+          and "  + " + "x" * 100 + "\n" in shown.getvalue() and "--rewrite TB-7\n" in shown.getvalue())
 
     # ---- #69: a list-tool row (status name, field by name) is read the same as before ----
     check("planted: a list-tool row with status 'Dev Todo' reads as dev-todo",
@@ -346,8 +405,6 @@ def main():
                      "delete it anyway and clear each holder's link")
         a.changes = "widget.delete.r.in-use, widget.c.in-use"
 
-        import io
-        import contextlib
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             sync_atlas.cmd_decision(a)
@@ -869,6 +926,10 @@ def main():
              "description": sync_atlas.ticket_body(dict(good, book=["widget.delete.r.live"]))},
         ]
         report = sync_atlas.audit_tickets(rows, book=book)
+        long_row = dict(rows[-1], key="TB-5", description={"length": 2400, "sha256": "0" * 64,
+                                                           "head": rows[-1]["description"][:200]})
+        check("audit reads the start of a long text the tracker gave as a hash, never a crash",
+              "TB-5" not in {p["key"] for p in sync_atlas.audit_tickets([long_row], book=book)["problems"]})
         by_key = {p["key"]: " | ".join(p["problems"]) for p in report["problems"]}
         check("audit lists a ticket pointing at a removed book id", "removed" in by_key.get("TB-1", ""))
         check("audit lists a ticket outside the app's project", "not in the app's project" in by_key.get("TB-2", ""))
@@ -1017,6 +1078,31 @@ def main():
         check("the plan command tells the person why a too big slice has no ticket, and files no slice",
               plan.returncode == 0 and "slice.taskboard-one: too big: reaches 11 book rules, at most 10." in plan.stderr
               and "slice.taskboard-one" not in plan.stdout)
+
+    # #197, the way a run meets it: the sample app's ticket holds a person's note, and the plan is one command.
+    res, row, book = taskboard_slice([tb.TWO_WAY_QUESTION], mail_fails)
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "gaps"))
+        with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+            json.dump({"rows": [row]}, fh)
+        paths = {name: os.path.join(td, f"{name}.json") for name in ("slices", "existing")}
+        with open(paths["slices"], "w", encoding="utf-8") as fh:
+            fh.write(run("slices_for.py", "--work", td, "--slice", "slice.taskboard-one", "--book", book).stdout)
+        note = "Ana: the customer wants this before Friday."
+        with open(paths["existing"], "w", encoding="utf-8") as fh:
+            json.dump([ticket("TB-7", common.book_id_of("slice", "slice.taskboard-one"), description=f"The old text.\n{note}")], fh)
+        cli = ["sync_atlas.py", "plan", "--work", td, "--book", book, "--module", "taskboard", "--slices-json", paths["slices"],
+               "--project-id", "proj-1", "--existing", paths["existing"],
+               "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json")]
+        plan = run(*cli)
+        sent = [u for call in json.loads(plan.stdout) for u in call["args"].get("updates", []) if u["issue"] == "TB-7"]
+        check("planted: the plan command shows the person's note as lost, before any call",
+              plan.returncode == 0 and f"  - {note}" in plan.stderr and "NOT sent" in plan.stderr and "--rewrite TB-7" in plan.stderr)
+        check("planted: and it prints no call that rewrites that ticket", all("description" not in u for u in sent))
+        plan = run(*cli, "--rewrite", "TB-7")
+        sent = [u for call in json.loads(plan.stdout) for u in call["args"].get("updates", []) if u["issue"] == "TB-7"]
+        check("told to, the plan command prints the rewrite, with the Notes part",
+              len(sent) == 1 and sent[0]["description"].endswith(sync_atlas.NOTES_PART))
 
     print()
     if FAILS:

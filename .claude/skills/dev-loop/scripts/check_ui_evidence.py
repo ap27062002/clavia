@@ -5,7 +5,7 @@ text the screen showed written down.
 A browser check with no start address finds its way by clicking and spends its effort on the app's
 own header and overlays before it reads anything.
 
-    python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir> [--before-build]
+    python3 <plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir> [--before-build | --done]
 
 The slice's rows are the agreed rows of <book>/proofs.md that prove an id the slice touches
 (prove's slice_proofs). A screen row is one whose `expected` cell has a `screen:` part. The book holds
@@ -22,6 +22,24 @@ and a `seen` text, and a pass's `seen` must hold the text of each `screen:` part
 A message built from per-item outcomes is three rows on one rule (write-proofs), so each is a screen
 row here. The states every screen must answer are write-proofs' P25 on the proofs page.
 
+A run sees only the state it happened to be in, so a read tied to the wrong workspace, or a guard that
+needs an id the first message does not have yet, passes and ships. So evidence.md also has this table:
+
+    | state | what | first | second | seen | result |
+
+It has at least one row for each of two states:
+  - `selector`: a control on the page that picks what a changed read shows (a workspace, an account, a
+    filter set by the page). `first` and `second` are two different values it was switched between.
+  - `first use`: a key the change reads that can be empty (an id from the last request, the first
+    record). `first` is the run before the key exists, `second` the run after it does.
+When a state does not apply, `what` says why, as `none: <why>`, and the other cells stay empty. A named
+row needs two different runs, what was seen, and a pass: a failed state goes back to the build. A ticket
+with no page still has a first use: `check_review.py` reads the `first use` row of every ticket.
+
+--done is for the later re-check of a Done ticket. A ticket that closed before this table was asked for
+has none, and nothing can go back and run it. So --done passes a missing table and says so. A table
+that is there is still checked. The test stage never passes it.
+
 --before-build checks only that the slice's rows are agreed (run it before the build, for any ticket,
 screen or not). A row still draft, or a rule with no agreed row, means the ticket waits for the proofs
 step. Exit 1 names every fault. Exit 0 otherwise.
@@ -37,6 +55,9 @@ sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import md  # noqa: E402  (write-prd)
 
 EMPTY = ("", "-", "none")
+# Each state a run can miss by staying where it started, and what proves it.
+STATES = {"selector": "switch it to a second value and check the read again",
+          "first use": "run it once before the key exists"}
 
 
 def load(name, relative):
@@ -97,7 +118,40 @@ def evidence_faults(rows, evidence_text):
     return faults
 
 
-def check(book, slice_dir, before_build=False):
+def state_rows(evidence_text):
+    return [r for tb in md.tables(evidence_text) if "state" in tb["header"] and "second" in tb["header"]
+            for r in tb["rows"]]
+
+
+def state_faults(evidence_text, states=tuple(STATES)):
+    """What the state table leaves unproved: a state with no row, or a named state run only one way."""
+    rows = state_rows(evidence_text)
+    faults = []
+    for state in states:
+        fix = STATES[state]
+        mine = [r for r in rows if cell(r, "state").lower() == state]
+        if not mine:
+            faults.append(f"{state}: evidence.md's state table has no row; name it, or write none: <why>")
+        for r in mine:
+            what = cell(r, "what")
+            if what.lower().startswith("none:"):
+                if not what[len("none:"):].strip():
+                    faults.append(f"{state}: `none:` needs its reason")
+                continue
+            if not what:
+                faults.append(f"{state}: a row names nothing; name it, or write none: <why>")
+                continue
+            first, second = squeeze(cell(r, "first")), squeeze(cell(r, "second"))
+            if not first or not second or first.lower() == second.lower():
+                faults.append(f"{state} {what}: only one run recorded; {fix}")
+            elif not squeeze(cell(r, "seen")):
+                faults.append(f"{state} {what}: evidence.md records nothing seen")
+            elif cell(r, "result").lower() != "pass":
+                faults.append(f"{state} {what}: did not pass; it goes back to the build")
+    return faults
+
+
+def check(book, slice_dir, before_build=False, done=False):
     found = prove.slice_proofs(prove.parse(os.path.abspath(book)), book, slice_dir)
     rows = {pid: r for pid, r in found["proofs"].items() if screen_texts(r)}
     faults = row_faults(found)
@@ -109,7 +163,11 @@ def check(book, slice_dir, before_build=False):
     if not os.path.isfile(evidence_path):
         return faults + ["no evidence.md: the test stage writes it"]
     with open(evidence_path, encoding="utf-8") as fh:
-        return faults + evidence_faults(rows, fh.read())
+        text = fh.read()
+    if done and not state_rows(text):
+        print("note: no state table; this ticket closed before one was asked for")
+        return faults + evidence_faults(rows, text)
+    return faults + evidence_faults(rows, text) + state_faults(text)
 
 
 def main(argv=None):
@@ -117,13 +175,15 @@ def main(argv=None):
     ap.add_argument("--book", required=True)
     ap.add_argument("--slice-dir", required=True)
     ap.add_argument("--before-build", action="store_true")
+    ap.add_argument("--done", action="store_true", help="the later re-check of a Done ticket; see the top of this file")
     args = ap.parse_args(argv)
-    faults = check(args.book, args.slice_dir, args.before_build)
+    faults = check(args.book, args.slice_dir, args.before_build, args.done)
     for fault in faults:
         print(f"FAIL  {fault}")
     if not faults:
         print("ok: every row of the slice is agreed" + ("" if args.before_build else
-              ", and every screen row has a run that recorded its address and what the screen showed"))
+              ", and every screen row has a run that recorded its address and what the screen showed"
+              + ("" if args.done else ", and the state table is answered")))
     return 1 if faults else 0
 
 

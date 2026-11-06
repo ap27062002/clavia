@@ -18,3 +18,9 @@ status: draft
 |---|---|---|---|---|---|
 | screen.customer-list.new-customer | New customer | top of the list | customer.create | actor.clerk | app:web/CustomerList.tsx "New customer" |
 | screen.invoice-list.new-invoice | New invoice | top of the list | invoice.create | actor.clerk | app:web/InvoiceList.tsx "New invoice" |
+
+## Screen cases
+| id | case | rule, example or reason |
+|---|---|---|
+| screen.customer-list.k.how-records-open | how-records-open | n/a: each row shows the customer itself, and names no other record |
+| screen.invoice-list.k.how-records-open | how-records-open | n/a: each row shows the invoice itself, and names no other record |

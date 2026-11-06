@@ -38,6 +38,38 @@ ok("the separate test writer rule is still there", "**Test rows first, by a test
 ok("the review blocks a report that set a stored field directly",
    "set a stored field directly" in " ".join(review.split()))
 
+
+# A run sees only the state it started in. The script checks the answers; these rules make the runs happen.
+empty = [body for _, name, body in lines if name.strip().lower() == "empty and top level"]
+ok("the edge-case checklist has an 'Empty and top level' line", len(empty) == 1)
+ok("it asks a guard keyed on an id what it does before that id exists",
+   "before that id exists" in (" ".join(empty[0].split()) if empty else ""))
+test_stage = " ".join(text.split("### `test <ticket>`", 1)[-1].split("### `review <ticket>`", 1)[0].split())
+ok("the test stage says to switch the page's selector and check every read again",
+   "**Switch the page's selector.**" in test_stage and "check every read the change touches again" in test_stage)
+ok("the test stage says to run the first use, before the key exists",
+   "**Run the first use.**" in test_stage and "before that key exists" in test_stage)
+ok("the test stage asks for the state table the script reads",
+   "| state | what | first | second | seen | result |" in test_stage)
+ok("the review blocks a `none:` the page, the diff or the test rows contradict",
+   "`none:` in `evidence.md`'s state table" in " ".join(review.split()))
+ok("every ticket adds the state table, and a backend guard gets its two rows",
+   "Every ticket also adds a state table" in test_stage and "**A backend guard keyed on an id**" in test_stage)
+agent_test = " ".join((SKILL.parents[1] / "agent-test" / "SKILL.md").read_text().split())
+ok("agent-test asks for a case on the first message of a new conversation",
+   "**The first message.**" in agent_test and "the first message of a new conversation" in agent_test)
+
+# A ticket holds its backend items until its change is deployed.
+pick_stage = " ".join(text.split("### `pick", 1)[-1].split("### `build <ticket>`", 1)[0].split())
+ok("--in-progress asks for customFields on its rows, and for every status that holds an item",
+   "`fields: [customFields]`, of every ticket In Dev, Dev Testing, Dev Blocked or Dev Review" in pick_stage)
+ok("a ticket holds its items until In QA, and a wait lasts as long",
+   "**A ticket holds its backend items until In QA,**" in pick_stage and "have reached In QA" in pick_stage)
+ok("a backend ticket moves to In QA only once its change is deployed",
+   "moves to **In QA** once its change is deployed" in " ".join(review.split()))
+ok("the re-check of a Done ticket passes --done",
+   "`check_ui_evidence.py` with `--done`" in " ".join(text.split("## Judged by (the skill as a whole)", 1)[-1].split()))
+
 if fails:
     print(f"{len(fails)} check(s) failed")
     sys.exit(1)

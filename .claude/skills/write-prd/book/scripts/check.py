@@ -48,7 +48,7 @@ from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
                    READ_CAP_CASES, SERVER_CHECK_CASES,
-                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
@@ -67,6 +67,8 @@ NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
 # They give screens, controls, started_from and screen text, never a behaviour rule alone (SKILL.md)
 SCREEN_ONLY = {"fig", "proto"}
 SILENT = re.compile(r"\b(?:is|are|was) silent\b|\b(?:docs?|reference) (?:does|do) not say\b|\bsays nothing\b", re.I)
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
+                "nine": "9", "ten": "10", "twelve": "12", "twenty": "20", "thirty": "30", "sixty": "60", "ninety": "90"}
 REFUSE = re.compile(r"\brefuse|\bis refused\b|\bcannot\b|\bshall not\b|\bblocks?\b", re.I)
 CLICK = re.compile(r"^\s*(?:navigate|click|select|go to|drag|open|make sure|note|tip|do not)\b"
                    r"|\b(?:drop-down|dropdown|appears?|button|menu|tab|dialog)\b", re.I)
@@ -79,6 +81,15 @@ INV_REPORTS = [("R10", "book actions the inventory does not have"),
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
 # it can't be judged - it silently passes). This is every such pair today.
 DEPENDS = {"K20": {"K19"}, "R07": {"F1"}, "R08": {"F3"}, "R14": {"F2"}}
+
+
+def numbers_in(text):
+    """Each number as a whole token, so the 3 of "last 3 days" is not found inside "last 30 days". 1,000 is 1000."""
+    return [re.sub(r"(?<=\d),(?=\d{3}\b)", "", n) for n in re.findall(r"\b\d[\d,.]*\b", text)]
+
+
+def number_words_as_digits(text):
+    return re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda m: NUMBER_WORDS[m.group(1).lower()], text, flags=re.I)
 
 
 def expand_only(ids):
@@ -1439,7 +1450,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         sc = B["screen_cases"]
         for sid in sorted(B["screens"]):
-            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES]
+            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES | RECORD_CASES]
             pieces = sc.get(f"{sid}.k.loads-in-pieces")
             if pieces and not is_na(pieces["rule, example or reason"].strip()):
                 needed += [c for c in SCREEN_CASE_KINDS if c in PIECES_ONLY_CASES]
@@ -1480,6 +1491,12 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K83", "every screen has a speed row: the targets one load must meet (target ids, each named by a feature "
                "page's '5. Targets'), a question, or n/a: reason", k83)
+
+    def k87():
+        return [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(RECORD_CASES)
+                if f"{sid}.k.{c}" not in B["screen_cases"]]
+    add("K87", "every screen says how each record it names opens (how-records-open): a rule, an example, a question, "
+               "or n/a: reason", k87)
 
     # An engineer asks these numbers before picking a design. A request like "edit emails" says none of them,
     # so without a home here the design is chosen before anyone asks.
@@ -1622,6 +1639,44 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def code_quoted(rid):
         return any(alias_of(s) and alias_of(s) not in ref_aliases for s in rule_srcs(rules[rid]))
+
+    def numbers_no_quote_holds(d, aliases=None):
+        """The numbers a rule says that no quote holds. With aliases, only those aliases' quotes count."""
+        held = {n for m in (SRC.search(s) for s in rule_srcs(d)) if m and (aliases is None or m.group(1) in aliases)
+                for n in numbers_in(number_words_as_digits(m["quote"]))}
+        sentence = re.sub(r"[\w.-]*\d[\w.-]*\.[a-z][\w.-]*", " ", rule_sentence(d))   # an id with a digit is no number
+        return [n for n in numbers_in(sentence) if n not in held]
+
+    # In a target book a rule is one of 3 things (SKILL.md, Way 4): the reference says it, only our app has it
+    # (`ours: yes`), or nobody knows yet (`unknown`, with a question). Words cannot tell a claim about the product
+    # from our own data check, so K88 reads none. The writer says which it is. A rule with only code behind it and
+    # no such mark has not been sorted: that is how a backend refusal became "type B has no filter".
+    # A screen or control row makes the same kind of claim in its where cell, and answers in that cell or its source.
+    def k88():
+        if not {a for d in decisions.values() for a in md.as_list(d.get("reference"))} - {"pm"} - SCREEN_ONLY:
+            return []                 # no reference product: the code and the PM team are the only truth
+        bad = []
+        for rid, d in sorted(rules.items()):
+            if d.get("status") in ("unknown", "conflict", "removed") or d.get("ours") == "yes":
+                continue
+            if not any(alias_of(s) in ref_aliases for s in rule_srcs(d)):
+                bad.append(f"{rid} has no quote from outside the code; quote the reference, say ours: yes if only our "
+                           f"app has it, or make it unknown with a question")
+                continue
+            bad += [f"{rid} says {n}, and no quote from outside the code holds it; quote where it comes from, "
+                    f"say ours: yes if the number is only ours, or make it unknown with a question"
+                    for n in numbers_no_quote_holds(d, ref_aliases) if n != "0"][:1]
+        for rid, r in sorted({**B["screens"], **controls}.items()):
+            where = r.get("where", "").strip()
+            if where.startswith("ours: ") or any(shape(i) == "question" for i in ids_in(where)):
+                continue
+            if not any(m.group(1) in ref_aliases for m in SRC.finditer(r.get("source", ""))):
+                bad.append(f"{rid} says it sits at '{where}', with no quote from outside the code; quote what the "
+                           f"reference shows, start the where cell with 'ours: ' if only our app has it, or name a "
+                           f"question there")
+        return bad
+    add("K88", "in a book with a reference product, each live rule, screen and control quotes something other than code, "
+               "or says ours: yes, or waits on a question; a rule's numbers are in those quotes", k88)
 
     def k56():
         bad = []
@@ -2046,11 +2101,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def r22():
         out_ = []
         for rid, d in sorted(rules.items()):
-            quotes = " ".join(m["quote"] for s in rule_srcs(d) for m in [SRC.search(s)] if m)
-            if d.get("status") != "decided" or not quotes:
+            if d.get("status") != "decided" or not any(SRC.search(s) for s in rule_srcs(d)):
                 continue
-            nums = [n for n in re.findall(r"\b\d[\d,.]*\b", re.sub(r"[\w.-]*\d[\w.-]*\.[a-z][\w.-]*", " ",
-                                                                    rule_sentence(d))) if n not in quotes]
+            nums = numbers_no_quote_holds(d)
             if nums:
                 out_.append(f"{rid} says {nums[0]}, and none of its quotes does")
         return out_
@@ -2085,8 +2138,6 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "(like a delete page)", r25, blocking=False)
 
     OLD_BUG = re.compile(r"(?:^|-)(no|not|untouched|left|drops?|cap|limit|unchecked|unguarded|silent)(?:-|$)")
-    NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
-                    "eight": "8", "nine": "9", "ten": "10", "twenty": "20"}
 
     def r26():
         out_ = []
@@ -2102,9 +2153,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 stem = r"\b(?:no|not|never|none|nothing)\b" if w in ("no", "not") else r"\b" + re.escape(w.rstrip("s")[:5])
                 if not re.search(stem, f"{title} {text}", re.I):
                     out_.append(f"{rid}: the id says '{w}', and the title and sentence do not: {title[:60]}")
-            words = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda x: NUMBER_WORDS[x.group(1).lower()], text,
-                           flags=re.I)
-            nums = [n for n in re.findall(r"\b\d[\d,.]*\b", title) if n not in words]
+            said = numbers_in(number_words_as_digits(text))
+            nums = [n for n in numbers_in(title) if n not in said]
             if nums:
                 out_.append(f"{rid}: the title says {nums[0]}, and the sentence does not: {title[:60]}")
         return out_

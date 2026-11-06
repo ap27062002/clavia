@@ -24,6 +24,7 @@ setup is wrong (a run that checked 0 rows never passes).
 Row shape:
   {"id": "...", "rule": "<book rule id>", "ticket": "TB-289",
    "steps":   [{"call": "<automation id, default the file's own>", "input": {...},
+                "answer_node": "<optional: the name of a step in that automation>",
                 "expect": {"<dotted path>": <value> | {"contains": "..."} | {"exists": true|false}
                            | {"one_of": [...]} | {"length": n}},
                 "save": {"<name>": "<dotted path>"}}],
@@ -35,6 +36,20 @@ Row shape:
                it back and expecting it gone, so a silent leak fails the row that caused it>],
    "leaks": [<optional: free text naming a record this row creates that the harness has no way
              to remove, and why -- never silent; every run's summary lists every declared leak>]}
+A row of the wrong shape is refused before anything runs (exit 2, naming the row): `leaks`, `steps`
+and `cleanup` are lists; `expect`, `save`, `read` and `with` are objects; `one_of` takes a list, `length`
+a number, and `exists` true or false. A string where a list belongs would otherwise run one character
+at a time, and {"one_of": "active"} would pass on "act". Empty or null counts as not there.
+Only what this run will run is checked: the rows `--automation`, `--rule` and `--ticket` choose, and the
+shared setups those rows use. So another ticket's row never stops `--ticket TB-1`, and that row's own
+ticket is refused when it runs. A note in `_setups.json` that no row names is left alone.
+An operator goes in the value, never in the path: {"tasks": {"length": 3}}, not {"tasks.length": 3}.
+A path ending in an operator word can be a real field, so it still runs, and its "got missing" names
+the operator form.
+A call's answer is what its finishing step answered. An automation no one calls (a timer, an event)
+answers null, so `answer_node` names the step whose output is the answer: a row can then check what
+a tick decided. Such a step reads the run through UnifyApps Headless in both modes, and a step that did
+not run is an error naming the steps that did. It cannot go on a `read` step.
 A step may read a stored row instead of calling an automation, for a rule about what is stored that
 no automation returns: {"read": {"object": "tb_email_template", "id": "${tid}"}, "expect": {...}}.
 No automation hands back that row's own id: {"read": {"object": "...", "filters": [{"field": "...",
@@ -87,6 +102,7 @@ BACKEND = str(_S.folder("backend"))
 FRONTEND = str(_S.folder("frontend"))
 VAR = re.compile(r"\$\{([\w.]+)\}")
 MISSING = object()
+OPERATORS = ("contains", "exists", "one_of", "length")
 
 
 class StepError(Exception):
@@ -126,14 +142,38 @@ def get_path(data, path):
     return data
 
 
+def operator_problem(op, arg):
+    """Why this operator cannot run on this value, in plain words. None when it can. `contains` takes
+    anything. A string given to `one_of` would match any part of itself; `exists` reads any string as true."""
+    if op == "one_of" and not isinstance(arg, list):
+        return f"`one_of` must be a list, not {json.dumps(arg)[:60]}"
+    if op == "length" and (isinstance(arg, bool) or not isinstance(arg, (int, float))):
+        return f"`length` must be a number, not {json.dumps(arg)[:60]}"
+    if op == "exists" and isinstance(arg, str):
+        return f"`exists` must be true or false, not {json.dumps(arg)[:60]}"
+    return None
+
+
+def operator_hint(path, want):
+    """For a path that ends in an operator word and found nothing: the form the row may have meant."""
+    parent, _, last = path.rpartition(".")
+    if parent and last in OPERATORS:
+        return f" (did you mean {json.dumps({parent: {last: want}})}?)"
+    return ""
+
+
 def check(answer, expect):
     """Every way the answer breaks `expect`, in plain words. Empty means it passed."""
     wrong = []
     for path, want in expect.items():
         got = get_path(answer, path)
         shown = "missing" if got is MISSING else json.dumps(got)[:120]
-        if isinstance(want, dict) and len(want) == 1 and next(iter(want)) in ("contains", "exists", "one_of", "length"):
+        if isinstance(want, dict) and len(want) == 1 and next(iter(want)) in OPERATORS:
             op, arg = next(iter(want.items()))
+            problem = operator_problem(op, arg)  # a saved value is only known here, after `fill`
+            if problem:
+                wrong.append(f"{path}: {problem}")
+                continue
             ok = {
                 "contains": lambda: got is not MISSING and str(arg).lower() in json.dumps(got).lower(),
                 "exists": lambda: (got is not MISSING and got is not None) == bool(arg),
@@ -142,7 +182,9 @@ def check(answer, expect):
             }[op]()
             if not ok:
                 wrong.append(f"{path}: expected {op} {json.dumps(arg)}, got {shown}")
-        elif got is MISSING or got != want:
+        elif got is MISSING:
+            wrong.append(f"{path}: expected {json.dumps(want)}, got missing{operator_hint(path, want)}")
+        elif got != want:
             wrong.append(f"{path}: expected {json.dumps(want)}, got {shown}")
     return wrong
 
@@ -178,13 +220,14 @@ def nebula_call_once(tool, args, backend):
         raise StepError(f"{tool}: {(res.stdout or res.stderr).strip()[:300]}")
 
 
-def call_nebula(automation, inputs, run_type):
-    """Run an automation through UnifyApps Headless and return what its finishing step answered.
-    run_type `workflow_test` is the latest saved draft; `workflow` the deployed version. A
-    deployed API callable answers in `response`; any other run needs its finishing step read back."""
+def call_nebula(automation, inputs, run_type, answer_node=None):
+    """Run an automation through UnifyApps Headless and return what its finishing step answered, or
+    the output of the step named `answer_node`. run_type `workflow_test` is the latest saved draft;
+    `workflow` the deployed version. A deployed API callable answers in `response`; any other run
+    needs its step read back."""
     run = nebula_call("trigger_workflow_run", {"runType": run_type, "workflowId": automation, "triggerInput": inputs,
                                                "fullValues": ["response", "nodeExecutions"]})
-    if "response" in run:
+    if "response" in run and not answer_node:
         return run["response"]
     if "runId" not in run:
         raise StepError(f"no run started: {json.dumps(run)[:300]}")
@@ -205,15 +248,23 @@ def call_nebula(automation, inputs, run_type):
     failed = [s for s in steps if s.get("status") == "FAILED"]
     if failed or run.get("status") == "FAILED":
         raise StepError(f"run {run['runId']} failed at {failed[0]['name'] if failed else 'an unknown step'}")
-    stops = [s["nodeId"] for s in steps if s.get("type") == "STOP"]
-    if not stops:
-        raise StepError(f"run {run['runId']} ended with no finishing step ({run.get('status')})")
+    if answer_node:
+        named = [s["nodeId"] for s in steps if s.get("name") == answer_node]
+        if not named:
+            ran = ", ".join(str(s.get("name")) for s in steps)
+            raise StepError(f"run {run['runId']}: no step named {answer_node!r} ran; these ran: {ran}")
+        node_id = named[-1]
+    else:
+        stops = [s["nodeId"] for s in steps if s.get("type") == "STOP"]
+        if not stops:
+            raise StepError(f"run {run['runId']} ended with no finishing step ({run.get('status')})")
+        node_id = stops[-1]
     seen = nebula_call("inspect_workflow_run", {"runType": run_type, "workflowId": automation,
-                                                "runId": run["runId"], "nodeIds": [stops[-1]]})
+                                                "runId": run["runId"], "nodeIds": [node_id]})
     for node in seen.get("nodes") or []:
-        if node.get("id") == stops[-1]:
+        if node.get("id") == node_id:
             return (node.get("runDetails") or {}).get("output")
-    raise StepError(f"run {run['runId']}: finishing step {stops[-1]} has no output")
+    raise StepError(f"run {run['runId']}: step {node_id} has no output")
 
 
 SAME_AS_DEPLOYED = {}
@@ -231,16 +282,16 @@ def draft_is_deployed(automation):
     return SAME_AS_DEPLOYED[automation]
 
 
-def call_setup_deployed(automation, inputs):
+def call_setup_deployed(automation, inputs, answer_node=None):
     """A setup automation the app never calls, in deployed mode. A deployed UnifyApps Headless run is started,
     not awaited, and can sit queued for over a minute ; a draft run answers in
     seconds. When the saved version is the deployed one the code is the same, so run the draft."""
-    return call_nebula(automation, inputs, "workflow_test" if draft_is_deployed(automation) else "workflow")
+    return call_nebula(automation, inputs, "workflow_test" if draft_is_deployed(automation) else "workflow", answer_node)
 
 
-def call_draft(automation, inputs):
-    """Run the latest SAVED version and return what its finishing step answered."""
-    return call_nebula(automation, inputs, "workflow_test")
+def call_draft(automation, inputs, answer_node=None):
+    """Run the latest SAVED version and return what its finishing step (or `answer_node`) answered."""
+    return call_nebula(automation, inputs, "workflow_test", answer_node)
 
 
 def read_record(spec, backend=BACKEND):
@@ -390,9 +441,9 @@ def expand(steps, setups, depth=0):
             raise StepError(f"unknown setup {step['setup']!r}" if depth <= 3 else "setups nest too deep")
         setup = setups[step["setup"]]
         given = [{"let": step.get("with", {})}] if step.get("with") else []
-        inner, inner_cleanup = expand(setup.get("steps", []), setups, depth + 1)
+        inner, inner_cleanup = expand(setup.get("steps") or [], setups, depth + 1)
         out += given + inner
-        cleanup = list(setup.get("cleanup", [])) + inner_cleanup + cleanup
+        cleanup = list(setup.get("cleanup") or []) + inner_cleanup + cleanup
     return out, cleanup
 
 
@@ -414,11 +465,16 @@ def run_row(row, suite, call, names, read=read_record, setups=None):
         target = "read" if "read" in step else (step.get("call") or suite["automation"])
         try:
             inputs = fill(step.get("read") or step.get("input", {}), names)
-            expect = fill(step.get("expect", {}), names)
+            expect = fill(step.get("expect") or {}, names)
         except KeyError as e:
             raise StepError(f"unknown value ${{{e.args[0]}}}")
         source = suite.get("data_source") if target == suite["automation"] else None
-        answer = read(inputs) if "read" in step else call(target, inputs, source)
+        if "read" in step:
+            answer = read(inputs)
+        elif step.get("answer_node"):
+            answer = call(target, inputs, source, step["answer_node"])
+        else:
+            answer = call(target, inputs, source)
         entry = {"call": target, "input": inputs, "answer": answer}
         if is_cleanup:
             entry["cleanup"] = True
@@ -457,30 +513,103 @@ def run_row(row, suite, call, names, read=read_record, setups=None):
 
 
 def load_suites(folder, automations):
+    """The test files asked for. A file that holds no list of rows raises ValueError, naming the file."""
     suites = []
     for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
         if os.path.basename(path).startswith("_"):
             continue
         suite = json.load(open(path, encoding="utf-8"))
+        if not isinstance(suite, dict):
+            raise ValueError(f"{path} must be an object with `rows`")
         suite.setdefault("automation", os.path.basename(path)[:-5])
-        if not automations or suite["automation"] in automations:
-            suites.append(suite)
+        if automations and suite["automation"] not in automations:
+            continue
+        suite["rows"] = suite.get("rows") or []
+        if not isinstance(suite["rows"], list) or not all(isinstance(row, dict) for row in suite["rows"]):
+            raise ValueError(f"{path}: `rows` must be a list of objects")
+        suites.append(suite)
     return suites
+
+
+def chosen_rows(suites, rule=None, ticket=None):
+    """[(row, its suite)]: every row this run will run."""
+    return [(row, suite) for suite in suites for row in suite.get("rows", [])
+            if (not rule or row.get("rule") == rule) and (not ticket or row.get("ticket") == ticket)]
+
+
+def step_problems(step):
+    """What is wrong with one step's shape, in plain words."""
+    if not isinstance(step, dict):
+        return [f"a step must be an object, not {json.dumps(step)[:60]}"]
+    problems = [f"`{key}` must be an object, not {json.dumps(step[key])[:60]}"
+                for key in ("expect", "save", "read", "with", "let") if step.get(key) and not isinstance(step[key], dict)]
+    if step.get("setup") and not isinstance(step["setup"], str):
+        problems.append(f"`setup` must be a setup's name, not {json.dumps(step['setup'])[:60]}")
+    if step.get("answer_node"):
+        if "read" in step:
+            problems.append("`answer_node` names a step of a call, so it cannot go on a `read` step")
+        if not isinstance(step["answer_node"], str):
+            problems.append(f"`answer_node` must be a step's name, not {json.dumps(step['answer_node'])[:60]}")
+    if isinstance(step.get("expect"), dict):
+        for path, want in step["expect"].items():
+            if isinstance(want, dict) and len(want) == 1 and next(iter(want)) in OPERATORS:
+                op, arg = next(iter(want.items()))
+                # A whole "${name}" is a saved value, known only when the step runs; `check` looks at it then.
+                problem = None if isinstance(arg, str) and VAR.fullmatch(arg) else operator_problem(op, arg)
+                if problem:
+                    problems.append(f"`expect` {path}: {problem}")
+    return problems
+
+
+def row_problems(row):
+    """What is wrong with one row or setup's shape, in plain words. Its steps are read one by one and
+    its leaks are printed one by one, so a string in place of a list would go one character at a time.
+    A row's code reads an empty or null value as not there, so this does too."""
+    problems = []
+    for key in ("steps", "cleanup", "leaks"):
+        if row.get(key) and not isinstance(row[key], list):
+            problems.append(f"`{key}` must be a list, not {json.dumps(row[key])[:60]}")
+    for key in ("steps", "cleanup"):
+        if isinstance(row.get(key), list):
+            problems += [p for step in row[key] for p in step_problems(step)]
+    return problems
+
+
+def setups_used(steps, setups, found=None):
+    """The names of the shared setups these steps run, the ones nested inside them too."""
+    found = set() if found is None else found
+    for step in steps if isinstance(steps, list) else []:
+        name = step.get("setup") if isinstance(step, dict) else None
+        if isinstance(name, str) and name in setups and name not in found:
+            found.add(name)
+            if isinstance(setups[name], dict):
+                setups_used(setups[name].get("steps"), setups, found)
+    return found
+
+
+def shape_problems(chosen, setups):
+    """One line per fault in the chosen rows and the shared setups they use, each naming its row or setup."""
+    lines = [f"row {row.get('id', '(no id)')}: {p}" for row, _suite in chosen
+             for p in row_problems(row) + ([] if "id" in row else ["a row needs an `id`"])]
+    used = set().union(*[setups_used(row.get("steps"), setups) for row, _suite in chosen])
+    for name in sorted(used):
+        setup = setups[name]
+        problems = row_problems(setup) if isinstance(setup, dict) else [f"must be an object, not {json.dumps(setup)[:60]}"]
+        lines += [f"setup {name}: {p}" for p in problems]
+    return lines
 
 
 def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_record, setups=None, tag=None):
     tag = tag or time.strftime("%m%d-%H%M%S")
-    jobs = []
-    for suite in suites:
-        names = {**shared_vars, **suite.get("vars", {}), "run": tag}
-        for row in suite.get("rows", []):
-            if rule and row.get("rule") != rule:
-                continue
-            if ticket and row.get("ticket") != ticket:
-                continue
-            jobs.append((row, suite, names))
+    jobs = [(row, suite, {**shared_vars, **suite.get("vars", {}), "run": tag})
+            for row, suite in chosen_rows(suites, rule, ticket)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(lambda j: run_row(j[0], j[1], call, j[2], read, setups), jobs))
+
+
+def setup_suite(name):
+    """A one-row suite that runs one shared setup, for --check-setup."""
+    return {"automation": None, "rows": [{"id": f"setup-{name}", "steps": [{"setup": name}]}]}
 
 
 def check_setup(name, call, shared_vars, read, setups):
@@ -489,7 +618,7 @@ def check_setup(name, call, shared_vars, read, setups):
     if name not in setups:
         print(f"run_tests: no setup {name!r} in _setups.json", file=sys.stderr)
         return 2
-    suite = {"automation": None, "rows": [{"id": f"setup-{name}", "steps": [{"setup": name}]}]}
+    suite = setup_suite(name)
     base = time.strftime("%m%d-%H%M%S")
     for which in ("first", "second"):
         result = run([suite], call, shared_vars, read=read, setups=setups, tag=f"{base}-{which[0]}")[0]
@@ -522,27 +651,43 @@ def main(argv=None, call=None, read=read_record):
     if not a.mode:
         ap.error("--mode is required")
 
-    suites = load_suites(a.tests, set(a.automation))
+    try:
+        suites = load_suites(a.tests, set(a.automation))
+    except ValueError as e:
+        print(f"run_tests: refusing {e}", file=sys.stderr)
+        return 2
     missing = set(a.automation) - {s["automation"] for s in suites}
     if missing:
         print(f"run_tests: no test file for {', '.join(sorted(missing))} in {a.tests}", file=sys.stderr)
         return 2
-    racing = [r["id"] for s in suites for r in s.get("rows", []) if r.get("concurrent")]
+    setups, shared_vars = {}, {}
+    for name, into in (("_setups.json", setups), ("_vars.json", shared_vars)):
+        path = os.path.join(a.tests, name)
+        held = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        if not isinstance(held, dict):
+            print(f"run_tests: refusing {path}: it must be an object", file=sys.stderr)
+            return 2
+        into.update(held)
+    chosen = chosen_rows([setup_suite(a.check_setup)]) if a.check_setup else chosen_rows(suites, a.rule, a.ticket)
+    bad_shape = shape_problems(chosen, setups)
+    if bad_shape:
+        for line in bad_shape:
+            print(f"run_tests: refusing {line}", file=sys.stderr)
+        return 2
+    racing = [row["id"] for row, _suite in chosen if row.get("concurrent")]
     if racing:
         print(f"run_tests: refusing rows marked concurrent: {', '.join(racing)}. This harness runs a row's "
               "steps one after another, so a race test passes without testing the race. Name the rule "
               "\"proved by code read\" instead.", file=sys.stderr)
         return 2
-    shared = os.path.join(a.tests, "_vars.json")
-    shared_vars = json.load(open(shared, encoding="utf-8")) if os.path.exists(shared) else {}
     if call is None and a.mode == "draft":
-        call = lambda aid, inputs, ds: call_draft(aid, inputs)
+        call = lambda aid, inputs, ds, node=None: call_draft(aid, inputs, node)
     elif call is None:
         sources = app_data_sources()
-        call = lambda aid, inputs, ds: (call_deployed(aid, inputs, ds or sources[aid]) if (ds or aid in sources)
-                                        else call_setup_deployed(aid, inputs))
-    setups_file = os.path.join(a.tests, "_setups.json")
-    setups = json.load(open(setups_file, encoding="utf-8")) if os.path.exists(setups_file) else {}
+        # The app's endpoint answers only `response`, so a step's own output is read through UnifyApps Headless.
+        call = lambda aid, inputs, ds, node=None: (call_deployed(aid, inputs, ds or sources[aid])
+                                                   if (ds or aid in sources) and not node
+                                                   else call_setup_deployed(aid, inputs, node))
     if a.check_setup:
         return check_setup(a.check_setup, call, shared_vars, read, setups)
     results = run(suites, call, shared_vars, a.rule, a.ticket, read=read, setups=setups)

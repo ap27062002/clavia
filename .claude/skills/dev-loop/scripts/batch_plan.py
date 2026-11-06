@@ -28,9 +28,18 @@ one source of each input fact.
 Prints one JSON object to stdout:
 
     {"batches": [{"tickets": ["TB-288", "TB-289"], "path": "short",
-                   "reason": "same module (form), no open door"}]}
+                   "reason": "same module (form), no open door", "wait_for": []}]}
 
 and the same, one line per batch, in plain words, to stderr.
+
+`wait_for` names the tickets of earlier batches that touch the same backend file (`be:`). Start the batch
+only when those tickets have reached In QA: a ticket holds its backend items until then, because its
+saved version is not deployed before that. Two builders on one item at once is the collision this script
+exists to stop, and it does not end at a batch's edge: a door ticket, a full-path ticket or a sixth
+ticket can each be split from a ticket that names the same file. A frontend file (`fe:`) makes no wait:
+two branches on it meet in git, where a conflict shows. Batches with a door go last, so easy
+work never waits on a door's sign-off. A ticket with an open PM question is not built yet, so nothing
+waits for it. Another run's tickets are not this script's business: `pick.py --in-progress` holds those back.
 
 Rules (agreed with the owner, dev-loop SKILL.md "Batch mode"):
   1. A ticket with an open PM question is refused: it gets its own single-ticket batch.
@@ -41,13 +50,20 @@ Rules (agreed with the owner, dev-loop SKILL.md "Batch mode"):
   4. A batch holds at most 5 tickets. A connected group bigger than 5 is cut into chunks of 5.
   5. Anything left unpaired becomes its own single-ticket batch, with the reason it did not join
      anything (not silently dropped).
+
+A backend export file is the same item at any version: `be:entities/<KIND>/<id>_7.json` and `_8.json`
+are one item, because two tickets' notes can quote it at two different versions (one_version.py). No
+other file has a version in its name, so `case_1.json` and `case_2.json` are two files.
 """
 import argparse
 import json
+import re
 import sys
 
 DOOR_SEVERITIES = {"law", "one-way-door", "privacy", "part-way"}
 MAX_BATCH = 5
+BACKEND = "be:"
+EXPORT_FILE = re.compile(r"^(be:(?:.*/)?entities/[^/]+/[^/]+)_\d+\.json$")
 
 
 class DoorRefused(Exception):
@@ -60,6 +76,8 @@ def validate(t):
             raise ValueError(f"ticket record missing {key!r}: {t}")
     if t["path"] not in ("short", "full"):
         raise ValueError(f"{t['ticket']}: path must be 'short' or 'full', got {t['path']!r}")
+    if not isinstance(t.get("files", []), list):
+        raise ValueError(f"{t['ticket']}: files must be a list, got {t['files']!r}")
 
 
 def alone_reason(t):
@@ -73,6 +91,11 @@ def alone_reason(t):
     return None
 
 
+def files_of(t):
+    """The ticket's files. A backend export file is named by its item, with no version."""
+    return {EXPORT_FILE.sub(r"\1", f) for f in t.get("files", [])}
+
+
 def shares(a, b):
     """True when two eligible tickets may share a batch: same path, and same module or a
     shared file."""
@@ -80,16 +103,13 @@ def shares(a, b):
         return False
     if a["module"] == b["module"]:
         return True
-    fa, fb = set(a.get("files", [])), set(b.get("files", []))
-    return bool(fa & fb)
+    return bool(files_of(a) & files_of(b))
 
 
 def link_reason(a, b):
     if a["module"] == b["module"]:
         return f"same module ({a['module']})"
-    fa, fb = set(a.get("files", [])), set(b.get("files", []))
-    shared = fa & fb
-    return f"shares code file(s): {sorted(shared)}"
+    return f"shares code file(s): {sorted(files_of(a) & files_of(b))}"
 
 
 def union_find(tickets):
@@ -135,11 +155,12 @@ def plan(tickets):
         validate(t)
 
     out = []
+    alone = []
     eligible = []
     for t in tickets:
         why = alone_reason(t)
         if why:
-            out.append({"tickets": [t["ticket"]], "path": t["path"], "reason": why})
+            alone.append({"tickets": [t["ticket"]], "path": t["path"], "reason": why})
         else:
             eligible.append(t)
 
@@ -175,7 +196,20 @@ def plan(tickets):
             reasons = sorted(set(r for i in ids for r in edge_reasons.get(i, [])))
             out.append({"tickets": ids, "path": path, "reason": "; ".join(reasons)})
 
-    return out
+    return add_waits(out + alone, {t["ticket"]: t for t in tickets})
+
+
+def add_waits(batches, by_ticket):
+    """Give each batch its `wait_for`: the tickets of earlier batches that touch one of its backend
+    files. A ticket with an open PM question builds nothing, so it holds nothing."""
+    def backend_files(ticket):
+        return {f for f in files_of(by_ticket[ticket]) if f.startswith(BACKEND)}
+
+    for i, batch in enumerate(batches):
+        mine = set().union(*(backend_files(t) for t in batch["tickets"]))
+        batch["wait_for"] = [t for earlier in batches[:i] for t in earlier["tickets"]
+                             if not by_ticket[t].get("pm_question_open") and backend_files(t) & mine]
+    return batches
 
 
 def main():
@@ -193,7 +227,8 @@ def main():
 
     for b in batches:
         kind = "batch" if len(b["tickets"]) > 1 else "single"
-        print(f"- [{kind}, {b['path']}] {', '.join(b['tickets'])} -- {b['reason']}",
+        waits = f"; waits for {', '.join(b['wait_for'])}" if b["wait_for"] else ""
+        print(f"- [{kind}, {b['path']}] {', '.join(b['tickets'])} -- {b['reason']}{waits}",
               file=sys.stderr)
 
 

@@ -313,4 +313,52 @@ with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.St
 assert code == 0, f"expected exit 0 when disk already holds the reported version, got {code}"
 print("ok: tenant v45, disk _45 -> exit 0")
 
-print("all 17 tests passed")
+print("-- planted (#186): a saved change that is not deployed is named, never a bare 'no change'")
+
+
+class SavedDraftCall(NeverChangesCall):
+    """The tenant's export stays on the deployed version, as a real read does. `opened` is what
+    open_workflow answers: the saved version and what is deployed. None means the read fails."""
+
+    def __init__(self, opened):
+        super().__init__()
+        self.opened = opened
+
+    def __call__(self, args, cwd):
+        if "open_workflow" in args:
+            self.calls.append((list(args), cwd))
+            return (0, json.dumps(self.opened), "") if self.opened else (1, "", "tenant refused")
+        return super().__call__(args, cwd)
+
+
+def sync_with(opened, only="auto1"):
+    root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_4.json", "{}"), ("ENTITY_TYPE", "obj1_1.json", "{}")])
+    fake = SavedDraftCall(opened)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = sync_items.main(["--only", only, "--root", root, "--nebula-scripts", "/no/such/dir"], call=fake)
+    return code, out.getvalue(), fake
+
+
+code, out, _ = sync_with({"version": 6, "deployment": {"status": "DEPLOYED", "definitionVersion": 4}})
+assert code == 0, f"a draft only reports, it must not change the exit code, got {code}:\n{out}"
+assert "entities +0, -0" in out and "saved version 6 is not deployed (deployed version 4)" in out, out
+print("ok: saved v6, deployed v4 -> the line names both, exit 0")
+
+code, out, _ = sync_with({"version": 2, "deployment": {"status": "NOT_DEPLOYED"}})
+assert code == 0 and "saved version 2 is not deployed (no deployed version)" in out, out
+print("ok: an automation never deployed -> the line says so")
+
+code, out, _ = sync_with({"version": 4, "deployment": {"status": "DEPLOYED", "definitionVersion": 4}})
+assert code == 0 and "not deployed" not in out and "not checked" not in out, out
+print("ok: saved is the deployed version -> nothing added, a true 'no change'")
+
+code, out, _ = sync_with(None)
+assert code == 0 and "saved draft not checked: tenant refused" in out, out
+print("ok: the draft read fails -> the line says it was not checked, exit 0")
+
+code, out, fake = sync_with(None, only="obj1")
+assert code == 0 and "not checked" not in out and not [c for c in fake.calls if "open_workflow" in c[0]], out
+print("ok: an object is not asked about a draft")
+
+print("all 22 tests passed")
