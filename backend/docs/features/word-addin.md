@@ -3,7 +3,7 @@ nebula: 3
 slug: "word-addin"
 name: "Word add-in"
 summary: "The ChargePoint Word add-in rebuilt inside Legal Brain under /word: Ask (copilot with Word tools) and the playbook review, and the orbit entities behind them."
-entities: [{"kind":"automation","name":"Chargepoint | Legal Use Case | Sending Agreement for Analysis"},{"kind":"automation","name":"Chargepoint || Refine With AI"},{"kind":"object","name":"Chargepoint | Document Text"},{"kind":"agent","name":"Legal Brain Word Assistant"}]
+entities: [{"kind":"automation","name":"Chargepoint | Legal Use Case | Sending Agreement for Analysis"},{"kind":"automation","name":"Legal Playbook | Refine With AI"},{"kind":"object","name":"Chargepoint | Document Text"},{"kind":"agent","name":"Legal Brain Word Assistant"}]
 planIds: []
 updatedAt: "2026-10-31T02:00:00.000Z"
 ---

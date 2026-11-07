@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6add049cf14ba609d4f92000",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049cf14ba609d4f92000",
-  "version": 25,
-  "cachedAt": "2026-11-06T10:08:23.000Z",
-  "source": "LB-514 export",
+  "version": 27,
+  "cachedAt": "2026-11-07T07:25:51.825Z",
+  "source": "LB-514 orbit deploy of 7 Nov",
   "ref": {
     "kind": "automation",
     "id": "6add049cf14ba609d4f92000",
@@ -15,15 +15,15 @@
     "appsUsed": [],
     "createdTime": 1793182454741,
     "deleted": false,
-    "deployedVersion": 21,
+    "deployedVersion": 23,
     "deploymentState": {
-      "deployedAt": 1793959351267,
+      "deployedAt": 1794031576464,
       "deployedBy": 86073,
-      "deployedDefinitionId": "6aeda5b605618423443b694d",
-      "deploymentNotes": "LB-514: an unreadable base revision with the page unmoved uses the page as the base",
+      "deployedDefinitionId": "6aeebfd6d5cb897ceab5cb28",
+      "deploymentNotes": "LB-514: the merge keeps the tracked changes of Word's that reach the page (editorFile.wordMarks), so one accepted or rejected on the page later does not stop the next rebuild",
       "status": "DEPLOYED",
-      "version": 21,
-      "workflowVersion": 25
+      "version": 23,
+      "workflowVersion": 27
     },
     "description": "Add a document (a template's first draft filled from the request, or their file read as text with what they changed in Word kept beside it) or Upload a New Version: the text is written into the document's editable doc and named as the version. With intoLiveDoc (Legal Document | SharePoint only), a Word session's text goes onto the newest version's live doc and no version is made.",
     "edges": [
@@ -503,17 +503,19 @@
       },
       {
         "fromNodeId": "n_l2y47",
+        "id": "next@n_l2y47@n_ccVar",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_stop",
+        "toNodeId": "n_ccVar",
         "type": "next"
       },
       {
         "fromNodeId": "n_wcR",
+        "id": "next@n_wcR@n_ccVar",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_stop",
+        "toNodeId": "n_ccVar",
         "type": "next"
       },
       {
@@ -617,14 +619,48 @@
         "skip": false,
         "toNodeId": "n_55oei",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_ccVar",
+        "id": "next@n_ccVar@n_ccIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ccIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ccIf",
+        "id": "if@n_ccIf@n_ccCall",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ccCall",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ccIf",
+        "id": "next@n_ccIf@n_stop",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ccCall",
+        "id": "next@n_ccCall@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
       }
     ],
     "id": "6add049cf14ba609d4f92000",
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793959351272,
+    "lastPlatformUpdateOn": 1794031576465,
     "lcName": "legal document | add",
-    "modifiedTime": 1793959351272,
+    "modifiedTime": 1794031576465,
     "name": "Legal Document | Add",
     "nodes": [
       {
@@ -2216,7 +2252,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.security.MessageDigest\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\n// a pill whose node did not run comes in as its own unresolved text, which starts with two braces\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap o = asMap(asMap(given('outline')).body)\nString md = str(given('markdown'))\nString aid = str(given('artifactId'))\nList bl = asList(o.blocks).collect { asMap(it) }.findAll { str(it.id) }\nList ids = bl.collect { str(it.id) }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\nString opsPath = '/api/doc/' + aid + '/ops'\nboolean live = given('live') == true || str(given('live')) == 'true'\nMap dp = asMap(asMap(given('document')).properties)\nMap ef = asMap(dp.editorFile)\n// LB-507: Word's text is merged paragraph by paragraph when the file's starting point is known (liveRev, set when the file was\n// made); a session opened before LB-493 has none, and its text replaces the live doc as before\nif (!live || num(ef.liveRev) == null) {\n    Map op = ids ? ([op: 'replace', target: [kind: 'blocks', ids: ids], with: [kind: 'markdown', content: md], ifRev: rev] + (ids.size() == 1 ? [ifHash: str(bl[0].hash)] : [:]))\n                 : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\n    return [path: opsPath, body: [readRevision: rev, ops: [op]], merge: [merged: false, inStep: true]]\n}\nString readPath = '/api/doc/' + aid + '/read'\nMap noWrite = [mode: 'outline']\ndef flat = { Map body -> List out = []; asList(asMap(body.doc).tabs).collect { asMap(it) }.each { Map t ->\n    asList(t.blocks).collect { asMap(it) }.each { Map b -> if (str(b.id)) out << [id: str(b.id), content: b.content == null ? '' : b.content.toString(), tabId: str(t.id)] } }; out }\nList cur = flat(asMap(given('current')))\nif (!cur) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc could not be read before merging Word\\'s text']]\n\n// the Doc API's own split of markdown into blocks (api MarkdownBlocks.split), so Word's paragraphs line up with the live doc's\ndef split = { String text ->\n    List chunks = []\n    if (!text || !text.trim()) return chunks\n    List lines = text.replace('\\r\\n', '\\n').replace('\\r', '\\n').split('\\n', -1) as List\n    StringBuilder buf = new StringBuilder(); String kind = null; String last = null; boolean blank = false\n    def flush = { -> if (buf.length() == 0) return last; chunks << buf.toString().replaceAll(/\\s+$/, ''); buf.setLength(0); return kind }\n    int i = 0\n    while (i < lines.size()) {\n        String line = lines[i]\n        if (line ==~ /^\\s*(```|~~~).*/) {\n            last = flush(); kind = null\n            String fence = line.trim().substring(0, 3); StringBuilder code = new StringBuilder(line); int j = i + 1\n            for (; j < lines.size(); j++) { code.append('\\n').append(lines[j]); if (lines[j].trim().startsWith(fence)) break }\n            chunks << code.toString(); last = null; blank = false; i = j + 1; continue\n        }\n        if (!line.trim()) { last = flush(); kind = null; blank = true; i++; continue }\n        if (line ==~ /^#{1,6}\\s+.*/ || line ==~ /^\\s*(?:-{3,}|\\*{3,}|_{3,})\\s*$/) { last = flush(); kind = null; chunks << line.trim(); last = null; blank = false; i++; continue }\n        String t = line.trim()\n        String lk = t.startsWith('|') ? 'TABLE' : (line ==~ /^\\s*(?:[-*+]|\\d+[.)])\\s+.*/) ? 'LIST' : (kind == 'LIST' && Character.isWhitespace(line.charAt(0))) ? 'LIST' :\n                    (line ==~ /^\\s*>.*/) ? 'QUOTE' : (kind == 'LIST' ? 'LIST' : 'PARAGRAPH')\n        if (kind != null && lk != kind) { last = flush(); kind = null }\n        if (kind == null) {\n            if (lk == 'LIST' && last == 'LIST' && blank) { buf.append(chunks.remove(chunks.size() - 1)).append('\\n\\n') }\n            kind = lk\n        } else { buf.append('\\n') }\n        buf.append(line); blank = false; i++\n    }\n    flush()\n    chunks\n}\ndef sha = { String s -> MessageDigest.getInstance('SHA-1').digest(s.getBytes('UTF-8')).encodeHex().toString().take(16) }\n// the words, not how they are written: tags, escapes, list and heading marks, typographic quotes and spaces do not count\ndef norm = { String s ->\n    String t = s.replaceAll(/<[^>]*>/, ' ').replaceAll(/\\\\(.)/, '$1')\n    t = t.replace('\\u2019', \"'\").replace('\\u2018', \"'\").replace('\\u201c', '\"').replace('\\u201d', '\"').replace('\\u00a0', ' ')\n    t = t.readLines().collect { it.replaceFirst(/^\\s*(?:[-*+\\u2022]|\\d+[.)])\\s+/, '').replaceFirst(/^\\s*#{1,6}\\s+/, '').replaceFirst(/^\\s*>\\s?/, '') }.join(' ')\n    t.replaceAll(/[*_~`|#>\\s]+/, '').toLowerCase()\n}\ndef drop = { String s, String tag -> s.replaceAll('(?s)<' + tag + '\\\\b[^>]*>.*?</' + tag + '>', '') }\n// a paragraph with tracked changes reads three ways: everything, the changes accepted, the changes rejected\ndef ways = { String s -> [norm(s), norm(drop(s, 'del')), norm(drop(s, 'ins'))].collect { sha(it) }.unique() }\ndef all = { String s -> sha(norm(s)) }\n// LB-514: a paragraph read with its marks: an inserted or deleted run keeps its words and which it is, so Word's own tracked\n// change, an accept or a reject in Word, is a change, where the plain reading (all) takes them for the same words\ndef marked = { String s -> s.replaceAll('(?s)<ins\\\\b[^>]*>(.*?)</ins>', '\\u2045+$1+\\u2046').replaceAll('(?s)<del\\\\b[^>]*>(.*?)</del>', '\\u2045-$1-\\u2046') }\ndef exact = { String s -> sha(norm(marked(s))) }\n// LB-514: a file made with the marks as Word's tracked changes (editorFile.revisions) is read exactly; one made before draws them\n// as plain words, so its paragraph still matches the page's in any of the three readings\nboolean revs = ef.revisions == true || str(ef.revisions) == 'true'\ndef readings = { String s -> revs ? [exact(s)] : (ways(s) + [exact(s)]).unique() }\ndef attr = { String attrs, String k -> def m = attrs =~ ('\\\\b' + k + '=\"([^\"]*)\"'); m.find() ? m.group(1) : '' }\n// LB-514: Word's copy of a mark the page made comes back with its name and time only; the page's own attributes (who by id,\n// Clavia's kind) go back on it, matched by kind of mark, words and name\ndef restore = { String word, String page ->\n    List pm = []\n    def mm = page =~ /(?s)<(ins|del)\\b([^>]*)>(.*?)<\\/\\1>/\n    while (mm.find()) pm << [tag: mm.group(1), attrs: mm.group(2), text: norm(mm.group(3)), name: attr(mm.group(2), 'data-name'), kind: attr(mm.group(2), 'data-kind'), used: false]\n    if (!pm) return word\n    word.replaceAll(/(?s)<(ins|del)\\b([^>]*)>(.*?)<\\/\\1>/) { List g ->\n        String nm = attr(g[2], 'data-name')\n        Map hit = pm.find { !it.used && it.tag == g[1] && it.text == norm(g[3]) && (it.name == nm || (it.kind == 'clavia' && nm == 'Clavia')) }\n        if (!hit) return g[0]\n        hit.used = true\n        '<' + g[1] + hit.attrs + '>' + g[3] + '</' + g[1] + '>'\n    }\n}\ndef words = { String s -> (s.replaceAll(/<[^>]*>/, ' ').toLowerCase().split(/[^\\p{L}\\p{N}]+/) as List).findAll { it } as Set }\ndef sim = { String a, String b -> Set x = words(a), y = words(b); if (!x && !y) return 1d; double u = (x + y).size(); u ? (x.intersect(y).size() / u) : 0d }\n\n// the base: Word's text as last taken in, per paragraph (editorFile.wordBase, written with liveRev after each merge); before the\n// first merge of a file, the live doc at the revision the file was made from\nMap wb = asMap(ef.wordBase)\nList base\nif (num(wb.liveRev) != null && (num(wb.liveRev) as long) == (num(ef.liveRev) as long) && wb.items instanceof List) {\n    base = asList(wb.items).collect { asMap(it) }.findAll { str(it.i) }.collect { [i: str(it.i), w: asList(it.w).collect { str(it) }, b: str(it.b), t: str(it.t)] }\n} else {\n    List then = flat(asMap(given('baseDoc')))\n    // LB-514: the Doc API keeps only named versions whole, so liveRev is often not readable; when the page has not moved since\n    // the file was in step with it, the page as it is now is that base\n    if (!then && rev == (num(ef.liveRev) as long)) then = cur\n    if (!then) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc as the Word file was made could not be read']]\n    base = then.collect { Map b -> [i: b.id, w: readings(b.content), b: exact(b.content), t: b.content.take(80)] }\n}\nList W = split(md)\nList wW = W.collect { [exact(it)] }, wA = W.collect { exact(it) }\nMap curById = [:]; cur.eachWithIndex { Map b, int k -> curById[b.id] = b + [k: k] }\nMap hashOf = [:]; bl.each { hashOf[str(it.id)] = str(it.hash) }\nString firstTab = str(cur[0].tabId)\n\n// line Word's paragraphs up with the base: the longest run of unchanged ones, then the rest of each gap paired by likeness\nint n = base.size(), m = W.size()\ndef same = { int i, int k -> !(base[i].w as Set).disjoint(wW[k] as Set) }\nint[][] L = new int[n + 1][m + 1]\nfor (int i = n - 1; i >= 0; i--) for (int k = m - 1; k >= 0; k--) L[i][k] = same(i, k) ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1])\nList steps = []\nList gB = [], gW = []\ndef closeGap = { ->\n    if (!gB && !gW) return\n    List pairs = []\n    if (gB.size() == gW.size()) { gB.eachWithIndex { int bi, int x -> pairs << [bi, gW[x]] } }\n    else {\n        int a = gB.size(), c = gW.size(); double[][] S = new double[a + 1][c + 1]\n        for (int x = a - 1; x >= 0; x--) for (int y = c - 1; y >= 0; y--) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80)); double take = s >= 0.3 ? S[x + 1][y + 1] + s : -1d\n            S[x][y] = Math.max(take, Math.max(S[x + 1][y], S[x][y + 1]))\n        }\n        int x = 0, y = 0\n        while (x < a && y < c) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80))\n            if (s >= 0.3 && Math.abs(S[x][y] - (S[x + 1][y + 1] + s)) < 1e-9) { pairs << [gB[x], gW[y]]; x++; y++ }\n            else if (S[x + 1][y] >= S[x][y + 1]) x++ else y++\n        }\n    }\n    Set pb = pairs.collect { it[0] } as Set, pw = pairs.collect { it[1] } as Set\n    // Word order: each Word paragraph where it stands, a base paragraph Word left out where it stood\n    int bi = 0\n    gW.each { int k ->\n        List pr = pairs.find { it[1] == k }\n        if (pr) {\n            while (bi < gB.size() && gB[bi] != pr[0]) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n            steps << [kind: 'changed', i: pr[0], k: k]; bi++\n        } else steps << [kind: 'new', k: k]\n    }\n    while (bi < gB.size()) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n    gB.clear(); gW.clear()\n}\nint i = 0, k = 0\nwhile (i < n && k < m) {\n    if (same(i, k) && L[i][k] == L[i + 1][k + 1] + 1) { closeGap(); steps << [kind: 'same', i: i, k: k]; i++; k++ }\n    else if (L[i + 1][k] >= L[i][k + 1]) { gB << i; i++ } else { gW << k; k++ }\n}\nwhile (i < n) { gB << i; i++ }\nwhile (k < m) { gW << k; k++ }\ncloseGap()\n\n// who edited in Word, for a clash: the latest opener since the session last closed\ndef ms = { Object v -> num(v) != null ? (num(v) as long) : 0L }\nList opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.name) }.sort { ms(it.at) }\nList since = opened.findAll { ms(it.at) > ms(ef.reclaimedAt) } ?: opened\nString by = since ? str(since[-1].name) : ''\nlong now = System.currentTimeMillis()\n\nList ops = [], plan = [], clashes = []\nSet settled = [] as Set\nString anchor = null           // the live paragraph Word's next new paragraph goes after (null: the start)\nList pending = []              // Word's new paragraphs waiting for their place, inserted last-first after the anchor\ndef flushNew = { ->\n    if (!pending) return\n    pending.reverse().each { int kk ->\n        Map op = anchor ? [op: 'insert', after: anchor, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n                        : [op: 'insert', at: 'start', tabId: firstTab, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n        ops << op\n        plan.find { it.k == kk && it.kind == 'new' }.op = ops.size() - 1\n    }\n    pending.clear()\n}\ndef clavia = { String s -> s.contains('data-kind=\"clavia\"') }\nsteps.each { Map s ->\n    Map b = s.i != null ? base[s.i as int] : null\n    Map c = b ? curById[b.i] : null\n    if (s.kind == 'same') {\n        plan << [kind: 'same', i: b.i, w: ((b.w as Set) + (wW[s.k] as Set)) as List, b: b.b, t: b.t]\n        if (c && exact(c.content) == wA[s.k]) settled << b.i\n        if (c) { flushNew(); anchor = b.i }\n        return\n    }\n    if (s.kind == 'new') {\n        plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n        pending << (s.k as int)\n        return\n    }\n    flushNew()\n    if (s.kind == 'changed') {\n        Map next = [i: b.i, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n        if (!c) {\n            // the page took it out and Word changed it: Word's words are kept, as a new paragraph where it stood\n            plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n            pending << (s.k as int); flushNew()\n            return\n        }\n        boolean pageMoved = exact(c.content) != b.b\n        if (pageMoved && exact(c.content) == wA[s.k]) { plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t]; settled << b.i }\n        else if (pageMoved || (!revs && clavia(c.content))) {\n            clashes << [blockId: b.i, word: W[s.k].take(4000), by: by, at: now]\n            plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t]\n        } else {\n            ops << [op: 'replace', target: [ids: [b.i]], with: [kind: 'markdown', content: restore(W[s.k], c.content)], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n            plan << [kind: 'replace', op: ops.size() - 1, i: b.i, w: next.w, b: next.b, t: next.t, old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n        }\n        anchor = b.i\n        return\n    }\n    if (s.kind == 'gone') {\n        if (!c) { settled << b.i; return }\n        boolean pageMoved = exact(c.content) != b.b\n        if (pageMoved || (!revs && clavia(c.content))) { clashes << [blockId: b.i, word: '', by: by, at: now]; return }\n        ops << [op: 'delete', target: [ids: [b.i]], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n        plan << [kind: 'delete', op: ops.size() - 1, old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n    }\n}\nflushNew()\n// clashes still open: a new one replaces an older one on the same paragraph; one whose paragraph is gone, or whose words the\n// page and Word now agree on, is over\nSet fresh = clashes.collect { it.blockId } as Set\nasList(ef.clashes).collect { asMap(it) }.each { Map x ->\n    String id = str(x.blockId)\n    if (!fresh.contains(id) && curById[id] && !settled.contains(id) && exact(curById[id].content) != exact(str(x.word))) clashes << x\n}\nList behind = []\nSet baseIds = base.collect { it.i } as Set\nsteps.each { Map s ->\n    Map b = s.i != null ? base[s.i as int] : null\n    Map c = b ? curById[b.i] : null\n    if (s.kind == 'same' && (!c || exact(c.content) != wA[s.k])) behind << (b ? b.i : '')\n}\nbehind += clashes.collect { str(it.blockId) }\nbehind += cur.findAll { !baseIds.contains(it.id) }.collect { it.id }\nbehind = behind.unique()\nMap counts = [same: steps.count { it.kind == 'same' }, changed: steps.count { it.kind == 'changed' }, added: steps.count { it.kind == 'new' },\n              removed: steps.count { it.kind == 'gone' }, writes: ops.size(), clashes: clashes.size()]\nMap merge = [merged: true, plan: plan.collect { it.findAll { kk, v -> kk != 'k' } }, clashes: clashes, counts: counts, inStep: !behind, behind: behind.take(20)]\nif (!ops) return [path: readPath, body: noWrite, merge: merge]\nreturn [path: opsPath, body: [readRevision: rev, ops: ops], merge: merge]\n",
+          "code": "import java.security.MessageDigest\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\n// a pill whose node did not run comes in as its own unresolved text, which starts with two braces\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap o = asMap(asMap(given('outline')).body)\nString md = str(given('markdown'))\nString aid = str(given('artifactId'))\nList bl = asList(o.blocks).collect { asMap(it) }.findAll { str(it.id) }\nList ids = bl.collect { str(it.id) }\nlong rev = num(o.revision) != null ? (num(o.revision) as long) : 0L\nString opsPath = '/api/doc/' + aid + '/ops'\nboolean live = given('live') == true || str(given('live')) == 'true'\nMap dp = asMap(asMap(given('document')).properties)\nMap ef = asMap(dp.editorFile)\n// LB-507: Word's text is merged paragraph by paragraph when the file's starting point is known (liveRev, set when the file was\n// made); a session opened before LB-493 has none, and its text replaces the live doc as before\nif (!live || num(ef.liveRev) == null) {\n    Map op = ids ? ([op: 'replace', target: [kind: 'blocks', ids: ids], with: [kind: 'markdown', content: md], ifRev: rev] + (ids.size() == 1 ? [ifHash: str(bl[0].hash)] : [:]))\n                 : [op: 'insert', at: 'end', with: [kind: 'markdown', content: md], ifRev: rev]\n    return [path: opsPath, body: [readRevision: rev, ops: [op]], merge: [merged: false, inStep: true]]\n}\nString readPath = '/api/doc/' + aid + '/read'\nMap noWrite = [mode: 'outline']\ndef flat = { Map body -> List out = []; asList(asMap(body.doc).tabs).collect { asMap(it) }.each { Map t ->\n    asList(t.blocks).collect { asMap(it) }.each { Map b -> if (str(b.id)) out << [id: str(b.id), content: b.content == null ? '' : b.content.toString(), tabId: str(t.id)] } }; out }\nList cur = flat(asMap(given('current')))\nif (!cur) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc could not be read before merging Word\\'s text']]\n\n// the Doc API's own split of markdown into blocks (api MarkdownBlocks.split), so Word's paragraphs line up with the live doc's\ndef split = { String text ->\n    List chunks = []\n    if (!text || !text.trim()) return chunks\n    List lines = text.replace('\\r\\n', '\\n').replace('\\r', '\\n').split('\\n', -1) as List\n    StringBuilder buf = new StringBuilder(); String kind = null; String last = null; boolean blank = false\n    def flush = { -> if (buf.length() == 0) return last; chunks << buf.toString().replaceAll(/\\s+$/, ''); buf.setLength(0); return kind }\n    int i = 0\n    while (i < lines.size()) {\n        String line = lines[i]\n        if (line ==~ /^\\s*(```|~~~).*/) {\n            last = flush(); kind = null\n            String fence = line.trim().substring(0, 3); StringBuilder code = new StringBuilder(line); int j = i + 1\n            for (; j < lines.size(); j++) { code.append('\\n').append(lines[j]); if (lines[j].trim().startsWith(fence)) break }\n            chunks << code.toString(); last = null; blank = false; i = j + 1; continue\n        }\n        if (!line.trim()) { last = flush(); kind = null; blank = true; i++; continue }\n        if (line ==~ /^#{1,6}\\s+.*/ || line ==~ /^\\s*(?:-{3,}|\\*{3,}|_{3,})\\s*$/) { last = flush(); kind = null; chunks << line.trim(); last = null; blank = false; i++; continue }\n        String t = line.trim()\n        String lk = t.startsWith('|') ? 'TABLE' : (line ==~ /^\\s*(?:[-*+]|\\d+[.)])\\s+.*/) ? 'LIST' : (kind == 'LIST' && Character.isWhitespace(line.charAt(0))) ? 'LIST' :\n                    (line ==~ /^\\s*>.*/) ? 'QUOTE' : (kind == 'LIST' ? 'LIST' : 'PARAGRAPH')\n        if (kind != null && lk != kind) { last = flush(); kind = null }\n        if (kind == null) {\n            if (lk == 'LIST' && last == 'LIST' && blank) { buf.append(chunks.remove(chunks.size() - 1)).append('\\n\\n') }\n            kind = lk\n        } else { buf.append('\\n') }\n        buf.append(line); blank = false; i++\n    }\n    flush()\n    chunks\n}\ndef sha = { String s -> MessageDigest.getInstance('SHA-1').digest(s.getBytes('UTF-8')).encodeHex().toString().take(16) }\n// the words, not how they are written: tags, escapes, list and heading marks, typographic quotes and spaces do not count\ndef norm = { String s ->\n    String t = s.replaceAll(/<[^>]*>/, ' ').replaceAll(/\\\\(.)/, '$1')\n    t = t.replace('\\u2019', \"'\").replace('\\u2018', \"'\").replace('\\u201c', '\"').replace('\\u201d', '\"').replace('\\u00a0', ' ')\n    t = t.readLines().collect { it.replaceFirst(/^\\s*(?:[-*+\\u2022]|\\d+[.)])\\s+/, '').replaceFirst(/^\\s*#{1,6}\\s+/, '').replaceFirst(/^\\s*>\\s?/, '') }.join(' ')\n    t.replaceAll(/[*_~`|#>\\s]+/, '').toLowerCase()\n}\ndef drop = { String s, String tag -> s.replaceAll('(?s)<' + tag + '\\\\b[^>]*>.*?</' + tag + '>', '') }\n// a paragraph with tracked changes reads three ways: everything, the changes accepted, the changes rejected\ndef ways = { String s -> [norm(s), norm(drop(s, 'del')), norm(drop(s, 'ins'))].collect { sha(it) }.unique() }\ndef all = { String s -> sha(norm(s)) }\n// LB-514: a paragraph read with its marks: an inserted or deleted run keeps its words and which it is, so Word's own tracked\n// change, an accept or a reject in Word, is a change, where the plain reading (all) takes them for the same words\ndef marked = { String s -> s.replaceAll('(?s)<ins\\\\b[^>]*>(.*?)</ins>', '\\u2045+$1+\\u2046').replaceAll('(?s)<del\\\\b[^>]*>(.*?)</del>', '\\u2045-$1-\\u2046') }\ndef exact = { String s -> sha(norm(marked(s))) }\n// LB-514: a file made with the marks as Word's tracked changes (editorFile.revisions) is read exactly; one made before draws them\n// as plain words, so its paragraph still matches the page's in any of the three readings\nboolean revs = ef.revisions == true || str(ef.revisions) == 'true'\ndef readings = { String s -> revs ? [exact(s)] : (ways(s) + [exact(s)]).unique() }\n// LB-514: a paragraph's tracked changes by their words, as SharePoint's n_bdec reads them; Word's that reach the page are kept\n// (editorFile.wordMarks), so an accept or reject on the page later is told from a change only Word has\ndef plainMark = { String s -> s.replaceAll(/<[^>]*>/, '').replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '\"')\n    .replace('&#92;', '').replace('&#96;', '').replaceAll(/\\\\(.)/, '$1').toLowerCase().replaceAll(/[^\\p{L}\\p{N}]+/, '') }\ndef marksOf = { String s -> Map r = [ins: [], del: []]; def mm = s =~ /(?s)<(ins|del)\\b[^>]*>(.*?)<\\/\\1>/\n    while (mm.find()) { String p = plainMark(mm.group(2)); if (p) r[mm.group(1)] << p }; r }\ndef attr = { String attrs, String k -> def m = attrs =~ ('\\\\b' + k + '=\"([^\"]*)\"'); m.find() ? m.group(1) : '' }\n// LB-514: Word's copy of a mark the page made comes back with its name and time only; the page's own attributes (who by id,\n// Clavia's kind) go back on it, matched by kind of mark, words and name\ndef restore = { String word, String page ->\n    List pm = []\n    def mm = page =~ /(?s)<(ins|del)\\b([^>]*)>(.*?)<\\/\\1>/\n    while (mm.find()) pm << [tag: mm.group(1), attrs: mm.group(2), text: norm(mm.group(3)), name: attr(mm.group(2), 'data-name'), kind: attr(mm.group(2), 'data-kind'), used: false]\n    if (!pm) return word\n    word.replaceAll(/(?s)<(ins|del)\\b([^>]*)>(.*?)<\\/\\1>/) { List g ->\n        String nm = attr(g[2], 'data-name')\n        Map hit = pm.find { !it.used && it.tag == g[1] && it.text == norm(g[3]) && (it.name == nm || (it.kind == 'clavia' && nm == 'Clavia')) }\n        if (!hit) return g[0]\n        hit.used = true\n        '<' + g[1] + hit.attrs + '>' + g[3] + '</' + g[1] + '>'\n    }\n}\ndef words = { String s -> (s.replaceAll(/<[^>]*>/, ' ').toLowerCase().split(/[^\\p{L}\\p{N}]+/) as List).findAll { it } as Set }\ndef sim = { String a, String b -> Set x = words(a), y = words(b); if (!x && !y) return 1d; double u = (x + y).size(); u ? (x.intersect(y).size() / u) : 0d }\n\n// the base: Word's text as last taken in, per paragraph (editorFile.wordBase, written with liveRev after each merge); before the\n// first merge of a file, the live doc at the revision the file was made from\nMap wb = asMap(ef.wordBase)\nList base\nif (num(wb.liveRev) != null && (num(wb.liveRev) as long) == (num(ef.liveRev) as long) && wb.items instanceof List) {\n    base = asList(wb.items).collect { asMap(it) }.findAll { str(it.i) }.collect { [i: str(it.i), w: asList(it.w).collect { str(it) }, b: str(it.b), t: str(it.t)] }\n} else {\n    List then = flat(asMap(given('baseDoc')))\n    // LB-514: the Doc API keeps only named versions whole, so liveRev is often not readable; when the page has not moved since\n    // the file was in step with it, the page as it is now is that base\n    if (!then && rev == (num(ef.liveRev) as long)) then = cur\n    if (!then) return [path: readPath, body: noWrite, merge: [merged: false, error: 'the live doc as the Word file was made could not be read']]\n    base = then.collect { Map b -> [i: b.id, w: readings(b.content), b: exact(b.content), t: b.content.take(80)] }\n}\nList W = split(md)\nList wW = W.collect { [exact(it)] }, wA = W.collect { exact(it) }\nMap curById = [:]; cur.eachWithIndex { Map b, int k -> curById[b.id] = b + [k: k] }\nMap hashOf = [:]; bl.each { hashOf[str(it.id)] = str(it.hash) }\nString firstTab = str(cur[0].tabId)\n\n// line Word's paragraphs up with the base: the longest run of unchanged ones, then the rest of each gap paired by likeness\nint n = base.size(), m = W.size()\ndef same = { int i, int k -> !(base[i].w as Set).disjoint(wW[k] as Set) }\nint[][] L = new int[n + 1][m + 1]\nfor (int i = n - 1; i >= 0; i--) for (int k = m - 1; k >= 0; k--) L[i][k] = same(i, k) ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1])\nList steps = []\nList gB = [], gW = []\ndef closeGap = { ->\n    if (!gB && !gW) return\n    List pairs = []\n    if (gB.size() == gW.size()) { gB.eachWithIndex { int bi, int x -> pairs << [bi, gW[x]] } }\n    else {\n        int a = gB.size(), c = gW.size(); double[][] S = new double[a + 1][c + 1]\n        for (int x = a - 1; x >= 0; x--) for (int y = c - 1; y >= 0; y--) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80)); double take = s >= 0.3 ? S[x + 1][y + 1] + s : -1d\n            S[x][y] = Math.max(take, Math.max(S[x + 1][y], S[x][y + 1]))\n        }\n        int x = 0, y = 0\n        while (x < a && y < c) {\n            double s = sim(base[gB[x]].t ?: '', W[gW[y]].take(80))\n            if (s >= 0.3 && Math.abs(S[x][y] - (S[x + 1][y + 1] + s)) < 1e-9) { pairs << [gB[x], gW[y]]; x++; y++ }\n            else if (S[x + 1][y] >= S[x][y + 1]) x++ else y++\n        }\n    }\n    Set pb = pairs.collect { it[0] } as Set, pw = pairs.collect { it[1] } as Set\n    // Word order: each Word paragraph where it stands, a base paragraph Word left out where it stood\n    int bi = 0\n    gW.each { int k ->\n        List pr = pairs.find { it[1] == k }\n        if (pr) {\n            while (bi < gB.size() && gB[bi] != pr[0]) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n            steps << [kind: 'changed', i: pr[0], k: k]; bi++\n        } else steps << [kind: 'new', k: k]\n    }\n    while (bi < gB.size()) { if (!pb.contains(gB[bi])) steps << [kind: 'gone', i: gB[bi]]; bi++ }\n    gB.clear(); gW.clear()\n}\nint i = 0, k = 0\nwhile (i < n && k < m) {\n    if (same(i, k) && L[i][k] == L[i + 1][k + 1] + 1) { closeGap(); steps << [kind: 'same', i: i, k: k]; i++; k++ }\n    else if (L[i + 1][k] >= L[i][k + 1]) { gB << i; i++ } else { gW << k; k++ }\n}\nwhile (i < n) { gB << i; i++ }\nwhile (k < m) { gW << k; k++ }\ncloseGap()\n\n// who edited in Word, for a clash: the latest opener since the session last closed\ndef ms = { Object v -> num(v) != null ? (num(v) as long) : 0L }\nList opened = asList(ef.openedBy).collect { asMap(it) }.findAll { str(it.name) }.sort { ms(it.at) }\nList since = opened.findAll { ms(it.at) > ms(ef.reclaimedAt) } ?: opened\nString by = since ? str(since[-1].name) : ''\nlong now = System.currentTimeMillis()\n\nList ops = [], plan = [], clashes = []\nSet settled = [] as Set\nString anchor = null           // the live paragraph Word's next new paragraph goes after (null: the start)\nList pending = []              // Word's new paragraphs waiting for their place, inserted last-first after the anchor\ndef flushNew = { ->\n    if (!pending) return\n    pending.reverse().each { int kk ->\n        Map op = anchor ? [op: 'insert', after: anchor, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n                        : [op: 'insert', at: 'start', tabId: firstTab, with: [kind: 'markdown', content: W[kk]], ifRev: rev]\n        ops << op\n        plan.find { it.k == kk && it.kind == 'new' }.op = ops.size() - 1\n    }\n    pending.clear()\n}\ndef clavia = { String s -> s.contains('data-kind=\"clavia\"') }\nsteps.each { Map s ->\n    Map b = s.i != null ? base[s.i as int] : null\n    Map c = b ? curById[b.i] : null\n    if (s.kind == 'same') {\n        boolean onPage = c && exact(c.content) == wA[s.k]\n        plan << [kind: 'same', i: b.i, w: ((b.w as Set) + (wW[s.k] as Set)) as List, b: b.b, t: b.t] + (onPage ? [wm: marksOf(W[s.k])] : [:])\n        if (onPage) settled << b.i\n        if (c) { flushNew(); anchor = b.i }\n        return\n    }\n    if (s.kind == 'new') {\n        plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80), wm: marksOf(W[s.k])]\n        pending << (s.k as int)\n        return\n    }\n    flushNew()\n    if (s.kind == 'changed') {\n        Map next = [i: b.i, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80)]\n        if (!c) {\n            // the page took it out and Word changed it: Word's words are kept, as a new paragraph where it stood\n            plan << [kind: 'new', k: s.k, w: wW[s.k], b: wA[s.k], t: W[s.k].take(80), wm: marksOf(W[s.k])]\n            pending << (s.k as int); flushNew()\n            return\n        }\n        boolean pageMoved = exact(c.content) != b.b\n        if (pageMoved && exact(c.content) == wA[s.k]) { plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t, wm: marksOf(W[s.k])]; settled << b.i }\n        else if (pageMoved || (!revs && clavia(c.content))) {\n            clashes << [blockId: b.i, word: W[s.k].take(4000), by: by, at: now]\n            plan << [kind: 'same', i: b.i, w: next.w, b: next.b, t: next.t]\n        } else {\n            ops << [op: 'replace', target: [ids: [b.i]], with: [kind: 'markdown', content: restore(W[s.k], c.content)], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n            plan << [kind: 'replace', op: ops.size() - 1, i: b.i, w: next.w, b: next.b, t: next.t, wm: marksOf(W[s.k]), old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n        }\n        anchor = b.i\n        return\n    }\n    if (s.kind == 'gone') {\n        if (!c) { settled << b.i; return }\n        boolean pageMoved = exact(c.content) != b.b\n        if (pageMoved || (!revs && clavia(c.content))) { clashes << [blockId: b.i, word: '', by: by, at: now]; return }\n        ops << [op: 'delete', target: [ids: [b.i]], ifRev: rev, ifHash: hashOf[b.i] ?: '']\n        plan << [kind: 'delete', op: ops.size() - 1, old: [i: b.i, w: b.w, b: b.b, t: b.t]]\n    }\n}\nflushNew()\n// clashes still open: a new one replaces an older one on the same paragraph; one whose paragraph is gone, or whose words the\n// page and Word now agree on, is over\nSet fresh = clashes.collect { it.blockId } as Set\nasList(ef.clashes).collect { asMap(it) }.each { Map x ->\n    String id = str(x.blockId)\n    if (!fresh.contains(id) && curById[id] && !settled.contains(id) && exact(curById[id].content) != exact(str(x.word))) clashes << x\n}\nList behind = []\nSet baseIds = base.collect { it.i } as Set\nsteps.each { Map s ->\n    Map b = s.i != null ? base[s.i as int] : null\n    Map c = b ? curById[b.i] : null\n    if (s.kind == 'same' && (!c || exact(c.content) != wA[s.k])) behind << (b ? b.i : '')\n}\nbehind += clashes.collect { str(it.blockId) }\nbehind += cur.findAll { !baseIds.contains(it.id) }.collect { it.id }\nbehind = behind.unique()\nMap counts = [same: steps.count { it.kind == 'same' }, changed: steps.count { it.kind == 'changed' }, added: steps.count { it.kind == 'new' },\n              removed: steps.count { it.kind == 'gone' }, writes: ops.size(), clashes: clashes.size()]\nMap merge = [merged: true, plan: plan.collect { it.findAll { kk, v -> kk != 'k' } }, clashes: clashes, counts: counts, inStep: !behind, behind: behind.take(20), known: asMap(ef.wordMarks)]\nif (!ops) return [path: readPath, body: noWrite, merge: merge]\nreturn [path: opsPath, body: [readRevision: rev, ops: ops], merge: merge]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -3402,7 +3438,7 @@
             }
           },
           "compile_static": false,
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n// LB-507: Word's text as now taken in, per paragraph, for the next merge. A write the Doc API refused keeps the paragraph's old\n// entry, so the next sync finds Word's change again and retries it; a new paragraph takes the id the Doc API gave it\nMap m = asMap(given('merge'))\nif (m.merged != true) return [merge: [merged: false, error: str(m.error), inStep: m.inStep == true]]\nMap ap = asMap(given('applied'))\nif (ap.ok != true) return [merge: [merged: false, error: 'the merge could not be written: ' + str(ap.error)]]\nList res = asList(asMap(ap.body).results).collect { asMap(it) }\nList items = []\nint wrote = 0, refused = 0\nasList(m.plan).collect { asMap(it) }.each { Map e ->\n    Map r = e.op != null && (e.op as int) < res.size() ? res[e.op as int] : [:]\n    boolean ok = r.ok == true\n    if (e.op != null) { if (ok) wrote++ else refused++ }\n    Map keep = [i: str(e.i), w: asList(e.w), b: str(e.b), t: str(e.t)]\n    switch (str(e.kind)) {\n        case 'same': items << keep; break\n        case 'replace': items << (ok ? keep : asMap(e.old)); break\n        case 'delete': if (!ok) items << asMap(e.old); break\n        case 'new': List nid = asList(r.newIds); if (ok && nid) items << (keep + [i: str(nid[0])]); break\n    }\n}\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\nLong rev = num(asMap(ap.body).revision)\n// kept on the document with the revision it belongs to: the sync records that same revision as liveRev, and a base whose revision\n// is not liveRev (a new file, a session from before) is never used\nList updates = rev == null ? [] : [[actionType: 'SET', fieldName: 'properties.editorFile.wordBase', setValue: [liveRev: rev, items: items]],\n                                   [actionType: 'SET', fieldName: 'properties.editorFile.clashes', setValue: asList(m.clashes)]]\n// LB-514: a refused write leaves Word's words off the page, so the file is not in step until the next sync takes them\nreturn [merge: [merged: true, items: items, clashes: asList(m.clashes), counts: asMap(m.counts) + [wrote: wrote, refused: refused],\n                inStep: m.inStep == true && refused == 0, behind: asList(m.behind)], updates: updates]\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n// LB-507: Word's text as now taken in, per paragraph, for the next merge. A write the Doc API refused keeps the paragraph's old\n// entry, so the next sync finds Word's change again and retries it; a new paragraph takes the id the Doc API gave it\nMap m = asMap(given('merge'))\nif (m.merged != true) return [merge: [merged: false, error: str(m.error), inStep: m.inStep == true]]\nMap ap = asMap(given('applied'))\nif (ap.ok != true) return [merge: [merged: false, error: 'the merge could not be written: ' + str(ap.error)]]\nList res = asList(asMap(ap.body).results).collect { asMap(it) }\nList items = []\nint wrote = 0, refused = 0\n// LB-514: Word's tracked changes now on the page as well join those the file and the page already shared (editorFile.wordMarks),\n// so an accept or reject on the page later does not stop the next rebuild\ndef capMarks = { Map k -> ['ins', 'del'].collectEntries { String kk -> List l = asList(k[kk]).collect { str(it) }.findAll { it }\n    int tot = (l.sum(0) { it.size() }) as int; while (l && tot > 50000) { tot -= l.remove(0).size() }; [(kk): l] } }\nMap known = capMarks(asMap(m.known))\ndef learn = { Object v -> Map x = asMap(v); ['ins', 'del'].each { String kk -> asList(x[kk]).each { Object p -> String s = str(p); if (s && !known[kk].contains(s)) known[kk] << s } } }\nasList(m.plan).collect { asMap(it) }.each { Map e ->\n    Map r = e.op != null && (e.op as int) < res.size() ? res[e.op as int] : [:]\n    boolean ok = r.ok == true\n    if (e.op != null) { if (ok) wrote++ else refused++ }\n    Map keep = [i: str(e.i), w: asList(e.w), b: str(e.b), t: str(e.t)]\n    switch (str(e.kind)) {\n        case 'same': items << keep; learn(e.wm); break\n        case 'replace': items << (ok ? keep : asMap(e.old)); if (ok) learn(e.wm); break\n        case 'delete': if (!ok) items << asMap(e.old); break\n        case 'new': List nid = asList(r.newIds); if (ok && nid) { items << (keep + [i: str(nid[0])]); learn(e.wm) }; break\n    }\n}\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\nLong rev = num(asMap(ap.body).revision)\n// kept on the document with the revision it belongs to: the sync records that same revision as liveRev, and a base whose revision\n// is not liveRev (a new file, a session from before) is never used\nList updates = rev == null ? [] : [[actionType: 'SET', fieldName: 'properties.editorFile.wordBase', setValue: [liveRev: rev, items: items]],\n                                   [actionType: 'SET', fieldName: 'properties.editorFile.clashes', setValue: asList(m.clashes)],\n                                   [actionType: 'SET', fieldName: 'properties.editorFile.wordMarks', setValue: capMarks(known)]]\n// LB-514: a refused write leaves Word's words off the page, so the file is not in step until the next sync takes them\nreturn [merge: [merged: true, items: items, clashes: asList(m.clashes), counts: asMap(m.counts) + [wrote: wrote, refused: refused],\n                inStep: m.inStep == true && refused == 0, behind: asList(m.behind)], updates: updates]\n",
           "captureStdOutput": false,
           "parameters": {
             "merge": "{{ n_op.outputs.result.merge }}",
@@ -3493,6 +3529,116 @@
         "subTitle": "LB-507: editorFile.wordBase and clashes",
         "title": "Keep Word's text as taken in",
         "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "variable_by_unifyapps_get_session_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hdhkg@_rr-1@y",
+        "id": "n_ccVar",
+        "index": 63,
+        "inputs": {
+          "variableSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "aiAgentId": {
+                "title": "Ai Agent Id",
+                "type": "string"
+              },
+              "caseId": {
+                "title": "Case Id",
+                "type": "string"
+              },
+              "routineId": {
+                "title": "Routine Id",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Which chat called (LB-513)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hdhkg@_rr-1@y",
+        "id": "n_ccIf",
+        "index": 64,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ccVar.outputs.caseId }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_build.outputs.result.intoLive }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Called from a chat? Show the document there (LB-513)",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 992,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ccIf@n_hdhkg@_rr-1@y@y",
+        "id": "n_ccCall",
+        "index": 65,
+        "inputs": {
+          "automationId": "6aedb32703a4380110785a44",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "caseId": "{{ n_ccVar.outputs.caseId }}",
+            "documentId": "{{ n_vid.outputs.result.documentId }}",
+            "action": "added"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Trigger Preview Interface (Canvas)",
+        "title": "The document card in the chat (Legal Document | Document Card)",
+        "type": "CALL_WORKFLOW"
       }
     ],
     "ownerUserId": 86073,
@@ -3509,6 +3655,6 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 25
+    "version": 27
   }
 }
