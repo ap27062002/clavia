@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ad0b3845b46b51bd731c983",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ad0b3845b46b51bd731c983",
-  "version": 2,
-  "cachedAt": "2026-10-31T20:50:10.042Z",
-  "source": "Sujal: Word add-in end to end",
+  "version": 3,
+  "cachedAt": "2026-11-07T07:25:51.825Z",
+  "source": "Name without ChargePoint (7 Nov)",
   "ref": {
     "kind": "automation",
     "id": "6ad0b3845b46b51bd731c983"
@@ -14,15 +14,14 @@
     "appsUsed": [],
     "createdTime": 1793362823683,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793447931348,
-      "deployedBy": 62315,
-      "deployedDefinitionId": "6ae5d7fb2d67f044db1dd888",
-      "deploymentNotes": "Declare options[].strength/description/updated_clause so Validate Tool Schema accepts the panel call",
+      "deployedAt": 1794033764284,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6aeec8645fccb60184b01633",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 2
+      "version": 3,
+      "workflowVersion": 3
     },
     "edges": [
       {
@@ -92,12 +91,12 @@
       }
     ],
     "id": "6ad0b3845b46b51bd731c983",
-    "lastModifiedBy": 62315,
-    "lastPlatformUpdateBy": 62315,
-    "lastPlatformUpdateOn": 1793447931349,
-    "lcName": "chargepoint | legal use case | doc suggestions",
-    "modifiedTime": 1793447931349,
-    "name": "Chargepoint | Legal Use Case | Doc Suggestions",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1794033764285,
+    "lcName": "legal playbook | doc suggestions",
+    "modifiedTime": 1794033764285,
+    "name": "Legal Playbook | Doc Suggestions",
     "nodes": [
       {
         "additional": {
@@ -993,7 +992,7 @@
       }
     },
     "standard": false,
-    "version": 2,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

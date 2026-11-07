@@ -3,9 +3,9 @@
   "key": "ENTITY_TYPE:chargepoint_legal_playbook_final",
   "entityType": "ENTITY_TYPE",
   "id": "chargepoint_legal_playbook_final",
-  "version": 3,
-  "cachedAt": "2026-10-31T20:50:07.379Z",
-  "source": "Sujal: Word add-in end to end",
+  "version": 4,
+  "cachedAt": "2026-11-07T07:25:51.825Z",
+  "source": "Name without ChargePoint (7 Nov)",
   "ref": {
     "kind": "object",
     "id": "chargepoint_legal_playbook_final"
@@ -97,10 +97,10 @@
         ]
       }
     },
-    "lastModifiedBy": 62315,
-    "lastPlatformUpdateBy": 62315,
-    "lastPlatformUpdateOn": 1793447928718,
-    "lcName": "chargepoint legal | playbook final",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1794033766294,
+    "lcName": "legal | playbook final",
     "metadata": {
       "additionalSearchStoreEnabled": false,
       "auditable": false,
@@ -159,6 +159,7 @@
       "supportsDistinctValues": false,
       "supportsWebhook": false,
       "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
       "translationsEnabled": false,
       "uniqueKeyFields": [],
       "urlValidationEnabledFields": [],
@@ -167,11 +168,11 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793447928718,
-    "name": "Chargepoint Legal | Playbook Final",
+    "modifiedTime": 1794033766294,
+    "name": "Legal | Playbook Final",
     "ownerUserId": 86073,
     "packaged": false,
-    "pluralName": "Chargepoint Legal | Playbook Final",
+    "pluralName": "Legal | Playbook Final",
     "schema": {
       "type": "SCHEMA",
       "dynamic": false,
@@ -247,7 +248,7 @@
     },
     "standard": false,
     "tags": [],
-    "version": 3,
+    "version": 4,
     "entityType": "ENTITY_TYPE"
   }
 }
