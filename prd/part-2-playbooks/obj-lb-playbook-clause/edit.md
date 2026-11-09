@@ -25,7 +25,9 @@ old_ids: []
 
 ## 1. What it does
 An editor types into a clause on the playbook sheet: its title, its Starting Position, what is Not
-acceptable, and up to four fallbacks. They can also add an empty fallback card or delete one. The
+acceptable, and its fallbacks — any number, in order
+(obj-lb-playbook-clause.r.any-number-of-fallbacks); today's screen and store stop at four, the
+store's cap, not the product's. They can also add an empty fallback card or delete one. The
 words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_clause`), which
 refuses anyone but the owner and an archived playbook
 (obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
@@ -87,7 +89,7 @@ Publish reads a Starting Position of spaces only as empty, because it trims the 
 (obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused).
 
 #### obj-lb-playbook-clause.edit.r.add-fallback-adds-an-empty-card · Add Fallback adds an empty card, and an empty card is not saved
-**When** an editor presses Add Fallback on a clause with fewer than four fallbacks, **the system shall** add an empty fallback card below the others, write nothing until words are typed into it, and drop a card that is still empty when the clause is read again.
+**When** an editor presses Add Fallback, **the system shall** add an empty fallback card below the others, write nothing until words are typed into it, and drop a card that is still empty when the clause is read again.
 
 ```rule
 id: obj-lb-playbook-clause.edit.r.add-fallback-adds-an-empty-card
@@ -107,7 +109,10 @@ sources:
   - fe:clavia/playbooks/playbookModel.ts "fallbacks: fallbacks.slice(0, last + 1),"
 ```
 
-At four fallbacks Add Fallback is not shown (obj-lb-playbook-clause.r.at-most-four-fallbacks). An
+The product puts no ceiling on fallbacks, so Add Fallback stays offered past the fourth
+(obj-lb-playbook-clause.r.any-number-of-fallbacks); its design there is the developers' and
+designers'. Today the sheet stops offering it at four, the store's cap showing through, a gap
+(f.clause-store-has-four-fallback-columns). An
 empty Fallback 3 under a filled Fallback 4 is kept in its place, so Fallback 4 is not numbered
 again (fe:clavia/playbooks/playbookModel.ts "place, because dropping it would renumber the one below it on save.").
 

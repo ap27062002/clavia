@@ -88,7 +88,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
 | [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 5 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
-| [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 11 | 1 | 3 |
+| [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 12 | 1 | 4 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
 | [Change a clause's title, positions and fallbacks](part-2-playbooks/obj-lb-playbook-clause/edit.md) | obj-lb-playbook-clause.edit | action | draft | 5 | 1 | 0 |
 | [Delete a clause or a whole section](part-2-playbooks/obj-lb-playbook-clause/remove.md) | obj-lb-playbook-clause.remove | action | draft | 6 | 1 | 3 |

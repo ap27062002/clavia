@@ -15,8 +15,10 @@ old_ids: []
 # Playbook clause
 
 ## 1. What it is
-One clause of a playbook: the topic, the position legal starts from, what it will not accept, and up
-to four fallbacks it can give way to. Each clause is one row in `OBJ_lb_playbook_clause`, and it
+One clause of a playbook: the topic, the position legal starts from, what it will not accept, and
+the fallbacks it can give way to, in order, any number of them
+(obj-lb-playbook-clause.r.any-number-of-fallbacks; today's store holds four fallback columns, the
+store's limitation and not the product's). Each clause is one row in `OBJ_lb_playbook_clause`, and it
 names its playbook by the playbook's key. The rows are read in sheet order: section first, then
 clause.
 
@@ -46,13 +48,13 @@ the live object. Saving the new export is owed (f.playbook-live-exports-not-save
 | obj-lb-playbook-clause.f.starting-drafting | Starting Position drafting | `starting_drafting` | text | no | no | n/a: words, not an id | the contract wording for the Starting Position. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Starting Position drafting" |
 | obj-lb-playbook-clause.f.not-acceptable | Not acceptable | `not_acceptable` | text | no | no | n/a: words, not an id | what legal will not accept | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Not acceptable" · fe:clavia/playbooks/PlaybookView.tsx "'What we will not accept.')" |
 | obj-lb-playbook-clause.f.not-acceptable-drafting | Not acceptable drafting | `not_acceptable_drafting` | text | no | no | n/a: words, not an id | the contract wording for Not acceptable. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Not acceptable drafting" |
-| obj-lb-playbook-clause.f.fallback-1 | Fallback 1 | `fallback_1` | text | no | no | n/a: words, not an id | the first position legal can give way to | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback" · fe:clavia/playbooks/PlaybookView.tsx "'What we can concede to.'," |
+| obj-lb-playbook-clause.f.fallback-1 | Fallback 1 | `fallback_1` | text | no | no | n/a: words, not an id | the first position legal can give way to. The columns `fallback_1` to `fallback_4` are today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback" · fe:clavia/playbooks/PlaybookView.tsx "'What we can concede to.'," |
 | obj-lb-playbook-clause.f.fallback-1-drafting | Fallback 1 drafting | `fallback_1_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 1. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback drafting" |
-| obj-lb-playbook-clause.f.fallback-2 | Fallback 2 | `fallback_2` | text | no | no | n/a: words, not an id | the second fallback | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 2" |
+| obj-lb-playbook-clause.f.fallback-2 | Fallback 2 | `fallback_2` | text | no | no | n/a: words, not an id | the second fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 2" |
 | obj-lb-playbook-clause.f.fallback-2-drafting | Fallback 2 drafting | `fallback_2_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 2. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 2 drafting" |
-| obj-lb-playbook-clause.f.fallback-3 | Fallback 3 | `fallback_3` | text | no | no | n/a: words, not an id | the third fallback | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3" |
+| obj-lb-playbook-clause.f.fallback-3 | Fallback 3 | `fallback_3` | text | no | no | n/a: words, not an id | the third fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3" |
 | obj-lb-playbook-clause.f.fallback-3-drafting | Fallback 3 drafting | `fallback_3_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 3. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3 drafting" |
-| obj-lb-playbook-clause.f.fallback-4 | Fallback 4 | `fallback_4` | text | no | no | n/a: words, not an id | the fourth and last fallback. On the live object, not in the saved export. An import puts any fifth and later fallback here too, one per line | fe:data/playbooks.ts "'fallback_4'," · live:playbook.publish.v3.ts "'fallback_4', 'fallback_4_drafting']" |
+| obj-lb-playbook-clause.f.fallback-4 | Fallback 4 | `fallback_4` | text | no | no | n/a: words, not an id | the fourth fallback, the last column of today's store — the store's limitation, not the product's, which puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks). On the live object, not in the saved export. Today the deployed import still puts any fifth and later fallback here too, one per line, a gap (`f.import-still-folds-the-fifth-fallback`) | fe:data/playbooks.ts "'fallback_4'," · live:playbook.publish.v3.ts "'fallback_4', 'fallback_4_drafting']" |
 | obj-lb-playbook-clause.f.fallback-4-drafting | Fallback 4 drafting | `fallback_4_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 4. On the live object, not in the saved export. Stored, not shown | fe:data/playbooks.ts "'fallback_4_drafting'," · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "'fallback_4', 'fallback_4_drafting']" |
 | obj-lb-playbook-clause.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
 | obj-lb-playbook-clause.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it | fe:data/playbooks.ts "modifiedTime?: number" |
@@ -144,7 +146,8 @@ sources:
 
 These are the checks the browser makes before it sends an edit. `LB | playbook.edit` makes them too
 (obj-lb-playbook.r.every-write-checks-the-editor).
-- At most four fallbacks (obj-lb-playbook-clause.r.at-most-four-fallbacks).
+- Today the browser stops offering Add Fallback at the fourth fallback — the store's cap showing
+  through, not the product's rule (obj-lb-playbook-clause.r.any-number-of-fallbacks).
 - A section rename to a blank name, or to a name another section has, is refused
   (fe:clavia/playbooks/PlaybookView.tsx "if (!quiet) toast('A section with that name already exists.')").
 - The Undo after a clause or section delete puts the clauses back in the sheet, and the next save
@@ -252,8 +255,54 @@ then:
 proof: none
 ```
 
+#### obj-lb-playbook-clause.r.any-number-of-fallbacks · A clause carries any number of fallbacks, in order
+**The system shall** let a clause carry any number of fallbacks, ordered Fallback 1, 2, 3 and on, with no product ceiling: the sheet offers Add Fallback however many fallbacks a clause holds, and an import writes every fallback the agent's copy holds as its own fallback, in order, folding nothing.
+
+```rule
+id: obj-lb-playbook-clause.r.any-number-of-fallbacks
+ears: ubiquitous
+uses: []
+cases: [too-many]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-clause-any-number-of-fallbacks]
+examples: [obj-lb-playbook-clause.x.six-fallbacks-come-in-whole]
+proofs: []
+sources:
+  - pm:request-2026-11-09-any-number-of-fallbacks.md "up to four Fallbacks not, any no of fallbacks"
+  - pm:answers.md "carries any number of fallbacks, in order"
+```
+
+The PM ruled on 2026-11-09 with the ceiling and its import consequence in front of her: she was
+shown "up to four Fallbacks (the live object has fallback_4)" and the import rule that folded a
+fifth and later fallback into Fallback 4, and ruled the other way. **Today it is not so**: the
+browser stops offering Add Fallback at four
+(fe:data/playbooks.ts "export const MAX_FALLBACKS = 4"), the stored clause has four fixed fallback
+columns so a fifth cannot even be written, and the deployed import folds the fifth and later into
+Fallback 4, one per line. The four columns are today's store, not the product; how the store
+changes (a list field, more columns, whatever) is the developers' call, and the sheet must gain an
+Add Fallback past the fourth, whose design is the developers' and designers'. The gaps are
+f.clause-store-has-four-fallback-columns and f.import-still-folds-the-fifth-fallback in
+prd-work/findings.md.
+
+```example
+id: obj-lb-playbook-clause.x.six-fallbacks-come-in-whole
+rules: [obj-lb-playbook-clause.r.any-number-of-fallbacks]
+case: too-many
+states: []
+given:
+  - the agent's playbook has a clause with six fallbacks, F1 to F6
+when: the agent's playbook is brought in
+then:
+  - the clause holds six fallbacks, F1 to F6, each its own, in order
+  - the sheet shows six fallback cards and still offers Add Fallback
+  - today the deployed import folds F5 and F6 into Fallback 4 and the sheet stops at four, which is the gap and not the rule
+proof: none
+```
+
 #### obj-lb-playbook-clause.r.at-most-four-fallbacks · A clause holds at most four fallbacks
-**The system shall** hold at most four fallbacks on a clause: the sheet stops offering Add Fallback at four, and an import that brings more than four puts the fifth and later ones into the fourth, one per line, so no wording is lost.
+**The system shall** hold at most four fallbacks on a clause: the sheet stops offering Add Fallback at four, and an import that brings more than four puts the fifth and later ones into the fourth, one per line, so no wording is lost. (This was the store's four columns read as the product; the PM overruled it on 2026-11-09: obj-lb-playbook-clause.r.any-number-of-fallbacks.)
 
 ```rule
 id: obj-lb-playbook-clause.r.at-most-four-fallbacks
@@ -261,7 +310,7 @@ ears: ubiquitous
 uses: []
 cases: [too-many]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook-clause.x.six-fallbacks-come-in]
@@ -584,6 +633,19 @@ None: the saved export and the live object disagree on the fourth fallback, but 
 read on the tenant on 2026-11-02 and has it, so this is an export to save, not two sources to settle.
 
 ## 14. Open questions
+
+```question
+id: q.obj-lb-playbook-clause-any-number-of-fallbacks
+blocks: [obj-lb-playbook-clause.r.any-number-of-fallbacks]
+ask: How many fallbacks may a playbook clause hold? The stored clause has four fixed fallback columns, the sheet stops offering Add Fallback at four, and the import folds a fifth and later fallback into Fallback 4.
+options: [at most four, as the store holds today; any number, in order, with no product ceiling]
+recommended: any number, in order, with no product ceiling
+default_if_no_answer: at most four, as the store holds today
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: any number, in order, with no product ceiling — pm:answers.md "carries any number of fallbacks, in order". Her words, "up to four Fallbacks not, any no of fallbacks" (pm:request-2026-11-09-any-number-of-fallbacks.md), said with the digest's "up to four Fallbacks" sentence and the import's fold in front of her. The four columns are the store's limitation; how the store changes is the developers' call. dec.2026-10-27.pm-is-the-reference carries it
+```
 
 ```question
 id: q.obj-lb-playbook-clause-covers-and-drafting-hidden

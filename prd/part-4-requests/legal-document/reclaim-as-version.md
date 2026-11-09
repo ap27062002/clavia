@@ -73,8 +73,8 @@ sources:
   - pm:answers.md "the edits land on the same version, the newest version's live doc, exactly as in-app typing does"
   - pm:answers.md "30 seconds, the same for both SharePoint and Google Docs"
   - pm:answers.md "reclaimedAt being set is what"
-  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_25.json "LB-493: the file's new text is now on the newest version's live doc; no version is made"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_25.json "LB-493: a Word session's text goes onto the newest version's live doc, and no version is made"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json "LB-493: the file's new text is now on the newest version's live doc; no version is made"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "LB-493: a Word session's text goes onto the newest version's live doc, and no version is made"
 ```
 
 **Ruled against the spec and the code.** The 2026-10-30 spec's 9.9 line had the close save the
@@ -150,7 +150,7 @@ proofs: []
 sources:
   - pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version"
   - pm:answers.md "the platform user, as the id already suggests, written by the save-version automation whenever a person saves one"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_25.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "a version taken back from Word: the timer that brings it runs as nobody, so its author is who opened the file in Clavia"
 ```
 
 Removed with the version it named: since the 2026-11-05 ruling a session close saves no version, so
