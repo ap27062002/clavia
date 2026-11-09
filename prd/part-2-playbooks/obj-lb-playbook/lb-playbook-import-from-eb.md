@@ -133,8 +133,10 @@ sources:
 On a published playbook the change is unpublished work: reviews keep the published version until
 the next publish. The agent's tools read the current name and description at once, though
 (obj-lb-playbook.r.the-agent-reads-the-current-name-and-description). How the agent's fields map
-onto ours (blank `covers` and drafting, joined red lines, a fifth fallback put into the fourth) is
-obj-lb-playbook-clause.r.at-most-four-fallbacks and the e-playbook page.
+onto ours (blank `covers` and drafting, joined red lines) is the e-playbook page. Every fallback
+the agent's copy holds comes across as its own fallback, in order, folding nothing
+(obj-lb-playbook-clause.r.any-number-of-fallbacks); today v7 still puts a fifth and later fallback
+into the fourth, one per line, a gap for the developers (f.import-still-folds-the-fifth-fallback).
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import · An archived playbook takes no import
 **If** a later import would write into a playbook that is archived, **then the system shall** skip it, write nothing for it, and give the reason that it must be restored to a draft first.

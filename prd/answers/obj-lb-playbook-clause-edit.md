@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Add Fallback; gone at four" on Playbook sheet (under a clause's cards); "the clause's title; Untitled clause when empty" on Playbook sheet (each clause's heading); "Fallback, then Fallback 2 to Fallback 4: What we can concede to." on Playbook sheet (each fallback card, after Starting Position and Not acceptable, as the reference app has them (LB-494)); "Delete Fallback, Delete Fallback 2 and on (the tooltip), a bin" on Playbook sheet (each fallback card's corner); "Not acceptable: What we will not accept." on Playbook sheet (each clause's last card, after the fallbacks); "Starting Position: Our ideal position, in plain words." on Playbook sheet (each clause's first card).
+- **Started from:** "Add Fallback; today gone at four, though the product has no ceiling (obj-lb-playbook-clause.r.any-number-of-fallbacks), a gap" on Playbook sheet (under a clause's cards); "the clause's title; Untitled clause when empty" on Playbook sheet (each clause's heading); "Fallback, then Fallback 2 to Fallback 4: What we can concede to." on Playbook sheet (each fallback card, after Starting Position and Not acceptable, as the reference app has them (LB-494)); "Delete Fallback, Delete Fallback 2 and on (the tooltip), a bin" on Playbook sheet (each fallback card's corner); "Not acceptable: What we will not accept." on Playbook sheet (each clause's last card, after the fallbacks); "Starting Position: Our ideal position, in plain words." on Playbook sheet (each clause's first card).
 - **Where the code starts it:** `screen.playbook-view.clause-title`, `screen.playbook-view.starting-position`, `screen.playbook-view.not-acceptable`, `screen.playbook-view.fallback`, `screen.playbook-view.add-fallback`, `screen.playbook-view.fallback-remove`.
 - **Its own rules:** 5 (3 decided, 1 today, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -21,7 +21,9 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## 1. What it does
 
 An editor types into a clause on the playbook sheet: its title, its Starting Position, what is Not
-acceptable, and up to four fallbacks. They can also add an empty fallback card or delete one. The
+acceptable, and its fallbacks — any number, in order
+(obj-lb-playbook-clause.r.any-number-of-fallbacks); today's screen and store stop at four, the
+store's cap, not the product's. They can also add an empty fallback card or delete one. The
 words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_clause`), which
 refuses anyone but the owner and an archived playbook
 (obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
@@ -46,7 +48,7 @@ updated time. That is what turns the Publish dialog's button into Publish Change
 - Example obj-lb-playbook-clause.edit.x.only-spaces-in-the-starting-position: Given the clause "Audit" of "Vendor MSA" has an empty Starting Position. When Ana types three spaces into its Starting Position and stops typing. Then the three spaces are stored as typed; read back: reopening "Vendor MSA" shows the box empty-looking, and Publish later lists "Audit" as a clause to finish.
 
 #### obj-lb-playbook-clause.edit.r.add-fallback-adds-an-empty-card · Add Fallback adds an empty card, and an empty card is not saved
-**When** an editor presses Add Fallback on a clause with fewer than four fallbacks, **the system shall** add an empty fallback card below the others, write nothing until words are typed into it, and drop a card that is still empty when the clause is read again.
+**When** an editor presses Add Fallback, **the system shall** add an empty fallback card below the others, write nothing until words are typed into it, and drop a card that is still empty when the clause is read again.
 - Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook-clause.edit.x.an-empty-fallback-goes-on-reopen: Given the clause "Liability" has one fallback. When Ana presses Add Fallback, types nothing, and closes the playbook. Then nothing is written for the empty card; read back: Ana opens "Vendor MSA" again, and "Liability" shows one fallback card and Add Fallback.
 

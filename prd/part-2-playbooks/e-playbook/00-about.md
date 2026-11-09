@@ -37,8 +37,10 @@ the import reads (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.jso
 
 How each field lands in this app is the import's rule, on obj-lb-playbook.lb-playbook-import-from-eb.
 In short: the clause id becomes the clause key's end, the starting position becomes the Starting
-Position, the positions not accepted are joined one per line, fallbacks fill Fallback 1 to 4, and
-the drafting wording and `covers` are left blank.
+Position, the positions not accepted are joined one per line, every fallback comes across as its
+own fallback, in order (obj-lb-playbook-clause.r.any-number-of-fallbacks; today the deployed import
+fills Fallback 1 to 4 and folds the fifth and later into Fallback 4, a gap,
+f.import-still-folds-the-fifth-fallback), and the drafting wording and `covers` are left blank.
 
 ## 3. States
 None: the import reads no status from this record, and this app knows of none.
