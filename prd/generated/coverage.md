@@ -9,17 +9,17 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 766 (decided 382, removed 99, today 251, unknown 34). Ripple rows: 113. Part-way rows: 18. Questions: 447.
+Things: 19. Actions: 80. Rules: 772 (decided 388, removed 99, today 251, unknown 34). Ripple rows: 113. Part-way rows: 18. Questions: 451.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 27 |
-| part-1-chat | 113 | 1 | 15 |
+| part-1-chat | 114 | 1 | 15 |
 | part-2-playbooks | 179 | 10 | 78 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 412 | 10 | 300 |
+| part-4-requests | 417 | 10 | 304 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -33,7 +33,7 @@ Things: 19. Actions: 80. Rules: 766 (decided 382, removed 99, today 251, unknown
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 4 | 0 | 0 |
-| part-1-chat/canvas/open-request.md | 3 | 0 | 0 |
+| part-1-chat/canvas/open-request.md | 4 | 0 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 0 | 0 |
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
@@ -85,7 +85,7 @@ Things: 19. Actions: 80. Rules: 766 (decided 382, removed 99, today 251, unknown
 | part-4-requests/legal-comment/sync-comment.md | 11 | 1 | 7 |
 | part-4-requests/legal-document/00-about.md | 10 | 0 | 12 |
 | part-4-requests/legal-document/accept-reject-change.md | 5 | 0 | 3 |
-| part-4-requests/legal-document/add.md | 9 | 1 | 8 |
+| part-4-requests/legal-document/add.md | 10 | 1 | 8 |
 | part-4-requests/legal-document/apply-suggestion.md | 9 | 0 | 8 |
 | part-4-requests/legal-document/ask-in-pane.md | 6 | 0 | 5 |
 | part-4-requests/legal-document/delete.md | 9 | 0 | 8 |
@@ -105,7 +105,7 @@ Things: 19. Actions: 80. Rules: 766 (decided 382, removed 99, today 251, unknown
 | part-4-requests/legal-email/create.md | 9 | 0 | 3 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 48 | 0 | 54 |
+| part-4-requests/legal-request/00-about.md | 51 | 0 | 58 |
 | part-4-requests/legal-request/delete.md | 4 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
@@ -115,7 +115,7 @@ Things: 19. Actions: 80. Rules: 766 (decided 382, removed 99, today 251, unknown
 | part-4-requests/obj-lb-request/follow.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/lb-intake-change-status.md | 18 | 0 | 4 |
 | part-4-requests/obj-lb-request/lb-intake-check-details.md | 7 | 0 | 3 |
-| part-4-requests/obj-lb-request/lb-intake-create-request.md | 11 | 0 | 4 |
+| part-4-requests/obj-lb-request/lb-intake-create-request.md | 12 | 0 | 4 |
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 11 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/00-about.md | 8 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 21 | 0 | 6 |

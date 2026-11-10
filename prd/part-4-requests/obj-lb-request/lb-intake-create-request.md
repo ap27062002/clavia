@@ -252,6 +252,42 @@ sources:
   - pm:answers.md "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
 ```
 
+#### obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card · Submit on the card beside a Submit with AI chat shows the working card until the request is read again
+**While** Submit on the request card beside a Submit with AI chat runs, **the system shall** show the working card in the card's place: Sending <request title> to legal (Sending your request to legal, untitled), with from <the signed-in person> under it; then Creating the request, ticked with the number it was given, Drafting from the <template> template ticked with v1 when the card's Starts from row names one of our templates, and Telling you where to follow it, which runs while the request is read again. **If** Create Request fails, **then the system shall** turn the running step red with its reason and offer Try again, the same Create Request again, and Close, which brings back the card; **when** it answers, every step ticks a moment and the card returns, its button now Open <number>.
+
+```rule
+id: obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card
+ears: complex
+uses: [obj-lb-request.f.request-key]
+cases: [call-fails, input-while-busy]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits, q.working-card-on-a-failure]
+examples: [obj-lb-request.lb-intake-create-request.x.submit-with-ai-is-refused-and-tried-again]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - pm:answers.md "2> a red step with Try again"
+  - proto:src/intake-ai.js "['Telling you where to follow it', '']].filter(Boolean),"
+  - fe:clavia/shared/waitCards.ts "steps.push({ label: 'Telling you where to follow it' })"
+  - fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "onRetry={() => void submit(submitting)}"
+```
+
+**Built 2026-11-11 (LB-559).** Creating the request stays turning while Create Request runs; when it answers, it and the
+template's draft tick and Telling you where to follow it starts, so the
+number on the first step is the stored one (obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real).
+The prototype puts the next number under the title before it is given; the app does not know it
+until Create Request answers, so the line under the title names only who sent it. Submit stays
+pressed from the click until the card goes, so a second click sends nothing, as before. A failure
+used to be the toast The request was not submitted. Try again.; it is now the red step, with the
+same words when Create Request gives none of its own.
+
+The prototype's standard NDA, which Clavia fills and sends for signature with no lawyer
+(`proto:src/intake-ai.js "['Filling in the Mutual NDA template', 'no blanks'],"`), has no card in
+the app because it has no such path: the agent submits every request to legal. Not built
+(ours: no-code-yet), under legal-request.r.every-wait-shows-the-working-card.
+
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
 **If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload. Since LB-99 this conversation is no longer reached from Intake: Submit with AI opens the Clavia Intake agent, whose submit tool calls this automation, so the number it gives is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
 
@@ -273,6 +309,21 @@ sources:
 ```
 
 ## 3. Examples
+
+```example
+id: obj-lb-request.lb-intake-create-request.x.submit-with-ai-is-refused-and-tried-again
+rules: [obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card]
+case: call-fails
+states: []
+given:
+  - Grace's Submit with AI chat has built Acme — NDA, starting from our Mutual NDA template
+when: Grace presses Submit Request, and Create Request says other requests took the next numbers first
+then:
+  - the card beside the chat shows the working card, Sending Acme — NDA to legal, from Grace Hall
+  - Creating the request turns red with Other requests took the next numbers first. Submit again.; Drafting from the Mutual NDA template and Telling you where to follow it stay pending
+  - Try again runs Create Request again; when it answers, Creating the request ticks with the number, the request is read again, and the card returns with Open RQ-…
+proof: none
+```
 
 ```example
 id: obj-lb-request.lb-intake-create-request.x.nda-on-our-paper

@@ -52,6 +52,18 @@ interface SendResult {
   ok?: boolean
   error?: string
   envelopeId?: string
+  /** on a refusal: the envelope DocuSign already sent, which Signing then would not record */
+  docusignEnvelopeId?: string
+}
+
+/** The send failed after the provider sent the envelope: real people have it, so it must not be
+ *  sent again. Its message says which envelope to void. */
+export class EnvelopeAlreadyOut extends Error {}
+
+/** The error for a send that did not answer ok. */
+export function sendFailure(result: SendResult): Error {
+  const message = result.error || 'It could not be sent for signature.'
+  return result.docusignEnvelopeId ? new EnvelopeAlreadyOut(message) : new Error(message)
 }
 
 /** The binding a send with this service goes through, or null when it has none. */
@@ -87,7 +99,7 @@ export function useSendForSignature() {
       })
       const result = ((envelope as { response?: SendResult } | null)?.response ?? {}) as SendResult
       // `!result.ok`: an answer with no `ok` at all is one this page cannot read, not a send
-      if (!result.ok) throw new Error(result.error || 'It could not be sent for signature.')
+      if (!result.ok) throw sendFailure(result)
       return result
     },
     [mutateAsync],

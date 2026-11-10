@@ -168,6 +168,51 @@ q.legal-document-comparisons-stay-editable's answer: who may edit a comparison i
 document, and the generated redline does not regenerate — a comparison's later versions are
 whatever a person saves, the mechanics the developers'.
 
+#### legal-document.add.r.an-upload-shows-the-working-card · An upload shows the working card where the document will open, red with Try again when it fails
+**While** a file goes onto a request as a new document, **the system shall** show the working card in the document pane, when the pane is open: Reading <counterparty's first name>’s <file> (Reading <file> with no counterparty), with the file and its size under it, then Uploading ticked with the size, Reading the document ticked with DOCX, and Finding the parties, dates and governing law ticked with the counterparty; **while** a file goes on as a document's next version, **the system shall** show it in the Upload v<n> dialog: Adding v<n> of <document>, with the counterparty and replaces v<n-1> under it, then Uploading v<n> ticked with the size, Finding what changed from v<n-1> ticked with the version's name, and Checking approval rules ticked with none. **If** the upload or the Add fails, **then the system shall** turn that step red with the reason and offer Try again — the same upload, or the same Add of the file already uploaded — and Close.
+
+```rule
+id: legal-document.add.r.an-upload-shows-the-working-card
+ears: complex
+uses: [legal-document.f.versions, legal-document.f.title]
+cases: [call-fails, part-done]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line]
+examples: [legal-document.add.x.a-new-version-is-refused-and-tried-again, legal-document.add.x.their-paper-goes-in-with-the-pane-open]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - pm:answers.md "2> a red step with Try again"
+  - pm:answers.md "4> yes"
+  - proto:src/modules-work.js "['Finding the parties, dates and governing law', law || r.counterparty || '']];"
+  - proto:src/modules-work.js "['Checking approval rules', (typeof mxApprovalRules"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Finding the parties, dates and governing law', meta: counterparty || undefined },"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Checking approval rules', meta: 'none' },"
+  - fe:clavia/intake/RequestPage.tsx "const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null"
+  - fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}"
+```
+
+**Built 2026-11-11 (LB-559).** Uploading stays turning until the upload answers, and ticks then, because the app knows it
+then; the Add answers once, so its two steps move on one every 0.95 s and the last keeps turning
+until it answers. After 8 s on one step the card says Still working. Long contracts can take up to
+a minute.: the prototype's upload says Scanned PDFs take longer to read.
+(`proto:src/modules-work.js "slow: 'Scanned PDFs take longer to read.',"`), and a request takes
+no PDF (legal-document.add.r.refuses-a-file-that-is-not-a-docx), so the upload uses the line the
+PM said yes to. The app has no approval rules, so Checking approval rules ticks with none, as the
+prototype's does when there are none.
+
+A new document's card stands in the pane only while the pane is open, as the prototype's does.
+With the pane shut, the Upload a document control says Uploading… and then Adding…, and a failure
+is the toast it was before (`<file> could not be added to RQ-…`, with the reason). In a pick of
+several files the card follows each file in turn, Uploading ticked for all once the upload
+answers; a failure stops the run at that file, Try again goes on from it, and Close ends the run
+there, so the files after it are not added, and a toast says how many. The version's card is in the Upload v<n> dialog,
+which LB-342 keeps open until the version is in: Close on a failure brings back the form with the
+typed name and comment, and a Try again after a refused Add adds the file already uploaded instead
+of uploading it again. A refused .docx check comes before any card, as before.
+
 #### legal-document.add.r.each-new-version-gets-its-own-editable-doc · Each version added once every version is editable gets its own editable doc
 **When** a version is added once every version is editable — a new document's first version, from a file or from a template's first draft, or the next version of a document — **the system shall** make that version its own editable doc from its words and keep the handle with that version, so it can still be typed into after newer versions come; the version before **shall** keep its own editable doc and its words as they are, and **shall not** have its text replaced by the new version's. A version stored before every version was editable **shall** get no editable doc of its own and stay read only, except the newest of them, which keeps the document's live doc (legal-document.add.r.the-last-version-stored-before). Not built yet: today a document has one editable doc, the newest version's, and an upload replaces its text.
 
@@ -243,6 +288,39 @@ sources:
 ```
 
 ## 3. Examples
+
+```example
+id: legal-document.add.x.their-paper-goes-in-with-the-pane-open
+rules: [legal-document.add.r.an-upload-shows-the-working-card]
+case: part-done
+states: [legal-document.s.live]
+given:
+  - RQ-1052 is with Acme Ltd, and its MSA is open in the document pane
+when: Grace uploads Acme NDA.docx, 48 KB, with Upload a document
+then:
+  - the pane shows the working card, Reading Acme’s Acme NDA, with Acme NDA.docx · 48 KB under it
+  - Uploading ticks with 48 KB when the upload answers; Reading the document ticks with DOCX; Finding the parties, dates and governing law turns until the Add answers, then ticks with Acme Ltd
+  - every step stays ticked a moment, the card goes, and the toast says Acme NDA is on RQ-1052
+  - with the pane shut, no card shows: the control says Uploading…, then Adding…, as before
+  - read back: the Documents tab lists Acme NDA, and opening it shows its v1
+proof: none
+```
+
+```example
+id: legal-document.add.x.a-new-version-is-refused-and-tried-again
+rules: [legal-document.add.r.an-upload-shows-the-working-card]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - RQ-1052's MSA is at v2, and Grace picks Acme Markup.docx, 2.4 MB, with Upload a New Version
+when: Grace presses Upload, and `Legal Document | Add` refuses it
+then:
+  - the dialog shows the working card, Adding v3 of MSA, with Acme Ltd · replaces v2 under it
+  - Uploading v3 ticks with 2.4 MB; the running step turns red with the automation's reason
+  - Try again adds the same uploaded file again, from that step; Close brings back the form with Acme’s markup and the typed comment
+  - read back: after a Try again that goes in, the version list shows v3, Acme’s markup, and its comment is on the thread
+proof: none
+```
 
 ```example
 id: legal-document.add.x.a-pdf-is-refused

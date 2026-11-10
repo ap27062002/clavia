@@ -91,7 +91,7 @@ import {
   LEGAL_WORD_COMMENTS,
   LEGAL_INTAKE_UPDATE_DRAFT,
 } from './callables'
-import { type AutomationOutcome, type CallableBinding, internals, useCallable } from './callable'
+import { type AutomationOutcome, type CallableBinding, failureMessage, internals, useCallable } from './callable'
 import { cardEditFields, cardEditRefusal, type UpdateDraftResult } from './draftCardEdit'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
 import { ENTITY } from './bindings'
@@ -994,6 +994,10 @@ export function useRequestSummary(id: string | undefined): {
   loading: boolean
   /** a read is on its way, a re-read of a cached answer included */
   fetching: boolean
+  /** the read itself failed (not a refusal): its reason, for the working card's red step (LB-559) */
+  failed: string | undefined
+  /** the automation answered and refused (`ok: false`): the box is left out, with no card */
+  refused: boolean
   refetch: () => Promise<unknown>
 } {
   // ONE request object per id: a fresh one each render is a new query key each render
@@ -1005,12 +1009,11 @@ export function useRequestSummary(id: string | undefined): {
     }),
     [id],
   )
-  const { data, isLoading, isFetching, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!id, retry: false } })
-  const summary = useMemo(() => {
-    const out = responseOf<LegalRequestSummaryResult>(data)
-    return out.ok && out.summary ? out.summary : undefined
-  }, [data])
-  return { summary, loading: isLoading, fetching: isFetching, refetch }
+  const { data, isLoading, isFetching, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!id, retry: false } })
+  const out = useMemo(() => (data ? responseOf<LegalRequestSummaryResult>(data) : undefined), [data])
+  const summary = out?.ok && out.summary ? out.summary : undefined
+  const failed = error ? failureMessage(error, 'The summary could not be written.') : undefined
+  return { summary, loading: isLoading, fetching: isFetching, failed, refused: !!out && !summary, refetch }
 }
 
 // ─── Legal Document | Change ─────────────────────────────────────────────────
