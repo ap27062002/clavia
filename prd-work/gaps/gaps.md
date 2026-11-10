@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**90 confirmed, 0 still to check, 236 dropped.**
+**91 confirmed, 0 still to check, 236 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 86 |
+| normal | 87 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 53 |
+| rule-differs | 54 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -29,6 +29,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | slice | rows |
 |---|---|
+| slice.canvas-open-request-card | 1 |
 | slice.conv-deleted-link-gone-person | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -85,6 +86,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
+| part-1-chat | 1 |
 | part-2-playbooks | 46 |
 | part-4-requests | 41 |
 | part-9-settings | 3 |
@@ -98,10 +100,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (86)
+## Confirmed: normal (87)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
+| rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
 | missing-action:obj-lb-playbook-clause.add | access | obj-lb-playbook-clause.add | Add a clause or a section to a playbook. An editor adds a blank clause to the playbook sheet: after a clause, at the end of a section, or as the first clause of a new section. The Undo after a delete also comes here, because it writes the deleted clauses again. Marked `ours: no-code-yet`: the new row is to be made by an automation that first checks the person is an editor (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser makes it, unchecked (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Where the new clause lands and what it holds stay as written here. Started from: screen.playbook-view.add-clause-after, screen.playbook-view.section-add-clause, screen.playbook-view.add-section, screen.playbook-view.empty-add-clause, screen.playbook-view.empty-add-section, screen.playbook-view.undo-delete. | The browser creates the new clause row itself, straight on the store. No automation checks that the person may edit the playbook (obj-lb-playbook.r.every-write-checks-the-editor is decided). | fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)" | slice.obj-lb-playbook-clause-add |

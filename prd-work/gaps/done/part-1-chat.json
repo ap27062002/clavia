@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rule-differs:canvas.open-request.t.card",
+    "kind": "rule-differs",
+    "book_id": "canvas.open-request.t.card",
+    "part": "part-1-chat",
+    "target_says": "the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request",
+    "code_does": "RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497)",
+    "source": "fe:clavia/clavia.css \".lb-rq-chat { margin-top: 12px; }\"",
+    "severity": "normal",
+    "slice": "slice.canvas-open-request-card",
+    "feature": "feat.chat-canvas.scope.two-kinds",
+    "level": "",
+    "status": "confirmed",
+    "reason": "LB-497: the request card's computed styles, measured on origin/main 25d4e90b in Chromium against the prototype's .artifact rules, differ in height, padding, border, title, label and icon; the book row names only the card's text, so the code missed the screens source, not the book",
+    "found_by": "dev-loop LB-497",
+    "hint": "",
+    "keep_near": ""
+  }
+]
