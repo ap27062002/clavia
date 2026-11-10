@@ -34,6 +34,10 @@ export interface HostResult {
 export interface DocumentSource {
   url?: string
   title: string
+  /** web host only: the `legal_document` id, its request and the version on show (LB-546) */
+  documentId?: string
+  requestId?: string
+  version?: number
 }
 
 export interface ApplyArgs {
