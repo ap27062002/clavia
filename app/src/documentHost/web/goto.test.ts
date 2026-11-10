@@ -14,7 +14,8 @@ const outline = {
     { id: 'b2', type: 'paragraph', text: 'This Agreement lasts for two years.', hash: 'h2' },
   ],
 }
-const callDoc: CallDoc = async () => outline
+const markdown = { revision: 3, doc: { tabs: [{ blocks: outline.blocks.map((b) => ({ id: b.id, type: 'markdown', content: b.text })) }] } }
+const callDoc: CallDoc = async ({ path }) => (path.endsWith('/outline') ? outline : markdown)
 const doc = { artifactId: 'art_1' }
 
 describe('going to a clause on the request page', () => {
