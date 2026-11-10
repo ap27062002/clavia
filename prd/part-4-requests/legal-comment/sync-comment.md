@@ -75,7 +75,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways · A reply, a resolve or a delete on either side reaches the other, on each direction's own timing
-**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side — the pull direction at the next sync, within a minute or two, the push direction once Word has no unsaved changes left open — so the two never disagree about whether a thread is open, replied, resolved or gone, even though neither direction is promised within a fixed minute. While somebody has the document open in Word, SharePoint refuses Clavia's write, so a change made in Clavia does not reach Word until everyone has closed it, and a resolve says so on screen (legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait).
+**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side — the pull direction at the next sync, within a minute or two, the push direction once Word has no unsaved changes left open — so the two never disagree about whether a thread is open, replied, resolved or gone, even though neither direction is promised within a fixed minute. While somebody has the document open in Word, SharePoint refuses Clavia's write, so a change made in Clavia does not reach Word until everyone has closed it, and a resolve says so on screen (legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait). With the Clavia pane open in Word, the change crosses in seconds instead (legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds).
 
 ```rule
 id: legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways
@@ -129,6 +129,34 @@ proofs: []
 sources:
   - pm:answers.md "Close-and-wait, made clear on screen (small UI change)"
 ```
+
+#### legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds · With the Clavia pane open in Word, comment changes cross in seconds both ways
+**While** a request's document is open in Word with the Clavia pane open and in view, **the system shall** every 2 seconds compare Word's comments with Clavia's threads, and **shall** carry a resolve, a reopen, a reply, a new comment or a delete made on either side to the other within seconds, in place of the timing of legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways: a change made in Word goes to Clavia with Word's file, and a change made in Clavia is made in the open document by the pane. A new Clavia comment goes on the words it quotes, at the same occurrence; one whose words Word no longer has waits for the next round. **While** the pane is closed or hidden, the timing of legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways stands.
+
+```rule
+id: legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds
+ears: state
+uses: [legal-comment.f.status, legal-comment.f.replies, legal-comment.f.removed, legal-comment.f.quote, legal-document.f.editor-file]
+cases: [same-time]
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved, legal-comment.s.removed]
+status: decided
+decision: dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open
+questions: []
+examples: [legal-comment.sync-comment.x.with-the-pane-open-a-reply-reaches-word-in-seconds]
+proofs: []
+sources:
+  - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "these sync time is still very high make it less than 10 s"
+  - fe:word/live/loop.ts "const res = await call({ op: 'comments', documentId, word })"
+  - fe:word/live/loop.ts "if (commentsSignature(word) !== sentComments) {"
+```
+
+The pane asks `Legal Document | Word Add-in` (`WORD_ADDIN_SYNC`, op `comments`) which changes Word
+lacks and makes them with Office.js (WordApi 1.4; a Word without it keeps the old timing). Word
+writes them under the name of whoever has Word open, so a Clavia comment or reply shows there under
+that name with "<name>: " in front of its words; the PM accepted that on 2026-11-10
+(dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name). Clavia keeps the true
+author. legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait keeps its
+words; dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open says why.
 
 #### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is stored by name and email and marked external, and shown by name alone
 **When** a native comment syncs in from somebody who has no Clavia account, **the system shall** store their name and email on the thread and mark its author external on the record, and legal-comment.r.origin-does-not-change-who-may-read-it already settles that the mark changes nothing about who may read it. **The comments pane shall** show such a commenter by their name alone: no External tag, and no position or designation in brackets after the name, as Word often writes it ("Priya Nair (Customer Counsel)" reads "Priya Nair"). Changed 2026-11-03 at the PM's ask (LB-423); before that the pane drew an External tag.
@@ -357,6 +385,22 @@ then:
   - neither comment reaches the other side yet; the document row shows "Not syncing, reconnect"
   - once legal-document.reconnect-editor runs, both comments sync across in whichever order they were made
   - read back: reopening the comments panel after reconnecting shows both Ana's and Roger's comments, on both sides
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.with-the-pane-open-a-reply-reaches-word-in-seconds
+rules: [legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds]
+case: same-time
+states: [legal-comment.s.replied, legal-comment.s.resolved]
+given:
+  - Roger has RQ-1750's Northwind NDA open in Word for the web, with the Clavia pane open
+  - the counterparty's comment on "injunctive relief without posting a bond" is a thread in Clavia and a comment in Word
+when: Ana replies "Fees are out." and resolves the thread in Clavia's comments pane; later Roger reopens the comment in Word
+then:
+  - within seconds Word shows the comment resolved, with a reply "Ana Ortiz: Fees are out." under Roger's name
+  - within seconds of Roger's reopen, Clavia's pane shows the thread open again
+  - read back: Roger closes the pane; a reply Ana makes after that reaches Word on the old timing, not in seconds
 proof: none
 ```
 

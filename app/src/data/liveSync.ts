@@ -29,6 +29,29 @@ export const SYNC_BACKOFF_MAX_MS = 60_000
 export const nextSyncDelay = (failures: number) =>
   Math.min(SYNC_BACKOFF_MAX_MS, SYNC_EVERY_MS * 2 ** Math.max(0, Math.min(failures, 8)))
 
+// ── while a Word session is live (LB-535, legal-document.edit-in-place.r.the-page-asks-for-a-sync-while-word-is-open) ──
+//
+// Word for the web writes to SharePoint about once a minute, and the scheduled Editor Sync runs
+// about every 2 minutes on orbit. So while somebody has the document in Word, the open page asks
+// for the sync itself (`Legal Document | Sync Now`, source `page`, every change merged), then
+// reads what changed as it always does. With the Clavia pane open in Word, the add-in sends
+// Word's file within a second or two of the typing, and this read brings it onto the page.
+
+/** How often the open page asks for a sync while a Word session is live on its document. */
+export const WORD_LIVE_SYNC_EVERY_MS = 2000
+
+/** The wait before the next round: 2 s while Word is live, else the usual 5 s. */
+export const syncEvery = (wordLive: boolean) => (wordLive ? WORD_LIVE_SYNC_EVERY_MS : SYNC_EVERY_MS)
+
+/**
+ * What one Sync Now answer means for the page: `done` (it ran), `busy` (another sync of the
+ * document was running: not a failure, the next round asks again) or `failed` (backs off).
+ */
+export function syncNowOutcome(result: { ok?: unknown; busy?: unknown } | null | undefined): 'done' | 'busy' | 'failed' {
+  if (result?.busy === true) return 'busy'
+  return result?.ok === true ? 'done' : 'failed'
+}
+
 const asRecord = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
 /** An entry's id, whether the entry is a bare id or a block. */

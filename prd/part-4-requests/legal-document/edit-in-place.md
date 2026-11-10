@@ -370,6 +370,94 @@ document, and a paragraph typed into a moment ago ("Someone changed this paragra
 Look at it again, then choose."), and the line stays. Until the automation has a data source in the
 app, both choices say "This is not connected in this app yet."
 
+#### legal-document.edit-in-place.r.with-the-clavia-pane-open-word-and-the-page-meet-in-seconds · With the Clavia pane open in Word, Word and the page meet in seconds
+**While** a request's document is open in Word with the Clavia pane open and in view, **the system shall** send Word's words to Clavia about a second after the typing stops, so they show on the request page within about 6 to 8 seconds, and **shall** every 2 seconds write the page's saved changes into the open document as tracked changes, so they show in Word within about 2 to 4 seconds. It **shall not** write into a paragraph the Word user's cursor is in, nor one whose neighbours Word no longer has: that change waits for the next round. **While** the pane is closed or hidden, Word's words reach the page in about a minute, when Word for the web saves the file, and the page's changes reach Word the next time the document is opened in Word.
+
+```rule
+id: legal-document.edit-in-place.r.with-the-clavia-pane-open-word-and-the-page-meet-in-seconds
+ears: state
+uses: [legal-document.f.editor-file, legal-document.f.artifact-id]
+cases: [same-time, changed-while-open, call-fails, input-while-busy]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open
+questions: []
+examples: [legal-document.edit-in-place.x.the-pane-carries-a-clause-both-ways]
+proofs: []
+sources:
+  - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "make it even less than 10s"
+  - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "need to find a way to reduce this sync otherwise the functionality seems broken"
+  - fe:word/live/loop.ts "export const POLL_EVERY_MS = 2000"
+  - fe:word/live/loop.ts "export const EDIT_SETTLE_MS = 1000"
+```
+
+**How it is built.** The pane (`app/src/word/live`, run by `WordPane`) talks to
+`Legal Document | Word Add-in` (`WORD_ADDIN_SYNC`): it finds the document by the file's address,
+sends Word's file once on opening, then after each burst of typing (one call at a time; a busy
+answer is sent again a second later), and every 2 seconds asks for the page's changes and writes
+them between the two paragraphs around them. A pane out of view asks nothing and catches up when it
+is shown again. The manifest's `TaskpaneId` is `Office.AutoShowTaskpaneWithDocument`, so a file
+`Legal Document | SharePoint` marked opens the pane by itself.
+
+**Who a pane merge credits, and sessions already open** (Apoorva Ankit, LB-433, 2026-11-10). Word's
+words the pane sends go through the same Word sync as before: the person who opened the file in
+Clavia is the last editor, with at most one "edited <title> in Word" Activity line per person per
+document per 10 minutes (dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting). A document
+already open in Word when the pane ships gets the seconds timing as soon as its user opens the pane,
+and nothing else changes for them (dec.2026-11-10.word-sessions-already-open-get-the-pane-timing).
+
+**What is not live yet** (Naman Kumar, LB-535, 2026-11-10). A table, and a paragraph both Word and
+the page changed (legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it),
+still cross at the old timing. Word on the desktop has not been tried; a Word without the WordApi
+1.4 requirement set writes the page's deletions as plain words gone rather than tracked, and one
+without 1.6 finds Word's typing on the 2-second round instead of at once. The tracked changes the
+pane writes are credited to the Word user, because Office.js cannot name another author; the PM
+accepted that on 2026-11-10 (legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name, dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name).
+
+#### legal-document.edit-in-place.r.the-page-asks-for-a-sync-while-word-is-open · The page asks for a sync every 2 seconds while the document is open in Word
+**While** a document is open on the request page, its browser tab is in view, and somebody has it open in Word, **the system shall** every 2 seconds ask Clavia to take in what the page saved, ready for the Clavia pane in Word, then read the paragraphs that moved (legal-document.edit-in-place.r.others-saved-words-reach-the-page), in place of the usual 5 seconds. A round that fails waits twice as long before the next, up to a minute, and a failed ask never stops the page's own reading.
+
+```rule
+id: legal-document.edit-in-place.r.the-page-asks-for-a-sync-while-word-is-open
+ears: state
+uses: [legal-document.f.editor-file, legal-document.f.artifact-id]
+cases: [call-fails]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open
+questions: []
+examples: [legal-document.edit-in-place.x.the-pane-carries-a-clause-both-ways]
+proofs: []
+sources:
+  - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "make it even less than 10s"
+  - fe:data/liveSync.ts "export const WORD_LIVE_SYNC_EVERY_MS = 2000"
+  - fe:data/liveSync.ts "export const syncEvery = (wordLive: boolean) => (wordLive ? WORD_LIVE_SYNC_EVERY_MS : SYNC_EVERY_MS)"
+  - fe:clavia/intake/RequestPage.tsx "wordLive={!!doc.editor}"
+```
+
+The ask is `Legal Document | Sync Now` (`SYNC_DOCUMENT_NOW`) with `source: "page"` and
+`mergeEveryChange: true`. The page counts the document as in Word while its row shows the
+"Editing in Word since … by …" line; the read-only view a requester sees does not ask.
+
+#### legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name · Whose name is on what the Clavia pane writes into Word
+**When** the Clavia pane writes the page's changes into the open document, or a Clavia comment, reply or thread, **the system shall** write it under the name of whoever has Word open, as Office.js allows: a tracked change typed on the page by another person shows in Word as the Word user's, and a Clavia comment or reply shows under the Word user's name with "<name>: " in front of its words. Clavia keeps and shows the true author on the document and on the thread.
+
+```rule
+id: legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name
+ears: event
+uses: [legal-document.f.editor-file]
+cases: [same-time]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name
+questions: [q.legal-document-what-the-clavia-pane-writes-is-under-the-word-users-name]
+examples: [legal-document.edit-in-place.x.the-pane-carries-a-clause-both-ways]
+proofs: []
+sources:
+  - pm:answers.md "yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies"
+  - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "make it even less than 10s"
+```
+
 #### legal-document.edit-in-place.r.names-on-paragraphs · Each paragraph shows who else is editing it
 **While** two or more of the legal side have the same document open on the request page, **the system shall** show beside each paragraph the names of the others whose cursor is in it, and **shall** take a name away when that person moves on, closes the document, or stops being seen for 15 seconds. The reader's own name is never shown, nor a person the app has no name for. Only the legal side is counted and sees the names.
 
@@ -793,6 +881,23 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.edit-in-place.x.the-pane-carries-a-clause-both-ways
+rules: [legal-document.edit-in-place.r.with-the-clavia-pane-open-word-and-the-page-meet-in-seconds, legal-document.edit-in-place.r.the-page-asks-for-a-sync-while-word-is-open, legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Roger has RQ-1750's Northwind NDA open in Word for the web, with the Clavia pane open
+  - Ana has the same document open on the request page, which shows "Editing in Word since … by Roger"
+when: Ana changes "two years" to "three years" in the term clause; then Roger types "(non-exclusive)" into the purpose clause in Word
+then:
+  - within about 2 to 4 seconds of Ana's save, Word shows "three years" as a tracked change, credited to Roger, with Ana's page showing her as its author (dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name)
+  - within about 6 to 8 seconds of Roger stopping, Ana's page shows "(non-exclusive)" in the purpose clause, without drawing the page again
+  - if Roger's cursor is in the term clause when Ana saves, Word gets her change on the first round after he moves out of it
+  - read back: Roger closes the pane, Ana changes the clause again, and Word does not show it until the document is next opened in Word
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -1052,4 +1157,18 @@ door: two-way
 who: the PM, Vinay Khatri
 status: open
 level: edge
+```
+
+```question
+id: q.legal-document-what-the-clavia-pane-writes-is-under-the-word-users-name
+blocks: [legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name]
+ask: With the Clavia pane open in Word, the page's changes and Clavia's comments reach Word in seconds (LB-535, LB-433). Word only lets the pane write under the name of whoever has Word open: a tracked change Ana typed on the page shows in Word as Roger's, and Ana's reply shows as Roger's with "Ana Ortiz: " in front. Clavia itself keeps Ana as the author. Is that acceptable?
+options: [yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies (recommended); no: write the page's changes into Word untracked, so no wrong name is shown, keeping the name in front of comments; no: do not carry the page's changes into an open Word, back to the next Open in Word]
+recommended: yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, the recommended option — pm:answers.md "yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies". Apoorva Ankit, Atlas LB-433, 2026-11-10 ("1>1"). Recorded as dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name.
+level: main
 ```

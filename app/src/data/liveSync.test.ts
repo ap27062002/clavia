@@ -12,6 +12,9 @@ import {
   revisionAfter,
   SYNC_BACKOFF_MAX_MS,
   SYNC_EVERY_MS,
+  syncEvery,
+  syncNowOutcome,
+  WORD_LIVE_SYNC_EVERY_MS,
   type SyncPage,
 } from '@/data/liveSync'
 
@@ -267,5 +270,22 @@ describe('names on paragraphs', () => {
     })
     expect(presenceParameters({ documentId: 'd', tab: 't', op: 'here', blockId: 'b', last: 'b' })).not.toHaveProperty('prevBlockId')
     expect(presenceParameters({ documentId: 'd', tab: 't', op: 'here', blockId: 'b' })).not.toHaveProperty('prevBlockId')
+  })
+})
+
+// LB-535: legal-document.edit-in-place.r.the-page-asks-for-a-sync-while-word-is-open
+describe('while a Word session is live', () => {
+  it('the page asks every 2 s, else every 5 s as before', () => {
+    expect(WORD_LIVE_SYNC_EVERY_MS).toBe(2000)
+    expect(syncEvery(true)).toBe(2000)
+    expect(syncEvery(false)).toBe(SYNC_EVERY_MS)
+  })
+
+  it('a busy Sync Now is no failure; only a refusal or nothing backs off', () => {
+    expect(syncNowOutcome({ ok: true, action: 'merged' })).toBe('done')
+    expect(syncNowOutcome({ ok: false, busy: true })).toBe('busy')
+    expect(syncNowOutcome({ ok: false, error: 'no editor file' })).toBe('failed')
+    expect(syncNowOutcome({})).toBe('failed')
+    expect(syncNowOutcome(undefined)).toBe('failed')
   })
 })

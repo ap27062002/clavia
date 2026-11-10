@@ -23,6 +23,11 @@ const BUILT_IN_STYLES: Record<string, string> = {
   'Heading 1': 'Heading1',
   'Heading 2': 'Heading2',
   'Heading 3': 'Heading3',
+  'Heading 4': 'Heading4',
+  'Heading 5': 'Heading5',
+  'Heading 6': 'Heading6',
+  'List Bullet': 'ListBullet',
+  'List Number': 'ListNumber',
   'List Paragraph': 'ListParagraph',
 };
 
@@ -327,6 +332,12 @@ export class FakeParagraph extends FakeRangeLike {
         const name = Object.keys(BUILT_IN_STYLES).find((key) => BUILT_IN_STYLES[key] === value);
         if (!name) notSupported(`setting Paragraph.styleBuiltIn to "${value}"`);
         this._mark.style = name;
+      },
+      // alignment is not modelled: it is taken and kept on this object only, as a font is
+      alignment: (value: string) => {
+        if (!['Left', 'Centered', 'Right', 'Justified'].includes(String(value))) {
+          throw new FakeWordError('InvalidArgument', `"${value}" is not an Alignment.`);
+        }
       },
     };
   }

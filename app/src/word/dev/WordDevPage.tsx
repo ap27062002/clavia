@@ -10,14 +10,20 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { WordPaneScreen } from '@/word/WordPane'
+import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 import { DocumentView } from './DocumentView'
+import { FakeClavia } from './fakeClavia'
 import { FakeDocument, installFakeWord } from './fakeWord'
+import { fakeFileOf } from './fakeWord/file'
+import { LiveSyncPanel } from './LiveSyncPanel'
 import { COUNTERPARTY, READER, sampleContract } from './sampleContract'
 
 const doc = new FakeDocument(sampleContract())
 installFakeWord(window, doc)
-// for poking at it from the browser console
-Object.assign(window, { __fakeWordDocument: doc })
+// the request page the live sync keeps in step with the fake document (LB-535, LB-433)
+const clavia = new FakeClavia(fakeFileOf(doc).paragraphs, { pageUser: 'Ana Ortiz', wordUser: READER })
+// for poking at them from the browser console
+Object.assign(window, { __fakeWordDocument: doc, __fakeClavia: clavia })
 
 type ToolsState = 'loading' | 'ready' | 'failed' | 'no-loader'
 
@@ -62,6 +68,8 @@ export default function WordDevPage() {
   const [isPlaybook, setIsPlaybook] = useState(false)
   const [typingAs, setTypingAs] = useState(READER)
   const tracking = doc.trackingMode !== 'Off'
+  // the add-in's live sync, talking to the fake Clavia instead of the platform
+  const liveSync = useWordLiveSync({ call: clavia.call })
 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-neutral-100 text-sm text-neutral-900">
@@ -111,6 +119,7 @@ export default function WordDevPage() {
             <WordPaneScreen key={String(isPlaybook)} isPlaybook={isPlaybook} onSwitch={setIsPlaybook} />
           </div>
         </section>
+        <LiveSyncPanel clavia={clavia} state={liveSync} />
       </div>
     </div>
   )

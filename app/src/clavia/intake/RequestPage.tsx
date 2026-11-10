@@ -3273,6 +3273,8 @@ export default function RequestPage() {
                     wordClashes={doc.wordClashes}
                     nameOf={nameOf}
                     onRemoteChange={() => refresh(ENTITY.legalDocument)}
+                    // the row's "Editing in Word" line: the page asks for a sync every 2 s (LB-535)
+                    wordLive={!!doc.editor}
                   />
                 ) : readsLive && doc.artifactId ? (
                   <LiveDocEditor

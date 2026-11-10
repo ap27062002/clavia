@@ -51,6 +51,17 @@ Word file and Clavia's `legal_comment` threads. Four automations on orbit
   only when the text changed) and misses a re-open. What closes a session goes back to the PM
   (`f.editor-session-close-is-undefined`, LB-227).
 
+## With the Clavia pane open in Word (LB-433)
+
+While the Word add-in's pane is open, comment changes no longer wait for the file: the pane reads
+Word's comments every 2 s and sends them with Word's file when they changed, and otherwise asks
+`Legal Document | Word Add-in` (`6af2f21a5fccb60184f194bb` v4, op `comments`) for the resolves,
+reopens, replies, adds and deletes Word lacks and makes them with Office.js. A resolve made in
+Clavia therefore reaches an open Word in seconds instead of after everyone closes it. The pane is
+closed: the timing below stands. Details, data sources and limits are on
+[word-addin.md](word-addin.md#live-sync-with-the-request-page-lb-535-lb-433). Book rule:
+`legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds`.
+
 ## Known limits
 
 - **`sync` and `read` have no permission check.** The book's `who_may` is `actor.editor-connector`

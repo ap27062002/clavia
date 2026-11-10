@@ -890,3 +890,92 @@ export type CreateCopilotCaseInput = {
    */
   runtimeContext?: { legalRequestId?: string }
 }
+
+/* ─────────────────── Legal Document | Word Add-in (LB-535, LB-433) ───────────────────
+ * 6af2f21a5fccb60184f194bb · `op` is required · data source WORD_ADDIN_SYNC
+ *
+ * What the Clavia Word add-in calls while its pane is open in Word. `find` names the document a
+ * Word file is; `apply` sends Word's current file onto the page (through Legal Document | Sync
+ * Now, source `addin`), with `comments` its comments too; `changes` answers the page's changes
+ * Word does not have yet; `comments` answers the comment changes Word does not have yet. The
+ * answers' lists (`edits`, `ops`) are read by `src/word/live/protocol.ts`, never trusted as typed.
+ */
+export type WordAddinComment = {
+  /** Word's own comment id */
+  id: string
+  author: string
+  text: string
+  /** the words the comment is on, as Word gives them */
+  quote: string
+  resolved: boolean
+  replies: { author: string; text: string }[]
+}
+
+export type WordAddinSyncInput =
+  /** [described] Office.context.document.url */
+  | { op: 'find'; url: string }
+  /** fileB64: the open document as a .docx (getFileAsync Compressed), base64 */
+  | { op: 'apply'; documentId: string; fileB64: string; comments?: boolean }
+  | { op: 'changes'; documentId: string }
+  /** word: Word's comments as the add-in read them, replies without the comment itself */
+  | { op: 'comments'; documentId: string; word: WordAddinComment[] }
+
+export type WordAddinSyncResult = {
+  ok?: boolean
+  error?: string
+  /** find */
+  documentId?: string
+  artifactId?: string
+  title?: string
+  /** find, changes: out for signature or signed; Word's changes are not taken back */
+  readOnly?: boolean
+  live?: boolean
+  requestId?: string
+  version?: number
+  /** apply: another sync of this document is running; nothing was done, send again */
+  busy?: boolean
+  action?: string
+  comments?: Record<string, unknown>
+  /** changes */
+  rev?: number
+  needApply?: boolean
+  hasEdits?: boolean
+  inStep?: boolean
+  reason?: string
+  edits?: unknown[]
+  skipped?: unknown[]
+  /** comments */
+  ops?: unknown[]
+  waits?: unknown[]
+  counts?: Record<string, unknown>
+  hasOps?: boolean
+  at?: number
+}
+
+/* ─────────────────────── Legal Document | Sync Now (LB-535) ───────────────────────
+ * 6af2b44dbee3263b44ea6eed · `documentId` is required · data source SYNC_DOCUMENT_NOW
+ *
+ * One sync of a document at a time (a lease on the row). The request page calls it every 2 s
+ * while a Word session is live, so Word's text is merged in without waiting for the timer.
+ */
+export type SyncDocumentNowInput = {
+  documentId: string
+  /** [described] page (default) | timer | open | addin */
+  source?: 'page' | 'timer' | 'open' | 'addin'
+  /** take Word's text in on this sync without waiting for the file to be idle */
+  mergeEveryChange?: boolean
+  /** source addin only */
+  fileB64?: string
+  /** source addin only */
+  withComments?: boolean
+}
+
+export type SyncDocumentNowResult = {
+  ok?: boolean
+  error?: string
+  action?: string
+  code?: string
+  /** another sync of this document is running, or one ran under 1.5 s ago: nothing was done */
+  busy?: boolean
+  comments?: Record<string, unknown>
+}

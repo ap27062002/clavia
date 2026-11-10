@@ -140,7 +140,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 19 | 0 | 28 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 9 | 1 | 7 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 10 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
@@ -148,7 +148,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 5 | 0 | 4 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 20 | 3 | 16 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 23 | 3 | 17 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 8 | 1 | 7 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 4 | 1 | 4 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 5 | 0 | 8 |
@@ -314,6 +314,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Edits made on the page while someone is in Word reach Word at the next open after everyone closes it, and the page says so](decisions/dec.2026-11-06.word-gets-page-changes-after-close.md) | dec.2026-11-06.word-gets-page-changes-after-close | decision | agreed | 0 | 0 | 0 |
 | [An apply or undo on a clause that changed since is refused, nothing is overwritten, and Re-run is offered](decisions/dec.2026-11-10.a-changed-clause-is-not-overwritten.md) | dec.2026-11-10.a-changed-clause-is-not-overwritten | decision | agreed | 0 | 0 | 0 |
 | [A new version keeps a run on show, as the Word add-in does; Re-run checks the newest version](decisions/dec.2026-11-10.a-new-version-keeps-the-run-on-show.md) | dec.2026-11-10.a-new-version-keeps-the-run-on-show | decision | agreed | 0 | 0 | 0 |
+| [A pane merge keeps the Word sync's crediting, the opener as last editor with one Activity line per 10 minutes](decisions/dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting.md) | dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting | decision | agreed | 0 | 0 | 0 |
 | [A playbook run on a request's document is stored as the Word add-in stores one, and a document's delete takes it](decisions/dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it.md) | dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it | decision | agreed | 0 | 0 | 0 |
 | [A playbook run writes no Activity line; an apply or an undo writes what typing writes](decisions/dec.2026-11-10.a-run-writes-no-activity-line.md) | dec.2026-11-10.a-run-writes-no-activity-line | decision | agreed | 0 | 0 | 0 |
 | [Of the documents that cannot be typed into, only an older version still takes an apply; out for signature or signed, Apply is off with the page's reason](decisions/dec.2026-11-10.apply-only-on-older-versions.md) | dec.2026-11-10.apply-only-on-older-versions | decision | agreed | 0 | 0 | 0 |
@@ -332,7 +333,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Playbook and Ask Clavia beside a request's document is written at medium depth](decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md) | dec.2026-11-10.request-doc-playbook-ask-depth | decision | agreed | 0 | 0 | 0 |
 | [Playbook and Ask Clavia beside a request's document: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer](decisions/dec.2026-11-10.request-doc-playbook-ask-load-and-cost.md) | dec.2026-11-10.request-doc-playbook-ask-load-and-cost | decision | agreed | 0 | 0 | 0 |
 | [The Signatures tab goes; a document's row and its ⋯ menu carry its signing](decisions/dec.2026-11-10.signing-moves-to-the-document-row-and-menu.md) | dec.2026-11-10.signing-moves-to-the-document-row-and-menu | decision | agreed | 0 | 0 | 0 |
+| [What the Clavia pane writes into Word is under the Word user's name, and Clavia keeps the true author](decisions/dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name.md) | dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name | decision | agreed | 0 | 0 | 0 |
 | [The Word add-in's Playbook tab is the reference for the request document's Playbook tab, its states and behaviour, with no change; the prototype gives the look only](decisions/dec.2026-11-10.the-word-add-in-is-the-reference.md) | dec.2026-11-10.the-word-add-in-is-the-reference | decision | agreed | 0 | 0 | 0 |
+| [Word and the request page meet in seconds while the Clavia pane is open in Word](decisions/dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open.md) | dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open | decision | agreed | 0 | 0 | 0 |
+| [Word sessions already open when the pane ships get the seconds timing once the pane is opened](decisions/dec.2026-11-10.word-sessions-already-open-get-the-pane-timing.md) | dec.2026-11-10.word-sessions-already-open-get-the-pane-timing | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

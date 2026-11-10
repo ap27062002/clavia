@@ -30,7 +30,8 @@ import {
   readSince,
   revisionAfter,
   PRESENCE_TAB,
-  SYNC_EVERY_MS,
+  syncEvery,
+  syncNowOutcome,
   type Presence,
   type WordClash,
 } from '@/data/liveSync'
@@ -47,6 +48,7 @@ import {
   type PageEl,
 } from '@/data/liveDocMd'
 import { failureMessage } from '@/data/callable'
+import { useSyncDocumentNow } from '@/data/wordAddinSync'
 import { toast } from 'sonner'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -181,6 +183,7 @@ export default function LiveDocEditor({
   wordClashes,
   nameOf,
   onRemoteChange,
+  wordLive = false,
 }: {
   artifactId: string
   /** the legal_document row: who last edited it, and its Activity line, are recorded on it */
@@ -223,6 +226,11 @@ export default function LiveDocEditor({
   nameOf?: (userId: string) => string | null
   /** the sync took someone else's change: the document row is read again (its clashes, its Word line) */
   onRemoteChange?: () => void
+  /**
+   * somebody has the document open in Word (the row's "Editing in Word since … by …"): the page
+   * asks for a sync every 2 s and reads what changed (LB-535)
+   */
+  wordLive?: boolean
 }) {
   const { callDoc } = useDocApi()
   const { recordEdit } = useRecordEdit()
@@ -796,9 +804,30 @@ export default function LiveDocEditor({
     void tell(presenceParameters({ documentId, tab: PRESENCE_TAB, op: 'leave', blockId })).catch(() => undefined)
   }
 
-  // Every ~5 seconds while the tab is in view, and at once when it comes back into view: one
-  // sync round and one Presence call. Failures wait longer each time (up to a minute); a hidden
-  // tab makes no calls, and closing the editor stops them.
+  // While Word has the document (LB-535): before each round, ask for the sync itself, so Word's
+  // text is merged in now rather than at the next scheduled sync. A busy answer is no failure;
+  // failures wait longer each time, as the round's own do, without slowing the round.
+  const syncDocumentNow = useSyncDocumentNow()
+  const live = useRef(wordLive)
+  live.current = wordLive
+  const nowFails = useRef({ n: 0, next: 0 })
+  const askWordSync = useCallback(async () => {
+    const f = nowFails.current
+    if (!live.current || Date.now() < f.next) return
+    let outcome: 'done' | 'busy' | 'failed'
+    try {
+      outcome = syncNowOutcome(await syncDocumentNow(documentId))
+    } catch {
+      outcome = 'failed'
+    }
+    nowFails.current = outcome === 'failed' ? { n: f.n + 1, next: Date.now() + nextSyncDelay(f.n + 1) } : { n: 0, next: 0 }
+  }, [documentId, syncDocumentNow])
+  const askWordSyncNow = useRef(askWordSync)
+  askWordSyncNow.current = askWordSync
+
+  // Every ~5 seconds while the tab is in view (every 2 while Word has the document), and at once
+  // when it comes back into view: one sync round and one Presence call. Failures wait longer each
+  // time (up to a minute); a hidden tab makes no calls, and closing the editor stops them.
   const ready = load.k === 'ready'
   useEffect(() => {
     if (!ready) return
@@ -813,16 +842,19 @@ export default function LiveDocEditor({
     const round = async () => {
       if (stop || running || document.hidden) return
       running = true
-      const [sync] = await Promise.allSettled([syncNow.current(), hereNow.current()])
+      const [sync] = await Promise.allSettled([
+        askWordSyncNow.current().then(() => syncNow.current()),
+        hereNow.current(),
+      ])
       running = false
       fails = sync.status === 'rejected' ? fails + 1 : 0
-      later(fails ? nextSyncDelay(fails) : SYNC_EVERY_MS)
+      later(fails ? nextSyncDelay(fails) : syncEvery(live.current))
     }
     const onView = () => {
       if (document.hidden) window.clearTimeout(timer)
       else void round()
     }
-    later(SYNC_EVERY_MS)
+    later(syncEvery(live.current))
     void hereNow.current()
     document.addEventListener('visibilitychange', onView)
     return () => {

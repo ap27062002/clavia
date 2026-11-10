@@ -12,7 +12,8 @@
 // the two can be installed side by side while people move over.
 
 const ADDIN_ID = '3f6c2d8e-5b1a-4c7e-9d2f-8a4b6e1c0d97'
-const VERSION = '1.0.0.0'
+// 1.0.1.0 (LB-535): the pane opens by itself with a Clavia document (Office.AutoShowTaskpaneWithDocument)
+const VERSION = '1.0.1.0'
 const ICON = 'https://assets.unifyapps.com/images/platform/enterprise-search/ms-addIn-logo.png'
 
 const arg = process.argv[2]
@@ -99,7 +100,11 @@ process.stdout.write(`<?xml version="1.0" encoding="UTF-8"?>
                     <bt:Image size="80" resid="LegalBrain.Icon"/>
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>LegalBrain.Pane</TaskpaneId>
+                    <!-- this id lets a document open the pane by itself: a Clavia document's file
+                         carries the Office.AutoShowTaskpaneWithDocument setting (written by
+                         Legal Document | SharePoint), so the live sync (src/word/live) starts
+                         when it is opened in Word (LB-535) -->
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
                     <SourceLocation resid="LegalBrain.PaneUrl"/>
                   </Action>
                 </Control>
