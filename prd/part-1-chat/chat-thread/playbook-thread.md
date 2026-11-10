@@ -64,7 +64,7 @@ sources:
 ```
 
 #### chat-thread.playbook-thread.r.today-each-browser-finds-the-chat · Today each browser finds the playbook's chat for itself
-**When** the playbook's address is opened, **the system shall** open the chat the address names with `?case=`; else the chat this browser last used for the playbook, if it still has messages; else the newest of the person's recent chats whose messages name the playbook; and else start a new chat.
+**When** the playbook's address is opened, **the system shall** open the chat the address names with `?case=`; else the chat this browser last used for the playbook, if it still has messages; else the newest of the person's recent chats whose messages name the playbook, or whose agent reply carries the agent playbook this playbook was imported from (the Build with AI chat that made it, Atlas LB-527); and else start a new chat. A remembered chat whose read fails is opened, not passed over.
 
 ```rule
 id: chat-thread.playbook-thread.r.today-each-browser-finds-the-chat
@@ -81,7 +81,8 @@ sources:
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "const asked = params.get('case') ?? undefined"
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser so a reopen reads none."
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "const { cases, isLoading } = useRecentCases(20, { newChat: false })"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "const i = read.findIndex((got) => got?.runtimeContext?.playbookId === playbookKey && got.messages.length > 0)"
+  - fe:clavia/playbooks/playbookChat.ts "if (got.runtimeContext?.playbookId === playbookKey) return ids[i]!"
+  - fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!"
 ```
 
 This is the code today, and the PM decided against it (see the next rule). It is why

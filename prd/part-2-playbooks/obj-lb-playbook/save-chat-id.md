@@ -83,6 +83,14 @@ sources:
   - pm:answers.md "store it: the playbook keeps the id of its chat"
 ```
 
+The create chat links the playbook only while it is still on screen when the reply ends. A person
+who left before then left the playbook with no chat, and Edit with chat opened a new one (Atlas
+LB-527). So Edit with chat also reads the newest conversations for the one whose agent playbook this
+playbook was imported from, opens it, and stores it then
+(fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!").
+A kept chat whose read fails is opened anyway, never swapped for a new chat
+(fe:clavia/playbooks/playbookChat.ts "if (i < kept) return ids[i]!").
+
 #### obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id · When the chat is deleted, the id is cleared
 **When** the chat whose id a playbook keeps is deleted, **the system shall** clear the id on the playbook, so the next Edit with chat starts a new chat.
 

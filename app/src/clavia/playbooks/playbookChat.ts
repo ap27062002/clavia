@@ -9,7 +9,9 @@
 // saying "make governing law a hard line". So a turn makes the change as
 // unpublished work and says to publish it, which is what the Publish button
 // beside the chat then offers.
+import type { CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
+import { agentPlaybookOf } from '@/clavia/playbooks/agentPlaybook'
 import { canAddFallback } from '@/clavia/playbooks/playbookModel'
 
 export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`
@@ -34,6 +36,37 @@ export function chatsToTry(stored: string | undefined, remembered: string | unde
     if (v && v !== 'new' && !out.includes(v)) out.push(v)
   }
   return out
+}
+
+/** One conversation as the playbook's chat lookup read it: what it holds, or that the read failed. */
+export type ReadChat = { read: { messages: CopilotMessage[]; runtimeContext?: { playbookId?: string } } | undefined } | { failed: true }
+
+/**
+ * Which of the conversations read is this playbook's chat (LB-527), or null for none. `ids` and
+ * `reads` are in the same order, the `kept` first ones being the chats tried first (`chatsToTry`).
+ *
+ * - A conversation with messages is this playbook's when its runtime context names the
+ *   playbook, OR when the agent's newest playbook in it is the one this playbook was imported
+ *   from (`sourceId`, its `source_eb_playbook_id`). The second is the chat that BUILT the
+ *   playbook: it ran as Build with AI's chat, before the playbook had a key, so its context names
+ *   none, and it was only ever linked if the person was still on it when the reply ended.
+ * - A kept chat whose read FAILED is kept, not passed over: a read that did not come back is not
+ *   a deleted chat, and passing it over opened a new chat beside the one the playbook has.
+ */
+export function pickPlaybookChat(ids: string[], reads: ReadChat[], playbookKey: string, sourceId: string | undefined, kept: number): string | null {
+  for (let i = 0; i < ids.length; i++) {
+    const r = reads[i]
+    if (!r) continue
+    if ('failed' in r) {
+      if (i < kept) return ids[i]!
+      continue
+    }
+    const got = r.read
+    if (!got?.messages.length) continue
+    if (got.runtimeContext?.playbookId === playbookKey) return ids[i]!
+    if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!
+  }
+  return null
 }
 
 /**
