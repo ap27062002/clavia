@@ -1375,6 +1375,15 @@ body:has(.word-rv-sheet) [data-slot='sheet-overlay'] {
   background-color: #0b0d0e40;
   backdrop-filter: blur(8px);
 }
+/* LB-541: on a request document the sheets open inside the side pane's box (sheetContainer.ts),
+   so they and their dim sit in that box, not across the window. Word gives no box: unchanged. */
+.word-rv-sheet[data-slot='sheet-content'][data-in-pane],
+.rqp-cp-sheets > [data-slot='sheet-overlay'] {
+  position: absolute;
+}
+.word-rv-sheet[data-variant='clause'][data-in-pane] {
+  max-height: 80%;
+}
 .word-rv-grab {
   display: flex;
   flex-shrink: 0;

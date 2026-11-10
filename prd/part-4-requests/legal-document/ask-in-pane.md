@@ -128,6 +128,24 @@ sources:
   - pm:answers.md "ask clavia tab would be disabled"
 ```
 
+#### legal-document.ask-in-pane.r.the-selection-rides-as-a-chip · The words selected in the document ride on the next question as a chip
+**While** a person has words selected in the request document, **the system shall** show them as a chip in the Ask Clavia composer and send them with the next question, the way the Word add-in shows Word's selection; the chip **shall** stay while they type in the composer, and **shall** go once nothing in the document is selected: a click in the document, or anywhere outside it that is not the composer.
+
+```rule
+id: legal-document.ask-in-pane.r.the-selection-rides-as-a-chip
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-ask-in-pane-selection-chip]
+examples: [legal-document.ask-in-pane.x.ana-clicks-away-from-the-words]
+proofs: []
+sources:
+  - pm:answers.md "the chip goes once the words are no longer selected"
+```
+
 ## 3. Examples
 
 ```example
@@ -196,6 +214,17 @@ when: Ana opens the app's History
 then:
   - History does not list the chat about the Northwind NDA
   - read back: Ana opens the NDA's Ask Clavia tab on RQ-1750 and yesterday's chat is there
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.ana-clicks-away-from-the-words
+rules: [legal-document.ask-in-pane.r.the-selection-rides-as-a-chip]
+given: Ana selects the Obligations paragraph of the Mutual NDA on RQ-2048, and the Ask Clavia composer shows it as a chip
+when: Ana clicks the grey margin beside the page
+then:
+  - the chip leaves the composer
+  - read back: Ana selects the paragraph again and types a question in the composer; the chip stays while she types
 proof: none
 ```
 
@@ -279,4 +308,18 @@ level: main
 who: [product]
 status: answered
 answer: drawn turned off, the recommended option — pm:answers.md "ask clavia tab would be disabled". Sujal Aggarwal, in chat, 2026-11-10. Recorded as dec.2026-11-10.ask-tab-disabled-for-non-legal.
+```
+
+```question
+id: q.legal-document-ask-in-pane-selection-chip
+blocks: [legal-document.ask-in-pane.r.the-selection-rides-as-a-chip]
+ask: Words selected in a request document show as a chip in the Ask Clavia composer and go with the next question. When does the chip go?
+options: [once nothing in the document is selected, kept only while the person types in the composer (recommended); only when the person removes it from the composer]
+recommended: once nothing in the document is selected, kept only while the person types in the composer
+default_if_no_answer: once nothing in the document is selected, kept only while the person types in the composer
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: once nothing is selected, the recommended option — pm:answers.md "the chip goes once the words are no longer selected". Apoorva Ankit, Atlas LB-541, 2026-11-11 (comment e_6af375a22a78505607d4fa1f).
 ```

@@ -38,7 +38,7 @@ import {
   type WordClash,
 } from '@/data/liveSync'
 import {
-  blockToHtml,
+  drawBlock,
   drawPage,
   elementToMd,
   idsWritten,
@@ -368,6 +368,8 @@ export default function LiveDocEditor({
    * moved): the page stays up while it reads, and a failure is the sync's to retry, not a failure
    * line over the page, and it draws nothing (false) when the person typed while it read.
    */
+  // the Word file's lines the page was last drawn with, for a paragraph that changes after it
+  const fileLines = useRef<DocxPara[]>([])
   const reload = useCallback(async (quiet = false): Promise<boolean> => {
     if (!quiet) setLoad({ k: 'loading' })
     try {
@@ -386,6 +388,7 @@ export default function LiveDocEditor({
       const hashes = new Map(outline.blocks.map((b) => [b.id, b.hash]))
       revision.current = outline.revision
       const kinds = new Map(outline.blocks.map((b) => [b.id, { type: b.type, text: b.text, level: b.level }]))
+      fileLines.current = paras
       html.current = blocks.length ? drawPage(blocks, kinds, paras) : '<p><br></p>'
       // the md each block reads back as is taken from the page once it is drawn (below)
       base.current = blocks.map((b) => ({ id: b.id, hash: hashes.get(b.id) ?? '', md: '' }))
@@ -736,9 +739,10 @@ export default function LiveDocEditor({
     const elOf = new Map(els.flatMap((e) => (e.dataset.id ? [[e.dataset.id, e] as const] : [])))
     const caretWas = caretBlock()
     const make = (id: string, md: string): HTMLElement | null => {
-      // `blockToHtml` escapes the tenant's words: only its own handful of tags reach the page
+      // `drawBlock` escapes the tenant's words (`blockToHtml`): only its own handful of tags reach the page
       const t = document.createElement('template')
-      t.innerHTML = blockToHtml(id, md)
+      // in the file's own look, as the first draw (LB-541: an applied clause lost it until a reload)
+      t.innerHTML = drawBlock(id, md, fileLines.current)
       return t.content.childElementCount === 1 ? (t.content.firstElementChild as HTMLElement) : null
     }
     const setBase = (id: string, hash: string, md: string) => {

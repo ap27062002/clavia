@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
+import { useReviewSheetContainer } from '../sheetContainer'
+
 /**
  * The bottom sheets the Playbook tab opens, as www draws its two: the grab handle, a title row
  * with a close button, and what it holds scrolling inside it.
@@ -34,9 +36,18 @@ export default function ReviewSheet({
   bodyClassName?: string
   children: ReactNode
 }) {
+  // inside a request document's side pane, the sheet opens in the pane; in Word, over the window
+  const container = useReviewSheetContainer()
   return (
     <Sheet onOpenChange={(open) => { if (!open) onClose() }} open={isOpen}>
-      <SheetContent className="word-rv-sheet word-review-portal" data-variant={variant} showCloseButton={false} side="bottom">
+      <SheetContent
+        className="word-rv-sheet word-review-portal"
+        container={container}
+        data-in-pane={container ? '' : undefined}
+        data-variant={variant}
+        showCloseButton={false}
+        side="bottom"
+      >
         <SheetHeader className="gap-0 p-0">
           <div className="word-rv-grab">
             <span aria-hidden className="word-rv-handle" />
