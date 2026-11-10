@@ -52,5 +52,23 @@
   "found_by": "dev-loop LB-525",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "rule-differs:feat.chat-ask.scope.composer.word-selection-chip",
+  "kind": "rule-differs",
+  "book_id": "feat.chat-ask.scope.composer",
+  "part": "part-1-chat",
+  "target_says": "the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message",
+  "code_does": "the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534)",
+  "source": "fe:ask/copilotSettings.ts \"export function wordSelectionReference(selection: string) {\"",
+  "severity": "normal",
+  "slice": "slice.chat-turn-word-selection-chip-kept",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-534: read on origin/main 12858b89, where app/package.json pins @unifyapps/app-builder-sdk 0.9.0 and its user-message merge spreads only the server's additional when it sends one; the SDK's own source keeps the local fields since unify-apps/www #34394 (0.10.0 and later). Code error in the dependency; the book's silence on the Word pane is already logged as sm.03, sm.20 and sm.25 of slice.chat-thread-word-pane-history-refetch",
+  "found_by": "dev-loop LB-534",
+  "hint": "",
+  "keep_near": ""
  }
 ]

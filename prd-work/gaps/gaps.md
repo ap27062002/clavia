@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**96 confirmed, 0 still to check, 236 dropped.**
+**97 confirmed, 0 still to check, 236 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 92 |
+| normal | 93 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 59 |
+| rule-differs | 60 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -32,6 +32,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-open-request-card | 1 |
 | slice.canvas-width-default | 1 |
 | slice.chat-thread-word-pane-history-refetch | 1 |
+| slice.chat-turn-word-selection-chip-kept | 1 |
 | slice.conv-deleted-link-gone-person | 1 |
 | slice.home-screen-ask-box | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
@@ -91,7 +92,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 4 |
+| part-1-chat | 5 |
 | part-2-playbooks | 47 |
 | part-4-requests | 42 |
 | part-9-settings | 3 |
@@ -105,13 +106,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (92)
+## Confirmed: normal (93)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
 | rule-differs:canvas.f.width.default-width | rule-differs | canvas.f.width | the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width) | the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for | fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" | slice.canvas-width-default |
 | rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |
+| rule-differs:feat.chat-ask.scope.composer.word-selection-chip | rule-differs | feat.chat-ask.scope.composer | the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message | the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534) | fe:ask/copilotSettings.ts "export function wordSelectionReference(selection: string) {" | slice.chat-turn-word-selection-chip-kept |
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
