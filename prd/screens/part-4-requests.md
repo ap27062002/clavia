@@ -93,6 +93,14 @@ and the one rail entry for that route is fe:clavia/Shell.tsx "{ to: '/requests',
 | screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | [answers/legal-request-legal-intake-update-draft.md](../answers/legal-request-legal-intake-update-draft.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.request-doc-ask.card-apply | Apply, with the same menu as a suggestion card | [answers/legal-document-apply-suggestion.md](../answers/legal-document-apply-suggestion.md) |
+| screen.request-doc-ask.card-undo | Undo | [answers/legal-document-undo-suggestion.md](../answers/legal-document-undo-suggestion.md) |
+| screen.request-doc-ask.send | the composer, sent with Send or Enter | [answers/legal-document-ask-in-pane.md](../answers/legal-document-ask-in-pane.md) |
+| screen.request-doc-playbook.apply | Apply as tracked change, with a menu of Apply as tracked change, Apply without tracking and Apply with comment | [answers/legal-document-apply-suggestion.md](../answers/legal-document-apply-suggestion.md) |
+| screen.request-doc-playbook.edit-with-ai | Edit with AI | [answers/legal-document-refine-suggestion.md](../answers/legal-document-refine-suggestion.md) |
+| screen.request-doc-playbook.rerun | Re-run playbook, and Re-run in the tab's head | [answers/legal-document-run-playbook.md](../answers/legal-document-run-playbook.md) |
+| screen.request-doc-playbook.run | Run | [answers/legal-document-run-playbook.md](../answers/legal-document-run-playbook.md) |
+| screen.request-doc-playbook.undo | Undo | [answers/legal-document-undo-suggestion.md](../answers/legal-document-undo-suggestion.md) |
 | screen.request-document-artifact.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.request-document-artifact.download | Download (aria-label) | [answers/legal-document-download.md](../answers/legal-document-download.md) |
 | screen.request-document-artifact.email-outlook | Email with Outlook (aria-label) | [answers/legal-email-create.md](../answers/legal-email-create.md) |
@@ -167,6 +175,8 @@ and the one rail entry for that route is fe:clavia/Shell.tsx "{ to: '/requests',
 | screen.requester-portal | Requester view | route /intake/:requestId/requester, outside the shell, so no nav rail | fe:App.tsx "element={<RequesterPortal />}" |
 | screen.request-artifact | Request preview in chat | the panel beside a chat thread, while the conversation fills a draft | fe:clavia/intake/RequestArtifact.tsx "export default function RequestArtifact(" |
 | screen.request-document-artifact | A request's document beside a chat | the panel beside New Chat or a request's Ask chat, opened when the propose_edit tool's `legal_document` canvas lands in the chat (LB-512) | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "export default function RequestDocumentArtifact(" |
+| screen.request-doc-playbook | Playbook tab of a request document's side pane | target, no code yet: the first of the tabs at the foot of the side pane beside a document on the request page's Documents tab, where the comments are; on the Documents tab only (feat.request-doc-playbook-ask.scope.other-places). Today the tab is drawn turned off | fe:clavia/intake/CommentsPane.tsx "The three tabs under a document's side pane: Playbook, Ask Clavia, Comments" · proto:src/modules-work.js "[['playbook', 'Playbook'], ['ask', 'Ask Clavia'], ['comments', 'Comments']]" |
+| screen.request-doc-ask | Ask Clavia tab of a request document's side pane | target, no code yet: the second of the tabs at the foot of the same side pane; on the Documents tab only. Today the tab is drawn turned off | fe:clavia/intake/CommentsPane.tsx "The three tabs under a document's side pane: Playbook, Ask Clavia, Comments" · proto:src/review.js "['playbook', 'Playbook'], ['ask', 'Ask Clavia']" |
 
 ## Controls
 
@@ -443,6 +453,30 @@ same who-may gates. Comments, the version list and the document menu stay on the
 | screen.request-document-artifact.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | the panel's header | canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "aria-label={expanded ? 'Exit full screen' : 'Full screen'}" |
 | screen.request-document-artifact.close | Close (the aria-label and the title) | the panel's header; it opens again only when Clavia proposes again or the chat is reopened | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "onClick={close}" |
 
+### Playbook and Ask Clavia beside a request's document
+
+Targets with no code yet, from the request of 2026-11-10 (LB-541, LB-542), and not counted in the groups above. They are the Word add-in's Playbook and Ask tabs, drawn in the side pane beside a document on the Documents tab (feat.request-doc-playbook-ask). Only the legal side runs and applies (dec.2026-11-10.only-legal-runs-and-applies-playbooks), and results stay hidden from anyone off the legal side (dec.2026-11-10.non-legal-sees-no-playbook-results); they get no Playbook tab (dec.2026-11-10.no-playbook-tab-for-non-legal), only the legal side asks Clavia (dec.2026-11-10.only-legal-asks-clavia-in-the-pane), so their Ask Clavia tab is drawn turned off (dec.2026-11-10.ask-tab-disabled-for-non-legal).
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.request-doc-playbook.tab | Playbook, with its mark; turned off today, with No playbook review of this document yet | target, no code yet: the first tab at the foot of a document's side pane | no action: switches the side pane to the Playbook tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/CommentsPane.tsx "const why = 'No playbook review of this document yet'" |
+| screen.request-doc-playbook.choose-playbook | the playbooks this person may see, each with its clause count, and Run another playbook once one has run | target, no code yet: a list in the Playbook tab before a playbook is picked, and a link under a failed run | no action: shows the picked playbook's clauses, before a run, with Run | actor.lawyer, actor.legal-admin | fe:word/review/PlaybookReviewScreen.tsx "label: 'Run another playbook'" |
+| screen.request-doc-playbook.run | Run | target, no code yet: beside the line These are the playbook’s clauses. Run it to check your document against them. | legal-document.run-playbook | actor.lawyer, actor.legal-admin | fe:word/review/PlaybookReviewScreen.tsx "These are the playbook’s clauses. Run it to check your document against them." |
+| screen.request-doc-playbook.rerun | Re-run playbook, and Re-run in the tab's head | target, no code yet: the head of the Playbook tab, and under Couldn't run the playbook | legal-document.run-playbook | actor.lawyer, actor.legal-admin | fe:word/review/PlaybookReviewScreen.tsx "label: 'Re-run playbook'" |
+| screen.request-doc-playbook.risk-bar | one part per position, each with its count | target, no code yet: the head of the Playbook tab | no action: filters the list to that position in the pane, and shows all when pressed again | actor.lawyer, actor.legal-admin | fe:word/review/parts/RiskBar.tsx "part filters the list to its position; pressing it again shows all." |
+| screen.request-doc-playbook.filter | All clauses, and one item per position with its count | target, no code yet: the head of the Playbook tab | no action: filters the list in the pane | actor.lawyer, actor.legal-admin | proto:src/review.js "[['all', 'All clauses']]," |
+| screen.request-doc-playbook.search | Search | target, no code yet: the head of the Playbook tab | no action: narrows the list in the pane to the clauses whose words match | actor.lawyer, actor.legal-admin | pm:request-2026-11-10-doc-playbook-ask.md "a filter and search" |
+| screen.request-doc-playbook.clause-row | the clause's heading and its position | target, no code yet: the clause list, worst first | no action: opens that clause's suggestion card in the list | actor.lawyer, actor.legal-admin | fe:word/review/logic/clauseSections.ts "worst first: the red lines are what stop a contract being signed" |
+| screen.request-doc-playbook.position | Starting Position, Fallback 1 to Fallback N | target, no code yet: the position picker on a suggestion card | no action: picks the wording the card shows and Apply writes | actor.lawyer, actor.legal-admin | fe:word/review/labels.ts "export const STARTING_POSITION_LABEL = 'Starting Position'" · pm:request-2026-11-10-doc-playbook-ask.md "(Starting Position, Fallback 1..N)" |
+| screen.request-doc-playbook.edit-with-ai | Edit with AI | target, no code yet: on a suggestion card | legal-document.refine-suggestion | actor.lawyer, actor.legal-admin | proto:src/review.js "el('span', null, 'Edit with AI')" |
+| screen.request-doc-playbook.apply | Apply as tracked change, with a menu of Apply as tracked change, Apply without tracking and Apply with comment | target, no code yet: the foot of a suggestion card | legal-document.apply-suggestion | actor.lawyer, actor.legal-admin | fe:word/review/labels.ts "tracked: 'Apply as tracked change'," |
+| screen.request-doc-playbook.undo | Undo | target, no code yet: on a card once it is applied | legal-document.undo-suggestion | actor.lawyer, actor.legal-admin | pm:request-2026-11-10-doc-playbook-ask.md "Apply with comment, Undo" |
+| screen.request-doc-playbook.view-playbook-clause | View playbook clause | target, no code yet: on a suggestion card, or right of the title in an open row with no card | no action: opens a sheet with the playbook clause's own wording, in the pane | actor.lawyer, actor.legal-admin | fe:word/review/parts/SuggestionCard.tsx "View playbook clause" |
+| screen.request-doc-ask.tab | Ask Clavia, with the Clavia quill; turned off today, with No playbook review of this document yet | target, no code yet: the second tab at the foot of a document's side pane | no action: switches the side pane to the Ask Clavia tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/CommentsPane.tsx "const why = 'No playbook review of this document yet'" |
+| screen.request-doc-ask.send | the composer, sent with Send or Enter | target, no code yet: the foot of the Ask Clavia tab | legal-document.ask-in-pane | actor.lawyer, actor.legal-admin | proto:src/review.js "placeholder: 'Ask, or type / for skills'" |
+| screen.request-doc-ask.card-apply | Apply, with the same menu as a suggestion card | target, no code yet: the foot of one of Clavia's clause cards in the chat | legal-document.apply-suggestion | actor.lawyer, actor.legal-admin | fe:word/ask/clauseCard/ClauseCard.tsx "the reasoning folded under the foot's" |
+| screen.request-doc-ask.card-undo | Undo | target, no code yet: on a clause card once it is applied | legal-document.undo-suggestion | actor.lawyer, actor.legal-admin | fe:word/ask/clauseCard/ClauseCard.tsx "Applied and dismissed collapse the card" |
+
 ### No stub left, and two controls that now do their job
 
 screen.request-page.email-outlook is built (2026-11-01). For the request's assignee or a legal
@@ -518,3 +552,15 @@ version. Before LB-481 nothing showed between the press and the toast. What the 
 | screen.request-artifact.k.figures | figures | n/a: the preview shows no number or total, only the draft's own words and dates |
 | screen.request-artifact.k.before-first-answer | before-first-answer | n/a: the preview reads nothing from the server; it draws the draft the browser holds, or a placeholder saying the request takes shape here before the draft has a type |
 | screen.request-artifact.k.loads-in-pieces | loads-in-pieces | n/a: the draft is held whole in the browser, so nothing comes in pieces |
+| screen.request-doc-playbook.k.figures | figures | legal-document.run-playbook.r.the-risk-bar-counts-the-last-run |
+| screen.request-doc-playbook.k.before-first-answer | before-first-answer | legal-document.run-playbook.r.the-pane-shows-words-states |
+| screen.request-doc-playbook.k.loads-in-pieces | loads-in-pieces | n/a: the clause list is drawn from one run's answer; while the run goes the list and its foot note stand in for it (legal-document.run-playbook.r.the-pane-shows-words-states) |
+| screen.request-doc-playbook.k.speed | speed | target.request-doc-pane-load |
+| screen.request-doc-playbook.k.how-records-open | how-records-open | n/a: it names the open document's clauses and the playbook's clauses, and View playbook clause opens the latter in a sheet in the pane; it names no record that opens a screen of its own |
+| screen.request-doc-playbook.k.keyboard | keyboard | legal-document.run-playbook.r.the-keyboard-is-words |
+| screen.request-doc-ask.k.figures | figures | n/a: the chat shows no number or total |
+| screen.request-doc-ask.k.before-first-answer | before-first-answer | n/a: an empty chat draws its greeting and composer at once, as the Word add-in's Ask tab does |
+| screen.request-doc-ask.k.loads-in-pieces | loads-in-pieces | n/a: each answer is one turn in the chat |
+| screen.request-doc-ask.k.speed | speed | target.request-doc-pane-load |
+| screen.request-doc-ask.k.how-records-open | how-records-open | n/a: Clavia's answers quote the open document, which is already on show beside the pane |
+| screen.request-doc-ask.k.keyboard | keyboard | legal-document.run-playbook.r.the-keyboard-is-words |

@@ -9,17 +9,17 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 75. Rules: 702 (decided 322, removed 98, today 252, unknown 30). Ripple rows: 110. Part-way rows: 18. Questions: 397.
+Things: 19. Actions: 80. Rules: 733 (decided 352, removed 98, today 252, unknown 31). Ripple rows: 113. Part-way rows: 18. Questions: 420.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 13 |
+| part-0-front | 0 | 0 | 16 |
 | part-1-chat | 113 | 1 | 15 |
 | part-2-playbooks | 179 | 10 | 78 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 348 | 6 | 264 |
+| part-4-requests | 379 | 7 | 284 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -28,7 +28,7 @@ Things: 19. Actions: 75. Rules: 702 (decided 322, removed 98, today 252, unknown
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 11 |
+| part-0-front/features.md | 0 | 0 | 14 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -86,6 +86,8 @@ Things: 19. Actions: 75. Rules: 702 (decided 322, removed 98, today 252, unknown
 | part-4-requests/legal-document/00-about.md | 7 | 0 | 11 |
 | part-4-requests/legal-document/accept-reject-change.md | 4 | 0 | 3 |
 | part-4-requests/legal-document/add.md | 5 | 0 | 6 |
+| part-4-requests/legal-document/apply-suggestion.md | 9 | 1 | 8 |
+| part-4-requests/legal-document/ask-in-pane.md | 5 | 0 | 4 |
 | part-4-requests/legal-document/delete.md | 7 | 0 | 7 |
 | part-4-requests/legal-document/download.md | 6 | 0 | 3 |
 | part-4-requests/legal-document/edit-in-place.md | 20 | 3 | 16 |
@@ -93,8 +95,11 @@ Things: 19. Actions: 75. Rules: 702 (decided 322, removed 98, today 252, unknown
 | part-4-requests/legal-document/propose-edits-by-chat.md | 4 | 1 | 4 |
 | part-4-requests/legal-document/reclaim-as-version.md | 5 | 0 | 8 |
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
+| part-4-requests/legal-document/refine-suggestion.md | 2 | 0 | 0 |
+| part-4-requests/legal-document/run-playbook.md | 12 | 0 | 8 |
 | part-4-requests/legal-document/save-version.md | 7 | 0 | 4 |
 | part-4-requests/legal-document/track-changes.md | 3 | 0 | 5 |
+| part-4-requests/legal-document/undo-suggestion.md | 3 | 0 | 0 |
 | part-4-requests/legal-document/update.md | 5 | 0 | 3 |
 | part-4-requests/legal-email/00-about.md | 3 | 0 | 5 |
 | part-4-requests/legal-email/create.md | 9 | 0 | 3 |

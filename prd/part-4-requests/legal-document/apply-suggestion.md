@@ -1,0 +1,497 @@
+---
+id: legal-document.apply-suggestion
+kind: action
+thing: legal-document
+verb: domain
+title: Apply a suggested wording to a clause of a request's document
+feature: feat.request-doc-playbook-ask.scope.apply
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.request-doc-playbook.apply, screen.request-doc-ask.card-apply]
+started_by: []
+touches: [legal-document.l.artifact]
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Apply a suggested wording to a clause of a request's document
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-document-apply-suggestion.md](../../answers/legal-document-apply-suggestion.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+On a suggestion card in the Playbook tab of a request document's side pane, or on one of Clavia's clause cards in its Ask Clavia tab, a person picks a position (Starting Position, Fallback 1 to N) and applies it from the Apply menu: as a tracked change, without tracking, or with a comment. The clause's words in the document's newest version change where they stand, and the card shows it is applied, with Undo (legal-document.undo-suggestion). The Word add-in does the same into Word (fe:word/review/labels.ts "tracked: 'Apply as tracked change',").
+
+The code does not do this yet. On the request page the words would be written into the document's live doc through `Legal Document | Doc API`, whose writes carry a guard on each paragraph (fe:data/liveDoc.ts "That guard is what turns two people typing in the same paragraph into a conflict the screen"). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10 that an apply writes into the live document, the same as the Word add-in (dec.2026-11-10.apply-writes-into-the-live-document), that only the legal side applies (dec.2026-11-10.only-legal-runs-and-applies-playbooks), and that Ask Clavia's cards come from the real agent (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles that Apply with comment starts a comment thread on the new words (dec.2026-11-10.apply-with-comment-starts-a-thread), that a clause changed since is refused and nothing is overwritten (dec.2026-11-10.a-changed-clause-is-not-overwritten), and that an apply writes what typing writes to the Activity (dec.2026-11-10.a-run-writes-no-activity-line). Her confirmation the same day (comment e_6af2f7102a78505607cdce02, "only the older versions") settles that a document out for signature or signed takes no apply, while an older version still does (dec.2026-11-10.apply-only-on-older-versions). Her third round (comment e_6af30fec2a78505607cfce8f, replying to e_6af2fd11fca19c09b4c036e8) settles that the server refuses an apply to a document out for signature or signed too ("3A"), and that a document added before editing was ready takes no apply, with the page's reason ("2A", dec.2026-11-10.no-apply-on-a-document-added-before-editing). Asked where an apply on an older version writes, she picked none of the options and asked for every version to be editable, with all the actions of the latest version; Sujal Aggarwal ruled that a feature of its own (prd-work/pm/request-2026-11-10-every-version-editable.md, finding f.2026-11-10-every-version-editable), not built here. What an apply on an older version does until then waits on q.legal-document-apply-suggestion-older-version-until-every-version-editable.
+
+## 2. Rules
+
+#### legal-document.apply-suggestion.r.apply-writes-into-the-live-document · Apply writes the picked wording into the document, as the Word add-in writes into Word
+**When** a person who may apply picks a position on a card and presses Apply as tracked change, **the system shall** put the picked wording in place of the clause's words in the newest version's live doc as a tracked change in that person's name, with the time, and mark the card applied with Undo; **when** they pick Apply without tracking, **the system shall** put the words in plainly with no mark; **when** they pick Apply with comment, **the system shall** put them in as a tracked change and add their comment on those words.
+
+```rule
+id: legal-document.apply-suggestion.r.apply-writes-into-the-live-document
+ears: complex
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.apply-writes-into-the-live-document
+questions: [q.legal-document-apply-suggestion-writes-the-document]
+examples: [legal-document.apply-suggestion.x.ana-applies-fallback-1, legal-document.apply-suggestion.x.ana-applies-without-tracking]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "Apply writes a tracked change into the request's live document"
+  - fe:word/review/labels.ts "untracked: 'Apply without tracking',"
+  - fe:word/review/labels.ts "comment: 'Apply with comment',"
+  - proto:src/review.js "['Apply as tracked change', true, false],"
+  - pm:answers.md "yes, the same as the Word add-in, into the live document"
+```
+
+#### legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way · One of Clavia's clause cards applies the same way
+**When** a person who may apply presses Apply on one of Clavia's clause cards in the Ask Clavia tab, **the system shall** apply its wording as legal-document.apply-suggestion.r.apply-writes-into-the-live-document says, and Clavia **shall** have written nothing into the document itself.
+
+```rule
+id: legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent
+questions: [q.legal-document-ask-in-pane-is-the-agent, q.legal-document-apply-suggestion-writes-the-document]
+examples: [legal-document.apply-suggestion.x.ana-applies-claviass-card]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "proposes edits as clause cards the person applies"
+  - fe:word/ask/clauseCard/ClauseCard.tsx "THE WRITES ARE THE REVIEW'S."
+  - pm:answers.md "yes: the real clavia_agent with document tools, edits only as clause cards the person applies"
+  - pm:answers.md "yes, the same as the Word add-in, into the live document"
+```
+
+#### legal-document.apply-suggestion.r.the-comment-is-a-thread · The comment of Apply with comment is a comment thread on the new words
+**When** a person applies with a comment, **the system shall** start a comment thread with their comment on the new words, in the document's Comments tab, the same as any comment a legal person starts there and read by the same people; Apply with comment **shall** be off until words are typed; **if** the comment cannot be saved after the words are in, the words **shall** stay and the card **shall** say the comment was not added.
+
+```rule
+id: legal-document.apply-suggestion.r.the-comment-is-a-thread
+ears: complex
+uses: []
+cases: [empty-input, part-done]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.apply-with-comment-starts-a-thread
+questions: [q.legal-document-apply-suggestion-comment-is-a-thread]
+examples: [legal-document.apply-suggestion.x.ana-applies-with-a-comment, legal-document.apply-suggestion.x.a-comment-left-empty]
+proofs: []
+sources:
+  - proto:src/review.js "['Apply with comment', true, true],"
+  - pm:answers.md "the comment is a comment thread on the new words in the document's Comments tab, the same as any comment a legal person starts there and read by the same people; Apply with comment is off until words are typed; if the comment cannot be saved after the words are in, the words stay and the card says the comment was not added"
+```
+
+#### legal-document.apply-suggestion.r.only-legal-applies · Only the legal side applies
+**If** someone who is not on the legal side tries to apply a playbook suggestion or one of Clavia's clause cards, **then the system shall** refuse that call on the server, whatever the screen shows, and leave the document untouched.
+
+```rule
+id: legal-document.apply-suggestion.r.only-legal-applies
+ears: unwanted
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-10.only-legal-runs-and-applies-playbooks
+questions: [q.legal-document-playbook-who-may-run-and-apply]
+examples: [legal-document.apply-suggestion.x.priya-cannot-apply]
+proofs: []
+sources:
+  - pm:answers.md "the legal side only (the Legal or Admin app role), checked on the server for every call"
+```
+
+#### legal-document.apply-suggestion.r.a-changed-clause-is-refused · A clause that changed since the card was made is not overwritten
+**If** the clause's paragraph changed in the live doc after the run or Clavia read it (someone typed in it, accepted a change in it, or applied to it first), **then the system shall** refuse the apply with the Doc API's paragraph guard, overwrite nothing, and the card **shall** say the clause changed since and offer Re-run; a write that fails **shall** leave the card open with the reason, and the card's Apply menu **shall** be off while its write runs.
+
+```rule
+id: legal-document.apply-suggestion.r.a-changed-clause-is-refused
+ears: unwanted
+uses: [legal-document.f.artifact-id]
+cases: [same-time, changed-while-open, call-fails, input-while-busy]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-10.a-changed-clause-is-not-overwritten
+questions: [q.legal-document-apply-suggestion-clause-changed-since]
+examples: [legal-document.apply-suggestion.x.ben-typed-in-the-clause-first]
+proofs: []
+sources:
+  - fe:data/liveDoc.ts "a stale one answers"
+  - pm:answers.md "the paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run; a failed write leaves the card open with the reason; the Apply menu is off while its write runs"
+```
+
+#### legal-document.apply-suggestion.r.a-read-only-document-is-refused · A document out for signature or signed cannot take an apply
+**If** the document on show is out for signature or signed, **then the system shall** keep Apply off on every card, with the reason the page gives for typing into a locked document (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server **shall** refuse an apply to it, leaving the document unchanged.
+
+```rule
+id: legal-document.apply-suggestion.r.a-read-only-document-is-refused
+ears: unwanted
+uses: [legal-document.f.locked]
+cases: [deleted-link]
+states: [legal-document.s.out-for-signature, legal-document.s.signed]
+level: edge
+status: decided
+decision: dec.2026-11-10.apply-only-on-older-versions
+questions: [q.legal-document-apply-suggestion-read-only-document, q.legal-document-apply-suggestion-locked-server-refuses]
+examples: [legal-document.apply-suggestion.x.a-signed-nda]
+proofs: []
+sources:
+  - fe:data/liveDoc.ts "if (g.locked) return 'Out for signature or signed, so it is read only.'"
+  - pm:answers.md "Apply still writes only on an older version; on a document out for signature or signed Apply is off, with the page's reason"
+  - pm:answers.md "yes, the server refuses too, so nothing can change a document out for signature or signed even if someone calls it directly"
+```
+
+#### legal-document.apply-suggestion.r.an-older-version-takes-an-apply · An older version on show still takes an apply
+**When** a person who may apply presses Apply on a card while an older version of the document is on show, **the system shall** apply the picked wording as q.legal-document-apply-suggestion-older-version-until-every-version-editable decides, until every version is editable (prd-work/pm/request-2026-11-10-every-version-editable.md). Apply is not refused on an older version (dec.2026-11-10.apply-only-on-older-versions). The recommended way keeps to legal-document.edit-in-place.r.a-read-only-document-says-why, which shows an older version read only: the apply writes the document's live doc, which is the newest version, at the same clause, as typing does today, and the paragraph guard refuses it when that clause in the newest version is not what the run read (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
+
+```rule
+id: legal-document.apply-suggestion.r.an-older-version-takes-an-apply
+ears: event
+uses: [legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-apply-suggestion-older-version-how, q.legal-document-apply-suggestion-older-version-until-every-version-editable]
+examples: [legal-document.apply-suggestion.x.ana-applies-on-v1]
+proofs: []
+sources:
+  - pm:answers.md "Apply still writes only on an older version; on a document out for signature or signed Apply is off, with the page's reason"
+  - pm:answers.md "only the older versions"
+  - pm:answers.md "every version of a document is to be editable, with all the actions of the latest version"
+```
+
+#### legal-document.apply-suggestion.r.a-document-added-before-editing · A document added before editing was ready takes no apply
+**If** a card's Apply is pressed, or called straight on the server, for a document that came in before editing was ready, **then the system shall** keep Apply off on every card with that document's own read-only line (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server **shall** refuse the apply and leave the document as it was.
+
+```rule
+id: legal-document.apply-suggestion.r.a-document-added-before-editing
+ears: unwanted
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-10.no-apply-on-a-document-added-before-editing
+questions: [q.legal-document-apply-suggestion-added-before-editing]
+examples: [legal-document.apply-suggestion.x.an-nda-added-before-editing]
+proofs: []
+sources:
+  - pm:answers.md "Apply is off on every card, with the page's reason"
+```
+
+#### legal-document.apply-suggestion.r.history · What an apply writes to the request's Activity
+**When** an apply lands, **the system shall** write to the request's Activity what typing into the document writes, one line per burst naming the editor (legal-document.edit-in-place.r.each-save-records-its-editor), and **shall not** copy any of the clause's words into it.
+
+```rule
+id: legal-document.apply-suggestion.r.history
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-10.a-run-writes-no-activity-line
+questions: [q.legal-document-playbook-history]
+examples: [legal-document.apply-suggestion.x.ana-applies-fallback-1]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "Apply writes a tracked change into the request's live document"
+  - pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied"
+```
+
+## 3. Examples
+
+```example
+id: legal-document.apply-suggestion.x.ana-applies-fallback-1
+rules: [legal-document.apply-suggestion.r.apply-writes-into-the-live-document, legal-document.apply-suggestion.r.history]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana, who has the Legal app role, ran the NDA playbook on RQ-1750's Northwind NDA; the Term clause is red and its card offers Starting Position and Fallback 1
+when: Ana picks Fallback 1 and presses Apply as tracked change
+then:
+  - the Term clause shows its old words struck through and Fallback 1's words inserted, marked as Ana's with the time
+  - the card shows it is applied, with Undo
+  - read back: Ana reloads RQ-1750 and the Northwind NDA still shows her tracked change on the Term clause
+  - read back: the request's Activity shows one edit line naming Ana, with none of the Term clause's words
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ana-applies-without-tracking
+rules: [legal-document.apply-suggestion.r.apply-writes-into-the-live-document]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the same card, on the Governing law clause
+when: Ana picks Starting Position and presses Apply without tracking
+then:
+  - the Governing law clause reads the Starting Position's words with no tracked mark
+  - read back: the reopened document shows the new words, unmarked
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ana-applies-with-a-comment
+rules: [legal-document.apply-suggestion.r.the-comment-is-a-thread]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Liability clause's card on the Northwind NDA
+when: Ana picks Fallback 1, chooses Apply with comment, types "Our cap, per the playbook" and confirms
+then:
+  - the clause shows the tracked change, and the Comments tab shows a new thread by Ana on the new words, "Our cap, per the playbook"
+  - read back: the thread is in the Comments tab of the reopened document
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.a-comment-left-empty
+rules: [legal-document.apply-suggestion.r.the-comment-is-a-thread]
+case: empty-input
+states: [legal-document.s.live]
+given:
+  - the Liability clause's card on the Northwind NDA, with Apply with comment chosen
+when: Ana has typed no comment
+then:
+  - the button to apply with the comment is off, and nothing is written
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ana-applies-claviass-card
+rules: [legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - in the Northwind NDA's Ask Clavia tab, Clavia answered Ana with a clause card for the Term clause
+when: Ana presses Apply on the card, as a tracked change
+then:
+  - the Term clause shows Ana's tracked change; Clavia wrote nothing to the document before she pressed it
+  - read back: Show changes on the document lists no change of Clavia's for this clause
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.priya-cannot-apply
+rules: [legal-document.apply-suggestion.r.only-legal-applies]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - Priya created RQ-1750 and is not legal
+when: a call to apply a suggestion to the Northwind NDA is made as Priya, straight to the server
+then:
+  - it is refused and the Northwind NDA is unchanged
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ben-typed-in-the-clause-first
+rules: [legal-document.apply-suggestion.r.a-changed-clause-is-refused]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Ana's run read the Term clause; then Ben typed "three years" into it
+when: Ana applies Fallback 1 to the Term clause
+then:
+  - Ben's words stay, and Ana's card says the clause changed since, with Re-run
+  - read back: the Term clause still reads Ben's "three years"
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.a-signed-nda
+rules: [legal-document.apply-suggestion.r.a-read-only-document-is-refused]
+case: deleted-link
+states: [legal-document.s.signed]
+given:
+  - the Northwind NDA was signed after Ana's run
+when: Ana presses Apply on a card
+then:
+  - Apply is off on every card, with "Out for signature or signed, so it is read only."
+  - read back: a call to apply made as Ana straight to the server is refused, and the signed NDA is unchanged
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ana-applies-on-v1
+rules: [legal-document.apply-suggestion.r.an-older-version-takes-an-apply]
+case: n/a: the older-version path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v2; Ana's pane shows a run's cards, and she has gone back to v1
+when: Ana picks Fallback 1 on the Term clause's card and presses Apply as tracked change
+then:
+  - Apply is not refused; where the words go is what q.legal-document-apply-suggestion-older-version-until-every-version-editable decides (recommended: the newest version's live doc, at the Term clause, as a tracked change in Ana's name, with v1 left as it was saved)
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.an-nda-added-before-editing
+rules: [legal-document.apply-suggestion.r.a-document-added-before-editing]
+case: n/a: an edge the first follow-up did not name
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA was added before editing was ready, and its page says "This document was added before editing was ready. Upload it again as a new version to edit it here."
+when: Ana looks at a card's Apply menu
+then:
+  - Apply is off on every card, with "This document was added before editing was ready. Upload it again as a new version to edit it here."
+  - read back: a call to apply made as Ana straight to the server is refused, and the Northwind NDA is unchanged
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-document.apply-suggestion~legal-document.l.artifact | legal-document.l.artifact | keep | the platform doc keeps its id and gains the applied words, tracked or plain, at a higher revision; no version is added (dec.2026-11-10.apply-writes-into-the-live-document) | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | decided | see legal-document.apply-suggestion.r.apply-writes-into-the-live-document |
+
+## 5. People part way through
+None: an apply puts nobody into a wait; legal-document has no part-way state.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-document.apply-suggestion.k.same-time | same-time | legal-document.apply-suggestion.r.a-changed-clause-is-refused |
+| legal-document.apply-suggestion.k.copy | copy | n/a: an apply copies nothing, and a document is never copied |
+| legal-document.apply-suggestion.k.outside | outside | n/a: the words go into the platform's own live doc; nothing goes outside the workspace |
+| legal-document.apply-suggestion.k.who-may | who-may | legal-document.apply-suggestion.r.only-legal-applies |
+| legal-document.apply-suggestion.k.time | time | n/a: an apply takes effect at once, and a tracked one waits for legal in Show changes with no limit |
+| legal-document.apply-suggestion.k.empty-input | empty-input | legal-document.apply-suggestion.x.a-comment-left-empty |
+| legal-document.apply-suggestion.k.deleted-link | deleted-link | legal-document.apply-suggestion.r.a-read-only-document-is-refused |
+| legal-document.apply-suggestion.k.part-done | part-done | legal-document.apply-suggestion.r.the-comment-is-a-thread |
+| legal-document.apply-suggestion.k.call-fails | call-fails | legal-document.apply-suggestion.r.a-changed-clause-is-refused |
+| legal-document.apply-suggestion.k.changed-while-open | changed-while-open | legal-document.apply-suggestion.r.a-changed-clause-is-refused |
+| legal-document.apply-suggestion.k.input-while-busy | input-while-busy | legal-document.apply-suggestion.r.a-changed-clause-is-refused |
+| legal-document.apply-suggestion.k.server-check | server-check | legal-document.apply-suggestion.r.only-legal-applies |
+| legal-document.apply-suggestion.k.outside-value | outside-value | n/a: nothing is sent outside the workspace |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-document.apply-suggestion.t.apply-menu | screen.request-doc-playbook.apply | Apply as tracked change, Apply without tracking, Apply with comment | not built on the request page; each writes into the live doc as its rule says (dec.2026-11-10.apply-writes-into-the-live-document) | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | yes |
+
+## 8. Open questions
+
+```question
+id: q.legal-document-apply-suggestion-writes-the-document
+blocks: [legal-document.apply-suggestion.r.apply-writes-into-the-live-document, legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way, legal-document.apply-suggestion~legal-document.l.artifact]
+ask: Does Apply in a request document's side pane write into the request's live document, as the Word add-in writes into Word: Apply as tracked change in the person's name, Apply without tracking as plain words, Apply with comment as a tracked change with a comment, and Undo takes it back?
+options: [yes, the same as the Word add-in, into the live document (recommended); no: an apply is kept on the run only, and nothing reaches the document until legal finishes the review]
+recommended: yes, the same as the Word add-in, into the live document
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: yes, the same as the Word add-in, into the live document, the recommended option — pm:answers.md "yes, the same as the Word add-in, into the live document". Apoorva Ankit, Atlas LB-542, 2026-11-10. Recorded as dec.2026-11-10.apply-writes-into-the-live-document.
+```
+
+```question
+id: q.legal-document-apply-suggestion-comment-is-a-thread
+blocks: [legal-document.apply-suggestion.r.the-comment-is-a-thread, legal-document.apply-suggestion.k.empty-input, legal-document.apply-suggestion.k.part-done]
+ask: Apply with comment in Word adds a Word comment. On the request page, where does its comment go, and what if the comment is left empty or cannot be saved?
+options: [a comment thread on the new words in the document's Comments tab, the same as any comment a legal person starts there and read by the same people, Apply with comment is off until words are typed, if the comment cannot be saved after the words are in, the words stay and the card says the comment was not added (recommended); only inside the tracked change, not in the Comments tab]
+recommended: a comment thread on the new words in the document's Comments tab, the same as any comment a legal person starts there and read by the same people, Apply with comment is off until words are typed, if the comment cannot be saved after the words are in, the words stay and the card says the comment was not added
+default_if_no_answer: a comment thread on the new words in the document's Comments tab, the same as any comment a legal person starts there, Apply with comment is off until words are typed, a comment that cannot be saved leaves the words and says so
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: a comment thread on the new words in the document's Comments tab, the recommended option — pm:answers.md "the comment is a comment thread on the new words in the document's Comments tab, the same as any comment a legal person starts there and read by the same people; Apply with comment is off until words are typed; if the comment cannot be saved after the words are in, the words stay and the card says the comment was not added". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "8A"). Recorded as dec.2026-11-10.apply-with-comment-starts-a-thread.
+```
+
+```question
+id: q.legal-document-apply-suggestion-clause-changed-since
+blocks: [legal-document.apply-suggestion.r.a-changed-clause-is-refused, legal-document.apply-suggestion.k.call-fails, legal-document.apply-suggestion.k.input-while-busy, legal-document.undo-suggestion.r.a-changed-clause-is-not-undone]
+ask: A card's clause changed in the document after the run or Clavia read it, or another person applies to it at the same moment, or the write fails. What does Apply (or Undo) do?
+options: [the Doc API's paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run, a failed write leaves the card open with the reason, the Apply menu is off while its write runs (recommended); the newer words are replaced by the card's wording]
+recommended: the Doc API's paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run, a failed write leaves the card open with the reason, the Apply menu is off while its write runs
+default_if_no_answer: the Doc API's paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run, a failed write leaves the card open with the reason, the Apply menu is off while its write runs
+door: two-way
+level: edge
+who: [engineering, product]
+status: answered
+answer: the paragraph guard refuses it and nothing is overwritten, the recommended option — pm:answers.md "the paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run; a failed write leaves the card open with the reason; the Apply menu is off while its write runs". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, in her words "Apply is refused, nothing is overwritten, and Re-run is offered"). Recorded as dec.2026-11-10.a-changed-clause-is-not-overwritten.
+```
+
+```question
+id: q.legal-document-apply-suggestion-read-only-document
+blocks: [legal-document.apply-suggestion.r.a-read-only-document-is-refused]
+ask: A document that cannot be typed into (an older version on show, out for signature or signed, added before editing was ready) still shows a run's cards. What does Apply do there?
+options: [Apply is off on every card, with the same reason the page gives for typing (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server refuses it too (recommended); Apply still writes, since a playbook change is not typing]
+recommended: Apply is off on every card, with the same reason the page gives for typing (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server refuses it too
+default_if_no_answer: Apply is off on every card, with the same reason the page gives for typing, and the server refuses it too
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: neither option as written, the in-between one of the follow-up — pm:answers.md "Apply still writes only on an older version; on a document out for signature or signed Apply is off, with the page's reason". Apoorva Ankit, Atlas LB-542, 2026-11-10: first "10 B" (comment e_6af2ef89fca19c09b4bf55d3), then, asked to confirm (comment e_6af2f6c8fca19c09b4bfda85), "only the older versions" (comment e_6af2f7102a78505607cdce02). Recorded as dec.2026-11-10.apply-only-on-older-versions. How an apply writes on an older version is q.legal-document-apply-suggestion-older-version-how; a document added before editing was ready is q.legal-document-apply-suggestion-added-before-editing.
+```
+
+```question
+id: q.legal-document-apply-suggestion-locked-server-refuses
+blocks: [legal-document.apply-suggestion.r.a-read-only-document-is-refused]
+ask: On a document out for signature or signed, Apply is off on screen (dec.2026-11-10.apply-only-on-older-versions). Should the server also refuse an apply to it, so nothing can change those documents even if someone calls it directly? Asked of Apoorva Ankit in Atlas LB-542 comment e_6af2fd11fca19c09b4c036e8 (2026-11-10), question 3.
+options: [yes, the server refuses too (recommended); no, turning the button off is enough]
+recommended: yes, the server refuses too
+default_if_no_answer: yes, the server refuses too
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes, the server refuses too, the recommended option — pm:answers.md "yes, the server refuses too, so nothing can change a document out for signature or signed even if someone calls it directly". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af30fec2a78505607cfce8f, "3A"). Recorded in dec.2026-11-10.apply-only-on-older-versions, whose server half it confirms.
+```
+
+```question
+id: q.legal-document-apply-suggestion-older-version-how
+blocks: [legal-document.apply-suggestion.r.an-older-version-takes-an-apply]
+ask: Apoorva Ankit chose that an older version on show still takes an apply (dec.2026-11-10.apply-only-on-older-versions). The book does not say how: a document has one editable doc (its artifact), which holds the newest version, and an older version is a saved copy the page shows read only with "This is an older version. Go back to the latest to edit." Where do the applied words go? Asked of Apoorva Ankit in Atlas LB-542 comment e_6af2fd11fca19c09b4c036e8 (2026-11-10).
+options: [a new version is made from the older one with the applied words in it, and becomes the newest version; the older version stays as it was saved (recommended); into the older version itself, changing that saved version's words; into the newest version's editable doc, at the same clause, as if the newest version were on show]
+recommended: a new version is made from the older one with the applied words in it, and becomes the newest version; the older version stays as it was saved
+default_if_no_answer: a new version is made from the older one with the applied words in it, and becomes the newest version; the older version stays as it was saved
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: none of the three options — pm:answers.md "every version of a document is to be editable, with all the actions of the latest version". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af30fec2a78505607cfce8f). Sujal Aggarwal ruled on 2026-11-10 that this is a feature of its own, not built in this one: recorded as prd-work/pm/request-2026-11-10-every-version-editable.md, with its open questions in finding f.2026-11-10-every-version-editable. What an apply on an older version does until then moves to q.legal-document-apply-suggestion-older-version-until-every-version-editable.
+```
+
+```question
+id: q.legal-document-apply-suggestion-older-version-until-every-version-editable
+blocks: [legal-document.apply-suggestion.r.an-older-version-takes-an-apply]
+ask: Apoorva Ankit asked for every version of a document to be editable, with all the actions of the latest version (prd-work/pm/request-2026-11-10-every-version-editable.md); Sujal Aggarwal ruled on 2026-11-10 that it is a feature of its own, not built in this one. Until it is built, the book keeps one editable doc per document, the newest version's, and shows an older version read only (legal-document.edit-in-place.r.a-read-only-document-says-why). Until then, what does Apply on a card do while an older version is on show? Sujal Aggarwal's call for this feature is the recommended option; it needs the PM's yes.
+options: [a run reads and an apply writes the live document, which is the newest version, at the same clause, as typing does today; the older version stays as it was saved, and the paragraph guard refuses the apply when that clause in the newest version is not what the run read (recommended); Apply is off on an older version, with the page's line "This is an older version. Go back to the latest to edit.", until every version is editable]
+recommended: a run reads and an apply writes the live document, which is the newest version, at the same clause, as typing does today; the older version stays as it was saved, and the paragraph guard refuses the apply when that clause in the newest version is not what the run read
+default_if_no_answer: a run reads and an apply writes the live document, which is the newest version, at the same clause, as typing does today
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-document-apply-suggestion-added-before-editing
+blocks: [legal-document.apply-suggestion.r.a-document-added-before-editing]
+ask: Apoorva Ankit's "only the older versions" (dec.2026-11-10.apply-only-on-older-versions) answered a follow-up that named three cases: an older version, out for signature, signed. A document added before editing was ready cannot be typed into either, and has no editable doc for an apply to write into. What does Apply do on it? Asked of Apoorva Ankit in Atlas LB-542 comment e_6af2fd11fca19c09b4c036e8 (2026-11-10).
+options: [Apply is off on every card, with the page's reason "This document was added before editing was ready. Upload it again as a new version to edit it here.", and the server refuses it, as her "only the older versions" reads (recommended); Apply makes a new version from the stored file with the applied words in it]
+recommended: Apply is off on every card, with the page's reason, and the server refuses it, as her "only the older versions" reads
+default_if_no_answer: Apply is off on every card, with the page's reason, and the server refuses it
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: Apply is off on every card, with the page's reason, and the server refuses it, the recommended option — pm:answers.md "Apply is off on every card, with the page's reason". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af30fec2a78505607cfce8f, "2A"). Recorded as dec.2026-11-10.no-apply-on-a-document-added-before-editing.
+```

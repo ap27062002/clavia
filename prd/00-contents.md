@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 11 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 14 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -120,6 +120,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
+| [Playbook and Ask Clavia beside a request's document](part-4-requests/feature-request-doc-playbook-ask.md) | feat.request-doc-playbook-ask | feature | draft | 0 | 0 | 0 |
 | [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
 | [Legal comment origin kinds](part-4-requests/kinds-legal-comment-origin.md) | kind.legal-comment-origin | kinds | draft | 0 | 0 | 1 |
 | [Legal document editor kinds](part-4-requests/kinds-legal-document-editor.md) | kind.legal-document-editor | kinds | draft | 0 | 0 | 0 |
@@ -143,6 +144,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
+| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 9 | 1 | 8 |
+| [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 5 | 0 | 4 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 20 | 3 | 16 |
@@ -150,8 +153,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 4 | 1 | 4 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 5 | 0 | 8 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
+| [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
+| [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 12 | 0 | 8 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
 | [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 3 | 0 | 5 |
+| [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 3 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 9 | 0 | 3 |
@@ -306,7 +312,27 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
 | [The Word-is-behind note shows above the latest version in the document pane, only where the page can be typed into](decisions/dec.2026-11-06.word-behind-band-place.md) | dec.2026-11-06.word-behind-band-place | decision | agreed | 0 | 0 | 0 |
 | [Edits made on the page while someone is in Word reach Word at the next open after everyone closes it, and the page says so](decisions/dec.2026-11-06.word-gets-page-changes-after-close.md) | dec.2026-11-06.word-gets-page-changes-after-close | decision | agreed | 0 | 0 | 0 |
+| [An apply or undo on a clause that changed since is refused, nothing is overwritten, and Re-run is offered](decisions/dec.2026-11-10.a-changed-clause-is-not-overwritten.md) | dec.2026-11-10.a-changed-clause-is-not-overwritten | decision | agreed | 0 | 0 | 0 |
+| [A new version keeps a run on show, as the Word add-in does; Re-run checks the newest version](decisions/dec.2026-11-10.a-new-version-keeps-the-run-on-show.md) | dec.2026-11-10.a-new-version-keeps-the-run-on-show | decision | agreed | 0 | 0 | 0 |
+| [A playbook run on a request's document is stored as the Word add-in stores one, and a document's delete takes it](decisions/dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it.md) | dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it | decision | agreed | 0 | 0 | 0 |
+| [A playbook run writes no Activity line; an apply or an undo writes what typing writes](decisions/dec.2026-11-10.a-run-writes-no-activity-line.md) | dec.2026-11-10.a-run-writes-no-activity-line | decision | agreed | 0 | 0 | 0 |
+| [Of the documents that cannot be typed into, only an older version still takes an apply; out for signature or signed, Apply is off with the page's reason](decisions/dec.2026-11-10.apply-only-on-older-versions.md) | dec.2026-11-10.apply-only-on-older-versions | decision | agreed | 0 | 0 | 0 |
+| [Apply with comment's comment is a comment thread on the new words in the Comments tab](decisions/dec.2026-11-10.apply-with-comment-starts-a-thread.md) | dec.2026-11-10.apply-with-comment-starts-a-thread | decision | agreed | 0 | 0 | 0 |
+| [Apply in a request document's side pane writes into the live document, as the Word add-in writes into Word](decisions/dec.2026-11-10.apply-writes-into-the-live-document.md) | dec.2026-11-10.apply-writes-into-the-live-document | decision | agreed | 0 | 0 | 0 |
+| [Ask Clavia in a request document's side pane is the real clavia_agent with document tools, and its edits come only as clause cards a person applies](decisions/dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent.md) | dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent | decision | agreed | 0 | 0 | 0 |
+| [A person who is not legal sees the Ask Clavia tab turned off, with a line that only the legal team asks Clavia](decisions/dec.2026-11-10.ask-tab-disabled-for-non-legal.md) | dec.2026-11-10.ask-tab-disabled-for-non-legal | decision | agreed | 0 | 0 | 0 |
+| [The working Playbook and Ask Clavia tabs are only in the side pane beside a document on the request's Documents tab](decisions/dec.2026-11-10.doc-tabs-only-in-the-request-document-pane.md) | dec.2026-11-10.doc-tabs-only-in-the-request-document-pane | decision | agreed | 0 | 0 | 0 |
+| [A chat in a document's Ask Clavia tab is kept, and reopens only in that tab; History does not list it](decisions/dec.2026-11-10.document-ask-chats-stay-out-of-history.md) | dec.2026-11-10.document-ask-chats-stay-out-of-history | decision | agreed | 0 | 0 | 0 |
+| [A document added before editing was ready takes no apply; Apply is off with the page's reason, and the server refuses it](decisions/dec.2026-11-10.no-apply-on-a-document-added-before-editing.md) | dec.2026-11-10.no-apply-on-a-document-added-before-editing | decision | agreed | 0 | 0 | 0 |
+| [A person who is not legal sees no Playbook tab in a document's side pane](decisions/dec.2026-11-10.no-playbook-tab-for-non-legal.md) | dec.2026-11-10.no-playbook-tab-for-non-legal | decision | agreed | 0 | 0 | 0 |
+| [A person who is not legal sees no playbook results on a request's document](decisions/dec.2026-11-10.non-legal-sees-no-playbook-results.md) | dec.2026-11-10.non-legal-sees-no-playbook-results | decision | agreed | 0 | 0 | 0 |
+| [Run and Re-run are off in a pane while its run goes; another person's run is their own](decisions/dec.2026-11-10.one-run-at-a-time-in-a-pane.md) | dec.2026-11-10.one-run-at-a-time-in-a-pane | decision | agreed | 0 | 0 | 0 |
+| [Only the legal side asks Clavia in a request document's Ask Clavia tab, checked on the server](decisions/dec.2026-11-10.only-legal-asks-clavia-in-the-pane.md) | dec.2026-11-10.only-legal-asks-clavia-in-the-pane | decision | agreed | 0 | 0 | 0 |
+| [Only the legal side runs a playbook on a request's document, and applies, undoes or refines its suggestions, checked on the server](decisions/dec.2026-11-10.only-legal-runs-and-applies-playbooks.md) | dec.2026-11-10.only-legal-runs-and-applies-playbooks | decision | agreed | 0 | 0 | 0 |
+| [Playbook and Ask Clavia beside a request's document is written at medium depth](decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md) | dec.2026-11-10.request-doc-playbook-ask-depth | decision | agreed | 0 | 0 | 0 |
+| [Playbook and Ask Clavia beside a request's document: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer](decisions/dec.2026-11-10.request-doc-playbook-ask-load-and-cost.md) | dec.2026-11-10.request-doc-playbook-ask-load-and-cost | decision | agreed | 0 | 0 | 0 |
 | [The Signatures tab goes; a document's row and its ⋯ menu carry its signing](decisions/dec.2026-11-10.signing-moves-to-the-document-row-and-menu.md) | dec.2026-11-10.signing-moves-to-the-document-row-and-menu | decision | agreed | 0 | 0 | 0 |
+| [The Word add-in's Playbook tab is the reference for the request document's Playbook tab, its states and behaviour, with no change; the prototype gives the look only](decisions/dec.2026-11-10.the-word-add-in-is-the-reference.md) | dec.2026-11-10.the-word-add-in-is-the-reference | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

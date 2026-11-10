@@ -351,3 +351,22 @@ goal: change a few words of the newest version without leaving the request page,
 | 7 | legal-document.accept-reject-change | actor.lawyer (Ana) | settle | Ana presses Show changes. It lists only Clavia's Liability change; she accepts it. Then she picks Accept all tracked edits in the ⋯ menu, and "New York" stays as plain text with no mark | none |
 | 8 | legal-document.add | actor.lawyer (Ana) | reader | Ana uploads her revised acme-nda.docx as a new version. The version menu shows v2 · Latest, and one Version line is on RQ-1001's thread; v1 shows "Edited in place by Ana" and still holds "three years" (legal-document.edit-in-place.r.typed-text-stays-on-its-version) | none |
 | 9 | legal-document.edit-in-place | actor.lawyer (Ana) | reader: an older version | Ana picks v1 in the version menu. It is not editable, and the line above it says she is looking at v1 | none |
+
+## journey.ana-runs-the-nda-playbook · Ana checks the NDA against the playbook from its side pane, and asks Clavia about it
+
+actor: actor.lawyer
+goal: bring a request's NDA to our playbook's positions from the side pane beside it, without leaving the request or opening Word
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-document.add | actor.lawyer (Ana) | lead-in | on RQ-1750, Ana uploads `northwind-nda.docx`. The Northwind NDA is on RQ-1750 at version 1, with a live doc behind it | none |
+| 2 | legal-document.run-playbook | actor.lawyer (Ana) | build | in the NDA's side pane Ana opens Playbook, picks the NDA playbook and presses Run. A note at the foot counts the clauses done; then the clauses are listed worst first and the risk bar counts each position (legal-document.run-playbook.r.a-run-checks-the-document-as-word-does) | until the run ends; look again every 10 seconds, up to 3 minutes |
+| 3 | legal-document.refine-suggestion | actor.lawyer (Ana) | change: the card only | on the red Liability card Ana presses Edit with AI and asks for twelve months of fees. The card shows Clavia's new wording; the document is unchanged (legal-document.refine-suggestion.r.edit-with-ai-rewrites-the-card) | none |
+| 4 | legal-document.apply-suggestion | actor.lawyer (Ana) | change | Ana picks Fallback 1 on the Term card and presses Apply as tracked change. The Term clause shows the old words struck through and the new ones marked as hers; the card shows Undo (legal-document.apply-suggestion.r.apply-writes-into-the-live-document) | none |
+| 5 | legal-document.apply-suggestion | actor.stakeholder (Sam) | refusal: not legal | Sam opens the Northwind NDA. He sees no playbook results and no Apply, and a call to apply made as Sam is refused (legal-document.apply-suggestion.r.only-legal-applies) | none |
+| 6 | legal-document.undo-suggestion | actor.lawyer (Ana) | undo | Ana presses Undo on the Term card. The Term clause reads as before and the card is open again (legal-document.undo-suggestion.r.undo-takes-the-apply-back) | none |
+| 7 | legal-document.ask-in-pane | actor.lawyer (Ana) | build: from the chat | in the Ask Clavia tab Ana asks "make the term three years". Clavia answers with a clause card for the Term clause; the NDA is unchanged (legal-document.ask-in-pane.r.edits-come-as-clause-cards) | until Clavia answers; look again every 5 seconds, up to 1 minute |
+| 8 | legal-document.apply-suggestion | actor.lawyer (Ana) | change: a clause card | Ana presses Apply on Clavia's card. The Term clause shows her tracked change (legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way) | none |
+| 9 | legal-document.add | actor.lawyer (Ben) | change during a run | Ben uploads v2 of the Northwind NDA while Ana's Playbook tab shows her run. What the tab shows is legal-document.run-playbook.r.a-new-version-after-a-run | none |
+| 10 | legal-document.run-playbook | actor.lawyer (Ana) | reader: again on the new version | Ana presses Re-run. The list is of v2's clauses | until the run ends; look again every 10 seconds, up to 3 minutes |
+

@@ -1,0 +1,4 @@
+open questions: 59
+one-way doors: 28
+two-way doors: 31
+answered, not yet carried into the book: 0

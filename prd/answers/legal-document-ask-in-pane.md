@@ -1,0 +1,102 @@
+---
+id: book.answer-legal-document-ask-in-pane
+kind: generated
+title: What happens when someone does this: Ask Clavia about a request's document in its side pane
+status: generated
+---
+
+# What happens when: Ask Clavia about a request's document in its side pane
+
+Action `legal-document.ask-in-pane`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-4-requests/legal-document/ask-in-pane.md](../part-4-requests/legal-document/ask-in-pane.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
+- **Started from:** "the composer, sent with Send or Enter" on Ask Clavia tab of a request document's side pane (target, no code yet: the foot of the Ask Clavia tab).
+- **Where the code starts it:** `screen.request-doc-ask.send`.
+- **Its own rules:** 5 (5 decided).
+- **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
+
+## 1. What it does
+
+In the Ask Clavia tab of a request document's side pane, a person asks Clavia about the document in their own words. Clavia reads the document with its document tools, answers quoting it, and, when an edit is wanted, answers with clause cards that the person applies (legal-document.apply-suggestion). It is the Word add-in's Ask tab, drawn on the request page (fe:word/ask/clauseCard/ClauseCard.tsx "The Ask Clavia clause card: the clause, what is wrong with it, and three wordings to put in its").
+
+It is not the same as legal-document.propose-edits-by-chat, where Clavia, asked from the request page's Ask chat or New Chat, writes its own tracked changes into the document for legal to accept or reject. Here Clavia writes nothing into the document: the person applies a card, and the change is theirs. The code does not do this yet; today the pane draws the Ask Clavia tab turned off (fe:clavia/intake/CommentsPane.tsx "The three tabs under a document's side pane: Playbook, Ask Clavia, Comments"). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10 that this tab is the real `clavia_agent` with document tools, its edits only as clause cards the person applies (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles that only the legal side asks, checked on the server (dec.2026-11-10.only-legal-asks-clavia-in-the-pane), and that a chat from a document is kept and reopens only in that document's Ask Clavia tab, never in History (dec.2026-11-10.document-ask-chats-stay-out-of-history). Her answer that the pane shows Ask Clavia and Comments to a person who is not legal (dec.2026-11-10.no-playbook-tab-for-non-legal) meets that rule in the Ask Clavia tab, which Sujal Aggarwal settled on 2026-11-10: it is drawn turned off for them (dec.2026-11-10.ask-tab-disabled-for-non-legal).
+
+(from [part-4-requests/legal-document/ask-in-pane.md](../part-4-requests/legal-document/ask-in-pane.md))
+
+## 2. Rules it follows
+
+#### legal-document.ask-in-pane.r.clavia-answers-from-the-document · Clavia reads the document and answers quoting it
+**When** a person who may ask sends a question in the Ask Clavia tab of a request document's side pane, **the system shall** send it to Clavia, the `clavia_agent` agent, with tools that read this document's newest version and nothing else; Clavia **shall** answer quoting the document's words.
+- Status: decided; open: q.legal-document-ask-in-pane-is-the-agent.
+- Example legal-document.ask-in-pane.x.ana-asks-about-the-term: Given RQ-1750's Northwind NDA says "two years" in its term clause; Ana has the Legal app role. When Ana opens the NDA's Ask Clavia tab and asks "how long does confidentiality last?". Then Clavia answers that it lasts two years, quoting the term clause's words; read back: the answer is still in the tab when Ana goes to Comments and back.
+
+#### legal-document.ask-in-pane.r.edits-come-as-clause-cards · Clavia's edits come as clause cards the person applies
+**When** Clavia, asked in the Ask Clavia tab, proposes a change to the document, **the system shall** show it as a clause card in the chat, as the Word add-in's Ask tab draws one, with the clause, what is wrong with it and the wordings on offer, and Apply; Clavia **shall not** write into the document itself.
+- Status: decided; open: q.legal-document-ask-in-pane-is-the-agent.
+- Example legal-document.ask-in-pane.x.ana-asks-for-three-years: Given the same NDA. When Ana asks in the Ask Clavia tab "make the term three years". Then Clavia answers with a clause card for the term clause, offering wordings, with Apply; the NDA is unchanged until Ana presses Apply (legal-document.apply-suggestion); read back: Show changes on the NDA lists no change of Clavia's.
+
+#### legal-document.ask-in-pane.r.who-may-ask · Who may ask Clavia in a document's side pane
+**If** a person without the Legal or Admin app role sends a question in the Ask Clavia tab of a request document's side pane, or calls the server straight, **then the system shall** refuse it on the server for every call, and Clavia **shall** read nothing of the document.
+- Status: decided; open: q.legal-document-ask-in-pane-who-may.
+- Example legal-document.ask-in-pane.x.priya-asks: Given Priya created RQ-1750 and is not legal. When Priya sends a question in the Northwind NDA's Ask Clavia tab, or calls the server straight. Then it is refused on the server, and Clavia reads nothing of the Northwind NDA.
+
+#### legal-document.ask-in-pane.r.where-the-chat-is-kept · Where a chat from a document is kept, and whether History lists it
+**When** a chat in a document's Ask Clavia tab has a turn, **the system shall** keep it for the person who had it, reopen it only in that document's Ask Clavia tab, and **shall not** list it in the app's History.
+- Status: decided; open: q.legal-document-ask-in-pane-in-history.
+- Example legal-document.ask-in-pane.x.ana-opens-history: Given Ana asked Clavia about the Northwind NDA in its Ask Clavia tab yesterday. When Ana opens the app's History. Then History does not list the chat about the Northwind NDA; read back: Ana opens the NDA's Ask Clavia tab on RQ-1750 and yesterday's chat is there.
+
+#### legal-document.ask-in-pane.r.the-tab-for-non-legal · What the Ask Clavia tab does for a person who is not legal
+**While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall** draw its Ask Clavia tab turned off, with a line saying only the legal team asks Clavia about a document, and **shall** let them ask nothing.
+- Status: decided; open: q.legal-document-ask-in-pane-tab-for-non-legal.
+- Example legal-document.ask-in-pane.x.priya-opens-the-ask-tab: Given Priya created RQ-1750 and is not legal. When Priya opens the Northwind NDA's side pane on RQ-1750's Documents tab. Then the pane shows Ask Clavia and Comments, with no Playbook tab, and the Ask Clavia tab is turned off, with a line saying only the legal team asks Clavia about a document; Priya can ask nothing.
+
+## 3. What happens to linked things
+
+None: it changes no link, and no end-of-life or copy answer applies.
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+
+## 6. History rows it writes
+
+None: no history rule names this action.
+
+
+## 7. Other cases
+
+- **copy**: n/a, nothing is copied.
+- **deleted-link**: n/a, the side pane belongs to the document on show; a deleted document leaves the list and its pane with it.
+- **empty-input**: n/a, Send is off until something is typed, as the app's other composers are.
+- **input-while-busy**: n/a, the composer takes the next question after Clavia answers.
+- **outside**: n/a, the question goes to the platform's own agent; nothing goes to a person or a system outside the workspace.
+- **same-time**: n/a, each person's chat is their own; two people asking about one document get two chats.
+- **server-check**: [legal-document.ask-in-pane.r.who-may-ask](../part-4-requests/legal-document/ask-in-pane.md) · Who may ask Clavia in a document's side pane (decided; open: q.legal-document-ask-in-pane-who-may).
+- **time**: [legal-document.ask-in-pane.r.where-the-chat-is-kept](../part-4-requests/legal-document/ask-in-pane.md) · Where a chat from a document is kept, and whether History lists it (decided; open: q.legal-document-ask-in-pane-in-history).
+- **who-may**: [legal-document.ask-in-pane.r.who-may-ask](../part-4-requests/legal-document/ask-in-pane.md) · Who may ask Clavia in a document's side pane (decided; open: q.legal-document-ask-in-pane-who-may).
+
+## 8. Where the screen says something else
+
+- screen.request-doc-ask.tab shows: Ask Clavia, turned off, with No playbook review of this document yet. What really happens: the tab cannot be opened today, and its reason speaks of a playbook review that an Ask chat does not need; the target is the real clavia_agent (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent) (rule [legal-document.ask-in-pane.r.clavia-answers-from-the-document](../part-4-requests/legal-document/ask-in-pane.md)).
+
+## 9. Rules on other pages that decide part of this
+
+None.
+
+
+## 10. Open questions on the way
+
+- [q.legal-document-ask-in-pane-in-history](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): A chat in a document's Ask Clavia tab is kept by the platform, as the Word add-in's are. Does the app's History list it beside the person's other chats? If no answer: wait.
+- [q.legal-document-ask-in-pane-is-the-agent](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): Is the Ask Clavia tab of a request document's side pane the real Clavia agent (clavia_agent) with tools that read the document, answering quoting it and proposing edits as clause cards the person applies, as the Word add-in's Ask tab does? It sends the document's words to the agent, and its cards write nothing until a person applies one. If no answer: wait.
+- [q.legal-document-ask-in-pane-who-may](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): Who may ask Clavia in a request document's Ask Clavia tab? Asking only reads the document; applying a card is legal-document.apply-suggestion, whose who-may is q.legal-document-playbook-who-may-run-and-apply. If no answer: wait.
+- [q.legal-document-ask-in-pane-tab-for-non-legal](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): Two of Apoorva Ankit's LB-542 answers meet here. Only the legal side may ask Clavia in a document's side pane (dec.2026-11-10.only-legal-asks-clavia-in-the-pane), and for a person who is not legal the pane shows Ask Clavia and Comments (dec.2026-11-10.no-playbook-tab-for-non-legal). So what does the Ask Clavia tab show a person who is not legal? If no answer: drawn turned off, with a line saying only the legal team asks Clavia about a document.
+
+See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
